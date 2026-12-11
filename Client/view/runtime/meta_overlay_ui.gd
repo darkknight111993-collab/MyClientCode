@@ -15,7 +15,18 @@ var _lucci_label: Label = null
 var _status_label: Label = null
 var _popup_uidialog: UIDialog = null
 
+var _shop_main_tab_row: HBoxContainer = null
+var _shop_sub_tab_row: HBoxContainer = null
+var _shop_search_edit: LineEdit = null
+var _shop_char_filter: OptionButton = null
+var _shop_strict_group_check: CheckBox = null
+var _shop_count_label: Label = null
+var _shop_detail_label: Label = null
 var _shop_list: ItemList = null
+var _shop_main_idx: int = 0
+var _shop_sub_idx: int = 0
+var _filtered_shop_items: Array[ShopItem] = []
+
 var _inv_list: ItemList = null
 var _inv_preview_char_slot: CenterContainer = null
 var _inv_preview_bomb_slot: CenterContainer = null
@@ -95,11 +106,18 @@ func bind_runtime(p_ctx: AppContext, p_net: LanNetBridge, p_catalog: CatalogDB =
 	ctx = p_ctx
 	net_bridge = p_net
 	catalog = p_catalog
+	if ctx != null:
+		ctx.ensure_shop_catalog_loaded()
+	_rebuild_shop_tabs()
 	refresh_all()
 
 
 func open_tab(tab_index: int = 0) -> void:
 	visible = true
+	if ctx != null:
+		ctx.ensure_shop_catalog_loaded()
+		if _shop_main_tab_row != null and _shop_main_tab_row.get_child_count() == 0:
+			_rebuild_shop_tabs()
 	if ctx != null and ctx.window_man != null and _popup_uidialog == null:
 		_popup_uidialog = ShopInventoryPopupDlg.new()
 		_popup_uidialog.create({"id": 5010}, true)
@@ -120,18 +138,75 @@ func close_overlay() -> void:
 func _build_shop_tab() -> void:
 	var box := VBoxContainer.new()
 	box.name = "Cửa Hàng"
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 5)
 	_tabs.add_child(box)
 
-	var info := Label.new()
-	info.text = "Mua Khung, Cờ, Áo/Mũ theo nhóm nhân vật, Cánh/Hào quang dùng chung, Bóng nước & Pet:"
-	CAOrigUI.style_label_body(info, 12)
-	box.add_child(info)
+	_shop_main_tab_row = HBoxContainer.new()
+	_shop_main_tab_row.add_theme_constant_override("separation", 6)
+	box.add_child(_shop_main_tab_row)
+
+	var sub_bar := PanelContainer.new()
+	sub_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.84, 0.94, 1.0), CAOrigUI.COL_CARD_BORDER, 8, 1, 6, 4, 0))
+	box.add_child(sub_bar)
+
+	_shop_sub_tab_row = HBoxContainer.new()
+	_shop_sub_tab_row.add_theme_constant_override("separation", 4)
+	sub_bar.add_child(_shop_sub_tab_row)
+
+	var filter_row := HBoxContainer.new()
+	filter_row.add_theme_constant_override("separation", 6)
+	box.add_child(filter_row)
+
+	_shop_search_edit = LineEdit.new()
+	_shop_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_shop_search_edit.custom_minimum_size = Vector2(180.0, 28.0)
+	_shop_search_edit.placeholder_text = "Tìm tên hoặc mã vật phẩm..."
+	_shop_search_edit.clear_button_enabled = true
+	CAOrigUI.style_line_edit(_shop_search_edit)
+	_shop_search_edit.text_changed.connect(func(_new_text: String) -> void: _refresh_shop_list())
+	filter_row.add_child(_shop_search_edit)
+
+	_shop_char_filter = OptionButton.new()
+	_shop_char_filter.custom_minimum_size = Vector2(175.0, 28.0)
+	CAOrigUI.style_option_button(_shop_char_filter)
+	_shop_char_filter.add_item("Tất cả nhân vật", -1)
+	_shop_char_filter.add_item("NV đang chọn", -2)
+	for cid in range(8):
+		_shop_char_filter.add_item("C%02d • %s" % [cid, CAOrigUI.get_char_vn_name(cid)], cid)
+	_shop_char_filter.select(0)
+	_shop_char_filter.item_selected.connect(func(_idx: int) -> void: _refresh_shop_list())
+	filter_row.add_child(_shop_char_filter)
+
+	_shop_strict_group_check = CheckBox.new()
+	_shop_strict_group_check.text = "Đúng nhóm dáng"
+	_shop_strict_group_check.button_pressed = true
+	_shop_strict_group_check.add_theme_color_override("font_color", CAOrigUI.COL_TEXT_NAVY)
+	_shop_strict_group_check.add_theme_font_size_override("font_size", 11)
+	_shop_strict_group_check.toggled.connect(func(_pressed: bool) -> void: _refresh_shop_list())
+	filter_row.add_child(_shop_strict_group_check)
+
+	_shop_count_label = Label.new()
+	_shop_count_label.custom_minimum_size = Vector2(88.0, 0.0)
+	_shop_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	CAOrigUI.style_label_body(_shop_count_label, 11, CAOrigUI.COL_TEXT_SUB)
+	_shop_count_label.text = "0 món"
+	filter_row.add_child(_shop_count_label)
 
 	_shop_list = ItemList.new()
 	_shop_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	CAOrigUI.style_item_list(_shop_list)
+	_shop_list.item_selected.connect(func(_idx: int) -> void: _update_shop_detail_label())
 	box.add_child(_shop_list)
+
+	var detail_box := PanelContainer.new()
+	detail_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.99, 1.0), CAOrigUI.COL_CARD_BORDER, 7, 1, 8, 4, 0))
+	box.add_child(detail_box)
+
+	_shop_detail_label = Label.new()
+	_shop_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	CAOrigUI.style_label_body(_shop_detail_label, 11, CAOrigUI.COL_TEXT_NAVY)
+	_shop_detail_label.text = "Chọn vật phẩm để xem chi tiết..."
+	detail_box.add_child(_shop_detail_label)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -139,14 +214,14 @@ func _build_shop_tab() -> void:
 
 	var btn_buy := Button.new()
 	btn_buy.text = "MUA VẬT PHẨM ĐÃ CHỌN"
-	btn_buy.custom_minimum_size = Vector2(210.0, 36.0)
+	btn_buy.custom_minimum_size = Vector2(210.0, 34.0)
 	CAOrigUI.style_button(btn_buy, "gold")
 	btn_buy.pressed.connect(_on_buy_pressed)
 	row.add_child(btn_buy)
 
 	var btn_gacha := Button.new()
 	btn_gacha.text = "QUAY GACHAPON (500 Lucci)"
-	btn_gacha.custom_minimum_size = Vector2(210.0, 36.0)
+	btn_gacha.custom_minimum_size = Vector2(210.0, 34.0)
 	CAOrigUI.style_button(btn_gacha, "purple")
 	btn_gacha.pressed.connect(_on_gacha_pressed)
 	row.add_child(btn_gacha)
@@ -336,22 +411,9 @@ func refresh_all() -> void:
 	]
 
 	# Shop list
-	_shop_list.clear()
-	for si: ShopItem in ctx.shop_catalog:
-		var tags: String = ""
-		if si.is_hot:
-			tags += "[HOT] "
-		if si.is_new:
-			tags += "[MỚI] "
-		if si.sale_percent > 0:
-			tags += "[-%d%%] " % si.sale_percent
-		var badge: String = CosmeticRegistry.format_item_badge(si.item_id, si.equip_slot)
-		var compat_warn: String = ""
-		if si.equip_slot >= 0 and not bool(CosmeticRegistry.can_char_equip_item(si.item_id, ctx.selected_character_id).get("ok", true)):
-			compat_warn = " [KHÁC NHÓM]"
-		_shop_list.add_item("%s%s %s%s  —  %d Lucci (x%d)" % [tags, badge, si.item_name, compat_warn, si.get_final_price(), si.stack_count])
-	if _shop_list.item_count > 0:
-		_shop_list.select(0)
+	if _shop_main_tab_row != null and _shop_main_tab_row.get_child_count() == 0:
+		_rebuild_shop_tabs()
+	_refresh_shop_list()
 
 	# Inventory list + live cosmetic preview
 	_inv_list.clear()
@@ -417,16 +479,170 @@ func refresh_all() -> void:
 	]
 
 
+func _rebuild_shop_tabs() -> void:
+	if _shop_main_tab_row == null or _shop_sub_tab_row == null:
+		return
+	for ch in _shop_main_tab_row.get_children():
+		ch.queue_free()
+	for ch in _shop_sub_tab_row.get_children():
+		ch.queue_free()
+	if ctx == null or ctx.shop_groups.is_empty():
+		return
+
+	_shop_main_idx = clampi(_shop_main_idx, 0, ctx.shop_groups.size() - 1)
+	for mi in range(ctx.shop_groups.size()):
+		var tab_d: Dictionary = ctx.shop_groups[mi]
+		var btn := Button.new()
+		btn.text = str(tab_d.get("name_vng_2015", tab_d.get("key", "Tab")))
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size = Vector2(0.0, 28.0)
+		btn.add_theme_font_size_override("font_size", 12)
+		CAOrigUI.style_button(btn, "gold" if mi == _shop_main_idx else "blue")
+		var cap_mi: int = mi
+		btn.pressed.connect(func() -> void: _select_shop_main_tab(cap_mi))
+		_shop_main_tab_row.add_child(btn)
+
+	var active_main: Dictionary = ctx.shop_groups[_shop_main_idx]
+	var raw_subs: Variant = active_main.get("sub_tabs", [])
+	if raw_subs is Array:
+		var subs: Array = raw_subs as Array
+		_shop_sub_idx = clampi(_shop_sub_idx, 0, maxi(subs.size() - 1, 0))
+		for si in range(subs.size()):
+			if not (subs[si] is Dictionary):
+				continue
+			var sub_d: Dictionary = subs[si] as Dictionary
+			var sbtn := Button.new()
+			sbtn.text = str(sub_d.get("name_vng_2015", sub_d.get("shop_group_id", "Sub")))
+			sbtn.custom_minimum_size = Vector2(0.0, 25.0)
+			sbtn.add_theme_font_size_override("font_size", 11)
+			CAOrigUI.style_button(sbtn, "orange" if si == _shop_sub_idx else "card")
+			var cap_si: int = si
+			sbtn.pressed.connect(func() -> void: _select_shop_sub_tab(cap_si))
+			_shop_sub_tab_row.add_child(sbtn)
+
+
+func _select_shop_main_tab(idx: int) -> void:
+	_shop_main_idx = idx
+	_shop_sub_idx = 0
+	_rebuild_shop_tabs()
+	_refresh_shop_list()
+
+
+func _select_shop_sub_tab(idx: int) -> void:
+	_shop_sub_idx = idx
+	_rebuild_shop_tabs()
+	_refresh_shop_list()
+
+
+func _get_selected_filter_char_id() -> int:
+	if _shop_char_filter == null or ctx == null:
+		return -1
+	var sel_id: int = _shop_char_filter.get_selected_id()
+	if sel_id == -2:
+		return ctx.selected_character_id
+	return sel_id
+
+
+func _refresh_shop_list() -> void:
+	if ctx == null or _shop_list == null:
+		return
+	_shop_list.clear()
+	_filtered_shop_items.clear()
+
+	var query: String = _shop_search_edit.text if _shop_search_edit != null else ""
+	var filter_char: int = _get_selected_filter_char_id()
+	var strict_grp: bool = _shop_strict_group_check.button_pressed if _shop_strict_group_check != null else false
+	if _shop_strict_group_check != null:
+		_shop_strict_group_check.disabled = (filter_char < 0)
+
+	if ctx.shop_groups.is_empty():
+		var q_low: String = query.strip_edges().to_lower()
+		for si: ShopItem in ctx.shop_catalog:
+			if filter_char >= 0 and not si.is_compatible_with_char(filter_char, strict_grp):
+				continue
+			if not q_low.is_empty() and not (q_low in si.item_name.to_lower()):
+				continue
+			_filtered_shop_items.append(si)
+	else:
+		_shop_main_idx = clampi(_shop_main_idx, 0, ctx.shop_groups.size() - 1)
+		var main_d: Dictionary = ctx.shop_groups[_shop_main_idx]
+		var main_key: String = str(main_d.get("key", ""))
+		var subs: Array = main_d.get("sub_tabs", []) as Array
+		var sub_d: Dictionary = {}
+		if not subs.is_empty():
+			_shop_sub_idx = clampi(_shop_sub_idx, 0, subs.size() - 1)
+			if subs[_shop_sub_idx] is Dictionary:
+				sub_d = subs[_shop_sub_idx] as Dictionary
+		_filtered_shop_items = ctx.filter_shop_items(main_key, sub_d, query, filter_char, strict_grp)
+
+	for si: ShopItem in _filtered_shop_items:
+		var tags: String = ""
+		if si.is_hot:
+			tags += "[HOT] "
+		elif si.is_new:
+			tags += "[MỚI] "
+		elif si.badge == "free":
+			tags += "[FREE] "
+		elif si.badge == "event":
+			tags += "[EVENT] "
+		if si.sale_percent > 0:
+			tags += "[-%d%%] " % si.sale_percent
+		var compat_tag: String = "[%s]" % si.get_compat_label()
+		var compat_warn: String = ""
+		if not si.is_compatible_with_char(ctx.selected_character_id, true):
+			compat_warn = " [KHÁC NHÓM]"
+		var qty_txt: String = " (x%d)" % si.stack_count if si.stack_count > 1 else ""
+		_shop_list.add_item("%s%s %s%s%s  —  %d %s" % [
+			tags,
+			compat_tag,
+			si.item_name,
+			qty_txt,
+			compat_warn,
+			si.get_final_price(),
+			si.get_currency_label(),
+		])
+
+	if _shop_count_label != null:
+		_shop_count_label.text = "%d / %d món" % [_filtered_shop_items.size(), ctx.shop_catalog.size()]
+
+	if _shop_list.item_count > 0:
+		_shop_list.select(0)
+	_update_shop_detail_label()
+
+
+func _update_shop_detail_label() -> void:
+	if _shop_detail_label == null or _shop_list == null:
+		return
+	var sel: PackedInt32Array = _shop_list.get_selected_items()
+	if sel.is_empty():
+		_shop_detail_label.text = "Không có vật phẩm phù hợp bộ lọc hiện tại."
+		return
+	var idx: int = sel[0]
+	if idx < 0 or idx >= _filtered_shop_items.size():
+		return
+	var si: ShopItem = _filtered_shop_items[idx]
+	var code_txt: String = si.item_code if not si.item_code.is_empty() else ("ID #%d" % si.item_id)
+	var pos_txt: String = si.attach_position if not si.attach_position.is_empty() else CosmeticRegistry.get_slot_vn_label(si.equip_slot)
+	_shop_detail_label.text = "%s (%s)  •  Vị trí: %s  •  Tương thích: %s  •  Giá: %d %s" % [
+		si.item_name,
+		code_txt,
+		pos_txt,
+		si.get_compat_label(),
+		si.get_final_price(),
+		si.get_currency_label(),
+	]
+
+
 func _on_buy_pressed() -> void:
-	if ctx == null:
+	if ctx == null or _shop_list == null:
 		return
 	var sel: PackedInt32Array = _shop_list.get_selected_items()
 	if sel.is_empty():
 		return
 	var idx: int = sel[0]
-	if idx < 0 or idx >= ctx.shop_catalog.size():
+	if idx < 0 or idx >= _filtered_shop_items.size():
 		return
-	var si: ShopItem = ctx.shop_catalog[idx]
+	var si: ShopItem = _filtered_shop_items[idx]
 	var buy_dlg := ItemBuyDlg.new()
 	buy_dlg.open_for_item(si, 1)
 	var bought: UserItem = buy_dlg.confirm_purchase(ctx.item_inventory)
@@ -434,10 +650,18 @@ func _on_buy_pressed() -> void:
 		ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
 		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
 		ctx.sync_active_account_snapshot()
-		_status_label.text = "Đã mua thành công: %s! (Còn lại: %d Lucci)" % [bought.item_name, ctx.item_inventory.lucci_balance]
+		_status_label.text = "Đã mua thành công: %s! (Còn lại: %d Lucci | %d Cash)" % [
+			bought.item_name,
+			ctx.item_inventory.lucci_balance,
+			ctx.item_inventory.cash_balance,
+		]
 		inventory_changed.emit()
 	else:
-		_status_label.text = "Mua thất bại: %s" % (buy_dlg.last_error if not buy_dlg.last_error.is_empty() else "Không đủ Lucci")
+		_status_label.text = "Mua thất bại: Không đủ %s (%d %s)." % [
+			si.get_currency_label(),
+			si.get_final_price(),
+			si.get_currency_label(),
+		]
 	refresh_all()
 
 

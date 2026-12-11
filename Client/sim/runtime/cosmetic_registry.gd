@@ -132,6 +132,71 @@ static func _reg(
 	}
 
 
+static func register_dynamic_spec(
+	item_id: int,
+	name_vn: String,
+	category: int,
+	equip_slot: int,
+	body_group: String,
+	template: String,
+	bomb_deco_id: int = 0
+) -> void:
+	_ensure_catalog()
+	if _catalog.has(item_id):
+		return
+	var kind: String = KIND_FRAME
+	var style: String = "frame_gold"
+	var c1: Color = Color(0.28, 0.72, 1.0)
+	var c2: Color = Color(0.95, 0.98, 1.0)
+	match equip_slot:
+		SLOT_HEAD:
+			kind = KIND_AVATAR_HEAD
+			style = "hat_pirate"
+			c1 = Color(0.24, 0.46, 0.86)
+			c2 = Color(1.0, 0.84, 0.24)
+		SLOT_FACE:
+			kind = KIND_AVATAR_FACE
+			style = "glasses_star"
+			c1 = Color(0.14, 0.18, 0.28)
+			c2 = Color(1.0, 0.86, 0.24)
+		SLOT_CLOTH:
+			kind = KIND_AVATAR_CLOTH
+			style = "cloth_speed"
+			c1 = Color(0.20, 0.54, 0.90)
+			c2 = Color(0.96, 0.98, 1.0)
+		SLOT_ACCESSORY:
+			kind = KIND_CHAR_DECO_WING
+			style = "wings_angel"
+			c1 = Color(0.96, 0.98, 1.0)
+			c2 = Color(0.62, 0.88, 1.0)
+		SLOT_EFFECT:
+			kind = KIND_CHAR_DECO_AURA
+			style = "aura_star"
+			c1 = Color(1.0, 0.86, 0.24)
+			c2 = Color(0.46, 0.90, 1.0)
+		SLOT_FRAME:
+			kind = KIND_FRAME
+			style = "frame_gold"
+			c1 = Color(0.96, 0.76, 0.16)
+			c2 = Color(0.18, 0.60, 0.92)
+		SLOT_FLAG:
+			kind = KIND_FLAG
+			style = "flag_master"
+			c1 = Color(1.0, 0.78, 0.16)
+			c2 = Color(0.84, 0.18, 0.22)
+		SLOT_BOMB:
+			kind = KIND_BOMB
+			style = "bomb_star"
+			c1 = Color(0.24, 0.72, 1.0)
+			c2 = Color(0.92, 0.98, 1.0)
+		SLOT_PET:
+			kind = KIND_PET
+			style = "pet_puppy"
+			c1 = Color(0.95, 0.76, 0.44)
+			c2 = Color(1.0, 0.95, 0.85)
+	_reg(item_id, name_vn, category, equip_slot, kind, body_group, template, style, c1, c2, bomb_deco_id)
+
+
 static func get_spec(item_id: int) -> Dictionary:
 	_ensure_catalog()
 	if _catalog.has(item_id):

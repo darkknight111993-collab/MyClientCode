@@ -36,6 +36,8 @@ var mock_accounts: MockAccountStore = null
 
 var tile_info_by_name: Dictionary = {}
 var shop_catalog: Array[ShopItem] = []
+var shop_groups: Array[Dictionary] = []
+var shop_catalog_loaded_from_json: bool = false
 var selected_map_name: String = "Patrit01"
 var selected_game_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
 var selected_character_id: int = GameplayEnums.ECharacterId.CHAR_C00
@@ -179,6 +181,200 @@ func _register_default_shop_catalog() -> void:
 	shop_catalog[18].is_hot = true
 	shop_catalog[21].is_new = true
 	shop_catalog[12].sale_percent = 20
+
+
+func ensure_shop_catalog_loaded() -> int:
+	if shop_catalog_loaded_from_json and not shop_groups.is_empty():
+		return shop_catalog.size()
+	var group_path: String = "res://data/shop_group_item.json"
+	var master_path: String = "res://data/item_master_table.json"
+	if not FileAccess.file_exists(group_path) or not FileAccess.file_exists(master_path):
+		return shop_catalog.size()
+	var parsed_groups: Variant = JSON.parse_string(FileAccess.get_file_as_string(group_path))
+	var parsed_master: Variant = JSON.parse_string(FileAccess.get_file_as_string(master_path))
+	if parsed_groups is Dictionary and parsed_master is Dictionary:
+		return load_shop_data_dicts(parsed_groups as Dictionary, parsed_master as Dictionary)
+	return shop_catalog.size()
+
+
+func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> int:
+	shop_groups.clear()
+	var raw_tabs: Variant = group_data.get("main_tabs", [])
+	if raw_tabs is Array:
+		for raw_t in (raw_tabs as Array):
+			if raw_t is Dictionary:
+				shop_groups.append((raw_t as Dictionary).duplicate(true))
+
+	var raw_items: Variant = master_data.get("items", [])
+	if not (raw_items is Array):
+		return shop_catalog.size()
+
+	var loaded: Array[ShopItem] = []
+	var next_shop_id: int = 1001
+	var next_item_id: int = 10000
+
+	for raw_entry in (raw_items as Array):
+		if not (raw_entry is Dictionary):
+			continue
+		var entry: Dictionary = raw_entry as Dictionary
+		if not bool(entry.get("in_shop_catalog", false)):
+			continue
+
+		var slot_type_str: String = str(entry.get("slot_type", ""))
+		var item_code_str: String = str(entry.get("item_code", ""))
+		var name_vn_str: String = str(entry.get("name_vn", item_code_str))
+		var cur_str: String = str(entry.get("currency", "lucci")).to_lower()
+		var currency_type: int = ShopItem.CURRENCY_CASH if cur_str == "cash" else ShopItem.CURRENCY_LUCCI
+		var price_val: int = maxi(int(entry.get("price", 200)), 0)
+		var charges_val: int = maxi(int(entry.get("charges", 1)), 1)
+		var mapped: Array[int] = _map_master_slot_type(slot_type_str, item_code_str)
+		var cat: int = mapped[0]
+		var eq_slot: int = mapped[1]
+
+		var resolved_id: int = next_item_id
+		next_item_id += 1
+
+		var si := ShopItem.new(next_shop_id, resolved_id, name_vn_str, price_val, cat, currency_type, eq_slot, -1, charges_val)
+		next_shop_id += 1
+		si.master_id = str(entry.get("id", ""))
+		si.item_code = item_code_str
+		si.tab_key = str(entry.get("tab", ""))
+		si.sub_tab_key = str(entry.get("sub_tab", ""))
+		si.slot_type = slot_type_str
+		si.badge = str(entry.get("badge", "")).to_lower()
+		si.is_new = (si.badge == "new")
+		si.is_hot = (si.badge == "hot")
+		si.sprite_path = str(entry.get("sprite", ""))
+		si.icon_png_path = str(entry.get("icon_png_path", ""))
+
+		var attach: Variant = entry.get("attach_target", {})
+		if attach is Dictionary:
+			si.attach_position = str((attach as Dictionary).get("position", ""))
+
+		var compat: Variant = entry.get("character_compatible", {})
+		if compat is Dictionary:
+			var cd: Dictionary = compat as Dictionary
+			si.is_char_restricted = bool(cd.get("is_restricted", false))
+			var req_code: Variant = cd.get("required_char_code", null)
+			si.required_char_code = str(req_code) if req_code != null else ""
+			si.compat_rule = str(cd.get("rule", ""))
+			var raw_cc: Variant = cd.get("compatible_chars", "ALL")
+			if raw_cc is Array:
+				for ch_code in (raw_cc as Array):
+					si.compatible_chars.append(str(ch_code))
+
+		if eq_slot >= 0:
+			var bomb_deco_id: int = _parse_bomb_deco_id(item_code_str) if eq_slot == CosmeticRegistry.SLOT_BOMB else 0
+			CosmeticRegistry.register_dynamic_spec(
+				resolved_id,
+				name_vn_str,
+				cat,
+				eq_slot,
+				si.get_required_body_group(),
+				si.sprite_path,
+				bomb_deco_id
+			)
+
+		loaded.append(si)
+
+	if not loaded.is_empty():
+		shop_catalog = loaded
+		shop_catalog_loaded_from_json = true
+	return shop_catalog.size()
+
+
+static func _parse_bomb_deco_id(item_code_str: String) -> int:
+	if item_code_str.begins_with("BombDeco/Bomb"):
+		var num_str: String = item_code_str.substr(13)
+		if num_str.is_valid_int():
+			return int(num_str)
+	return 0
+
+
+static func _map_master_slot_type(slot_type_str: String, item_code_str: String) -> Array[int]:
+	match slot_type_str:
+		"bomb_skin":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_BOMB]
+		"hair", "hat", "hair_hat":
+			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_HEAD]
+		"face", "glasses":
+			if item_code_str.contains("_10_"):
+				return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_HEAD]
+			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_FACE]
+		"upper", "body_acc", "set_21", "full_set":
+			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_CLOTH]
+		"wings":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ACCESSORY]
+		"char_deco":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EFFECT]
+		"id_deco", "slot_bg", "slot_frame":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FRAME]
+		"slot_flag", "flag":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FLAG]
+		"pet":
+			return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
+		_:
+			return [UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE]
+
+
+func filter_shop_items(
+	main_tab_key: String,
+	sub_tab_def: Dictionary,
+	query: String = "",
+	char_id: int = -1,
+	strict_body_group: bool = false
+) -> Array[ShopItem]:
+	var out: Array[ShopItem] = []
+	var q: String = query.strip_edges().to_lower()
+	var filter_mode: String = str(sub_tab_def.get("filter_mode", "sub_tabs"))
+	var code_prefix: String = str(sub_tab_def.get("code_prefix", ""))
+	var source_subs: Array[String] = []
+	var raw_subs: Variant = sub_tab_def.get("source_sub_tabs", [])
+	if raw_subs is Array:
+		for s in (raw_subs as Array):
+			source_subs.append(str(s))
+	if source_subs.is_empty():
+		var single_gid: String = str(sub_tab_def.get("shop_group_id", ""))
+		if not single_gid.is_empty():
+			source_subs.append(single_gid)
+
+	for si: ShopItem in shop_catalog:
+		if si == null:
+			continue
+		if not _matches_shop_tab(si, main_tab_key, filter_mode, source_subs, code_prefix):
+			continue
+		if char_id >= 0 and not si.is_compatible_with_char(char_id, strict_body_group):
+			continue
+		if not q.is_empty():
+			var hay_name: String = si.item_name.to_lower()
+			var hay_code: String = si.item_code.to_lower()
+			var hay_id: String = si.master_id.to_lower()
+			if not (q in hay_name or q in hay_code or q in hay_id):
+				continue
+		out.append(si)
+	return out
+
+
+static func _matches_shop_tab(
+	si: ShopItem,
+	main_tab_key: String,
+	filter_mode: String,
+	source_subs: Array[String],
+	code_prefix: String
+) -> bool:
+	match filter_mode:
+		"featured":
+			return si.tab_key == "special" or not si.badge.is_empty()
+		"newhot":
+			return si.badge == "new" or si.badge == "hot"
+		"event":
+			return si.sub_tab_key == "special_event" or si.badge == "event"
+		"tab_all":
+			return si.tab_key == main_tab_key
+		"code_prefix":
+			return si.tab_key == main_tab_key and (code_prefix.is_empty() or si.item_code.begins_with(code_prefix))
+		_:
+			return si.tab_key == main_tab_key and (source_subs.is_empty() or source_subs.has(si.sub_tab_key))
 
 
 func get_active_cosmetic_loadout(char_id_override: int = -1) -> Dictionary:

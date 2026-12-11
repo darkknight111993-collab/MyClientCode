@@ -225,9 +225,34 @@ func _test_pet_ai_effects_and_runtime(failures: Array[String]) -> void:
 	_check(sp_fx.sparkle_scale > 1.7 and sp_fx.step_effect(), "PetTrailEffectSP should preserve sparkle scale", failures)
 
 
+func _test_shop_master_catalog_loading(failures: Array[String]) -> void:
+	var ctx := AppContext.new()
+	var count: int = ctx.ensure_shop_catalog_loaded()
+	_check(count == 1692, "AppContext should load all 1692 in_shop_catalog items from item_master_table.json (got %d)" % count, failures)
+	_check(ctx.shop_groups.size() == 5, "shop_group_item.json should provide 5 main tabs", failures)
+	for mt: Dictionary in ctx.shop_groups:
+		var subs: Array = mt.get("sub_tabs", []) as Array
+		_check(subs.size() >= 3 and subs.size() <= 6, "Main tab %s should keep 3..6 sub_tabs to fit 1 row" % str(mt.get("key", "")), failures)
+
+	var char_tab: Dictionary = ctx.shop_groups[3]
+	var char_subs: Array = char_tab.get("sub_tabs", []) as Array
+	var char_all_sub: Dictionary = char_subs[0] as Dictionary
+	var char_all: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "", -1, false)
+	_check(char_all.size() == 476, "char_all sub-tab should match 476 char items (got %d)" % char_all.size(), failures)
+
+	var c00_strict: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "", 0, true)
+	var c03_strict: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "", 3, true)
+	_check(c00_strict.size() > 0 and c00_strict.size() < char_all.size(), "Strict char compatibility filter should narrow items for C00", failures)
+	_check(c03_strict.size() > 0 and c03_strict.size() < char_all.size(), "Strict char compatibility filter should narrow items for C03", failures)
+
+	var bomb_search: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "Pha Lê", -1, false)
+	_check(bomb_search.size() >= 1, "Search query 'Pha Lê' should match crystal items", failures)
+
+
 func run() -> Array[String]:
 	var failures: Array[String] = []
 	_test_inventory_shop_gacha_magicbox(failures)
 	_test_avatar_and_decorators(failures)
 	_test_pet_ai_effects_and_runtime(failures)
+	_test_shop_master_catalog_loading(failures)
 	return failures

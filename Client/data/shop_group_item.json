@@ -1,6 +1,8 @@
 {
   "_meta": {
-    "description": "Phân nhóm Shop (Siêu Thị) hợp nhất từ tài liệu Boom Online VNG 2013-2017 và IDA ca_unpacked.exe.i64",
+    "description": "Phân nhóm Shop (Siêu Thị) tối ưu 1 hàng tab con cho viewport 800x600 (từ Boom Online VNG 2013-2017 & IDA ca_unpacked.exe.i64)",
+    "max_sub_tabs_per_row": 6,
+    "search_moved_to_toolbar": true,
     "sources": [
       "docs/He_Thong_Shop_Boom_Online_VNG_2013_2017.docx",
       "docs/migration/specs/shop_system.md (0x7F59A0, 0x8B2064, 0x8C0D40, 0xBF4403..0xBF4852)"
@@ -15,13 +17,50 @@
       "name_vng_2013": "ĐẶC BIỆT",
       "name_vng_2015": "ĐẶC BIỆT",
       "sub_tabs": [
-        {"shop_group_id": "special_main", "sub_tab_id": 5050, "sub_tab_idx": 0, "name_vng_2013": "Ưa dùng", "name_vng_2015": "ĐẶC BIỆT", "slot_types": [], "ida_filter": "S_Main (sort_order <= -1000)"},
-        {"shop_group_id": "special_newhot", "sub_tab_id": 5051, "sub_tab_idx": 1, "name_vng_2013": "Mới / Hot", "name_vng_2015": "NEW&HOT", "slot_types": [], "ida_filter": "badge in ('new','hot')"},
-        {"shop_group_id": "special_event", "sub_tab_id": 5052, "sub_tab_idx": 2, "name_vng_2013": "Sự kiện", "name_vng_2015": "EVENT", "slot_types": ["event_box"], "ida_filter": "0x8A03FA/0x8A040C/0x8A0430"},
-        {"shop_group_id": "special_egg", "sub_tab_id": 5053, "sub_tab_idx": 3, "name_vng_2013": "Đập trứng", "name_vng_2015": "Đ.Trứng", "slot_types": ["gacha_box"], "ida_filter": "0x8A0307 (Gacha/Hammer)"},
-        {"shop_group_id": "special_bingbing", "sub_tab_id": 5054, "sub_tab_idx": 4, "name_vng_2013": "BingBing", "name_vng_2015": "B.bing", "slot_types": [], "ida_filter": "BingBing"},
-        {"shop_group_id": "special_bear", "sub_tab_id": 5055, "sub_tab_idx": 5, "name_vng_2013": null, "name_vng_2015": "Gấu", "slot_types": [], "ida_filter": "Bear Event"},
-        {"shop_group_id": "special_search", "sub_tab_id": 5056, "sub_tab_idx": 6, "name_vng_2013": "Tìm", "name_vng_2015": "Tìm", "slot_types": [], "ida_filter": "CItemSearchDlg (0x4ECCB9)"}
+        {
+          "shop_group_id": "special_main",
+          "sub_tab_id": 5050,
+          "sub_tab_idx": 0,
+          "name_vng_2013": "Ưa dùng",
+          "name_vng_2015": "Nổi Bật",
+          "filter_mode": "featured",
+          "source_sub_tabs": ["special_event", "special_egg"],
+          "slot_types": ["event_box", "gacha_box"],
+          "ida_filter": "S_Main (featured badges + special)"
+        },
+        {
+          "shop_group_id": "special_newhot",
+          "sub_tab_id": 5051,
+          "sub_tab_idx": 1,
+          "name_vng_2013": "Mới / Hot",
+          "name_vng_2015": "New & Hot",
+          "filter_mode": "newhot",
+          "source_sub_tabs": [],
+          "slot_types": [],
+          "ida_filter": "badge in ('new','hot')"
+        },
+        {
+          "shop_group_id": "special_event",
+          "sub_tab_id": 5052,
+          "sub_tab_idx": 2,
+          "name_vng_2013": "Sự kiện",
+          "name_vng_2015": "Sự Kiện",
+          "filter_mode": "event",
+          "source_sub_tabs": ["special_event"],
+          "slot_types": ["event_box"],
+          "ida_filter": "0x8A03FA/0x8A040C/0x8A0430"
+        },
+        {
+          "shop_group_id": "special_egg",
+          "sub_tab_id": 5053,
+          "sub_tab_idx": 3,
+          "name_vng_2013": "Đập trứng",
+          "name_vng_2015": "Đ.Trứng",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["special_egg"],
+          "slot_types": ["gacha_box"],
+          "ida_filter": "0x8A0307 (Gacha/Hammer)"
+        }
       ]
     },
     {
@@ -33,13 +72,65 @@
       "name_vng_2015": "VẬT PHẨM",
       "ida_string_table": "0xBF4554 (Item00..Item10)",
       "sub_tabs": [
-        {"shop_group_id": "item_all", "sub_tab_id": 5100, "sub_tab_idx": 0, "name_vng_2015": "Tất Cả", "slot_types": ["consumable", "privilege"], "ItemTypeIDs": [1, 2, 9, 20, 33, 36, 41, 59, 72], "InventoryGroupIDs": [3, 7, 8]},
-        {"shop_group_id": "item_card", "sub_tab_id": 5101, "sub_tab_idx": 1, "name_vng_2015": "Thẻ", "slot_types": ["privilege"], "ItemTypeIDs": [2, 9, 20, 33, 36, 41], "InventoryGroupIDs": [7], "notes": "DoubleLucci, DoubleExp, RoomTicket, SuperChief, BanReflex, Premium, UserTitle, NiddlePlus, ResurrectionTicket, RescueCoinPlus"},
-        {"shop_group_id": "item_active", "sub_tab_id": 5102, "sub_tab_idx": 2, "name_vng_2015": "Đạo Cụ", "slot_types": ["consumable"], "ItemTypeIDs": [1, 72], "InventoryGroupIDs": [8], "notes": "Kim, Khiên nước, Phi tiêu, Bàn nhảy, Chuối, Keo, Bẫy"},
-        {"shop_group_id": "item_misc", "sub_tab_id": 5103, "sub_tab_idx": 3, "name_vng_2015": "Tạp Phẩm", "slot_types": ["misc"], "ItemTypeIDs": [], "InventoryGroupIDs": [7, 8], "notes": "Túi vật phẩm, Két tiền vàng, Loa phát thanh/Loa server"},
-        {"shop_group_id": "item_fishing", "sub_tab_id": 5104, "sub_tab_idx": 4, "name_vng_2015": "Câu Cá", "slot_types": ["fishing"], "ItemTypeIDs": [], "InventoryGroupIDs": [], "notes": "Cần câu, Mồi câu"},
-        {"shop_group_id": "item_couple", "sub_tab_id": 5105, "sub_tab_idx": 5, "name_vng_2015": "Couple", "slot_types": ["couple_ring"], "ItemTypeIDs": [], "InventoryGroupIDs": [], "notes": "Nhẫn Couple"},
-        {"shop_group_id": "item_pet", "sub_tab_id": 5106, "sub_tab_idx": 6, "name_vng_2015": "Pet", "slot_types": ["pet"], "ItemTypeIDs": [59], "InventoryGroupIDs": [3], "notes": "Cún Mali, Gấu nhỏ, Thiên sứ bé nhỏ, Mr. Nhân sâm..."}
+        {
+          "shop_group_id": "item_all",
+          "sub_tab_id": 5100,
+          "sub_tab_idx": 0,
+          "name_vng_2015": "Tất Cả",
+          "filter_mode": "tab_all",
+          "source_sub_tabs": ["item_active", "item_card", "item_couple", "item_misc"],
+          "slot_types": ["consumable", "privilege", "couple_ring", "misc"],
+          "ItemTypeIDs": [1, 2, 9, 20, 33, 36, 41, 59, 72],
+          "InventoryGroupIDs": [3, 7, 8]
+        },
+        {
+          "shop_group_id": "item_active",
+          "sub_tab_id": 5102,
+          "sub_tab_idx": 1,
+          "name_vng_2015": "Đạo Cụ",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["item_active"],
+          "slot_types": ["consumable"],
+          "ItemTypeIDs": [1, 72],
+          "InventoryGroupIDs": [8],
+          "notes": "Kim, Khiên nước, Phi tiêu, Bàn nhảy, Chuối, Keo, Bẫy"
+        },
+        {
+          "shop_group_id": "item_card",
+          "sub_tab_id": 5101,
+          "sub_tab_idx": 2,
+          "name_vng_2015": "Thẻ",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["item_card"],
+          "slot_types": ["privilege"],
+          "ItemTypeIDs": [2, 9, 20, 33, 36, 41],
+          "InventoryGroupIDs": [7],
+          "notes": "DoubleLucci, DoubleExp, RoomTicket, SuperChief, BanReflex, Premium, UserTitle, NiddlePlus, ResurrectionTicket, RescueCoinPlus"
+        },
+        {
+          "shop_group_id": "item_couple",
+          "sub_tab_id": 5105,
+          "sub_tab_idx": 3,
+          "name_vng_2015": "Couple",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["item_couple"],
+          "slot_types": ["couple_ring"],
+          "ItemTypeIDs": [],
+          "InventoryGroupIDs": [],
+          "notes": "Nhẫn Couple"
+        },
+        {
+          "shop_group_id": "item_misc",
+          "sub_tab_id": 5103,
+          "sub_tab_idx": 4,
+          "name_vng_2015": "Tạp Phẩm",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["item_misc"],
+          "slot_types": ["misc"],
+          "ItemTypeIDs": [],
+          "InventoryGroupIDs": [7, 8],
+          "notes": "Túi vật phẩm, Két tiền vàng, Loa phát thanh/Loa server"
+        }
       ]
     },
     {
@@ -51,9 +142,39 @@
       "name_vng_2015": "GÓI",
       "ida_string_table": "0xBF475D (Set00..Set04)",
       "sub_tabs": [
-        {"shop_group_id": "set_cloth", "sub_tab_id": 5250, "sub_tab_idx": 0, "name_vng_2015": "Bộ Tóc+Mũ (41)", "slot_types": ["hair_hat"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "set_21", "sub_tab_id": 5251, "sub_tab_idx": 1, "name_vng_2015": "Bộ Áo (21)", "slot_types": ["set_21"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "set_bundle", "sub_tab_id": 5252, "sub_tab_idx": 2, "name_vng_2015": "Gói / Combo", "slot_types": ["full_set"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]}
+        {
+          "shop_group_id": "set_all",
+          "sub_tab_id": 5249,
+          "sub_tab_idx": 0,
+          "name_vng_2015": "Tất Cả",
+          "filter_mode": "tab_all",
+          "source_sub_tabs": ["set_cloth", "set_21"],
+          "slot_types": ["hair_hat", "set_21", "full_set"],
+          "ItemTypeIDs": [19],
+          "InventoryGroupIDs": [5]
+        },
+        {
+          "shop_group_id": "set_cloth",
+          "sub_tab_id": 5250,
+          "sub_tab_idx": 1,
+          "name_vng_2015": "Bộ Tóc+Mũ",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["set_cloth"],
+          "slot_types": ["hair_hat"],
+          "ItemTypeIDs": [19],
+          "InventoryGroupIDs": [5]
+        },
+        {
+          "shop_group_id": "set_21",
+          "sub_tab_id": 5251,
+          "sub_tab_idx": 2,
+          "name_vng_2015": "Bộ Mặt+Áo",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["set_21"],
+          "slot_types": ["set_21"],
+          "ItemTypeIDs": [19],
+          "InventoryGroupIDs": [5]
+        }
       ]
     },
     {
@@ -65,17 +186,80 @@
       "name_vng_2015": "N.VẬT",
       "ida_string_table": "0xBF4852 (Character00..Character06)",
       "sub_tabs": [
-        {"shop_group_id": "char_bomb", "sub_tab_id": 5150, "sub_tab_idx": 0, "name_vng_2013": "Bóng nước", "name_vng_2015": "Bom", "slot_types": ["bomb_skin"], "ItemTypeIDs": [28], "InventoryGroupIDs": [9]},
-        {"shop_group_id": "char_character", "sub_tab_id": 5151, "sub_tab_idx": 1, "name_vng_2013": "Nhân vật", "name_vng_2015": "N.Vật", "slot_types": ["character"], "ItemTypeIDs": [16], "InventoryGroupIDs": [6]},
-        {"shop_group_id": "char_hair", "sub_tab_id": 5152, "sub_tab_idx": 2, "name_vng_2013": "Tóc", "name_vng_2015": "Tóc", "slot_types": ["hair"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "char_hat", "sub_tab_id": 5153, "sub_tab_idx": 3, "name_vng_2013": "Mũ", "name_vng_2015": "Mũ", "slot_types": ["hat"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "char_upper", "sub_tab_id": 5154, "sub_tab_idx": 4, "name_vng_2013": "Y phục", "name_vng_2015": "Áo", "slot_types": ["upper"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "char_body_acc", "sub_tab_id": 5155, "sub_tab_idx": 5, "name_vng_2013": "Phụ kiện", "name_vng_2015": "P.Kiện", "slot_types": ["body_acc"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "char_face", "sub_tab_id": 5156, "sub_tab_idx": 6, "name_vng_2013": "Mặt", "name_vng_2015": "Mặt", "slot_types": ["face"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "char_glasses", "sub_tab_id": 5157, "sub_tab_idx": 7, "name_vng_2013": "Kính", "name_vng_2015": "Kính", "slot_types": ["glasses"], "ItemTypeIDs": [19], "InventoryGroupIDs": [5]},
-        {"shop_group_id": "char_back", "sub_tab_id": 5158, "sub_tab_idx": 8, "name_vng_2013": "Cánh", "name_vng_2015": "Cánh", "slot_types": ["wings"], "ItemTypeIDs": [12], "InventoryGroupIDs": [10]},
-        {"shop_group_id": "char_emotion", "sub_tab_id": 5159, "sub_tab_idx": 9, "name_vng_2013": "Biểu hiện", "name_vng_2015": "Cảm Xúc", "slot_types": ["emotion"], "ItemTypeIDs": [3], "InventoryGroupIDs": [8]},
-        {"shop_group_id": "char_effect", "sub_tab_id": 5160, "sub_tab_idx": 10, "name_vng_2013": "Hiệu ứng", "name_vng_2015": "H.Ứng", "slot_types": ["char_deco"], "ItemTypeIDs": [12, 10, 29], "InventoryGroupIDs": [9, 10]}
+        {
+          "shop_group_id": "char_all",
+          "sub_tab_id": 5149,
+          "sub_tab_idx": 0,
+          "name_vng_2015": "Tất Cả",
+          "filter_mode": "tab_all",
+          "source_sub_tabs": ["char_character", "char_bomb", "char_hat", "char_hair", "char_face", "char_glasses", "char_upper", "char_body_acc", "char_back", "char_effect", "char_emotion"],
+          "slot_types": ["character", "bomb_skin", "hat", "hair", "face", "glasses", "upper", "body_acc", "wings", "char_deco", "emotion"],
+          "ItemTypeIDs": [3, 10, 12, 16, 19, 28, 29],
+          "InventoryGroupIDs": [5, 6, 8, 9, 10]
+        },
+        {
+          "shop_group_id": "char_character",
+          "sub_tab_id": 5151,
+          "sub_tab_idx": 1,
+          "name_vng_2013": "Nhân vật",
+          "name_vng_2015": "N.Vật",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["char_character"],
+          "slot_types": ["character"],
+          "ItemTypeIDs": [16],
+          "InventoryGroupIDs": [6]
+        },
+        {
+          "shop_group_id": "char_bomb",
+          "sub_tab_id": 5150,
+          "sub_tab_idx": 2,
+          "name_vng_2013": "Bóng nước",
+          "name_vng_2015": "Bóng",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["char_bomb"],
+          "slot_types": ["bomb_skin"],
+          "ItemTypeIDs": [28],
+          "InventoryGroupIDs": [9]
+        },
+        {
+          "shop_group_id": "char_head",
+          "sub_tab_id": 5152,
+          "sub_tab_idx": 3,
+          "name_vng_2013": "Mũ/Tóc/Kính",
+          "name_vng_2015": "Mũ/Tóc/Kính",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["char_hat", "char_hair", "char_face", "char_glasses"],
+          "slot_types": ["hat", "hair", "face", "glasses"],
+          "ItemTypeIDs": [19],
+          "InventoryGroupIDs": [5],
+          "notes": "Gộp Tóc + Mũ + Mặt + Kính để tab con luôn nằm gọn 1 hàng"
+        },
+        {
+          "shop_group_id": "char_outfit",
+          "sub_tab_id": 5154,
+          "sub_tab_idx": 4,
+          "name_vng_2013": "Áo/Phụ kiện",
+          "name_vng_2015": "Áo/P.Kiện",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["char_upper", "char_body_acc"],
+          "slot_types": ["upper", "body_acc"],
+          "ItemTypeIDs": [19],
+          "InventoryGroupIDs": [5],
+          "notes": "Gộp Y phục + Phụ kiện thân"
+        },
+        {
+          "shop_group_id": "char_deco",
+          "sub_tab_id": 5158,
+          "sub_tab_idx": 5,
+          "name_vng_2013": "Cánh/Hiệu ứng",
+          "name_vng_2015": "Cánh/H.Ứng",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": ["char_back", "char_effect", "char_emotion"],
+          "slot_types": ["wings", "char_deco", "emotion"],
+          "ItemTypeIDs": [3, 10, 12, 29],
+          "InventoryGroupIDs": [8, 9, 10],
+          "notes": "Gộp Cánh + Hiệu ứng + Biểu hiện"
+        }
       ]
     },
     {
@@ -87,13 +271,41 @@
       "name_vng_2015": "Ô CHỨA",
       "ida_string_table": "0xBF4403 (Slot00..Slot06)",
       "sub_tabs": [
-        {"shop_group_id": "slot_bg", "sub_tab_id": 5200, "sub_tab_idx": 0, "name_vng_2015": "Nền", "slot_types": ["slot_bg"], "ItemTypeIDs": [18], "InventoryGroupIDs": [9]},
-        {"shop_group_id": "slot_flag", "sub_tab_id": 5201, "sub_tab_idx": 1, "name_vng_2015": "Cờ", "slot_types": ["slot_flag", "flag"], "ItemTypeIDs": [14], "InventoryGroupIDs": [10]},
-        {"shop_group_id": "slot_deco", "sub_tab_id": 5202, "sub_tab_idx": 2, "name_vng_2015": "Trang trí", "slot_types": ["char_deco", "id_deco"], "ItemTypeIDs": [12], "InventoryGroupIDs": [10]},
-        {"shop_group_id": "slot_border", "sub_tab_id": 5203, "sub_tab_idx": 3, "name_vng_2015": "Viền", "slot_types": ["slot_frame", "id_deco"], "ItemTypeIDs": [18], "InventoryGroupIDs": [9]},
-        {"shop_group_id": "slot_ring", "sub_tab_id": 5204, "sub_tab_idx": 4, "name_vng_2015": "Kèn hiệu", "slot_types": ["slot_horn"], "ItemTypeIDs": [], "InventoryGroupIDs": []},
-        {"shop_group_id": "slot_grade", "sub_tab_id": 5205, "sub_tab_idx": 5, "name_vng_2015": "Cấp bậc", "slot_types": [], "ItemTypeIDs": [28], "InventoryGroupIDs": [9]},
-        {"shop_group_id": "slot_fanfare", "sub_tab_id": 5206, "sub_tab_idx": 6, "name_vng_2015": "Hiệu ứng", "slot_types": ["fanfare"], "ItemTypeIDs": [], "InventoryGroupIDs": [9]}
+        {
+          "shop_group_id": "slot_all",
+          "sub_tab_id": 5199,
+          "sub_tab_idx": 0,
+          "name_vng_2015": "Tất Cả",
+          "filter_mode": "tab_all",
+          "source_sub_tabs": ["slot_bg"],
+          "slot_types": ["id_deco", "slot_bg", "slot_flag", "flag", "slot_frame", "slot_horn", "fanfare"],
+          "ItemTypeIDs": [12, 14, 18, 28],
+          "InventoryGroupIDs": [9, 10]
+        },
+        {
+          "shop_group_id": "slot_bg",
+          "sub_tab_id": 5200,
+          "sub_tab_idx": 1,
+          "name_vng_2015": "Khung IDDeco",
+          "filter_mode": "code_prefix",
+          "code_prefix": "IDDeco/IDDeco",
+          "source_sub_tabs": ["slot_bg"],
+          "slot_types": ["id_deco", "slot_bg", "slot_frame"],
+          "ItemTypeIDs": [18],
+          "InventoryGroupIDs": [9]
+        },
+        {
+          "shop_group_id": "slot_shop",
+          "sub_tab_id": 5201,
+          "sub_tab_idx": 2,
+          "name_vng_2015": "Khung Shop",
+          "filter_mode": "code_prefix",
+          "code_prefix": "IDDeco/Shop_IDDeco",
+          "source_sub_tabs": ["slot_bg"],
+          "slot_types": ["id_deco"],
+          "ItemTypeIDs": [18],
+          "InventoryGroupIDs": [9]
+        }
       ]
     }
   ],

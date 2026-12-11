@@ -93,6 +93,8 @@ func _load_asset_tables() -> void:
 		if parsed_mock is Dictionary:
 			ctx.load_mock_accounts_dict(parsed_mock as Dictionary)
 
+	ctx.ensure_shop_catalog_loaded()
+
 
 func _discover_maps() -> void:
 	_available_maps.clear()
