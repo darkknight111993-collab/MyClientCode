@@ -202,9 +202,9 @@ func _run_step(step_id: int) -> void:
 							elif t == 17:
 								ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_SPACE)
 						_main_node._process(0.05)
-					_check(mc.tick_count >= 25,
-						"Match stepped %d ticks without crash" % mc.tick_count,
-						"Match tick_count too low (%d)" % mc.tick_count)
+					_check(mc.sim_tick_index >= 25,
+						"Match stepped %d ticks without crash" % mc.sim_tick_index,
+						"Match sim_tick_index too low (%d)" % mc.sim_tick_index)
 
 		7:
 			print("[SMOKE][STEP 7] Back to Lobby + Additional StageRouter Stages")

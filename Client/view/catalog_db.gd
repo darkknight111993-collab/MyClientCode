@@ -251,47 +251,58 @@ func _get_sprite_meta(sprite_rel: String) -> Dictionary:
 		clean_rel = clean_rel.substr(1)
 	for group in TABLE_GROUPS:
 		var group_root: String = ASSETS_ROOT + "/" + group
-		var base_dir: String = group_root + "/" + clean_rel
-		var loaded: Dictionary = _try_load_sprite_dir(base_dir)
-		if not loaded.is_empty():
-			_sprite_cache[sprite_rel] = loaded
-			return loaded
-		# Standalone PNG/BMP directly inside group (e.g., LoginStage/CAStage.png)
-		var standalone: Dictionary = _try_load_standalone_image(base_dir)
-		if not standalone.is_empty():
-			_sprite_cache[sprite_rel] = standalone
-			return standalone
-		# Case-insensitive path walk for unpacked folders with different casing
-		var ci_path: String = _resolve_case_insensitive_path(group_root, clean_rel)
-		if not ci_path.is_empty() and ci_path != base_dir:
-			var ci_loaded: Dictionary = _try_load_sprite_dir(ci_path)
-			if not ci_loaded.is_empty():
-				_sprite_cache[sprite_rel] = ci_loaded
-				return ci_loaded
-			var ci_standalone: Dictionary = _try_load_standalone_image(ci_path)
-			if not ci_standalone.is_empty():
-				_sprite_cache[sprite_rel] = ci_standalone
-				return ci_standalone
+		# Always resolve exact disk casing first to avoid Windows Godot Case Mismatch warnings
+		var exact_path: String = _resolve_case_insensitive_path(group_root, clean_rel)
+		if not exact_path.is_empty():
+			var loaded: Dictionary = _try_load_sprite_dir(exact_path)
+			if not loaded.is_empty():
+				_sprite_cache[sprite_rel] = loaded
+				return loaded
+			var standalone: Dictionary = _try_load_standalone_image(exact_path)
+			if not standalone.is_empty():
+				_sprite_cache[sprite_rel] = standalone
+				return standalone
 	_sprite_cache[sprite_rel] = {}
 	return {}
 
 
+static func _is_supported_image_file(fn: String) -> bool:
+	var fl: String = fn.to_lower()
+	return (
+		fl.ends_with(".png")
+		or fl.ends_with(".jpg")
+		or fl.ends_with(".jpeg")
+		or fl.ends_with(".bmp")
+		or fl.ends_with(".tga")
+		or fl.ends_with(".webp")
+	)
+
+
 static func _try_load_sprite_dir(base_dir: String) -> Dictionary:
-	var json_path: String = base_dir + "/sprite.json"
-	if FileAccess.file_exists(json_path):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
-		if parsed is Dictionary:
-			var meta: Dictionary = parsed as Dictionary
-			meta["_base_dir"] = base_dir
-			return meta
+	for jname: String in ["sprite.json", "image.json", "bitmap.json", "meta.json"]:
+		var json_path: String = base_dir + "/" + jname
+		if FileAccess.file_exists(json_path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+			if parsed is Dictionary:
+				var meta: Dictionary = parsed as Dictionary
+				var raw_frames: Variant = meta.get("frames", null)
+				if raw_frames is Array and not (raw_frames as Array).is_empty():
+					meta["_base_dir"] = base_dir
+					return meta
+				var single_file: String = str(meta.get("file", meta.get("image", ""))).strip_edges()
+				if not single_file.is_empty() and FileAccess.file_exists(base_dir + "/" + single_file):
+					var off_v: Variant = meta.get("offset", [0, 0])
+					return {
+						"_base_dir": base_dir,
+						"frames": [{"file": single_file, "offset": off_v if off_v is Array else [0, 0]}],
+					}
 	var dir := DirAccess.open(base_dir)
 	if dir == null:
 		return {}
 	var files: PackedStringArray = dir.get_files()
 	var img_files: Array[String] = []
 	for fn: String in files:
-		var fl: String = fn.to_lower()
-		if fl.ends_with(".png") or fl.ends_with(".bmp") or fl.ends_with(".webp"):
+		if _is_supported_image_file(fn):
 			img_files.append(fn)
 	if img_files.is_empty():
 		return {}
@@ -309,15 +320,13 @@ static func _try_load_sprite_dir(base_dir: String) -> Dictionary:
 
 
 static func _try_load_standalone_image(base_path_no_ext: String) -> Dictionary:
-	for ext: String in ["", ".png", ".PNG", ".bmp", ".BMP", ".webp"]:
+	for ext: String in ["", ".png", ".PNG", ".jpg", ".JPG", ".jpeg", ".bmp", ".BMP", ".tga", ".TGA", ".webp"]:
 		var candidate: String = base_path_no_ext + ext
-		if FileAccess.file_exists(candidate):
-			var lower: String = candidate.to_lower()
-			if lower.ends_with(".png") or lower.ends_with(".bmp") or lower.ends_with(".webp"):
-				return {
-					"_base_dir": candidate.get_base_dir(),
-					"frames": [{"file": candidate.get_file(), "offset": [0, 0]}],
-				}
+		if FileAccess.file_exists(candidate) and _is_supported_image_file(candidate):
+			return {
+				"_base_dir": candidate.get_base_dir(),
+				"frames": [{"file": candidate.get_file(), "offset": [0, 0]}],
+			}
 	return {}
 
 
@@ -343,7 +352,7 @@ static func _resolve_case_insensitive_path(root_dir: String, rel_path: String) -
 		if i == parts.size() - 1:
 			for fn: String in d.get_files():
 				var fl: String = fn.to_lower()
-				if fl == target_lower or fl == target_lower + ".png" or fl == target_lower + ".bmp":
+				if fl == target_lower or (_is_supported_image_file(fn) and fn.get_basename().to_lower() == target_lower):
 					return cur + "/" + fn
 		return ""
 	return cur

@@ -1,0 +1,175 @@
+# @orig_class: CCoupleWnd, CCoupleManager, CCoupleProposeDlg, CCoupleProposeMsgDlg, CCoupleNeedRingDlg, CCoupleRingNameDlg, CCoupleMatchPopup, CCoupleCongratulateDlg, CCoupleAnniversaryCongratulateDlg, CFreeCoupleReqDlg, CFreeCoupleResDlg, COneTimeCoupleDlg, COneTimeCoupleReqDlg, COneTimeCoupleResDlg, CCmdGlobalCheckCoupleMsg, CCmdStageShowFreeCoupleDialog
+# @port_phase: P5_SOCIAL_MODES
+class_name CoupleDlgView
+extends CAUIPanel
+
+# Authentic Crazy Arcade Couple / Marriage & Ring Window mirroring:
+#   - CCoupleWnd / CCoupleManager / CCoupleMatchPopup
+#   - CCoupleProposeDlg / CCoupleProposeMsgDlg / CCoupleNeedRingDlg / CCoupleRingNameDlg
+#   - CFreeCoupleReqDlg / CFreeCoupleResDlg / COneTimeCoupleDlg / CCoupleAnniversaryCongratulateDlg
+
+signal couple_proposed(partner_name: String, ring_name: String, message: String)
+signal couple_broken
+signal dialog_closed
+
+const CMD_PROPOSE: int = 9751
+const CMD_BREAKUP: int = 9752
+const CMD_CLOSE: int = 9753
+
+var ctx: AppContext = null
+var img_lib: CAImageLib = null
+var partner_name: String = ""
+var ring_name: String = "Nhẫn Kim Cương Boom"
+var couple_level: int = 1
+var heart_points: int = 120
+
+var _summary_lbl: Label = null
+var _heart_bar: CACtrlBarSlider = null
+var _edit_partner: CACtrlEdit = null
+var _edit_ring: CACtrlEdit = null
+var _edit_msg: CACtrlEdit = null
+var _status_lbl: Label = null
+
+
+func _init() -> void:
+	super._init(9750, Vector2(150.0, 96.0), Vector2(500.0, 396.0))
+	visible = false
+	draw_fallback_frame = false
+	_build_ui()
+	command_received.connect(_on_command)
+
+
+func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
+	ctx = p_ctx
+	img_lib = p_img_lib
+	_refresh_ui()
+
+
+func open_couple() -> void:
+	_refresh_ui()
+	visible = true
+	move_spring_to(Vector2(150.0, 96.0), Vector2(150.0, 68.0))
+
+
+func close_dialog() -> void:
+	visible = false
+	dialog_closed.emit()
+
+
+func _refresh_ui() -> void:
+	var me: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player1"
+	if _summary_lbl != null:
+		if partner_name.is_empty():
+			_summary_lbl.text = "Nhân vật: %s — Hiện đang độc thân.\nNhập tên đối phương và tên nhẫn để cầu hôn ghép đôi (CCoupleProposeDlg)!" % me
+		else:
+			_summary_lbl.text = "Cặp đôi: %s ♥ %s\nNhẫn đôi: %s  |  Cấp Đôi: Lv.%d (%d Điểm Trái Tim)" % [
+				me, partner_name, ring_name, couple_level, heart_points
+			]
+	if _heart_bar != null:
+		_heart_bar.set_bar_value(clampf(float(heart_points % 500) / 5.0, 0.0, 100.0), false)
+
+
+func _build_ui() -> void:
+	var frame := PanelContainer.new()
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(frame)
+	add_child(frame)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	frame.add_child(vb)
+
+	vb.add_child(CAOrigUI.make_dialog_header("CẶP ĐÔI & NHẪN KẾT ĐÔI (CCoupleWnd)", Callable(self, "close_dialog")))
+
+	var inner := PanelContainer.new()
+	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(inner)
+	vb.add_child(inner)
+
+	var ivb := VBoxContainer.new()
+	ivb.add_theme_constant_override("separation", 8)
+	inner.add_child(ivb)
+
+	_summary_lbl = Label.new()
+	_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	CAOrigUI.style_label_body(_summary_lbl, 12, Color(0.66, 0.14, 0.36))
+	ivb.add_child(_summary_lbl)
+
+	_heart_bar = CACtrlBarSlider.new(9754, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(440.0, 16.0))
+	_heart_bar.fill_color = Color(0.96, 0.34, 0.56, 0.98)
+	_heart_bar.show_percent_text = true
+	ivb.add_child(_heart_bar)
+
+	_edit_partner = _add_row(ivb, "Tên người ấy:", 9755, "vd: test02")
+	_edit_ring = _add_row(ivb, "Tên Nhẫn Đôi:", 9756, "Nhẫn Kim Cương Boom")
+	_edit_msg = _add_row(ivb, "Lời cầu hôn:", 9757, "Cùng chơi Boom với mình nhé!")
+
+	_status_lbl = Label.new()
+	_status_lbl.text = "Ghép đôi nhận thêm +20% EXP & Lucci khi chơi chung phòng."
+	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.14, 0.36, 0.68))
+	ivb.add_child(_status_lbl)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 10)
+	vb.add_child(btn_row)
+
+	var btn_prop := CACtrlButton.new(CMD_PROPOSE, Vector2.ZERO)
+	btn_prop.bind_sprite(null, [], Vector2.ZERO, "CẦU HÔN / GHÉP ĐÔI", Vector2(166.0, 32.0), "gold", false)
+	btn_prop.command_triggered.connect(_on_command)
+	btn_row.add_child(btn_prop)
+
+	var btn_brk := CACtrlButton.new(CMD_BREAKUP, Vector2.ZERO)
+	btn_brk.bind_sprite(null, [], Vector2.ZERO, "HỦY CẶP ĐÔI", Vector2(124.0, 32.0), "red", false)
+	btn_brk.command_triggered.connect(_on_command)
+	btn_row.add_child(btn_brk)
+
+	var btn_close := CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)
+	btn_close.bind_sprite(null, [], Vector2.ZERO, "ĐÓNG", Vector2(96.0, 32.0), "blue", false)
+	btn_close.command_triggered.connect(_on_command)
+	btn_row.add_child(btn_close)
+
+
+func _add_row(parent: VBoxContainer, lbl: String, cid: int, ph: String) -> CACtrlEdit:
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 6)
+	parent.add_child(hb)
+	var l := Label.new()
+	l.text = lbl
+	l.custom_minimum_size = Vector2(104.0, 0.0)
+	CAOrigUI.style_label_body(l, 12, CAOrigUI.COL_TEXT_NAVY)
+	hb.add_child(l)
+	var ed := CACtrlEdit.new(cid, 48, false)
+	ed.placeholder_text = ph
+	ed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ed.custom_minimum_size = Vector2(0.0, 26.0)
+	ed.apply_orig_style(false, 12)
+	hb.add_child(ed)
+	return ed
+
+
+func _on_command(cid: int) -> void:
+	if cid == CMD_CLOSE:
+		close_dialog()
+	elif cid == CMD_PROPOSE:
+		var pn: String = _edit_partner.text.strip_edges() if _edit_partner != null else ""
+		var rn: String = _edit_ring.text.strip_edges() if _edit_ring != null else ""
+		var msg: String = _edit_msg.text.strip_edges() if _edit_msg != null else ""
+		if pn.is_empty():
+			if _status_lbl != null:
+				_status_lbl.text = "Vui lòng nhập tên nhân vật để cầu hôn."
+			return
+		partner_name = pn
+		ring_name = rn if not rn.is_empty() else "Nhẫn Kim Cương Boom"
+		couple_level = maxi(1, couple_level)
+		heart_points += 100
+		_refresh_ui()
+		if _status_lbl != null:
+			_status_lbl.text = "Chúc mừng! Đã ghép đôi thành công với %s!" % partner_name
+		couple_proposed.emit(partner_name, ring_name, msg)
+	elif cid == CMD_BREAKUP:
+		partner_name = ""
+		_refresh_ui()
+		if _status_lbl != null:
+			_status_lbl.text = "Đã hủy trạng thái cặp đôi."
+		couple_broken.emit()

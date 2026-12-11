@@ -1,0 +1,139 @@
+# @orig_class: CUIItemSlot, CCtrlInner, CCtrlPosition
+# @port_phase: P2_UI_CORE
+class_name CACtrlSlotLayout
+extends Control
+
+# Mirrors CUIItemSlot (Client/sim/ui/ui_item_slot.gd) + CCtrlInner / CCtrlPosition layout anchors.
+# Reusable item/equipment/shop/quickbar slot with icon rendering, stack count, lock badge, and gold selection frame.
+
+signal slot_clicked(slot_index: int, item_id: int)
+signal slot_double_clicked(slot_index: int, item_id: int)
+signal slot_hovered(slot_index: int, item_id: int, is_entering: bool)
+
+var slot_index: int = 0
+var sim_slot: UIItemSlot = null
+var icon_renderer: CAIconRenderer = null
+var bg_sprite: CAImageResource = null
+
+var item_id: int = -1
+var stack_count: int = 0
+var locked: bool = false
+var selected: bool = false
+var hovered: bool = false
+var icon_rel_path: String = ""
+var inner_padding: Vector2 = Vector2(4.0, 4.0)
+
+
+func _init(p_slot_index: int = 0, p_size: Vector2 = Vector2(48.0, 48.0)) -> void:
+	slot_index = p_slot_index
+	size = p_size
+	custom_minimum_size = p_size
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	mouse_entered.connect(_on_mouse_enter)
+	mouse_exited.connect(_on_mouse_exit)
+
+
+func bind_sim_slot(p_sim: UIItemSlot, p_icon_renderer: CAIconRenderer = null, p_icon_path: String = "") -> void:
+	sim_slot = p_sim
+	icon_renderer = p_icon_renderer
+	icon_rel_path = p_icon_path
+	sync_from_sim()
+
+
+func sync_from_sim() -> void:
+	if sim_slot != null:
+		item_id = sim_slot.item_id
+		stack_count = sim_slot.stack_count
+		locked = sim_slot.locked
+		selected = sim_slot.selected
+	queue_redraw()
+
+
+func set_slot_item(p_item_id: int, p_count: int = 1, p_icon_path: String = "") -> void:
+	item_id = p_item_id
+	stack_count = maxi(0, p_count)
+	if not p_icon_path.is_empty():
+		icon_rel_path = p_icon_path
+	if sim_slot != null:
+		sim_slot.set_item(item_id, stack_count)
+	queue_redraw()
+
+
+func clear_slot() -> void:
+	item_id = -1
+	stack_count = 0
+	selected = false
+	icon_rel_path = ""
+	if sim_slot != null:
+		sim_slot.clear_item()
+	queue_redraw()
+
+
+# Mirrors CCtrlPosition / CCtrlInner relative placement inside a parent container
+static func place_inner(ctrl: Control, parent_size: Vector2, anchor_ratio: Vector2, offset: Vector2 = Vector2.ZERO) -> void:
+	if ctrl == null:
+		return
+	ctrl.position = Vector2(
+		parent_size.x * anchor_ratio.x - ctrl.size.x * anchor_ratio.x + offset.x,
+		parent_size.y * anchor_ratio.y - ctrl.size.y * anchor_ratio.y + offset.y
+	)
+
+
+func _on_mouse_enter() -> void:
+	hovered = true
+	queue_redraw()
+	slot_hovered.emit(slot_index, item_id, true)
+
+
+func _on_mouse_exit() -> void:
+	hovered = false
+	queue_redraw()
+	slot_hovered.emit(slot_index, item_id, false)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			if mb.double_click:
+				slot_double_clicked.emit(slot_index, item_id)
+			else:
+				slot_clicked.emit(slot_index, item_id)
+			accept_event()
+
+
+func _draw() -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	if bg_sprite != null and bg_sprite.is_valid():
+		var btex: Texture2D = bg_sprite.get_frame_texture(0)
+		if btex != null:
+			draw_texture_rect(btex, r, false)
+	else:
+		draw_rect(r, Color(0.10, 0.24, 0.50, 0.88), true)
+		draw_rect(r, Color(0.42, 0.72, 0.98, 0.90), false, 1.5)
+
+	var inner_pos: Vector2 = inner_padding
+	var inner_sz: Vector2 = Vector2(maxf(8.0, size.x - inner_padding.x * 2.0), maxf(8.0, size.y - inner_padding.y * 2.0))
+
+	if item_id >= 0 and stack_count > 0:
+		if icon_renderer != null:
+			icon_renderer.draw_icon(self, item_id, inner_pos, 0, inner_sz, icon_rel_path)
+		else:
+			draw_rect(Rect2(inner_pos, inner_sz), Color(0.24, 0.54, 0.92, 0.85), true)
+		if stack_count > 1:
+			var font: Font = ThemeDB.fallback_font
+			if font != null:
+				var cnt_str: String = "x%d" % stack_count
+				draw_string_outline(font, Vector2(4.0, size.y - 4.0), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0, 11, 2, Color(0.05, 0.08, 0.16))
+				draw_string(font, Vector2(4.0, size.y - 4.0), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0, 11, Color(1.0, 0.96, 0.74))
+
+	if locked:
+		draw_rect(r, Color(0.04, 0.08, 0.16, 0.52), true)
+		var font2: Font = ThemeDB.fallback_font
+		if font2 != null:
+			draw_string(font2, Vector2(0.0, size.y * 0.62), "LOCK", HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, Color(1.0, 0.72, 0.36))
+
+	if selected:
+		draw_rect(r, Color(1.0, 0.86, 0.18, 1.0), false, 2.5)
+	elif hovered:
+		draw_rect(r, Color(0.84, 0.96, 1.0, 0.95), false, 2.0)

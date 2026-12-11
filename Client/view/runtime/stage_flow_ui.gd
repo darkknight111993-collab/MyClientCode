@@ -73,40 +73,15 @@ var _create_mode_opt: OptionButton = null
 var _create_layout_preview_lbl: Label = null
 var _create_uidialog: UIDialog = null
 
-# Login controls (Original CLoginStage / CLoginStageChina 800x600 layout)
-var _login_bg_rect: TextureRect = null
-var _login_bg_frames: Array[Texture2D] = []
-var _login_bg_anim_idx: int = 0
-var _login_bg_anim_accum: float = 0.0
-var _login_fallback_logo: PanelContainer = null
-var _login_2p_guide_rect: TextureRect = null
-var _login_table_rect: TextureRect = null
-var _login_table_fallback: PanelContainer = null
-var _login_table_fallback_p2_lbl: Label = null
-var _login_has_bg_sprite: bool = false
-var _login_has_table_sprite: bool = false
-var _login_layout_is_china: bool = false
-var _login_has_pw_btn_sprite: bool = false
+var img_lib: CAImageLib = null
+var window_man_view: CAWindowManagerView = null
+var _login_view: LoginStageView = null
 
-var _mock_account_opt: OptionButton = null
-var _p2_mock_opt: OptionButton = null
+# Aliases into LoginStageView (for auth & smoke test compatibility)
 var _nick_edit: LineEdit = null
 var _pass_edit: LineEdit = null
 var _nick2_edit: LineEdit = null
 var _pass2_edit: LineEdit = null
-var _p2_row_box: VBoxContainer = null
-var _btn_mode_1p: Button = null
-var _btn_mode_2p: Button = null
-var _btn_login_pw: Button = null
-var _btn_login_new_id: Button = null
-var _btn_login_ok: Button = null
-var _btn_login_exit: Button = null
-var _btn_login_helper_toggle: Button = null
-var _login_helper_backdrop: ColorRect = null
-var _login_error_panel: PanelContainer = null
-var _login_scenario_lbl: Label = null
-var _login_keymap_lbl: Label = null
-var _login_error_lbl: Label = null
 var _save_id_check: CheckBox = null
 
 # Select Server controls
@@ -174,30 +149,24 @@ func _ready() -> void:
 	_build_map_select_modal()
 	_build_create_room_modal()
 
+	window_man_view = CAWindowManagerView.new()
+	add_child(window_man_view)
 
-func _process(delta: float) -> void:
-	if _login_root != null and _login_root.visible and _login_bg_frames.size() > 1 and _login_bg_rect != null:
-		_login_bg_anim_accum += delta
-		if _login_bg_anim_accum >= 0.14:
-			_login_bg_anim_accum = 0.0
-			_login_bg_anim_idx = (_login_bg_anim_idx + 1) % _login_bg_frames.size()
-			_login_bg_rect.texture = _login_bg_frames[_login_bg_anim_idx]
+
+func _process(_delta: float) -> void:
+	pass
 
 
 func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String], p_catalog: CatalogDB = null) -> void:
 	ctx = p_ctx
 	router = p_router
 	catalog = p_catalog
+	img_lib = CAImageLib.new(catalog)
 	available_maps = p_maps.duplicate()
 	if ctx != null and ctx.map_select_dlg != null:
 		ctx.map_select_dlg.load_catalog(available_maps)
-	if _nick_edit != null and ctx != null:
-		_nick_edit.text = ctx.player_name
-	if _nick2_edit != null and ctx != null:
-		_nick2_edit.text = ctx.player2_name
-	_refresh_login_assets()
-	_populate_mock_account_options()
-	_sync_login_mode_ui()
+	if _login_view != null:
+		_login_view.bind_context(ctx, img_lib, window_man_view)
 	_populate_map_theme_filter()
 	refresh_for_stage(router.current_stage if router != null else null)
 
@@ -206,14 +175,18 @@ func has_open_modal() -> bool:
 	return (
 		(_map_modal_backdrop != null and _map_modal_backdrop.visible)
 		or (_create_modal_backdrop != null and _create_modal_backdrop.visible)
-		or (_login_helper_backdrop != null and _login_helper_backdrop.visible)
+		or (_login_view != null and _login_view.is_helper_modal_open())
+		or (window_man_view != null and window_man_view.has_open_modal())
 	)
 
 
 func close_active_modal() -> void:
 	_close_map_modal()
 	_close_create_modal()
-	_close_login_helper_modal()
+	if _login_view != null:
+		_login_view.close_helper_modal()
+	if window_man_view != null:
+		window_man_view.close_all_modals()
 
 
 func refresh_for_stage(stage: Stage) -> void:
@@ -224,8 +197,9 @@ func refresh_for_stage(stage: Stage) -> void:
 	var sid: int = stage.stage_id
 	var show_flow: bool = (sid != StageEnums.EStageId.STAGE_GAME)
 	visible = show_flow
+	var login_has_bg: bool = _login_view != null and _login_view.has_bg_sprite
 	if _backdrop != null:
-		_backdrop.visible = show_flow and not (sid == StageEnums.EStageId.STAGE_LOGIN and _login_has_bg_sprite)
+		_backdrop.visible = show_flow and not (sid == StageEnums.EStageId.STAGE_LOGIN and login_has_bg)
 	if _login_root != null:
 		_login_root.visible = (sid == StageEnums.EStageId.STAGE_LOGIN)
 	if _server_root != null:
@@ -250,646 +224,38 @@ func refresh_for_stage(stage: Stage) -> void:
 
 
 # ==============================================================================
-# 1. LOGIN SCREEN (Original CLoginStage / CLoginStageChina 800x600 Layout)
-#    Assets: Client/Assets/fx/LoginStage/
-#      - CAStage            : (0, 0) 800x600 stage backdrop
-#      - Dlg2PGuide         : (169, 91) 2P guide banner (2P mode only)
-#      - Lo_LogTable00      : (188, 411) 1P login table  [China: Lo_LoginTable00 @ (172, 393)]
-#      - Lo_LogTable01      : (142, 411) 2P login table  [China: Lo_LoginTable01 @ (95, 393)]
-#      - Lo_Bt1P (6004)     : 1P (194, 435) / 2P (149, 435) [China: (178, 420) / (101, 420)]
-#      - Lo_Bt2P (6005)     : 1P (529, 435) / 2P (574, 435) [China: (538, 420) / (615, 420)]
-#      - Edit P1 ID (6000)  : 1P (408, 466) / 2P (363, 466) [China: (403, 478) / (286, 478)]
-#      - Edit P1 PW (6002)  : 1P (408, 491) / 2P (363, 491) [China: (403, 503) / (286, 503)]
-#      - Edit P2 ID (6001)  : 2P (456, 466)                 [China: (488, 478)]
-#      - Edit P2 PW (6003)  : 2P (456, 491)                 [China: (488, 503)]
-#      - Lo_BtLogPw (1005)  : (187, 558)
-#      - Lo_BtLogNewId(1001): (296, 558) [China: (240, 556)]
-#      - Lo_BtLogOk (1002)  : (405, 558) [China: (350, 556)]
-#      - Lo_BtLogExit (1003): (514, 558) [China: (460, 556)]
+# 1. LOGIN SCREEN (Ported 1:1 via LoginStageView -> P1_GFX + P2_UI_CORE + P3_1)
 # ==============================================================================
 func _build_login_screen() -> void:
-	_login_root = Control.new()
-	_login_root.position = Vector2.ZERO
-	_login_root.size = Vector2(800.0, 600.0)
-	add_child(_login_root)
-
-	# 1. Original full-screen backdrop (LoginStage/CAStage @ 0,0)
-	_login_bg_rect = TextureRect.new()
-	_login_bg_rect.position = Vector2.ZERO
-	_login_bg_rect.size = Vector2(800.0, 600.0)
-	_login_bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_login_bg_rect.stretch_mode = TextureRect.STRETCH_SCALE
-	_login_bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_login_bg_rect.visible = false
-	_login_root.add_child(_login_bg_rect)
-
-	# Fallback logo banner (ONLY visible when LoginStage/CAStage PNG is not unpacked)
-	_login_fallback_logo = PanelContainer.new()
-	_login_fallback_logo.position = Vector2(180.0, 72.0)
-	_login_fallback_logo.size = Vector2(440.0, 84.0)
-	_login_fallback_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_login_fallback_logo.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.08, 0.44, 0.88, 0.90), Color(1.0, 0.86, 0.22), 18, 4, 12, 8, 6))
-	_login_root.add_child(_login_fallback_logo)
-
-	var logo_vb := VBoxContainer.new()
-	logo_vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	_login_fallback_logo.add_child(logo_vb)
-
-	var logo_title := Label.new()
-	logo_title.text = "BOOM ONLINE"
-	logo_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(logo_title, 30, Color(1.0, 0.90, 0.20))
-	logo_vb.add_child(logo_title)
-
-	var logo_sub := Label.new()
-	logo_sub.text = "CRAZY ARCADE — LoginStage"
-	logo_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(logo_sub, 12, Color(0.88, 0.97, 1.0))
-	logo_vb.add_child(logo_sub)
-
-	# 2. Original 2P guide banner (LoginStage/Dlg2PGuide @ 169, 91 in 2P mode)
-	_login_2p_guide_rect = TextureRect.new()
-	_login_2p_guide_rect.position = Vector2(169.0, 91.0)
-	_login_2p_guide_rect.stretch_mode = TextureRect.STRETCH_KEEP
-	_login_2p_guide_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_login_2p_guide_rect.visible = false
-	_login_root.add_child(_login_2p_guide_rect)
-
-	# 3. Fallback login table container (ONLY visible if Lo_LogTable00/Lo_LoginTable00 PNG is missing)
-	_login_table_fallback = PanelContainer.new()
-	_login_table_fallback.position = Vector2(188.0, 411.0)
-	_login_table_fallback.size = Vector2(424.0, 126.0)
-	_login_table_fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	CAOrigUI.style_dialog_panel(_login_table_fallback)
-	_login_root.add_child(_login_table_fallback)
-
-	var fb_labels := Control.new()
-	fb_labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_login_table_fallback.add_child(fb_labels)
-
-	var fb_id_lbl := Label.new()
-	fb_id_lbl.text = "ID:"
-	fb_id_lbl.position = Vector2(148.0, 42.0)
-	CAOrigUI.style_label_title(fb_id_lbl, 13, Color(1.0, 0.98, 0.88))
-	fb_labels.add_child(fb_id_lbl)
-
-	var fb_pw_lbl := Label.new()
-	fb_pw_lbl.text = "PW:"
-	fb_pw_lbl.position = Vector2(142.0, 67.0)
-	CAOrigUI.style_label_title(fb_pw_lbl, 13, Color(1.0, 0.98, 0.88))
-	fb_labels.add_child(fb_pw_lbl)
-
-	_login_table_fallback_p2_lbl = Label.new()
-	_login_table_fallback_p2_lbl.text = "1P  |  2P"
-	_login_table_fallback_p2_lbl.position = Vector2(180.0, 14.0)
-	_login_table_fallback_p2_lbl.visible = false
-	CAOrigUI.style_label_title(_login_table_fallback_p2_lbl, 12, Color(1.0, 0.92, 0.45))
-	fb_labels.add_child(_login_table_fallback_p2_lbl)
-
-	# 4. Original login table sprite (LoginStage/Lo_LogTable00 & Lo_LogTable01)
-	_login_table_rect = TextureRect.new()
-	_login_table_rect.position = Vector2(188.0, 411.0)
-	_login_table_rect.stretch_mode = TextureRect.STRETCH_KEEP
-	_login_table_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_login_table_rect.visible = false
-	_login_root.add_child(_login_table_rect)
-
-	# 5. Original 1P / 2P mode buttons (Lo_Bt1P = 6004, Lo_Bt2P = 6005)
-	_btn_mode_1p = Button.new()
-	_btn_mode_1p.position = Vector2(194.0, 435.0)
-	_btn_mode_1p.pressed.connect(func() -> void:
-		if ctx != null:
-			ctx.set_local_player_count(1)
-		_sync_login_mode_ui()
-	)
-	_login_root.add_child(_btn_mode_1p)
-
-	_btn_mode_2p = Button.new()
-	_btn_mode_2p.position = Vector2(529.0, 435.0)
-	_btn_mode_2p.pressed.connect(func() -> void:
-		if ctx != null:
-			ctx.set_local_player_count(2)
-		_sync_login_mode_ui()
-	)
-	_login_root.add_child(_btn_mode_2p)
-
-	# 6. Original CUIEdit inputs (6000 P1 ID, 6002 P1 PW, 6001 P2 ID, 6003 P2 PW)
-	_nick_edit = LineEdit.new()
-	_nick_edit.text = "test01"
-	_nick_edit.max_length = 24
-	_nick_edit.placeholder_text = "ID"
-	_nick_edit.text_submitted.connect(func(_t: String) -> void: _on_login_pressed())
-	_nick_edit.gui_input.connect(func(ev: InputEvent) -> void: _on_login_edit_gui_input(ev, _nick_edit))
-	_login_root.add_child(_nick_edit)
-
-	_pass_edit = LineEdit.new()
-	_pass_edit.text = "123456"
-	_pass_edit.max_length = 24
-	_pass_edit.secret = true
-	_pass_edit.placeholder_text = "******"
-	_pass_edit.text_submitted.connect(func(_t: String) -> void: _on_login_pressed())
-	_pass_edit.gui_input.connect(func(ev: InputEvent) -> void: _on_login_edit_gui_input(ev, _pass_edit))
-	_login_root.add_child(_pass_edit)
-
-	_nick2_edit = LineEdit.new()
-	_nick2_edit.text = "test02"
-	_nick2_edit.max_length = 24
-	_nick2_edit.placeholder_text = "ID 2P"
-	_nick2_edit.visible = false
-	_nick2_edit.text_submitted.connect(func(_t: String) -> void: _on_login_pressed())
-	_nick2_edit.gui_input.connect(func(ev: InputEvent) -> void: _on_login_edit_gui_input(ev, _nick2_edit))
-	_login_root.add_child(_nick2_edit)
-
-	_pass2_edit = LineEdit.new()
-	_pass2_edit.text = "123456"
-	_pass2_edit.max_length = 24
-	_pass2_edit.secret = true
-	_pass2_edit.placeholder_text = "******"
-	_pass2_edit.visible = false
-	_pass2_edit.text_submitted.connect(func(_t: String) -> void: _on_login_pressed())
-	_pass2_edit.gui_input.connect(func(ev: InputEvent) -> void: _on_login_edit_gui_input(ev, _pass2_edit))
-	_login_root.add_child(_pass2_edit)
-
-	# 7. Original bottom action buttons: Lo_BtLogPw (1005), Lo_BtLogNewId (1001), Lo_BtLogOk (1002), Lo_BtLogExit (1003)
-	_btn_login_pw = Button.new()
-	_btn_login_pw.position = Vector2(187.0, 558.0)
-	_btn_login_pw.visible = false
-	_btn_login_pw.pressed.connect(func() -> void:
-		_show_login_notice("Mật khẩu mặc định tài khoản ảo test01..test10 là: 123456 (hoặc nhấn 'Tạo TK / TK Test')")
-	)
-	_login_root.add_child(_btn_login_pw)
-
-	_btn_login_new_id = Button.new()
-	_btn_login_new_id.position = Vector2(296.0, 558.0)
-	_btn_login_new_id.pressed.connect(_open_login_helper_modal)
-	_login_root.add_child(_btn_login_new_id)
-
-	_btn_login_ok = Button.new()
-	_btn_login_ok.position = Vector2(405.0, 558.0)
-	_btn_login_ok.pressed.connect(_on_login_pressed)
-	_login_root.add_child(_btn_login_ok)
-
-	_btn_login_exit = Button.new()
-	_btn_login_exit.position = Vector2(514.0, 558.0)
-	_btn_login_exit.pressed.connect(func() -> void:
+	_login_view = LoginStageView.new()
+	_login_view.login_requested.connect(_on_login_pressed)
+	_login_view.quick_play_requested.connect(_on_quick_play_pressed)
+	_login_view.exit_requested.connect(func() -> void:
 		if get_tree() != null:
 			get_tree().quit()
 	)
-	_login_root.add_child(_btn_login_exit)
-
-	# 8. Compact floating error/notice banner above the login table (hidden by default)
-	_login_error_panel = PanelContainer.new()
-	_login_error_panel.position = Vector2(150.0, 366.0)
-	_login_error_panel.size = Vector2(500.0, 32.0)
-	_login_error_panel.visible = false
-	_login_error_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.08, 0.14, 0.28, 0.90), Color(1.0, 0.78, 0.24), 8, 2, 10, 4, 2))
-	_login_root.add_child(_login_error_panel)
-
-	_login_error_lbl = Label.new()
-	_login_error_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_login_error_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_login_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_login_error_lbl, 12, Color(1.0, 0.90, 0.56))
-	_login_error_panel.add_child(_login_error_lbl)
-
-	# 9. Unobtrusive corner trigger for Offline Mock Accounts & Quick Play modal
-	_btn_login_helper_toggle = Button.new()
-	_btn_login_helper_toggle.text = "TK Test / Chơi nhanh"
-	_btn_login_helper_toggle.position = Vector2(648.0, 8.0)
-	_btn_login_helper_toggle.size = Vector2(144.0, 24.0)
-	_btn_login_helper_toggle.add_theme_font_size_override("font_size", 11)
-	_btn_login_helper_toggle.add_theme_stylebox_override("normal", CAOrigUI.make_box(Color(0.06, 0.22, 0.48, 0.72), Color(0.56, 0.84, 1.0, 0.85), 6, 1, 6, 2, 0))
-	_btn_login_helper_toggle.add_theme_stylebox_override("hover", CAOrigUI.make_box(Color(0.12, 0.36, 0.70, 0.90), Color(1.0, 0.86, 0.28), 6, 1, 6, 2, 0))
-	_btn_login_helper_toggle.add_theme_stylebox_override("pressed", CAOrigUI.make_box(Color(0.05, 0.18, 0.40, 0.95), Color(1.0, 0.86, 0.28), 6, 1, 6, 2, 0))
-	_btn_login_helper_toggle.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0))
-	_btn_login_helper_toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_btn_login_helper_toggle.pressed.connect(_open_login_helper_modal)
-	_login_root.add_child(_btn_login_helper_toggle)
-
-	# 10. Toggleable Offline Mock Account & Quick Play Helper Modal (hidden by default)
-	_build_login_helper_modal()
-	_refresh_login_assets()
-	_sync_login_mode_ui()
-
-
-func _build_login_helper_modal() -> void:
-	_login_helper_backdrop = ColorRect.new()
-	_login_helper_backdrop.position = Vector2.ZERO
-	_login_helper_backdrop.size = Vector2(800.0, 600.0)
-	_login_helper_backdrop.color = Color(0.02, 0.08, 0.18, 0.56)
-	_login_helper_backdrop.visible = false
-	_login_root.add_child(_login_helper_backdrop)
-
-	var dlg := PanelContainer.new()
-	dlg.position = Vector2(150.0, 120.0)
-	dlg.size = Vector2(500.0, 336.0)
-	CAOrigUI.style_dialog_panel(dlg)
-	_login_helper_backdrop.add_child(dlg)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	dlg.add_child(vb)
-
-	vb.add_child(CAOrigUI.make_dialog_header("TÀI KHOẢN TEST OFFLINE & CHƠI NHANH", Callable(self, "_close_login_helper_modal")))
-
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
-
-	var ivb := VBoxContainer.new()
-	ivb.add_theme_constant_override("separation", 6)
-	inner.add_child(ivb)
-
-	var lbl_mock := Label.new()
-	lbl_mock.text = "Chọn nhanh tài khoản ảo P1 (data/mock_accounts.json):"
-	CAOrigUI.style_label_body(lbl_mock, 12, Color(0.10, 0.34, 0.72))
-	ivb.add_child(lbl_mock)
-
-	_mock_account_opt = OptionButton.new()
-	_mock_account_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_mock_account_opt.custom_minimum_size = Vector2(0.0, 28.0)
-	_mock_account_opt.item_selected.connect(_on_mock_account_selected)
-	ivb.add_child(_mock_account_opt)
-
-	_p2_row_box = VBoxContainer.new()
-	_p2_row_box.add_theme_constant_override("separation", 4)
-	_p2_row_box.visible = false
-	ivb.add_child(_p2_row_box)
-
-	var lbl_id2 := Label.new()
-	lbl_id2.text = "Chọn nhanh tài khoản ảo P2 (Chế độ 2P cùng máy):"
-	CAOrigUI.style_label_body(lbl_id2, 12, Color(0.10, 0.36, 0.78))
-	_p2_row_box.add_child(lbl_id2)
-
-	_p2_mock_opt = OptionButton.new()
-	_p2_mock_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_p2_mock_opt.custom_minimum_size = Vector2(0.0, 28.0)
-	_p2_mock_opt.item_selected.connect(_on_p2_mock_selected)
-	_p2_row_box.add_child(_p2_mock_opt)
-
-	_login_scenario_lbl = Label.new()
-	_login_scenario_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_login_scenario_lbl, 11, Color(0.16, 0.42, 0.16))
-	ivb.add_child(_login_scenario_lbl)
-
-	_login_keymap_lbl = Label.new()
-	_login_keymap_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_login_keymap_lbl, 11, Color(0.10, 0.34, 0.64))
-	ivb.add_child(_login_keymap_lbl)
-
-	_save_id_check = CheckBox.new()
-	_save_id_check.text = "Lưu tên tài khoản cho lần sau"
-	_save_id_check.button_pressed = true
-	_save_id_check.add_theme_color_override("font_color", CAOrigUI.COL_TEXT_NAVY)
-	ivb.add_child(_save_id_check)
-
-	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 8)
-	vb.add_child(btn_row)
-
-	var btn_apply := Button.new()
-	btn_apply.text = "ÁP DỤNG & ĐĂNG NHẬP"
-	btn_apply.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_apply.custom_minimum_size = Vector2(0.0, 34.0)
-	CAOrigUI.style_button(btn_apply, "gold")
-	btn_apply.pressed.connect(func() -> void:
-		_close_login_helper_modal()
-		_on_login_pressed()
-	)
-	btn_row.add_child(btn_apply)
-
-	var btn_quick := Button.new()
-	btn_quick.text = "CHƠI NGAY OFFLINE"
-	btn_quick.custom_minimum_size = Vector2(170.0, 34.0)
-	CAOrigUI.style_button(btn_quick, "green")
-	btn_quick.pressed.connect(func() -> void:
-		_close_login_helper_modal()
-		_on_quick_play_pressed()
-	)
-	btn_row.add_child(btn_quick)
-
-
-func _open_login_helper_modal() -> void:
-	if _login_helper_backdrop != null:
-		_login_helper_backdrop.visible = true
-
-
-func _close_login_helper_modal() -> void:
-	if _login_helper_backdrop != null:
-		_login_helper_backdrop.visible = false
+	add_child(_login_view)
+	_login_root = _login_view
+	_nick_edit = _login_view.edit_p1_id
+	_pass_edit = _login_view.edit_p1_pw
+	_nick2_edit = _login_view.edit_p2_id
+	_pass2_edit = _login_view.edit_p2_pw
+	_save_id_check = _login_view._save_id_check
 
 
 func _show_login_notice(msg: String) -> void:
-	if _login_error_lbl != null:
-		_login_error_lbl.text = msg
-		_login_error_lbl.visible = true
-	if _login_error_panel != null:
-		_login_error_panel.visible = true
+	if _login_view != null:
+		_login_view.show_notice(msg)
 
 
 func _hide_login_notice() -> void:
-	if _login_error_lbl != null:
-		_login_error_lbl.visible = false
-	if _login_error_panel != null:
-		_login_error_panel.visible = false
-
-
-func _on_login_edit_gui_input(ev: InputEvent, source: LineEdit) -> void:
-	if not (ev is InputEventKey):
-		return
-	var kev: InputEventKey = ev as InputEventKey
-	if not kev.pressed or kev.echo:
-		return
-	var is_2p: bool = ctx != null and ctx.is_two_player_mode()
-	var chain: Array[LineEdit] = [_nick_edit, _pass_edit]
-	if is_2p and _nick2_edit != null and _pass2_edit != null:
-		chain.append(_nick2_edit)
-		chain.append(_pass2_edit)
-	var cur_i: int = chain.find(source)
-	if cur_i < 0:
-		return
-	# Original CLoginStage::OnKeyDown (0x008517E0): VK_UP (38) / VK_DOWN (40) cycle fields
-	if kev.keycode == KEY_DOWN:
-		var nxt: LineEdit = chain[(cur_i + 1) % chain.size()]
-		if nxt != null:
-			nxt.grab_focus()
-		get_viewport().set_input_as_handled()
-	elif kev.keycode == KEY_UP:
-		var prv: LineEdit = chain[(cur_i - 1 + chain.size()) % chain.size()]
-		if prv != null:
-			prv.grab_focus()
-		get_viewport().set_input_as_handled()
-
-
-func _refresh_login_assets() -> void:
-	if _login_root == null:
-		return
-	_login_bg_frames.clear()
-	_login_bg_anim_idx = 0
-	_login_bg_anim_accum = 0.0
-	_login_has_bg_sprite = false
-	_login_has_table_sprite = false
-	_login_layout_is_china = false
-	_login_has_pw_btn_sprite = false
-
-	# 1. Stage background: LoginStage/CAStage (fallback LoginStage/CAStage_Renew)
-	var bg_vis: Dictionary = CAOrigUI.try_load_orig_visual_candidates(catalog, [
-		"LoginStage/CAStage",
-		"LoginStage/CAStage_Renew",
-	], 0)
-	var bg_tex: Texture2D = bg_vis.get("texture", null) as Texture2D
-	if bg_tex != null and _login_bg_rect != null:
-		_login_has_bg_sprite = true
-		var bg_path: String = str(bg_vis.get("path", "LoginStage/CAStage"))
-		var fcount: int = catalog.get_sprite_frame_count(bg_path) if catalog != null else 1
-		for fi in range(maxi(1, mini(fcount, 32))):
-			var ft: Texture2D = CAOrigUI.try_load_orig_texture(catalog, bg_path, fi)
-			if ft != null:
-				_login_bg_frames.append(ft)
-		_login_bg_rect.texture = bg_tex
-		_login_bg_rect.visible = true
-	elif _login_bg_rect != null:
-		_login_bg_rect.visible = false
-
-	if _login_fallback_logo != null:
-		_login_fallback_logo.visible = not _login_has_bg_sprite
-
-	# 2. Detect standard CLoginStage (Lo_LogTable00) vs CLoginStageChina (Lo_LoginTable00)
-	var std_t0: Dictionary = CAOrigUI.try_load_orig_visual(catalog, "LoginStage/Lo_LogTable00", 0)
-	var cn_t0: Dictionary = CAOrigUI.try_load_orig_visual(catalog, "LoginStage/Lo_LoginTable00", 0)
-	if not std_t0.is_empty():
-		_login_has_table_sprite = true
-		_login_layout_is_china = false
-	elif not cn_t0.is_empty():
-		_login_has_table_sprite = true
-		_login_layout_is_china = true
-	else:
-		_login_has_table_sprite = false
-		_login_layout_is_china = false
-
-	# 3. 2P Guide banner (LoginStage/Dlg2PGuide @ 169, 91)
-	if _login_2p_guide_rect != null:
-		var gvis: Dictionary = CAOrigUI.try_load_orig_visual_candidates(catalog, [
-			"LoginStage/Dlg2PGuide",
-			"LoginStage/Dlg_2PGuide",
-		], 0)
-		var gtex: Texture2D = gvis.get("texture", null) as Texture2D
-		if gtex != null:
-			var goff: Vector2 = gvis.get("offset", Vector2.ZERO) as Vector2
-			_login_2p_guide_rect.texture = gtex
-			_login_2p_guide_rect.size = gtex.get_size()
-			_login_2p_guide_rect.position = Vector2(169.0, 91.0) + goff
-		else:
-			_login_2p_guide_rect.texture = null
-
-	# 4. Bottom action buttons (exact CLoginStage / CLoginStageChina positions)
-	var pos_pw := Vector2(187.0, 558.0)
-	var pos_new := Vector2(240.0, 556.0) if _login_layout_is_china else Vector2(296.0, 558.0)
-	var pos_ok := Vector2(350.0, 556.0) if _login_layout_is_china else Vector2(405.0, 558.0)
-	var pos_exit := Vector2(460.0, 556.0) if _login_layout_is_china else Vector2(514.0, 558.0)
-
-	if _btn_login_pw != null:
-		_login_has_pw_btn_sprite = CAOrigUI.apply_orig_sprite_button(
-			_btn_login_pw, catalog,
-			["LoginStage/Lo_BtLogPw", "LoginStage/Lo_BtFindPw"],
-			"Quên MK", Vector2(98.0, 30.0), "blue", pos_pw, true
-		)
-		_btn_login_pw.visible = _login_has_pw_btn_sprite and not _login_layout_is_china
-
-	if _btn_login_new_id != null:
-		CAOrigUI.apply_orig_sprite_button(
-			_btn_login_new_id, catalog,
-			["LoginStage/Lo_BtLogNewId"],
-			"Tài khoản", Vector2(98.0, 30.0), "blue", pos_new, true
-		)
-
-	if _btn_login_ok != null:
-		CAOrigUI.apply_orig_sprite_button(
-			_btn_login_ok, catalog,
-			["LoginStage/Lo_BtLogOk"],
-			"Đăng nhập", Vector2(98.0, 30.0), "gold", pos_ok, true
-		)
-
-	if _btn_login_exit != null:
-		CAOrigUI.apply_orig_sprite_button(
-			_btn_login_exit, catalog,
-			["LoginStage/Lo_BtLogExit"],
-			"Thoát", Vector2(98.0, 30.0), "red", pos_exit, true
-		)
-
-	# 5. Style input boxes (transparent over original sprite slots, crisp white box in fallback)
-	for le: LineEdit in [_nick_edit, _pass_edit, _nick2_edit, _pass2_edit]:
-		if le != null:
-			CAOrigUI.style_orig_transparent_edit(le, _login_has_table_sprite, 12)
-
-
-func _populate_mock_account_options() -> void:
-	if _mock_account_opt == null or _p2_mock_opt == null or ctx == null or ctx.mock_accounts == null:
-		return
-	_mock_account_opt.clear()
-	_p2_mock_opt.clear()
-	_mock_account_opt.add_item("-- Nhập tay (Tài khoản Khách) --", 0)
-	_p2_mock_opt.add_item("-- Nhập tay P2 --", 0)
-	var accs: Array[Dictionary] = ctx.mock_accounts.accounts
-	for i in range(accs.size()):
-		var a: Dictionary = accs[i]
-		var aid: String = str(a.get("account_id", ""))
-		var nick: String = str(a.get("nickname", aid))
-		var prof: Dictionary = a.get("profile", {}) as Dictionary
-		var lvl: int = int(prof.get("level", 1))
-		var role_tag: String = "[BỊ KHÓA]" if bool(a.get("banned", false)) else ("Lv.%d • %s" % [lvl, str(a.get("role", "PLAYER"))])
-		var label: String = "%s — %s (%s)" % [aid, nick, role_tag]
-		_mock_account_opt.add_item(label, i + 1)
-		if not bool(a.get("banned", false)):
-			_p2_mock_opt.add_item(label, i + 1)
-	if accs.size() >= 1:
-		_mock_account_opt.select(1)
-		_on_mock_account_selected(1)
-	if _p2_mock_opt.item_count >= 3:
-		_p2_mock_opt.select(2)
-		_on_p2_mock_selected(2)
-
-
-func _on_mock_account_selected(idx: int) -> void:
-	_hide_login_notice()
-	if idx <= 0 or ctx == null or ctx.mock_accounts == null:
-		if _login_scenario_lbl != null:
-			_login_scenario_lbl.text = "Kịch bản: Tự do nhập tên bất kỳ để vào chế độ Khách (không cần mật khẩu)."
-		return
-	var acc_idx: int = _mock_account_opt.get_item_id(idx) - 1
-	if acc_idx < 0 or acc_idx >= ctx.mock_accounts.accounts.size():
-		return
-	var a: Dictionary = ctx.mock_accounts.accounts[acc_idx]
-	if _nick_edit != null:
-		_nick_edit.text = str(a.get("account_id", ""))
-	if _pass_edit != null:
-		_pass_edit.text = str(a.get("password", "123456"))
-	if _login_scenario_lbl != null:
-		_login_scenario_lbl.text = "Kịch bản (%s): %s" % [str(a.get("nickname", "")), str(a.get("test_scenario", ""))]
-
-
-func _on_p2_mock_selected(idx: int) -> void:
-	if idx <= 0 or ctx == null or ctx.mock_accounts == null or _p2_mock_opt == null:
-		return
-	var acc_idx: int = _p2_mock_opt.get_item_id(idx) - 1
-	if acc_idx < 0 or acc_idx >= ctx.mock_accounts.accounts.size():
-		return
-	var a: Dictionary = ctx.mock_accounts.accounts[acc_idx]
-	if _nick2_edit != null:
-		_nick2_edit.text = str(a.get("account_id", ""))
-	if _pass2_edit != null:
-		_pass2_edit.text = str(a.get("password", "123456"))
+	if _login_view != null:
+		_login_view.hide_notice()
 
 
 func _sync_login_mode_ui() -> void:
-	var is_2p: bool = ctx != null and ctx.is_two_player_mode()
-
-	# 1. Login Table Sprite (Lo_LogTable00 / Lo_LogTable01 or China Lo_LoginTable00 / Lo_LoginTable01)
-	var table_pos: Vector2
-	var table_candidates: Array[String]
-	if _login_layout_is_china:
-		table_pos = Vector2(95.0, 393.0) if is_2p else Vector2(172.0, 393.0)
-		table_candidates = ["LoginStage/Lo_LoginTable01", "LoginStage/Lo_LogTable01"] if is_2p else ["LoginStage/Lo_LoginTable00", "LoginStage/Lo_LogTable00"]
-	else:
-		table_pos = Vector2(142.0, 411.0) if is_2p else Vector2(188.0, 411.0)
-		table_candidates = ["LoginStage/Lo_LogTable01", "LoginStage/Lo_LoginTable01"] if is_2p else ["LoginStage/Lo_LogTable00", "LoginStage/Lo_LoginTable00"]
-
-	var tvis: Dictionary = CAOrigUI.try_load_orig_visual_candidates(catalog, table_candidates, 0)
-	var ttex: Texture2D = tvis.get("texture", null) as Texture2D
-	if ttex != null and _login_table_rect != null:
-		var toff: Vector2 = tvis.get("offset", Vector2.ZERO) as Vector2
-		_login_table_rect.texture = ttex
-		_login_table_rect.size = ttex.get_size()
-		_login_table_rect.position = table_pos + toff
-		_login_table_rect.visible = true
-		if _login_table_fallback != null:
-			_login_table_fallback.visible = false
-	else:
-		if _login_table_rect != null:
-			_login_table_rect.visible = false
-		if _login_table_fallback != null:
-			_login_table_fallback.visible = true
-			_login_table_fallback.position = Vector2(142.0, 411.0) if is_2p else Vector2(188.0, 411.0)
-			_login_table_fallback.size = Vector2(516.0, 126.0) if is_2p else Vector2(424.0, 126.0)
-		if _login_table_fallback_p2_lbl != null:
-			_login_table_fallback_p2_lbl.visible = is_2p
-
-	# 2. 2P Guide overlay (LoginStage/Dlg2PGuide @ 169, 91)
-	if _login_2p_guide_rect != null:
-		_login_2p_guide_rect.visible = is_2p and (_login_2p_guide_rect.texture != null)
-
-	# 3. 1P / 2P Toggle Buttons (Lo_Bt1P / Lo_Bt2P) — active tab is disabled (frame 3) just like original sub_850DEA
-	var pos_bt1p: Vector2
-	var pos_bt2p: Vector2
-	if _login_layout_is_china:
-		pos_bt1p = Vector2(101.0, 420.0) if is_2p else Vector2(178.0, 420.0)
-		pos_bt2p = Vector2(615.0, 420.0) if is_2p else Vector2(538.0, 420.0)
-	else:
-		pos_bt1p = Vector2(149.0, 435.0) if is_2p else Vector2(194.0, 435.0)
-		pos_bt2p = Vector2(574.0, 435.0) if is_2p else Vector2(529.0, 435.0)
-
-	if _btn_mode_1p != null:
-		var has_1p: bool = CAOrigUI.apply_orig_sprite_button(
-			_btn_mode_1p, catalog, ["LoginStage/Lo_Bt1P"],
-			"1P", Vector2(72.0, 56.0), "gold" if not is_2p else "blue", pos_bt1p, true
-		)
-		_btn_mode_1p.disabled = not is_2p
-		if not has_1p:
-			_btn_mode_1p.text = "★ 1P" if not is_2p else "1P"
-
-	if _btn_mode_2p != null:
-		var has_2p: bool = CAOrigUI.apply_orig_sprite_button(
-			_btn_mode_2p, catalog, ["LoginStage/Lo_Bt2P"],
-			"2P", Vector2(72.0, 56.0), "gold" if is_2p else "blue", pos_bt2p, true
-		)
-		_btn_mode_2p.disabled = is_2p
-		if not has_2p:
-			_btn_mode_2p.text = "★ 2P" if is_2p else "2P"
-
-	# 4. Exact EditBox positions & sizes (Original 84x12, padded slightly to 88x18 for Godot 12px font metrics)
-	var edit_sz := Vector2(88.0, 18.0)
-	var edit_pad := Vector2(-2.0, -3.0)
-	var p1_id_pos: Vector2
-	var p1_pw_pos: Vector2
-	var p2_id_pos: Vector2
-	var p2_pw_pos: Vector2
-	if _login_layout_is_china:
-		p1_id_pos = Vector2(286.0, 478.0) if is_2p else Vector2(403.0, 478.0)
-		p1_pw_pos = Vector2(286.0, 503.0) if is_2p else Vector2(403.0, 503.0)
-		p2_id_pos = Vector2(488.0, 478.0)
-		p2_pw_pos = Vector2(488.0, 503.0)
-	else:
-		p1_id_pos = Vector2(363.0, 466.0) if is_2p else Vector2(408.0, 466.0)
-		p1_pw_pos = Vector2(363.0, 491.0) if is_2p else Vector2(408.0, 491.0)
-		p2_id_pos = Vector2(456.0, 466.0)
-		p2_pw_pos = Vector2(456.0, 491.0)
-
-	if _nick_edit != null:
-		_nick_edit.position = p1_id_pos + edit_pad
-		_nick_edit.size = edit_sz
-		_nick_edit.visible = true
-	if _pass_edit != null:
-		_pass_edit.position = p1_pw_pos + edit_pad
-		_pass_edit.size = edit_sz
-		_pass_edit.visible = true
-	if _nick2_edit != null:
-		_nick2_edit.position = p2_id_pos + edit_pad
-		_nick2_edit.size = edit_sz
-		_nick2_edit.visible = is_2p
-	if _pass2_edit != null:
-		_pass2_edit.position = p2_pw_pos + edit_pad
-		_pass2_edit.size = edit_sz
-		_pass2_edit.visible = is_2p
-
-	# 5. Update helper modal 2P section & keymap hint
-	if _p2_row_box != null:
-		_p2_row_box.visible = is_2p
-	if _login_keymap_lbl != null:
-		if is_2p:
-			_login_keymap_lbl.text = "Phím 2P tách đôi: P1 (WASD + Space/LShift + 1~6) | P2 (↑↓←→ + Enter/RShift + 7~=)"
-		else:
-			_login_keymap_lbl.text = "Phím 1P: Mũi tên / WASD đi | Space đặt bom | Shift/E/Ctrl dùng đồ | 1~6 túi đồ | Q kỹ năng"
+	if _login_view != null:
+		_login_view.sync_mode_ui()
 
 
 # ==============================================================================
