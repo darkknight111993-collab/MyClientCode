@@ -41,6 +41,7 @@ var dest_row: int = 0
 var dest_col: int = 0
 var drop_param: int = -1
 var expire_timer: int = -1
+var default_idle_state: int = 0
 var map_cols: int = 15
 var map_rows: int = 13
 
@@ -77,6 +78,7 @@ func _init() -> void:
 	dest_col = 0
 	drop_param = -1
 	expire_timer = -1
+	default_idle_state = 0
 
 
 func set_map_grid(p_grid: TileGrid) -> void:
@@ -308,7 +310,7 @@ func step_anim() -> int:
 	if sprite_anim_count == 0:
 		return 0
 	if not is_valid:
-		set_state_and_reset(0)
+		set_state_and_reset(default_idle_state)
 	if spawn_delay_ticks != 0:
 		spawn_delay_ticks = s32(spawn_delay_ticks - 1)
 		if spawn_delay_ticks != 0:
@@ -320,9 +322,14 @@ func step_anim() -> int:
 	if state == -1:
 		anim_index = s32(anim_index + 1)
 		if anim_index >= arc_duration:
-			set_state_and_reset(0)
+			set_state_and_reset(default_idle_state)
 			if is_animated_template:
-				anim_index = _rng.randi() % (10 * sprite_anim_count)
+				var fcnt: int = 0
+				if default_idle_state >= 0 and default_idle_state < _template_states.size():
+					var st_d: Variant = _template_states[default_idle_state]
+					if st_d is Dictionary:
+						fcnt = ((st_d as Dictionary).get("frames", []) as Array).size()
+				anim_index = (_rng.randi() % fcnt) if fcnt > 0 else 0
 		return 4
 	if not is_animated_template:
 		if anim_counter < 0:
@@ -330,9 +337,9 @@ func step_anim() -> int:
 		return 4
 	var res: int = super.step_anim()
 	if res == 2:
-		if state != 0:
-			set_state_and_reset(0)
-		elif (_rng.randi() % 100) < 30:
+		if state != default_idle_state:
+			set_state_and_reset(default_idle_state)
+		elif default_idle_state == 0 and template_name != "Item/Lucci" and (_rng.randi() % 100) < 30:
 			set_state_and_reset(1)
 	return res
 

@@ -130,6 +130,8 @@ var scanner_ticks: int = 0
 var active_box_pushes: Array[Dictionary] = []
 var _box_move_events: Array[Dictionary] = []
 var passable_tiles: Dictionary = {} # Vector2i -> GOTilePassable
+var lucci_tiles: Dictionary = {} # Vector2i -> GOTileStaticLucci
+var moving_lucci_effects: Array[GOMovingLucciEffect] = []
 var spike_hazards: Array[Dictionary] = []
 var hole_cells: Array[Vector2i] = []
 var hole_group_cells: Dictionary = {} # ground_name -> Array[Vector2i]
@@ -236,6 +238,8 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	active_box_pushes.clear()
 	_box_move_events.clear()
 	passable_tiles.clear()
+	lucci_tiles.clear()
+	moving_lucci_effects.clear()
 	spike_hazards.clear()
 	hole_cells.clear()
 	hole_group_cells.clear()
@@ -716,6 +720,7 @@ func step_tick() -> void:
 		_check_item_pickup_for_bomber(i)
 
 	_step_passable_tiles()
+	_step_lucci_tiles()
 	_step_spike_hazards()
 	_update_bomber_cover_visibility()
 	if ctx != null and ctx.dynamic_map_man != null and ctx.dynamic_map_man.running:
@@ -1187,6 +1192,7 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 			if int(st["push_ticks"]) >= PUSH_BOX_HOLD_TICKS:
 				var oid: int = tile_grid.get_object_id(adj.x, adj.y)
 				_clear_item_at_cell(dest.x, dest.y)
+				_destroy_traps_at_cell(dest.x, dest.y, false)
 				if tile_grid.move_box(adj.x, adj.y, dest.x, dest.y):
 					var ev: Dictionary = {
 						"from": adj,
@@ -1333,8 +1339,9 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 	if hit_bomb >= 0:
 		bombs[hit_bomb].detonation_pending = true
 		chain_queue.append(hit_bomb)
-	# Clear exposed field items destroyed by water stream.
+	# Clear exposed field items and deployed ground traps hit by water stream.
 	_clear_item_at_cell(col, row)
+	_destroy_traps_at_cell(col, row, true)
 	# Trap any bomber hit by this blast cell.
 	_apply_blast_to_bombers(col, row)
 	# Damage any active PvE monsters caught in the water stream.
@@ -1347,6 +1354,7 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 					pslot.record_kill()
 			var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 			_spawn_simple_fx(anchor.x, anchor.y, "Monster2nd/Effect_MonExplosion00", 18)
+	_trigger_lucci_tiles_adjacent_to(col, row)
 	# Chain-explosion Hole ground tiles (Hole00 / Hole01).
 	var hpos := Vector2i(col, row)
 	if hole_cells.has(hpos) and not _active_blast_hole_visited.has(hpos):
@@ -1378,6 +1386,7 @@ func _step_blasts() -> void:
 		var t: int = int(bl["remaining_ticks"]) - 1
 		if t > 0:
 			bl["remaining_ticks"] = t
+			_destroy_traps_at_cell(int(bl["col"]), int(bl["row"]), true)
 			_apply_blast_to_bombers(int(bl["col"]), int(bl["row"]))
 			remaining.append(bl)
 	blasts = remaining
@@ -1472,6 +1481,12 @@ func _step_battle_effects() -> void:
 	for item_obj: GOItem in field_item_objs:
 		if item_obj != null and item_obj.is_valid:
 			item_obj.step_anim()
+
+	var next_lucci_fx: Array[GOMovingLucciEffect] = []
+	for mlfx: GOMovingLucciEffect in moving_lucci_effects:
+		if mlfx != null and mlfx.step_effect():
+			next_lucci_fx.append(mlfx)
+	moving_lucci_effects = next_lucci_fx
 
 	var next_pushes: Array[Dictionary] = []
 	for bp: Dictionary in active_box_pushes:
@@ -1629,7 +1644,8 @@ func _create_field_item_obj(col: int, row: int, item_code: int, raw_name: String
 	item_obj.sync_last_update_pos()
 	item_obj.is_animated_template = true
 	item_obj.template_name = _resolve_item_template_name(item_code, raw_name)
-	item_obj.set_state_and_reset(0)
+	item_obj.default_idle_state = _resolve_coin_idle_state(item_code)
+	item_obj.set_state_and_reset(item_obj.default_idle_state)
 	item_obj.set_draw_z_bias(15)
 	field_item_objs.append(item_obj)
 	return item_obj
@@ -1644,13 +1660,45 @@ func _create_field_item_obj_arc(col: int, row: int, item_code: int, raw_name: St
 	item_obj.sync_last_update_pos()
 	item_obj.is_animated_template = true
 	item_obj.template_name = _resolve_item_template_name(item_code, raw_name)
-	# Keep state == -1 so GOItem.step_anim() animates the 15-tick parabolic scatter arc before landing at state 0.
+	item_obj.default_idle_state = _resolve_coin_idle_state(item_code)
+	# Keep state == -1 so GOItem.step_anim() animates the 15-tick parabolic scatter arc before landing at default_idle_state.
 	item_obj.set_draw_z_bias(25)
 	field_item_objs.append(item_obj)
 	return item_obj
 
 
+static func _resolve_coin_idle_state(item_code: int) -> int:
+	match item_code:
+		AssetEnums.EItemCode.ITEM_COIN_SILVER, AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver:
+			return 1
+		AssetEnums.EItemCode.ITEM_COIN_GOLD, AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold:
+			return 2
+		_:
+			return 0
+
+
 static func _resolve_item_template_name(item_code: int, raw_name: String) -> String:
+	match item_code:
+		AssetEnums.EItemCode.ITEM_COIN_BRONZE, AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze, AssetEnums.EItemCode.ITEM_COIN_SILVER, AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver, AssetEnums.EItemCode.ITEM_COIN_GOLD, AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold:
+			return "Item/Lucci"
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE, AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE_TreasurePocketBronze:
+			return "Item/CoinPocketBronze"
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER_TreasurePocketSilver:
+			return "Item/CoinPocketSilver"
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold:
+			return "Item/CoinPocketGold"
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX:
+			return "Item/CoinPocketGoldEx"
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS:
+			return "Item/CoinPocketGoldXmas"
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial:
+			return "Item/CoinPocketGoldSpecial"
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM:
+			return "Item/CoinPocketRandom"
+		AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM:
+			return "Item/CoinSnowRandom"
+		AssetEnums.EItemCode.ITEM_CAPOINT_POCKET:
+			return "Item/CApointPocket"
 	var clean: String = raw_name.strip_edges()
 	if not clean.is_empty():
 		var lower: String = clean.to_lower()
@@ -1770,6 +1818,37 @@ func _clear_item_at_cell(col: int, row: int) -> void:
 				(obj_v as GOItem).set_valid(false)
 				field_item_objs.erase(obj_v)
 			field_items.remove_at(i)
+
+
+func _destroy_traps_at_cell(col: int, row: int, with_fx: bool = true) -> bool:
+	var hit_any: bool = false
+	for t_rec: Dictionary in active_traps:
+		if int(t_rec.get("col", -1)) != col or int(t_rec.get("row", -1)) != row:
+			continue
+		var tobj: GOObstacleTrap = t_rec.get("obj", null) as GOObstacleTrap
+		if tobj == null or not tobj.is_valid or bool(t_rec.get("destroying", false)):
+			continue
+		hit_any = true
+		t_rec["destroying"] = true
+		var sub: int = int(t_rec.get("subtype", ActiveItemMan.TRAP_CLAMP_LOCK))
+		var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+		if sub == ActiveItemMan.TRAP_CLAMP_LOCK:
+			tobj.trigger_destroy(13)
+			t_rec["ttl_ticks"] = mini(int(t_rec.get("ttl_ticks", 13)), 13)
+			if with_fx:
+				_spawn_simple_fx(anchor.x, anchor.y, "Item/RedSpark", 12)
+				ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+		else:
+			tobj.trigger_destroy(0)
+			if with_fx:
+				if sub == ActiveItemMan.TRAP_BOND_SLOW:
+					_spawn_simple_fx(anchor.x, anchor.y, "Effect/BubbleEffect", 14)
+				elif sub == ActiveItemMan.TRAP_BANANA_SLIP:
+					_spawn_simple_fx(anchor.x, anchor.y, "Effect/SnowDust", 12)
+				else:
+					_spawn_simple_fx(anchor.x, anchor.y, "Item/RedSpark", 12)
+				ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+	return hit_any
 
 
 func _check_item_pickup_for_bomber(slot: int) -> void:
@@ -1901,6 +1980,11 @@ func _award_coin_lucci(slot: int, amount: int) -> void:
 		ctx.item_inventory.lucci_balance += amount
 		if ctx.lucci_display != null:
 			ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
+	if amount > 0 and slot >= 0 and slot < bombers.size():
+		var b: GOBomber = bombers[slot]
+		var fx := GOMovingLucciEffect.new()
+		fx.launch(b.pos_x, b.pos_y, b.pos_x, maxi(b.pos_y - 48, 24), amount, 22)
+		moving_lucci_effects.append(fx)
 	ctx.emit_sound(AssetEnums.ESoundId.SOUND_SPIT_OUT_LUCCI)
 
 
@@ -1920,7 +2004,7 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 		give_active_item(slot, item_code)
 		return
 
-	# Coin / Lucci drops (Group 97 & 99)
+	# Coin / Lucci drops (Group 97, 99, 103)
 	match item_code:
 		AssetEnums.EItemCode.ITEM_COIN_BRONZE, AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze:
 			_award_coin_lucci(slot, 10)
@@ -1940,8 +2024,18 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold:
 			_award_coin_lucci(slot, 500)
 			return
-		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial, AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM, AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM:
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL:
+			_award_coin_lucci(slot, 333)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial:
 			_award_coin_lucci(slot, 1000)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM, AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM:
+			var r_amounts: Array[int] = [100, 200, 500, 1000, 2000]
+			_award_coin_lucci(slot, r_amounts[_next_rand(r_amounts.size())])
+			return
+		AssetEnums.EItemCode.ITEM_CAPOINT_POCKET:
+			_award_coin_lucci(slot, 100)
 			return
 
 	# Group 1: Passive stats, curses, and instant buffs (respecting each character's own bomber_attr.json caps)
@@ -2312,15 +2406,28 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			return true
 
 		ActiveItemMan.GRP_TRAP:
+			for existing_t: Dictionary in active_traps:
+				var ex_obj: GOObstacleTrap = existing_t.get("obj", null) as GOObstacleTrap
+				if ex_obj != null and ex_obj.is_valid and not bool(existing_t.get("destroying", false)):
+					if int(existing_t.get("col", -1)) == cell.x and int(existing_t.get("row", -1)) == cell.y:
+						return false
 			var trap_obj: GOObstacleTrap = GOObstacleTrap.new()
 			var tpl: String = "Item/TrapGround"
+			var default_trap_states: Array = [
+				{"frames": _make_delay_frames(4, 2)},
+				{"frames": _make_delay_frames(4, 2)},
+				{"frames": _make_delay_frames(13, 1)},
+			]
 			if p3 == ActiveItemMan.TRAP_BOND_SLOW:
 				tpl = "Item/BondGround"
+				default_trap_states = [{"frames": _make_delay_frames(5, 3)}]
 			elif p3 == ActiveItemMan.TRAP_BANANA_SLIP:
-				tpl = "Item/Banana00"
+				tpl = "Item/BananaGround"
+				default_trap_states = [{"frames": _make_delay_frames(1, 3)}]
 			elif p3 == ActiveItemMan.TRAP_PUSHPIN_POP:
-				tpl = "Item/Pushpin"
-			trap_obj.bind_template(tpl, -1, [])
+				tpl = "Item/PushpinGround"
+				default_trap_states = [{"frames": _make_delay_frames(1, 3)}]
+			trap_obj.bind_template(tpl, -1, default_trap_states)
 			trap_obj.place_at(cell.x, cell.y)
 			active_traps.append({
 				"obj": trap_obj,
@@ -2330,6 +2437,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 				"row": cell.y,
 				"grace_ticks": 20,
 				"ttl_ticks": 900,
+				"destroying": false,
 			})
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
@@ -2647,11 +2755,16 @@ func _step_active_items() -> void:
 		if tobj == null or not tobj.is_valid:
 			continue
 		tobj.step_trap()
+		if not tobj.is_valid:
+			continue
 		var ttl: int = int(t_rec.get("ttl_ticks", 0)) - 1
 		if ttl <= 0:
 			tobj.set_valid(false)
 			continue
 		t_rec["ttl_ticks"] = ttl
+		if bool(t_rec.get("destroying", false)) or not tobj.armed:
+			next_traps.append(t_rec)
+			continue
 		var grace: int = int(t_rec.get("grace_ticks", 0))
 		if grace > 0:
 			t_rec["grace_ticks"] = grace - 1
@@ -3275,9 +3388,47 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_ITEM_SNOW
 	if "lifeitem" in lower or "life_item" in lower:
 		return AssetEnums.EItemCode.ITEM_LIFE_ITEM
+	if "treasurepocketbronze" in lower or "treasure_pocket_bronze" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE_TreasurePocketBronze
+	if "treasurepocketsilver" in lower or "treasure_pocket_silver" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER_TreasurePocketSilver
+	if "treasurepocketgold" in lower or "treasure_pocket_gold" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold
+	if "treasurebronze" in lower or "treasure_bronze" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze
+	if "treasuresilver" in lower or "treasure_silver" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver
+	if "treasuregold" in lower or "treasure_gold" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold
+	if "cppocket" in lower or "capointpocket" in lower or "cp_pocket" in lower:
+		return AssetEnums.EItemCode.ITEM_CAPOINT_POCKET
+	if "pocketbronze" in lower or "pocket_bronze" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE
+	if "pocketsilver" in lower or "pocket_silver" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER
+	if "pocketgoldex" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX
+	if "pocketgoldxmas" in lower or "pocketxmas" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS
+	if "pocket333" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL
+	if "pocketspecial" in lower or "pocketgoldspecial" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial
+	if "pocketgold" in lower or "pocket_gold" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD
+	if "pocketrandom" in lower or "pocket_random" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM
+	if "snowrandom" in lower or "snow_random" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM
+	if "coinbronze" in lower or "luccibronze" in lower or "coin_bronze" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_BRONZE
+	if "coinsilver" in lower or "luccisilver" in lower or "coin_silver" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_SILVER
+	if "coingold" in lower or "luccigold" in lower or "coin_gold" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_GOLD
 	if "bomb" in lower or "ball" in lower:
 		return AssetEnums.EItemCode.ITEM_BOMB
-	if "coin" in lower or "lucci" in lower:
+	if "coin" in lower or "lucci" in lower or "treasure" in lower:
 		return AssetEnums.EItemCode.ITEM_COIN_GOLD
 	return AssetEnums.EItemCode.ITEM_BOMB
 
@@ -3367,6 +3518,23 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 					"frame_idx": 0,
 					"was_active": false,
 				})
+			elif ttype == MapEnums.ETileType.TILE_STATIC and (int(oinfo.get("has_lucci_drop", 0)) == 1 or "lucci" in oname.to_lower()):
+				var lt := GOTileStaticLucci.new()
+				var lt_info: Dictionary = oinfo.duplicate()
+				lt_info["has_lucci_drop"] = 1
+				if int(lt_info.get("bronze_cnt", 0)) == 0 and int(lt_info.get("silver_cnt", 0)) == 0 and int(lt_info.get("gold_cnt", 0)) == 0:
+					lt_info["bronze_cnt"] = 80
+					lt_info["silver_cnt"] = 15
+					lt_info["gold_cnt"] = 5
+				var lt_states: Array = [
+					{"frames": _make_delay_frames(1, 1)},
+					{"frames": _make_delay_frames(36, 4)},
+					{"frames": _make_delay_frames(4, 5)},
+					{"frames": _make_delay_frames(1, 1)},
+				]
+				lt.init_lucci(ctx, oname, r, c, 0, 0, lt_states, lt_info)
+				lt.set_state_and_reset(1)
+				lucci_tiles[cp] = lt
 
 			var lower_g: String = gname.to_lower()
 			if "pinground" in lower_g:
@@ -3516,6 +3684,65 @@ func _step_passable_tiles() -> void:
 			for sid: int in pt.emitted_sounds:
 				ctx.emit_sound(sid)
 			pt.emitted_sounds.clear()
+
+
+func _step_lucci_tiles() -> void:
+	for cp in lucci_tiles.keys():
+		var lt: GOTileStaticLucci = lucci_tiles[cp] as GOTileStaticLucci
+		if lt != null:
+			lt.step_anim()
+
+
+func _find_lucci_drop_cells(col: int, row: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for rad in range(1, 3):
+		for r in range(row - rad, row + rad + 1):
+			for c in range(col - rad, col + rad + 1):
+				if maxi(absi(c - col), absi(r - row)) != rad:
+					continue
+				if not tile_grid.is_in_bounds(c, r):
+					continue
+				if tile_grid.get_tile_type(c, r) != MapEnums.ETileType.TILE_GROUND:
+					continue
+				if find_bomb_at_cell(c, r) >= 0 or _has_field_item_at_cell(c, r):
+					continue
+				out.append(Vector2i(c, r))
+	return out
+
+
+func _trigger_lucci_tiles_adjacent_to(col: int, row: int) -> void:
+	if lucci_tiles.is_empty():
+		return
+	for d in range(4):
+		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
+		var nb := Vector2i(col + delta.x, row + delta.y)
+		if lucci_tiles.has(nb):
+			trigger_lucci_tile_at(nb.x, nb.y)
+
+
+func trigger_lucci_tile_at(col: int, row: int) -> int:
+	var cp := Vector2i(col, row)
+	var lt: GOTileStaticLucci = lucci_tiles.get(cp, null) as GOTileStaticLucci
+	if lt == null or lt.get_state() != 1:
+		return -1
+	var spawn_cells: Array[Vector2i] = _find_lucci_drop_cells(col, row)
+	var roll_idx: int = _next_rand(GOTileStaticLucci.LOOT_TABLE_SIZE)
+	var item_id: int = lt.trigger_lucci_drop(not is_network_client, spawn_cells, roll_idx)
+	for sid: int in lt.emitted_sounds:
+		ctx.emit_sound(sid)
+	lt.emitted_sounds.clear()
+	if item_id >= 0 and not spawn_cells.is_empty():
+		var dest: Vector2i = spawn_cells[_next_rand(spawn_cells.size())]
+		var src_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+		var item_obj: GOItem = _create_field_item_obj_arc(dest.x, dest.y, item_id, "", src_anchor.x, src_anchor.y)
+		field_items.append({
+			"col": dest.x,
+			"row": dest.y,
+			"item_code": item_id,
+			"name": item_obj.template_name,
+			"obj": item_obj,
+		})
+	return item_id
 
 
 func _prepare_special_floor_movement(slot: int) -> void:

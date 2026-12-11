@@ -333,6 +333,10 @@ func _rebuild_scene_nodes() -> void:
 			var pt: GOTilePassable = match_ctrl.passable_tiles[pt_key] as GOTilePassable
 			if pt != null and not pt.tile_name.is_empty():
 				catalog.bind_game_object(pt, pt.tile_name)
+		for lt_key in match_ctrl.lucci_tiles.keys():
+			var lt: GOTileStaticLucci = match_ctrl.lucci_tiles[lt_key] as GOTileStaticLucci
+			if lt != null and not lt.tile_name.is_empty():
+				catalog.bind_game_object(lt, lt.tile_name)
 
 	var grid: TileGrid = match_ctrl.tile_grid
 	for r in range(grid.rows):
@@ -360,7 +364,13 @@ func _rebuild_scene_nodes() -> void:
 			if oid >= 0 and ttype != MapEnums.ETileType.TILE_GROUND:
 				var fallback_col: Color = Color(0.84, 0.56, 0.24)
 				if ttype == MapEnums.ETileType.TILE_STATIC:
-					fallback_col = Color(0.55, 0.28, 0.30) if "pinpillar" in oname.to_lower() else Color(0.36, 0.44, 0.58)
+					var lower_s: String = oname.to_lower()
+					if "pinpillar" in lower_s:
+						fallback_col = Color(0.55, 0.28, 0.30)
+					elif "lucci" in lower_s:
+						fallback_col = Color(0.24, 0.44, 0.72)
+					else:
+						fallback_col = Color(0.36, 0.44, 0.58)
 				elif ttype == MapEnums.ETileType.TILE_PASSABLE:
 					var lower_on: String = oname.to_lower()
 					if "tent" in lower_on or "bombproof" in lower_on or "building" in lower_on or "icehouse" in lower_on:
@@ -503,12 +513,19 @@ func sync_from_sim(elapsed_ms: int) -> void:
 							(node as Sprite2D).texture = pvis.get("texture", null) as Texture2D
 							(node as Sprite2D).offset = pvis.get("offset", Vector2.ZERO) as Vector2
 				elif ttype == MapEnums.ETileType.TILE_STATIC and node is Sprite2D and catalog != null:
-					var shz: Dictionary = match_ctrl.get_spike_visual_info(cp.x, cp.y, "pin_pillar")
-					if not shz.is_empty():
-						var pvis2: Dictionary = catalog.get_frame_visual(str(shz["tile_name"]), 0, int(shz["frame_idx"]))
-						if not pvis2.is_empty() and pvis2.get("texture", null) != null:
-							(node as Sprite2D).texture = pvis2.get("texture", null) as Texture2D
-							(node as Sprite2D).offset = pvis2.get("offset", Vector2.ZERO) as Vector2
+					var lt_tile: GOTileStaticLucci = match_ctrl.lucci_tiles.get(cp, null) as GOTileStaticLucci
+					if lt_tile != null and not lt_tile.tile_name.is_empty():
+						var lvis: Dictionary = catalog.get_frame_visual(lt_tile.tile_name, lt_tile.state, lt_tile.anim_index)
+						if not lvis.is_empty() and lvis.get("texture", null) != null:
+							(node as Sprite2D).texture = lvis.get("texture", null) as Texture2D
+							(node as Sprite2D).offset = lvis.get("offset", Vector2.ZERO) as Vector2
+					else:
+						var shz: Dictionary = match_ctrl.get_spike_visual_info(cp.x, cp.y, "pin_pillar")
+						if not shz.is_empty():
+							var pvis2: Dictionary = catalog.get_frame_visual(str(shz["tile_name"]), 0, int(shz["frame_idx"]))
+							if not pvis2.is_empty() and pvis2.get("texture", null) != null:
+								(node as Sprite2D).texture = pvis2.get("texture", null) as Texture2D
+								(node as Sprite2D).offset = pvis2.get("offset", Vector2.ZERO) as Vector2
 
 				if sliding_targets.has(cp):
 					var bp_d: Dictionary = sliding_targets[cp] as Dictionary
@@ -623,6 +640,11 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		if tobj != null and tobj.is_valid:
 			trap_objs.append(tobj)
 	_sync_object_view_pool(_trap_views, trap_objs, elapsed_ms)
+	for t_rec2: Dictionary in match_ctrl.active_traps:
+		var tobj2: GOObstacleTrap = t_rec2.get("obj", null) as GOObstacleTrap
+		if tobj2 != null and _trap_views.has(tobj2.get_instance_id()):
+			if match_ctrl.is_cell_hidden_from_local_viewer(int(t_rec2["col"]), int(t_rec2["row"])):
+				(_trap_views[tobj2.get_instance_id()] as GameObjectView).visible = false
 	var ship_objs: Array = []
 	for b_s: GOBomber in match_ctrl.bombers:
 		if not b_s.is_dead and b_s.is_mounted_ship and b_s.ship != null and b_s.ship.is_valid:
@@ -743,6 +765,19 @@ func _draw_dynamic_overlays() -> void:
 		_dynamic_overlay_drawer.draw_circle(f_center, 16.0, Color(1.0, 0.84, 0.12, 0.85))
 		_dynamic_overlay_drawer.draw_arc(f_center, 18.0, 0.0, TAU, 24, Color(1.0, 1.0, 0.7, 0.95), 2.0)
 
+	# Fallback Lucci fountain pedestals (skipped once Tile17_Static/Lucci00 Sprite2D texture is loaded).
+	for lt_k in match_ctrl.lucci_tiles.keys():
+		var lt_c: Vector2i = lt_k as Vector2i
+		var lt_obj: GOTileStaticLucci = match_ctrl.lucci_tiles[lt_c] as GOTileStaticLucci
+		if lt_obj == null or (_object_sprites.get(lt_c, null) is Sprite2D):
+			continue
+		var lt_center := Vector2(lt_c.x * TILE_PX + 20, lt_c.y * TILE_PX + 20)
+		var is_drop: bool = (lt_obj.state == 2)
+		var ring_col: Color = Color(1.0, 0.96, 0.45, 0.95) if is_drop else Color(1.0, 0.84, 0.22, 0.78)
+		_dynamic_overlay_drawer.draw_circle(lt_center, 13.0 if is_drop else 11.0, Color(0.18, 0.34, 0.62, 0.9))
+		_dynamic_overlay_drawer.draw_arc(lt_center, 14.0 if is_drop else 11.5, 0.0, TAU, 20, ring_col, 2.2)
+		_draw_coin_or_pocket_fallback(lt_center, AssetEnums.EItemCode.ITEM_COIN_GOLD, float(match_ctrl.sim_tick_index + lt_c.x) * 0.28, 1.0)
+
 	# Fallback pickup item icons (skipped automatically once real PNG sprite is loaded, and hidden inside bush/tent cover).
 	for it: Dictionary in match_ctrl.field_items:
 		var it_obj: GOItem = it.get("obj", null) as GOItem
@@ -755,14 +790,22 @@ func _draw_dynamic_overlays() -> void:
 		if (it_obj == null or it_obj.state != -1) and match_ctrl.is_cell_hidden_from_local_viewer(c, r):
 			continue
 		var code: int = int(it["item_code"])
+		var alpha_norm: float = (float(it_obj.alpha) / 255.0) if it_obj != null else 1.0
+		var center_pt: Vector2
 		var rect: Rect2
 		if it_obj != null and it_obj.state == -1:
 			var apos: Vector2i = it_obj.get_arc_draw_pos()
+			center_pt = Vector2(apos.x + 20, apos.y - 19)
 			rect = Rect2(Vector2(apos.x + 6, apos.y - TILE_PX + 7), Vector2(TILE_PX - 12, TILE_PX - 12))
 		else:
+			center_pt = Vector2(c * TILE_PX + 20, r * TILE_PX + 20)
 			rect = Rect2(Vector2(c * TILE_PX + 6, r * TILE_PX + 6), Vector2(TILE_PX - 12, TILE_PX - 12))
-		_dynamic_overlay_drawer.draw_rect(rect, _item_color(code), true)
-		_dynamic_overlay_drawer.draw_rect(rect, Color(1.0, 1.0, 1.0, 0.92), false, 2.0)
+		if _draw_coin_or_pocket_fallback(center_pt, code, float(match_ctrl.sim_tick_index + c * 3 + r * 5) * 0.34, alpha_norm):
+			continue
+		var f_col: Color = _item_color(code)
+		f_col.a *= alpha_norm
+		_dynamic_overlay_drawer.draw_rect(rect, f_col, true)
+		_dynamic_overlay_drawer.draw_rect(rect, Color(1.0, 1.0, 1.0, 0.92 * alpha_norm), false, 2.0)
 
 	# Fallback water blast rectangles (skipped automatically once Flame/Flame PNGs are loaded).
 	for fl: GOFlame in match_ctrl.flames:
@@ -794,23 +837,42 @@ func _draw_dynamic_overlays() -> void:
 			var s_rect := Rect2(Vector2(sc.x * TILE_PX + 3, sc.y * TILE_PX + 3), Vector2(TILE_PX - 6, TILE_PX - 6))
 			_dynamic_overlay_drawer.draw_rect(s_rect, Color(0.18, 0.96, 1.0, 0.85), false, 2.5)
 
-	# Fallback deployable traps (Bond/Slow Web, Clamp Trap, Banana Slip, Pushpin Pop).
+	# Fallback deployable traps (BondGround, TrapGround, BananaGround, PushpinGround).
 	for t_rec: Dictionary in match_ctrl.active_traps:
 		var tobj: GOObstacleTrap = t_rec.get("obj", null) as GOObstacleTrap
 		if tobj == null or not tobj.is_valid:
 			continue
+		var tc_x: int = int(t_rec.get("col", 0))
+		var tc_y: int = int(t_rec.get("row", 0))
+		if match_ctrl.is_cell_hidden_from_local_viewer(tc_x, tc_y):
+			continue
 		var tv: GameObjectView = _trap_views.get(tobj.get_instance_id(), null) as GameObjectView
 		if tv != null and tv.texture != null:
 			continue
-		var t_center := Vector2(int(t_rec["col"]) * TILE_PX + 20, int(t_rec["row"]) * TILE_PX + 20)
+		var t_center := Vector2(tc_x * TILE_PX + 20, tc_y * TILE_PX + 22)
 		var sub: int = int(t_rec.get("subtype", ActiveItemMan.TRAP_CLAMP_LOCK))
-		var tcol: Color = Color(0.75, 0.30, 0.95, 0.85) if sub == ActiveItemMan.TRAP_BOND_SLOW else (
-			Color(0.98, 0.88, 0.18, 0.90) if sub == ActiveItemMan.TRAP_BANANA_SLIP else (
-				Color(0.98, 0.45, 0.18, 0.90) if sub == ActiveItemMan.TRAP_PUSHPIN_POP else Color(0.92, 0.20, 0.25, 0.85)
-			)
-		)
-		_dynamic_overlay_drawer.draw_circle(t_center, 11.0, tcol)
-		_dynamic_overlay_drawer.draw_arc(t_center, 12.5, 0.0, TAU, 16, Color(1.0, 1.0, 1.0, 0.9), 1.5)
+		if tobj.destroying_ticks > 0 or bool(t_rec.get("destroying", false)):
+			var blow_a: float = clampf(float(tobj.destroying_ticks) / 13.0, 0.25, 1.0)
+			_dynamic_overlay_drawer.draw_circle(t_center, 14.0 * (1.2 - blow_a * 0.3), Color(1.0, 0.45, 0.16, 0.45 * blow_a))
+			_dynamic_overlay_drawer.draw_arc(t_center, 15.0, 0.0, TAU, 16, Color(1.0, 0.88, 0.28, 0.95 * blow_a), 2.0)
+			continue
+		if sub == ActiveItemMan.TRAP_BOND_SLOW:
+			_dynamic_overlay_drawer.draw_circle(t_center, 13.0, Color(0.72, 0.28, 0.92, 0.55))
+			for wi in range(6):
+				var wa: float = float(wi) * (TAU / 6.0)
+				_dynamic_overlay_drawer.draw_line(t_center, t_center + Vector2(cos(wa), sin(wa)) * 13.5, Color(0.96, 0.84, 1.0, 0.9), 1.4)
+			_dynamic_overlay_drawer.draw_arc(t_center, 12.0, 0.0, TAU, 16, Color(0.95, 0.78, 1.0, 0.85), 1.3)
+		elif sub == ActiveItemMan.TRAP_BANANA_SLIP:
+			_dynamic_overlay_drawer.draw_arc(t_center + Vector2(0.0, -2.0), 10.0, 0.2, PI - 0.2, 12, Color(0.98, 0.86, 0.14, 0.95), 5.0)
+			_dynamic_overlay_drawer.draw_circle(t_center + Vector2(-8.0, 1.0), 2.5, Color(0.45, 0.28, 0.08, 0.95))
+		elif sub == ActiveItemMan.TRAP_PUSHPIN_POP:
+			_dynamic_overlay_drawer.draw_circle(t_center + Vector2(0.0, 3.0), 9.0, Color(0.84, 0.88, 0.94, 0.92))
+			_dynamic_overlay_drawer.draw_circle(t_center + Vector2(0.0, -3.0), 5.0, Color(0.98, 0.36, 0.16, 0.95))
+			_dynamic_overlay_drawer.draw_arc(t_center + Vector2(0.0, 3.0), 9.5, 0.0, TAU, 14, Color(0.32, 0.36, 0.42, 0.9), 1.3)
+		else:
+			_dynamic_overlay_drawer.draw_circle(t_center, 11.5, Color(0.86, 0.22, 0.26, 0.85))
+			_dynamic_overlay_drawer.draw_arc(t_center, 12.5, 0.0, TAU, 16, Color(0.96, 0.96, 0.98, 0.9), 1.8)
+			_dynamic_overlay_drawer.draw_line(t_center + Vector2(-8.0, 0.0), t_center + Vector2(8.0, 0.0), Color(0.25, 0.10, 0.12, 0.9), 2.0)
 
 	# Fallback flying darts & javelins.
 	for d_rec: Dictionary in match_ctrl.active_darts:
@@ -997,6 +1059,122 @@ func _draw_dynamic_overlays() -> void:
 			continue
 		_draw_simple_fx_fallback(fx)
 
+	# Rising coin + "+Lucci" feedback from GOMovingLucciEffect when picking up coins/bags.
+	var lucci_font: Font = ThemeDB.fallback_font
+	for mlfx: GOMovingLucciEffect in match_ctrl.moving_lucci_effects:
+		if mlfx == null or not mlfx.is_valid:
+			continue
+		var prog_m: float = clampf(float(mlfx.elapsed_ticks) / float(maxi(mlfx.duration_ticks, 1)), 0.0, 1.0)
+		var alpha_m: float = clampf(1.0 - maxf(prog_m - 0.55, 0.0) / 0.45, 0.0, 1.0)
+		var m_center := Vector2(mlfx.pos_x + 20, mlfx.pos_y - 26)
+		_draw_coin_or_pocket_fallback(m_center - Vector2(14.0, 0.0), AssetEnums.EItemCode.ITEM_COIN_GOLD, float(mlfx.elapsed_ticks) * 0.5, alpha_m)
+		if lucci_font != null and mlfx.lucci_amount > 0:
+			var label_txt: String = "+%d" % mlfx.lucci_amount
+			var txt_pos := m_center + Vector2(-4.0, 5.0)
+			_dynamic_overlay_drawer.draw_string(lucci_font, txt_pos + Vector2(1.0, 1.0), label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.08, 0.05, 0.02, 0.9 * alpha_m))
+			_dynamic_overlay_drawer.draw_string(lucci_font, txt_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.92, 0.24, alpha_m))
+
+
+func _draw_coin_or_pocket_fallback(center: Vector2, code: int, phase: float, alpha_norm: float) -> bool:
+	if _dynamic_overlay_drawer == null:
+		return false
+	var is_coin: bool = false
+	var is_pocket: bool = false
+	var fill_col := Color(1.0, 0.84, 0.18, alpha_norm)
+	var rim_col := Color(0.86, 0.56, 0.06, alpha_norm)
+	var glint_col := Color(1.0, 0.98, 0.72, alpha_norm)
+	var badge_char: String = "$"
+
+	match code:
+		AssetEnums.EItemCode.ITEM_COIN_BRONZE, AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze:
+			is_coin = true
+			fill_col = Color(0.86, 0.48, 0.20, alpha_norm)
+			rim_col = Color(0.54, 0.24, 0.06, alpha_norm)
+			glint_col = Color(1.0, 0.78, 0.50, alpha_norm)
+		AssetEnums.EItemCode.ITEM_COIN_SILVER, AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver:
+			is_coin = true
+			fill_col = Color(0.82, 0.88, 0.95, alpha_norm)
+			rim_col = Color(0.42, 0.50, 0.62, alpha_norm)
+			glint_col = Color(1.0, 1.0, 1.0, alpha_norm)
+		AssetEnums.EItemCode.ITEM_COIN_GOLD, AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold:
+			is_coin = true
+			fill_col = Color(1.0, 0.84, 0.16, alpha_norm)
+			rim_col = Color(0.76, 0.48, 0.04, alpha_norm)
+			glint_col = Color(1.0, 0.98, 0.68, alpha_norm)
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE, AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE_TreasurePocketBronze:
+			is_pocket = true
+			fill_col = Color(0.82, 0.44, 0.18, alpha_norm)
+			rim_col = Color(0.46, 0.20, 0.05, alpha_norm)
+			glint_col = Color(1.0, 0.78, 0.42, alpha_norm)
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER_TreasurePocketSilver:
+			is_pocket = true
+			fill_col = Color(0.76, 0.84, 0.94, alpha_norm)
+			rim_col = Color(0.36, 0.46, 0.60, alpha_norm)
+			glint_col = Color(0.96, 0.99, 1.0, alpha_norm)
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial, AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM:
+			is_pocket = true
+			fill_col = Color(0.98, 0.78, 0.14, alpha_norm)
+			rim_col = Color(0.68, 0.40, 0.04, alpha_norm)
+			glint_col = Color(1.0, 0.96, 0.62, alpha_norm)
+			badge_char = "?" if code == AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM else "$"
+		AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM:
+			is_pocket = true
+			fill_col = Color(0.46, 0.84, 1.0, alpha_norm)
+			rim_col = Color(0.16, 0.48, 0.78, alpha_norm)
+			glint_col = Color(0.94, 0.99, 1.0, alpha_norm)
+			badge_char = "?"
+		AssetEnums.EItemCode.ITEM_CAPOINT_POCKET:
+			is_pocket = true
+			fill_col = Color(0.96, 0.42, 0.56, alpha_norm)
+			rim_col = Color(0.58, 0.14, 0.28, alpha_norm)
+			glint_col = Color(1.0, 0.88, 0.50, alpha_norm)
+			badge_char = "C"
+
+	if is_coin:
+		var bob: float = sin(phase * 0.7) * 2.0
+		var cpos := center + Vector2(0.0, bob)
+		var spin_x: float = maxf(absf(cos(phase)) * 10.5, 3.2)
+		var ry: float = 11.0
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		for si in range(14):
+			var ang: float = float(si) * (TAU / 14.0)
+			outer.append(cpos + Vector2(cos(ang) * spin_x, sin(ang) * ry))
+			inner.append(cpos + Vector2(cos(ang) * maxf(spin_x - 2.4, 1.6), sin(ang) * (ry - 2.6)))
+		_dynamic_overlay_drawer.draw_colored_polygon(outer, rim_col)
+		_dynamic_overlay_drawer.draw_colored_polygon(inner, fill_col)
+		_dynamic_overlay_drawer.draw_line(cpos + Vector2(0.0, -4.5), cpos + Vector2(0.0, 4.5), glint_col, 2.0)
+		return true
+
+	if is_pocket:
+		var bob_p: float = sin(phase * 0.55) * 1.5
+		var ppos := center + Vector2(0.0, bob_p)
+		# Money-bag silhouette: flared top, tied ribbon neck, rounded bottom pouch.
+		var bag_pts := PackedVector2Array([
+			ppos + Vector2(-6.0, -12.0),
+			ppos + Vector2(0.0, -9.5),
+			ppos + Vector2(6.0, -12.0),
+			ppos + Vector2(3.8, -5.5),
+			ppos + Vector2(11.5, 2.5),
+			ppos + Vector2(10.0, 11.0),
+			ppos + Vector2(0.0, 13.0),
+			ppos + Vector2(-10.0, 11.0),
+			ppos + Vector2(-11.5, 2.5),
+			ppos + Vector2(-3.8, -5.5),
+		])
+		_dynamic_overlay_drawer.draw_colored_polygon(bag_pts, fill_col)
+		var bag_outline := bag_pts.duplicate()
+		bag_outline.append(bag_pts[0])
+		_dynamic_overlay_drawer.draw_polyline(bag_outline, rim_col, 1.8)
+		# Drawstring tie at the neck.
+		_dynamic_overlay_drawer.draw_line(ppos + Vector2(-4.5, -5.5), ppos + Vector2(4.5, -5.5), Color(0.95, 0.24, 0.18, alpha_norm), 2.4)
+		var fnt: Font = ThemeDB.fallback_font
+		if fnt != null:
+			_dynamic_overlay_drawer.draw_string(fnt, ppos + Vector2(-3.5, 7.5), badge_char, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, glint_col)
+		return true
+
+	return false
+
 
 static func _item_color(code: int) -> Color:
 	match code:
@@ -1026,6 +1204,16 @@ static func _item_color(code: int) -> Color:
 			return Color(0.95, 0.30, 0.45)
 		AssetEnums.EItemCode.ITEM_SHIELD:
 			return Color(0.38, 0.92, 0.48)
+		AssetEnums.EItemCode.ITEM_COIN_BRONZE, AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze, AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE, AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE_TreasurePocketBronze:
+			return Color(0.84, 0.48, 0.20)
+		AssetEnums.EItemCode.ITEM_COIN_SILVER, AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER_TreasurePocketSilver:
+			return Color(0.80, 0.86, 0.94)
+		AssetEnums.EItemCode.ITEM_COIN_GOLD, AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial, AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM:
+			return Color(1.0, 0.84, 0.16)
+		AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM:
+			return Color(0.48, 0.86, 1.0)
+		AssetEnums.EItemCode.ITEM_CAPOINT_POCKET:
+			return Color(0.96, 0.42, 0.56)
 		_:
 			return Color(0.86, 0.42, 0.95)
 

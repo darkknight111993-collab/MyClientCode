@@ -70,6 +70,7 @@ static func decode_tile_info_hex(hex_str: String) -> Dictionary:
 	var b16 := PackedByteArray([raw[16], raw[17], raw[18], raw[19]])
 	var pin_dir_mask := PackedByteArray([raw[20], raw[21], raw[22], raw[23]])
 	var dw6: int = _u32_le(raw, 24)
+	var bronze_cnt: int = _u32_le(raw, 28)
 	var tile_attr_32: int = _u32_le(raw, 32)
 	var tile_sub_type: int = _u32_le(raw, 36)
 	var rehide_ms: int = _u32_le(raw, 40)
@@ -85,6 +86,11 @@ static func decode_tile_info_hex(hex_str: String) -> Dictionary:
 		"tile_attr_19": int(raw[19]),
 		"pin_dir_mask": pin_dir_mask,
 		"dw6": dw6,
+		"u8_24": int(raw[24]),
+		"has_lucci_drop": int(raw[24]) == 1,
+		"bronze_cnt": bronze_cnt,
+		"silver_cnt": tile_attr_32,
+		"gold_cnt": tile_sub_type,
 		"tile_attr_32": tile_attr_32,
 		"tile_sub_type": tile_sub_type,
 		"rehide_ms": rehide_ms,

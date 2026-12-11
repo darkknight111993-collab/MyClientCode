@@ -35,7 +35,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		modulate.a = float(item_o.alpha) / 255.0
 		if item_o.state == -1:
 			ipos = item_o.get_arc_draw_pos()
-			visual_state = 0
+			visual_state = item_o.default_idle_state
 	position = Vector2(ipos.x, ipos.y)
 	z_index = ipos.y + sim_obj.draw_z_bias
 

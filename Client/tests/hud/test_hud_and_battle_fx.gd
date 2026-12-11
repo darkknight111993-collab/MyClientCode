@@ -238,4 +238,149 @@ func run() -> Array[String]:
 	var prs: Dictionary = p1.get_render_state(0)
 	_check(bool(prs.get("shield_flash", false)) and bool((prs.get("overhead_icon", {}) as Dictionary).get("visible", false)), "GOBomber exposes shield_flash and overhead_icon in render state", failures)
 
+	_test_coins_lucci_tiles_and_moving_fx(failures)
+	_test_bomb_trap_interactions(failures)
 	return failures
+
+
+func _test_coins_lucci_tiles_and_moving_fx(failures: Array[String]) -> void:
+	# A. Verify coin / money-bag / treasure name-to-code and template mappings.
+	var c_bronze: int = MatchController._item_name_to_code("LucciBronze")
+	var c_silver: int = MatchController._item_name_to_code("LucciSilver")
+	var c_gold: int = MatchController._item_name_to_code("LucciGold")
+	var p_bronze: int = MatchController._item_name_to_code("LucciPocketBronze")
+	var p_silver: int = MatchController._item_name_to_code("LucciPocketSilver")
+	var p_gold: int = MatchController._item_name_to_code("LucciPocketGold")
+	var t_bronze: int = MatchController._item_name_to_code("Item/TreasureBronze")
+	var t_pgold: int = MatchController._item_name_to_code("Item/TreasurePocketGold")
+	var cp_pocket: int = MatchController._item_name_to_code("ItemCpPocket")
+	_check(c_bronze == AssetEnums.EItemCode.ITEM_COIN_BRONZE and c_silver == AssetEnums.EItemCode.ITEM_COIN_SILVER and c_gold == AssetEnums.EItemCode.ITEM_COIN_GOLD, "MatchController resolves LucciBronze/Silver/Gold codes", failures)
+	_check(p_bronze == AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE and p_silver == AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER and p_gold == AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, "MatchController resolves LucciPocketBronze/Silver/Gold codes", failures)
+	_check(t_bronze == AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze and t_pgold == AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold and cp_pocket == AssetEnums.EItemCode.ITEM_CAPOINT_POCKET, "MatchController resolves Treasure and ItemCpPocket codes", failures)
+	_check(MatchController._resolve_item_template_name(c_silver, "LucciSilver") == "Item/Lucci" and MatchController._resolve_item_template_name(p_gold, "LucciPocketGold") == "Item/CoinPocketGold", "Coin and pocket templates resolve distinctly", failures)
+
+	# B. Verify Silver/Gold GOItem preserves default_idle_state after arc landing & loop.
+	var coin_s := GOItem.new()
+	var lucci_states: Array = [
+		{"frames": [{"index": 0, "delay": 1}, {"index": 1, "delay": 1}]},
+		{"frames": [{"index": 0, "delay": 1}, {"index": 1, "delay": 1}]},
+		{"frames": [{"index": 0, "delay": 1}, {"index": 1, "delay": 1}]},
+	]
+	coin_s.default_idle_state = 1
+	coin_s.spawn_item(null, 0, c_silver, 0, 80, 119, -1, 120, 119, "Item/Lucci", lucci_states, true, -1)
+	coin_s.default_idle_state = 1
+	for _t in range(15):
+		coin_s.step_anim()
+	_check(coin_s.state == 1, "GOItem Silver coin lands into default_idle_state == 1", failures)
+	for _t2 in range(4):
+		coin_s.step_anim()
+	_check(coin_s.state == 1, "GOItem Silver coin stays on state 1 across loops", failures)
+
+	# C. Verify TileGrid decodes Lucci fountain hex and MatchController wires GOTileStaticLucci + GOMovingLucciEffect.
+	var lucci_hex: String = "01000000010000000100000000000000000000000000000001cccccc500000000f00000005000000000000000000000000000000"
+	var decoded_l: Dictionary = TileGrid.decode_tile_info_hex(lucci_hex)
+	_check(bool(decoded_l.get("has_lucci_drop", false)) and int(decoded_l.get("bronze_cnt", 0)) == 80 and int(decoded_l.get("silver_cnt", 0)) == 15 and int(decoded_l.get("gold_cnt", 0)) == 5, "TileGrid decodes Lucci pillar drop weights (80/15/5)", failures)
+
+	var app_ctx := AppContext.new()
+	var mc := MatchController.new(app_ctx)
+	var rows_arr: Array = []
+	for rr in range(7):
+		var row_cells: Array = []
+		for cc in range(7):
+			var obj_id: int = 1881 if (cc == 3 and rr == 3) else -1
+			row_cells.append({"ground": 1, "object": obj_id})
+		rows_arr.append(row_cells)
+	var mock_id_map: Dictionary = {
+		1: "Tile01_Ground/Ground00",
+		1881: "Tile17_Static/Lucci00",
+	}
+	app_ctx.tile_info_by_name["Tile17_Static/Lucci00"] = decoded_l
+	mc.load_map({
+		"cols": 7,
+		"rows": 7,
+		"spawns": [[1, 1], [5, 5]],
+		"grid": rows_arr,
+	}, mock_id_map, "Bonus01", 1, 777)
+	_check(mc.lucci_tiles.has(Vector2i(3, 3)), "MatchController instantiates GOTileStaticLucci for Lucci00 static tiles", failures)
+	var lt_obj: GOTileStaticLucci = mc.lucci_tiles.get(Vector2i(3, 3), null) as GOTileStaticLucci
+	_check(lt_obj != null and lt_obj.state == 1 and lt_obj.has_lucci_drop, "GOTileStaticLucci starts in ready On state (state == 1)", failures)
+
+	# Simulate a blast cell at (3, 2) adjacent to Lucci pillar (3, 3).
+	var chain_q: Array[int] = []
+	mc._spawn_blast_cell(3, 2, -1, false, true, chain_q, false, 0)
+	_check(lt_obj != null and lt_obj.state == 2 and mc.field_items.size() == 1, "Blast adjacent to GOTileStaticLucci triggers Pang animation and spawns coin arc drop", failures)
+	for _k in range(25):
+		mc._step_lucci_tiles()
+		mc._step_battle_effects()
+	_check(lt_obj != null and lt_obj.state == 1, "GOTileStaticLucci cycles back to On state (state == 1)", failures)
+
+	# Walk P1 onto dropped coin cell and verify Lucci balance + GOMovingLucciEffect.
+	if not mc.field_items.is_empty():
+		var dropped_it: Dictionary = mc.field_items[0]
+		var d_anc: Vector2i = TileGrid.grid_to_pixel_anchor(int(dropped_it["col"]), int(dropped_it["row"]))
+		var lucci_before: int = app_ctx.item_inventory.lucci_balance
+		mc.bombers[0].set_pos(d_anc.x, d_anc.y)
+		mc._check_item_pickup_for_bomber(0)
+		_check(app_ctx.item_inventory.lucci_balance > lucci_before and mc.moving_lucci_effects.size() == 1, "Picking up dropped coin awards Lucci and launches GOMovingLucciEffect", failures)
+
+
+func _test_bomb_trap_interactions(failures: Array[String]) -> void:
+	var app_ctx := AppContext.new()
+	var mc := MatchController.new(app_ctx)
+	var rows_arr: Array = []
+	for _rr in range(7):
+		var row_cells: Array = []
+		for _cc in range(7):
+			row_cells.append({"ground": 1, "object": -1})
+		rows_arr.append(row_cells)
+	mc.load_map({
+		"cols": 7,
+		"rows": 7,
+		"spawns": [[1, 1], [5, 5]],
+		"grid": rows_arr,
+	}, {1: "Tile01_Ground/Ground00"}, "Village01", 1, 888)
+
+	var p1: GOBomber = mc.bombers[0]
+	var p2: GOBomber = mc.bombers[1]
+	var s_bond: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_BOND, 2)
+	var s_trap: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_TRAP, 1)
+	var s_ban: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_BANANA00, 1)
+	var s_pin: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_PUSHPIN, 1)
+
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y)
+	_check(mc.use_belt_slot(0, s_bond) and not mc.use_belt_slot(0, s_bond), "BondGround deploys once and blocks duplicate trap on same tile", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	_check(mc.use_belt_slot(0, s_trap), "TrapGround deploys at (2,3)", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 4).x, TileGrid.grid_to_pixel_anchor(2, 4).y)
+	_check(mc.use_belt_slot(0, s_ban), "BananaGround deploys at (2,4)", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 5).x, TileGrid.grid_to_pixel_anchor(2, 5).y)
+	_check(mc.use_belt_slot(0, s_pin), "PushpinGround deploys at (2,5)", failures)
+	_check(mc.active_traps.size() == 4, "All 4 trap types deployed", failures)
+	if mc.active_traps.size() == 4:
+		_check((mc.active_traps[0]["obj"] as GOObstacleTrap).template_name == "Item/BondGround", "Bond trap uses Item/BondGround template", failures)
+		_check((mc.active_traps[1]["obj"] as GOObstacleTrap).template_name == "Item/TrapGround", "Clamp trap uses Item/TrapGround template", failures)
+		_check((mc.active_traps[2]["obj"] as GOObstacleTrap).template_name == "Item/BananaGround", "Banana trap uses Item/BananaGround template", failures)
+		_check((mc.active_traps[3]["obj"] as GOObstacleTrap).template_name == "Item/PushpinGround", "Pushpin trap uses Item/PushpinGround template", failures)
+
+	# Move bombers clear of blast cells, then blast BondGround (2,2), BananaGround (2,4), PushpinGround (2,5).
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y)
+	p2.set_pos(TileGrid.grid_to_pixel_anchor(5, 5).x, TileGrid.grid_to_pixel_anchor(5, 5).y)
+	var cq: Array[int] = []
+	mc._spawn_blast_cell(2, 2, -1, false, true, cq, false, 0)
+	mc._spawn_blast_cell(2, 4, -1, false, true, cq, false, 0)
+	mc._spawn_blast_cell(2, 5, -1, false, true, cq, false, 0)
+	mc._step_battle_effects()
+	_check(mc.active_traps.size() == 1 and int(mc.active_traps[0]["row"]) == 3, "Bomb blast destroys BondGround, BananaGround, and PushpinGround traps", failures)
+
+	# Blast TrapGround (2,3): enters Blowup animation (state 2, disarmed) and finishes after 13 ticks.
+	mc._spawn_blast_cell(2, 3, -1, false, true, cq, false, 0)
+	var trap_obj: GOObstacleTrap = mc.active_traps[0]["obj"] as GOObstacleTrap if not mc.active_traps.is_empty() else null
+	_check(trap_obj != null and trap_obj.state == 2 and not trap_obj.armed and trap_obj.destroying_ticks == 13, "Bomb blast triggers TrapGround Blowup state (2) and disarms it", failures)
+	p2.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	mc._step_battle_effects()
+	_check(not p2.is_trapped, "Blowing-up TrapGround does not trap passing bomber", failures)
+	for _t in range(14):
+		mc._step_battle_effects()
+	_check(mc.active_traps.is_empty(), "TrapGround is removed from active_traps once Blowup animation finishes", failures)
+
+
