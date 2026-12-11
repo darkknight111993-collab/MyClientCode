@@ -516,10 +516,7 @@ func _build_server_screen() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	frame.add_child(vb)
 
-	vb.add_child(CAOrigUI.make_dialog_header("CHỌN MÁY CHỦ & KÊNH THI ĐẤU", func() -> void:
-		if router != null:
-			router.enter_stage(StageEnums.EStageId.STAGE_LOGIN)
-	))
+	vb.add_child(CAOrigUI.make_dialog_header("CHỌN MÁY CHỦ & KÊNH THI ĐẤU", Callable(self, "_on_server_back_to_login")))
 
 	# Mode banner row matching SelectServer/ModeSelectImg_Normal_CA & HC
 	var mode_row := HBoxContainer.new()
@@ -606,10 +603,7 @@ func _build_lobby_screen() -> void:
 		{"text": "Kho đồ/Pet", "var": "blue", "cb": func() -> void: open_meta_tab_requested.emit(1)},
 		{"text": "Nhiệm vụ", "var": "purple", "cb": func() -> void: open_meta_tab_requested.emit(2)},
 		{"text": "LAN UDP", "var": "blue", "cb": func() -> void: open_meta_tab_requested.emit(3)},
-		{"text": "Đổi kênh", "var": "red", "cb": func() -> void:
-			if router != null:
-				router.enter_stage(StageEnums.EStageId.STAGE_SELECT_SERVER)
-		},
+		{"text": "Đổi kênh", "var": "red", "cb": Callable(self, "_on_lobby_change_channel_pressed")},
 	]
 	for nd: Dictionary in nav_defs:
 		var b := Button.new()
@@ -974,10 +968,7 @@ func _build_hidden_catch_screen() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	dlg.add_child(vb)
 
-	vb.add_child(CAOrigUI.make_dialog_header("TRUY TÌM ẨN SỐ (HIDDEN CATCH)", func() -> void:
-		if router != null:
-			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
-	))
+	vb.add_child(CAOrigUI.make_dialog_header("TRUY TÌM ẨN SỐ (HIDDEN CATCH)", Callable(self, "_on_hc_back_to_lobby")))
 
 	_hc_status_label = Label.new()
 	_hc_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2366,3 +2357,18 @@ func _on_start_match_pressed() -> void:
 		var ps: PrepareStage = router.current_stage as PrepareStage
 		ps.start_room_match()
 	start_match_requested.emit()
+
+
+func _on_server_back_to_login() -> void:
+	if router != null:
+		router.enter_stage(StageEnums.EStageId.STAGE_LOGIN)
+
+
+func _on_lobby_change_channel_pressed() -> void:
+	if router != null:
+		router.enter_stage(StageEnums.EStageId.STAGE_SELECT_SERVER)
+
+
+func _on_hc_back_to_lobby() -> void:
+	if router != null:
+		router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)

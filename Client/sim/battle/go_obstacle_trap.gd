@@ -40,7 +40,7 @@ func place_at(col: int, row: int) -> void:
 func trigger_destroy(duration_ticks: int = 0) -> void:
 	armed = false
 	cooldown_ticks = 0
-	if duration_ticks > 0 and _template_states.size() > 2:
+	if duration_ticks > 0:
 		destroying_ticks = duration_ticks
 		do_not_repeat_flag = 1
 		set_state_and_reset(2)

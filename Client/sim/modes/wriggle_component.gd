@@ -30,11 +30,11 @@ func spawn_wriggle(col: int, row: int, is_golden: bool = false) -> GOWriggleMon:
 
 
 func hit_at_cell(col: int, row: int, dmg: int = 1) -> int:
-	var kills: int = 0
 	for w: GOWriggleMon in wriggles:
 		if w.is_valid and w.get_grid_cell() == Vector2i(col, row):
 			if w.take_damage(dmg):
 				defeated_count += 1
-				kills += 1
 	display.update_count(defeated_count, target_kills)
-	return kills
+	if defeated_count >= target_kills:
+		return GameplayEnums.EGameResult.RESULT_WIN
+	return -1

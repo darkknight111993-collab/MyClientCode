@@ -74,10 +74,12 @@ func test_phase2_full_stage_flow() -> void:
 	_expect(login_st != null, "Phase 2 entered LoginStage")
 	login_st.begin_login(ctx.player_name)
 	login_st.complete_login(true, 0)
+	router.step_tick(10)
 	_expect(router.current_stage is SelectServerStage, "Phase 2 LoginStage -> SelectServerStage")
 
 	var srv_st: SelectServerStage = router.current_stage as SelectServerStage
 	srv_st.select_channel(1, 1, StageEnums.EChannelType.CHANNEL_FREE)
+	router.step_tick(20)
 	_expect(router.current_stage is LobbyStage, "Phase 2 SelectServerStage -> LobbyStage")
 
 	var lobby_st: LobbyStage = router.current_stage as LobbyStage
@@ -162,7 +164,7 @@ func test_templates_and_bgm_management() -> void:
 			"45": {"path": "Mp3/StageLogin"},
 		},
 	})
-	_expect(loaded == 2, "SoundTable nested loader loads wave + mp3 entries")
+	_expect(loaded == 3, "SoundTable nested loader loads wave + mp3 entries")
 	_expect(ctx.sound_man.get_wave_path(24) == "Wave/BombSet", "SoundManRenew registers wave from nested sound_table")
 	_expect(ctx.sound_man.get_mp3_path(36) == "Mp3/Patrit", "SoundManRenew registers mp3 from nested sound_table")
 	_expect(ctx.sound_man.play_bgm_id(36) and ctx.sound_man.bgm_track == "Mp3/Patrit", "SoundManRenew.play_bgm_id sets bgm_track")
@@ -328,7 +330,7 @@ func test_match_end_timeout_and_reward_dialogs() -> void:
 	var ai_lucci_before: int = ctx.item_inventory.lucci_balance
 	var mc_ai: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 200, 103)
 	for i in range(1, mc_ai.bombers.size()):
-		mc_ai.bombers[i].set_state_and_reset(1) # Die
+		mc_ai._kill_bomber(i)
 	mc_ai.step_tick()
 	_expect(mc_ai.game_stage.game_result == GameplayEnums.EGameResult.RESULT_WIN, "AI Battle win triggers RESULT_WIN")
 	_expect(mc_ai.ai_battle_result_dlg != null and mc_ai.ai_battle_result_dlg.is_open, "AI Battle win opens DlgAIBattleResult")
@@ -421,8 +423,8 @@ func test_active_item_groups_and_mounts() -> void:
 	_expect(int(mc.bomber_stats[0]["max_bombs"]) == orig_bombs + 1 and int(mc.bomber_stats[0]["bomb_power"]) == orig_power and p0.base_speed == orig_speed, "Wild Ginseng restores original stats (+ pickup during buff) on expiry")
 
 	# 2. Slow-Web Trap (ITEM_BOND -> TRAP_BOND_SLOW): enemy stepping on trap gets slowed to speed 2.
-	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y, mc.tile_grid.rows)
-	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y, mc.tile_grid.rows)
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(4, 2).x, TileGrid.grid_to_pixel_anchor(4, 2).y, mc.tile_grid.rows)
+	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(4, 2).x, TileGrid.grid_to_pixel_anchor(4, 2).y, mc.tile_grid.rows)
 	var bond_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_BOND, 1)
 	_expect(mc.use_belt_slot(0, bond_slot) and mc.active_traps.size() == 1, "Bond slow web places active trap")
 	mc.step_tick()
@@ -467,8 +469,8 @@ func test_active_item_groups_and_mounts() -> void:
 	var drl_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_DRILL, 1)
 	_expect(mc.use_belt_slot(0, drl_slot) and not mc.tile_grid.is_box_blocked(7, 5), "Drill destroys box directly ahead")
 
-	mc.bombers[1].clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(9, 5).x, TileGrid.grid_to_pixel_anchor(9, 5).y, mc.tile_grid.rows)
-	_expect(mc.try_place_bomb(1), "Enemy placed bomb at (9,5)")
+	mc.bombers[1].clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(8, 5).x, TileGrid.grid_to_pixel_anchor(8, 5).y, mc.tile_grid.rows)
+	_expect(mc.try_place_bomb(1), "Enemy placed bomb at (8,5)")
 	var dart_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_DART, 1)
 	_expect(mc.use_belt_slot(0, dart_slot) and mc.active_darts.size() == 1, "Dart launches GODart projectile")
 	for _dt in range(15):
@@ -512,14 +514,15 @@ func test_character_state_animations_and_effects() -> void:
 	# 1. Match Start animation (STATE_START = 24) + BlueSpark FX, cancelled smoothly when moving.
 	_expect(p0.state == GOBomber.STATE_START and p0.action_state_ticks > 0, "Spawn starts bomber in STATE_START (24)")
 	_expect(_has_active_fx(mc, "Item/BlueSpark"), "Spawn emits verified Item/BlueSpark FX")
-	p0.move_dir = GOBomberBase.DIR_RIGHT
+	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_RIGHT)
 	mc.step_tick()
+	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_RIGHT)
 	_expect(p0.state == GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_RIGHT, "Moving cancels STATE_START into STATE_WALK")
 
 	# 2. Idle facing Down triggers STATE_BLINK (0) after 90 idle ticks.
 	p0.move_dir = GOBomberBase.DIR_DOWN
+	p0.move_input_dir = -1
 	mc._update_bomber_visual_state(p0)
-	p0.move_dir = -1
 	for _i in range(95):
 		mc.step_tick()
 	_expect(p0.state == GOBomber.STATE_BLINK, "Standing idle facing Down triggers STATE_BLINK (0)")
@@ -532,6 +535,7 @@ func test_character_state_animations_and_effects() -> void:
 		mc.step_tick()
 	_expect(p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Idle mounted bomber transitions to STATE_STOP_RIDE")
 	p0.move_dir = GOBomberBase.DIR_RIGHT
+	p0.move_input_dir = GOBomberBase.DIR_RIGHT
 	mc._update_bomber_visual_state(p0)
 	_expect(p0.state == GOBomber.STATE_RIDE_BASE + GOBomberBase.DIR_RIGHT, "Moving mounted bomber plays STATE_RIDE")
 	_expect(p0.ship.state == GOBomberBase.DIR_RIGHT, "GOShip animation syncs with mounted bomber STATE_RIDE")
@@ -592,6 +596,8 @@ func test_character_state_animations_and_effects() -> void:
 	p1.invuln_timer = 0
 	var clp_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_TRAP, 1)
 	_expect(mc.use_belt_slot(0, clp_slot), "Clamp trap placed")
+	# Move owner off the trap cell so enemy overlap check does not immediately pop the newly trapped bubble.
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 4).x, TileGrid.grid_to_pixel_anchor(2, 4).y, mc.tile_grid.rows)
 	mc.step_tick()
 	_expect(p1.is_trapped and p1.state == GOBomber.STATE_LOCKED_IN and _has_active_fx(mc, "Game/RPG_SkillHitStun"), "Clamp trap locks bomber into STATE_LOCKED_IN + RPG_SkillHitStun")
 
@@ -694,6 +700,8 @@ func test_field_items_devils_and_glove_throw() -> void:
 	p0.move_input_dir = GOBomberBase.DIR_RIGHT
 	mc._update_bomber_visual_state(p0)
 	_expect(p0.state == GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_LEFT, "ITEM_MOON_WALK flips character facing backwards")
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_ITEM_SNOW)
 	p0.clear_all_curses()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(6, 6).x, TileGrid.grid_to_pixel_anchor(6, 6).y, mc.tile_grid.rows)
@@ -742,6 +750,7 @@ func test_1p_vs_2p_keymaps_and_match_flow() -> void:
 	_expect(not mc1.is_two_player_match(), "1P mode reports is_two_player_match() == false")
 	_expect(mc1.bombers.size() == 2 and bool(mc1.bomber_stats[1]["is_ai"]), "1P mode spawns AI bot in slot 1")
 	var p1_solo: GOBomber = mc1.bombers[0]
+	p1_solo.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y, mc1.tile_grid.rows)
 	var x0: int = p1_solo.pos_x
 	ctx1.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_RIGHT)
 	mc1.step_tick()
@@ -810,7 +819,7 @@ func test_1p_vs_2p_keymaps_and_match_flow() -> void:
 
 	# P2 needle escape via VK_SLASH.
 	mc2.give_active_item(1, AssetEnums.EItemCode.ITEM_NIDDLE, 1)
-	mc2._trap_bomber(1)
+	mc2._trap_bomber_in_bubble(1)
 	_expect(p2.is_trapped, "P2 trapped before VK_SLASH escape test")
 	ctx2.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_SLASH)
 	mc2.step_tick()

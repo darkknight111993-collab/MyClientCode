@@ -504,7 +504,7 @@ func get_jump_z_offset() -> int:
 		var h: int = jump_peak - int((dt * dt) / maxi(jump_denom, 1))
 		return maxi(h, 0)
 	if mount_hop_ticks > 0 and mount_hop_duration > 0:
-		var t: float = 1.0 - float(mount_hop_ticks) / float(mount_hop_duration)
+		var t: float = 1.0 - float(mount_hop_ticks) / float(mount_hop_duration + 1)
 		return int(round(4.0 * 22.0 * t * (1.0 - t)))
 	return 0
 

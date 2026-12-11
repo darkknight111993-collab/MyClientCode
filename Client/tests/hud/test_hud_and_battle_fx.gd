@@ -369,7 +369,7 @@ func _test_bomb_trap_interactions(failures: Array[String]) -> void:
 	mc._spawn_blast_cell(2, 2, -1, false, true, cq, false, 0)
 	mc._spawn_blast_cell(2, 4, -1, false, true, cq, false, 0)
 	mc._spawn_blast_cell(2, 5, -1, false, true, cq, false, 0)
-	mc._step_battle_effects()
+	mc._step_active_items()
 	_check(mc.active_traps.size() == 1 and int(mc.active_traps[0]["row"]) == 3, "Bomb blast destroys BondGround, BananaGround, and PushpinGround traps", failures)
 
 	# Blast TrapGround (2,3): enters Blowup animation (state 2, disarmed) and finishes after 13 ticks.
@@ -377,10 +377,10 @@ func _test_bomb_trap_interactions(failures: Array[String]) -> void:
 	var trap_obj: GOObstacleTrap = mc.active_traps[0]["obj"] as GOObstacleTrap if not mc.active_traps.is_empty() else null
 	_check(trap_obj != null and trap_obj.state == 2 and not trap_obj.armed and trap_obj.destroying_ticks == 13, "Bomb blast triggers TrapGround Blowup state (2) and disarms it", failures)
 	p2.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
-	mc._step_battle_effects()
+	mc._step_active_items()
 	_check(not p2.is_trapped, "Blowing-up TrapGround does not trap passing bomber", failures)
 	for _t in range(14):
-		mc._step_battle_effects()
+		mc._step_active_items()
 	_check(mc.active_traps.is_empty(), "TrapGround is removed from active_traps once Blowup animation finishes", failures)
 
 

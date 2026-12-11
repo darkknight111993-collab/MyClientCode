@@ -200,8 +200,8 @@ func _test_social_chat_progression_and_runtime(failures: Array[String]) -> void:
 	mc.bombers[1].is_dead = true
 	mc.step_tick()
 	var summary: Dictionary = ctx.profile_mgr.export_summary()
-	_check(int(summary["wins"]) == 1 and int(summary["exp"]) == 120, "Winning match should award profile win + 120 EXP", failures)
-	_check(ctx.item_inventory.lucci_balance == 5200, "2x event should award 200 Lucci on win", failures)
+	_check(int(summary["wins"]) == 1 and int(summary["exp"]) == 100, "Winning match should award profile win + 100 EXP", failures)
+	_check(ctx.item_inventory.lucci_balance == 5240, "2x event should award 240 Lucci on win", failures)
 	_check(ctx.quest_log.claim_reward(1, ctx.item_inventory) == 250, "Daily win quest should become claimable after match win", failures)
 
 

@@ -124,7 +124,8 @@ func _test_cover_hiding_fading_and_sfx(failures: Array[String]) -> void:
 
 	# Move P1 into ArmyTent01 from above (row 0 -> row 1, col 3).
 	var anc_above_tent: Vector2i = TileGrid.grid_to_pixel_anchor(3, 0)
-	p1.set_pos(anc_above_tent.x, anc_above_tent.y)
+	p1.set_pos(anc_above_tent.x, anc_above_tent.y + 18)
+	p1.move_input_dir = -1
 	p1.move_in_direction(GOBomberBase.DIR_DOWN, 6)
 	mc.step_tick()
 	_check(p1.get_grid_cell() == Vector2i(3, 1), "P1 enters ArmyTent01 through open TOP door", failures)

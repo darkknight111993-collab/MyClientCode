@@ -358,7 +358,17 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 		var compat: Dictionary = can_char_equip_item(it.item_id, char_id)
 		if not bool(compat.get("ok", true)):
 			continue
-		_apply_spec_to_loadout(out, it.item_id, char_id)
+		if get_spec(it.item_id).is_empty() and it.category == UserItem.CATEGORY_DECO:
+			if (out.get("accessory", {}) as Dictionary).is_empty():
+				out["accessory"] = {
+					"item_id": it.item_id,
+					"name_vn": it.item_name,
+					"kind": KIND_CHAR_DECO_WING,
+					"template": "",
+					"resolved_template": "",
+				}
+		else:
+			_apply_spec_to_loadout(out, it.item_id, char_id)
 	return out
 
 

@@ -223,7 +223,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		if not (raw_entry is Dictionary):
 			continue
 		var entry: Dictionary = raw_entry as Dictionary
-		if not bool(entry.get("in_shop_catalog", false)):
+		if entry.get("in_shop_catalog", false) != true:
 			continue
 
 		var slot_type_str: String = str(entry.get("slot_type", ""))
@@ -260,7 +260,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		var compat: Variant = entry.get("character_compatible", {})
 		if compat is Dictionary:
 			var cd: Dictionary = compat as Dictionary
-			si.is_char_restricted = bool(cd.get("is_restricted", false))
+			si.is_char_restricted = (cd.get("is_restricted", false) == true)
 			var req_code: Variant = cd.get("required_char_code", null)
 			si.required_char_code = str(req_code) if req_code != null else ""
 			si.compat_rule = str(cd.get("rule", ""))

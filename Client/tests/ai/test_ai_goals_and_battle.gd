@@ -191,6 +191,7 @@ func run() -> Array[String]:
 	var setup: Dictionary = prep.prepare(0, "Village10", 3, 3)
 	_check(str(setup["map_name"]) == "Village10" and int(setup["bot_count"]) == 3, "PrepareStrategyAIBattle builds valid setup", failures)
 
+	grid.set_cell(2, 4, MapEnums.ETileType.TILE_GROUND)
 	var monster_ai: AIMonsterAdapter = AIMonsterAdapter.new(99, 8)
 	var m_dir: int = monster_ai.update_target(Vector2i(2, 5), [enemy_bomber], grid)
 	_check(m_dir == GOBomberBase.DIR_UP, "AIMonsterAdapter steers toward nearest bomber", failures)

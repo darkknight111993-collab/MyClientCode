@@ -368,7 +368,20 @@ func _spawn_bombers(bot_count: int) -> void:
 	else:
 		effective_bots = clampi(bot_count, 0, maxi(8 - human_count, 0))
 
-	var total_players: int = mini(human_count + effective_bots, spawn_list.size())
+	var requested_players: int = human_count + effective_bots
+	if spawn_list.size() < requested_players:
+		for r in range(1, maxi(tile_grid.rows - 1, 2)):
+			for c in range(1, maxi(tile_grid.cols - 1, 2)):
+				if spawn_list.size() >= requested_players:
+					break
+				var cand := Vector2i(c, r)
+				if spawn_list.has(cand):
+					continue
+				if not tile_grid.is_static_blocked(c, r):
+					spawn_list.append(cand)
+			if spawn_list.size() >= requested_players:
+				break
+	var total_players: int = mini(requested_players, spawn_list.size())
 	for slot in range(total_players):
 		var sp: Vector2i = spawn_list[slot]
 		# Ensure spawn tile itself is clear so the bomber never spawns inside a wall/box.
@@ -999,6 +1012,8 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 		var rstate: int = (GOBomber.STATE_RIDE_BASE + facing) if b.move_input_dir >= 0 else (GOBomber.STATE_STOP_RIDE_BASE + facing)
 		if b.state != rstate:
 			b.set_state_and_reset(rstate)
+			if b.ship != null and b.ship.is_valid:
+				b.ship.step_anim()
 		return
 
 	# 4. On-foot Walk (20..23), Stop (12..15), or Idle Blink (0) after standing facing Down.
@@ -1315,8 +1330,8 @@ func _detonate_bomb(idx: int, chain_queue: Array[int]) -> void:
 					break
 			if tile_grid.is_box_blocked(nc, nr):
 				tile_grid.destroy_box(nc, nr)
-				_maybe_spawn_item_at(nc, nr)
 				_spawn_blast_cell(nc, nr, d, true, false, chain_queue, is_snow, b_deco)
+				_maybe_spawn_item_at(nc, nr)
 				break
 			_spawn_blast_cell(nc, nr, d, step == reach, false, chain_queue, is_snow, b_deco)
 			if next_pt != null and not next_pt.can_blast_pass_dir(d):
@@ -1381,8 +1396,10 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 					continue
 				if tile_grid.is_box_blocked(lnc, lnr):
 					tile_grid.destroy_box(lnc, lnr)
+					_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id)
 					_maybe_spawn_item_at(lnc, lnr)
-				_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id)
+				else:
+					_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id)
 
 
 func _step_blasts() -> void:

@@ -12,7 +12,7 @@ func _init(p_id: int = 10) -> void:
 	stones_thrown = 0
 	collide_strategy = MiniGolemCollider.new()
 	addon.shield_hits = 2
-	bind_template("Monster/GolemBoss", -1, [])
+	bind_template("Game/MonGolem", -1, [])
 
 
 # @orig_method: 0x00763323 CGONpcGolemMon::ThrowGolemStone

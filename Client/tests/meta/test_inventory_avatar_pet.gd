@@ -157,6 +157,7 @@ func _test_avatar_and_decorators(failures: Array[String]) -> void:
 	var stage: GameStage = GameStage.new()
 	var b: GOBomber = GOBomber.new(stage)
 	b.reset_attrs()
+	b.set_valid(true)
 	b.set_pos(120, 160)
 	var dset: GOCharDecoratorSet = GOCharDecoratorSet.new()
 	var d1: GOCharDecorator = GOCharDecorator.new(13, 0, -20)
