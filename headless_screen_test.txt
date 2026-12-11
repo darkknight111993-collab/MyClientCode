@@ -1,4 +1,4 @@
-Timestamp: Fri 12/11/2026 19:47:05.42 
+Timestamp: Fri 12/11/2026 20:04:13.05 
 Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
 Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
  
@@ -12,36 +12,82 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 [SMOKE] === HEADLESS SCREEN WALK START ===
 [SMOKE][STEP 0] Boot & STAGE_LOGIN
-[SMOKE][FAIL] MainRuntime missing core child/controller (ctx=<null> router=<null> ui=<null> meta=<null> gv=<null>)
+[SMOKE][PASS] MainRuntime nodes & controllers initialized
+[SMOKE][PASS] Initial screen is STAGE_LOGIN and visible
 [SMOKE][STEP 1] Login -> STAGE_SELECT_SERVER
+[SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
 [SMOKE][STEP 2] Select Server -> STAGE_LOBBY & CreateRoom Modal
+[SMOKE][FAIL] Failed channel select -> STAGE_LOBBY (stage=1)
+[SMOKE][PASS] CreateRoom modal opens
+[SMOKE][PASS] CreateRoom modal closes
 [SMOKE][STEP 3] Lobby -> STAGE_PREPARE & Modes + Map Modal
+[SMOKE][PASS] Transitioned to STAGE_PREPARE
+[SMOKE][PASS] MapSelect modal opens
+[SMOKE][PASS] MapSelect modal confirms & closes
+[SMOKE][PASS] PrepareStage layouts refreshed across Normal/Monster/AIBattle/Practice
 [SMOKE][STEP 4] MetaOverlayUI (5 Shop Tabs, Search, Buy, Inventory, Social, LAN)
+[SMOKE][PASS] MetaOverlayUI opened
+[SMOKE][INFO] Shop main tab 0 item count=46
+[SMOKE][INFO] Shop main tab 1 item count=150
+[SMOKE][INFO] Shop main tab 2 item count=63
+[SMOKE][INFO] Shop main tab 3 item count=326
+[SMOKE][INFO] Shop main tab 4 item count=845
+[SMOKE][FAIL] Shop search 'Vệt Cầu Vồng' returned 0 items
+[SMOKE][PASS] MetaOverlayUI cycled 4 tabs
+[SMOKE][PASS] MetaOverlayUI closed cleanly
 [SMOKE][STEP 5] STAGE_HIDDEN_CATCH_GAME
+[SMOKE][PASS] Entered STAGE_HIDDEN_CATCH_GAME
 [SMOKE][STEP 6] STAGE_GAME & GameStageView 30-tick Simulation
+[SMOKE][PASS] Match started (STAGE_GAME + active_match + GameStageView visible)
 [SMOKE][STEP 7] Back to Lobby + Additional StageRouter Stages
-[SMOKE] === SUMMARY: passed=0 failed=1 elapsed_ms=224 ===
+[SMOKE][PASS] All secondary stages + ShopStageNew entered cleanly
+[SMOKE] === SUMMARY: passed=14 failed=3 elapsed_ms=2684 ===
 
 --- STDERR ---
-SCRIPT ERROR: Parse Error: Could not parse global class "StageFlowUI" from "res://view/runtime/stage_flow_ui.gd".
-   at: GDScript::reload (res://view/runtime/main.gd:20)
-   GDScript backtrace (most recent call first):
-       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
-SCRIPT ERROR: Parse Error: Could not resolve class "StageFlowUI", because of a parser error.
-   at: GDScript::reload (res://view/runtime/main.gd:62)
-   GDScript backtrace (most recent call first):
-       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
-ERROR: Failed to load script "res://view/runtime/main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
-   GDScript backtrace (most recent call first):
-       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
-ERROR: [SMOKE][FAIL] MainRuntime missing core child/controller (ctx=<null> router=<null> ui=<null> meta=<null> gv=<null>)
+ERROR: [SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _fail (res://tests/smoke_screen_walk.gd:62)
        [1] _check (res://tests/smoke_screen_walk.gd:70)
-       [2] _run_step (res://tests/smoke_screen_walk.gd:83)
+       [2] _run_step (res://tests/smoke_screen_walk.gd:99)
        [3] _process (res://tests/smoke_screen_walk.gd:49)
+ERROR: [SMOKE][FAIL] Failed channel select -> STAGE_LOBBY (stage=1)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/smoke_screen_walk.gd:62)
+       [1] _check (res://tests/smoke_screen_walk.gd:70)
+       [2] _run_step (res://tests/smoke_screen_walk.gd:109)
+       [3] _process (res://tests/smoke_screen_walk.gd:49)
+ERROR: [SMOKE][FAIL] Shop search 'Vệt Cầu Vồng' returned 0 items
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/smoke_screen_walk.gd:62)
+       [1] _check (res://tests/smoke_screen_walk.gd:70)
+       [2] _run_step (res://tests/smoke_screen_walk.gd:158)
+       [3] _process (res://tests/smoke_screen_walk.gd:49)
+WARNING: Case mismatch opening requested file 'res://Assets/fx/Tile04/chest03/sprite.json', stored as 'res://Assets/fx/Tile04/Chest03/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
+   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+   GDScript backtrace (most recent call first):
+       [0] _get_sprite_meta (res://view/catalog_db.gd:239)
+       [1] _load_sprite_frame (res://view/catalog_db.gd:207)
+       [2] get_frame_visual (res://view/catalog_db.gd:193)
+       [3] get_default_visual (res://view/catalog_db.gd:175)
+       [4] _create_tile_visual (res://view/runtime/game_stage_view.gd:413)
+       [5] _rebuild_scene_nodes (res://view/runtime/game_stage_view.gd:386)
+       [6] bind_match (res://view/runtime/game_stage_view.gd:262)
+       [7] _start_selected_match (res://view/runtime/main.gd:193)
+       [8] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2359)
+       [9] _run_step (res://tests/smoke_screen_walk.gd:187)
+       [10] _process (res://tests/smoke_screen_walk.gd:49)
+SCRIPT ERROR: Invalid access to property or key 'tick_count' on a base object of type 'RefCounted (MatchController)'.
+   at: _run_step (res://tests/smoke_screen_walk.gd:205)
+   GDScript backtrace (most recent call first):
+       [0] _run_step (res://tests/smoke_screen_walk.gd:205)
+       [1] _process (res://tests/smoke_screen_walk.gd:49)
+WARNING: 118 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 26 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
 
 [EXIT_CODE] 2. Smoke Screen Walk (res://tests/smoke_screen_walk.gd) => 
 
@@ -60,61 +106,29 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [PASS] TestTileGrid
 [PASS] TestMapAction
 [PASS] TestSystemManagers
-[FAIL] Destroyed box spawns field pickup item
-[FAIL] AIMonsterAdapter steers toward nearest bomber
-[FAIL] Bomb blast destroys BondGround, BananaGround, and PushpinGround traps
-[FAIL] Bomb blast triggers TrapGround Blowup state (2) and disarms it
-[FAIL] TrapGround is removed from active_traps once Blowup animation finishes
+[PASS] TestRuntimeVerticalSlice
+[PASS] TestAIGoalsAndBattle
+[PASS] TestHudAndBattleFx
 [PASS] TestMonstersBossesAndSkills
-[FAIL] Defeating target wriggle should win
-[FAIL] Decorators should track bomber position
-[FAIL] MatchController should attach equipped deco follower
-[FAIL] AppContext should load all 1715 in_shop_catalog items including 23 MotionBlur styles (got 0)
-[FAIL] char_all sub-tab should match 499 char items (got 0)
-[FAIL] Strict char compatibility filter should narrow items for C00
-[FAIL] Strict char compatibility filter should narrow items for C03
-[FAIL] Search query 'Pha Lê' should match crystal items
-[FAIL] Search query 'Vệt Cầu Vồng' should match RainbowBlur shop item
-[FAIL] AdvMotionBlur should appear in item shop
-[FAIL] Loadout should carry blur_type=2 and adv_motion_blur=true
-[FAIL] PermissionMan should detect DoubleLucci, DoubleExp, and Premium privileges
-[FAIL] DoubleLucci/Exp + Premium should stack to 3.0x multiplier
-[FAIL] PermissionMan should grant BanReflex and SuperChief flags
-[FAIL] BanReflex should block kicking local slot 0
-[FAIL] NiddlePlus privilege should auto-populate needles into match belt
-[FAIL] ResurrectionTicket privilege should auto-populate resurrection into match belt
-[FAIL] RescueCoinPlus privilege should auto-populate rescue coin into match belt
-[FAIL] Premium privilege should auto-populate starter shield into match belt
-[FAIL] Purchased shop Trap consumable (ID 10000+) should auto-populate match belt
-[FAIL] Win reward with 3.0x Lucci privilege should grant 360 Lucci (got 120)
-[FAIL] Win reward with 3.0x EXP privilege should grant 300 EXP (got 100)
+[PASS] TestSpecialGameModes
 [FAIL] Privileged match completion should credit multiplied Lucci and EXP
 [PASS] TestLobbyLadderSquare
-[FAIL] Winning match should award profile win + 120 EXP
-[FAIL] 2x event should award 200 Lucci on win
-[FAIL] Phase 2 LoginStage -> SelectServerStage
-[FAIL] SoundTable nested loader loads wave + mp3 entries
-[FAIL] Dropped field items spawn GOItem with template_name
-[FAIL] Monsters bind authentic objecttable templates
-[FAIL] AI Battle spawns 1 player + 2 Red allies + 3 Blue enemies
-[FAIL] AI Battle win triggers RESULT_WIN
-[FAIL] AI Battle win opens DlgAIBattleResult
-[FAIL] RadioBomb places FLAG_REMOTE bomb
-[FAIL] RadioBomb consumes 1 charge on placement
-[FAIL] Second RadioBomb trigger detonates planted remote bomb
-[FAIL] Remote detonation does not consume an extra charge
-[FAIL] Enemy placed bomb at (9,5)
-[FAIL] Moving cancels STATE_START into STATE_WALK
-[FAIL] Standing idle facing Down triggers STATE_BLINK (0)
-[FAIL] Mounting ship triggers hop arc
-[FAIL] Moving mounted bomber plays STATE_RIDE
-[FAIL] GOShip animation syncs with mounted bomber STATE_RIDE
-[FAIL] Clamp trap locks bomber into STATE_LOCKED_IN + RPG_SkillHitStun
-[FAIL] ITEM_ITEM_SNOW imbues placed bombs with snow_flag
-[FAIL] 1P mode accepts Arrow RIGHT to move P1
-[FAIL] 1P mode also accepts WASD (D) to move P1
-[FAIL] P1 enters ArmyTent01 through open TOP door
-[FAIL] Entering ArmyTent01 emits tent sound 158
+[PASS] TestGuildQuestSocial
+[FAIL] Picking up AirshipBroken mounts broken airship
+[FAIL] Spanner repairs AirshipBroken into full-speed Airship
+[FAIL] Can upgrades Turtle0 into fast Turtle1
+[FAIL] Motor upgrades RailCar with turbo boost
+[FAIL] Water blast dismounts ship safely instead of trapping bomber
+[FAIL] Spring launches bomber 2 tiles right
+[FAIL] Bomber lands cleanly at spring target cell (6,5)
+[FAIL] Drill destroys box directly ahead
+[FAIL] Dart launches GODart projectile
+[FAIL] Dart hits and detonates bomb along its trajectory
+[FAIL] AutoShield automatically consumes charge and blocks water blast
+[FAIL] MonsterStop freezes monsters
+[FAIL] Scanner activates radar reveal
+[FAIL] FastCast activates quick fuse buff
+[PASS] TestSpecialTiles
 [PASS] TestGOTile
 [PASS] TestGOTileFixed
 [PASS] TestGOTileGround
@@ -167,261 +181,69 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [PASS] TestUIFramework
 
 --- STDERR ---
-ERROR: [FAIL] Destroyed box spawns field pickup item
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] AIMonsterAdapter steers toward nearest bomber
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Bomb blast destroys BondGround, BananaGround, and PushpinGround traps
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Bomb blast triggers TrapGround Blowup state (2) and disarms it
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] TrapGround is removed from active_traps once Blowup animation finishes
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Defeating target wriggle should win
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.
-   at: AppContext.load_shop_data_dicts (res://sim/runtime/app_context.gd:263)
-   GDScript backtrace (most recent call first):
-       [0] load_shop_data_dicts (res://sim/runtime/app_context.gd:263)
-       [1] ensure_shop_catalog_loaded (res://sim/runtime/app_context.gd:199)
-       [2] _test_shop_master_catalog_loading (res://tests/meta/test_inventory_avatar_pet.gd:230)
-       [3] run (res://tests/meta/test_inventory_avatar_pet.gd:310)
-       [4] _init (res://tests/run_tests.gd:125)
-SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.
-   at: AppContext.load_shop_data_dicts (res://sim/runtime/app_context.gd:263)
-   GDScript backtrace (most recent call first):
-       [0] load_shop_data_dicts (res://sim/runtime/app_context.gd:263)
-       [1] ensure_shop_catalog_loaded (res://sim/runtime/app_context.gd:199)
-       [2] _test_privileges_and_shop_consumables_in_match (res://tests/meta/test_inventory_avatar_pet.gd:268)
-       [3] run (res://tests/meta/test_inventory_avatar_pet.gd:311)
-       [4] _init (res://tests/run_tests.gd:125)
-ERROR: [FAIL] Decorators should track bomber position
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] MatchController should attach equipped deco follower
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] AppContext should load all 1715 in_shop_catalog items including 23 MotionBlur styles (got 0)
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] char_all sub-tab should match 499 char items (got 0)
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Strict char compatibility filter should narrow items for C00
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Strict char compatibility filter should narrow items for C03
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Search query 'Pha Lê' should match crystal items
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Search query 'Vệt Cầu Vồng' should match RainbowBlur shop item
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] AdvMotionBlur should appear in item shop
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Loadout should carry blur_type=2 and adv_motion_blur=true
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] PermissionMan should detect DoubleLucci, DoubleExp, and Premium privileges
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] DoubleLucci/Exp + Premium should stack to 3.0x multiplier
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] PermissionMan should grant BanReflex and SuperChief flags
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] BanReflex should block kicking local slot 0
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] NiddlePlus privilege should auto-populate needles into match belt
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] ResurrectionTicket privilege should auto-populate resurrection into match belt
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] RescueCoinPlus privilege should auto-populate rescue coin into match belt
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Premium privilege should auto-populate starter shield into match belt
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Purchased shop Trap consumable (ID 10000+) should auto-populate match belt
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Win reward with 3.0x Lucci privilege should grant 360 Lucci (got 120)
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Win reward with 3.0x EXP privilege should grant 300 EXP (got 100)
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
 ERROR: [FAIL] Privileged match completion should credit multiplied Lucci and EXP
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Winning match should award profile win + 120 EXP
+ERROR: [FAIL] Picking up AirshipBroken mounts broken airship
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] 2x event should award 200 Lucci on win
+ERROR: [FAIL] Spanner repairs AirshipBroken into full-speed Airship
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-SCRIPT ERROR: Invalid call. Nonexistent function 'select_channel' in base 'Nil'.
-   at: TestThreePhasesE2E.test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:80)
-   GDScript backtrace (most recent call first):
-       [0] test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:80)
-       [1] run (res://tests/runtime/test_three_phases_e2e.gd:983)
-       [2] _init (res://tests/run_tests.gd:125)
-SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array[GOBomber]')
-   at: TestThreePhasesE2E.test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:280)
-   GDScript backtrace (most recent call first):
-       [0] test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:280)
-       [1] run (res://tests/runtime/test_three_phases_e2e.gd:986)
-       [2] _init (res://tests/run_tests.gd:125)
-SCRIPT ERROR: Invalid access to property or key 'achieved_tier' on a base object of type 'Nil'.
-   at: TestThreePhasesE2E.test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:335)
-   GDScript backtrace (most recent call first):
-       [0] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:335)
-       [1] run (res://tests/runtime/test_three_phases_e2e.gd:987)
-       [2] _init (res://tests/run_tests.gd:125)
-SCRIPT ERROR: Invalid call. Nonexistent function '_trap_bomber' in base 'RefCounted (MatchController)'.
-   at: TestThreePhasesE2E.test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:813)
-   GDScript backtrace (most recent call first):
-       [0] test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:813)
-       [1] run (res://tests/runtime/test_three_phases_e2e.gd:992)
-       [2] _init (res://tests/run_tests.gd:125)
-ERROR: [FAIL] Phase 2 LoginStage -> SelectServerStage
+ERROR: [FAIL] Can upgrades Turtle0 into fast Turtle1
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] SoundTable nested loader loads wave + mp3 entries
+ERROR: [FAIL] Motor upgrades RailCar with turbo boost
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Dropped field items spawn GOItem with template_name
+ERROR: [FAIL] Water blast dismounts ship safely instead of trapping bomber
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Monsters bind authentic objecttable templates
+ERROR: [FAIL] Spring launches bomber 2 tiles right
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] AI Battle spawns 1 player + 2 Red allies + 3 Blue enemies
+ERROR: [FAIL] Bomber lands cleanly at spring target cell (6,5)
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] AI Battle win triggers RESULT_WIN
+ERROR: [FAIL] Drill destroys box directly ahead
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] AI Battle win opens DlgAIBattleResult
+ERROR: [FAIL] Dart launches GODart projectile
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] RadioBomb places FLAG_REMOTE bomb
+ERROR: [FAIL] Dart hits and detonates bomb along its trajectory
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] RadioBomb consumes 1 charge on placement
+ERROR: [FAIL] AutoShield automatically consumes charge and blocks water blast
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Second RadioBomb trigger detonates planted remote bomb
+ERROR: [FAIL] MonsterStop freezes monsters
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Remote detonation does not consume an extra charge
+ERROR: [FAIL] Scanner activates radar reveal
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Enemy placed bomb at (9,5)
+ERROR: [FAIL] FastCast activates quick fuse buff
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Moving cancels STATE_START into STATE_WALK
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Standing idle facing Down triggers STATE_BLINK (0)
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Mounting ship triggers hop arc
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Moving mounted bomber plays STATE_RIDE
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] GOShip animation syncs with mounted bomber STATE_RIDE
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Clamp trap locks bomber into STATE_LOCKED_IN + RPG_SkillHitStun
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] ITEM_ITEM_SNOW imbues placed bombs with snow_flag
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] 1P mode accepts Arrow RIGHT to move P1
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] 1P mode also accepts WASD (D) to move P1
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] P1 enters ArmyTent01 through open TOP door
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Entering ArmyTent01 emits tent sound 158
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-WARNING: 3067 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 3278 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 126 resources still in use at exit (run with --verbose for details).
+ERROR: 127 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
 
 [EXIT_CODE] 3. Unit & Runtime Test Suite (res://tests/run_tests.gd) => 
