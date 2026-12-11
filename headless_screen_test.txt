@@ -1,4 +1,4 @@
-Timestamp: Fri 12/11/2026 20:04:13.05 
+Timestamp: Fri 12/11/2026 20:38:40.65 
 Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
 Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
  
@@ -17,7 +17,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [SMOKE][STEP 1] Login -> STAGE_SELECT_SERVER
 [SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
 [SMOKE][STEP 2] Select Server -> STAGE_LOBBY & CreateRoom Modal
-[SMOKE][FAIL] Failed channel select -> STAGE_LOBBY (stage=1)
+[SMOKE][PASS] Transitioned to STAGE_LOBBY
 [SMOKE][PASS] CreateRoom modal opens
 [SMOKE][PASS] CreateRoom modal closes
 [SMOKE][STEP 3] Lobby -> STAGE_PREPARE & Modes + Map Modal
@@ -41,22 +41,99 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [SMOKE][PASS] Match started (STAGE_GAME + active_match + GameStageView visible)
 [SMOKE][STEP 7] Back to Lobby + Additional StageRouter Stages
 [SMOKE][PASS] All secondary stages + ShopStageNew entered cleanly
-[SMOKE] === SUMMARY: passed=14 failed=3 elapsed_ms=2684 ===
+[SMOKE] === SUMMARY: passed=15 failed=2 elapsed_ms=3693 ===
 
 --- STDERR ---
+SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[String]".
+   at: StageFlowUI._sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
+   GDScript backtrace (most recent call first):
+       [0] _sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
+       [1] _build_login_screen (res://view/runtime/stage_flow_ui.gd:472)
+       [2] _ready (res://view/runtime/stage_flow_ui.gd:169)
+       [3] _ready (res://view/runtime/main.gd:63)
+WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_LogTable00/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_LogTable00/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
+   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+   GDScript backtrace (most recent call first):
+       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
+       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
+       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
+       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
+       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
+       [5] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:659)
+       [6] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
+       [7] _ready (res://view/runtime/main.gd:64)
+WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogPw/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogPW/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
+   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+   GDScript backtrace (most recent call first):
+       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
+       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
+       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
+       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
+       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
+       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
+       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
+       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:693)
+       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
+       [9] _ready (res://view/runtime/main.gd:64)
+WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogNewId/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogNewId/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
+   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+   GDScript backtrace (most recent call first):
+       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
+       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
+       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
+       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
+       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
+       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
+       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
+       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:701)
+       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
+       [9] _ready (res://view/runtime/main.gd:64)
+WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogOk/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogOk/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
+   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+   GDScript backtrace (most recent call first):
+       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
+       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
+       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
+       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
+       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
+       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
+       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
+       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:708)
+       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
+       [9] _ready (res://view/runtime/main.gd:64)
+WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogExit/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogExit/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
+   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+   GDScript backtrace (most recent call first):
+       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
+       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
+       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
+       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
+       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
+       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
+       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
+       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:715)
+       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
+       [9] _ready (res://view/runtime/main.gd:64)
+SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[String]".
+   at: StageFlowUI._sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
+   GDScript backtrace (most recent call first):
+       [0] _sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
+       [1] bind_runtime (res://view/runtime/stage_flow_ui.gd:200)
+       [2] _ready (res://view/runtime/main.gd:64)
+SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[String]".
+   at: StageFlowUI._sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
+   GDScript backtrace (most recent call first):
+       [0] _sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
+       [1] refresh_for_stage (res://view/runtime/stage_flow_ui.gd:241)
+       [2] _on_stage_changed (res://view/runtime/main.gd:156)
+       [3] enter_stage (res://sim/runtime/stage_router.gd:98)
+       [4] _ready (res://view/runtime/main.gd:76)
 ERROR: [SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _fail (res://tests/smoke_screen_walk.gd:62)
        [1] _check (res://tests/smoke_screen_walk.gd:70)
        [2] _run_step (res://tests/smoke_screen_walk.gd:99)
-       [3] _process (res://tests/smoke_screen_walk.gd:49)
-ERROR: [SMOKE][FAIL] Failed channel select -> STAGE_LOBBY (stage=1)
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _fail (res://tests/smoke_screen_walk.gd:62)
-       [1] _check (res://tests/smoke_screen_walk.gd:70)
-       [2] _run_step (res://tests/smoke_screen_walk.gd:109)
        [3] _process (res://tests/smoke_screen_walk.gd:49)
 ERROR: [SMOKE][FAIL] Shop search 'Vệt Cầu Vồng' returned 0 items
    at: push_error (core/variant/variant_utility.cpp:1023)
@@ -68,17 +145,18 @@ ERROR: [SMOKE][FAIL] Shop search 'Vệt Cầu Vồng' returned 0 items
 WARNING: Case mismatch opening requested file 'res://Assets/fx/Tile04/chest03/sprite.json', stored as 'res://Assets/fx/Tile04/Chest03/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
    at: open_internal (drivers/windows/file_access_windows.cpp:192)
    GDScript backtrace (most recent call first):
-       [0] _get_sprite_meta (res://view/catalog_db.gd:239)
-       [1] _load_sprite_frame (res://view/catalog_db.gd:207)
-       [2] get_frame_visual (res://view/catalog_db.gd:193)
-       [3] get_default_visual (res://view/catalog_db.gd:175)
-       [4] _create_tile_visual (res://view/runtime/game_stage_view.gd:413)
-       [5] _rebuild_scene_nodes (res://view/runtime/game_stage_view.gd:386)
-       [6] bind_match (res://view/runtime/game_stage_view.gd:262)
-       [7] _start_selected_match (res://view/runtime/main.gd:193)
-       [8] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2359)
-       [9] _run_step (res://tests/smoke_screen_walk.gd:187)
-       [10] _process (res://tests/smoke_screen_walk.gd:49)
+       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
+       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
+       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
+       [3] get_frame_visual (res://view/catalog_db.gd:193)
+       [4] get_default_visual (res://view/catalog_db.gd:175)
+       [5] _create_tile_visual (res://view/runtime/game_stage_view.gd:413)
+       [6] _rebuild_scene_nodes (res://view/runtime/game_stage_view.gd:386)
+       [7] bind_match (res://view/runtime/game_stage_view.gd:262)
+       [8] _start_selected_match (res://view/runtime/main.gd:193)
+       [9] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2750)
+       [10] _run_step (res://tests/smoke_screen_walk.gd:187)
+       [11] _process (res://tests/smoke_screen_walk.gd:49)
 SCRIPT ERROR: Invalid access to property or key 'tick_count' on a base object of type 'RefCounted (MatchController)'.
    at: _run_step (res://tests/smoke_screen_walk.gd:205)
    GDScript backtrace (most recent call first):
