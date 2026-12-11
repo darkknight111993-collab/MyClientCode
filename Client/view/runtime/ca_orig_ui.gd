@@ -145,15 +145,116 @@ static func get_mode_vn_name(mode_id: int) -> String:
 		_: return "Chế độ %d" % mode_id
 
 
-static func try_load_orig_texture(catalog: CatalogDB, obj_or_sprite: String, frame_idx: int = 0) -> Texture2D:
+static func try_load_orig_visual(catalog: CatalogDB, obj_or_sprite: String, frame_idx: int = 0) -> Dictionary:
 	if catalog == null or obj_or_sprite.is_empty():
-		return null
-	var vis: Dictionary = catalog.get_default_visual(obj_or_sprite, "Default")
-	if vis.is_empty():
+		return {}
+	var vis: Dictionary = catalog.get_sprite_frame_direct(obj_or_sprite, frame_idx)
+	if vis.is_empty() or vis.get("texture", null) == null:
 		vis = catalog.get_frame_visual(obj_or_sprite, 0, frame_idx)
-	if vis.is_empty():
-		vis = catalog.get_sprite_frame_direct(obj_or_sprite, frame_idx)
+	if (vis.is_empty() or vis.get("texture", null) == null) and frame_idx == 0:
+		vis = catalog.get_default_visual(obj_or_sprite, "Default")
+	if vis.get("texture", null) == null:
+		return {}
+	return vis
+
+
+static func try_load_orig_visual_candidates(catalog: CatalogDB, candidates: Array[String], frame_idx: int = 0) -> Dictionary:
+	if catalog == null:
+		return {}
+	for cand: String in candidates:
+		if cand.is_empty():
+			continue
+		var vis: Dictionary = try_load_orig_visual(catalog, cand, frame_idx)
+		if not vis.is_empty() and vis.get("texture", null) != null:
+			var out: Dictionary = vis.duplicate()
+			out["path"] = cand
+			return out
+	return {}
+
+
+static func try_load_orig_texture(catalog: CatalogDB, obj_or_sprite: String, frame_idx: int = 0) -> Texture2D:
+	var vis: Dictionary = try_load_orig_visual(catalog, obj_or_sprite, frame_idx)
 	return vis.get("texture", null) as Texture2D
+
+
+static func _make_sprite_stylebox(tex: Texture2D) -> StyleBoxTexture:
+	var sbt := StyleBoxTexture.new()
+	sbt.texture = tex
+	sbt.content_margin_left = 0.0
+	sbt.content_margin_right = 0.0
+	sbt.content_margin_top = 0.0
+	sbt.content_margin_bottom = 0.0
+	return sbt
+
+
+static func apply_orig_sprite_button(
+	btn: Button,
+	catalog: CatalogDB,
+	candidates: Array[String],
+	fallback_text: String,
+	fallback_size: Vector2,
+	fallback_variant: String = "blue",
+	orig_pos: Vector2 = Vector2.ZERO,
+	apply_pos: bool = false
+) -> bool:
+	var vis0: Dictionary = try_load_orig_visual_candidates(catalog, candidates, StageEnums.EUIButtonState.BTN_NORMAL)
+	var tex0: Texture2D = vis0.get("texture", null) as Texture2D
+	if tex0 != null:
+		var matched_path: String = str(vis0.get("path", ""))
+		var off0: Vector2 = vis0.get("offset", Vector2.ZERO) as Vector2
+		var tex1: Texture2D = try_load_orig_texture(catalog, matched_path, StageEnums.EUIButtonState.BTN_HOVER)
+		var tex2: Texture2D = try_load_orig_texture(catalog, matched_path, StageEnums.EUIButtonState.BTN_PRESSED)
+		var tex3: Texture2D = try_load_orig_texture(catalog, matched_path, StageEnums.EUIButtonState.BTN_DISABLED)
+		if tex1 == null:
+			tex1 = tex0
+		if tex2 == null:
+			tex2 = tex1
+		if tex3 == null:
+			tex3 = tex2
+		btn.text = ""
+		btn.flat = false
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.add_theme_stylebox_override("normal", _make_sprite_stylebox(tex0))
+		btn.add_theme_stylebox_override("hover", _make_sprite_stylebox(tex1))
+		btn.add_theme_stylebox_override("pressed", _make_sprite_stylebox(tex2))
+		btn.add_theme_stylebox_override("hover_pressed", _make_sprite_stylebox(tex2))
+		btn.add_theme_stylebox_override("disabled", _make_sprite_stylebox(tex3))
+		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var sz: Vector2 = tex0.get_size()
+		btn.custom_minimum_size = sz
+		btn.size = sz
+		if apply_pos:
+			btn.position = orig_pos + off0
+		return true
+
+	btn.text = fallback_text
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.custom_minimum_size = fallback_size
+	btn.size = fallback_size
+	style_button(btn, fallback_variant)
+	if apply_pos:
+		btn.position = orig_pos
+	return false
+
+
+static func style_orig_transparent_edit(le: LineEdit, use_transparent: bool = true, font_size: int = 12) -> void:
+	le.add_theme_font_size_override("font_size", font_size)
+	le.add_theme_color_override("font_color", Color(0.06, 0.10, 0.18, 1.0))
+	le.add_theme_color_override("font_placeholder_color", Color(0.45, 0.54, 0.66, 0.85))
+	le.add_theme_color_override("caret_color", Color(0.06, 0.16, 0.36, 1.0))
+	le.add_theme_color_override("selection_color", Color(0.24, 0.62, 0.96, 0.45))
+	if use_transparent:
+		var empty_sb := StyleBoxEmpty.new()
+		empty_sb.content_margin_left = 2.0
+		empty_sb.content_margin_right = 2.0
+		empty_sb.content_margin_top = 0.0
+		empty_sb.content_margin_bottom = 0.0
+		le.add_theme_stylebox_override("normal", empty_sb)
+		le.add_theme_stylebox_override("focus", empty_sb)
+		le.add_theme_stylebox_override("read_only", empty_sb)
+	else:
+		le.add_theme_stylebox_override("normal", make_box(Color(1.0, 1.0, 1.0), COL_CARD_BORDER, 3, 1, 4, 1, 0))
+		le.add_theme_stylebox_override("focus", make_box(Color(1.0, 1.0, 0.94), Color(1.0, 0.68, 0.12), 3, 1, 4, 1, 0))
 
 
 static func make_box(
@@ -217,6 +318,11 @@ static func style_button(btn: Button, variant: String = "blue", catalog: Catalog
 			var s_pre := StyleBoxTexture.new()
 			s_pre.texture = tex_p
 			btn.add_theme_stylebox_override("pressed", s_pre)
+		var tex_d: Texture2D = try_load_orig_texture(catalog, orig_sprite, StageEnums.EUIButtonState.BTN_DISABLED)
+		if tex_d != null:
+			var s_dis := StyleBoxTexture.new()
+			s_dis.texture = tex_d
+			btn.add_theme_stylebox_override("disabled", s_dis)
 		return
 
 	var base_c: Color = Color(0.17, 0.60, 0.96)
