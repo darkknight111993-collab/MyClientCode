@@ -50,6 +50,8 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		_last_state = visual_state
 		_last_anim_index = sim_obj.anim_index
 		var visual: Dictionary = catalog.get_frame_visual(sim_obj.template_name, visual_state, sim_obj.anim_index)
+		if visual.is_empty() and visual_state != 0:
+			visual = catalog.get_frame_visual(sim_obj.template_name, 0, sim_obj.anim_index)
 		if not visual.is_empty():
 			texture = visual.get("texture", null) as Texture2D
 			offset = visual.get("offset", Vector2.ZERO) as Vector2

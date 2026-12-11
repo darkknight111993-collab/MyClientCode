@@ -12,7 +12,6 @@ var anim_elapsed_ms: int = 0
 
 # @orig_method: 0x00451FCE CGONaviBomber::CGONaviBomber
 func _init() -> void:
-	super._init()
 	decorator_ids = []
 	navi_state = 0
 

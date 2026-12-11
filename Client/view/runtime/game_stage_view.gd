@@ -45,6 +45,7 @@ var _fx_views: Dictionary = {} # instance_id -> GameObjectView
 var _dart_views: Dictionary = {} # instance_id -> GameObjectView
 var _trap_views: Dictionary = {} # instance_id -> GameObjectView
 var _ship_views: Dictionary = {} # instance_id -> GameObjectView
+var _clone_views: Dictionary = {} # instance_id -> GameObjectView
 var _deco_views: Dictionary = {} # instance_id -> GameObjectView
 var _pet_view: GameObjectView = null
 var _dynamic_overlay_drawer: Node2D = null
@@ -322,6 +323,7 @@ func _rebuild_scene_nodes() -> void:
 	_dart_views.clear()
 	_trap_views.clear()
 	_ship_views.clear()
+	_clone_views.clear()
 	_deco_views.clear()
 	_pet_view = null
 
@@ -656,6 +658,17 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			var sv_h: GameObjectView = _ship_views.get(b_s2.ship.get_instance_id(), null) as GameObjectView
 			if sv_h != null:
 				sv_h.visible = false
+	_sync_object_view_pool(_clone_views, match_ctrl.clone_bombers, elapsed_ms)
+	for cb_s: GOCloneBomber in match_ctrl.clone_bombers:
+		if cb_s == null or not cb_s.is_valid:
+			continue
+		var cv: GameObjectView = _clone_views.get(cb_s.get_instance_id(), null) as GameObjectView
+		if cv != null:
+			var ccell: Vector2i = cb_s.get_grid_cell()
+			if match_ctrl.is_cell_hidden_from_local_viewer(ccell.x, ccell.y):
+				cv.visible = false
+			else:
+				cv.modulate = Color(0.88, 0.96, 1.0, 0.78)
 	if match_ctrl.monster_component.enabled:
 		_sync_object_view_pool(_monster_views, match_ctrl.monster_component.monsters, elapsed_ms)
 	elif not _monster_views.is_empty():
@@ -921,6 +934,10 @@ func _draw_dynamic_overlays() -> void:
 			_dynamic_overlay_drawer.draw_arc(center, 22.0, 0.0, TAU, 24, Color(1.0, 0.88, 0.18, 0.95), 3.0)
 		if int(b.buff_timers.get("superman", 0)) > 0:
 			_dynamic_overlay_drawer.draw_arc(center, 23.0, 0.0, TAU, 24, Color(1.0, 0.84, 0.18, 0.95), 3.0)
+		if int(b.buff_timers.get("superstar", 0)) > 0:
+			var ss_phase: float = float(b.anim_tick) * 0.25
+			_dynamic_overlay_drawer.draw_arc(center, 24.5, 0.0, TAU, 24, Color(1.0, 0.95, 0.42, 0.94), 2.5)
+			_draw_blur_glyph("bigstar", center + Vector2(0.0, -24.0 + sin(ss_phase) * 2.5), 6.5, Color(1.0, 0.88, 0.16, 0.95), Color(1.0, 1.0, 0.85, 0.95), ss_phase)
 		if int(b.buff_timers.get("red_devil", 0)) > 0:
 			_dynamic_overlay_drawer.draw_arc(center, 21.0, 0.0, TAU, 24, Color(0.98, 0.22, 0.20, 0.92), 2.5)
 		if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
@@ -983,6 +1000,22 @@ func _draw_dynamic_overlays() -> void:
 					10,
 					Color(1.0, 1.0, 1.0)
 				)
+
+	# CloneBomber decoys: fallback silhouette + cyan mirage ring when sprite PNG is unavailable.
+	for cb_d: GOCloneBomber in match_ctrl.clone_bombers:
+		if cb_d == null or not cb_d.is_valid:
+			continue
+		var ccell_d: Vector2i = cb_d.get_grid_cell()
+		if match_ctrl.is_cell_hidden_from_local_viewer(ccell_d.x, ccell_d.y):
+			continue
+		var c_center := Vector2(cb_d.pos_x + 20, cb_d.pos_y - 19)
+		var cv_d: GameObjectView = _clone_views.get(cb_d.get_instance_id(), null) as GameObjectView
+		if cv_d == null or cv_d.texture == null:
+			var c_col: Color = CAOrigUI.get_char_accent_color(cb_d.char_id)
+			c_col.a = 0.72
+			_dynamic_overlay_drawer.draw_circle(c_center, 14.5, c_col)
+			_dynamic_overlay_drawer.draw_circle(c_center + Vector2(0.0, 2.0), 10.0, Color(0.92, 0.96, 1.0, 0.72))
+		_dynamic_overlay_drawer.draw_arc(c_center, 17.0, 0.0, TAU, 18, Color(0.35, 0.92, 1.0, 0.78), 2.0)
 
 	# Fallback local pet circle (skipped once Pet/Pet_001 PNGs are loaded) + rescue flash.
 	if match_ctrl.local_pet != null and match_ctrl.local_pet.is_valid and (_pet_view == null or _pet_view.texture == null):
@@ -1200,6 +1233,8 @@ static func _item_color(code: int) -> Color:
 			return Color(0.70, 0.86, 0.98)
 		AssetEnums.EItemCode.ITEM_SUPER_MAN, AssetEnums.EItemCode.ITEM_SUPER_STAR:
 			return Color(1.0, 0.86, 0.20)
+		AssetEnums.EItemCode.ITEM_CLONE_BOMBER:
+			return Color(0.32, 0.88, 0.98)
 		AssetEnums.EItemCode.ITEM_NIDDLE:
 			return Color(0.95, 0.30, 0.45)
 		AssetEnums.EItemCode.ITEM_SHIELD:
@@ -1388,10 +1423,16 @@ func _draw_simple_fx_fallback(fx: GOSimpleShowEffect) -> void:
 			var c2b := Color(0.88, 0.98, 1.0, 0.95 * life)
 			_draw_blur_glyph("star", center, rad * 0.72, c1b, c2b, prog * 2.0)
 		"Item/SuperStarEffect":
-			var c1s := Color(1.0, 0.86, 0.18, 0.95 * life)
-			var c2s := Color(1.0, 0.98, 0.75, 0.95 * life)
-			_dynamic_overlay_drawer.draw_arc(center, rad, 0.0, TAU, 24, c1s, 2.5)
-			_draw_blur_glyph("bigstar", center + Vector2(0.0, -prog * 14.0), 10.0, c1s, c2s, prog * 3.0)
+			if fx.state == 1:
+				var c1d := Color(0.45, 0.78, 1.0, 0.90 * life)
+				var c2d := Color(0.98, 0.84, 0.45, 0.88 * life)
+				_dynamic_overlay_drawer.draw_arc(center, maxf(28.0 - prog * 16.0, 6.0), 0.0, TAU, 22, c1d, 2.4)
+				_draw_blur_glyph("star", center + Vector2(0.0, prog * 10.0), 8.5 * life, c2d, c1d, -prog * 3.0)
+			else:
+				var c1s := Color(1.0, 0.86, 0.18, 0.95 * life)
+				var c2s := Color(1.0, 0.98, 0.75, 0.95 * life)
+				_dynamic_overlay_drawer.draw_arc(center, rad, 0.0, TAU, 24, c1s, 2.5)
+				_draw_blur_glyph("bigstar", center + Vector2(0.0, -prog * 14.0), 10.0, c1s, c2s, prog * 3.0)
 		"Item/GinsengEffect":
 			var c1g := Color(1.0, 0.82, 0.12, 0.92 * life)
 			var c2g := Color(0.95, 1.0, 0.48, 0.95 * life)
@@ -1476,6 +1517,16 @@ func _format_compact_player_block(tag: String, b: GOBomber, st: Dictionary) -> S
 	var g_ticks: int = int(st.get("ginseng_ticks", 0))
 	if g_ticks > 0:
 		fx_parts.append("Sâm %ds" % maxi(int((g_ticks + 32) / 33), 1))
+	var sm_ticks: int = int(b.buff_timers.get("superman", 0))
+	if sm_ticks > 0:
+		fx_parts.append("SiêuNhân %ds" % maxi(int((sm_ticks + 32) / 33), 1))
+	var ss_ticks: int = int(b.buff_timers.get("superstar", 0))
+	if ss_ticks > 0:
+		fx_parts.append("SiêuSao %ds" % maxi(int((ss_ticks + 32) / 33), 1))
+	if int(b.buff_timers.get("clone_bomber", 0)) > 0:
+		fx_parts.append("PhânThân")
+	if b.ghost_flag or int(b.buff_timers.get("ghost_cloak", 0)) > 0:
+		fx_parts.append("TàngHình")
 	if int(b.buff_timers.get("red_devil", 0)) > 0:
 		fx_parts.append("QuỷĐỏ")
 	if b.black_devil_ticks > 0:
@@ -1585,6 +1636,16 @@ func _sync_hud() -> void:
 			var g_ticks: int = int(st.get("ginseng_ticks", 0))
 			if g_ticks > 0:
 				buff_parts.append("Sâm %ds" % maxi(int((g_ticks + 32) / 33), 1))
+			var sm_ticks: int = int(player.buff_timers.get("superman", 0))
+			if sm_ticks > 0:
+				buff_parts.append("Siêu nhân %ds" % maxi(int((sm_ticks + 32) / 33), 1))
+			var ss_ticks: int = int(player.buff_timers.get("superstar", 0))
+			if ss_ticks > 0:
+				buff_parts.append("Siêu sao %ds" % maxi(int((ss_ticks + 32) / 33), 1))
+			if int(player.buff_timers.get("clone_bomber", 0)) > 0:
+				buff_parts.append("Phân thân")
+			if player.ghost_flag or int(player.buff_timers.get("ghost_cloak", 0)) > 0:
+				buff_parts.append("Tàng hình")
 			if int(player.buff_timers.get("red_devil", 0)) > 0:
 				buff_parts.append("Quỷ Đỏ")
 			if player.black_devil_ticks > 0:

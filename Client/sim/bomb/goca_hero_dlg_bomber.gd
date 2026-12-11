@@ -16,7 +16,6 @@ var hero_slot_index: int = DEFAULT_HERO_SLOT
 
 # @orig_method: 0x0041DDFE CGOCAHeroDlgBomber::CGOCAHeroDlgBomber
 func _init() -> void:
-	super._init()
 	decorator_ids = []
 	hero_slot_index = DEFAULT_HERO_SLOT
 

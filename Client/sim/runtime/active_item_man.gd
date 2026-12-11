@@ -592,6 +592,8 @@ static func resolve_code_from_string(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_ITEM_CLOVER
 	if "randombox" in lower or "random_box" in lower:
 		return AssetEnums.EItemCode.ITEM_RANDOM_BOX
+	if "clonebomber" in lower or "clone_bomber" in lower:
+		return AssetEnums.EItemCode.ITEM_CLONE_BOMBER
 	if "bomb" in lower or "ball" in lower or "bubble" in lower:
 		return AssetEnums.EItemCode.ITEM_BOMB
 	return -1

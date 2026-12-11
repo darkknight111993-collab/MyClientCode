@@ -8,7 +8,6 @@ const GAUGE_TEX_BAR: String = "IamBoss/B01_gaugebar"
 const GAUGE_TEX_BONUS: String = "Game/BonusLife"
 const GAUGE_TEX_BONUS_BG: String = "Game/BonusLife_Bg"
 const PACKET_OP_CRUSH_BLOCK: int = 115
-const TILE_SIZE: int = 40
 
 var cur_state: IamBossBomberState = null
 var states: Array[IamBossBomberState] = []

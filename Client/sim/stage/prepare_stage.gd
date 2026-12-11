@@ -69,7 +69,7 @@ func configure_for_mode(mode_id: int) -> int:
 		set_slot_locked(i, i >= max_player_slots)
 	if map_select_dialog != null:
 		if mode_id == GameplayEnums.EGameMode.MODE_RPG:
-			map_select_dialog.strategy = MapSelectRpgStrategy.new()
+			map_select_dialog.strategy = MapSelectRPGStrategy.new()
 		elif mode_id == GameplayEnums.EGameMode.MODE_MONSTER or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
 			map_select_dialog.strategy = MapSelectStageClearStrategy.new()
 		else:

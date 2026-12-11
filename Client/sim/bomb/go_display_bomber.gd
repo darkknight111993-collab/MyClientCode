@@ -15,7 +15,6 @@ var anim_elapsed_ms: int = 0
 
 # @orig_method: 0x0044ECDE CGODisplayBomber::CGODisplayBomber
 func _init() -> void:
-	super._init()
 	equipped_items = {}
 	decorator_ids = []
 

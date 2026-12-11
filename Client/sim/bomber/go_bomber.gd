@@ -193,6 +193,8 @@ func reset_attrs() -> void:
 		"team_shield": 0,
 		"devil": 0,
 		"superman": 0,
+		"superstar": 0,
+		"clone_bomber": 0,
 	}
 	in_slow_tile = false
 	trap_protected = false
@@ -350,6 +352,8 @@ func get_base_speed(on_water_or_slow_tile: bool = false) -> int:
 		return ship.attr_speed[1] if on_water_or_slow_tile else ship.attr_speed[0]
 	if speed_boost_active:
 		return mini(base_speed + 4, speed_cap)
+	if int(buff_timers.get("superstar", 0)) > 0:
+		return mini(base_speed + 2, speed_cap)
 	return base_speed
 
 
@@ -757,6 +761,8 @@ func _tick_buff_timers() -> void:
 					slow_curse_active = false
 				elif k == "ghost_cloak":
 					ghost_flag = false
+				elif k == "superstar":
+					emitted_events.append({"type": "superstar_power_down"})
 	if black_devil_ticks > 0:
 		black_devil_ticks = s32(black_devil_ticks - 1)
 
@@ -877,6 +883,8 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"black_devil_active": black_devil_ticks > 0,
 		"red_devil_active": int(buff_timers.get("red_devil", 0)) > 0,
 		"superman_active": int(buff_timers.get("superman", 0)) > 0,
+		"superstar_active": int(buff_timers.get("superstar", 0)) > 0,
+		"clone_bomber_active": int(buff_timers.get("clone_bomber", 0)) > 0,
 		"moonwalk_active": int(buff_timers.get("moonwalk", 0)) > 0,
 		"speed_boost_active": speed_boost_active or int(buff_timers.get("speed_boost", 0)) > 0,
 		"no_bomb_curse_active": int(buff_timers.get("no_bomb_curse", 0)) > 0,

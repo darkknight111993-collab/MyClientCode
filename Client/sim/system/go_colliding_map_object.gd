@@ -10,7 +10,6 @@ var hp: int = 1
 
 # @orig_method: 0x0057B4A1 CGOCollidingMapObject::CGOCollidingMapObject
 func _init(p_tile: Vector2i = Vector2i.ZERO, p_hp: int = 1) -> void:
-	super._init()
 	collider_tile = p_tile
 	solid = true
 	hp = maxi(p_hp, 1)

@@ -54,13 +54,13 @@ func _make_grid() -> TileGrid:
 	for r in range(9):
 		for c in range(9):
 			if r == 0 or r == 8 or c == 0 or c == 8:
-				grid.set_tile(c, r, TileGrid.TILE_STATIC)
+				grid.set_cell(c, r, MapEnums.ETileType.TILE_STATIC)
 	return grid
 
 
 func _make_bomber(stage: GameStage, grid: TileGrid, col: int, row: int, slot: int, team: int) -> GOBomber:
 	var b: GOBomber = GOBomber.new(stage)
-	b.reset_bomber()
+	b.reset_attrs()
 	b.player_slot = slot
 	b.team_color = team
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
@@ -76,8 +76,8 @@ func run() -> Array[String]:
 
 	var stage: GameStage = GameStage.new()
 	var grid: TileGrid = _make_grid()
-	grid.set_tile(3, 2, TileGrid.TILE_BOX)
-	grid.set_tile(2, 4, TileGrid.TILE_BOX)
+	grid.set_cell(3, 2, MapEnums.ETileType.TILE_BOX)
+	grid.set_cell(2, 4, MapEnums.ETileType.TILE_BOX)
 	grid.box_movable[4 * grid.cols + 2] = 1
 
 	var bot_bomber: GOBomber = _make_bomber(stage, grid, 2, 2, 1, GameplayEnums.ETeamColor.TEAM_BLUE)

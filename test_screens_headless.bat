@@ -3,7 +3,7 @@ setlocal
 set "ROOT_DIR=%~dp0"
 if "%ROOT_DIR:~-1%"=="\" set "ROOT_DIR=%ROOT_DIR:~0,-1%"
 set "CLIENT_DIR=%ROOT_DIR%\Client"
-set "LOG_FILE=%ROOT_DIR%\headless_screen_test.log"
+set "LOG_FILE=%ROOT_DIR%\headless_screen_test.txt"
 
 set "GODOT_DIR=C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe"
 if exist "%GODOT_DIR%\Godot_v4.7.2-stable_win64_console.exe" (
@@ -28,5 +28,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='
 
 echo.
 echo [DONE] Log da duoc luu tai: "%LOG_FILE%"
-echo Hay gui file "headless_screen_test.log" cho minh doc nhe.
+echo Hay gui file "headless_screen_test.txt" cho minh doc nhe.
 pause

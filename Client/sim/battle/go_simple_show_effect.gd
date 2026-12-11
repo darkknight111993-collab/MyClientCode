@@ -18,7 +18,7 @@ func _init(p_name: String = "") -> void:
 
 
 # @orig_method: 0x005831F4 CGOSimpleShowEffect::PlayAt
-func play_at(x: int, y: int, p_name: String = "", ttl_ticks: int = 16) -> void:
+func play_at(x: int, y: int, p_name: String = "", ttl_ticks: int = 16, p_state: int = 0) -> void:
 	if not p_name.is_empty():
 		effect_name = p_name
 		bind_template(p_name, -1, [])
@@ -26,7 +26,7 @@ func play_at(x: int, y: int, p_name: String = "", ttl_ticks: int = 16) -> void:
 	set_pos(x, y)
 	sync_last_update_pos()
 	set_valid(true)
-	set_state_and_reset(1)
+	set_state_and_reset(p_state)
 
 
 func step_effect() -> bool:

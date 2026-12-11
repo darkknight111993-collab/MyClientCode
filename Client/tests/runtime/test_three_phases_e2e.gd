@@ -226,7 +226,7 @@ func test_prepare_room_dynamic_layouts() -> void:
 	_expect(prep.map_select_dialog.strategy is MapSelectStageClearStrategy, "PrepareStage Monster swaps to MapSelectStageClearStrategy")
 
 	prep.configure_for_mode(GameplayEnums.EGameMode.MODE_RPG)
-	_expect(prep.map_select_dialog.strategy is MapSelectRpgStrategy, "PrepareStage RPG swaps to MapSelectRpgStrategy")
+	_expect(prep.map_select_dialog.strategy is MapSelectRPGStrategy, "PrepareStage RPG swaps to MapSelectRPGStrategy")
 
 	prep.configure_for_mode(GameplayEnums.EGameMode.MODE_AI_BATTLE)
 	_expect(prep.room_layout == PrepareStage.LAYOUT_AI_BATTLE and prep.max_player_slots == 8, "PrepareStage AI Battle unlocks all 8 faction slots")
@@ -620,6 +620,12 @@ func test_field_items_devils_and_glove_throw() -> void:
 	_expect(MatchController._item_name_to_code("Item/GreenDevil") == AssetEnums.EItemCode.ITEM_GREEN_DEVIL, "GreenDevil resolves to ITEM_GREEN_DEVIL")
 	_expect(MatchController._item_name_to_code("Item/Punch") == AssetEnums.EItemCode.ITEM_PUNCH, "Punch resolves to ITEM_PUNCH")
 	_expect(MatchController._item_name_to_code("Item/Hollow") == AssetEnums.EItemCode.ITEM_HOLLOW, "Hollow resolves to ITEM_HOLLOW")
+	_expect(MatchController._item_name_to_code("Item/ItemHollow") == AssetEnums.EItemCode.ITEM_HOLLOW, "ItemHollow resolves to ITEM_HOLLOW")
+	_expect(MatchController._item_name_to_code("Item/HollowBomb") == AssetEnums.EItemCode.ITEM_HOLLOW_BOMB, "HollowBomb resolves to ITEM_HOLLOW_BOMB")
+	_expect(MatchController._item_name_to_code("Item/SuperHedgehog") == AssetEnums.EItemCode.ITEM_SUPER_HEDGEHOG, "SuperHedgehog resolves to ITEM_SUPER_HEDGEHOG")
+	_expect(MatchController._item_name_to_code("Item/ItemSuperMan") == AssetEnums.EItemCode.ITEM_SUPER_MAN, "ItemSuperMan resolves to ITEM_SUPER_MAN")
+	_expect(MatchController._item_name_to_code("Item/ItemSuperStar") == AssetEnums.EItemCode.ITEM_SUPER_STAR, "ItemSuperStar resolves to ITEM_SUPER_STAR")
+	_expect(MatchController._item_name_to_code("Item/CloneBomber") == AssetEnums.EItemCode.ITEM_CLONE_BOMBER, "CloneBomber resolves to ITEM_CLONE_BOMBER")
 
 	# 2. Bao tay (ITEM_PUNCH): Space on own bomb launches parabolic throw arc over tiles + Throw anim.
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 4).x, TileGrid.grid_to_pixel_anchor(2, 4).y, mc.tile_grid.rows)
@@ -692,8 +698,39 @@ func test_field_items_devils_and_glove_throw() -> void:
 	p0.clear_all_curses()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(6, 6).x, TileGrid.grid_to_pixel_anchor(6, 6).y, mc.tile_grid.rows)
 	_expect(mc.try_place_bomb(0) and mc.bombs[mc.bombs.size() - 1].snow_flag == 1, "ITEM_ITEM_SNOW imbues placed bombs with snow_flag")
+	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_BLACK_DEVIL)
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_SUPER_MAN)
+	_expect(not p0.has_any_curse(), "ITEM_SUPER_MAN clears active curses")
 	_expect(int(mc.bomber_stats[0]["max_bombs"]) == int(mc.bomber_stats[0]["max_bombs_cap"]) and int(mc.bomber_stats[0]["bomb_power"]) == int(mc.bomber_stats[0]["max_power_cap"]) and p0.base_speed == p0.speed_cap and int(p0.buff_timers["superman"]) > 0, "ITEM_SUPER_MAN maxes stats to character caps and enables superman aura")
+
+	# 7. SuperStar (PowerUp state 0 -> PowerDown state 1 on expiry) & CloneBomber (autonomous decoy + blast pop).
+	mc.active_effects.clear()
+	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_SUPER_STAR)
+	_expect(int(p0.buff_timers["superstar"]) > 0 and int(p0.buff_timers["shield"]) >= 120, "ITEM_SUPER_STAR activates superstar and shield timers")
+	var has_powerup_fx: bool = false
+	for fx_u: GOSimpleShowEffect in mc.active_effects:
+		if fx_u.effect_name == "Item/SuperStarEffect" and fx_u.state == 0:
+			has_powerup_fx = true
+	_expect(has_powerup_fx, "ITEM_SUPER_STAR spawns Item/SuperStarEffect in state 0 (PowerUp)")
+	mc.active_effects.clear()
+	p0.buff_timers["superstar"] = 1
+	mc.step_tick()
+	var has_powerdown_fx: bool = false
+	for fx_d: GOSimpleShowEffect in mc.active_effects:
+		if fx_d.effect_name == "Item/SuperStarEffect" and fx_d.state == 1:
+			has_powerdown_fx = true
+	_expect(has_powerdown_fx, "ITEM_SUPER_STAR expiry spawns Item/SuperStarEffect in state 1 (PowerDown)")
+
+	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_CLONE_BOMBER)
+	_expect(mc.clone_bombers.size() == 1 and int(p0.buff_timers["clone_bomber"]) > 0, "ITEM_CLONE_BOMBER spawns GOCloneBomber decoy and buff timer")
+	var clone0: GOCloneBomber = mc.clone_bombers[0]
+	var clone_start := Vector2i(clone0.pos_x, clone0.pos_y)
+	for _ct in range(5):
+		mc.step_tick()
+	_expect(clone0.is_valid and (clone0.pos_x != clone_start.x or clone0.pos_y != clone_start.y), "GOCloneBomber decoy moves autonomously")
+	var ccell: Vector2i = clone0.get_grid_cell()
+	mc._apply_blast_to_bombers(ccell.x, ccell.y)
+	_expect(not clone0.is_valid, "Water blast pops GOCloneBomber decoy")
 
 
 func test_1p_vs_2p_keymaps_and_match_flow() -> void:
@@ -921,7 +958,8 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	_expect(mc.try_place_bomb(0), "P1 places custom BombDeco water balloon")
 	var placed_bomb: GOBomb = mc.bombs[0]
 	_expect(placed_bomb.deco_id == 18 and placed_bomb.template_name == "BombDeco/Bomb018", "Placed GOBomb binds BombDeco/Bomb018")
-	mc._detonate_bomb(placed_bomb)
+	var det_chain: Array[int] = []
+	mc._detonate_bomb(0, det_chain)
 	_expect(not mc.flames.is_empty() and mc.flames[0].bomb_deco_id == 18, "Detonated BombDeco passes bomb_deco_id == 18 to spawned GOFlame blasts")
 
 	# 5. Mock accounts 2P mode carries P2's own cosmetics & BombDeco independently

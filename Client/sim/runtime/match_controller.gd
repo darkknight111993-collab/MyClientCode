@@ -125,6 +125,7 @@ var field_item_objs: Array[GOItem] = []
 var item_belts: Array[ActiveItemMan] = []
 var active_darts: Array[Dictionary] = []
 var active_traps: Array[Dictionary] = []
+var clone_bombers: Array[GOCloneBomber] = []
 var monster_stop_ticks: int = 0
 var scanner_ticks: int = 0
 var active_box_pushes: Array[Dictionary] = []
@@ -233,6 +234,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	field_item_objs.clear()
 	active_darts.clear()
 	active_traps.clear()
+	clone_bombers.clear()
 	monster_stop_ticks = 0
 	scanner_ticks = 0
 	active_box_pushes.clear()
@@ -1037,6 +1039,9 @@ func _process_bomber_events(slot: int) -> void:
 					continue
 			if not try_place_bomb(slot) and can_punch:
 				try_punch_throw_bomb(slot)
+		elif ev_type == "superstar_power_down":
+			if not b.is_dead:
+				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22, 1)
 
 
 func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
@@ -1497,9 +1502,9 @@ func _step_battle_effects() -> void:
 	active_box_pushes = next_pushes
 
 
-func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16) -> void:
+func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16, fx_state: int = 0) -> void:
 	var fx: GOSimpleShowEffect = GOSimpleShowEffect.new(fx_name)
-	fx.play_at(x, y, fx_name, ttl)
+	fx.play_at(x, y, fx_name, ttl, fx_state)
 	active_effects.append(fx)
 
 
@@ -1530,6 +1535,13 @@ func _apply_blast_to_bombers(col: int, row: int) -> void:
 				dismount_ship(i)
 				continue
 			_trap_bomber_in_bubble(i)
+	for cb: GOCloneBomber in clone_bombers:
+		if cb != null and cb.is_valid:
+			var ccell: Vector2i = cb.get_grid_cell()
+			if ccell.x == col and ccell.y == row:
+				cb.set_valid(false)
+				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/BubbleEffect", 14, 0)
+				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/SnowDust", 14, 0)
 
 
 func _trap_bomber_in_bubble(slot: int) -> void:
@@ -1744,6 +1756,8 @@ static func _resolve_item_template_name(item_code: int, raw_name: String) -> Str
 			return "Item/ItemSnow"
 		AssetEnums.EItemCode.ITEM_SUPER_STAR:
 			return "Item/SuperStar"
+		AssetEnums.EItemCode.ITEM_CLONE_BOMBER:
+			return "Item/CloneBomber"
 		AssetEnums.EItemCode.ITEM_LIFE_ITEM:
 			return "Item/LifeItem"
 		AssetEnums.EItemCode.ITEM_RANDOM_BOX:
@@ -2090,6 +2104,7 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 22)
 			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
 		AssetEnums.EItemCode.ITEM_SUPER_MAN:
+			b.clear_all_curses()
 			if ginseng_on:
 				st["ginseng_saved_bombs"] = bomb_cap
 				st["ginseng_saved_power"] = power_cap
@@ -2099,7 +2114,9 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 				st["bomb_power"] = power_cap
 				b.base_speed = b.speed_cap
 			b.buff_timers["superman"] = 240
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24, 0)
+			if slot == 0 or (is_two_player_match() and slot == 1):
+				game_wnd.notice_banner = "★ SIÊU NHÂN! TỐI ĐA CHỈ SỐ ★"
 			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
 		AssetEnums.EItemCode.ITEM_GREEN_DEVIL:
 			# Mặt quỷ xanh (GreenDevil): scatters collected upgrade items out onto surrounding free tiles and reduces each corresponding stat 1-to-1.
@@ -2148,12 +2165,12 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 		AssetEnums.EItemCode.ITEM_LIQUID_MEDICINE:
 			b.clear_all_curses()
 			b.invuln_timer = maxi(b.invuln_timer, 60)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/LiquidMedicine", 22)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/LiquidMedicine", 22, 1)
 			ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
 		AssetEnums.EItemCode.ITEM_ITEM_CLOVER:
 			b.clear_all_curses()
 			_award_coin_lucci(slot, 100)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/EatCloverEffect", 22)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/EatCloverEffect", 22, 0)
 		AssetEnums.EItemCode.ITEM_SUPER_STAR:
 			if ginseng_on:
 				st["ginseng_saved_bombs"] = mini(int(st["ginseng_saved_bombs"]) + 1, bomb_cap)
@@ -2163,13 +2180,22 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 				st["max_bombs"] = mini(int(st["max_bombs"]) + 1, bomb_cap)
 				st["bomb_power"] = mini(int(st["bomb_power"]) + 1, power_cap)
 				b.base_speed = mini(b.base_speed + 1, b.speed_cap)
+			b.buff_timers["superstar"] = 300
 			b.buff_timers["shield"] = maxi(int(b.buff_timers.get("shield", 0)), 120)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24, 0)
+			if slot == 0 or (is_two_player_match() and slot == 1):
+				game_wnd.notice_banner = "★ SIÊU SAO! TĂNG SỨC MẠNH ★"
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
 			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+		AssetEnums.EItemCode.ITEM_CLONE_BOMBER:
+			_spawn_clone_bomber(slot)
+			b.buff_timers["clone_bomber"] = maxi(int(b.buff_timers.get("clone_bomber", 0)), GOCloneBomber.DEFAULT_CLONE_DURATION_TICKS)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18, 0)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
 		AssetEnums.EItemCode.ITEM_LIFE_ITEM:
 			b.buff_timers["shield"] = maxi(int(b.buff_timers.get("shield", 0)), 150)
 			b.invuln_timer = maxi(b.invuln_timer, 90)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22, 0)
 			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
 		AssetEnums.EItemCode.ITEM_RANDOM_BOX, AssetEnums.EItemCode.ITEM_QUESTION_MARK:
 			var roll_pool: Array[int] = [
@@ -2184,17 +2210,46 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 				AssetEnums.EItemCode.ITEM_BLACK_DEVIL,
 				AssetEnums.EItemCode.ITEM_HOLLOW,
 				AssetEnums.EItemCode.ITEM_SUPER_MAN,
+				AssetEnums.EItemCode.ITEM_SUPER_STAR,
+				AssetEnums.EItemCode.ITEM_CLONE_BOMBER,
 				AssetEnums.EItemCode.ITEM_SHIELD,
 				AssetEnums.EItemCode.ITEM_NIDDLE,
 			]
 			var picked: int = roll_pool[_next_rand(roll_pool.size())]
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20, 0)
 			_apply_item_effect(slot, picked)
 		_:
 			if ginseng_on:
 				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 1, power_cap)
 			else:
 				st["bomb_power"] = mini(int(st["bomb_power"]) + 1, power_cap)
+
+
+func _spawn_clone_bomber(slot: int) -> GOCloneBomber:
+	if slot < 0 or slot >= bombers.size():
+		return null
+	var owner_b: GOBomber = bombers[slot]
+	var facing: int = clampi(owner_b.get_facing_dir(), 0, 3)
+	var mirror_dir: int = (facing + 2) % 4
+	var cb: GOCloneBomber = GOCloneBomber.new(game_stage)
+	cb.set_map_grid(tile_grid)
+	cb.set_bomb_blocked_callback(Callable(self, "_is_bomb_blocking_for_bomber").bind(slot))
+	cb.set_tile_move_check_callback(Callable(self, "_can_bomber_cross_tile").bind(slot))
+	cb.init_clone(
+		slot,
+		owner_b.char_id,
+		owner_b.team_color,
+		owner_b.pos_x,
+		owner_b.pos_y,
+		mirror_dir,
+		maxi(owner_b.get_base_speed(false), 5),
+		GOCloneBomber.DEFAULT_CLONE_DURATION_TICKS,
+		owner_b.template_name
+	)
+	cb.clamp_pos_and_set_bound(owner_b.pos_x, owner_b.pos_y, tile_grid.rows)
+	cb.sync_last_update_pos()
+	clone_bombers.append(cb)
+	return cb
 
 
 func _has_field_item_at_cell(col: int, row: int) -> bool:
@@ -2703,6 +2758,15 @@ func _step_active_items() -> void:
 				st["max_bombs"] = clampi(int(st.get("ginseng_saved_bombs", b_init)), b_init, b_cap)
 				st["bomb_power"] = clampi(int(st.get("ginseng_saved_power", p_init)), p_init, p_cap)
 				b.base_speed = clampi(int(st.get("ginseng_saved_speed", s_init)), s_init, b.speed_cap)
+				if not b.is_dead:
+					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffect", 22, 2)
+
+	# Step active CloneBomber decoys and prune expired/popped clones.
+	var next_clones: Array[GOCloneBomber] = []
+	for cb: GOCloneBomber in clone_bombers:
+		if cb != null and cb.step_clone():
+			next_clones.append(cb)
+	clone_bombers = next_clones
 
 	# Step flying Darts & Javelins (Groups 21, 55).
 	var next_darts: Array[Dictionary] = []
@@ -3302,7 +3366,7 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_SCANNER
 	if "nitro" in lower:
 		return AssetEnums.EItemCode.ITEM_NITRO
-	if "hollow" in lower:
+	if "hollowbomb" in lower or "hollow_bomb" in lower:
 		return AssetEnums.EItemCode.ITEM_HOLLOW_BOMB
 	if "oxygen" in lower:
 		return AssetEnums.EItemCode.ITEM_OXYGEN
@@ -3342,6 +3406,10 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_MONSTER_STOP
 	if "potion" in lower and not "fluid" in lower and not "fire" in lower:
 		return AssetEnums.EItemCode.ITEM_POTION
+	if "superhedgehog" in lower or "super_hedgehog" in lower:
+		return AssetEnums.EItemCode.ITEM_SUPER_HEDGEHOG
+	if "fakehedgehog" in lower or "fake_hedgehog" in lower:
+		return AssetEnums.EItemCode.ITEM_FAKE_HEDGEHOG
 	if "superstar" in lower or "super_star" in lower:
 		return AssetEnums.EItemCode.ITEM_SUPER_STAR
 	if "super" in lower:
@@ -3426,6 +3494,8 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_COIN_SILVER
 	if "coingold" in lower or "luccigold" in lower or "coin_gold" in lower:
 		return AssetEnums.EItemCode.ITEM_COIN_GOLD
+	if "clonebomber" in lower or "clone_bomber" in lower:
+		return AssetEnums.EItemCode.ITEM_CLONE_BOMBER
 	if "bomb" in lower or "ball" in lower:
 		return AssetEnums.EItemCode.ITEM_BOMB
 	if "coin" in lower or "lucci" in lower or "treasure" in lower:

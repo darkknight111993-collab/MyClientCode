@@ -11,7 +11,6 @@ var visible: bool = true
 
 # @orig_method: 0x007D1EB7 CGOSnowBomberHpEffect::CGOSnowBomberHpEffect
 func _init() -> void:
-	super._init()
 	hp_current = 0
 	hp_max = 0
 	display_elapsed_ms = 0

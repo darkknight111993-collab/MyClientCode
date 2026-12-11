@@ -17,7 +17,6 @@ var is_finished: bool = false
 
 # @orig_method: 0x009BF65D CGORPGDamageEffectBomber::CGORPGDamageEffectBomber
 func _init(p_damage: int = 0, p_critical: bool = false) -> void:
-	super._init()
 	set_damage(p_damage, p_critical)
 
 
