@@ -1,0 +1,2090 @@
+<mapscript>
+<ground name="Tile17_Ground/Tile01" state="1"/>
+
+<StageClearScript>
+<ScriptObjects>
+
+#황금 꼬물이 배치 0 0
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,0" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+            </ScriptObject>
+
+#황금 꼬물이 배치 0 2
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,2" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 0 5
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,5" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 0 6
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,6" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 0 9
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,9" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 0 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 0 12
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,12" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 1 3
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,3" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 1 4
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,4" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 1 7
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,7" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 1 8
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,8" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 0
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,0" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 1
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,1" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 3
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,3" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 5
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,5" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 6
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,6" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 8
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,8" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 2 12
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,12" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 3 2
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,2" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 3 9
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 3 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 4 1
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,1" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 4 9
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,9" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 4 11
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,11" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 5 0
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,0" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 5 11
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,11" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 6 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 6 12
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,12" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 7 0
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,0" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 7 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 8 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 8 12
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,12" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 9 0
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,0" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 9 11
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,11" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 10 1
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,1" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 10 9
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,9" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 10 11
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,11" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 11 2
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,2" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 11 9
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,9" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 11 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 0
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,0" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 1
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,1" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 3
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,3" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 5
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,5" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 6
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,6" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 8
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,8" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 12 12
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,12" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 13 3
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,3" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 13 4
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,4" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 13 7
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,7" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 13 8
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,8" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 14 0
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,0" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 14 2
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,2" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 14 5
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,5" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 14 6
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,6" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 14 9
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,9" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 14 10
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,10" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+#황금 꼬물이 배치 14 12
+		<ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/GoldWriggleMonBonus" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=200000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,12" 
+			type="goldenbonusmon"/>
+
+                <TriggerTable>
+                    <Time until="1000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="wait" time="100000"/>
+                </ActionList>
+
+             </ScriptObject>
+
+
+
+</ScriptObjects>
+</StageClearScript>
+
+<time ms="2000">
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="1" targetrow="0" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="0" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="6" targetrow="0" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="8" targetrow="0" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="0" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="13" targetrow="0" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="0" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="5" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="7" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="9" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="14" targetrow="1" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="1" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="13" targetrow="2" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="3" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="0" targetrow="4" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="4" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="4" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="14" targetrow="4" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="1" targetrow="5" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="13" targetrow="5" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="1" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="13" targetrow="6" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="0" targetrow="7" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="7" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="7" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="14" targetrow="7" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="8" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="8" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="1" targetrow="9" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="5" targetrow="9" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="7" targetrow="9" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="9" targetrow="9" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="9" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="13" targetrow="9" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="1" targetrow="10" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="5" targetrow="10" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="9" targetrow="10" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="13" targetrow="10" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="0" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="7" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="14" targetrow="11" extendscope="0"/>
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="1" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="3" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="5" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="7" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="9" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="11" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="13" targetrow="12" extendscope="0"/>
+
+
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="0" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="0" targetrow="8" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="2" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="2" targetrow="4" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="2" targetrow="7" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="2" targetrow="9" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="2" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="4" targetrow="0" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="4" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="4" targetrow="10" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="4" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="6" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="8" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="10" targetrow="0" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="10" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="10" targetrow="10" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="10" targetrow="12" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="12" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="12" targetrow="4" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="12" targetrow="7" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="12" targetrow="9" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="12" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="14" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="284" y="178" count="1" power="1" state="3" targetcol="14" targetrow="8" extendscope="0"/>
+
+</time>
+
+
+
+</mapscript>
+ 

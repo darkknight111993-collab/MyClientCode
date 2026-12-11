@@ -1,0 +1,661 @@
+{
+ "mask": "0x622E2740",
+ "characters": [
+  {
+   "name": "Character/C00",
+   "id": 0,
+   "type": 0,
+   "speed_init": 5,
+   "speed_max": 7,
+   "bombs_init": 1,
+   "bombs_max": 10,
+   "power_init": 1,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/C01",
+   "id": 1,
+   "type": 0,
+   "speed_init": 4,
+   "speed_max": 8,
+   "bombs_init": 2,
+   "bombs_max": 7,
+   "power_init": 1,
+   "power_max": 9,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/C03",
+   "id": 2,
+   "type": 0,
+   "speed_init": 5,
+   "speed_max": 8,
+   "bombs_init": 1,
+   "bombs_max": 8,
+   "power_init": 1,
+   "power_max": 5,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C05",
+   "id": 3,
+   "type": 0,
+   "speed_init": 4,
+   "speed_max": 8,
+   "bombs_init": 1,
+   "bombs_max": 10,
+   "power_init": 1,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C04",
+   "id": 4,
+   "type": 0,
+   "speed_init": 4,
+   "speed_max": 8,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 6,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C06",
+   "id": 5,
+   "type": 0,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 1,
+   "bombs_max": 6,
+   "power_init": 1,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/C02",
+   "id": 6,
+   "type": 0,
+   "speed_init": 5,
+   "speed_max": 8,
+   "bombs_init": 1,
+   "bombs_max": 6,
+   "power_init": 2,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    8
+   ]
+  },
+  {
+   "name": "Character/C07",
+   "id": 7,
+   "type": 0,
+   "speed_init": 4,
+   "speed_max": 8,
+   "bombs_init": 1,
+   "bombs_max": 9,
+   "power_init": 2,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    5
+   ]
+  },
+  {
+   "name": "Character/C14",
+   "id": 16,
+   "type": 1,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/C15",
+   "id": 17,
+   "type": 1,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 2,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/C16",
+   "id": 18,
+   "type": 1,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 2,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/C10",
+   "id": 10,
+   "type": 2,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C11",
+   "id": 11,
+   "type": 2,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 2,
+   "bombs_max": 8,
+   "power_init": 1,
+   "power_max": 9,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C12",
+   "id": 12,
+   "type": 2,
+   "speed_init": 5,
+   "speed_max": 8,
+   "bombs_init": 2,
+   "bombs_max": 6,
+   "power_init": 2,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C13",
+   "id": 13,
+   "type": 2,
+   "speed_init": 6,
+   "speed_max": 10,
+   "bombs_init": 2,
+   "bombs_max": 8,
+   "power_init": 1,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C17",
+   "id": 14,
+   "type": 2,
+   "speed_init": 5,
+   "speed_max": 10,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C08",
+   "id": 8,
+   "type": 5,
+   "speed_init": 6,
+   "speed_max": 10,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C09",
+   "id": 9,
+   "type": 5,
+   "speed_init": 5,
+   "speed_max": 10,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 7,
+   "extra": [
+    9,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/C18",
+   "id": 15,
+   "type": 2,
+   "speed_init": 6,
+   "speed_max": 10,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 2,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/N01",
+   "id": 20,
+   "type": 3,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 9,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N02",
+   "id": 21,
+   "type": 3,
+   "speed_init": 5,
+   "speed_max": 8,
+   "bombs_init": 1,
+   "bombs_max": 9,
+   "power_init": 2,
+   "power_max": 9,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N03",
+   "id": 22,
+   "type": 3,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 1,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    7
+   ]
+  },
+  {
+   "name": "Character/N04",
+   "id": 23,
+   "type": 3,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 2,
+   "bombs_max": 8,
+   "power_init": 2,
+   "power_max": 8,
+   "extra": [
+    10,
+    100,
+    5
+   ]
+  },
+  {
+   "name": "Character/N05",
+   "id": 24,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N06",
+   "id": 25,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N07",
+   "id": 26,
+   "type": 3,
+   "speed_init": 7,
+   "speed_max": 10,
+   "bombs_init": 3,
+   "bombs_max": 10,
+   "power_init": 3,
+   "power_max": 10,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N08",
+   "id": 27,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N09",
+   "id": 28,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N10",
+   "id": 29,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N11",
+   "id": 30,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N12",
+   "id": 31,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N13",
+   "id": 32,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N14",
+   "id": 33,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N15",
+   "id": 34,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N16",
+   "id": 35,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N17",
+   "id": 36,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N18",
+   "id": 37,
+   "type": 3,
+   "speed_init": 5,
+   "speed_max": 9,
+   "bombs_init": 2,
+   "bombs_max": 9,
+   "power_init": 1,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/N19",
+   "id": 38,
+   "type": 3,
+   "speed_init": 7,
+   "speed_max": 10,
+   "bombs_init": 3,
+   "bombs_max": 10,
+   "power_init": 3,
+   "power_max": 10,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/C15",
+   "id": 39,
+   "type": 3,
+   "speed_init": 6,
+   "speed_max": 9,
+   "bombs_init": 3,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/Z01",
+   "id": 41,
+   "type": 4,
+   "speed_init": 4,
+   "speed_max": 9,
+   "bombs_init": 1,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  },
+  {
+   "name": "Character/B01",
+   "id": 42,
+   "type": 6,
+   "speed_init": 4,
+   "speed_max": 9,
+   "bombs_init": 1,
+   "bombs_max": 9,
+   "power_init": 3,
+   "power_max": 7,
+   "extra": [
+    10,
+    100,
+    9
+   ]
+  }
+ ]
+}

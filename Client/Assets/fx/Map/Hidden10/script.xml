@@ -1,0 +1,840 @@
+<mapscript>
+  <StageInfo type="1">
+    <TotalTime> 120000 </TotalTime>
+    <BackMp3 name="Mp3/npc"/>
+  </StageInfo>
+
+<MapObject>
+
+<!-- 1번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="160" Row="440"/> </InitInfo>
+
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="2" attr2="10" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="2" attr2="8" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA1" attr1="NPmst28GeneralA1" attr2="NPmst28GeneralA2" attr3="NPmst28GeneralA2" attr4="NPmst28GeneralA3" attr5="NPmst28GeneralA3" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="2" attr2="10" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="4" attr2="10" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA1" attr1="NPmst28GeneralA1" attr2="NPmst28GeneralA2" attr3="NPmst28GeneralA2" attr4="NPmst28GeneralA3" attr5="NPmst28GeneralA3" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 2번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="400" Row="440"/> </InitInfo>
+
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="12" attr2="10" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="12" attr2="8" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA1" attr1="NPmst28GeneralA1" attr2="NPmst28GeneralA2" attr3="NPmst28GeneralA2" attr4="NPmst28GeneralA3" attr5="NPmst28GeneralA3" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="12" attr2="10" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="10" attr2="10" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA1" attr1="NPmst28GeneralA1" attr2="NPmst28GeneralA2" attr3="NPmst28GeneralA2" attr4="NPmst28GeneralA3" attr5="NPmst28GeneralA3" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 3번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="000" Row="080"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 4번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="040" Row="040"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 5번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="040" Row="160"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 6번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="120" Row="120"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 7번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="160" Row="040"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 8번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="400" Row="040"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+
+</ScriptObject>
+
+
+<!-- 9번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="440" Row="120"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 10번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="520" Row="040"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 11번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="520" Row="160"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 12번째 : sm01 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+    <StartPosition Col="560" Row="080"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralA4" attr1="NPmst28GeneralA4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftA1" attr1="NPmst28TimeLeftA1" attr2="NPmst28TimeLeftA1" attr3="NPmst28TimeLeftA1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="3" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedA2" attr1="NPmst28UserbeLockedA4" attr2="NPmst28UserbeLockedA1" attr3="NPmst28UserbeLockedA3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadA2" attr1="NPmst28MonDeadA3" attr2="0" attr3="NPmst28MonDeadA4" attr4="NPmst28MonDeadA1" attr5="NPmst28MonDeadA5" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="8000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadA1" attr1="NPmst28UserDeadA3" attr2="NPmst28UserDeadA2" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 13번째 : sm02 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster2"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+	 <ChatBalloonPosition x="4"  y="-30"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+	 <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+	 <StartPosition Col="240" Row="160"/> </InitInfo>
+
+  <TimeActionTable Time="40000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralB1" attr1="NPmst28GeneralB1" attr2="NPmst28GeneralB2" attr3="NPmst28GeneralB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="0" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="1" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="2" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftB1" attr1="NPmst28TimeLeftB1" attr2="NPmst28TimeLeftB1" attr3="NPmst28TimeLeftB1" attr4="NPmst28TimeLeftB1" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedB5" attr1="NPmst28UserbeLockedB2" attr2="NPmst28UserbeLockedB4" attr3="NPmst28UserbeLockedB1" attr4="NPmst28UserbeLockedB3" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadB3" attr1="NPmst28MonDeadB2" attr2="NPmst28MonDeadB1" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="6" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadB1" attr1="NPmst28UserDeadB3" attr2="NPmst28UserDeadB4" attr3="NPmst28UserDeadB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 14번째 : sm02 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster2"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+	 <ChatBalloonPosition x="4"  y="-30"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+	 <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+	 <StartPosition Col="280" Row="199"/> </InitInfo>
+
+  <TimeActionTable Time="40000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="6" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralB1" attr1="NPmst28GeneralB1" attr2="NPmst28GeneralB2" attr3="NPmst28GeneralB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="0" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="1" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="2" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftB1" attr1="NPmst28TimeLeftB1" attr2="NPmst28TimeLeftB1" attr3="NPmst28TimeLeftB1" attr4="NPmst28TimeLeftB1" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedB5" attr1="NPmst28UserbeLockedB2" attr2="NPmst28UserbeLockedB4" attr3="NPmst28UserbeLockedB1" attr4="NPmst28UserbeLockedB3" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadB3" attr1="NPmst28MonDeadB2" attr2="NPmst28MonDeadB1" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="6" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadB1" attr1="NPmst28UserDeadB3" attr2="NPmst28UserDeadB4" attr3="NPmst28UserDeadB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 15번째 : sm02 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster2"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+	 <ChatBalloonPosition x="4"  y="-30"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+	 <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+	 <StartPosition Col="320" Row="160"/> </InitInfo>
+
+  <TimeActionTable Time="40000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralB1" attr1="NPmst28GeneralB1" attr2="NPmst28GeneralB2" attr3="NPmst28GeneralB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="0" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="1" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="2" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="6" attr0="3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftB1" attr1="NPmst28TimeLeftB1" attr2="NPmst28TimeLeftB1" attr3="NPmst28TimeLeftB1" attr4="NPmst28TimeLeftB1" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedB5" attr1="NPmst28UserbeLockedB2" attr2="NPmst28UserbeLockedB4" attr3="NPmst28UserbeLockedB1" attr4="NPmst28UserbeLockedB3" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadB3" attr1="NPmst28MonDeadB2" attr2="NPmst28MonDeadB1" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="6" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadB1" attr1="NPmst28UserDeadB3" attr2="NPmst28UserDeadB4" attr3="NPmst28UserDeadB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+<!-- 16번째 : sm02 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster2"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+	 <ChatBalloonPosition x="4"  y="-30"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+	 <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+	 <StartPosition Col="320" Row="199"/> </InitInfo>
+
+  <TimeActionTable Time="40000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="8" attr2="4" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralB3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="6" attr2="4" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralB3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftB2" attr1="NPmst28TimeLeftB2" attr2="NPmst28TimeLeftB2" attr3="NPmst28TimeLeftB2" attr4="NPmst28TimeLeftB2" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedB5" attr1="NPmst28UserbeLockedB2" attr2="NPmst28UserbeLockedB4" attr3="NPmst28UserbeLockedB1" attr4="NPmst28UserbeLockedB3" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadB3" attr1="NPmst28MonDeadB2" attr2="NPmst28MonDeadB1" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="6" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadB1" attr1="NPmst28UserDeadB3" attr2="NPmst28UserDeadB4" attr3="NPmst28UserDeadB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+<!-- 17번째 : sm02 -->
+<ScriptObject name="Monster" type="4" fromStart="1" boss="0">
+  <InitInfo> <ObjName Name="Game/SmallMonster2"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+	 <ChatBalloonPosition x="4"  y="-30"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+	 <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/> <Lucci Type="1"/>
+	 <StartPosition Col="240" Row="199"/> </InitInfo>
+
+  <TimeActionTable Time="40000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="8" attr2="4" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralB3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="1" attr0="1" attr1="6" attr2="4" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="NPmst28GeneralB3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="1" NextActionList="2" >
+    <action type="0" attr0="NPmst28TimeLeftB2" attr1="NPmst28TimeLeftB2" attr2="NPmst28TimeLeftB2" attr3="NPmst28TimeLeftB2" attr4="NPmst28TimeLeftB2" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1500" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="2" NextActionList="2" >
+    <action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="20000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserbeLockedB5" attr1="NPmst28UserbeLockedB2" attr2="NPmst28UserbeLockedB4" attr3="NPmst28UserbeLockedB1" attr4="NPmst28UserbeLockedB3" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="105" NextActionList="2" >
+    <action type="0" attr0="NPmst28MonDeadB3" attr1="NPmst28MonDeadB2" attr2="NPmst28MonDeadB1" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="7" attr0="1" attr1="6" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+  <ActionList ID="106" NextActionList="2" >
+    <action type="0" attr0="NPmst28UserDeadB1" attr1="NPmst28UserDeadB3" attr2="NPmst28UserDeadB4" attr3="NPmst28UserDeadB2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+</ScriptObject>
+
+
+</MapObject>
+</mapscript>
+ 

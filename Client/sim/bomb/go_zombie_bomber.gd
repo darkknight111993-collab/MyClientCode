@@ -1,0 +1,97 @@
+# @orig_class: CGOZombieBomber
+# @status: done
+class_name GOZombieBomber
+extends GOGameBomber
+
+var cur_state: ZombieBomberState = null
+var states: Array[ZombieBomberState] = []
+var role_flag_a: int = 1
+var role_flag_b: int = 0
+
+var eff_liquid_medicine: GameObject = null
+var eff_directional: GameObject = null
+var eff_infection: GameObject = null
+var eff_seed_zombie: GameObject = null
+
+var counter_a: int = 0
+var counter_b: int = 1
+var step_counter: int = 0
+var timer_primary_ms: int = 0
+var timer_aux_a_ms: int = 0
+var timer_aux_b_ms: int = 0
+
+
+# @orig_method: 0x007AB992 CGOZombieBomber::CGOZombieBomber
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
+	states = [
+		ZombieBomberState.new(self, ZombieBomberState.ROLE_HUMAN),
+		ZombieBomberState.new(self, ZombieBomberState.ROLE_INFECTEE),
+		ZombieBomberState.new(self, ZombieBomberState.ROLE_ZOMBIE),
+		ZombieBomberState.new(self, ZombieBomberState.ROLE_SEED_ZOMBIE),
+	]
+	cur_state = states[0]
+	role_flag_a = 1
+	role_flag_b = 0
+	eff_liquid_medicine = GameObject.new()
+	eff_liquid_medicine.set_valid(false)
+	eff_directional = GameObject.new()
+	eff_directional.set_valid(false)
+	eff_infection = GameObject.new()
+	eff_infection.set_valid(false)
+	eff_seed_zombie = GameObject.new()
+	eff_seed_zombie.set_valid(false)
+	counter_a = 0
+	counter_b = 1
+	step_counter = 0
+
+
+func set_role_state(role_idx: int) -> bool:
+	if role_idx < 0 or role_idx >= states.size():
+		return false
+	cur_state = states[role_idx]
+	return true
+
+
+# @orig_method: 0x007ABBF9 CGOZombieBomber::StepAnim
+func step_anim() -> int:
+	step_counter = s32(step_counter + 1)
+	if cur_state != null:
+		cur_state.update()
+	if eff_liquid_medicine != null and eff_liquid_medicine.is_valid:
+		eff_liquid_medicine.step_anim()
+	if eff_directional != null and eff_directional.is_valid:
+		eff_directional.step_anim()
+	if eff_infection != null and eff_infection.is_valid:
+		eff_infection.step_anim()
+	if eff_seed_zombie != null and eff_seed_zombie.is_valid:
+		eff_seed_zombie.step_anim()
+	if timer_primary_ms > 0:
+		timer_primary_ms = maxi(0, timer_primary_ms - GameObject.TICK_MS)
+	if timer_aux_a_ms > 0:
+		timer_aux_a_ms = maxi(0, timer_aux_a_ms - GameObject.TICK_MS)
+	if timer_aux_b_ms > 0:
+		timer_aux_b_ms = maxi(0, timer_aux_b_ms - GameObject.TICK_MS)
+	return super.step_anim()
+
+
+# @orig_method: 0x007AB305 CGOZombieBomber::Render
+func get_render_state(elapsed_ms: int = 0) -> Dictionary:
+	var rs: Dictionary = super.get_render_state(elapsed_ms)
+	var active_effect: String = ""
+	var effect_pos: Vector2i = Vector2i(pos_x, pos_y)
+	if eff_liquid_medicine != null and eff_liquid_medicine.is_valid:
+		active_effect = "liquid_medicine"
+	elif eff_directional != null and eff_directional.is_valid:
+		if state != 2:
+			active_effect = "directional"
+			if state == 12 or state == 20:
+				effect_pos.x = s32(pos_x - 10)
+			elif state == 14 or state == 22:
+				effect_pos.x = s32(pos_x + 10)
+	elif eff_infection != null and eff_infection.is_valid:
+		active_effect = "infection"
+	rs["active_zombie_effect"] = active_effect
+	rs["zombie_effect_pos"] = effect_pos
+	rs["seed_zombie_effect_visible"] = eff_seed_zombie != null and eff_seed_zombie.is_valid
+	return rs

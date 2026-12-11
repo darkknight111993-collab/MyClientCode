@@ -1,0 +1,203 @@
+<MonAction>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger Type="bossAnger"	ActionList="601"/>
+		</Time>
+	</TriggerTable>
+
+
+	
+	
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="2000" />
+	</ActionList>
+
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="pattern" func="free" event="chase" userdist="5" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="5" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="5" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="5" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="5" duration="2000"/>
+			
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" />
+		<action name="Attack" func="roll" speed="9" destType="relative" dest="9" />
+		<action name="Attack" func="roll" speed="9" destType="relative" dest="-18" />
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" />
+		<action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />
+		
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+		
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+
+		
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+
+		
+	</ActionList>
+	
+
+	<ActionList name="2" next="2" >
+		<action name="SetState" speed="5"/>
+
+		<Action anitype="BeforeAttack" count="3" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack" damage="50"/>
+		<Action dist="5" func="rectangle" name="attack" damage="50"/>
+		<Action dist="7" func="rectangle" name="attack" damage="50"/>
+		<Action dist="9" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		<Action anitype="BeforeAttack" count="3" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack" damage="50"/>
+		<Action dist="5" func="rectangle" name="attack" damage="50"/>
+		<Action dist="7" func="rectangle" name="attack" damage="50"/>
+		<Action dist="9" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		<Action anitype="BeforeAttack" count="3" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack" damage="50"/>
+		<Action dist="5" func="rectangle" name="attack" damage="50"/>
+		<Action dist="7" func="rectangle" name="attack" damage="50"/>
+		<Action dist="9" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+
+		<action name="SetState" speed="9"/>
+		<action name="move" func="absolute" pos="9,3" timeout="1000"/>
+		<action name="move" func="absolute" pos="9,3" timeout="1000"/>
+	
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" />
+		<action name="Attack" func="roll" speed="20" destType="relative" dest="18" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="move" func="relative" direction="down" len="2" timeout="500"/>
+		<action name="Attack" func="roll" speed="20" destType="relative" dest="-18" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="move" func="relative" direction="down" len="2" timeout="500"/>
+		<action name="Attack" func="roll" speed="20" destType="relative" dest="18" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="move" func="relative" direction="down" len="2" timeout="500"/>
+		<action name="Attack" func="roll" speed="20" destType="relative" dest="-18" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="move" func="relative" direction="down" len="2" timeout="500"/>
+		<action name="Attack" func="roll" speed="20" destType="relative" dest="18" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="move" func="relative" direction="down" len="2" timeout="500"/>
+		<action name="Attack" func="roll" speed="20" destType="relative" dest="-18" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" />
+		<action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />
+		<action name="Wait" time="500" />
+		<action name="Wait" time="500" />
+		<action name="Wait" time="500" />
+		<action name="Wait" time="500" />
+
+		<action name="SetState" speed="6"/>
+		<action name="pattern" func="free" event="chase" userdist="10" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="10" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="10" duration="2000"/>
+		
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+
+		<action name="Wait" time="500" />
+		<action name="Wait" time="500" />
+
+
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+
+		<action name="Wait" time="500" />
+		<action name="Wait" time="500" />
+
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" damage="100"/>
+
+		<action name="Wait" time="500" />
+		<action name="Wait" time="500" />
+
+		
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="7" duration="2000"/>
+	</ActionList>
+
+	
+	
+	<ActionList name="601" next="2">
+		<Action name="setState" speed="5"/>
+		<Action name="CreateObj" class="301" pos="script" />
+		<Action name="CreateObj" class="302" pos="script" />
+		<Action name="CreateObj" class="303" pos="script" />
+		<Action name="CreateObj" class="304" pos="script" />
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+	</ActionList>
+
+</MonAction>

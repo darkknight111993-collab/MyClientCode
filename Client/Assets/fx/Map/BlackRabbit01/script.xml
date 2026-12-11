@@ -1,0 +1,815 @@
+<mapscript>
+<RabbitCatchScript>
+
+<SmallBird start="30000" delay="20000"/>
+<MissionGoal RabbitCatch="20" hurryup="18"/>
+
+<ScriptObjects>
+
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="4,3" size="78,30"
+     objclass="100" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="30000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="50000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="70000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>      
+      <time until="90000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="120000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="150000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>     
+            <time until="180000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>   
+   </TriggerTable>
+   
+   <ActionList name="다시생성" next="기본">
+   <action name="create"/>
+   </ActionList>                         
+
+   <ActionList name="기본" next="기본">      
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="wait"  time="2000~3000"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1000~3000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시" next="기본">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "8000"/>
+   <action name="disappear"/>   
+   </ActionList>     
+
+   <ActionList name="다시생성2" next="기본2">
+   <action name="create"/>
+   </ActionList>    
+   
+   <ActionList name="기본2" next="기본2">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "2000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음2" next="기본2">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시2" next="기본2">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+  <action name="wait" time= "2000"/>
+   <action name="disappear"/>
+   </ActionList>   
+ </ScriptObject>
+
+ <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="7,3" size="78,30"
+     objclass="101" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="30000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="50000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="70000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>      
+      <time until="90000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="120000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="150000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>     
+            <time until="180000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>   
+   </TriggerTable>
+     
+   <ActionList name="다시생성" next="기본">
+   <action name="create"/>
+   </ActionList>                         
+
+   <ActionList name="기본" next="기본">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="wait"  time="2000~3000"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>         
+   </ActionList>
+   
+  <ActionList name="몬죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "8000"/>
+   <action name="disappear"/>   
+   </ActionList>
+      
+    <ActionList name="유저죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1000~3000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시" next="기본">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "4500"/>
+   <action name="disappear"/>   
+   </ActionList>
+   
+      <ActionList name="다시생성2" next="기본2">
+   <action name="create"/>
+   </ActionList>    
+   
+   <ActionList name="기본2" next="기본2">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+  <action name="wait" time= "2000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음2" next="기본2">   
+     <action name="appear" allowDelay="2000" />
+    <action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시2" next="기본2">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "2000"/>
+   <action name="disappear"/>
+   </ActionList>   
+   
+ </ScriptObject>
+
+ <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="10,3" size="78,30"
+     objclass="102" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="30000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="50000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="70000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>      
+      <time until="90000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="120000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="150000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>     
+            <time until="180000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>   
+   </TriggerTable>
+   
+   <ActionList name="다시생성2" next="기본2">
+   <action name="create"/>
+   </ActionList>    
+   
+   <ActionList name="기본2" next="기본2">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+<action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+<action name="wait" time= "2000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음2" next="기본2">   
+     <action name="appear" allowDelay="2000" />
+<action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시2" next="기본2">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+<action name="wait" time= "2000"/>
+   <action name="disappear"/>
+   </ActionList>   
+      
+   <ActionList name="다시생성" next="기본">
+   <action name="create"/>
+   </ActionList>                         
+
+   <ActionList name="기본" next="기본">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="wait"  time="2000~3000"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>         
+   </ActionList>
+   
+   
+    <ActionList name="유저죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1000~3000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시" next="기본">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "8000"/>
+   <action name="disappear"/>   
+   </ActionList>
+ </ScriptObject>
+
+ <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="4,6" size="78,30"
+     objclass="103" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="30000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="50000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="70000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>      
+      <time until="90000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="120000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="150000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>     
+            <time until="180000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>   
+   </TriggerTable>
+   
+   <ActionList name="다시생성2" next="기본2">
+   <action name="create"/>
+   </ActionList>    
+   
+   <ActionList name="기본2" next="기본2">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음2" next="기본2">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "4500"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시2" next="기본2">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   	<action name="wait" time= "2000"/>
+   <action name="disappear"/>
+   </ActionList>   
+      
+   <ActionList name="다시생성" next="기본">
+   <action name="create"/>
+   </ActionList>                         
+
+   <ActionList name="기본" next="기본">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="wait"  time="2000~3000"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>         
+   </ActionList>
+   
+    
+    <ActionList name="유저죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1000~3000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시" next="기본">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "8000"/>
+   <action name="disappear"/>   
+   </ActionList>
+ </ScriptObject>
+
+ <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="10,6" size="78,30"
+     objclass="104" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="30000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="50000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="70000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>      
+      <time until="90000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="120000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="150000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>     
+            <time until="180000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>   
+   </TriggerTable>
+   
+   <ActionList name="다시생성2" next="기본2">
+   <action name="create"/>
+   </ActionList>    
+   
+   <ActionList name="기본2" next="기본2">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음2" next="기본2">   
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시2" next="기본2">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   	<action name="wait" time= "2000"/>
+   <action name="disappear"/>
+   </ActionList>             
+            
+      
+   <ActionList name="다시생성" next="기본">
+   <action name="create"/>
+   </ActionList>                         
+
+   <ActionList name="기본" next="기본">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="wait"  time="2000~3000"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>         
+   </ActionList>
+   
+      
+    <ActionList name="유저죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1000~3000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시" next="기본">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "8000"/>
+   <action name="disappear"/>   
+   </ActionList>
+ </ScriptObject>
+ 
+ <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="7,9" size="78,30"
+     objclass="105" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="30000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="50000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="70000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>      
+      <time until="90000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="120000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="150000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>     
+            <time until="180000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>   
+   </TriggerTable>
+   
+   <ActionList name="다시생성2" next="기본2">
+   <action name="create"/>
+   </ActionList>    
+   
+   <ActionList name="기본2" next="기본2">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음2" next="기본2">   
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시2" next="기본2">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   	<action name="wait" time= "2000"/>
+   <action name="disappear"/>
+   </ActionList>                    
+            
+      
+   <ActionList name="다시생성" next="기본">
+   <action name="create"/>
+   </ActionList>                         
+
+   <ActionList name="기본" next="기본">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="wait"  time="2000~3000"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "8000"/>
+     <action name="disappear"/>         
+   </ActionList>
+   
+      
+    <ActionList name="유저죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1000~3000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시" next="기본">   
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   <action name="wait" time= "8000"/>
+   <action name="disappear"/>   
+   </ActionList>
+ </ScriptObject>
+ 
+  <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit02"  pos="7,6" size="78,30"
+     objclass="1000" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="30000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="50000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="70000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>      
+      <time until="90000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>
+      <time until="120000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>
+      <time until="150000">
+         <trigger type="default" actionList="기본2"/>         
+         <trigger type="BomberDie" actionList="유저죽음2"/>
+         <trigger type="FailAction" actionList="실패시2"/>
+         <trigger type="selfdie" actionList="다시생성2"/>
+      </time>     
+            <time until="180000">
+         <trigger type="default" actionList="기본"/>         
+         <trigger type="BomberDie" actionList="유저죽음"/>
+         <trigger type="FailAction" actionList="실패시"/>
+         <trigger type="selfdie" actionList="다시생성"/>
+      </time>   
+   </TriggerTable>
+   
+   <ActionList name="다시생성2" next="기본2">
+   <action name="create"/>
+   </ActionList>    
+   
+   <ActionList name="기본2" next="기본2">
+   <action name="disappear"/>
+   <action name="wait" time= "3000"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "4500"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "2000"/>
+     <action name="disappear"/>         
+   </ActionList>
+
+    <ActionList name="유저죽음2" next="기본2">       
+    <action name="wait" time= "3000"/>
+     <action name="appear" allowDelay="2000" />
+     	<action name="wait" time= "4500"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시2" next="기본2">   
+    <action name="wait" time= "3000"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   <action name="appear" allowDelay="2000" />
+   	<action name="wait" time= "4500"/>
+   <action name="disappear"/>
+   </ActionList>                    
+            
+   <ActionList name="다시생성" next="기본">
+   <action name="create"/>
+   </ActionList>                                          
+ 
+   <ActionList name="기본" next="기본">
+   <action name="disappear"/>
+   <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+     <action name="wait"  time="7000~10000"/>
+     <action name="appear" allowDelay="1000" />
+     <action name="wait" time= "5000"/>
+     <action name="disappear"/>
+  </ActionList>
+   
+    <ActionList name="유저죽음" next="기본">   
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "2000"/>
+     <action name="disappear"/>
+     <action name="transfer" pos0="4,3" pos1="7,3" pos2="10,3" pos3="4,6" pos4="7,6" pos5="10,6" pos6="4,9" pos7="7,9" pos8="10,9" allowDelay="800"/>
+   </ActionList>
+   
+    <ActionList name="실패시" next="기본">   
+    <action name="disappear"/>
+   <action name="wait" time= "700"/>
+   </ActionList>
+ </ScriptObject>
+
+ </ScriptObjects>
+
+</RabbitCatchScript>
+</mapscript>
+
+ 

@@ -1,0 +1,24 @@
+<MonAction>
+	<TriggerTable>
+	<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger Type="selfDie"		ActionList="120" />
+	</Time>
+	</TriggerTable>
+  
+	<ActionList name="0" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="5"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<action name="move" func="relative" direction="left" len="8" timeout="4000"/>
+		<action name="move" func="relative" direction="Right" len="8" timeout="4000"/>
+	</ActionList>
+
+	<ActionList name="120" next="-1">
+		<Action name="createObj" pos="script"/>
+	</ActionList>
+
+ 
+</MonAction>

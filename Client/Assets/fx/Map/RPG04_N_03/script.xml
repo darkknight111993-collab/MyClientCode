@@ -1,0 +1,241 @@
+<mapscript>
+  <mapscriptoption 
+    maplevel="4"
+    bgm="Mp3/npc"
+  />
+
+#RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	#맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	#count  = 통로숫자
+	<MoveMap count  = 2>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		 <Move00 Dir="up" rtLeft=8 rtTop=0 rtWidth=3 rtHeight=1
+				StartPosX00="8" StartPosY00="1"
+				StartPosX01="10" StartPosY01="1"
+				StartPosX02="8" StartPosY02="2"
+				StartPosX03="10" StartPosY03="2"/>
+		 <Move01  Dir="down" rtLeft="8" rtTop="24" rtWidth="3" rtHeight="1"
+				StartPosX00="8" StartPosY00="23"
+				StartPosX01="10" StartPosY01="23"
+				StartPosX02="8" StartPosY02="22"
+				StartPosX03="10" StartPosY03="22"/>
+
+	</MoveMap>
+
+	#아이템 드롭 확률 정의
+	<MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+#StageClearScript
+  <StageClearScript>
+
+#몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+    
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+      # 미니 골렘 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,1"/>
+      </ScriptObjectTemplate>
+
+      # 미니 골렘 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="4,2"/>
+      </ScriptObjectTemplate>
+
+      # 미니 골렘 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,3"/>
+      </ScriptObjectTemplate>
+
+      # 미니 골렘 01-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="4,4"/>
+      </ScriptObjectTemplate>
+
+      # 미니 골렘 01-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,1"/>
+      </ScriptObjectTemplate>
+
+      # 미니 골렘 01-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="14,2"/>
+      </ScriptObjectTemplate>
+
+      # 미니 골렘 01-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,3"/>
+      </ScriptObjectTemplate>
+
+      # 미니 골렘 01-7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="14,4"/>
+      </ScriptObjectTemplate>
+
+
+# 1차 관문 골렘 생성용 히든 몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_04_Hidden_CreateObj08">
+        <OverrideInitInfo pos="10,8" hide ="true" class="670"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,9" class="401" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="7,9" class="402" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="11,9" class="403" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,9" class="404" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,15" class="405" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="7,15" class="406" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="11,15" class="407" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,15" class="408" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-9
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,12" class="409" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 01-10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,12" class="410" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+
+      # 문지기 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_SideRoll01">
+        <OverrideInitInfo pos="8,7" class="491" fromStart="false" NoInfluenceGameEnd="1" damage="200" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+      # 문지기 큰 골렘 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_SideRoll02">
+        <OverrideInitInfo pos="8,17" class="492" fromStart="false" NoInfluenceGameEnd="1" damage="200" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+# 2차 관문 골렘 생성용 히든 몬스터 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_04_Hidden_CreateObj09">
+        <OverrideInitInfo pos="10,18" hide ="true" class="671"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,19" class="411" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="7,19" class="412" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="11,19" class="413" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,19" class="414" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,23" class="415" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="7,23" class="416" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="11,23" class="417" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,23" class="418" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-9
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="3,21" class="419" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 미니 골렘 02-10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_04_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,21" class="420" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 큰 골렘 03-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_Normal">
+        <OverrideInitInfo pos="5,19" class="501" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 큰 골렘 03-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_Normal">
+        <OverrideInitInfo pos="5,23" class="502" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 큰 골렘 03-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_Normal">
+        <OverrideInitInfo pos="13,19" class="503" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+      # 생성되는 큰 골렘 03-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_Normal">
+        <OverrideInitInfo pos="13,23" class="504" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+
+      # 문지기 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_SideRoll01">
+        <OverrideInitInfo pos="8,7" class="491" fromStart="false" NoInfluenceGameEnd="1" damage="200" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+      # 문지기 큰 골렘 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_04_SM_Golem_SideRoll01">
+        <OverrideInitInfo pos="8,17" class="492" fromStart="false" NoInfluenceGameEnd="1" damage="200" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

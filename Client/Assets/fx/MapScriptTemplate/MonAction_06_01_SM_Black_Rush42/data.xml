@@ -1,0 +1,46 @@
+<MonAction>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger Type="Appear"			ActionList="2"/>
+			<Trigger Type="selfdamaged"		ActionList="107" />
+			
+		</Time>
+		</TriggerTable>
+		
+		<ActionList name="0" next="0">
+			<Action name="wait" time="1000"/>
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=1,top=17,width=18,height=7"/>
+			<Action name="setState" speed="7"/>
+		</ActionList>
+		
+
+		<ActionList name="2" next="3">
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=1,height=1"/>
+			<Action name="Move" func="absolute" pos="12,23" timeout="6000" />
+			<Action name="Move" func="absolute" pos="12,19" timeout="6000" />
+			<Action name="Move" func="absolute" pos="18,19" timeout="6000" />
+		</ActionList>
+
+		<ActionList name="3" next="3">
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" event="chase" userDist="5" func="free" think="0" duration="2000" />
+			<Action name="pattern" event="chase" userDist="5" func="free" think="0" duration="2000" />
+			<Action name="pattern" event="chase" userDist="5" func="free" think="0" duration="2000" />
+			<Action name="pattern" event="chase" userDist="5" func="free" think="0" duration="2000" />
+			<Action name="pattern" event="chase" userDist="5" func="free" think="0" duration="2000" />
+			<Action name="pattern" event="chase" userDist="5" func="free" think="0" duration="2000" />
+			<Action name="setState" speed="4"/>
+			<Action name="wait" time="1000~3000"/>
+		</ActionList>
+  
+		<ActionList name="107" next="-1">
+			<Action name="setState" speed="4"/>
+			<Action name="wait" time="1000"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="14"/>
+			<Action name="setState" speed="3"/>
+  		</ActionList>
+
+
+</MonAction>

@@ -1,0 +1,461 @@
+<mapscript>
+
+<mapscriptoption
+playTime="120000"
+gameEndWaitTime="5000"
+bgm="Mp3/M_R_BossStage"
+bgmExt01="Mp3/M_R_BossStage_Bridge,3000"
+bgmExt02="Mp3/M_R_BossStage_Warning"
+clearbonus01="200x1"
+clearbonus02="100x2"
+clearbonus03="50x10"
+clearbonus04="20x20"
+clearbonus05="10x40"
+/>
+
+<StageClearScript>
+	<ScriptObjects>
+
+#중간보스 01(파랑)
+	<ScriptObject>
+
+		<InitInfo boss="false" 
+		centerBase="41,31"
+		chatPos="30,144"
+		class="1"
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="8,1" 
+		collisionSize="60x50" 
+		firePos="left=0,top=0,right=0,bottom=0" 
+		fromStart="true" 
+		gagebarpos="-18,119" 
+		image="Game/MonRobotSmall1" 
+		life="Max=10,Anger=5,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=0,bomb=1" 
+		pos="5,5" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 		ActionList="1" />
+				<Trigger Type="bossAnger" 		ActionList="100"/>
+				<Trigger Type="combine" 		ActionList="3"/>
+				<Trigger Type="transform" 		ActionList="4"/>
+				<Trigger type="SelfDamaged" 	ActionList="5"/> 
+			</Time>
+
+		</TriggerTable>
+	
+		<ActionList name="1" next="20">
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot27boss04"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="say" say00="monrobot27boss12"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="move" func="absolute" pos="6,5" timeout="5000"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+		</ActionList>
+
+
+
+		<ActionList name="20" next="20">
+			<Action name="setState" speed="3"/>
+			<Action name="say" say00="monrobot27boss37"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="say" say00="monrobot27boss01"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="3" func="PlayAndWait"/>
+			<Action name="say" say00="monrobot27boss28"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss13"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="say" say00="monrobot27boss07"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="3" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="2" dir="2" col="2" width="2" length="3" time="500"/>
+			<Action name="attack" func="laser" type="2" dir="1" col="2" width="2" length="3" time="500"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="say" say00="monrobot27boss23"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+
+
+		</ActionList>
+	
+		<ActionList name="100" next="10">
+			<Action name="setState" speed="4"/>
+			<Action name="setState" collisionbomb="0" collisionflames="0"/>
+			<Action name="move" func="absolute" pos="5,6" timeout="5000"/>
+			<Action name="turn" direction="right"/>
+			<Action name="say" say00="monrobot27boss30"/>
+			<Action name="setState" combineReady= "1"/>
+		</ActionList>
+
+		<ActionList name="10" next="10">                    
+			<Action name="wait" time="120000~120000"/>
+		</ActionList>
+
+		<ActionList name="3" next="10">
+			<Action name="playAnim" anitype="Angry" count="1" func="PlayAndWait"/>
+			<Action name="move" func="absolute2" pos="7,6" timeout="500"/>
+			<Action name="turn" direction="down"/>
+			<Action name="say" say00="monrobot27boss35"/>
+			<Action name="setState" combineReady= "2"/>
+		</ActionList>
+
+		<ActionList name="4" next="10">
+			<Action name="setState" speed="0" collisionuser="0" valid="0"/>
+		</ActionList>
+
+		<ActionList name="5" next="-1">
+			<Action name="say" say00="monrobot27boss18"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="1" col="2" width="2" length="2" time="1000"/>
+			<Action name="attack" func="laser" type="1" dir="2" col="2" width="2" length="2" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+#중간보스 02(노랑)
+	<ScriptObject>
+
+		<InitInfo boss="false" 
+		centerBase="41,31"
+		chatPos="30,144"
+		class="1" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="8,1" 
+		collisionSize="60x50" 
+		firePos="left=0,top=0,right=0,bottom=0" 
+		fromStart="true" 
+		gagebarpos="-18,119" 
+		image="Game/MonRobotSmall2" 
+		life="Max=10,Anger=5,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=0,bomb=1" 
+		pos="9,5" 
+		type="bossRobot" />
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 		ActionList="1" />
+				<Trigger Type="bossAnger" 		ActionList="100"/>
+				<Trigger Type="combine" 		ActionList="3"/>
+				<Trigger Type="transform" 		ActionList="4"/>
+				<Trigger type="SelfDamaged" 	ActionList="5"/> 
+			</Time>
+
+		</TriggerTable>
+	
+		<ActionList name="1" next="20">
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot27boss05"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="say" say00="monrobot27boss12"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="move" func="absolute" pos="6,5" timeout="5000"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+		</ActionList>
+
+
+
+		<ActionList name="20" next="20">
+			<Action name="setState" speed="3"/>
+			<Action name="say" say00="monrobot27boss11"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="say" say00="monrobot27boss17"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="3" func="PlayAndWait"/>
+			<Action name="say" say00="monrobot27boss36"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss15"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5"/>
+			<Action name="say" say00="monrobot27boss32"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="3" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="2" dir="1" col="1" width="2" length="3" time="500"/>
+			<Action name="attack" func="laser" type="2" dir="2" col="1" width="2" length="3" time="500"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="say" say00="monrobot27boss23"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="1000~2000" event="chase" func="free" userDist="5"/>
+
+
+
+
+
+			
+		</ActionList>
+	
+		<ActionList name="100" next="10">
+			<Action name="setState" speed="4"/>
+			<Action name="setState" collisionbomb="0" collisionflames="0"/>
+			<Action name="move" func="absolute" pos="9,6" timeout="5000"/>
+			<Action name="turn" direction="right"/>
+			<Action name="say" say00="monrobot27boss30"/>
+			<Action name="setState" combineReady= "1"/>
+		</ActionList>
+
+		<ActionList name="10" next="10">                    
+			<Action name="wait" time="120000~120000"/>
+		</ActionList>
+
+		<ActionList name="3" next="10">
+			<Action name="playAnim" anitype="Angry" count="1" func="PlayAndWait"/>
+			<Action name="move" func="absolute2" pos="7,6" timeout="500"/>
+			<Action name="turn" direction="down"/>
+			<Action name="say" say00="monrobot27boss35"/>
+			<Action name="setState" combineReady= "2"/>
+		</ActionList>
+
+		<ActionList name="4" next="10">
+			<Action name="setState" speed="0" collisionuser="0" valid="0"/>
+		</ActionList>
+
+		<ActionList name="5" next="-1">
+			<Action name="say" say00="monrobot27boss18"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="1" col="1" width="2" length="2" time="1000"/>
+			<Action name="attack" func="laser" type="1" dir="2" col="1" width="2" length="2" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+		</ActionList>
+
+
+	</ScriptObject>
+
+
+#최종보스
+	<ScriptObject>
+		<InitInfo boss="true" 
+		centerBase="60,47" 
+		chatPos="60,195" 
+		class="3" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="6,10" 
+		collisionSize="111x68" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="19,181" 
+		image="Game/MonRobot" 
+		life="Max=14,Anger=6,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=0,bomb=1" 
+		pos="7,6" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 		ActionList="1" />
+				<Trigger Type="bossAnger" 		ActionList="2"/>
+				<Trigger Type="transform" 		ActionList="3"/>
+				<Trigger type="SelfLocked" 		ActionList="201"/> 
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="3" next="1">
+			<Action name="setState" speed="4" collisionuser="1" collisionbomb="1" collisionflames="1" valid="1" combine="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="11">
+			<Action name="setState" speed="3"/>
+			<Action name="say" say00="monrobot27boss24"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot27boss19"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot27boss06"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="3" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="4" time="1500"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+		</ActionList>
+
+		<ActionList name="11" next="11">
+			<Action name="say" say00="monrobot27boss09"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss29"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss21"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss14"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+
+			<Action name="say" say00="monrobot27boss26"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss02"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss20"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss03"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+		</ActionList>
+
+		<ActionList name="2" next="100">
+			<Action name="say" say00="monrobot27boss16"/>
+			<Action name="playAnim" anitype="Angry" count="3" func="PlayAndWait"/>
+			<Action name="setState" speed="6"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+
+			<Action name="setState" speed="4"/>
+
+			<Action name="say" say00="monrobot27boss22"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss27"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+
+			<Action name="say" say00="monrobot27boss31"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss08"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="attack" func="bombmissile" num="1" class="201"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+
+			<Action name="say" say00="monrobot27boss25"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss10"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+			<Action name="say" say00="monrobot27boss33"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+			<Action name="pattern" duration="700" event="chase" func="free" userDist="5"/>
+
+		</ActionList>
+
+		<ActionList name="201" next="201">
+			<Action name="say" say00="monrobot27boss34"/>
+			<action name="Wait" time="8000"/>
+
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+
+
+#Missile 01
+	<ScriptObject>
+		<InitInfo 
+			class="201" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,1" 
+			type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="1"/>
+			<Action duration="1000" event="chase" func="free" name="pattern" userDist="10"/>
+			<Action name="setState" speed="2"/>
+			<Action duration="1000" event="chase" func="free" name="pattern" userDist="10"/>
+			<Action name="setState" speed="3"/>
+			<Action duration="5000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+	</ScriptObject>
+
+	</ScriptObjects>
+</StageClearScript>
+
+</mapscript>
+ 

@@ -1,0 +1,985 @@
+{
+ "version": 1000,
+ "h1": 1,
+ "h2": 4,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  1,
+  4,
+  15,
+  13,
+  4,
+  1,
+  0,
+  0,
+  0,
+  0,
+  60000,
+  22000,
+  0,
+  0,
+  0,
+  0,
+  0,
+  30946
+ ],
+ "spawns": [
+  [
+   2,
+   12
+  ],
+  [
+   5,
+   12
+  ],
+  [
+   12,
+   12
+  ],
+  [
+   9,
+   12
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": 1216
+   },
+   {
+    "ground": 1226,
+    "object": 1217
+   },
+   {
+    "ground": 1227,
+    "object": 1221
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": 1216
+   },
+   {
+    "ground": 1226,
+    "object": 1216
+   },
+   {
+    "ground": 1227,
+    "object": 1215
+   },
+   {
+    "ground": 1226,
+    "object": 1216
+   },
+   {
+    "ground": 1227,
+    "object": 1216
+   }
+  ],
+  [
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": 1216
+   },
+   {
+    "ground": 1243,
+    "object": 1212
+   }
+  ],
+  [
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": 1222
+   }
+  ],
+  [
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": 1251
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   },
+   {
+    "ground": 1246,
+    "object": 1251
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": 1206
+   },
+   {
+    "ground": 1243,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": 1213
+   },
+   {
+    "ground": 1243,
+    "object": 1207
+   },
+   {
+    "ground": 1246,
+    "object": 1206
+   },
+   {
+    "ground": 1243,
+    "object": 1206
+   }
+  ],
+  [
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1243,
+    "object": 1220
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": 1212
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   },
+   {
+    "ground": 1246,
+    "object": 1251
+   },
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": 1251
+   },
+   {
+    "ground": 1226,
+    "object": 1251
+   },
+   {
+    "ground": 1227,
+    "object": 1219
+   },
+   {
+    "ground": 1226,
+    "object": 1253
+   },
+   {
+    "ground": 1227,
+    "object": 1251
+   },
+   {
+    "ground": 1226,
+    "object": 1216
+   }
+  ],
+  [
+   {
+    "ground": 1243,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": 1221
+   },
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1207
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": 1222
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   }
+  ],
+  [
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": 1208
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   },
+   {
+    "ground": 1246,
+    "object": 1215
+   },
+   {
+    "ground": 1243,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": 1216
+   },
+   {
+    "ground": 1243,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1243,
+    "object": 1211
+   }
+  ],
+  [
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": 1208
+   },
+   {
+    "ground": 1243,
+    "object": 1208
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1208
+   },
+   {
+    "ground": 1246,
+    "object": 1208
+   },
+   {
+    "ground": 1243,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": 1253
+   },
+   {
+    "ground": 1243,
+    "object": 1208
+   },
+   {
+    "ground": 1246,
+    "object": 1208
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   },
+   {
+    "ground": 1246,
+    "object": 1251
+   },
+   {
+    "ground": 1243,
+    "object": 1208
+   },
+   {
+    "ground": 1246,
+    "object": 1208
+   },
+   {
+    "ground": 1243,
+    "object": 1253
+   }
+  ],
+  [
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   }
+  ]
+ ],
+ "after_grid_index": 418,
+ "items": [
+  {
+   "name": "Item/ItemShoe",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemPunch",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemMaxPower",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemHollow",
+   "weight": 0
+  },
+  {
+   "name": "Spring",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemOwl",
+   "weight": 50
+  },
+  {
+   "name": "Item/ItemTurtle0",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemTurtle1",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemAirshipBroken",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemAirship",
+   "weight": 10
+  },
+  {
+   "name": "RemoteBomb",
+   "weight": 100
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciGold",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 0
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [
+  {
+   "name": "Item/ItemBomb",
+   "x": 2,
+   "y": 11,
+   "chance": 70
+  },
+  {
+   "name": "Item/ItemBomb",
+   "x": 9,
+   "y": 11,
+   "chance": 70
+  },
+  {
+   "name": "Item/ItemFire",
+   "x": 5,
+   "y": 11,
+   "chance": 70
+  },
+  {
+   "name": "Item/ItemFire",
+   "x": 13,
+   "y": 11,
+   "chance": 70
+  },
+  {
+   "name": "Spring",
+   "x": 4,
+   "y": 11,
+   "chance": 100
+  },
+  {
+   "name": "Spring",
+   "x": 8,
+   "y": 11,
+   "chance": 100
+  },
+  {
+   "name": "Spring",
+   "x": 12,
+   "y": 11,
+   "chance": 100
+  },
+  {
+   "name": "Spring",
+   "x": 1,
+   "y": 11,
+   "chance": 100
+  }
+ ],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "script_xml": "\t\t\t\t\t\r\n<mapscript>\t\t\t\t\t\r\n\t\t\t\t\t\r\n\t<mapscriptoption\t\t\t\t\r\n\t\tbgm=\"Mp3/M_S_NormalStage\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n<StageClearScript>\t\t\t\t\t\r\n<ScriptObjects>\t\t\t\t\t\r\n\t\t\t\t\t\r\n<!-- 푸다닥악어1 -->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"PudadakMon\"\t\t\t\r\n\t\timage=\"Game/MonPudadak2\"\t\t\t\r\n\t\tpos=\"0,1\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"101\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"20,80\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,20\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"5,5\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"20000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\"\t\tActionList=\"0\"/>\r\n\t\t\t<Trigger type=\"SelfReleased\"             ActionList=\"104\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfLocked\"            ActionList=\"105\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"106\"/>\r\n\t\t\t<Trigger type=\"FailAction\" \t\tActionList=\"107\"/>\r\n\t\t</Time>\t\t\t\r\n\t\t<Time until=\"30000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\"\t\tActionList=\"10\"/>\r\n\t\t\t<Trigger type=\"SelfReleased\"             ActionList=\"104\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfLocked\"            ActionList=\"105\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"106\"/>\r\n\t\t\t<Trigger type=\"FailAction\" \t\tActionList=\"107\"/>\r\n\t\t</Time>\t\t\t\r\n\t\t<Time until=\"50000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\"\t\tActionList=\"0\"/>\r\n\t\t\t<Trigger type=\"SelfReleased\"             ActionList=\"104\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfLocked\"            ActionList=\"105\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"106\"/>\r\n\t\t\t<Trigger type=\"FailAction\" \t\tActionList=\"107\"/>\r\n\t\t</Time>\t\t\t\r\n\t\t<Time until=\"60000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\"\t\tActionList=\"10\"/>\r\n\t\t\t<Trigger type=\"SelfReleased\"             ActionList=\"104\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfLocked\"            ActionList=\"105\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"106\"/>\r\n\t\t\t<Trigger type=\"FailAction\" \t\tActionList=\"107\"/>\r\n\t\t</Time>\t\t\t\r\n\t\t<Time until=\"80000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\"\t\tActionList=\"0\"/>\r\n\t\t\t<Trigger type=\"SelfReleased\"             ActionList=\"104\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfLocked\"            ActionList=\"105\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"106\"/>\r\n\t\t\t<Trigger type=\"FailAction\" \t\tActionList=\"107\"/>\r\n\t\t</Time>\t\t\t\r\n\t\t<Time until=\"90000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\"\t\tActionList=\"10\"/>\r\n\t\t\t<Trigger type=\"SelfReleased\"             ActionList=\"104\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfLocked\"            ActionList=\"105\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"106\"/>\r\n\t\t\t<Trigger type=\"FailAction\" \t\tActionList=\"107\"/>\r\n\t\t</Time>\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\"\t\tActionList=\"0\"/>\r\n\t\t\t<Trigger type=\"SelfReleased\"             ActionList=\"104\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfLocked\"            ActionList=\"105\"/>\t\t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"106\"/>\r\n\t\t\t<Trigger type=\"FailAction\" \t\tActionList=\"107\"/>\r\n\t\t</Time>\t\r\n\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"0\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default4\" say02=\"monseal17Default8\"/>\t\r\n\t\t<action name=\"Wait\" time=\"500\"/>\r\n\t\t<action name=\"Say\" say01=\"monseal17Default16\"/>\t\r\n\t\t<action name=\"Wait\" time=\"500\"/>\r\n\t</ActionList>\t\r\n\r\n\t<ActionList name=\"1\" next=\"1\" >\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default5\" say02=\"monseal17Default6\" say03=\"\" say04=\"\" say05=\"\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"1\" duration=\"1000\"/>\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"107\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Move\" func=\"absolute\" pos=\"0,1\" timeout=\"4000\"/>\r\n\t</ActionList>\t\t\t\t\r\n\r\n\t<ActionList name=\"10\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"5\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default3\"/>\t\t\t\r\n\t\t<action name=\"Wait\" time=\"500\"/>\t\t\t\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default32\" say02=\"monseal17Default12\"/>\t\t\t\r\n\t\t<action name=\"CreateObj\" class=\"201\" pos=\"script\"/>\t\t\t\r\n\t\t<action name=\"CreateObj\" class=\"202\" pos=\"script\"/>\t\t\t\r\n\t\t<action name=\"CreateObj\" class=\"203\" pos=\"script\"/>\t\t\t\r\n\t\t<action name=\"CreateObj\" class=\"204\" pos=\"script\"/>\t\t\t\r\n\t\t<action name=\"Wait\" time=\"500\"/>\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Wait\" time=\"500\"/>\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"3\"/>\t\t\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default14\" say02=\"monseal17Default13\"/>\t\t\t\r\n\t\t<action name=\"Wait\" time=\"500\"/>\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"3\"/>\t\t\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default33\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"104\" >\t\r\n\t\t<action name=\"SetState\" collisionSize=\"22x19\" collisionBase=\"10,10\" Speed=\"1\"/>\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfReleased22\" say02=\"monseal17SelfLocked20\" say03=\"\"/>\t\r\n\t\t<action name=\"Pattern\" func=\"free\" event=\"avoid\" userdist=\"3\" duration=\"6000\"/>\r\n\t</ActionList>\r\n\t\t\t\t\t\r\n\t<ActionList name=\"104\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" collisionSize=\"30x30\" ShrinkTime=\"7000\" speed=\"4\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfReleased1\" say02=\"\" say03=\"\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"4\" duration=\"10000\"/>\r\n\t</ActionList>\t\r\n\r\n\t<ActionList name=\"106\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie31\" say02=\"monseal17SelfDie30\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\r\n<!-- 양파몬 소환1-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"5,4\"\t\t\t\r\n\t\tfromStart=\"false\"\t\t\t\r\n\t\tclass=\"201\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default15\" say02=\"monseal17Default17\" say03=\"\" say04=\"\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2500\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\r\n\t<ActionList name=\"0\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default6\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie25\" say02=\"monseal17SelfDie21\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die2\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberDie24\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n<!-- 양파몬 소환2-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"7,4\"\t\t\t\r\n\t\tfromStart=\"false\"\t\t\t\r\n\t\tclass=\"202\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default15\" say02=\"monseal17Default17\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2500\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\r\n\t<ActionList name=\"0\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default23\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked11\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"monseal17SelfDie19\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"3000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n<!-- 양파몬 소환3-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"9,4\"\t\t\t\r\n\t\tfromStart=\"false\"\t\t\t\r\n\t\tclass=\"203\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default15\" say02=\"monseal17Default17\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2500\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\r\n\t<ActionList name=\"0\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked11\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"monseal17SelfDie19\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"3000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n<!-- 양파몬 소환4-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"11,4\"\t\t\t\r\n\t\tfromStart=\"false\"\t\t\t\r\n\t\tclass=\"204\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default15\" say02=\"monseal17Default17\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2500\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\r\n\t<ActionList name=\"0\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked11\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"monseal17SelfDie19\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"0\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"3000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\r\n<!-- 양파몬1-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"2,9\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"101\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default27\" say02=\"monseal17Default18\" say03=\"monseal17Default10\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"3000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberDie24\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\r\n<!-- 양파몬2-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"4,10\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"102\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"3000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberDie24\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\r\n<!-- 양파몬3-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"7,10\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"103\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default27\" say02=\"monseal17Default18\" say03=\"monseal17Default9\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die2\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberDie24\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n<!-- 양파몬4-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"12,9\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"104\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default27\" say02=\"monseal17Default18\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"4\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"\" say02=\"monseal17Default28\" say03=\"\" say04=\"\" say06=\"\" say07=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberLocked36\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n<!-- 양파몬6-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"8,7\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"106\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"4\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die2\" say02=\"\" say03=\"\" say04=\"\" say06=\"\" say07=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberLocked36\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\r\n<!-- 양파몬7-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"4,6\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"107\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die2\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die35\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberDie24\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n<!-- 양파몬8-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"2,4\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"108\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Default27\" say02=\"monseal17Default18\" say03=\"monseal17Default7\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"4\"/>\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die34\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"3000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberDie24\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\r\n<!-- 양파몬9-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"1,6\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"109\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"2\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberLocked36\" say02=\"\" say03=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die2\" say02=\"\" say03=\"\" say04=\"\" say05=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"monseal17BomberDie24\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\r\n<!-- 양파몬10-->\t\t\t\t\t\r\n<ScriptObject>\t\t\t\t\t\r\n\t<InitInfo\t\t\t\t\r\n\t\ttype=\"BasicMon\"\t\t\t\r\n\t\timage=\"Game/monwood\"\t\t\t\r\n\t\tpos=\"12,9\"\t\t\t\r\n\t\tfromStart=\"true\"\t\t\t\r\n\t\tclass=\"110\"\t\t\t\r\n\t\tboss=\"false\"\t\t\t\r\n\t\tchatPos=\"21,48\"\t\t\t\r\n\t\tgagebarPos=\"0,60\"\t\t\t\r\n\t\tCenterBase=\"20,19\"\t\t\t\r\n\t\tCollisionSize=\"22x19\"\t\t\t\r\n\t\tCollisionBase=\"8,10\"\t\t\t\r\n\t\tlife=\"max=1,anger=0,gagebar=false\"\t\t\t\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\t\t\t\r\n\t\tCollisionAttr=\"user=1,bomb=0,flames=1\"\t\t\t\r\n\t\tpassType=\"Box=1,static=1,bomb=1\"\t\t\t\r\n\t\tlucci=\"one\"\t\t\t\r\n\t/>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<TriggerTable>\t\t\t\t\r\n\t\t<Time until=\"120000\">\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"1\"/> \r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \t\r\n\t\t\t<Trigger type=\"SelfDie\" \t\tActionList=\"102\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BomberDie\" \t\tActionList=\"106\"/> \r\n\t\t</Time>\t\t\t\r\n\t</TriggerTable>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"1\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"SetState\" speed=\"3\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"4\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"103\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"\" say02=\"\" say03=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"102\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17SelfDie29\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"105\" next=\"1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17Die34\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\"/>\t\t\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n\t<ActionList name=\"106\" next=\"-1\" >\t\t\t\t\r\n\t\t<action name=\"Say\" say01=\"monseal17BomberDie26\" say02=\"\" say03=\"\" say04=\"\"/>\t\t\t\r\n\t</ActionList>\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObject>\t\t\t\t\t\r\n\t\t\t\t\t\r\n</ScriptObjects>\t\t\t\t\t\r\n\t\t\t\t\t\r\n</StageClearScript>\t\t\t\t\t\r\n\t\t\t\t\t\r\n</mapscript>\t\t\t\t\t\t\t\t\r\n\u0000",
+ "bgm": "fx/MP3/M_S_NormalStage/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/M_S_NormalStage/sound.ogg"
+ },
+ "mask": 2320817625
+}

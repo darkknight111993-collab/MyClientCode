@@ -1,0 +1,11 @@
+<MonAction>
+  <TriggerTable>
+    <Time until="120000">
+      <Trigger ActionList="0" Type="default"/>
+    </Time>
+  </TriggerTable>
+  <ActionList name="0" next="0">
+  		<action name="Wait" time="100000"/>
+  </ActionList>
+  
+</MonAction>

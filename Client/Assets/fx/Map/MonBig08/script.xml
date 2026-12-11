@@ -1,0 +1,474 @@
+<mapscript>
+
+	<mapscriptoption 
+		playTime="120000" 
+		gameEndWaitTime="5000" 
+		bgm="Mp3/M_P_BossStage"
+		bgmExt01="Mp3/M_P_BossStage_Bridge,3000"
+		bgmExt02="Mp3/M_P_BossStage_Warnig"
+		clearbonus01="200x0"
+		clearbonus02="100x0"
+		clearbonus03="20x15"
+		clearbonus04="10x35"
+	/>
+
+	<StageClearScript>
+	<ScriptObjects>
+
+
+<!--보스몬스터-->
+	<ScriptObject>
+	<InitInfo boss="true" 
+			centerBase="60,47" 
+			chatPos="60,195"
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="6,10" 
+			collisionSize="111x68" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="19,181" 
+			image="Game/PenguinMon" 
+			life="Max=30,Anger=7,gageBar=true"
+			lockedAttr="" 
+			lucci="many" 
+			passType="box=0,static=1,bomb=0"
+			pos="7,5" 
+			type="bossMon1"
+		/>
+
+
+		<TriggerTable>
+		<Time until="20000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="109" Type="bossAnger"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="205" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="109" Type="bossAnger"/>
+		</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="setState" speed="3"/>
+			<Action name="say" say00="monunlimited09GeneralBoss12"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="monunlimited09GeneralBoss5"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="monunlimited09GeneralBoss16"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="move" func="absolute" pos="7,6" timeout="1000"/>
+			<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+			<Action name="say" say00="monunlimited09GeneralBoss2"/>
+			<Action name="attack" func="directiondest" pos="3,4" direction="left" power="2"/>
+			<Action name="attack" func="directiondest" pos="3,8" direction="left" power="2"/>
+			<Action name="attack" func="directiondest" pos="11,4" direction="right" power="2"/>
+			<Action name="attack" func="directiondest" pos="11,8" direction="right" power="2"/>
+			<Action name="attack" func="directiondest" pos="5,10" direction="down" power="2"/>
+			<Action name="attack" func="directiondest" pos="9,10" direction="down" power="2"/>
+			<Action name="attack" func="directiondest" pos="5,2" direction="up" power="2"/>
+			<Action name="attack" func="directiondest" pos="9,2" direction="up" power="2"/>
+			<Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="say" say00="monunlimited09GeneralBoss7"/>
+			<Action name="move" func="absolute" pos="5,4" timeout="1000"/>
+			<Action name="move" func="absolute" pos="9,8" timeout="1000"/>
+			<Action name="move" func="absolute" pos="5,8" timeout="1000"/>
+			<Action name="move" func="absolute" pos="9,4" timeout="1000"/>
+
+			<Action name="say" say00="monunlimited09GeneralBoss21"/>
+			<Action name="move" func="absolute" pos="5,4" timeout="1000"/>
+			<Action name="move" func="absolute" pos="9,8" timeout="1000"/>
+			<Action name="move" func="absolute" pos="5,8" timeout="1000"/>
+			<Action name="move" func="absolute" pos="9,4" timeout="1000"/>
+
+			<Action name="move" func="absolute" pos="7,6" timeout="1000"/>
+			<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+			<Action name="say" say00="monunlimited09GeneralBoss2"/>
+			<Action name="attack" func="directiondest" pos="3,4" direction="left" power="2"/>
+			<Action name="attack" func="directiondest" pos="3,8" direction="left" power="2"/>
+			<Action name="attack" func="directiondest" pos="11,4" direction="right" power="2"/>
+			<Action name="attack" func="directiondest" pos="11,8" direction="right" power="2"/>
+			<Action name="attack" func="directiondest" pos="5,10" direction="down" power="2"/>
+			<Action name="attack" func="directiondest" pos="9,10" direction="down" power="2"/>
+			<Action name="attack" func="directiondest" pos="5,2" direction="up" power="2"/>
+			<Action name="attack" func="directiondest" pos="9,2" direction="up" power="2"/>
+			<Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="say" say00="monunlimited09GeneralBoss8"/>
+			<Action name="move" func="absolute" pos="9,8" timeout="1000"/>
+			<Action name="move" func="absolute" pos="5,4" timeout="1000"/>
+			<Action name="say" say00="monunlimited09GeneralBoss23"/>
+			<Action name="move" func="absolute" pos="9,4" timeout="1000"/>
+			<Action name="move" func="absolute" pos="9,8" timeout="1000"/>
+
+			<Action name="say" say00="monunlimited09GeneralBoss24"/>
+			<Action name="move" func="absolute" pos="9,8" timeout="1000"/>
+			<Action name="move" func="absolute" pos="5,4" timeout="1000"/>
+			<Action name="say" say00="monunlimited09GeneralBoss11"/>
+			<Action name="move" func="absolute" pos="9,4" timeout="1000"/>
+			<Action name="move" func="absolute" pos="9,8" timeout="1000"/>
+
+		</ActionList>
+
+		<ActionList name="104" next="104">
+			<Action name="say" say00="monunlimited09GeneralBoss3"/>
+			<Action name="wait" time="5000"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss13"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="monunlimited09GeneralBoss9"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+			<Action name="say" say00="monunlimited09GeneralBoss10"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="205" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss6"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+			<Action name="say" say00="monunlimited09GeneralBoss15"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss18"/>
+		</ActionList>
+
+		<ActionList name="109" next="-1">
+			<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+			<Action name="setState" speed="4"/>
+			<Action func="absolute" name="move" pos="7,7" timeout="0"/>
+			<Action name="say" say00="monunlimited09GeneralBoss4"/>
+			<Action name="wait" time="1500"/>
+			<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+			<Action name="say" say00="monunlimited09GeneralBoss14"/>
+			<Action dist="3" func="rectangle" name="attack"/>
+			<Action dist="4" func="rectangle" name="attack"/>
+			<Action dist="5" func="rectangle" name="attack"/>
+			<Action dist="6" func="rectangle" name="attack"/>
+			<Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+		</ActionList>
+
+		</ScriptObject>
+
+
+
+<!--유령몬스터01-->
+	<ScriptObject>
+		<InitInfo
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true"
+			gagebarpos="0,0" 
+			image="Game/MonGhost" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,8" 
+			type="basicMon"
+		/>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line"/>
+			<Action name="say" say00="monunlimited09GeneralBoss1" say01="monunlimited09GeneralBoss20" say02="" say03="" say04="" say05=""/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss19"/>
+			<Action class="101" name="createObj" pos="random"/>
+			<Action class="101" name="createObj" pos="random"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss17" say01="monunlimited09GeneralBoss22" say02="" say03="" say04="" say05=""/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line" />
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+
+<!--유령몬스터01-->
+	<ScriptObject>
+		<InitInfo
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false"
+			class="101"
+			gagebarpos="0,0" 
+			image="Game/MonGhost" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,8" 
+			type="basicMon"
+		/>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line"/>
+			<Action name="say" say00="monunlimited09GeneralBoss1" say01="monunlimited09GeneralBoss20" say02="" say03="" say04="" say05=""/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss19"/>
+			<Action class="201" name="createObj" pos="random"/>
+			<Action class="202" name="createObj" pos="random"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss17" say01="monunlimited09GeneralBoss22" say02="" say03="" say04="" say05=""/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line" />
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!--유령몬스터02-1-->
+	<ScriptObject>
+		<InitInfo
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false"
+			class="201"
+			gagebarpos="0,0" 
+			image="Game/MonGhost" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="basicMon"
+		/>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000~8000" event="none" func="free"/>
+			<Action name="say" say00="monunlimited09GeneralBoss1" say01="monunlimited09GeneralBoss20" say02="" say03="" say04="" say05=""/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss19"/>
+			<Action class="302" name="createObj" pos="random"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss17" say01="monunlimited09GeneralBoss22" say02="" say03="" say04="" say05=""/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line" />
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!--유령몬스터02-2-->
+	<ScriptObject>
+		<InitInfo
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false"
+			class="202"
+			gagebarpos="0,0" 
+			image="Game/MonGhost" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="basicMon"
+		/>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+		</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000~8000" event="none" func="free"/>
+			<Action name="say" say00="monunlimited09GeneralBoss1" say01="monunlimited09GeneralBoss20" say02="" say03="" say04="" say05=""/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss19"/>
+			<Action class="301" name="createObj" pos="random"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss17" say01="monunlimited09GeneralBoss22" say02="" say03="" say04="" say05=""/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line" />
+		</ActionList>
+
+	</ScriptObject>
+
+
+<!--유령몬스터03-1-->
+	<ScriptObject>
+		<InitInfo
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false"
+			class="301"
+			gagebarpos="0,0" 
+			image="Game/MonGhost" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="basicMon"
+		/>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="2000~8000" event="none" func="free"/>
+			<Action name="say" say00="monunlimited09GeneralBoss1" say01="monunlimited09GeneralBoss20" say02="" say03="" say04="" say05=""/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss19"/>
+			<Action class="301" name="createObj" pos="random"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss17" say01="monunlimited09GeneralBoss22" say02="" say03="" say04="" say05=""/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line" />
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!--유령몬스터03-2-->
+	<ScriptObject>
+		<InitInfo
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false"
+			class="302"
+			gagebarpos="0,0" 
+			image="Game/MonGhost" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="basicMon"
+		/>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+		</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="2000~8000" event="none" func="free"/>
+			<Action name="say" say00="monunlimited09GeneralBoss1" say01="monunlimited09GeneralBoss20" say02="" say03="" say04="" say05=""/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss19"/>
+			<Action class="302" name="createObj" pos="random"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="monunlimited09GeneralBoss17" say01="monunlimited09GeneralBoss22" say02="" say03="" say04="" say05=""/>
+			<Action name="pattern" duration="2000~8000" event="none" func="line" />
+		</ActionList>
+
+	</ScriptObject>
+
+	</ScriptObjects>
+	</StageClearScript>
+	</mapscript>
+
+ 

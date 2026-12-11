@@ -1,0 +1,1518 @@
+<mapscript>
+
+
+	<mapscriptoption
+		playTime="120000"
+		gameEndWaitTime="5000"
+		bgm="Mp3/M_T_BossStage"
+		bgmExt01="Mp3/M_T_BossStage_Bridge,3000"
+		bgmExt02="Mp3/M_T_BossStage_Warning"
+
+		clearbonus01="100x1" 
+		clearbonus02="50x10" 
+		clearbonus03="20x20" 
+		clearbonus04="10x40"
+
+	/>
+
+
+<StageClearScript>
+<ScriptObjects>
+
+<!-- 1번째 : 보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,8"
+		fromStart="1"
+		class="1"
+		boss="1"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=20,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=1,flames=1"
+		passType="Box=0,static=1,bomb=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 	ActionList="101"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="BossAnger" 	ActionList="109"/> 
+			<Trigger type="SelfDamaged" 	ActionList="114"/> 
+		</Time>
+	</TriggerTable>
+
+
+<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Wait" time="2000"/>
+		<action name="Say" say01="monturtle09boss01normal01"/>
+		<action name="Wait" time="1500"/>
+		<action name="Say" say01="monturtle09boss01normal02"/>
+		<action name="Wait" time="1500"/>
+		<action name="Say" say01="monturtle09boss01normal03"/>
+		<action name="Wait" time="1500"/>
+		<action name="move" func="absolute" pos="7,5" timeout="1000"/>
+</ActionList>
+
+
+<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="none" duration="2000"/>
+    		<action name="Say" say01="monturtle09boss01normal04"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="Say" say01="monturtle09boss01normal05"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+
+		##공격 준비 동작
+		<action name="Say" say01="monturtle09boss01attack01"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	
+		##공격 시간(이동 패턴 사용)
+		<action name="SetState" speed="5"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<action name="SetState" speed="3"/>
+		##공격 종료 동작
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+
+		<action name="Say" say01="monturtle09boss01normal07"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="Say" say01="monturtle09boss01normal08"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="Say" say01="monturtle09boss01normal09"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+
+		##공격 준비 동작
+		<action name="Say" say01="monturtle09boss01attack01"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	
+		##공격 시간(이동 패턴 사용)
+		<action name="SetState" speed="5"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<action name="SetState" speed="3"/>
+		##공격 종료 동작
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+
+		<action name="Say" say01="monturtle09boss01normal10"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="Say" say01="monturtle09boss01normal11"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+</ActionList>
+    
+<ActionList name="101" next="101" >
+		<action name="Say" say01="monturtle09boss01die01"/>
+</ActionList>
+
+<ActionList name="103" next="-1" >
+		<action name="Say" say01="monturtle09boss01userlock01"/>
+</ActionList>
+
+<ActionList name="109" next="110" >
+		<action name="Say" say01="monturtle09boss01angry01"/>
+		<action name="SetState" speed="4"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="angry" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+</ActionList>
+
+<ActionList name="110" next="110" >
+		<action name="Say" say01="monturtle09boss01normal06"/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="SetState" speed="4"/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+
+		##공격 준비 동작
+		<action name="Say" say01="monturtle09boss01attack02"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	
+		##공격 시간(이동 패턴 사용)
+		<action name="SetState" speed="6"/>
+		<Action name="pattern" func="free" event="chase" UserDist="5" duration="5000"/>
+		<action name="SetState" speed="4"/>
+	
+		##공격 종료 동작
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+		<action name="Say" say01="monturtle09boss01attack03"/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+
+</ActionList>
+
+
+
+<ActionList name="114" next="-1" >
+		<action name="Say" say01="monturtle09boss01hit01"/>
+</ActionList>
+
+</ScriptObject>
+
+
+
+
+<!-- 1번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="7000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+
+		<Action name="attack" func="directionDest" direction="left" pos="8,11" power="0"/>
+		<Action name="attack" func="directionDest" direction="left" pos="10,11" power="0"/>
+
+		<Action name="attack" func="directionDest" direction="left" pos="8,10" power="0"/>
+		<Action name="attack" func="directionDest" direction="left" pos="10,10" power="0"/>
+	</ActionList>
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="20000"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+
+<!-- 1번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="7000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="right" pos="4,11" power="0"/>
+		<Action name="attack" func="directionDest" direction="right" pos="6,11" power="0"/>
+
+		<Action name="attack" func="directionDest" direction="right" pos="4,10" power="0"/>
+		<Action name="attack" func="directionDest" direction="right" pos="6,10" power="0"/>
+
+	</ActionList>
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="20000"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+
+
+
+<!-- 1번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="24000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="44000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="64000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="84000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="104000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0" >
+		<action name="Wait" time="20000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="up" pos="1,12" power="12"/>
+	</ActionList>
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="20000"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+
+
+
+<!-- 2번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="24000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="44000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="64000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="84000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="104000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0" >
+		<action name="Wait" time="20000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="up" pos="13,12" power="12"/>
+	</ActionList>
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="20000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="25000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="45000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="65000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="85000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="105000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="2" >
+
+		<action name="Wait" time="6000"/>
+		<action name="CreateObj" class="401" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+		<action name="CreateObj" class="601" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+		<action name="CreateObj" class="401" pos="script"/>
+
+	</ActionList>
+
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="15000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="25000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="45000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="65000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="85000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="105000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="2" >
+
+		<action name="Wait" time="6000"/>
+		<action name="CreateObj" class="602" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+		<action name="CreateObj" class="402" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+		<action name="CreateObj" class="602" pos="script"/>
+
+	</ActionList>
+
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="15000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="25000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="45000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="65000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="85000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="105000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="2" >
+
+		<action name="Wait" time="6000"/>
+		<action name="CreateObj" class="403" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+		<action name="CreateObj" class="603" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+		<action name="CreateObj" class="403" pos="script"/>
+
+
+	</ActionList>
+
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="15000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="25000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="45000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="65000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="85000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="105000">
+			<Trigger type="Default" 		ActionList="1"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="2" >
+
+		<action name="Wait" time="6000"/>
+
+		<action name="CreateObj" class="604" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+
+		<action name="CreateObj" class="404" pos="script"/>
+
+		<action name="Wait" time="2000"/>
+
+		<action name="CreateObj" class="604" pos="script"/>
+
+
+	</ActionList>
+
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="15000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+</ScriptObject>
+
+
+
+
+
+
+============================================================================
+
+# 스노우몬 해파리 01-01
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="101" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish2"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=1000,HurryupTime=1000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="13,12" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="15000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="20000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="35000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="40000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="55000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="60000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="75000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="80000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="95000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="100000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal01"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal02"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal03"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal04"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal05"/>
+                </ActionList>
+				
+				<ActionList name="1" next="1">
+					<action name="CreateObj" class="101" pos00="13,12"/>
+					<Action name="Wait" time="5000~10000"/>
+                </ActionList>
+				
+				<ActionList name="2" next="2">
+					<Action name="say" say00="monturtle09mon01normal06"/>
+					<Action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle09mon01normal07"/>
+					<Action name="Wait" time="5000"/>
+                </ActionList>
+				
+            </ScriptObject>
+
+# 스노우몬 해파리 01-02
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="102" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish2"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=1000,HurryupTime=1000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="1,12" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="15000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="20000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="35000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="40000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="55000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="60000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="75000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="80000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="95000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="100000">
+				<Trigger Type="default" 	ActionList="2"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="selfdie" 	ActionList="1"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal01"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal02"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal03"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal04"/>
+					<Action name="Wait" time="5000"/>
+					<Action name="say" say00="monturtle09mon01normal05"/>
+                </ActionList>
+				
+				<ActionList name="1" next="1">
+					<action name="CreateObj" class="102" pos00="1,12"/>
+					<Action name="Wait" time="5000~10000"/>
+                </ActionList>
+				
+				<ActionList name="2" next="2">
+					<Action name="say" say00="monturtle09mon01normal06"/>
+					<Action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle09mon01normal07"/>
+					<Action name="Wait" time="5000"/>
+                </ActionList>
+				
+            </ScriptObject>
+			
+
+# 스노우몬 해파리테스트 02-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="401" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,0" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,12" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,0" timeout="1000"/>
+
+				</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+				<ActionList name="201" next="202">
+					<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+				</ActionList>
+				
+				<ActionList name="202" next="202">
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+				</ActionList>
+
+            </ScriptObject>
+			
+			
+			
+# 스노우몬 해파리테스트 02-02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="402" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,12" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,0" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,12" timeout="1000"/>
+
+				</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+				<ActionList name="201" next="202">
+					<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+				</ActionList>
+				
+				<ActionList name="202" next="202">
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+				</ActionList>
+
+            </ScriptObject>
+			
+			
+# 스노우몬 해파리테스트 02-03
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="403" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,0" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,12" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,0" timeout="1000"/>
+
+				</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+				<ActionList name="201" next="202">
+					<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+				</ActionList>
+				
+				<ActionList name="202" next="202">
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+				</ActionList>
+
+            </ScriptObject>
+			
+			
+			
+# 스노우몬 해파리테스트 02-04
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="404" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,12" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,0" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,12" timeout="1000"/>
+
+				</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+				<ActionList name="201" next="202">
+					<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+				</ActionList>
+				
+				<ActionList name="202" next="202">
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+				</ActionList>
+
+            </ScriptObject>
+			
+			
+			
+			
+# 스노우몬 해파리테스트 03-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="601" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,0" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,12" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,0" timeout="1000"/>
+
+				</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+				<ActionList name="201" next="202">
+					<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+				</ActionList>
+				
+				<ActionList name="202" next="202">
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+				</ActionList>
+
+            </ScriptObject>
+			
+			
+			
+# 스노우몬 해파리테스트 03-02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="602" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,12" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,0" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="13,12" timeout="1000"/>
+
+				</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+				<ActionList name="201" next="202">
+					<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+				</ActionList>
+				
+				<ActionList name="202" next="202">
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+				</ActionList>
+
+            </ScriptObject>
+			
+			
+# 스노우몬 해파리테스트 03-03
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="603" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,0" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,12" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+					<Action name="move" func="absolute2" pos="1,0" timeout="1000"/>
+
+				</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+				<ActionList name="201" next="202">
+					<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+				</ActionList>
+				
+				<ActionList name="202" next="202">
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+					<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+					<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+				</ActionList>
+
+            </ScriptObject>
+			
+			
+			
+# 스노우몬 해파리테스트 03-04
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="604" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="none" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,12" 
+			type="StarFishMon"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 	ActionList="0"/>
+				<Trigger Type="Selflocked" 	ActionList="101"/>
+				<Trigger Type="FailAction" 	ActionList="201"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="setState" speed="3"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+			<Action name="move" func="absolute2" pos="1,0" timeout="1000"/>
+			<Action name="move" func="absolute2" pos="1,6" timeout="1000"/>
+			<Action name="move" func="absolute2" pos="1,12" timeout="1000"/>
+		</ActionList>
+
+                <ActionList name="101" next="-1">
+					<Action name="setState" trigger="false"/>
+					<Action name="say" say00="monturtle09mon2lock01"/>
+					<action name="Wait" time="8000"/>
+					<Action name="setState" trigger="true"/>
+                </ActionList>
+
+		<ActionList name="201" next="202">
+			<Action name="say" say00="monturtle09mon2fail01" say01="monturtle09mon2fail02"/>
+		</ActionList>
+				
+		<ActionList name="202" next="202">
+			<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+			<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+			<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+			<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+			<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+			<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+			<Action duration="5000~10000" event="none" func="free" name="pattern" wait="1"/>
+			<Action name="say" say00="monturtle09mon2normal03" say01="monturtle09mon2normal01" say02="monturtle09mon2normal02" say03="" say04="" say05=""/>
+		</ActionList>
+
+            </ScriptObject>
+
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+
+ 

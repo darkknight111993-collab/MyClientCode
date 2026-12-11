@@ -1,0 +1,642 @@
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+
+
+# 쫄쫄이 01
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,1" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                    <Action func="absolute" name="move" pos="0,12" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="101">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="1000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="6">
+                    <Action name="say" say00="NPmst26UserDeadA18" say01="NPmst26UserDeadA9" say02="NPmst26UserDeadA6" say03="NPmst26UserDeadA12" say04="NPmst26UserDeadA14" say05="NPmst26UserDeadA20" say06="NPmst26UserDeadA3" say07="NPmst26UserDeadA24" say08="NPmst26UserDeadA2"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,3" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action func="absolute" name="move" pos="14,0" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action duration="10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="4">
+                    <Action name="say" say00="NPmst26UserDeadA18" say01="NPmst26UserDeadA9" say02="NPmst26UserDeadA6" say03="NPmst26UserDeadA12" say04="NPmst26UserDeadA14" say05="NPmst26UserDeadA20" say06="NPmst26UserDeadA3" say07="NPmst26UserDeadA24" say08="NPmst26UserDeadA2"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA1" say01="NPmst26GeneralA5" say02="NPmst26GeneralA17" say03="NPmst26GeneralA34" say04="NPmst26GeneralA25" say05="NPmst26GeneralA9" say06="NPmst26GeneralA30" say07="NPmst26GeneralA8" say08="NPmst26GeneralA43"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 03
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,1" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action func="absolute" name="move" pos="2,10" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action duration="5000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="6">
+                    <Action name="say" say00="NPmst26UserDeadA8" say01="NPmst26UserDeadA26" say02="NPmst26UserDeadA10" say03="NPmst26UserDeadA11" say04="NPmst26UserDeadA22" say05="NPmst26UserDeadA21" say06="NPmst26UserDeadA19" say07="NPmst26UserDeadA5" say08="NPmst26UserDeadA4"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 04
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,3" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action func="absolute" name="move" pos="2,10" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action duration="10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="5000" event="chase" func="line" name="pattern" userDist="4"/>
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action duration="5000" event="chase" func="line" name="pattern" userDist="4"/>
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="6">
+                    <Action name="say" say00="NPmst26UserDeadA8" say01="NPmst26UserDeadA26" say02="NPmst26UserDeadA10" say03="NPmst26UserDeadA11" say04="NPmst26UserDeadA22" say05="NPmst26UserDeadA21" say06="NPmst26UserDeadA19" say07="NPmst26UserDeadA5" say08="NPmst26UserDeadA4"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA38" say01="NPmst26GeneralA39" say02="NPmst26GeneralA10" say03="NPmst26GeneralA28" say04="NPmst26GeneralA44" say05="NPmst26GeneralA11" say06="NPmst26GeneralA18" say07="NPmst26GeneralA16" say08="NPmst26GeneralA4"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 05
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,10" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action func="absolute" name="move" pos="12,10" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action duration="10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action duration="5000" event="chase" func="line" name="pattern" userDist="4"/>
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action duration="5000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="6">
+                    <Action name="say" say00="" say01="NPmst26UserDeadA17" say02="NPmst26UserDeadA13" say03="NPmst26GeneralA26" say04="NPmst26UserDeadA25" say05="NPmst26UserDeadA15" say06="NPmst26UserDeadA7" say07="NPmst26UserDeadA16" say08="NPmst26UserDeadA23"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 06
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,7" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action func="absolute" name="move" pos="12,2" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action duration="10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="4">
+                    <Action name="say" say00="" say01="NPmst26UserDeadA17" say02="NPmst26UserDeadA13" say03="NPmst26GeneralA26" say04="NPmst26UserDeadA25" say05="NPmst26UserDeadA15" say06="NPmst26UserDeadA7" say07="NPmst26UserDeadA16" say08="NPmst26UserDeadA23"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 07
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,2" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action func="absolute" name="move" pos="4,2" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action duration="10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPmst26GeneralA6" say01="NPmst26GeneralA6" say02="NPmst26GeneralA6" say03="NPmst26GeneralA6" say04="NPmst26GeneralA15" say05="NPmst26GeneralA15" say06="NPmst26GeneralA15" say07="NPmst26GeneralA15" say08="NPmst26GeneralA15"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA6" say01="NPmst26GeneralA6" say02="NPmst26GeneralA6" say03="NPmst26GeneralA6" say04="NPmst26GeneralA15" say05="NPmst26GeneralA15" say06="NPmst26GeneralA15" say07="NPmst26GeneralA15" say08="NPmst26GeneralA15"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="6">
+                    <Action name="say" say00="NPmst26GeneralA6" say01="NPmst26GeneralA6" say02="NPmst26GeneralA6" say03="NPmst26GeneralA6" say04="NPmst26GeneralA15" say05="NPmst26GeneralA15" say06="NPmst26GeneralA15" say07="NPmst26GeneralA15" say08="NPmst26GeneralA15"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA6" say01="NPmst26GeneralA6" say02="NPmst26GeneralA6" say03="NPmst26GeneralA6" say04="NPmst26GeneralA15" say05="NPmst26GeneralA15" say06="NPmst26GeneralA15" say07="NPmst26GeneralA15" say08="NPmst26GeneralA15"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 08
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,7" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="5" Type="bomberLocked"/>
+                        <Trigger ActionList="4" Type="selfDie"/>
+                        <Trigger ActionList="2" Type="die"/>
+                        <Trigger ActionList="3" Type="bomberDie"/>
+                        <Trigger ActionList="101" Type="failAction"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action func="absolute" name="move" pos="4,8" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="101" next="1">
+                    <Action duration="10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="say" say00="NPmst26GeneralA20" say01="NPmst26GeneralA23" say02="NPmst26GeneralA31" say03="NPmst26GeneralA14" say04="NPmst26GeneralA3" say05="NPmst26GeneralA3" say06="NPmst26GeneralA3" say07="NPmst26GeneralA3" say08="NPmst26GeneralA3"/>
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="4" next="6">
+                    <Action name="say" say00="" say01="NPmst26UserDeadA17" say02="NPmst26UserDeadA13" say03="NPmst26GeneralA26" say04="NPmst26UserDeadA25" say05="NPmst26UserDeadA15" say06="NPmst26UserDeadA7" say07="NPmst26UserDeadA16" say08="NPmst26UserDeadA23"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst26GeneralA41" say01="NPmst26GeneralA45" say02="NPmst26GeneralA27" say03="NPmst26GeneralA19" say04="NPmst26GeneralA42" say05="NPmst26GeneralA2" say06="NPmst26GeneralA24" say07="NPmst26GeneralA40" say08="NPmst26GeneralA22"/>
+                </ActionList>
+
+                <ActionList name="6" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 01-움직이지 않는 버럭이
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="wait" time="4000"/>
+                    <Action name="say" say00="NPmst26GeneralA29" say01="NPmst26GeneralA29" say02="NPmst26GeneralA29" say03="NPmst26GeneralA29" say04="NPmst26GeneralA29" say05="NPmst26GeneralA29" say06="NPmst26GeneralA29" say07="NPmst26GeneralA29" say08="NPmst26GeneralA29"/>
+                    <Action name="wait" time="5000"/>
+                    <Action name="say" say00="NPmst26GeneralA21" say01="NPmst26GeneralA21" say02="NPmst26GeneralA21" say03="NPmst26GeneralA21" say04="NPmst26GeneralA21" say05="NPmst26GeneralA21" say06="NPmst26GeneralA21" say07="NPmst26GeneralA21" say08="NPmst26GeneralA21"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPmst26GeneralA32" say01="NPmst26GeneralA32" say02="NPmst26GeneralA32" say03="NPmst26GeneralA32" say04="NPmst26GeneralA32" say05="NPmst26GeneralA32" say06="NPmst26GeneralA32" say07="NPmst26GeneralA32" say08="NPmst26GeneralA32"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPmst26GeneralA12" say01="NPmst26GeneralA12" say02="NPmst26GeneralA12" say03="NPmst26GeneralA12" say04="NPmst26GeneralA12" say05="NPmst26GeneralA12" say06="NPmst26GeneralA12" say07="NPmst26GeneralA12" say08="NPmst26GeneralA12"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPmst26UserDeadA1" say01="NPmst26UserDeadA1" say02="NPmst26UserDeadA1" say03="NPmst26UserDeadA1" say04="NPmst26UserDeadA1" say05="NPmst26UserDeadA1" say06="NPmst26UserDeadA1" say07="NPmst26UserDeadA1" say08="NPmst26UserDeadA1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPmst26GeneralA7" say01="NPmst26GeneralA7" say02="NPmst26GeneralA7" say03="NPmst26GeneralA7" say04="NPmst26GeneralA7" say05="NPmst26GeneralA7" say06="NPmst26GeneralA7" say07="NPmst26GeneralA7" say08="NPmst26GeneralA7"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPmst26GeneralA36" say01="NPmst26GeneralA36" say02="NPmst26GeneralA36" say03="NPmst26GeneralA36" say04="NPmst26GeneralA36" say05="NPmst26GeneralA36" say06="NPmst26GeneralA36" say07="NPmst26GeneralA36" say08="NPmst26GeneralA36"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPmst26GeneralA33" say01="NPmst26GeneralA33" say02="NPmst26GeneralA33" say03="NPmst26GeneralA33" say04="NPmst26GeneralA33" say05="NPmst26GeneralA33" say06="NPmst26GeneralA33" say07="NPmst26GeneralA33" say08="NPmst26GeneralA33"/>
+                    <Action name="wait" time="3000"/>
+                </ActionList>
+
+                <ActionList name="101" next="0">
+                    <Action direction="up" name="turn"/>
+                    <Action direction="down" name="turn"/>
+                    <Action direction="up" name="turn"/>
+                    <Action direction="down" name="turn"/>
+                </ActionList>
+
+                <ActionList name="103" next="101">
+                    <Action name="say" say00="NPmst26UserbeLockedA1" say01="NPmst26UserbeLockedA1" say02="NPmst26UserbeLockedA1" say03="NPmst26UserbeLockedA1" say04="NPmst26UserbeLockedA1" say05="NPmst26UserbeLockedA1" say06="NPmst26UserbeLockedA1" say07="NPmst26UserbeLockedA1" say08="NPmst26UserbeLockedA1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPmst26GeneralA37" say01="NPmst26GeneralA37" say02="NPmst26GeneralA37" say03="NPmst26GeneralA37" say04="NPmst26GeneralA37" say05="NPmst26GeneralA37" say06="NPmst26GeneralA37" say07="NPmst26GeneralA37" say08="NPmst26GeneralA37"/>
+                    <Action name="wait" time="3000"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst26MonDeadA1" say01="NPmst26MonDeadA1" say02="NPmst26MonDeadA1" say03="NPmst26MonDeadA1" say04="NPmst26MonDeadA1" say05="NPmst26MonDeadA1" say06="NPmst26MonDeadA1" say07="NPmst26MonDeadA1" say08="NPmst26MonDeadA1"/>
+                    <Action name="wait" time="3000"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst26GeneralA13" say01="NPmst26GeneralA13" say02="NPmst26GeneralA13" say03="NPmst26GeneralA13" say04="NPmst26GeneralA13" say05="NPmst26GeneralA13" say06="NPmst26GeneralA13" say07="NPmst26GeneralA13" say08="NPmst26GeneralA13"/>
+                    <Action name="wait" time="3000"/>
+                </ActionList>
+            </ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

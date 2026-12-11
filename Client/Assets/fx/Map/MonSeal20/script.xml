@@ -1,0 +1,1324 @@
+<mapscript>
+  <mapscriptoption bgm="Mp3/M_S_NormalStage" />
+  <StageClearScript>
+    <ScriptObjects>
+
+      <!--악어100-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="0,1" 
+		fromStart="true" 
+		class="100" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 대기함 -->
+        <ActionList name="100" next="101">
+          <action name="Wait" time="2000~3000" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart4" />
+          <action name="say" say01="" />
+          <action name="Wait" time="1500" />
+          <action name="say" say01="monseal20mpstart1" />
+        </ActionList>
+        <ActionList name="101" next="101">
+          <action name="Wait" time="1000~4000" />
+          <action name="say" say01="monseal20mpdefault03" say02="monseal20mpdefault11" say03="monseal20mpdefault04" />
+        </ActionList>
+
+        <!--첫 몹이 사망 시 행동 개시-->
+        <ActionList name="700" next="700">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="say" say01="monseal20mpfirstmondie2" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked1" say02="monseal20mpslocked2" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="700">
+          <action name="wait" time="500" />
+          <action name="Say" say01="monseal20mpdefault22" />
+          <action name="CreateObj" class="200" pos="currentPos" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--다른 몹 사망시 -->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="monseal20mpuserdie1" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어101-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="0,3" 
+		fromStart="true" 
+		class="101" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 대기함 -->
+        <ActionList name="100" next="101">
+          <action name="Wait" time="2000~3000" />
+          <action name="say" say01="monseal20mpstart4" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart3" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart2" />
+        </ActionList>
+        <ActionList name="101" next="101">
+          <action name="Wait" time="1000~4000" />
+          <action name="say" say01="monseal20mpdefault03" say02="monseal20mpdefault11" say03="monseal20mpdefault04" />
+        </ActionList>
+
+        <!--첫 몹이 사망 시 행동 개시-->
+        <ActionList name="700" next="700">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="say" say01="monseal20mpfirstmondie1" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="700">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked1" say02="monseal20mpslocked2" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="700">
+          <action name="wait" time="500" />
+          <action name="Say" say01="monseal20mpdefault22"></action>
+          <action name="CreateObj" class="201" pos="currentPos" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal20mpuserlocked1" />
+        </ActionList>
+
+        <!--다른 몹 사망시 -->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어102-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="0,5" 
+		fromStart="true" 
+		class="102" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 대기함 -->
+        <ActionList name="100" next="101">
+          <action name="Wait" time="2000~3000" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart4" />
+          <action name="say" say01="" />
+          <action name="Wait" time="1500" />
+          <action name="say" say01="monseal20mpstart1" />
+        </ActionList>
+        <ActionList name="101" next="101">
+          <action name="Wait" time="1000~4000" />
+          <action name="say" say01="monseal20mpdefault03" say02="monseal20mpdefault11" say03="monseal20mpdefault04" />
+        </ActionList>
+
+        <!--첫 몹이 사망 시 행동 개시-->
+        <ActionList name="700" next="700">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="say" say01="monseal20mpfirstmondie1" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="700">
+          <action name="wait" time="500" />
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked1" say02="monseal20mpslocked2" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="700">
+          <action name="Say" say01="monseal20mpdefault22" />
+          <action name="CreateObj" class="202" pos="currentPos" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--다른 몹 사망시 -->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="monseal20mpuserdie1" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어103-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="14,7" 
+		fromStart="true" 
+		class="103" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 대기함 -->
+        <ActionList name="100" next="101">
+          <action name="Wait" time="2000~3000" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart4" />
+          <action name="say" say01="" />
+          <action name="Wait" time="1500" />
+          <action name="say" say01="monseal20mpstart1" />
+        </ActionList>
+        <ActionList name="101" next="101">
+          <action name="Wait" time="1000~4000" />
+          <action name="say" say01="monseal20mpdefault03" say02="monseal20mpdefault11" say03="monseal20mpdefault04" />
+        </ActionList>
+
+        <!--첫 몹이 사망 시 행동 개시-->
+        <ActionList name="700" next="700">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="say" say01="monseal20mpfirstmondie2" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked1" say02="monseal20mpslocked2" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="700">
+          <action name="wait" time="500" />
+          <action name="Say" say01="monseal20mpdefault22" />
+          <action name="CreateObj" class="203" pos="currentPos" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal20mpuserlocked1" />
+        </ActionList>
+
+        <!--다른 몹 사망시 -->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="monseal20mpuserdie1" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어104-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="14,9" 
+		fromStart="true" 
+		class="104" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 대기함 -->
+        <ActionList name="100" next="101">
+          <action name="Wait" time="2000~3000" />
+          <action name="say" say01="monseal20mpstart4" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart3" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart2" />
+        </ActionList>
+        <ActionList name="101" next="101">
+          <action name="Wait" time="1000~4000" />
+          <action name="say" say01="monseal20mpdefault03" say02="monseal20mpdefault11" say03="monseal20mpdefault04" />
+        </ActionList>
+
+        <!--첫 몹이 사망 시 행동 개시-->
+        <ActionList name="700" next="700">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="say" say01="monseal20mpfirstmondie1" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="700">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked1" say02="monseal20mpslocked2" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="700">
+          <action name="wait" time="500" />
+          <action name="Say" say01="monseal20mpdefault22" />
+          <action name="CreateObj" class="204" pos="currentPos" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal20mpuserlocked1"></action>
+        </ActionList>
+
+        <!--다른 몹 사망시 -->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="monseal20mpdie1" />
+        </ActionList>
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어105-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="14,11" 
+		fromStart="true" 
+		class="105" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 대기함 -->
+        <ActionList name="100" next="101">
+          <action name="Wait" time="2000~3000" />
+          <action name="Wait" time="1000" />
+          <action name="say" say01="monseal20mpstart4" />
+          <action name="say" say01="" />
+          <action name="Wait" time="1500" />
+          <action name="say" say01="monseal20mpstart1" />
+        </ActionList>
+        <ActionList name="101" next="101">
+          <action name="Wait" time="1000~4000" />
+          <action name="say" say01="monseal20mpdefault03" say02="monseal20mpdefault11" say03="monseal20mpdefault04" />
+        </ActionList>
+
+        <!--첫 몹이 사망 시 행동 개시-->
+        <ActionList name="700" next="700">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="say" say01="monseal20mpfirstmondie1" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="700">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked1" say02="monseal20mpslocked2" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="700">
+          <action name="wait" time="500" />
+          <action name="Say" say01="monseal20mpdefault22" />
+          <action name="CreateObj" class="205" pos="currentPos" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal20mpuserlocked1" />
+        </ActionList>
+
+        <!--다른 몹 사망시 -->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="monseal20mpdie1" />
+        </ActionList>
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="monseal20mpuserdie1" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어200 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="1,4" 
+		fromStart="false" 
+		class="200" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="CreateDefault" ActionList="1" />-->
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <!--<Trigger type="BomberLocked" ActionList="230" />-->
+            <!--<Trigger type="Die" ActionList="310" />-->
+            <Trigger type="BomberDie" ActionList="320" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 -->
+        <ActionList name="100" next="101">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--디폴트 2-->
+        <ActionList name="101" next="102">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="2" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+          <action name="wait" time="500" />
+          <action name="say" say01="monseal20mpdefault22" say02="monseal20mpdefault25" say03="monseal20mpdefault24" say04="monseal20mpsreleased1" say05=""></action>
+          <action name="say" say01="monseal20mpdefault21" />
+        </ActionList>
+
+        <!--디폴트 3-->
+        <ActionList name="102" next="102">
+          <action name="Setstate" selfdamage="3" />
+          <action name="say" say01="monseal20mpsdie1" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="-1">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked3" />
+          <action name="Pattern" func="free" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="-1">
+          <action name="Say" say01="monseal20mpsreleased2" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <!--<ActionList name="230" next="-1"><action name="Say" say01="103" /></ActionList>-->
+        <!--다른 몹 사망시 -->
+        <!--<ActionList name="310" next="-1"><action name="Say" say01="104" /></ActionList>-->
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어201 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="1,4" 
+		fromStart="false" 
+		class="201" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="CreateDefault" ActionList="1" />-->
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <!--<Trigger type="BomberLocked" ActionList="230" />-->
+            <!--<Trigger type="Die" ActionList="310" />-->
+            <Trigger type="BomberDie" ActionList="320" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 -->
+        <ActionList name="100" next="101">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000"></action>
+          <action name="wait" time="500" />
+          <action name="say" say01="monseal20mpdefault22" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--디폴트 2-->
+        <ActionList name="101" next="102">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="2"></action>
+          <action name="say" say01="monseal20mpdefault23" say02="monseal20mpdefault25" say03="monseal20mpdefault24" say04="monseal20mpsreleased1" say05=""></action>
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--디폴트 3-->
+        <ActionList name="102" next="102">
+          <action name="Setstate" selfdamage="3" />
+          <action name="say" say01="monseal20mpsdie1" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="-1">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked3" />
+          <action name="Pattern" func="free" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="-1">
+          <action name="Say" say01="monseal20mpsreleased2" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <!--<ActionList name="230" next="-1"><action name="Say" say01="103" /></ActionList>-->
+        <!--다른 몹 사망시 -->
+        <!--<ActionList name="310" next="-1"><action name="Say" say01="104" /></ActionList>-->
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어202-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="2,2" 
+		fromStart="false" 
+		class="202" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="CreateDefault" ActionList="1" />-->
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <!--<Trigger type="BomberLocked" ActionList="230" />-->
+            <!--<Trigger type="Die" ActionList="310" />-->
+            <Trigger type="BomberDie" ActionList="320" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 -->
+        <ActionList name="100" next="101">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+          <action name="wait" time="500" />
+          <action name="say" say01="monseal20mpdefault22"></action>
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000"></action>
+          <action name="say" say01="monseal20mpdefault02" />
+        </ActionList>
+
+        <!--디폴트 2-->
+        <ActionList name="101" next="102">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="2"></action>
+          <action name="say" say01="monseal20mpdefault26" say02="monseal20mpdefault25" say03="monseal20mpdefault24" say04="monseal20mpsreleased1" say05=""></action>
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--디폴트 3-->
+        <ActionList name="102" next="102">
+          <action name="Setstate" selfdamage="3" />
+          <action name="say" say01="monseal20mpsdie1" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="-1">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked3" />
+          <action name="Pattern" func="free" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="-1">
+          <action name="Say" say01="monseal20mpsreleased2" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <!--<ActionList name="230" next="-1"><action name="Say" say01="103" /></ActionList>-->
+        <!--다른 몹 사망시 -->
+        <!--<ActionList name="310" next="-1"><action name="Say" say01="104" /></ActionList>-->
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어203-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="1,4" 
+		fromStart="false" 
+		class="203" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="CreateDefault" ActionList="1" />-->
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <!--<Trigger type="BomberLocked" ActionList="230" />-->
+            <!--<Trigger type="Die" ActionList="310" />-->
+            <Trigger type="BomberDie" ActionList="320" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 -->
+        <ActionList name="100" next="101">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000"></action>
+          <action name="wait" time="500" />
+          <action name="say" say01="monseal20mpdefault22" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--디폴트 2-->
+        <ActionList name="101" next="102">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="2" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000"></action>
+          <action name="say" say01="monseal20mpdefault26" say02="monseal20mpdefault25" say03="monseal20mpdefault24" say04="monseal20mpsreleased1" say05=""></action>
+        </ActionList>
+
+        <!--디폴트 3-->
+        <ActionList name="102" next="102">
+          <action name="Setstate" selfdamage="3" />
+          <action name="say" say01="monseal20mpsdie1" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="-1">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked3" />
+          <action name="Pattern" func="free" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="-1">
+          <action name="Say" say01="monseal20mpsreleased2" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <!--<ActionList name="230" next="-1"><action name="Say" say01="103" /></ActionList>-->
+        <!--다른 몹 사망시 -->
+        <!--<ActionList name="310" next="-1"><action name="Say" say01="104" /></ActionList>-->
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="monseal20mpuserdie2" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어204-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="1,4" 
+		fromStart="false" 
+		class="204" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="CreateDefault" ActionList="1" />-->
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <!--<Trigger type="BomberLocked" ActionList="230" />-->
+            <!--<Trigger type="Die" ActionList="310" />-->
+            <Trigger type="BomberDie" ActionList="320" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 -->
+        <ActionList name="100" next="101">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000"></action>
+          <action name="wait" time="500" />
+          <action name="say" say01="monseal20mpdefault22" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--디폴트 2-->
+        <ActionList name="101" next="102">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="2" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000"></action>
+          <action name="say" say01="monseal20mpdefault26" say02="monseal20mpdefault25" say03="monseal20mpdefault24" say04="monseal20mpsreleased1" say05=""></action>
+        </ActionList>
+
+        <!--디폴트 3-->
+        <ActionList name="102" next="102">
+          <action name="Setstate" selfdamage="3" />
+          <action name="say" say01="monseal20mpsdie1" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="-1">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked3" />
+          <action name="Pattern" func="free" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="-1">
+          <action name="Say" say01="monseal20mpsreleased2" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <!--<ActionList name="230" next="-1"><action name="Say" say01="103" /></ActionList>-->
+        <!--다른 몹 사망시 -->
+        <!--<ActionList name="310" next="-1"><action name="Say" say01="104" /></ActionList>-->
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--악어205-->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="1,4" 
+		fromStart="false" 
+		class="205" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="CreateDefault" ActionList="1" />-->
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="500" />
+            <!--<Trigger type="BomberLocked" ActionList="230" />-->
+            <!--<Trigger type="Die" ActionList="310" />-->
+            <Trigger type="BomberDie" ActionList="320" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반 -->
+        <ActionList name="100" next="101">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000"></action>
+          <action name="wait" time="500" />
+          <action name="say" say01="monseal20mpdefault22" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--디폴트 2-->
+        <ActionList name="101" next="102">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="2"></action>
+          <action name="say" say01="monseal20mpdefault26" say02="monseal20mpdefault25" say03="monseal20mpdefault24" say04="monseal20mpsreleased1" say05=""></action>
+          <action name="pattern" func="free" event="chase" userdist="3" duration="10000" />
+        </ActionList>
+
+        <!--디폴트 3-->
+        <ActionList name="102" next="102">
+          <action name="Setstate" selfdamage="3" />
+          <action name="say" say01="monseal20mpsdie1" />
+        </ActionList>
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="-1">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2" />
+          <action name="say" say01="monseal20mpslocked3" />
+          <action name="Pattern" func="free" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--풀려났을때 -->
+        <ActionList name="500" next="-1">
+          <action name="Say" say01="monseal20mpsreleased2" />
+        </ActionList>
+
+        <!--유저가 갇혔을 때 -->
+        <!--<ActionList name="230" next="-1"><action name="Say" say01="103" /></ActionList>-->
+        <!--다른 몹 사망시 -->
+        <!--<ActionList name="310" next="-1"><action name="Say" say01="104" /></ActionList>-->
+
+        <!--유저 사망시 -->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--혼자 남았을 때 -->
+        <!--<ActionList name="710" next="1"><action name="Say" say01="106" /></ActionList>-->
+      </ScriptObject>
+
+
+
+      <!--꼬마우드300-->
+      <ScriptObject>
+        <InitInfo 
+		type="BasicMon" 
+		image="Game/monwood" 
+		pos="2,1" 
+		fromStart="true" 
+		class="300" 
+		boss="false" 
+		chatPos="21,48" 
+		gagebarPos="0,60" 
+		CenterBase="20,19" 
+		CollisionSize="22x19" 
+		CollisionBase="8,10" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반1 초기에서 위치1로 감-->
+        <ActionList name="100" next="101">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="monseal20mwdefault01" />
+          <action name="move" func="absolute" pos="12,1" timeout="5000" />
+        </ActionList>
+
+        <!--일반2 제자리로 돌아옴-->
+        <ActionList name="101" next="100">
+          <action name="Say" say01="monseal20mwdefault02" />
+          <action name="Setstate" speed="5" />
+          <action name="move" func="absolute" pos="2,1" timeout="5000" />
+        </ActionList>
+
+        <!--일반3 첫 몹이 죽은 이후 자유 추적-->
+        <ActionList name="102" next="102">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--유저가 갇힐 시 대사-->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal20mwuserlocked1" />
+        </ActionList>
+
+        <!--다른 몬스터가 죽을 시 대사-->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--유저 사망 시 대사-->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="monseal20mwuserdie1" />
+        </ActionList>
+
+        <!--첫 몹이 죽을 시 자유 추적으로 변경-->
+        <ActionList name="700" next="102">
+          <action name="Say" say01="monseal20mwfirstmondie1" />
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--꼬마우드301-->
+      <ScriptObject>
+        <InitInfo 
+type="BasicMon" 
+image="Game/monwood" 
+pos="12,1" 
+fromStart="true" 
+class="301" 
+boss="false" 
+chatPos="21,48" 
+gagebarPos="0,60" 
+CenterBase="20,19" 
+CollisionSize="22x19" 
+CollisionBase="8,10" 
+life="max=1,anger=0,gagebar=false" 
+firePos="left=-3,top=-2,right=3,bottom=2" 
+CollisionAttr="user=1,bomb=0,flames=1" 
+passType="Box=1,static=1,bomb=1" 
+lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반1 초기에서 위치1로 감-->
+        <ActionList name="100" next="101">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="monseal20mwdefault01" />
+          <action name="move" func="absolute" pos="12,11" timeout="10000" />
+        </ActionList>
+
+        <!--일반2 제자리로 돌아옴-->
+        <ActionList name="101" next="100">
+          <action name="SetState" speed="5" />
+          <action name="Say" say01="monseal20mwdefault02" />
+          <action name="move" func="absolute" pos="12,1" timeout="10000" />
+        </ActionList>
+
+        <!--일반3 첫 몹이 죽은 이후 자유 추적-->
+        <ActionList name="102" next="102">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--유저가 갇힐 시 대사-->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--다른 몬스터가 죽을 시 대사-->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--유저 사망 시 대사-->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="monseal20mwuserdie1" />
+        </ActionList>
+
+        <!--첫 몹이 죽을 시 자유 추적으로 변경-->
+        <ActionList name="700" next="102">
+          <action name="Say" say01="monseal20mwfirstmondie1" />
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--꼬마우드302-->
+      <ScriptObject>
+        <InitInfo 
+type="BasicMon" 
+image="Game/monwood" 
+pos="12,11" 
+fromStart="true" 
+class="302" 
+boss="false" 
+chatPos="21,48" 
+gagebarPos="0,60" 
+CenterBase="20,19" 
+CollisionSize="22x19" 
+CollisionBase="8,10" 
+life="max=1,anger=0,gagebar=false" 
+firePos="left=-3,top=-2,right=3,bottom=2" 
+CollisionAttr="user=1,bomb=0,flames=1" 
+passType="Box=1,static=1,bomb=1" 
+lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반1 초기에서 위치1로 감-->
+        <ActionList name="100" next="101">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="monseal20mwdefault01" />
+          <action name="move" func="absolute" pos="2,11" timeout="10000" />
+        </ActionList>
+
+        <!--일반2 제자리로 돌아옴-->
+        <ActionList name="101" next="100">
+          <action name="SetState" speed="5" />
+          <action name="Say" say01="monseal20mwdefault02" />
+          <action name="move" func="absolute" pos="12,11" timeout="10000" />
+        </ActionList>
+
+        <!--일반3 첫 몹이 죽은 이후 자유 추적-->
+        <ActionList name="102" next="102">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="monseal20mwdie2" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--유저가 갇힐 시 대사-->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--다른 몬스터가 죽을 시 대사-->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="monseal20mwdie1" />
+        </ActionList>
+
+        <!--유저 사망 시 대사-->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--첫 몹이 죽을 시 자유 추적으로 변경-->
+        <ActionList name="700" next="102">
+          <action name="Say" say01="monseal20mwfirstmondie1"></action>
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--꼬마우드303-->
+      <ScriptObject>
+        <InitInfo 
+		type="BasicMon" 
+		image="Game/monwood" 
+		pos="2,11" 
+		fromStart="true" 
+		class="303" 
+		boss="false" 
+		chatPos="21,48" 
+		gagebarPos="0,60" 
+		CenterBase="20,19" 
+		CollisionSize="22x19" 
+		CollisionBase="8,10" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="none" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="Die" ActionList="310" />
+            <Trigger type="BomberDie" ActionList="320" />
+            <Trigger type="FirstMonDie" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--일반1 초기에서 위치1로 감-->
+        <ActionList name="100" next="101">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="monseal20mwdefault01" />
+          <action name="move" func="absolute" pos="2,1" timeout="10000" />
+        </ActionList>
+
+        <!--일반2 제자리로 돌아옴-->
+        <ActionList name="101" next="100">
+          <action name="SetState" speed="5" />
+          <action name="Say" say01="monseal20mwdefault02" />
+          <action name="move" func="absolute" pos="2,11" timeout="10000" />
+        </ActionList>
+
+        <!--일반3 첫 몹이 죽은 이후 자유 추적-->
+        <ActionList name="102" next="102">
+          <action name="SetState" speed="3" />
+          <action name="Say" say01="monseal20mwdie2" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000" />
+        </ActionList>
+
+        <!--유저가 갇힐 시 대사-->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--다른 몬스터가 죽을 시 대사-->
+        <ActionList name="310" next="-1">
+          <action name="Say" say01="monseal20mwdie1" />
+        </ActionList>
+
+        <!--유저 사망 시 대사-->
+        <ActionList name="320" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--첫 몹이 죽을 시 자유 추적으로 변경-->
+        <ActionList name="700" next="102">
+          <action name="Say" say01="monseal20mwfirstmondie1" />
+        </ActionList>
+      </ScriptObject>
+
+    </ScriptObjects>
+  </StageClearScript>
+</mapscript>
+ 

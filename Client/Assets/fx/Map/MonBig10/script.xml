@@ -1,0 +1,772 @@
+<mapscript>
+
+
+	<mapscriptoption
+		playTime="120000"
+		gameEndWaitTime="5000"
+		bgm="Mp3/M_S_BossStage"
+		bgmExt01="Mp3/M_G_BossStage_Bridge,3000"
+		bgmExt02="Mp3/M_G_BossStage_Warnig"
+		clearbonus01="200x0"
+		clearbonus02="100x0"
+		clearbonus03="20x20"
+		clearbonus04="10x30"
+	/>
+
+
+ <StageClearScript>
+	<ScriptObjects>
+
+
+#보스 골렘
+		<ScriptObject>
+
+			<InitInfo boss="true" 
+				centerBase="60,39" 
+				chatPos="60,195" 
+				class="1001" 
+				 collisionAttr="user=1,bomb=1,flames=1" 
+				collisionBase="6,10" 
+				collisionSize="111x68" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="19,181" 
+				image="Game/MonGolem" 
+				life="Max=30,Anger=10,gageBar=1" 
+				defence="25"
+				lucci="None" 
+				passType="box=0,static=0,bomb=0" 
+				pos="6,6" 
+				type="bossgolem2"
+				damage="100"
+				exp = "100"
+				damageshow="false" 
+				/>
+
+
+		<TriggerTable>
+				<Time until="120000">
+				<Trigger Type="default"		ActionList="0"/>
+				<Trigger Type="bossAnger"		ActionList="100"/>
+				<Trigger Type="Selflocked"		ActionList="111"/>
+				<Trigger Type="bomberDie" 	ActionList="112"/>
+				</Time>
+		</TriggerTable>
+
+
+
+
+		<ActionList name="0" next="1">
+			<Action name="setState" speed="4"/>
+			<Action name="say" say00="MonBig10default07"/>
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+
+		<ActionList name="1" next="2">
+			<Action name="say" say00="MonBig10default19"/>
+			<Action name="wait" time="500"/>
+			<Action name="say" say00="MonBig10default03"/>
+			<Action name="CreateObj" pos00="1,11" class="11"/>
+			<Action name="CreateObj" pos00="13,11" class="12"/>
+			<Action name="CreateObj" pos00="13,1" class="13"/>
+			<Action name="CreateObj" pos00="1,1" class="14"/>
+
+			<Action name="setState" speed="5"/>
+			<Action func="FallingRock" name="attack" pos00="7,6" power="1" stuntime="5000"/>
+
+			<Action name="say" say00="MonBig10default16"/>
+			<Action name="Pattern" func="free" event="chase" userDist="3" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="3" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="3" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="3,9" power="1" stuntime="5000"/>
+
+			<Action name="say" say00="MonBig10default23"/>
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" pos00="7,6" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="3,9" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="11,9" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="11,3" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="3,3" power="1" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+			<Action name="wait" time="1000"/>
+
+			<Action name="say" say00="MonBig10default25"/>
+			<Action name="setState" speed="5"/>
+			<action name="pattern" func="free" event="chase" userDist="3" duration="1000~3000"/>
+			<action name="pattern" func="free" event="chase" userDist="3" duration="1000~3000"/>
+			<action name="pattern" func="free" event="chase" userDist="3" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="11,3" power="1" stuntime="5000"/>
+
+			<Action name="wait" time="500"/>
+			<Action name="say" say00="MonBig10default09"/>
+			<Action name="CreateObj" pos00="6,5" class="102"/>
+			<Action name="CreateObj" pos00="6,7" class="103"/>
+			<Action name="CreateObj" pos00="8,5" class="104"/>
+			<Action name="CreateObj" pos00="8,7" class="105"/>
+
+			<Action func="FallingRock" name="attack" pos00="11,9" power="1" stuntime="5000"/>
+
+			<Action name="wait" time="500"/>
+			<Action name="say" say00="MonBig10default16"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="3,3" power="1" stuntime="5000"/>
+
+			<Action name="setState" speed="7"/>
+			<Action name="wait" time="500"/>
+			<Action name="say" say00="MonBig10default14"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="7,6" power="1" stuntime="5000"/>
+		</ActionList>
+
+
+
+		<ActionList name="2" next="3">
+			<Action name="wait" time="500"/>
+			<Action name="setState" speed="5"/>
+			<Action name="say" say00="MonBig10default06"/>
+			<Action name="CreateObj" pos00="4,6" class="101"/>
+			<Action name="CreateObj" pos00="7,9" class="101"/>
+			<Action name="CreateObj" pos00="10,6" class="101"/>
+			<Action name="CreateObj" pos00="7,3" class="101"/>
+
+			<Action func="FallingRock" name="attack" pos00="3,9" power="1" stuntime="5000"/>
+
+			<Action name="say" say00="MonBig10default16"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+
+			<Action func="FallingRock" name="attack" pos00="11,3" power="1" stuntime="5000"/>
+
+			<Action name="say" say00="MonBig10default22"/>
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="1" stuntime="5000"/>
+			<Action name="wait" time="100"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+
+			<Action name="wait" time="500"/>
+			<Action name="setState" speed="8"/>
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+			<Action name="say" say00="MonBig10default24"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="11,9" power="1" stuntime="5000"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="none" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="3,3" power="1" stuntime="5000"/>
+
+		</ActionList>
+
+
+
+		<ActionList name="3" next="3">
+			<Action name="setState" speed="6"/>
+			<Action name="wait" time="500"/>
+
+			<Action func="FallingRock" name="attack" pos00="7,6" power="1" stuntime="5000"/>
+
+			<Action name="say" say00="MonBig10default23"/>
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" pos00="7,6" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="3,9" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="11,9" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="11,3" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="3,3" power="1" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="say" say00="MonBig10default24"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="3,9" power="1" stuntime="5000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="11,3" power="1" stuntime="5000"/>
+			<Action name="wait" time="500"/>
+
+			<Action name="say" say00="MonBig10default17"/>
+			<Action name="setState" speed="5"/>
+			<action name="pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<action name="pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="11,9" power="1" stuntime="5000"/>
+			<action name="pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<action name="pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action func="FallingRock" name="attack" pos00="3,3" power="1" stuntime="5000"/>
+
+			<Action name="wait" time="500"/>
+			<Action name="say" say00="MonBig10default22"/>
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="wait" time="500"/>
+			<Action func="FallingRock" name="attack" pos00="7,6" power="2" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="MonBig10default16"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="5000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="5000"/>
+			<Action func="FallingRock" name="attack" pos00="3,9" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="11,3" power="1" stuntime="5000"/>
+
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="5000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="5000"/>
+			<Action func="FallingRock" name="attack" pos00="11,9" power="1" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="3,3" power="1" stuntime="5000"/>
+
+			<Action name="wait" time="500"/>
+
+		</ActionList>
+
+
+
+
+		<ActionList name="100" next="101">
+
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+			<Action name="say" say00="MonBig10bossAnger03"/>
+			<Action name="setState" speed="8"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+
+			<Action func="FallingRock" name="attack" pos00="7,6" power="2" stuntime="5000"/>
+
+			<Action name="say" say00="MonBig10bossAnger02"/>
+			<Action name="CreateObj" pos00="5,8" class="101"/>
+			<Action name="CreateObj" pos00="9,8" class="101"/>
+			<Action name="CreateObj" pos00="9,4" class="101"/>
+			<Action name="CreateObj" pos00="5,4" class="101"/>
+		</ActionList>
+
+
+
+		<ActionList name="101" next="101">
+			<Action name="setState" speed="8"/>
+			<Action name="say" say00="MonBig10bossAnger01"/>
+			<Action func="FallingRock" name="attack" pos00="7,6" power="2" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" pos00="7,6" power="3" stuntime="5000"/>
+
+			<Action name="say" say00="MonBig10bossAnger05"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="5" duration="1000~3000"/>
+
+			<Action name="say" say00="MonBig10bossAnger02"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="7" duration="5000"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="7" duration="5000"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="Pattern" func="free" event="chase" userDist="7" duration="5000"/>
+
+			<Action name="say" say00="MonBig10bossAnger04"/>
+			<Action name="wait" time="200"/>
+		</ActionList>
+
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="MonBig10Selflocked01"/>
+			<Action name="wait" time="5000"/>
+		</ActionList>
+
+
+		<ActionList name="112" next="-1">
+			<Action name="say" say00="MonBig10bomberDie01"/>
+			<Action name="wait" time="3000"/>
+		</ActionList>
+
+</ScriptObject>
+
+
+
+
+#중간골렘11
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="11" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="1,11" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default13"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="3"/>
+		<Action name="move" func="absolute2" pos="13,11" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="13,1" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="1,1" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="1,11" timeout="5000"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="MonBig10Selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="1,11" class="11"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#중간골렘12
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="12" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="13,11"
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default13"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="3"/>
+		<Action name="move" func="absolute2" pos="1,11" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="1,1" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="13,1" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="13,11" timeout="5000"/>
+	</ActionList>
+
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="MonBig10Selflocked02"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="13,11" class="12"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#중간골렘13
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="13" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="13,1" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default13"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="3"/>
+		<Action name="move" func="absolute2" pos="1,1" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="1,11" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="13,11" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="13,1" timeout="5000"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="MonBig10Selflocked02"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="13,1" class="13"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#중간골렘14
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="14" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="1,1" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default13"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="3"/>
+		<Action name="move" func="absolute2" pos="1,13" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="13,11" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="1,11" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="1,1" timeout="5000"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="MonBig10Selflocked02"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="1,1" class="14"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#꼬마 골렘101
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="101"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+     image="Game/SmallGolem" 
+    lucci="none" 
+    passType="box=1,static=1,bomb=1" 
+    pos="0,0" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default01"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+		<Action name="say" say00="MonBig10default04" say01="MonBig10default20" say02="MonBig10default21" say03="MonBig10default16"/>
+	</ActionList>
+
+	 <ActionList name="101" next="-1">  			
+		<Action name="say" say00="MonBig10SelfDie01"/>		
+	  </ActionList>
+
+</ScriptObject>
+
+
+#꼬마 골렘102 (부활)
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="102"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+     image="Game/SmallGolem" 
+    lucci="none" 
+    passType="box=1,static=1,bomb=1" 
+    pos="6,5" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default10"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+		<Action name="say" say00="MonBig10default05" say01="MonBig10default08" say02="MonBig10default15" say03="MonBig10default26"/>
+	</ActionList>
+
+	 <ActionList name="101" next="-1">  			
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="6,5" class="102"/>			
+	  </ActionList>
+
+</ScriptObject>
+
+
+#꼬마 골렘103 (부활)
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="103"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+     image="Game/SmallGolem" 
+    lucci="none" 
+    passType="box=1,static=1,bomb=1" 
+    pos="6,7" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default10"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+		<Action name="say" say00="MonBig10default04" say01="MonBig10default18" say02="MonBig10default15" say03="MonBig10default12"/>
+	</ActionList>
+
+	 <ActionList name="101" next="-1">  			
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="6,7" class="103"/>			
+	  </ActionList>
+
+</ScriptObject>
+
+
+#꼬마 골렘104 (부활)
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="104"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+     image="Game/SmallGolem" 
+    lucci="none" 
+    passType="box=1,static=1,bomb=1" 
+    pos="8,5" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default10"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+		<Action name="say" say00="MonBig10default04" say01="MonBig10default18" say02="MonBig10default15" say03="MonBig10default12"/>
+	</ActionList>
+
+	 <ActionList name="101" next="-1">  			
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="8,5" class="104"/>			
+	  </ActionList>
+
+</ScriptObject>
+
+
+#꼬마 골렘105 (부활)
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="105"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+     image="Game/SmallGolem" 
+    lucci="none" 
+    passType="box=1,static=1,bomb=1" 
+    pos="8,7" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="MonBig10default10"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+		<Action name="say" say00="MonBig10default02" say01="MonBig10default08" say02="MonBig10default11" say03="MonBig10default21"/>
+	</ActionList>
+
+	 <ActionList name="101" next="-1">  			
+		<Action name="say" say00="MonBig10SelfDie01"/>
+		<Action name="CreateObj" pos00="8,7" class="105"/>			
+	  </ActionList>
+
+</ScriptObject>
+
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+ 

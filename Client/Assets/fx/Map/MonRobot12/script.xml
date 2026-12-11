@@ -1,0 +1,895 @@
+<mapscript>
+
+<mapscriptoption
+playTime="120000"
+gameEndWaitTime="5000"
+bgm="Mp3/M_R_BossStage"
+bgmExt01="Mp3/M_R_BossStage_Bridge,3000"
+bgmExt02="Mp3/M_R_BossStage_Warning"
+clearbonus01="500x2"
+clearbonus02="200x1"
+clearbonus03="100x6"
+clearbonus04="20x10"
+clearbonus05="10x20"
+/>
+
+
+<StageClearScript>
+	<ScriptObjects>
+
+#중간보스1 세로이동(파란색)
+
+
+	<ScriptObject>
+
+		<InitInfo boss="false" 
+		centerBase="41,31"
+		chatPos="30,144"
+		class="1"
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="8,1" 
+		collisionSize="60x50" 
+		firePos="left=0,top=0,right=0,bottom=0" 
+		fromStart="true" 
+		gagebarpos="-3,119" 
+		image="Game/MonRobotSmall1" 
+		life="Max=10,Anger=6,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=0" 
+		pos="1,2" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+
+			<Time until="20000">
+				<Trigger Type="default" ActionList="100" />
+				<Trigger Type="bossAnger" ActionList="200"/>
+				<Trigger Type="combine" ActionList="300"/>
+				<Trigger Type="transform" ActionList="400"/>
+			</Time>
+
+
+			<Time until="120000">
+				<Trigger Type="default" ActionList="200" />
+				<Trigger Type="bossAnger" ActionList="200"/>
+				<Trigger Type="combine" ActionList="300"/>
+				<Trigger Type="transform" ActionList="400"/>
+			</Time>
+		</TriggerTable>
+	
+		<ActionList name="100" next="101">
+			<Action name="wait" time="2000"/>
+			<Action name="setState" speed="3"/>
+			<Action name="say" say00="MonRobot12BRdefault10"/>
+			<Action name="wait" time="500" />
+			<Action name="Pattern" func="free" event="none" UserDist="4" duration="1000" wait="1"/>
+		 </ActionList>
+
+		<ActionList name="101" next="100">
+			<Action name="say" say00="MonRobot12BRAttack15"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="1" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="1" col="1" width="2" length="3" time="1500"/>
+			<Action name="attack" func="laser" type="1" dir="1" col="1" width="2" length="6" time="1500"/>
+			<Action name="attack" func="laser" type="1" dir="2" col="1" width="2" length="3" time="1500"/>
+			<Action name="attack" func="laser" type="1" dir="2" col="1" width="2" length="6" time="1500"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="PlayAndWait"/>
+		</ActionList>
+
+		<ActionList name="200" next="10">
+			<Action name="setState" collisionbomb="0" collisionflames="0"/>
+			<Action name="move" func="absolute" pos="5,6" timeout="5000"/>
+			<Action name="turn" direction="right"/>
+			<Action name="say" say00="MonRobot12BRCombine20"/>
+			<Action name="setState" combineReady= "1"/>
+		</ActionList>
+
+		<ActionList name="10" next="10">                    
+			<Action name="wait" time="120000~120000"/>
+		</ActionList>
+
+		<ActionList name="300" next="10">
+			<Action name="playAnim" anitype="Angry" count="1" func="PlayAndWait"/>
+			<Action name="move" func="absolute2" pos="7,6" timeout="500"/>
+			<Action name="turn" direction="down"/>
+			<Action name="say" say00="MonRobot12BRCombine19"/>
+			<Action name="setState" combineReady= "2"/>
+		</ActionList>
+
+		<ActionList name="400" next="100">
+			<Action name="SetState" SelfDamage="20" />
+		</ActionList>
+	</ScriptObject>
+
+
+#중간보스2 가로이동
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="41,31"
+		chatPos="30,144"
+		class="1" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="8,1" 
+		collisionSize="60x50" 
+		firePos="left=0,top=0,right=0,bottom=0" 
+		fromStart="true" 
+		gagebarpos="-3,119" 
+		image="Game/MonRobotSmall2" 
+		life="Max=10,Anger=6,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=0" 
+		pos="12,11" 
+		type="bossRobot" />
+
+		<TriggerTable>
+
+			<Time until="20000">
+				<Trigger Type="default" ActionList="100" />
+				<Trigger Type="bossAnger" ActionList="200"/>
+				<Trigger Type="combine" ActionList="300"/>
+				<Trigger Type="transform" ActionList="400"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger Type="default" ActionList="200" />
+				<Trigger Type="bossAnger" ActionList="200"/>
+				<Trigger Type="combine" ActionList="300"/>
+				<Trigger Type="transform" ActionList="400"/>
+			</Time>
+		</TriggerTable>
+	
+		<ActionList name="100" next="101">
+			<Action name="setState" speed="3"/>
+			<Action name="wait" time="4000" />
+			<Action name="say" say00="MonRobot12BRdefault11"/>
+			<Action name="Pattern" func="free" event="none" UserDist="4" duration="1000"/>
+		 </ActionList>
+
+		<ActionList name="101" next="100" >
+			<Action name="say" say00="MonRobot12BRCombine21"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="1" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="2" dir="2" col="2" width="2" length="3" time="1500"/>
+			<Action name="attack" func="laser" type="2" dir="2" col="2" width="2" length="6" time="1500"/>
+			<Action name="attack" func="laser" type="2" dir="1" col="2" width="2" length="3" time="1500"/>
+			<Action name="attack" func="laser" type="2" dir="1" col="2" width="2" length="6" time="1500"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="PlayAndWait"/>
+		</ActionList>
+
+
+		<ActionList name="200" next="10">
+			<Action name="setState" speed="6" collisionbomb="0" collisionflames="0"/>
+			<Action name="move" func="absolute" pos="8,6" timeout="5000"/>
+			<Action name="turn" direction="right"/>
+			<Action name="say" say00="MonRobot12BRCombine19"/>
+			<Action name="setState" combineReady= "1"/>
+		</ActionList>
+
+		<ActionList name="10" next="10">                    
+			<Action name="wait" time="120000~120000"/>
+		</ActionList>
+
+		<ActionList name="300" next="10">
+			<Action name="playAnim" speed="8" anitype="Angry" count="1" func="PlayAndWait"/>
+			<Action name="move" func="absolute2" pos="7,6" timeout="500"/>
+			<Action name="turn" direction="down"/>
+			<Action name="say" say00="MonRobot12BRCombine19"/>
+			<Action name="setState" combineReady= "2"/>
+		</ActionList>
+
+		<ActionList name="400" next="100">
+			<Action name="SetState" SelfDamage="20" />
+		</ActionList>
+	</ScriptObject>
+
+#최종보스
+	<ScriptObject>
+		<InitInfo boss="true" 
+		centerBase="60,47" 
+		chatPos="60,195" 
+		class="3" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="6,10" 
+		collisionSize="111x68" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="19,181" 
+		image="Game/MonRobot" 
+		life="Max=20,Anger=8,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=0,bomb=0" 
+		pos="6,6" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="10" />
+				<Trigger Type="transform" ActionList="3"/>
+				<Trigger Type="BomberLocked" ActionList="700"/>
+				<Trigger Type="SelfLocked" ActionList="600"/>
+				<Trigger Type="bossAnger" ActionList="1"/>
+
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="10" next="10">
+			<Action name="wait" time="120000~120000"/>
+		</ActionList>
+
+		<ActionList name="3" next="2">
+			<Action name="setState" speed="4" collisionuser="1" valid="1"/>
+			<Action name="setState" collisionbomb="1" collisionflames="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="40">
+			<Action name="setState" speed="10" collisionuser="1" valid="1"/>
+			<Action name="say" say00="MonRobot12BRCombine18"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+		</ActionList>
+
+
+		<ActionList name="20" next="21">
+			<Action name="say" say00="MonRobot12BRAttack17"/>
+			<Action name="playAnim" anitype="BeforeAttack2" count="3" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="1" col="1" width="3" length="1" time="1000"/>
+			<Action name="attack" func="laser" type="1" dir="2" col="1" width="3" length="3" time="2000"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="6" time="3000"/>
+			<Action name="attack" func="bombmissile" num="2" class="10"/>
+			<Action name="attack" func="bombmissile" num="1" class="20"/>
+			<Action name="playAnim" anitype="Attack2" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="Attack2" count="3" func="PlayAndWait"/>
+		</ActionList>
+
+
+		<ActionList name="21" next="22">
+			<Action name="pattern" func="line" event="chase" userDist="6" duration="3000~6000" wait="1"/>
+			<Action name="say" say00="MonRobot12BRAttack3"/>
+		</ActionList>
+
+		<ActionList name="22" next="23">
+			<Action name="say" say00="MonRobot12BRAttack17"/>
+			<Action name="playAnim" anitype="BeforeAttack2" count="3" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="2" dir="1" col="2" width="3" length="1" time="1000"/>
+			<Action name="attack" func="laser" type="2" dir="2" col="2" width="3" length="3" time="2000"/>
+			<Action name="attack" func="laser" type="2" dir="3" col="2" width="3" length="6" time="3000"/>
+			<Action name="attack" func="bombmissile" num="2" class="10"/>
+			<Action name="attack" func="bombmissile" num="1" class="20"/>
+			<Action name="playAnim" anitype="Attack2" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="Attack2" count="3" func="PlayAndWait"/>
+		</ActionList>
+
+		<ActionList name="23" next="21">
+			<Action name="pattern" func="line" event="chase" userDist="6" duration="3000~6000" wait="1"/>
+			<Action name="say" say00="MonRobot12BRAttack2"/>
+		</ActionList>
+
+		<ActionList name="1" next="100">
+			<Action name="SetState" trigger="false" speed="6" />
+			<Action name="say" say00="MonRobot12BRAttack8"/>
+			<Action name="wait" time="500" />
+			<Action name="say" say00="MonRobot12BRAnger6"/>
+			<Action name="playAnim" anitype="Angry" count="3" func="PlayAndWait"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="1" func="PlayAndWait"/>
+			
+			<Action name="move" func="absolute" pos="7,2" timeout="1000" />
+
+			<action name="CreateObj" pos="script" class="100" />
+			<action name="CreateObj" pos="script" class="101" />
+			<action name="CreateObj" pos="script" class="102" />
+			<action name="CreateObj" pos="script" class="103" />
+			<action name="CreateObj" pos="script" class="104" />
+			<action name="CreateObj" pos="script" class="105" />
+
+			<action name="CreateObj" pos="script" class="106" />
+			<action name="CreateObj" pos="script" class="107" />
+			<action name="CreateObj" pos="script" class="108" />
+			<action name="CreateObj" pos="script" class="109" />
+			<action name="CreateObj" pos="script" class="110" />
+			<action name="CreateObj" pos="script" class="111" />
+
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+			<Action name="SetState" trigger="true" speed="6" />
+		</ActionList>
+
+
+		<ActionList name="100" next="1">
+			<Action name="Pattern" func="free" event="chase" UserDist="10" duration="1000" wait="1"/>
+
+			<Action name="say" say00="MonRobot12BRAttack22"/>
+			<Action name="playAnim" anitype="BeforeAttack2" count="1" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="2" dir="3" col="2" width="3" length="7" time="1500"/>
+			<Action name="playAnim" anitype="Attack2" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="Attack2" count="1" func="PlayAndWait"/>
+
+			<Action name="Pattern" func="free" event="chase" UserDist="10" duration="1000~2000" wait="1"/>
+
+			<Action name="say" say00="MonRobot12BRAttack7"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="1" func="PlayAndWait"/>
+			<Action name="attack" func="bombmissile" num="1" class="10"/>
+			<Action name="attack" func="bombmissile" num="3" class="20"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+
+			<Action name="Pattern" func="free" event="chase" UserDist="10" duration="1000~2000" wait="1"/>
+
+
+			<Action name="say" say00="MonRobot12BrAttack4"/>
+			<Action name="playAnim" anitype="BeforeAttack2" count="1" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="2" dir="3" col="2" width="3" length="7" time="1500"/>
+			<Action name="playAnim" anitype="Attack2" count="1" func="WaitOnly"/>
+			<Action name="playAnim" anitype="Attack2" count="1" func="PlayAndWait"/>
+
+			<Action name="Pattern" func="free" event="chase" UserDist="10" duration="1000~2000" wait="1"/>
+
+
+			<Action name="say" say00="MonRobot12brAttack16"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="1" func="PlayAndWait"/>
+			<Action name="attack" func="bombmissile" num="2" class="30"/>
+			<Action name="attack" func="bombmissile" num="2" class="10"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+		</ActionList>
+
+
+		<ActionList name="600" next="600">
+			<action name="say" say00="MonRobot12BRSfDie1"/>
+		</ActionList>
+
+		<ActionList name="700" next="-1">
+			<action name="say" say00="MonRobot12BRCreateObj14"/>
+			<action name="wait" time="500" />
+			<action name="CreateObj" pos="random" class="500" />
+		</ActionList>
+
+		<ActionList name="40" next="20">
+			<Action name="SetState" speed="4" />
+			<action name="say" say00="MonRobot12BRAttack13"/>
+			<action name="CreateObj" pos="random" class="500" />
+			<action name="CreateObj" pos="random" class="500" />
+
+			<Action name="playAnim" anitype="BeforeAttack3" count="1" func="PlayAndWait"/>
+			<Action name="attack" func="bombmissile" num="2" class="10"/>
+			<Action name="attack" func="bombmissile" num="2" class="20"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+			<action name="CreateObj" pos="currentPos" class="500" />
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+
+<!-- 					Homing Missile , class 10	normal						-->
+	<ScriptObject>
+		<InitInfo class="10" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="2,2" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="2"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+	</ScriptObject>
+
+
+<!-- 					Homing Missile , class 20 	fast				-->
+	<ScriptObject>
+		<InitInfo class="20" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="14,10" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		</ActionList>
+	</ScriptObject>
+
+
+<!-- 					Homing Missile , class 30	faster						-->
+	<ScriptObject>
+		<InitInfo class="30" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="14,10" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="4"/>
+			<Action duration="4000" event="chase" func="line" name="pattern" userDist="1"/>
+			<Action name="setState" speed="6"/>
+			<Action duration="4000" event="chase" func="line" name="pattern" userDist="1"/>
+		</ActionList>
+	</ScriptObject>
+
+
+<!-- 					Homing Missile , class 40	fastest						-->
+	<ScriptObject>
+		<InitInfo class="40" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="14,10" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="8"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+	</ScriptObject>
+
+<!-- 					Homing Missile , class 100	fastest						-->
+	<ScriptObject>
+		<InitInfo class="100" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="5,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="1">
+			<Action name="wait" time="2000" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+<!-- 					Homing Missile , class 101	fastest						-->
+	<ScriptObject>
+		<InitInfo class="101" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="9,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="1800" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 102	fastest						-->
+	<ScriptObject>
+		<InitInfo class="102" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="4,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="1600" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 103	fastest						-->
+	<ScriptObject>
+		<InitInfo class="103" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="10,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="1400" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 104	fastest						-->
+	<ScriptObject>
+		<InitInfo class="104" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="3,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="1200" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 105	fastest						-->
+	<ScriptObject>
+		<InitInfo class="105" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="11,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="1000" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class106	fastest						-->
+	<ScriptObject>
+		<InitInfo class="106" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="2,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="800" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 107	fastest						-->
+	<ScriptObject>
+		<InitInfo class="107" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="12,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="600" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 108	fastest						-->
+	<ScriptObject>
+		<InitInfo class="108" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="1,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="400" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 109	fastest						-->
+	<ScriptObject>
+		<InitInfo class="109" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="13,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="200" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 110	fastest						-->
+	<ScriptObject>
+		<InitInfo class="110" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="0,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="1" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+<!-- 					Homing Missile , class 111	fastest						-->
+	<ScriptObject>
+		<InitInfo class="111" boss="false" centerBase="20,19" chatPos="21,48"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" 
+		collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" gagebarpos="0,0" image="Game/BombMissile" 
+		life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None"
+		passType="box=1,static=0,bomb=1" pos="14,1" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<Action name="wait" time="1" />
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="setState" speed="6"/>
+			<Action name="Move" func="relative" direction="down" len="2" timeout="200" />
+			<Action name="setState" speed="4"/>
+			<Action duration="2000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     <!--===========================   mon type2 class 500==================================-->
+      <ScriptObject>
+		<InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="500" collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" 
+		image="Game/SmallRobot1" life="Max=1,Anger=0,gageBar=false" lockedAttr="Locked=false" lucci="none" 
+		passType="box=1,static=1,bomb=1" pos="12,6" type="SmallRobot"/>
+        <TriggerTable>
+          <Time until="120000">
+		<Trigger ActionList="100" Type="default" />
+          </Time>
+        </TriggerTable>
+
+
+        <!--default -->
+         <ActionList name="100" next="101">
+		<Action name="wait" time="500"/>
+		<Action name="say" say00="MonRobot12SRdefault5" />
+		<Action name="SetState" speed="4" />
+        </ActionList>
+
+	<ActionList name="101" next="102">
+		<Action name="pattern" func="line" event="chase" UserDist="6" duration="3000" wait="1" />
+		<Action name="pattern" func="line" event="chase" UserDist="6" duration="3000" wait="1" />
+		<Action name="pattern" func="line" event="chase" UserDist="6" duration="3000" wait="1" />
+	</ActionList>
+
+	<ActionList name="102" next="103">
+		<Action name="SetState" trigger="false" />
+		<Action name="wait" time="500" />
+		<Action name="say" say00="MonRobot12SRDisappear9" />
+		<Action name="CreateObj" pos="currentPos" class="300" />
+		<Action name="SetState" trigger="true" vanish="true" />
+	</ActionList>
+
+	<ActionList name="103" next="103" >
+		<Action name="wait" time="1000" />
+	</ActionList>
+	 
+      </ScriptObject>
+
+      <!--===========================   mon type2 7,2     ==================================-->
+
+      <ScriptObject>
+ 		<InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="300" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0"
+		 image="Game/SmallRobot2" life="Max=1,Anger=0,gageBar=false" 	lockedAttr="Locked=true,WaitTime=6000,HurryupTime=1000"	 lucci="One"
+		 passType="box=1,static=1,bomb=1" pos="3,2" type="SmallRobot"/>
+        <TriggerTable>
+          <Time until="120000">
+		<Trigger ActionList="100" Type="default" />
+		<Trigger Type="SelfLocked" ActionList="300" />
+		<Trigger Type="SelfReleased" ActionList="400" />
+	   </Time>
+	</TriggerTable>
+
+	<ActionList name="100" next="101">
+		<Action name="SetState" speed="4" />
+	</ActionList>
+
+	<ActionList name="101" next="103">
+		<Action name="pattern" func="line" event="chase" UserDist="6" duration="5000" wait="1" />
+	</ActionList>
+
+	
+	<ActionList name="103" next="101">
+		<Action name="pattern" func="free" event="chase" UserDist="6" duration="5000" wait="1" />
+	</ActionList>
+
+
+        <ActionList name="400" next="100">
+		<Action anger="true" name="setState" trigger="false"/>
+		<Action name="wait" time="500"/>
+          <Action name="say" say00="MonRobot12SRSfReleased12"  />
+		 <Action name="SetState" speed="6"/>
+          <Action name="Pattern" func="free" event="chase" userDist="3" duration="5000" wait="1"/>
+		<Action anger="false" name="setState"  trigger="true"/>
+        </ActionList>
+
+        <ActionList name="300" next="300">
+		<Action name="wait" time="100~500" />
+        </ActionList>
+
+      </ScriptObject>
+
+
+
+	</ScriptObjects>
+</StageClearScript>
+
+</mapscript>
+
+ 

@@ -1,0 +1,1193 @@
+class_name GameStageView
+extends Node2D
+
+signal restart_requested
+signal return_to_prepare_requested
+signal return_to_lobby_requested
+signal open_meta_overlay_requested
+
+const BOARD_OFFSET: Vector2 = Vector2(20.0, 40.0)
+const TILE_PX: int = TileGrid.TILE_SIZE
+
+var match_ctrl: MatchController = null
+var catalog: CatalogDB = null
+
+var _board_root: Node2D = null
+var _ground_layer: Node2D = null
+var _entity_layer: Node2D = null
+var _overlay_layer: Node2D = null
+var _hud_layer: CanvasLayer = null
+
+var _hud_top_label: Label = null
+var _hud_timer_label: Label = null
+var _hud_roster_label: Label = null
+var _hud_stats_label: Label = null
+var _hud_bottom_label: Label = null
+var _result_backdrop: ColorRect = null
+var _result_panel: PanelContainer = null
+var _result_header_label: Label = null
+var _result_label: Label = null
+var _result_badge_label: Label = null
+var _result_sub_label: Label = null
+var _result_uidialog: UIDialog = null
+
+var _object_sprites: Dictionary = {} # Vector2i -> Node2D
+var _object_tile_names: Dictionary = {} # Vector2i -> String
+var _ground_nodes: Dictionary = {} # Vector2i -> Node2D
+var _ground_tile_names: Dictionary = {} # Vector2i -> String
+var _bomber_views: Array[GOBomberView] = []
+var _bomb_views: Dictionary = {} # instance_id -> GOBombView
+var _flame_views: Dictionary = {} # instance_id -> GameObjectView
+var _item_views: Dictionary = {} # instance_id -> GameObjectView
+var _bubble_views: Dictionary = {} # slot -> GameObjectView
+var _monster_views: Dictionary = {} # instance_id -> GameObjectView
+var _fx_views: Dictionary = {} # instance_id -> GameObjectView
+var _dart_views: Dictionary = {} # instance_id -> GameObjectView
+var _trap_views: Dictionary = {} # instance_id -> GameObjectView
+var _ship_views: Dictionary = {} # instance_id -> GameObjectView
+var _deco_views: Dictionary = {} # instance_id -> GameObjectView
+var _pet_view: GameObjectView = null
+var _dynamic_overlay_drawer: Node2D = null
+
+
+func _ready() -> void:
+	_board_root = Node2D.new()
+	_board_root.position = BOARD_OFFSET
+	add_child(_board_root)
+
+	_ground_layer = Node2D.new()
+	_ground_layer.z_index = -100
+	_board_root.add_child(_ground_layer)
+
+	_entity_layer = Node2D.new()
+	_entity_layer.y_sort_enabled = false
+	_board_root.add_child(_entity_layer)
+
+	_overlay_layer = Node2D.new()
+	_overlay_layer.z_index = 2000
+	_board_root.add_child(_overlay_layer)
+
+	_dynamic_overlay_drawer = Node2D.new()
+	_dynamic_overlay_drawer.z_index = 1500
+	_dynamic_overlay_drawer.draw.connect(_draw_dynamic_overlays)
+	_board_root.add_child(_dynamic_overlay_drawer)
+
+	_build_hud()
+
+
+func set_view_active(active: bool) -> void:
+	visible = active
+	if _hud_layer != null:
+		_hud_layer.visible = active
+	if not active:
+		_close_result_uidialog()
+
+
+func _build_hud() -> void:
+	_hud_layer = CanvasLayer.new()
+	add_child(_hud_layer)
+
+	# Outer Crazy Arcade aquatic border bars around the 600x520 playfield (20,40 -> 620,560)
+	var top_bar := PanelContainer.new()
+	top_bar.position = Vector2.ZERO
+	top_bar.size = Vector2(800.0, 38.0)
+	top_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_HEADER_BLUE, CAOrigUI.COL_FRAME_DARK, 0, 2, 10, 4, 0))
+	_hud_layer.add_child(top_bar)
+
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 8)
+	top_bar.add_child(top_row)
+
+	_hud_top_label = Label.new()
+	_hud_top_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_label_title(_hud_top_label, 14, Color(1.0, 0.97, 0.80))
+	top_row.add_child(_hud_top_label)
+
+	var btn_meta := Button.new()
+	btn_meta.text = "Cửa hàng / Pet"
+	CAOrigUI.style_button(btn_meta, "orange")
+	btn_meta.pressed.connect(func() -> void: open_meta_overlay_requested.emit())
+	top_row.add_child(btn_meta)
+
+	var btn_leave := Button.new()
+	btn_leave.text = "Về phòng"
+	CAOrigUI.style_button(btn_leave, "red")
+	btn_leave.pressed.connect(func() -> void: return_to_prepare_requested.emit())
+	top_row.add_child(btn_leave)
+
+	# Left thin frame border (x=0..20, y=38..600)
+	var left_bar := ColorRect.new()
+	left_bar.color = CAOrigUI.COL_FRAME_BLUE
+	left_bar.position = Vector2(0.0, 38.0)
+	left_bar.size = Vector2(20.0, 562.0)
+	_hud_layer.add_child(left_bar)
+
+	# Bottom classic Boom Online hotkey & item strip (x=20..626, y=562..600)
+	var bot_bar := PanelContainer.new()
+	bot_bar.position = Vector2(20.0, 560.0)
+	bot_bar.size = Vector2(610.0, 40.0)
+	bot_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_FRAME_BLUE, CAOrigUI.COL_FRAME_DARK, 6, 2, 8, 2, 0))
+	_hud_layer.add_child(bot_bar)
+
+	_hud_bottom_label = Label.new()
+	_hud_bottom_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud_bottom_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	CAOrigUI.style_label_title(_hud_bottom_label, 12, Color(0.95, 0.99, 1.0))
+	_hud_bottom_label.text = "[WASD/Mũi tên] Di chuyển  |  [Space] Đặt bóng  |  [E/Shift] Kim  |  [Q] Skill  |  [F5] Chơi lại"
+	bot_bar.add_child(_hud_bottom_label)
+
+	# Right classic Boom Online HUD Panel (x=632..800, y=38..600)
+	var side_panel := PanelContainer.new()
+	side_panel.position = Vector2(632.0, 38.0)
+	side_panel.size = Vector2(168.0, 562.0)
+	side_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_FRAME_BLUE, CAOrigUI.COL_FRAME_DARK, 0, 2, 8, 8, 0))
+	_hud_layer.add_child(side_panel)
+
+	var svb := VBoxContainer.new()
+	svb.add_theme_constant_override("separation", 8)
+	side_panel.add_child(svb)
+
+	# Digital Match Clock Box
+	var clock_box := PanelContainer.new()
+	clock_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.24, 0.54), Color(1.0, 0.84, 0.20), 10, 2, 6, 6, 2))
+	svb.add_child(clock_box)
+
+	_hud_timer_label = Label.new()
+	_hud_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud_timer_label.text = "03:00"
+	CAOrigUI.style_label_title(_hud_timer_label, 24, Color(1.0, 0.90, 0.22))
+	clock_box.add_child(_hud_timer_label)
+
+	# Roster Card
+	var roster_box := PanelContainer.new()
+	CAOrigUI.style_inner_panel(roster_box)
+	svb.add_child(roster_box)
+
+	_hud_roster_label = Label.new()
+	_hud_roster_label.custom_minimum_size = Vector2(0.0, 128.0)
+	_hud_roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	CAOrigUI.style_label_body(_hud_roster_label, 11)
+	roster_box.add_child(_hud_roster_label)
+
+	# Player Stats & Mode Card
+	var stats_box := PanelContainer.new()
+	stats_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(stats_box)
+	svb.add_child(stats_box)
+
+	_hud_stats_label = Label.new()
+	_hud_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	CAOrigUI.style_label_body(_hud_stats_label, 12)
+	stats_box.add_child(_hud_stats_label)
+
+	# Authentic Boom Online Result Dialog Overlay
+	_result_backdrop = ColorRect.new()
+	_result_backdrop.color = Color(0.02, 0.08, 0.20, 0.56)
+	_result_backdrop.position = Vector2(20.0, 40.0)
+	_result_backdrop.size = Vector2(600.0, 520.0)
+	_result_backdrop.visible = false
+	_hud_layer.add_child(_result_backdrop)
+
+	_result_panel = PanelContainer.new()
+	_result_panel.position = Vector2(85.0, 108.0)
+	_result_panel.size = Vector2(430.0, 304.0)
+	CAOrigUI.style_dialog_panel(_result_panel)
+	_result_backdrop.add_child(_result_panel)
+
+	var res_box := VBoxContainer.new()
+	res_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	res_box.add_theme_constant_override("separation", 8)
+	_result_panel.add_child(res_box)
+
+	var hdr_bar := PanelContainer.new()
+	hdr_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_HEADER_BLUE, CAOrigUI.COL_FRAME_DARK, 8, 2, 10, 5, 1))
+	res_box.add_child(hdr_bar)
+
+	_result_header_label = Label.new()
+	_result_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_header_label.text = "TỔNG KẾT TRẬN ĐẤU (CGameResultRewardDlg)"
+	CAOrigUI.style_label_title(_result_header_label, 13, Color(1.0, 0.96, 0.78))
+	hdr_bar.add_child(_result_header_label)
+
+	_result_label = Label.new()
+	_result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	CAOrigUI.style_label_title(_result_label, 28, Color(1.0, 0.90, 0.20))
+	res_box.add_child(_result_label)
+
+	_result_badge_label = Label.new()
+	_result_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	CAOrigUI.style_label_title(_result_badge_label, 12, Color(0.68, 0.96, 1.0))
+	res_box.add_child(_result_badge_label)
+
+	var sub_card := PanelContainer.new()
+	sub_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(sub_card)
+	res_box.add_child(sub_card)
+
+	_result_sub_label = Label.new()
+	_result_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	CAOrigUI.style_label_body(_result_sub_label, 13)
+	sub_card.add_child(_result_sub_label)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 8)
+	res_box.add_child(btn_row)
+
+	var btn_again := Button.new()
+	btn_again.text = "CHƠI LẠI (F5)"
+	CAOrigUI.style_button(btn_again, "gold")
+	btn_again.pressed.connect(func() -> void: restart_requested.emit())
+	btn_row.add_child(btn_again)
+
+	var btn_room := Button.new()
+	btn_room.text = "VỀ PHÒNG"
+	CAOrigUI.style_button(btn_room, "blue")
+	btn_room.pressed.connect(func() -> void: return_to_prepare_requested.emit())
+	btn_row.add_child(btn_room)
+
+	var btn_lobby := Button.new()
+	btn_lobby.text = "SẢNH CHỜ"
+	CAOrigUI.style_button(btn_lobby, "red")
+	btn_lobby.pressed.connect(func() -> void: return_to_lobby_requested.emit())
+	btn_row.add_child(btn_lobby)
+
+
+func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
+	_close_result_uidialog()
+	match_ctrl = p_match
+	catalog = p_catalog
+	_rebuild_scene_nodes()
+	sync_from_sim(0)
+
+
+func _open_result_uidialog() -> void:
+	if _result_uidialog != null or match_ctrl == null or match_ctrl.ctx == null or match_ctrl.ctx.window_man == null:
+		return
+	if match_ctrl.ai_battle_result_dlg != null:
+		_result_uidialog = match_ctrl.ai_battle_result_dlg
+	elif match_ctrl.result_reward_dlg != null:
+		_result_uidialog = match_ctrl.result_reward_dlg
+	else:
+		var fallback_dlg := GameResultRewardDlg.new()
+		fallback_dlg.show_rewards(match_ctrl.game_stage.game_result, 0, 0, 1.0)
+		_result_uidialog = fallback_dlg
+	match_ctrl.ctx.window_man.push_dialog(_result_uidialog)
+
+
+func _close_result_uidialog() -> void:
+	if _result_uidialog != null and match_ctrl != null and match_ctrl.ctx != null and match_ctrl.ctx.window_man != null:
+		_result_uidialog.close()
+		match_ctrl.ctx.window_man.pop_dialog(_result_uidialog)
+	_result_uidialog = null
+
+
+static func _format_end_reason_vn(reason: String) -> String:
+	match reason:
+		"timeout":
+			return "Hết giờ thi đấu (00:00)"
+		"boss_clear":
+			return "Đã tiêu diệt toàn bộ Boss & Quái!"
+		"boss_fail":
+			return "Người chơi bị hạ trước Boss"
+		"mode_rule":
+			return "Hoàn thành điều kiện chế độ"
+		_:
+			return "Phân thắng bại theo đội hình"
+
+
+func _clear_children(node: Node) -> void:
+	if node == null:
+		return
+	for ch: Node in node.get_children():
+		ch.queue_free()
+
+
+func _rebuild_scene_nodes() -> void:
+	_clear_children(_ground_layer)
+	_clear_children(_entity_layer)
+	_clear_children(_overlay_layer)
+	_object_sprites.clear()
+	_object_tile_names.clear()
+	_ground_nodes.clear()
+	_ground_tile_names.clear()
+	_bomber_views.clear()
+	_bomb_views.clear()
+	_flame_views.clear()
+	_item_views.clear()
+	_bubble_views.clear()
+	_monster_views.clear()
+	_fx_views.clear()
+	_dart_views.clear()
+	_trap_views.clear()
+	_ship_views.clear()
+	_deco_views.clear()
+	_pet_view = null
+
+	if match_ctrl == null or match_ctrl.tile_grid == null:
+		return
+
+	if catalog != null:
+		for pt_key in match_ctrl.passable_tiles.keys():
+			var pt: GOTilePassable = match_ctrl.passable_tiles[pt_key] as GOTilePassable
+			if pt != null and not pt.tile_name.is_empty():
+				catalog.bind_game_object(pt, pt.tile_name)
+
+	var grid: TileGrid = match_ctrl.tile_grid
+	for r in range(grid.rows):
+		for c in range(grid.cols):
+			var idx: int = r * grid.cols + c
+			var gid: int = grid.ground_ids[idx]
+			var oid: int = grid.object_ids[idx]
+			var ttype: int = grid.tile_types[idx]
+			var gname: String = grid.get_ground_name(c, r)
+			var oname: String = grid.get_object_name(c, r)
+			var cp := Vector2i(c, r)
+
+			var g_fallback: Color = Color(0.28, 0.64, 0.34) if ((c + r) % 2 == 0) else Color(0.24, 0.58, 0.30)
+			if grid.is_ice_ground_tile(c, r):
+				g_fallback = Color(0.68, 0.90, 0.98) if ((c + r) % 2 == 0) else Color(0.60, 0.85, 0.96)
+			elif "hole" in gname.to_lower():
+				g_fallback = Color(0.14, 0.16, 0.22)
+			elif "pinground" in gname.to_lower():
+				g_fallback = Color(0.32, 0.36, 0.42)
+			var g_node: Node2D = _create_tile_visual(gid, c, r, g_fallback)
+			_ground_layer.add_child(g_node)
+			_ground_nodes[cp] = g_node
+			_ground_tile_names[cp] = gname
+
+			if oid >= 0 and ttype != MapEnums.ETileType.TILE_GROUND:
+				var fallback_col: Color = Color(0.84, 0.56, 0.24)
+				if ttype == MapEnums.ETileType.TILE_STATIC:
+					fallback_col = Color(0.55, 0.28, 0.30) if "pinpillar" in oname.to_lower() else Color(0.36, 0.44, 0.58)
+				elif ttype == MapEnums.ETileType.TILE_PASSABLE:
+					var lower_on: String = oname.to_lower()
+					if "tent" in lower_on or "bombproof" in lower_on or "building" in lower_on or "icehouse" in lower_on:
+						fallback_col = Color(0.86, 0.46, 0.22, 0.92)
+					elif "pintile" in lower_on:
+						fallback_col = Color(0.58, 0.62, 0.68, 0.90)
+					elif "pass_" in lower_on:
+						fallback_col = Color(0.24, 0.72, 0.95, 0.88)
+					else:
+						fallback_col = Color(0.18, 0.72, 0.36, 0.88)
+				var o_node: Node2D = _create_tile_visual(oid, c, r, fallback_col)
+				o_node.z_index = (r * TILE_PX + 39) if ttype != MapEnums.ETileType.TILE_PASSABLE else 1800
+				if ttype == MapEnums.ETileType.TILE_PASSABLE:
+					_overlay_layer.add_child(o_node)
+				else:
+					_entity_layer.add_child(o_node)
+				_object_sprites[cp] = o_node
+				_object_tile_names[cp] = oname
+
+	for b: GOBomber in match_ctrl.bombers:
+		if catalog != null and not b.template_name.is_empty():
+			catalog.bind_game_object(b, b.template_name)
+		var bv := GOBomberView.new()
+		_entity_layer.add_child(bv)
+		bv.bind_bomber(b, catalog)
+		_bomber_views.append(bv)
+
+	if match_ctrl.local_pet != null and match_ctrl.local_pet.is_valid:
+		_ensure_pet_view()
+
+
+func _create_tile_visual(oid: int, col: int, row: int, fallback_color: Color) -> Node2D:
+	var vis: Dictionary = {}
+	if catalog != null and oid >= 0:
+		var entry: Dictionary = catalog.get_by_id("main", oid)
+		var tname: String = str(entry.get("name", ""))
+		if not tname.is_empty():
+			vis = catalog.get_default_visual(tname, "Default")
+
+	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex != null:
+		var spr := Sprite2D.new()
+		spr.centered = false
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spr.texture = tex
+		spr.offset = vis.get("offset", Vector2.ZERO) as Vector2
+		spr.position = Vector2(anchor.x, anchor.y)
+		return spr
+
+	var rect_holder := Node2D.new()
+	rect_holder.position = Vector2(col * TILE_PX, row * TILE_PX)
+	var cr := ColorRect.new()
+	cr.color = fallback_color
+	cr.size = Vector2(TILE_PX - 1, TILE_PX - 1)
+	rect_holder.add_child(cr)
+	return rect_holder
+
+
+func _ensure_pet_view() -> void:
+	if match_ctrl == null or match_ctrl.local_pet == null:
+		return
+	var pet: GOPet = match_ctrl.local_pet
+	if _pet_view == null:
+		if catalog != null and not pet.template_name.is_empty():
+			catalog.bind_game_object(pet, pet.template_name)
+		_pet_view = GameObjectView.new()
+		_entity_layer.add_child(_pet_view)
+		_pet_view.bind(pet, catalog)
+
+
+func _sync_object_view_pool(pool: Dictionary, objects: Array, elapsed_ms: int) -> void:
+	var active_ids: Dictionary = {}
+	for raw_obj in objects:
+		var obj: GameObject = raw_obj as GameObject
+		if obj == null or not obj.is_valid:
+			continue
+		var oid: int = obj.get_instance_id()
+		active_ids[oid] = true
+		if not pool.has(oid):
+			if catalog != null and not obj.template_name.is_empty():
+				catalog.bind_game_object(obj, obj.template_name)
+			var gv := GameObjectView.new()
+			_entity_layer.add_child(gv)
+			gv.bind(obj, catalog)
+			pool[oid] = gv
+		(pool[oid] as GameObjectView).sync_from_sim(elapsed_ms)
+
+	for oid in pool.keys():
+		if not active_ids.has(oid):
+			var old_v: GameObjectView = pool[oid] as GameObjectView
+			if old_v != null:
+				old_v.queue_free()
+			pool.erase(oid)
+
+
+func sync_from_sim(elapsed_ms: int) -> void:
+	if match_ctrl == null:
+		return
+
+	var shake: Vector2i = match_ctrl.game_stage.shake_offset
+	_board_root.position = BOARD_OFFSET + Vector2(shake.x, shake.y)
+
+	# Apply movable box pushes: re-key sprites and smoothly slide them into destination cells.
+	var grid: TileGrid = match_ctrl.tile_grid
+	var moved_boxes: Array[Dictionary] = match_ctrl.drain_box_move_events()
+	for mv: Dictionary in moved_boxes:
+		var from_c: Vector2i = mv["from"] as Vector2i
+		var to_c: Vector2i = mv["to"] as Vector2i
+		var oid: int = int(mv.get("obj_id", -1))
+		var box_node: Node2D = null
+		if _object_sprites.has(from_c):
+			box_node = _object_sprites[from_c] as Node2D
+			_object_sprites.erase(from_c)
+		if box_node == null:
+			box_node = _create_tile_visual(oid, to_c.x, to_c.y, Color(0.84, 0.56, 0.24))
+			_entity_layer.add_child(box_node)
+		box_node.z_index = to_c.y * TILE_PX + 39
+		box_node.visible = true
+		_object_sprites[to_c] = box_node
+
+	# Hide destroyed boxes and snap static boxes to their cell anchors.
+	var sliding_targets: Dictionary = {}
+	for bp: Dictionary in match_ctrl.active_box_pushes:
+		sliding_targets[bp["to"] as Vector2i] = bp
+
+	for cell_pos in _object_sprites.keys():
+		var cp: Vector2i = cell_pos as Vector2i
+		var node: Node2D = _object_sprites[cp] as Node2D
+		if node != null:
+			var ttype: int = grid.get_tile_type(cp.x, cp.y)
+			node.visible = (ttype != MapEnums.ETileType.TILE_GROUND)
+			if node.visible:
+				if ttype == MapEnums.ETileType.TILE_PASSABLE:
+					var pt: GOTilePassable = match_ctrl.passable_tiles.get(cp, null) as GOTilePassable
+					node.modulate.a = 0.42 if match_ctrl.should_fade_passable_at(cp.x, cp.y) else 1.0
+					if pt != null and catalog != null and not pt.tile_name.is_empty() and node is Sprite2D:
+						var pvis: Dictionary = catalog.get_frame_visual(pt.tile_name, pt.state, pt.anim_index)
+						if not pvis.is_empty() and pvis.get("texture", null) != null:
+							(node as Sprite2D).texture = pvis.get("texture", null) as Texture2D
+							(node as Sprite2D).offset = pvis.get("offset", Vector2.ZERO) as Vector2
+				elif ttype == MapEnums.ETileType.TILE_STATIC and node is Sprite2D and catalog != null:
+					var shz: Dictionary = match_ctrl.get_spike_visual_info(cp.x, cp.y, "pin_pillar")
+					if not shz.is_empty():
+						var pvis2: Dictionary = catalog.get_frame_visual(str(shz["tile_name"]), 0, int(shz["frame_idx"]))
+						if not pvis2.is_empty() and pvis2.get("texture", null) != null:
+							(node as Sprite2D).texture = pvis2.get("texture", null) as Texture2D
+							(node as Sprite2D).offset = pvis2.get("offset", Vector2.ZERO) as Vector2
+
+				if sliding_targets.has(cp):
+					var bp_d: Dictionary = sliding_targets[cp] as Dictionary
+					var f_c: Vector2i = bp_d["from"] as Vector2i
+					var t_c: Vector2i = bp_d["to"] as Vector2i
+					var total_t: float = maxf(float(int(bp_d.get("total_ticks", 5))), 1.0)
+					var prog: float = clampf(1.0 - float(int(bp_d.get("ticks_left", 0))) / total_t, 0.0, 1.0)
+					if node is Sprite2D:
+						var fa: Vector2i = TileGrid.grid_to_pixel_anchor(f_c.x, f_c.y)
+						var ta: Vector2i = TileGrid.grid_to_pixel_anchor(t_c.x, t_c.y)
+						node.position = Vector2(fa.x, fa.y).lerp(Vector2(ta.x, ta.y), prog)
+					else:
+						node.position = Vector2(f_c.x * TILE_PX, f_c.y * TILE_PX).lerp(Vector2(t_c.x * TILE_PX, t_c.y * TILE_PX), prog)
+				else:
+					if node is Sprite2D:
+						var anc: Vector2i = TileGrid.grid_to_pixel_anchor(cp.x, cp.y)
+						node.position = Vector2(anc.x, anc.y)
+					else:
+						node.position = Vector2(cp.x * TILE_PX, cp.y * TILE_PX)
+
+	# Animate PinGround spike floor sprites if present.
+	if catalog != null:
+		for hz: Dictionary in match_ctrl.spike_hazards:
+			if str(hz.get("kind", "")) != "pin_ground":
+				continue
+			var hp := Vector2i(int(hz["col"]), int(hz["row"]))
+			var gnode: Node2D = _ground_nodes.get(hp, null) as Node2D
+			if gnode is Sprite2D:
+				var gvis: Dictionary = catalog.get_frame_visual(str(hz["tile_name"]), 0, int(hz["frame_idx"]))
+				if not gvis.is_empty() and gvis.get("texture", null) != null:
+					(gnode as Sprite2D).texture = gvis.get("texture", null) as Texture2D
+					(gnode as Sprite2D).offset = gvis.get("offset", Vector2.ZERO) as Vector2
+
+	# Sync bombers.
+	for i in range(mini(match_ctrl.bombers.size(), _bomber_views.size())):
+		_bomber_views[i].sync_from_sim(elapsed_ms)
+
+	# Sync animated trapped water/ice bubbles via GOBubble / GOIceBubble (hidden under opaque cover).
+	var active_bub_slots: Dictionary = {}
+	for slot_key in match_ctrl.bubbles.keys():
+		var slot: int = int(slot_key)
+		var bub: GOBubble = match_ctrl.bubbles[slot_key] as GOBubble
+		if bub == null or not bub.is_valid:
+			continue
+		active_bub_slots[slot] = true
+		if not _bubble_views.has(slot):
+			if catalog != null and not bub.template_name.is_empty():
+				catalog.bind_game_object(bub, bub.template_name)
+			var bview := GameObjectView.new()
+			_entity_layer.add_child(bview)
+			bview.bind(bub, catalog)
+			_bubble_views[slot] = bview
+		var bub_v: GameObjectView = _bubble_views[slot] as GameObjectView
+		bub_v.sync_from_sim(elapsed_ms)
+		if slot >= 0 and slot < match_ctrl.bombers.size() and match_ctrl.bombers[slot].overlay_hidden:
+			bub_v.visible = false
+	for slot in _bubble_views.keys():
+		if not active_bub_slots.has(slot):
+			var old_bv: GameObjectView = _bubble_views[slot] as GameObjectView
+			if old_bv != null:
+				old_bv.queue_free()
+			_bubble_views.erase(slot)
+
+	# Sync active bombs (respecting bush/tent cover visibility).
+	var active_ids: Dictionary = {}
+	for bomb: GOBomb in match_ctrl.bombs:
+		if not bomb.is_valid:
+			continue
+		var bid: int = bomb.get_instance_id()
+		active_ids[bid] = true
+		if not _bomb_views.has(bid):
+			if catalog != null and not bomb.template_name.is_empty():
+				catalog.bind_game_object(bomb, bomb.template_name)
+			var bview := GOBombView.new()
+			_entity_layer.add_child(bview)
+			bview.bind_bomb(bomb, catalog)
+			_bomb_views[bid] = bview
+		var bv_node: GOBombView = _bomb_views[bid] as GOBombView
+		var hidden_in_cover: bool = match_ctrl.is_cell_hidden_from_local_viewer(bomb.grid_col, bomb.grid_row)
+		bv_node.tile_allows_bomb = not hidden_in_cover
+		bv_node.tile_has_shadow_suppression = hidden_in_cover
+		bv_node.sync_from_sim(elapsed_ms)
+
+	for bid in _bomb_views.keys():
+		if not active_ids.has(bid):
+			var old_view: GOBombView = _bomb_views[bid] as GOBombView
+			if old_view != null:
+				old_view.queue_free()
+			_bomb_views.erase(bid)
+
+	# Sync animated flames, field pickup items, monsters, active darts/traps, mounted ships, and one-shot effects.
+	_sync_object_view_pool(_flame_views, match_ctrl.flames, elapsed_ms)
+	_sync_object_view_pool(_item_views, match_ctrl.field_item_objs, elapsed_ms)
+	for it_dict: Dictionary in match_ctrl.field_items:
+		var it_o: GOItem = it_dict.get("obj", null) as GOItem
+		if it_o != null and _item_views.has(it_o.get_instance_id()):
+			if it_o.state != -1 and match_ctrl.is_cell_hidden_from_local_viewer(int(it_dict["col"]), int(it_dict["row"])):
+				(_item_views[it_o.get_instance_id()] as GameObjectView).visible = false
+	_sync_object_view_pool(_fx_views, match_ctrl.active_effects, elapsed_ms)
+	var dart_objs: Array = []
+	for d_rec: Dictionary in match_ctrl.active_darts:
+		var dobj: GODart = d_rec.get("obj", null) as GODart
+		if dobj != null and dobj.is_valid:
+			dart_objs.append(dobj)
+	_sync_object_view_pool(_dart_views, dart_objs, elapsed_ms)
+	var trap_objs: Array = []
+	for t_rec: Dictionary in match_ctrl.active_traps:
+		var tobj: GOObstacleTrap = t_rec.get("obj", null) as GOObstacleTrap
+		if tobj != null and tobj.is_valid:
+			trap_objs.append(tobj)
+	_sync_object_view_pool(_trap_views, trap_objs, elapsed_ms)
+	var ship_objs: Array = []
+	for b_s: GOBomber in match_ctrl.bombers:
+		if not b_s.is_dead and b_s.is_mounted_ship and b_s.ship != null and b_s.ship.is_valid:
+			ship_objs.append(b_s.ship)
+	_sync_object_view_pool(_ship_views, ship_objs, elapsed_ms)
+	for b_s2: GOBomber in match_ctrl.bombers:
+		if b_s2.overlay_hidden and b_s2.is_mounted_ship and b_s2.ship != null:
+			var sv_h: GameObjectView = _ship_views.get(b_s2.ship.get_instance_id(), null) as GameObjectView
+			if sv_h != null:
+				sv_h.visible = false
+	if match_ctrl.monster_component.enabled:
+		_sync_object_view_pool(_monster_views, match_ctrl.monster_component.monsters, elapsed_ms)
+	elif not _monster_views.is_empty():
+		_sync_object_view_pool(_monster_views, [], elapsed_ms)
+
+	# Sync CharDeco followers attached to local player.
+	if match_ctrl.local_avatar_decos != null and not match_ctrl.local_avatar_decos.decorators.is_empty():
+		_sync_object_view_pool(_deco_views, match_ctrl.local_avatar_decos.decorators, elapsed_ms)
+		if not match_ctrl.bombers.is_empty() and match_ctrl.bombers[0].overlay_hidden:
+			for dv in _deco_views.values():
+				if dv is GameObjectView:
+					(dv as GameObjectView).visible = false
+	elif not _deco_views.is_empty():
+		_sync_object_view_pool(_deco_views, [], elapsed_ms)
+
+	# Sync equipped local pet.
+	if match_ctrl.local_pet != null and match_ctrl.local_pet.is_valid:
+		_ensure_pet_view()
+		if _pet_view != null:
+			_pet_view.sync_from_sim(elapsed_ms)
+			var pcell: Vector2i = TileGrid.pixel_to_grid(match_ctrl.local_pet.pos_x + 20, match_ctrl.local_pet.pos_y - 19)
+			if match_ctrl.is_cell_hidden_from_local_viewer(pcell.x, pcell.y):
+				_pet_view.visible = false
+	elif _pet_view != null:
+		_pet_view.visible = false
+
+	if _dynamic_overlay_drawer != null:
+		_dynamic_overlay_drawer.queue_redraw()
+	_sync_hud()
+
+
+func _draw_dynamic_overlays() -> void:
+	if match_ctrl == null or _dynamic_overlay_drawer == null:
+		return
+
+	# Special tiles visual indicators: Holes, Spikes (PinGround/PinTile/PinPillar), and Conveyors (Pass_*).
+	for hpos: Vector2i in match_ctrl.hole_cells:
+		var hc := Vector2(hpos.x * TILE_PX + 20, hpos.y * TILE_PX + 20)
+		_dynamic_overlay_drawer.draw_circle(hc, 13.0, Color(0.06, 0.08, 0.14, 0.85))
+		_dynamic_overlay_drawer.draw_arc(hc, 14.0, 0.0, TAU, 20, Color(0.45, 0.65, 0.92, 0.72), 2.0)
+
+	for hz: Dictionary in match_ctrl.spike_hazards:
+		var active_hz: bool = match_ctrl.is_spike_hazard_active(hz)
+		var kind_hz: String = str(hz.get("kind", ""))
+		var charge_warn: bool = (not active_hz) and int(hz.get("cycle_len", 1)) > 1 and int(hz.get("cycle_tick", 0)) >= maxi(int(hz.get("active_start", 0)) - 12, 0)
+		if kind_hz == "pin_ground":
+			if match_ctrl.tile_grid.get_tile_type(int(hz["col"]), int(hz["row"])) != MapEnums.ETileType.TILE_GROUND:
+				continue
+		if active_hz or charge_warn:
+			var tcells: Array[Vector2i] = match_ctrl.get_spike_hazard_cells(hz)
+			for tc: Vector2i in tcells:
+				var rect_s := Rect2(Vector2(tc.x * TILE_PX + 4, tc.y * TILE_PX + 4), Vector2(TILE_PX - 8, TILE_PX - 8))
+				var s_col: Color = Color(0.96, 0.24, 0.20, 0.62) if active_hz else Color(1.0, 0.72, 0.18, 0.40)
+				_dynamic_overlay_drawer.draw_rect(rect_s, s_col, active_hz, 2.0)
+				if active_hz:
+					for sx_i in [10, 20, 30]:
+						var base_y: float = float(tc.y * TILE_PX + 28)
+						var bx: float = float(tc.x * TILE_PX + sx_i)
+						_dynamic_overlay_drawer.draw_colored_polygon(PackedVector2Array([Vector2(bx - 4.0, base_y), Vector2(bx + 4.0, base_y), Vector2(bx, base_y - 16.0)]), Color(0.92, 0.95, 1.0, 0.95))
+
+	for pt_k in match_ctrl.passable_tiles.keys():
+		var pt_c: Vector2i = pt_k as Vector2i
+		var pt_obj: GOTilePassable = match_ctrl.passable_tiles[pt_c] as GOTilePassable
+		if pt_obj == null:
+			continue
+		if pt_obj.is_conveyor_pass and pt_obj.conveyor_dir >= 0:
+			var pc := Vector2(pt_c.x * TILE_PX + 20, pt_c.y * TILE_PX + 20)
+			var dvec: Vector2i = GOBomb.BOMB_DIR_DELTAS[pt_obj.conveyor_dir]
+			var tip := pc + Vector2(dvec.x, dvec.y) * 11.0
+			_dynamic_overlay_drawer.draw_line(pc - Vector2(dvec.x, dvec.y) * 9.0, tip, Color(0.88, 0.98, 1.0, 0.95), 3.0)
+			_dynamic_overlay_drawer.draw_circle(tip, 3.5, Color(1.0, 0.92, 0.25, 0.95))
+		elif pt_obj.has_opaque_cover and match_ctrl.should_fade_passable_at(pt_c.x, pt_c.y):
+			var c_rect := Rect2(Vector2(pt_c.x * TILE_PX + 2, pt_c.y * TILE_PX + 2), Vector2(TILE_PX - 4, TILE_PX - 4))
+			_dynamic_overlay_drawer.draw_rect(c_rect, Color(0.55, 0.96, 0.65, 0.65), false, 1.5)
+
+	# Draw Gold Flag capture cell if Gold Flag mode is active.
+	if match_ctrl.gold_flag_component.enabled:
+		var fc: Vector2i = match_ctrl.gold_flag_component.flag_cell
+		var f_center := Vector2(fc.x * TILE_PX + 20, fc.y * TILE_PX + 20)
+		_dynamic_overlay_drawer.draw_circle(f_center, 16.0, Color(1.0, 0.84, 0.12, 0.85))
+		_dynamic_overlay_drawer.draw_arc(f_center, 18.0, 0.0, TAU, 24, Color(1.0, 1.0, 0.7, 0.95), 2.0)
+
+	# Fallback pickup item icons (skipped automatically once real PNG sprite is loaded, and hidden inside bush/tent cover).
+	for it: Dictionary in match_ctrl.field_items:
+		var it_obj: GOItem = it.get("obj", null) as GOItem
+		if it_obj != null:
+			var iv: GameObjectView = _item_views.get(it_obj.get_instance_id(), null) as GameObjectView
+			if iv != null and iv.texture != null:
+				continue
+		var c: int = int(it["col"])
+		var r: int = int(it["row"])
+		if (it_obj == null or it_obj.state != -1) and match_ctrl.is_cell_hidden_from_local_viewer(c, r):
+			continue
+		var code: int = int(it["item_code"])
+		var rect: Rect2
+		if it_obj != null and it_obj.state == -1:
+			var apos: Vector2i = it_obj.get_arc_draw_pos()
+			rect = Rect2(Vector2(apos.x + 6, apos.y - TILE_PX + 7), Vector2(TILE_PX - 12, TILE_PX - 12))
+		else:
+			rect = Rect2(Vector2(c * TILE_PX + 6, r * TILE_PX + 6), Vector2(TILE_PX - 12, TILE_PX - 12))
+		_dynamic_overlay_drawer.draw_rect(rect, _item_color(code), true)
+		_dynamic_overlay_drawer.draw_rect(rect, Color(1.0, 1.0, 1.0, 0.92), false, 2.0)
+
+	# Fallback water blast rectangles (skipped automatically once Flame/Flame PNGs are loaded).
+	for fl: GOFlame in match_ctrl.flames:
+		if not fl.is_valid:
+			continue
+		var fv: GameObjectView = _flame_views.get(fl.get_instance_id(), null) as GameObjectView
+		if fv != null and fv.texture != null:
+			continue
+		var c: int = fl.grid_col
+		var r: int = fl.grid_row
+		var ratio: float = clampf(float(fl.remaining_ticks) / float(MatchController.BLAST_DURATION_TICKS), 0.15, 1.0)
+		var outer_col: Color = Color(0.18, 0.72, 1.0, 0.85 * ratio)
+		var inner_col: Color = Color(0.85, 0.97, 1.0, 0.95 * ratio)
+		if fl.bomb_deco_id > 0:
+			var bspec: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(fl.bomb_deco_id)
+			var bc1: Color = bspec.get("primary_color", outer_col) as Color
+			var bc2: Color = bspec.get("secondary_color", inner_col) as Color
+			outer_col = Color(bc1.r, bc1.g, bc1.b, 0.85 * ratio)
+			inner_col = Color(bc2.r, bc2.g, bc2.b, 0.95 * ratio)
+		var rect := Rect2(Vector2(c * TILE_PX + 2, r * TILE_PX + 2), Vector2(TILE_PX - 4, TILE_PX - 4))
+		_dynamic_overlay_drawer.draw_rect(rect, outer_col, true)
+		var inner := Rect2(Vector2(c * TILE_PX + 8, r * TILE_PX + 8), Vector2(TILE_PX - 16, TILE_PX - 16))
+		_dynamic_overlay_drawer.draw_rect(inner, inner_col, true)
+
+	# Scanner Radar overlay: highlight boxes hiding cell_item_map rewards when scanner_ticks > 0.
+	if match_ctrl.scanner_ticks > 0:
+		for cell_k in match_ctrl.cell_item_map.keys():
+			var sc: Vector2i = cell_k as Vector2i
+			var s_rect := Rect2(Vector2(sc.x * TILE_PX + 3, sc.y * TILE_PX + 3), Vector2(TILE_PX - 6, TILE_PX - 6))
+			_dynamic_overlay_drawer.draw_rect(s_rect, Color(0.18, 0.96, 1.0, 0.85), false, 2.5)
+
+	# Fallback deployable traps (Bond/Slow Web, Clamp Trap, Banana Slip, Pushpin Pop).
+	for t_rec: Dictionary in match_ctrl.active_traps:
+		var tobj: GOObstacleTrap = t_rec.get("obj", null) as GOObstacleTrap
+		if tobj == null or not tobj.is_valid:
+			continue
+		var tv: GameObjectView = _trap_views.get(tobj.get_instance_id(), null) as GameObjectView
+		if tv != null and tv.texture != null:
+			continue
+		var t_center := Vector2(int(t_rec["col"]) * TILE_PX + 20, int(t_rec["row"]) * TILE_PX + 20)
+		var sub: int = int(t_rec.get("subtype", ActiveItemMan.TRAP_CLAMP_LOCK))
+		var tcol: Color = Color(0.75, 0.30, 0.95, 0.85) if sub == ActiveItemMan.TRAP_BOND_SLOW else (
+			Color(0.98, 0.88, 0.18, 0.90) if sub == ActiveItemMan.TRAP_BANANA_SLIP else (
+				Color(0.98, 0.45, 0.18, 0.90) if sub == ActiveItemMan.TRAP_PUSHPIN_POP else Color(0.92, 0.20, 0.25, 0.85)
+			)
+		)
+		_dynamic_overlay_drawer.draw_circle(t_center, 11.0, tcol)
+		_dynamic_overlay_drawer.draw_arc(t_center, 12.5, 0.0, TAU, 16, Color(1.0, 1.0, 1.0, 0.9), 1.5)
+
+	# Fallback flying darts & javelins.
+	for d_rec: Dictionary in match_ctrl.active_darts:
+		var dobj: GODart = d_rec.get("obj", null) as GODart
+		if dobj == null or not dobj.is_valid:
+			continue
+		var dv: GameObjectView = _dart_views.get(dobj.get_instance_id(), null) as GameObjectView
+		if dv != null and dv.texture != null:
+			continue
+		var d_center := Vector2(dobj.pos_x + 20, dobj.pos_y - 19)
+		var is_p: bool = bool(d_rec.get("pierce", false))
+		_dynamic_overlay_drawer.draw_circle(d_center, 7.0 if is_p else 5.0, Color(1.0, 0.85, 0.20) if is_p else Color(1.0, 0.32, 0.28))
+		_dynamic_overlay_drawer.draw_arc(d_center, 8.0 if is_p else 6.0, 0.0, TAU, 12, Color(1.0, 1.0, 1.0, 0.95), 1.5)
+
+	# Fallback visual markers + mount/buff/special-mode role rings for bombers (hidden if overlay_hidden).
+	for i in range(mini(match_ctrl.bombers.size(), _bomber_views.size())):
+		var b: GOBomber = match_ctrl.bombers[i]
+		if b.is_dead or b.overlay_hidden:
+			continue
+		var jump_z: float = float(b.get_jump_z_offset())
+		if jump_z > 0.0:
+			var shadow_r: float = clampf(12.0 - jump_z * 0.08, 6.0, 12.0)
+			_dynamic_overlay_drawer.draw_circle(Vector2(b.pos_x + 20, b.pos_y - 4), shadow_r, Color(0.0, 0.0, 0.0, 0.28))
+		var center := Vector2(b.pos_x + 20, b.pos_y - 19 - jump_z)
+		if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
+			var sv: GameObjectView = _ship_views.get(b.ship.get_instance_id(), null) as GameObjectView
+			if sv == null or sv.texture == null:
+				_dynamic_overlay_drawer.draw_circle(center + Vector2(0.0, 7.0), 17.0, Color(0.22, 0.68, 0.88, 0.65))
+				_dynamic_overlay_drawer.draw_arc(center + Vector2(0.0, 7.0), 18.0, 0.0, TAU, 20, Color(0.95, 0.98, 1.0, 0.9), 2.0)
+		var bv: GOBomberView = _bomber_views[i]
+		if bv.texture == null:
+			var ghost_a: float = 0.42 if b.ghost_flag else 1.0
+			var col: Color = CAOrigUI.get_char_accent_color(b.char_id)
+			col.a *= ghost_a
+			_dynamic_overlay_drawer.draw_circle(center, 15.0, col)
+			_dynamic_overlay_drawer.draw_circle(center + Vector2(0.0, 2.0), 10.5, Color(1.0, 0.90, 0.78, ghost_a))
+			_dynamic_overlay_drawer.draw_arc(center, 15.5, 0.0, TAU, 20, Color(1.0, 1.0, 1.0, 0.95 * ghost_a) if i == 0 else Color(0.08, 0.22, 0.48, 0.9 * ghost_a), 2.0)
+		if i < match_ctrl.bomber_stats.size() and int(match_ctrl.bomber_stats[i].get("ginseng_ticks", 0)) > 0:
+			_dynamic_overlay_drawer.draw_arc(center, 22.0, 0.0, TAU, 24, Color(1.0, 0.88, 0.18, 0.95), 3.0)
+		if int(b.buff_timers.get("superman", 0)) > 0:
+			_dynamic_overlay_drawer.draw_arc(center, 23.0, 0.0, TAU, 24, Color(1.0, 0.84, 0.18, 0.95), 3.0)
+		if int(b.buff_timers.get("red_devil", 0)) > 0:
+			_dynamic_overlay_drawer.draw_arc(center, 21.0, 0.0, TAU, 24, Color(0.98, 0.22, 0.20, 0.92), 2.5)
+		if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
+			_dynamic_overlay_drawer.draw_arc(center, 20.0, 0.0, TAU, 24, Color(0.32, 0.96, 0.62, 0.92), 2.5)
+		if b.black_devil_ticks > 0:
+			_dynamic_overlay_drawer.draw_arc(center, 18.5, 0.0, TAU, 20, Color(0.66, 0.20, 0.96, 0.95), 2.8)
+		elif b.is_reverse_control_curse():
+			_dynamic_overlay_drawer.draw_arc(center, 18.5, 0.0, TAU, 20, Color(0.24, 0.92, 0.36, 0.95), 2.5)
+		elif b.slow_curse_active:
+			_dynamic_overlay_drawer.draw_arc(center, 18.0, 0.0, TAU, 18, Color(0.76, 0.30, 0.98, 0.92), 2.5)
+		if match_ctrl.zombie_component.enabled and match_ctrl.zombie_component.is_zombie(i):
+			_dynamic_overlay_drawer.draw_arc(center, 19.0, 0.0, TAU, 24, Color(0.25, 0.95, 0.28, 0.95), 3.0)
+		elif match_ctrl.iam_boss_component.enabled and match_ctrl.iam_boss_component.boss_slot == i:
+			_dynamic_overlay_drawer.draw_arc(center, 21.0, 0.0, TAU, 24, Color(0.92, 0.20, 0.95, 0.95), 3.5)
+		elif match_ctrl.captain_component.enabled and (match_ctrl.captain_component.red_captain_slot == i or match_ctrl.captain_component.blue_captain_slot == i):
+			_dynamic_overlay_drawer.draw_arc(center, 19.0, 0.0, TAU, 24, Color(1.0, 0.86, 0.15, 0.95), 3.0)
+		var bub_view: GameObjectView = _bubble_views.get(i, null) as GameObjectView
+		if b.is_trapped and (bub_view == null or bub_view.texture == null):
+			_dynamic_overlay_drawer.draw_circle(center, 20.0, Color(0.35, 0.82, 1.0, 0.55))
+			_dynamic_overlay_drawer.draw_arc(center, 20.0, 0.0, TAU, 24, Color(0.88, 0.97, 1.0, 0.92), 2.0)
+
+		# Overhead 1P / 2P badge in local 2-player mode so both players track their character effortlessly.
+		if match_ctrl.is_two_player_match() and (i == 0 or i == 1):
+			var tag_pos := Vector2(center.x - 13.0, center.y - 36.0)
+			var tag_bg: Color = Color(0.92, 0.24, 0.16, 0.92) if i == 0 else Color(0.12, 0.48, 0.94, 0.92)
+			var tag_brd: Color = Color(1.0, 0.92, 0.30, 0.98) if i == 0 else Color(0.70, 0.94, 1.0, 0.98)
+			var tag_rect := Rect2(tag_pos, Vector2(26.0, 14.0))
+			_dynamic_overlay_drawer.draw_rect(tag_rect, tag_bg, true)
+			_dynamic_overlay_drawer.draw_rect(tag_rect, tag_brd, false, 1.5)
+			var fnt: Font = ThemeDB.fallback_font
+			if fnt != null:
+				_dynamic_overlay_drawer.draw_string(
+					fnt,
+					Vector2(tag_pos.x + 5.0, tag_pos.y + 11.0),
+					"1P" if i == 0 else "2P",
+					HORIZONTAL_ALIGNMENT_LEFT,
+					-1,
+					10,
+					Color(1.0, 1.0, 1.0)
+				)
+
+	# Fallback local pet circle (skipped once Pet/Pet_001 PNGs are loaded) + rescue flash.
+	if match_ctrl.local_pet != null and match_ctrl.local_pet.is_valid and (_pet_view == null or _pet_view.texture == null):
+		var pet_cell: Vector2i = TileGrid.pixel_to_grid(match_ctrl.local_pet.pos_x + 20, match_ctrl.local_pet.pos_y - 19)
+		if not match_ctrl.is_cell_hidden_from_local_viewer(pet_cell.x, pet_cell.y):
+			var pet_center := Vector2(match_ctrl.local_pet.pos_x + 20, match_ctrl.local_pet.pos_y - 14)
+			_dynamic_overlay_drawer.draw_circle(pet_center, 9.0, Color(1.0, 0.82, 0.28, 0.95))
+			_dynamic_overlay_drawer.draw_arc(pet_center, 10.0, 0.0, TAU, 16, Color(1.0, 1.0, 1.0, 0.9), 1.5)
+	if match_ctrl.local_pet_save_fx.is_valid:
+		var pfx := Vector2(match_ctrl.local_pet_save_fx.pos_x + 20, match_ctrl.local_pet_save_fx.pos_y - 19)
+		_dynamic_overlay_drawer.draw_arc(pfx, 26.0, 0.0, TAU, 24, Color(1.0, 0.92, 0.35, 0.95), 3.0)
+
+	for bomb: GOBomb in match_ctrl.bombs:
+		if not bomb.is_valid:
+			continue
+		if match_ctrl.is_cell_hidden_from_local_viewer(bomb.grid_col, bomb.grid_row):
+			continue
+		var render_y: int = bomb.compute_throw_render_y() if bomb.is_thrown_arc != 0 else (bomb.pos_y + bomb.throw_z_offset)
+		var lift_px: float = maxf(0.0, float(bomb.pos_y - render_y))
+		var center := Vector2(bomb.pos_x + 20, render_y - 19)
+		var bid: int = bomb.get_instance_id()
+		var bv: GOBombView = _bomb_views.get(bid, null) as GOBombView
+		if lift_px > 0.0 and (bv == null or bv.texture == null):
+			_dynamic_overlay_drawer.draw_circle(Vector2(bomb.pos_x + 20, bomb.pos_y - 6), clampf(11.0 - lift_px * 0.06, 5.0, 11.0), Color(0.0, 0.0, 0.0, 0.28))
+		if bv == null or bv.texture == null:
+			var bcol: Color = Color(0.95, 0.25, 0.20) if (bomb.bomb_flags & GOBomb.FLAG_REMOTE) != 0 else (
+				Color(0.92, 0.58, 0.14) if (bomb.bomb_flags & GOBomb.FLAG_EXTRA_32) != 0 else (
+					Color(0.18, 0.52, 0.96, 0.45) if (bomb.bomb_flags & GOBomb.FLAG_STEALTH) != 0 else (
+						Color(0.68, 0.90, 1.0) if bomb.snow_flag != 0 else Color(0.12, 0.56, 0.98)
+					)
+				)
+			)
+			_dynamic_overlay_drawer.draw_circle(center, 14.0, bcol)
+			_dynamic_overlay_drawer.draw_circle(center + Vector2(-4.0, -5.0), 4.0, Color(0.82, 0.96, 1.0, 0.9))
+			_dynamic_overlay_drawer.draw_arc(center, 14.0, 0.0, TAU, 20, Color(0.05, 0.25, 0.62), 2.0)
+		elif (bomb.bomb_flags & GOBomb.FLAG_REMOTE) != 0:
+			_dynamic_overlay_drawer.draw_arc(center, 16.0, 0.0, TAU, 18, Color(1.0, 0.30, 0.24, 0.92), 2.0)
+		elif (bomb.bomb_flags & GOBomb.FLAG_EXTRA_32) != 0:
+			_dynamic_overlay_drawer.draw_arc(center, 16.0, 0.0, TAU, 18, Color(1.0, 0.72, 0.18, 0.92), 2.0)
+
+	# Draw fallback PvE monsters (circle skipped when real monster sprite PNG is loaded) + HP bar + stones.
+	if match_ctrl.monster_component.enabled:
+		for mon: GONpcObject in match_ctrl.monster_component.monsters:
+			if mon == null or not mon.is_valid or mon.hp <= 0:
+				continue
+			var m_center := Vector2(mon.pos_x + 20, mon.pos_y - 19)
+			var m_rad: float = 22.0 if mon.is_boss else 14.0
+			var mv: GameObjectView = _monster_views.get(mon.get_instance_id(), null) as GameObjectView
+			if mv == null or mv.texture == null:
+				var m_col: Color = Color(0.85, 0.18, 0.72) if mon.is_boss else Color(0.95, 0.48, 0.14)
+				_dynamic_overlay_drawer.draw_circle(m_center, m_rad, m_col)
+				_dynamic_overlay_drawer.draw_arc(m_center, m_rad, 0.0, TAU, 20, Color(1.0, 0.95, 0.8, 0.9), 2.0)
+			if mon.max_hp > 1:
+				var hp_ratio: float = clampf(float(mon.hp) / float(mon.max_hp), 0.0, 1.0)
+				_dynamic_overlay_drawer.draw_rect(Rect2(m_center + Vector2(-18.0, -m_rad - 8.0), Vector2(36.0, 5.0)), Color(0.15, 0.15, 0.15, 0.9), true)
+				_dynamic_overlay_drawer.draw_rect(Rect2(m_center + Vector2(-18.0, -m_rad - 8.0), Vector2(36.0 * hp_ratio, 5.0)), Color(0.95, 0.22, 0.22, 0.95), true)
+		for st: GOGolemStone in match_ctrl.monster_component.golem_stones:
+			if st != null and st.is_valid:
+				_dynamic_overlay_drawer.draw_circle(Vector2(st.pos_x + 20, st.pos_y - 19), 9.0, Color(0.55, 0.45, 0.35, 0.95))
+
+
+static func _item_color(code: int) -> Color:
+	match code:
+		AssetEnums.EItemCode.ITEM_BOMB:
+			return Color(0.20, 0.52, 0.98)
+		AssetEnums.EItemCode.ITEM_FIRE:
+			return Color(0.15, 0.85, 0.95)
+		AssetEnums.EItemCode.ITEM_MAX_POWER:
+			return Color(0.08, 0.64, 0.98)
+		AssetEnums.EItemCode.ITEM_ROLLER, AssetEnums.EItemCode.ITEM_SKATE, AssetEnums.EItemCode.ITEM_SHOE:
+			return Color(0.98, 0.78, 0.18)
+		AssetEnums.EItemCode.ITEM_PUNCH:
+			return Color(0.98, 0.48, 0.14)
+		AssetEnums.EItemCode.ITEM_RED_DEVIL:
+			return Color(0.96, 0.18, 0.18)
+		AssetEnums.EItemCode.ITEM_GREEN_DEVIL:
+			return Color(0.22, 0.88, 0.34)
+		AssetEnums.EItemCode.ITEM_BLACK_DEVIL:
+			return Color(0.58, 0.18, 0.88)
+		AssetEnums.EItemCode.ITEM_SKELETON0, AssetEnums.EItemCode.ITEM_SKELETON1:
+			return Color(0.68, 0.68, 0.72)
+		AssetEnums.EItemCode.ITEM_HOLLOW, AssetEnums.EItemCode.ITEM_MASK:
+			return Color(0.70, 0.86, 0.98)
+		AssetEnums.EItemCode.ITEM_SUPER_MAN, AssetEnums.EItemCode.ITEM_SUPER_STAR:
+			return Color(1.0, 0.86, 0.20)
+		AssetEnums.EItemCode.ITEM_NIDDLE:
+			return Color(0.95, 0.30, 0.45)
+		AssetEnums.EItemCode.ITEM_SHIELD:
+			return Color(0.38, 0.92, 0.48)
+		_:
+			return Color(0.86, 0.42, 0.95)
+
+
+static func mode_name(mode_id: int) -> String:
+	return CAOrigUI.get_mode_vn_name(mode_id)
+
+
+func _build_mode_status_line() -> String:
+	if match_ctrl.monster_component.enabled:
+		return "Quái vật còn: %d" % match_ctrl.monster_component.get_alive_monster_count()
+	if match_ctrl.zombie_component.enabled:
+		return "Chế độ Zombie"
+	if match_ctrl.iam_boss_component.enabled:
+		return "Boss: Ô P%d" % (match_ctrl.iam_boss_component.boss_slot + 1)
+	if match_ctrl.gold_flag_component.enabled:
+		var hold: int = int(match_ctrl.gold_flag_component.hold_ticks_by_slot.get(0, 0))
+		return "Cờ Vàng: %d/%d" % [hold, match_ctrl.gold_flag_component.target_hold_ticks]
+	if match_ctrl.snowball_component.enabled:
+		return "Tuyết: Đ%d - X%d" % [match_ctrl.snowball_component.red_score, match_ctrl.snowball_component.blue_score]
+	if match_ctrl.hedgehog_component.enabled:
+		return "Nổ bóng: Đ%d - X%d" % [match_ctrl.hedgehog_component.red_pops, match_ctrl.hedgehog_component.blue_pops]
+	return "Đấu Cổ Điển"
+
+
+func _format_compact_player_block(tag: String, b: GOBomber, st: Dictionary) -> String:
+	var status_str: String = "THUA" if b.is_dead else ("NHỐT!" if b.is_trapped else "SỐNG")
+	var mount_s: String = ""
+	if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
+		mount_s = " • " + str(ActiveItemMan.get_ship_spec(b.ship.ship_id).get("name_vn", "Thú"))
+	var fx_parts: Array[String] = []
+	var g_ticks: int = int(st.get("ginseng_ticks", 0))
+	if g_ticks > 0:
+		fx_parts.append("Sâm %ds" % maxi(int((g_ticks + 32) / 33), 1))
+	if int(b.buff_timers.get("red_devil", 0)) > 0:
+		fx_parts.append("QuỷĐỏ")
+	if b.black_devil_ticks > 0:
+		fx_parts.append("QuỷTím")
+	if b.slow_curse_active:
+		fx_parts.append("Chậm")
+	if maxi(int(b.buff_timers.get("shield", 0)), int(b.buff_timers.get("team_shield", 0))) > 0:
+		fx_parts.append("Khiên")
+	var fx_str: String = (" | " + ",".join(fx_parts)) if not fx_parts.is_empty() else ""
+	return "%s (%s) [%s]\nB:%d T:%d Spd:%d Kim:%d%s%s" % [
+		tag,
+		CAOrigUI.get_char_vn_name(b.char_id).split(" ")[0],
+		status_str,
+		int(st.get("max_bombs", 1)),
+		int(st.get("bomb_power", 1)),
+		b.get_base_speed(false),
+		int(st.get("needles", 0)),
+		mount_s,
+		fx_str,
+	]
+
+
+func _sync_hud() -> void:
+	if match_ctrl == null:
+		return
+	var is_2p: bool = match_ctrl.is_two_player_match()
+	var rem_sec: int = match_ctrl.game_wnd.remaining_seconds
+	var mins: int = int(rem_sec / 60)
+	var secs: int = rem_sec % 60
+	_hud_timer_label.text = "%02d:%02d" % [mins, secs]
+
+	var minfo: Dictionary = CAOrigUI.get_map_vn_info(match_ctrl.map_name)
+	var banner: String = match_ctrl.game_wnd.notice_banner
+	var banner_suffix: String = ("  •  %s" % banner) if not banner.is_empty() else ""
+	var p_tag: String = "2P" if is_2p else "1P"
+	_hud_top_label.text = "[%s • %s]  %s (%s)  |  Sống: %d/%d%s" % [
+		p_tag,
+		CAOrigUI.get_mode_vn_name(match_ctrl.ctx.selected_game_mode),
+		str(minfo["name_vn"]),
+		str(minfo["theme_vn"]),
+		match_ctrl.get_alive_count(),
+		match_ctrl.bombers.size(),
+		banner_suffix,
+	]
+
+	# Roster mini-list (explicitly marks P1 & P2 in 2P mode instead of BOT1)
+	var r_lines: Array[String] = ["ĐỘI HÌNH (%s):" % p_tag]
+	for i in range(match_ctrl.bombers.size()):
+		var b: GOBomber = match_ctrl.bombers[i]
+		var dname: String = match_ctrl.get_slot_display_name(i)
+		var pname: String = ("[P1] %s" % dname) if (is_2p and i == 0) else (("[P2] %s" % dname) if (is_2p and i == 1) else (dname if i == 0 else ("%s (%s)" % [dname, CAOrigUI.get_char_vn_name(b.char_id).split(" ")[0]])))
+		var st_s: String = "THUA" if b.is_dead else ("NHỐT!" if b.is_trapped else "SỐNG")
+		r_lines.append("%d. %s [%s]" % [i + 1, pname, st_s])
+	_hud_roster_label.text = "\n".join(r_lines)
+
+	var player: GOBomber = match_ctrl.get_local_bomber()
+	var st: Dictionary = match_ctrl.get_local_stats()
+	var belt0: ActiveItemMan = match_ctrl.get_belt(0)
+
+	if is_2p:
+		var p2: GOBomber = match_ctrl.get_p2_bomber()
+		var st2: Dictionary = match_ctrl.get_p2_stats()
+		var belt1: ActiveItemMan = match_ctrl.get_belt(1)
+		_hud_bottom_label.add_theme_font_size_override("font_size", 10)
+		var p1_belt_s: String = belt0.format_belt_compact(["1", "2", "3", "4", "5", "6"]) if belt0 != null else "(Trống)"
+		var p2_belt_s: String = belt1.format_belt_compact(["7", "8", "9", "0", "-", "="]) if belt1 != null else "(Trống)"
+		_hud_bottom_label.text = "P1 [WASD|Space|LCtrl]: %s\nP2 [↑↓←→|Enter|RCtrl]: %s" % [p1_belt_s, p2_belt_s]
+
+		_hud_stats_label.add_theme_font_size_override("font_size", 10)
+		if player != null and p2 != null:
+			var b1: String = _format_compact_player_block("★ P1 " + match_ctrl.ctx.player_name, player, st)
+			var b2: String = _format_compact_player_block("★ P2 " + match_ctrl.ctx.player2_name, p2, st2)
+			_hud_stats_label.text = "%s\n──────────\n%s\n──────────\n%s\nF5: Chơi lại | F6: Đổi map" % [
+				b1,
+				b2,
+				_build_mode_status_line(),
+			]
+	else:
+		_hud_bottom_label.add_theme_font_size_override("font_size", 12)
+		if belt0 != null:
+			_hud_bottom_label.text = belt0.format_belt_summary()
+		_hud_stats_label.add_theme_font_size_override("font_size", 12)
+		if player != null:
+			var status_str: String = "THUA" if player.is_dead else ("BỊ NHỐT!" if player.is_trapped else "SỐNG")
+			var shield_ticks: int = maxi(int(player.buff_timers.get("shield", 0)), int(player.buff_timers.get("team_shield", 0)))
+			var pet_str: String = "Đang theo" if match_ctrl.local_pet != null else "Không"
+			var lan_peers: int = match_ctrl.ctx.udp_peer_man.get_peer_count() if match_ctrl.ctx.udp_peer_man != null else 0
+			var kick_str: String = "CÓ" if bool(st.get("can_kick", false)) else "Không"
+			var mount_str: String = "Không"
+			if player.is_mounted_ship and player.ship != null and player.ship.is_valid:
+				mount_str = str(ActiveItemMan.get_ship_spec(player.ship.ship_id).get("name_vn", "Thú cưỡi"))
+			var buff_parts: Array[String] = []
+			var g_ticks: int = int(st.get("ginseng_ticks", 0))
+			if g_ticks > 0:
+				buff_parts.append("Sâm: %ds" % maxi(int((g_ticks + 32) / 33), 1))
+			if int(player.buff_timers.get("red_devil", 0)) > 0:
+				buff_parts.append("Quỷ Đỏ")
+			if player.black_devil_ticks > 0:
+				buff_parts.append("Quỷ Tím")
+			if player.slow_curse_active:
+				buff_parts.append("Chậm")
+			if match_ctrl.scanner_ticks > 0:
+				buff_parts.append("Radar")
+			var buff_line: String = "Hiệu ứng: %s" % (", ".join(buff_parts) if not buff_parts.is_empty() else "Không")
+			_hud_stats_label.text = "CHỈ SỐ (%s)\nTrạng thái: %s\nBóng nước: %d  |  Tia: %d\nTốc độ: %d  |  Đá bóng: %s\nThú cưỡi: %s\nKim (E): %d  |  Khiên: %s\n%s\nSP (Q): %d/%d  |  Pet: %s\n%s\nLucci: %d  |  LAN: %d" % [
+				CAOrigUI.get_char_vn_name(player.char_id),
+				status_str,
+				int(st.get("max_bombs", 1)),
+				int(st.get("bomb_power", 1)),
+				player.get_base_speed(false),
+				kick_str,
+				mount_str,
+				int(st.get("needles", 0)),
+				"BẬT" if shield_ticks > 0 else "Tắt",
+				buff_line,
+				match_ctrl.local_skill_char.sp_current,
+				match_ctrl.local_skill_char.sp_max,
+				pet_str,
+				_build_mode_status_line(),
+				match_ctrl.ctx.item_inventory.lucci_balance,
+				lan_peers,
+			]
+
+	if match_ctrl.game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT:
+		_result_backdrop.visible = true
+		_open_result_uidialog()
+		var res_code: int = match_ctrl.game_stage.game_result
+		var reason_vn: String = _format_end_reason_vn(match_ctrl.match_end_reason)
+		var notice: String = match_ctrl.game_wnd.notice_banner
+		if is_2p:
+			if res_code == GameplayEnums.EGameResult.RESULT_DRAW:
+				_result_label.text = "HÒA NHAU!"
+				CAOrigUI.style_label_title(_result_label, 26, Color(0.88, 0.96, 1.0))
+			elif match_ctrl.match_winner_slot == 0:
+				_result_label.text = "TỔ ĐỘI 2P THẮNG!" if (match_ctrl.bombers[0].team_color == match_ctrl.bombers[1].team_color or match_ctrl.monster_component.enabled) else ("P1 CHIẾN THẮNG!")
+				CAOrigUI.style_label_title(_result_label, 26, Color(1.0, 0.90, 0.20))
+			elif match_ctrl.match_winner_slot == 1:
+				_result_label.text = "P2 CHIẾN THẮNG!"
+				CAOrigUI.style_label_title(_result_label, 26, Color(0.45, 0.90, 1.0))
+			else:
+				_result_label.text = "THẤT BẠI!"
+				CAOrigUI.style_label_title(_result_label, 26, Color(1.0, 0.56, 0.52))
+		else:
+			match res_code:
+				GameplayEnums.EGameResult.RESULT_WIN:
+					_result_label.text = "PERFECT WIN!" if notice == "PERFECT!" else "CHIẾN THẮNG!"
+					CAOrigUI.style_label_title(_result_label, 28, Color(1.0, 0.90, 0.20))
+				GameplayEnums.EGameResult.RESULT_LOSE:
+					_result_label.text = "THẤT BẠI!"
+					CAOrigUI.style_label_title(_result_label, 28, Color(1.0, 0.56, 0.52))
+				_:
+					_result_label.text = "HÒA NHAU!"
+					CAOrigUI.style_label_title(_result_label, 28, Color(0.88, 0.96, 1.0))
+
+		var summary: Dictionary = match_ctrl.last_reward_summary
+		var cur_lucci: int = match_ctrl.ctx.item_inventory.lucci_balance
+		var p2_kills_line: String = ""
+		if is_2p:
+			var s1: GameSessionSlot = match_ctrl.game_context.get_slot(0)
+			var s2: GameSessionSlot = match_ctrl.game_context.get_slot(1)
+			p2_kills_line = "Người thắng: %s\nP1 (%s): %d hạ  |  P2 (%s): %d hạ\n" % [
+				match_ctrl.match_winner_label,
+				match_ctrl.ctx.player_name,
+				s1.kills if s1 != null else 0,
+				match_ctrl.ctx.player2_name,
+				s2.kills if s2 != null else 0,
+			]
+		if match_ctrl.ai_battle_result_dlg != null:
+			var aidlg: DlgAIBattleResult = match_ctrl.ai_battle_result_dlg
+			var ai_sum: Dictionary = aidlg.get_summary()
+			_result_header_label.text = "KẾT QUẢ AI BATTLE (CDlgAIBattleResult)"
+			if aidlg.leveled_up:
+				_result_badge_label.text = "THĂNG CẤP AI LÊN LV.%d!  |  %s" % [int(summary.get("next_tier", aidlg.achieved_tier)), reason_vn]
+				CAOrigUI.style_label_title(_result_badge_label, 12, Color(1.0, 0.92, 0.30))
+			else:
+				_result_badge_label.text = "Cấp AI: Lv.%d (%s)  |  %s" % [aidlg.achieved_tier, str(ai_sum.get("tier_label", "")), reason_vn]
+				CAOrigUI.style_label_title(_result_badge_label, 12, Color(0.72, 0.96, 1.0))
+			_result_sub_label.text = "%sHạ gục: %d  |  Chuỗi thắng AI: %d/%d\nThưởng Lucci AI: +%d Lucci  |  EXP: +%d\nTổng Lucci hiện có: %d Lucci" % [
+				p2_kills_line,
+				aidlg.kill_count,
+				match_ctrl.ai_battle_component.player_wins,
+				match_ctrl.ai_battle_component.total_rounds_played,
+				aidlg.reward_lucci,
+				int(summary.get("total_exp", 0)),
+				cur_lucci,
+			]
+		elif match_ctrl.result_reward_dlg != null:
+			var rdlg: GameResultRewardDlg = match_ctrl.result_reward_dlg
+			var rtot: Dictionary = rdlg.get_totals()
+			_result_header_label.text = "TỔNG KẾT TRẬN ĐẤU 2P" if is_2p else "TỔNG KẾT TRẬN ĐẤU (CGameResultRewardDlg)"
+			_result_badge_label.text = "%s" % reason_vn
+			CAOrigUI.style_label_title(_result_badge_label, 12, Color(1.0, 0.86, 0.42) if match_ctrl.match_end_reason == "timeout" else Color(0.72, 0.96, 1.0))
+			_result_sub_label.text = "%sHạ gục P1: %d  |  Giải cứu: %d\nEXP: +%d  |  Lucci: +%d\nTổng Lucci hiện có: %d Lucci" % [
+				p2_kills_line,
+				rdlg.kill_count,
+				rdlg.rescue_count,
+				int(rtot.get("total_exp", 0)),
+				int(rtot.get("total_lucci", 0)),
+				cur_lucci,
+			]
+		else:
+			_result_header_label.text = "TỔNG KẾT TRẬN ĐẤU"
+			_result_badge_label.text = reason_vn
+			_result_sub_label.text = "%sTổng Lucci hiện có: %d Lucci" % [p2_kills_line, cur_lucci]
+	else:
+		_result_backdrop.visible = false
+		_close_result_uidialog()

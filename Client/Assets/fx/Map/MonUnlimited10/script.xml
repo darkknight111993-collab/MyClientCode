@@ -1,0 +1,563 @@
+<mapscript>
+
+
+	<mapscriptoption
+		playTime="120000"
+		gameEndWaitTime="5000"
+		bgm="Mp3/M_S_BossStage"
+		bgmExt01="Mp3/M_S_BossStage_Bridge,3000"
+		bgmExt02="Mp3/M_S_BossStage_Warnig"
+		clearbonus01="500x5"
+		clearbonus02="200x10"
+		clearbonus03="100x15"
+		clearbonus04="50x15"
+		clearbonus05="20x30"
+		clearbonus06="10x50"
+	/>
+
+
+<StageClearScript>
+<ScriptObjects>
+
+<!-- 1번째 : 보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossMon2"
+		image="Game/Monseal"
+		pos="6,3"
+		fromStart="1"
+		class="100"
+		boss="1"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="111x60"
+		CollisionBase="6,10"
+		life="max=25,anger=10,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=1,flames=1"
+		passType="Box=0,static=1,bomb=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 	ActionList="101"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="BossAnger" 	ActionList="109"/> 
+			<Trigger type="SelfDamaged" 	ActionList="114"/> 
+		</Time>
+	</TriggerTable>
+
+
+<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="monunlimited10boss01"/>
+		<action name="Wait" time="2000"/>
+		<action name="Say" say01="monunlimited10boss02"/>
+		<action name="Wait" time="2000"/>
+		<action name="Say" say01="monunlimited10boss03"/>
+		<action name="Wait" time="1000"/>
+</ActionList>
+
+
+<ActionList name="1" next="1" >
+    
+		<action name="Say" say01="monunlimited10boss04" say02="monunlimited10boss05" say03="monunlimited10boss06" say04="" say05=""/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="10000"/>
+		<action name="Move" func="absolute" pos="13,4" timeout="1000"/>
+
+		<action name="Say" say01="monunlimited10boss07"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="-10"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="10"/>
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+
+		<action name="Say" say01="monunlimited10boss04" say02="monunlimited10boss05" say03="monunlimited10boss06" say04="" say05=""/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="10000"/>
+
+		<action name="Say" say01="monunlimited10boss08"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+
+		<action name="Say" say01="monunlimited10boss04" say02="monunlimited10boss05" say03="monunlimited10boss06" say04="" say05=""/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="10000"/>
+		<action name="Move" func="absolute" pos="1,8" timeout="1000"/>
+
+		<action name="Say" say01="monunlimited10boss07"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="10"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="-10"/>
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+
+		<action name="Say" say01="monunlimited10boss04" say02="monunlimited10boss05" say03="monunlimited10boss06" say04="" say05=""/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="10000"/>
+
+		<action name="Say" say01="monunlimited10boss08"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+
+
+</ActionList>
+    
+<ActionList name="101" next="101" >
+		<action name="Say" say01="monunlimited10monb4"/>
+</ActionList>
+
+<ActionList name="103" next="-1" >
+		<action name="Say" say01="monunlimited10userlock1"/>
+</ActionList>
+
+
+
+
+<ActionList name="109" next="209" >
+		<action name="Say" say01="monunlimited10boss09"/>
+		<action name="SetState" speed="5"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="angry" />
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="CreateObj" class="101" pos="script"  />
+		<action name="CreateObj" class="102" pos="script"  />
+		<action name="CreateObj" class="103" pos="script"  />
+		<action name="CreateObj" class="104" pos="script"  />
+		<action name="CreateObj" class="105" pos="script"  />
+		<action name="CreateObj" class="106" pos="script"  />
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+</ActionList>
+
+<ActionList name="209" next="209" >
+		<action name="Say" say01="monunlimited10boss10"/>
+		<action name="Wait" time="2000"/>
+
+		<action name="Say" say01="monunlimited10boss11" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="Say" say01="monunlimited10boss12" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="Say" say01="monunlimited10boss13" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="Move" func="absolute" pos="13,4" timeout="1000"/>
+
+		<action name="Say" say01="monunlimited10boss07"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="-10"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="10"/>
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+
+		<action name="Say" say01="monunlimited10boss15" say02="monunlimited10boss14" say03="monunlimited10boss16" say04="" say05=""/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="10000"/>
+
+		<action name="Say" say01="monunlimited10boss08"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+
+		<action name="Say" say01="monunlimited10boss17" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="Say" say01="monunlimited10boss18" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="Say" say01="monunlimited10boss19" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+		<action name="Move" func="absolute" pos="1,8" timeout="1000"/>
+
+		<action name="Say" say01="monunlimited10boss07"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="10"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="-10"/>
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+
+		<action name="Say" say01="monunlimited10boss15" say02="monunlimited10boss14" say03="monunlimited10boss16" say04="" say05=""/>
+		<action name="pattern" func="free" event="chase" userdist="3" duration="10000"/>
+
+		<action name="Say" say01="monunlimited10boss08"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+
+</ActionList>
+
+<ActionList name="114" next="-1" >
+		<action name="Say" say01="monunlimited10bosshit2" say02="monunlimited10bosshit1"/>
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="-2"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="2"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="-2"/>
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"/>
+</ActionList>
+
+</ScriptObject>
+
+============================================================================
+============================================================================
+<!-- 1번째 : ghost1 -->
+<ScriptObject>
+
+	<InitInfo
+		type="BasicMon"
+		image="Game/MonGhost"
+		pos="4,3"
+		fromStart="0"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=0"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="monunlimited10mona1"/>
+		<action name="Wait" time="3000"/>
+		<action name="Say" say01="monunlimited10mona2"/>
+		<action name="Wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="Say" say01="monunlimited10mona3" say02="monunlimited10mona4" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="monunlimited10mona5" say02="monunlimited10mona6" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="Wait" time="2000"/>
+		<action name="SetState" speed="5"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="SetState" speed="3"/>
+	</ActionList>
+
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="monunlimited10monuserdeada6"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+============================================================================
+<!-- 2번째 : ghost2 -->
+<ScriptObject>
+
+	<InitInfo
+		type="BasicMon"
+		image="Game/MonGhost"
+		pos="10,3"
+		fromStart="0"
+		class="102"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=0"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="monunlimited10mona1"/>
+		<action name="Wait" time="3000"/>
+		<action name="Say" say01="monunlimited10mona2"/>
+		<action name="Wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="Say" say01="monunlimited10mona3" say02="monunlimited10mona4" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="monunlimited10mona5" say02="monunlimited10mona6" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="Wait" time="2000"/>
+		<action name="SetState" speed="5"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="SetState" speed="3"/>
+	</ActionList>
+
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="monunlimited10monuserdeada6"/>
+	</ActionList>
+
+</ScriptObject>
+
+============================================================================
+<!-- 3번째 : ghost3 -->
+<ScriptObject>
+
+	<InitInfo
+		type="BasicMon"
+		image="Game/MonGhost"
+		pos="3,6"
+		fromStart="0"
+		class="103"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=0"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="monunlimited10mona1"/>
+		<action name="Wait" time="3000"/>
+		<action name="Say" say01="monunlimited10mona2"/>
+		<action name="Wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="Say" say01="monunlimited10monb1" say02="monunlimited10monb2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="monunlimited10mona5" say02="monunlimited10mona6" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="Wait" time="2000"/>
+		<action name="SetState" speed="7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="SetState" speed="3"/>
+	</ActionList>
+
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="monunlimited10monb3"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+============================================================================
+<!-- 4번째 : ghost4 -->
+<ScriptObject>
+
+	<InitInfo
+		type="BasicMon"
+		image="Game/MonGhost"
+		pos="11,6"
+		fromStart="0"
+		class="104"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=0"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="monunlimited10mona1"/>
+		<action name="Wait" time="3000"/>
+		<action name="Say" say01="monunlimited10mona2"/>
+		<action name="Wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="Say" say01="monunlimited10monb1" say02="monunlimited10monb2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="monunlimited10mona5" say02="monunlimited10mona6" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="Wait" time="2000"/>
+		<action name="SetState" speed="7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="SetState" speed="3"/>
+	</ActionList>
+
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="monunlimited10monb3"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+============================================================================
+<!-- 5번째 : ghost5 -->
+<ScriptObject>
+
+	<InitInfo
+		type="BasicMon"
+		image="Game/MonGhost"
+		pos="4,9"
+		fromStart="0"
+		class="105"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=0"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="monunlimited10mona1"/>
+		<action name="Wait" time="3000"/>
+		<action name="Say" say01="monunlimited10mona2"/>
+		<action name="Wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="Say" say01="monunlimited10mona3" say02="monunlimited10mona4" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="monunlimited10mona5" say02="monunlimited10mona6" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="Wait" time="2000"/>
+		<action name="SetState" speed="5"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="SetState" speed="3"/>
+	</ActionList>
+
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="monunlimited10monuserdeada6"/>
+	</ActionList>
+
+
+
+
+</ScriptObject>
+
+============================================================================
+<!-- 6번째 : ghost6 -->
+<ScriptObject>
+
+	<InitInfo
+		type="BasicMon"
+		image="Game/MonGhost"
+		pos="10,9"
+		fromStart="0"
+		class="106"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=0"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="monunlimited10mona1"/>
+		<action name="Wait" time="3000"/>
+		<action name="Say" say01="monunlimited10mona2"/>
+		<action name="Wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="Say" say01="monunlimited10mona3" say02="monunlimited10mona4" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="monunlimited10mona5" say02="monunlimited10mona6" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		<action name="Wait" time="2000"/>
+		<action name="SetState" speed="5"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="SetState" speed="3"/>
+	</ActionList>
+
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="monunlimited10monuserdeada6"/>
+	</ActionList>
+
+
+
+</ScriptObject>
+
+
+
+
+
+============================================================================
+
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+ 

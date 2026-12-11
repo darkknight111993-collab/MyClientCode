@@ -1,0 +1,182 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="3"
+    bgm="Mp3/npc"
+  />
+
+#RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	#맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	#count  = 통로숫자
+	<MoveMap count  = 2>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		 <Move00  Dir = "down" rtLeft = 1 rtTop = 11 rtWidth = 3 rtHeight = 1
+				StartPosX00 = 1 StartPosY00 = 10
+				StartPosX01 = 3 StartPosY01 = 10
+				StartPosX02 = 1 StartPosY02 = 9
+				StartPosX03 = 3 StartPosY03 = 9/>
+		 <Move01  Dir = "up" rtLeft = 21 rtTop = 0 rtWidth = 3 rtHeight = 1
+				StartPosX00 = 21 StartPosY00 = 1
+				StartPosX01 = 23 StartPosY01 = 1
+				StartPosX02 = 21 StartPosY02 = 2
+				StartPosX03 = 23 StartPosY03 = 2/>
+	</MoveMap>
+
+	#아이템 드롭 확률 정의
+	<MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+#StageClearScript
+  <StageClearScript>
+
+#몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+# 작은 아이스몬 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="5,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="8,5"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="19,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 04
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Normal">
+        <OverrideInitInfo pos="1,2"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="7,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 06
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="8,8"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 07
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Normal">
+        <OverrideInitInfo pos="5,6"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 08
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Normal">
+        <OverrideInitInfo pos="17,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 09
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="16,5"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="16,8"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Normal">
+        <OverrideInitInfo pos="19,6"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 12
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Normal">
+        <OverrideInitInfo pos="23,7"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 13
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="10,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 14
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="14,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 15
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="10,2"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 16
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="14,2"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 17
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="12,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 17
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="3,1"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 05-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="13,6"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 05-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="11,6"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 05-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="12,7"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 05-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="12,6"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 05-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="11,7"/>
+      </ScriptObjectTemplate>
+
+# 작은 아이스몬 05-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="13,7"/>
+      </ScriptObjectTemplate>
+
+
+# 큰 아이스몬 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="12,4" class="2"/>
+      </ScriptObjectTemplate>
+
+# 큰 아이스몬 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_00" monAction="MapScriptTemplate/MonAction_03_SM_MonIce_Wait">
+        <OverrideInitInfo pos="12,9" class="2"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

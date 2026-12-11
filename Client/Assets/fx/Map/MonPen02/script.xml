@@ -1,0 +1,1117 @@
+<?xml version="1.0" ?>
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,0" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="right" func="relative" len="1" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,0" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="left" func="relative" len="1" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1"
+			pos="4,12" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="right" func="relative" len="2" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,12" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="left" func="relative" len="2" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,4" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="left" func="relative" len="1" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,8" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="left" func="relative" len="1" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,4" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="right" func="relative" len="1" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,8" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action direction="right" func="relative" len="1" name="move" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedC3" say01="NPpen02SelfbeLockedC2" say02="NPpen02SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedC3" say01="NPpen02UserbeLockedC3" say02="NPpen02UserbeLockedC1" say03="NPpen02UserbeLockedC1" say04="NPpen02UserbeLockedC2" say05="NPpen02UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadC2" say01="NPpen02SelfDeadC2" say02="NPpen02SelfDeadC1" say03="NPpen02SelfDeadC1" say04="NPpen02SelfDeadC3" say05="NPpen02SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadC3" say01="NPpen02MonDeadC2" say02="NPpen02MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadC2" say01="NPpen02UserDeadC3" say02="NPpen02UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseC2" say01="NPpen02SelfReleaseC3" say02="NPpen02SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseC2" say01="NPpen02UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedD2" say01="NPpen02SelfbeLockedD1" say02="NPpen02SelfbeLockedD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+                    <Action name="say" say00="NPpen02MonbeLockedD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedD3" say01="NPpen02UserbeLockedD1" say02="NPpen02UserbeLockedD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadD3" say01="NPpen02SelfDeadD2" say02="NPpen02SelfDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadD2" say01="NPpen02MonDeadD1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadD1" say01="NPpen02UserDeadD2" say02="NPpen02UserDeadD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseD1" say01="NPpen02SelfReleaseD3" say02="NPpen02SelfReleaseD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseD1" say01="NPpen02UserReleaseD2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedD2" say01="NPpen02SelfbeLockedD1" say02="NPpen02SelfbeLockedD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+                    <Action name="say" say00="NPpen02MonbeLockedD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedD3" say01="NPpen02UserbeLockedD1" say02="NPpen02UserbeLockedD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadD3" say01="NPpen02SelfDeadD2" say02="NPpen02SelfDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadD2" say01="NPpen02MonDeadD1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadD1" say01="NPpen02UserDeadD2" say02="NPpen02UserDeadD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseD1" say01="NPpen02SelfReleaseD3" say02="NPpen02SelfReleaseD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseD1" say01="NPpen02UserReleaseD2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,7" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedD2" say01="NPpen02SelfbeLockedD1" say02="NPpen02SelfbeLockedD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+                    <Action name="say" say00="NPpen02MonbeLockedD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedD3" say01="NPpen02UserbeLockedD1" say02="NPpen02UserbeLockedD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadD3" say01="NPpen02SelfDeadD2" say02="NPpen02SelfDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadD2" say01="NPpen02MonDeadD1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadD1" say01="NPpen02UserDeadD2" say02="NPpen02UserDeadD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseD1" say01="NPpen02SelfReleaseD3" say02="NPpen02SelfReleaseD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseD1" say01="NPpen02UserReleaseD2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,7" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="4000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="10000" event="chase" func="line" name="pattern" userDist="4"/>
+                </ActionList>
+
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="NPpen02SelfbeLockedD2" say01="NPpen02SelfbeLockedD1" say02="NPpen02SelfbeLockedD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+                    <Action name="say" say00="NPpen02MonbeLockedD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen02UserbeLockedD3" say01="NPpen02UserbeLockedD1" say02="NPpen02UserbeLockedD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen02SelfDeadD3" say01="NPpen02SelfDeadD2" say02="NPpen02SelfDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen02MonDeadD2" say01="NPpen02MonDeadD1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen02UserDeadD1" say01="NPpen02UserDeadD2" say02="NPpen02UserDeadD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen02SelfReleaseD1" say01="NPpen02SelfReleaseD3" say02="NPpen02SelfReleaseD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="NPpen02MonReleaseD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPpen02UserReleaseD1" say01="NPpen02UserReleaseD2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

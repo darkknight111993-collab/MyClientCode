@@ -1,0 +1,562 @@
+{
+  "schema_version": 1,
+  "description": "Du lieu 10 tai khoan ao de test full chuc nang client Boom Online khi chua co server.",
+  "channels": [
+    {"id": 1, "name": "Kenh Tan Thu 01", "type": 0, "current_users": 28, "max_users": 200},
+    {"id": 2, "name": "Kenh Tu Do 01 (Co Dien)", "type": 1, "current_users": 96, "max_users": 200},
+    {"id": 3, "name": "Kenh Dau Hang (Ladder)", "type": 2, "current_users": 42, "max_users": 200},
+    {"id": 4, "name": "Kenh San Boss / RPG Raid", "type": 3, "current_users": 64, "max_users": 200},
+    {"id": 5, "name": "Kenh Su Kien & LAN UDP", "type": 4, "current_users": 15, "max_users": 200}
+  ],
+  "guilds": {
+    "BoomVN Legends": {
+      "notice": "Chao mung den voi Bang BoomVN Legends! Tuyen thanh vien san Boss & Leo rank moi ngay.",
+      "messages": [
+        {"sender": "BazziPro", "body": "Toi nay 20h anh em tap trung san Boss Sand King nhe!", "tick": 10},
+        {"sender": "DizniLove", "body": "Da chuan bi san 10 Kim va Nhan Sam roi!", "tick": 25},
+        {"sender": "MosTank", "body": "Ai can keo AI Battle Lv.5 thi vao phong 102.", "tick": 40}
+      ]
+    },
+    "Toc Do VN": {
+      "notice": "Hoi nhung nguoi choi he toc do max + da bong + bao tay!",
+      "messages": [
+        {"sender": "SpeedUni", "body": "Uni max speed 9 an Mat Quy Do chay sieu nhanh!", "tick": 12},
+        {"sender": "EthiTrap", "body": "Test bay mang nhen + bom dieu khien cuc dinh.", "tick": 30}
+      ]
+    },
+    "Sieu Quai San Boss": {
+      "notice": "Chuyen tri Boss Golem, Sand King va RPG Raid do kho Kho.",
+      "messages": [
+        {"sender": "BossHunter", "body": "Nho mang theo Nhan Sam + Ban nhay de ne tia Boss.", "tick": 18}
+      ]
+    }
+  },
+  "accounts": [
+    {
+      "account_id": "test01",
+      "password": "123456",
+      "nickname": "BazziPro",
+      "role": "GM_VIP",
+      "test_scenario": "Full VIP (Bazzi): Max do, Pet cuu, Cap doi, Bang chu, Rank Cao Thu",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 1,
+      "preferred_map": "Patrit01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 4,
+      "pve_difficulty": 2,
+      "profile": {
+        "level": 45,
+        "exp": 3200,
+        "wins": 182,
+        "losses": 41,
+        "draws": 7,
+        "equipped_title_id": 101,
+        "status_message": "Chien than Bazzi - San sang 1v1!"
+      },
+      "currency": {
+        "lucci": 99999,
+        "cash": 5000
+      },
+      "ladder": {
+        "rating": 2280,
+        "wins": 95,
+        "losses": 18,
+        "draws": 3
+      },
+      "guild_name": "BoomVN Legends",
+      "couple": {
+        "partner_name": "DizniLove",
+        "ring_name": "Nhan Kim Cuong Vinh Cuu",
+        "love_points": 4850,
+        "days_together": 120
+      },
+      "friends": ["DizniLove", "BossHunter", "SpeedUni", "MosTank", "RichGacha"],
+      "inventory": [
+        {"item_id": 4001, "item_name": "Rescue Puppy Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2001, "item_name": "Mũ Thuyền Trưởng (A02)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2101, "item_name": "Áo Choàng Hải Tặc (A02)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2201, "item_name": "Kính Râm Ngôi Sao", "category": 1, "quantity": 1, "equip_slot": 4, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2002, "item_name": "Cánh Thiên Thần", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6001, "item_name": "Khung Hoàng Kim VIP", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6102, "item_name": "Cờ Chiến Thần", "category": 4, "quantity": 1, "equip_slot": 9, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 7001, "item_name": "Bóng Nước Sao Vàng", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 25, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 1002, "item_name": "Shield Pack", "category": 0, "quantity": 15, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 117, "count": 5},
+        {"item_code": 149, "count": 3},
+        {"item_code": 120, "count": 3},
+        {"item_code": 115, "count": 5},
+        {"item_code": 122, "count": 3}
+      ],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 1, "goal": 1, "reward_lucci": 300, "is_daily": true, "state": 1},
+        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 2, "goal": 3, "reward_lucci": 500, "is_daily": true, "state": 0},
+        {"id": 3, "title": "Ha guc Boss Golem", "progress": 0, "goal": 1, "reward_lucci": 1000, "is_daily": false, "state": 0}
+      ]
+    },
+    {
+      "account_id": "test02",
+      "password": "123456",
+      "nickname": "DizniLove",
+      "role": "PLAYER",
+      "test_scenario": "P2 ly tuong (Dizni): Co Pet Rong, Cap doi BazziPro, nhiem vu cho nhan thuong",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 2,
+      "preferred_map": "Village01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 3,
+      "pve_difficulty": 2,
+      "profile": {
+        "level": 32,
+        "exp": 1400,
+        "wins": 114,
+        "losses": 38,
+        "draws": 5,
+        "equipped_title_id": 102,
+        "status_message": "Co-op 2P cung BazziPro!"
+      },
+      "currency": {
+        "lucci": 24500,
+        "cash": 1200
+      },
+      "ladder": {
+        "rating": 1920,
+        "wins": 62,
+        "losses": 21,
+        "draws": 2
+      },
+      "guild_name": "BoomVN Legends",
+      "couple": {
+        "partner_name": "BazziPro",
+        "ring_name": "Nhan Kim Cuong Vinh Cuu",
+        "love_points": 4850,
+        "days_together": 120
+      },
+      "friends": ["BazziPro", "MosTank", "MaridFun"],
+      "inventory": [
+        {"item_id": 4002, "item_name": "Baby Dragon Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2007, "item_name": "Vương Miện Hoàng Gia", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2101, "item_name": "Áo Choàng Hải Tặc (A02)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2002, "item_name": "Cánh Thiên Thần", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": 30, "equipped": true, "locked": false},
+        {"item_id": 5003, "item_name": "Vòng Hào Quang Cầu Vồng", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6004, "item_name": "Khung Ngân Hà Tím", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 7002, "item_name": "Bóng Nước Trái Tim Hồng", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 12, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 117, "count": 4},
+        {"item_code": 123, "count": 2},
+        {"item_code": 149, "count": 2}
+      ],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 1, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 1},
+        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 3, "goal": 3, "reward_lucci": 400, "is_daily": true, "state": 1}
+      ]
+    },
+    {
+      "account_id": "test03",
+      "password": "123456",
+      "nickname": "NewbieDao",
+      "role": "NEWBIE",
+      "test_scenario": "Tan thu Lv.1 (Dao): It Lucci (500), kho trong, test mua hang thieu tien & len cap",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 0,
+      "preferred_map": "Village01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 1,
+      "pve_difficulty": 1,
+      "profile": {
+        "level": 1,
+        "exp": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "equipped_title_id": -1,
+        "status_message": "Moi tap choi Boom!"
+      },
+      "currency": {
+        "lucci": 500,
+        "cash": 0
+      },
+      "ladder": {
+        "rating": 1000,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0
+      },
+      "guild_name": "",
+      "couple": null,
+      "friends": ["BazziPro"],
+      "inventory": [],
+      "starter_belt": [],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran dau tien", "progress": 0, "goal": 1, "reward_lucci": 300, "is_daily": true, "state": 0},
+        {"id": 2, "title": "Choi 3 tran lam quen", "progress": 0, "goal": 3, "reward_lucci": 500, "is_daily": true, "state": 0}
+      ]
+    },
+    {
+      "account_id": "test04",
+      "password": "123456",
+      "nickname": "RichGacha",
+      "role": "VIP",
+      "test_scenario": "Dai gia 150k Lucci + 6 mon do chua deo: test Shop, Gachapon, ghep MagicBox",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 0,
+      "preferred_map": "Camp01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 2,
+      "pve_difficulty": 1,
+      "profile": {
+        "level": 18,
+        "exp": 650,
+        "wins": 44,
+        "losses": 29,
+        "draws": 2,
+        "equipped_title_id": 104,
+        "status_message": "Quay Gachapon & Ghep MagicBox!"
+      },
+      "currency": {
+        "lucci": 150000,
+        "cash": 9999
+      },
+      "ladder": {
+        "rating": 1450,
+        "wins": 25,
+        "losses": 15,
+        "draws": 1
+      },
+      "guild_name": "BoomVN Legends",
+      "couple": null,
+      "friends": ["BazziPro", "MaridFun"],
+      "inventory": [
+        {"item_id": 2001, "item_name": "Mũ Thuyền Trưởng (A02)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 2101, "item_name": "Áo Choàng Hải Tặc (A02)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 2002, "item_name": "Cánh Thiên Thần", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 6001, "item_name": "Khung Hoàng Kim VIP", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 7004, "item_name": "Bóng Nước Rồng Lửa", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 4001, "item_name": "Rescue Puppy Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 10, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 1002, "item_name": "Shield Pack", "category": 0, "quantity": 8, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 117, "count": 3},
+        {"item_code": 123, "count": 3}
+      ],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0},
+        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 1, "goal": 3, "reward_lucci": 400, "is_daily": true, "state": 0}
+      ]
+    },
+    {
+      "account_id": "test05",
+      "password": "123456",
+      "nickname": "BossHunter",
+      "role": "PVE_PRO",
+      "test_scenario": "Chuyen PvE Boss / RPG / AI Lv.5 (Kephi Lv.50): full tui item chu dong",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 5,
+      "preferred_map": "Forest01",
+      "preferred_mode": 5,
+      "ai_battle_tier": 5,
+      "pve_difficulty": 3,
+      "profile": {
+        "level": 50,
+        "exp": 8500,
+        "wins": 260,
+        "losses": 32,
+        "draws": 4,
+        "equipped_title_id": 105,
+        "status_message": "Chuyen san Boss Golem & Sand King!"
+      },
+      "currency": {
+        "lucci": 42000,
+        "cash": 1800
+      },
+      "ladder": {
+        "rating": 2050,
+        "wins": 74,
+        "losses": 19,
+        "draws": 2
+      },
+      "guild_name": "Sieu Quai San Boss",
+      "couple": null,
+      "friends": ["BazziPro", "MosTank", "SpeedUni"],
+      "inventory": [
+        {"item_id": 4002, "item_name": "Baby Dragon Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2005, "item_name": "Mũ Giáp Đấu Sĩ (A10)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2103, "item_name": "Áo Giáp Săn Boss (A10)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 5002, "item_name": "Cánh Lửa Phượng Hoàng", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6003, "item_name": "Khung Huyền Thoại Rực Lửa", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6101, "item_name": "Cờ Cao Thủ Đấu Hạng", "category": 4, "quantity": 1, "equip_slot": 9, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 7004, "item_name": "Bóng Nước Rồng Lửa", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 117, "count": 5},
+        {"item_code": 149, "count": 3},
+        {"item_code": 120, "count": 4},
+        {"item_code": 115, "count": 5},
+        {"item_code": 191, "count": 3},
+        {"item_code": 122, "count": 4}
+      ],
+      "quests": [
+        {"id": 1, "title": "Ha guc Boss Golem", "progress": 0, "goal": 1, "reward_lucci": 1000, "is_daily": true, "state": 0},
+        {"id": 2, "title": "Vuot AI Battle cap 5", "progress": 0, "goal": 1, "reward_lucci": 1200, "is_daily": false, "state": 0}
+      ]
+    },
+    {
+      "account_id": "test06",
+      "password": "123456",
+      "nickname": "SpeedUni",
+      "role": "PLAYER",
+      "test_scenario": "Nhan vat Uni (Max Speed 9): test toc do toi da, Nhan Sam Van Nam & Thu cuoi",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 4,
+      "preferred_map": "Patrit01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 3,
+      "pve_difficulty": 2,
+      "profile": {
+        "level": 27,
+        "exp": 1100,
+        "wins": 89,
+        "losses": 47,
+        "draws": 6,
+        "equipped_title_id": 106,
+        "status_message": "Toc do la tat ca!"
+      },
+      "currency": {
+        "lucci": 12800,
+        "cash": 350
+      },
+      "ladder": {
+        "rating": 1680,
+        "wins": 48,
+        "losses": 24,
+        "draws": 3
+      },
+      "guild_name": "Toc Do VN",
+      "couple": null,
+      "friends": ["EthiTrap", "BazziPro"],
+      "inventory": [
+        {"item_id": 2003, "item_name": "Mũ Tốc Độ (A06)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2102, "item_name": "Áo Đua Siêu Tốc (A06)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2202, "item_name": "Kính Chiến Thuật (A06)", "category": 1, "quantity": 1, "equip_slot": 4, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6002, "item_name": "Khung Ngọc Bích", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 7005, "item_name": "Bóng Nước Pha Lê Băng", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 6, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 153, "count": 2},
+        {"item_code": 117, "count": 3},
+        {"item_code": 120, "count": 3}
+      ],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0}
+      ]
+    },
+    {
+      "account_id": "test07",
+      "password": "123456",
+      "nickname": "EthiTrap",
+      "role": "PLAYER",
+      "test_scenario": "Chuyen bay & bom dieu khien (Ethi): mang san Mang Nhen, Chuoi, Dinh, Bom dieu khien",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 6,
+      "preferred_map": "Aqua01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 2,
+      "pve_difficulty": 2,
+      "profile": {
+        "level": 22,
+        "exp": 740,
+        "wins": 63,
+        "losses": 51,
+        "draws": 4,
+        "equipped_title_id": 107,
+        "status_message": "Can than dap phai bay cua tui nha!"
+      },
+      "currency": {
+        "lucci": 8400,
+        "cash": 200
+      },
+      "ladder": {
+        "rating": 1260,
+        "wins": 29,
+        "losses": 22,
+        "draws": 2
+      },
+      "guild_name": "Toc Do VN",
+      "couple": null,
+      "friends": ["SpeedUni", "MaridFun"],
+      "inventory": [
+        {"item_id": 2003, "item_name": "Mũ Tốc Độ (A06)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": 15, "equipped": true, "locked": false},
+        {"item_id": 2202, "item_name": "Kính Chiến Thuật (A06)", "category": 1, "quantity": 1, "equip_slot": 4, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6002, "item_name": "Khung Ngọc Bích", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 7003, "item_name": "Bóng Nước Đầu Lâu Hải Tặc", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 191, "count": 5},
+        {"item_code": 194, "count": 5},
+        {"item_code": 193, "count": 5},
+        {"item_code": 122, "count": 5},
+        {"item_code": 117, "count": 3}
+      ],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0},
+        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 2, "goal": 3, "reward_lucci": 400, "is_daily": true, "state": 0}
+      ]
+    },
+    {
+      "account_id": "test08",
+      "password": "123456",
+      "nickname": "MosTank",
+      "role": "PLAYER",
+      "test_scenario": "Ho tro Pet cuu + Khien (Mos Lv.38): Pet Cun tu cuu + Khien ca nhan & dong doi",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 7,
+      "preferred_map": "Patrit02",
+      "preferred_mode": 0,
+      "ai_battle_tier": 4,
+      "pve_difficulty": 2,
+      "profile": {
+        "level": 38,
+        "exp": 2100,
+        "wins": 135,
+        "losses": 55,
+        "draws": 9,
+        "equipped_title_id": 108,
+        "status_message": "Tanker bat tu - Co Pet cuu!"
+      },
+      "currency": {
+        "lucci": 19200,
+        "cash": 600
+      },
+      "ladder": {
+        "rating": 1810,
+        "wins": 58,
+        "losses": 27,
+        "draws": 4
+      },
+      "guild_name": "BoomVN Legends",
+      "couple": null,
+      "friends": ["BazziPro", "DizniLove", "BossHunter"],
+      "inventory": [
+        {"item_id": 4001, "item_name": "Rescue Puppy Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2005, "item_name": "Mũ Giáp Đấu Sĩ (A10)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 2103, "item_name": "Áo Giáp Săn Boss (A10)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6001, "item_name": "Khung Hoàng Kim VIP", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 7003, "item_name": "Bóng Nước Đầu Lâu Hải Tặc", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 1002, "item_name": "Shield Pack", "category": 0, "quantity": 10, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 123, "count": 5},
+        {"item_code": 152, "count": 3},
+        {"item_code": 117, "count": 4}
+      ],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 1, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 2}
+      ]
+    },
+    {
+      "account_id": "test09",
+      "password": "123456",
+      "nickname": "MaridFun",
+      "role": "PLAYER",
+      "test_scenario": "Edge-case kho do (Marid): Co vat pham het han (0 ngay) va vat pham dang khoa (locked)",
+      "banned": false,
+      "ban_reason": "",
+      "preferred_character_id": 3,
+      "preferred_map": "Patrit01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 2,
+      "pve_difficulty": 1,
+      "profile": {
+        "level": 12,
+        "exp": 320,
+        "wins": 22,
+        "losses": 19,
+        "draws": 3,
+        "equipped_title_id": -1,
+        "status_message": "Test item het han & khoa do!"
+      },
+      "currency": {
+        "lucci": 3200,
+        "cash": 100
+      },
+      "ladder": {
+        "rating": 1140,
+        "wins": 14,
+        "losses": 11,
+        "draws": 2
+      },
+      "guild_name": "",
+      "couple": null,
+      "friends": ["DizniLove", "RichGacha", "EthiTrap"],
+      "inventory": [
+        {"item_id": 2003, "item_name": "Expired Speed Cap (Hết hạn)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": 0, "equipped": false, "locked": false},
+        {"item_id": 1001, "item_name": "Locked Needle Pack (Đang khóa)", "category": 0, "quantity": 5, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": true},
+        {"item_id": 2103, "item_name": "Áo Giáp Săn Boss (Nhóm A10 - Khác nhóm Marid)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": 7, "equipped": true, "locked": false}
+      ],
+      "starter_belt": [
+        {"item_code": 117, "count": 2},
+        {"item_code": 115, "count": 2}
+      ],
+      "quests": [
+        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0}
+      ]
+    },
+    {
+      "account_id": "test10",
+      "password": "123456",
+      "nickname": "BannedBot",
+      "role": "BANNED",
+      "test_scenario": "Tai khoan bi khoa (banned=true): test chan dang nhap & thong bao loi",
+      "banned": true,
+      "ban_reason": "Tai khoan dang bi tam khoa de test tinh nang chan dang nhap.",
+      "preferred_character_id": 1,
+      "preferred_map": "Patrit01",
+      "preferred_mode": 0,
+      "ai_battle_tier": 1,
+      "pve_difficulty": 1,
+      "profile": {
+        "level": 9,
+        "exp": 120,
+        "wins": 8,
+        "losses": 27,
+        "draws": 1,
+        "equipped_title_id": -1,
+        "status_message": "Bi khoa"
+      },
+      "currency": {
+        "lucci": 1000,
+        "cash": 0
+      },
+      "ladder": {
+        "rating": 890,
+        "wins": 4,
+        "losses": 15,
+        "draws": 0
+      },
+      "guild_name": "",
+      "couple": null,
+      "friends": [],
+      "inventory": [],
+      "starter_belt": [],
+      "quests": []
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+<MonAction>
+	<TriggerTable>
+	<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger type="Appear"	ActionList="2"/>
+
+	</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+ 
+	<ActionList name="1" next="1">
+		<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=7,top=9,width=7,height=6"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=1,height=1"/>
+		<Action name="CreateObj" class="201" pos="script" />
+		<Action name="CreateObj" class="202" pos="script" />
+		<Action name="CreateObj" class="203" pos="script" />
+		<Action name="CreateObj" class="204" pos="script" />	
+		<Action name="CreateObj" class="205" pos="script" />
+		<Action name="CreateObj" class="206" pos="script" />
+		<Action name="CreateObj" class="207" pos="script" />
+		<Action name="CreateObj" class="208" pos="script" />
+		<Action name="CreateObj" class="209" pos="script" />
+		<Action name="CreateObj" class="210" pos="script" />
+		<Action name="CreateObj" class="211" pos="script" />
+		<Action name="CreateObj" class="212" pos="script" />
+		<Action name="SetState" disappear="true" />
+		<Action name="wait" time="2000"/>	
+	</ActionList>
+
+
+</MonAction>

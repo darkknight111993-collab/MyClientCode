@@ -1,0 +1,1365 @@
+<mapscript>
+
+
+	<mapscriptoption
+		playTime="120000"
+		gameEndWaitTime="5000"
+		bgm="Mp3/M_T_BossStage"
+		bgmExt01="Mp3/M_T_BossStage_Bridge,3000"
+		bgmExt02="Mp3/M_T_BossStage_Warning"
+
+		clearbonus01="200x1"
+		clearbonus02="100x2"
+		clearbonus03="50x10"
+		clearbonus04="20x20"
+		clearbonus05="10x40"
+
+	/>
+
+
+<StageClearScript>
+<ScriptObjects>
+
+<!-- 1번째 : 보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,12"
+		fromStart="1"
+		class="100"
+		boss="1"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=25,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=1,flames=1"
+		passType="Box=0,static=1,bomb=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/>  
+			<Trigger type="BossAnger" 		ActionList="109"/> 
+			<Trigger type="SelfDamaged" 	ActionList="114"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+			<action name="SetState" speed="8"/>
+			<action name="Wait" time="2000"/>
+			<action name="Say" say01="monturtle15boss01normal02"/>
+			<action name="Wait" time="2000"/>
+			<action name="Say" say01="monturtle15boss01normal07"/>
+			<action name="Wait" time="2000"/>
+	</ActionList>
+
+
+<ActionList name="1" next="1" >
+
+		<action name="move" func="absolute" pos="1,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal01"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="10,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal08"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="4,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal06"/>
+			<action name="Wait" time="1000"/>
+
+		<action name="move" func="absolute" pos="13,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal01"/>
+			<action name="Wait" time="1000"/>
+
+		<action name="move" func="absolute" pos="7,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal08"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="1,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal06"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="4,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal03"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="10,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal08"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="4,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal06"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="1,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal03"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="13,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal08"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="4,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal06"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="10,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal03"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="7,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal08"/>
+			<action name="Wait" time="1000"/>
+		<action name="move" func="absolute" pos="13,11" timeout="1000"/>
+			<action name="Say" say01="monturtle15boss01normal06"/>
+			<action name="Wait" time="1000"/>
+
+</ActionList>
+    
+<ActionList name="101" next="101" >
+		<action name="Say" say01="monturtle15boss01lock01"/>
+</ActionList>
+
+<ActionList name="109" next="-1" >
+		<action name="Say" say01="monturtle15boss01normal04"/>
+</ActionList>
+
+<ActionList name="114" next="-1" >
+		<action name="Say" say01="monturtle15boss01normal05"/>
+</ActionList>
+
+</ScriptObject>
+
+============================================================================
+
+
+
+<!-- 2번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="10000">
+			<Trigger type="Default" 		ActionList="3"/> 
+		</Time>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="30000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="70000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="90000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="110000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="3" next="2" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+
+		<action name="CreateObj" class="201" pos00="1,2"/>
+
+	</ActionList>
+
+	<ActionList name="0" next="1" >
+
+		<action name="CreateObj" class="101" pos00="1,2"/>
+
+	</ActionList>
+
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+
+
+</ScriptObject>
+
+
+<!-- 2번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="10000">
+			<Trigger type="Default" 		ActionList="3"/> 
+		</Time>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="30000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="70000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="90000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="110000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="3" next="2" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+
+		<action name="CreateObj" class="201" pos00="4,2"/>
+
+	</ActionList>
+
+	<ActionList name="0" next="1" >
+
+		<action name="CreateObj" class="101" pos00="4,2"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+
+</ScriptObject>
+
+
+<!-- 2번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="10000">
+			<Trigger type="Default" 		ActionList="3"/> 
+		</Time>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="30000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="70000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="90000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="110000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="3" next="2" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+
+		<action name="CreateObj" class="201" pos00="7,2"/>
+
+	</ActionList>
+
+	<ActionList name="0" next="1" >
+
+		<action name="CreateObj" class="101" pos00="7,2"/>
+
+	</ActionList>
+
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 2번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="10000">
+			<Trigger type="Default" 		ActionList="3"/> 
+		</Time>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="30000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="70000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="90000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="110000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="3" next="2" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+
+		<action name="CreateObj" class="201" pos00="10,2"/>
+
+	</ActionList>
+
+	<ActionList name="0" next="1" >
+
+		<action name="CreateObj" class="101" pos00="10,2"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+
+
+</ScriptObject>
+
+
+<!-- 2번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="10000">
+			<Trigger type="Default" 		ActionList="3"/> 
+		</Time>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="30000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="70000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="90000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="110000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="3" next="2" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+
+		<action name="CreateObj" class="201" pos00="13,2"/>
+
+	</ActionList>
+
+	<ActionList name="0" next="1" >
+
+		<action name="CreateObj" class="101" pos00="13,2"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+
+		<action name="Wait" time="20000"/>
+
+	</ActionList>
+
+
+
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="down" pos="1,3" power="6"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="Wait" time="1000"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="down" pos="4,3" power="6"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="Wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="down" pos="7,3" power="6"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="Wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="down" pos="10,3" power="6"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="Wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 3번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="down" pos="13,3" power="6"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="Wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 4번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="2000">
+			<Trigger type="Default" 		ActionList="2"/> 
+		</Time>
+		<Time until="4000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="6000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="8000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="10000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="12000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="14000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="16000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="18000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="22000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="24000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="26000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="28000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="30000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="32000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="34000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="36000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="38000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="42000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="44000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="46000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="48000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="52000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="54000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="56000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="58000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="62000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="64000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="66000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="68000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="70000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="72000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="74000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="76000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="78000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="82000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="84000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="86000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="88000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="90000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="92000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="94000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="96000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="98000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="102000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="104000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="106000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="108000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="110000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="112000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="114000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="116000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+		<Time until="118000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="200000">
+			<Trigger type="Default" 		ActionList="10"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+
+		<action name="Wait" time="1000"/>
+
+	</ActionList>
+
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="right" pos="0,2" power="14"/>
+		<action name="Wait" time="850"/>
+<!--
+		<Action name="attack" func="directionDest" direction="right" pos="0,2" power="14"/>
+-->
+	</ActionList>
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="1500"/>
+	</ActionList>
+
+
+	<ActionList name="10" next="11" >
+
+		<action name="Wait" time="1000"/>
+
+	</ActionList>
+
+	<ActionList name="11" next="12" >
+		<Action name="attack" func="directionDest" direction="left" pos="14,2" power="14"/>
+		<action name="Wait" time="850"/>
+<!--
+		<Action name="attack" func="directionDest" direction="left" pos="14,2" power="14"/>
+-->
+	</ActionList>
+
+	<ActionList name="12" next="12" >
+		<action name="Wait" time="1500"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 4번째 : 히든보스님 -->
+<!--
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="2000">
+			<Trigger type="Default" 		ActionList="2"/> 
+		</Time>
+		<Time until="4000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="6000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="8000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="10000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="12000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="14000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="16000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="18000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="20000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="22000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="24000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="26000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="28000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="30000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="32000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="34000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="36000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="38000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="40000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="42000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="44000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="46000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="48000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="52000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="54000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="56000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="58000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="60000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="62000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="64000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="66000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="68000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="70000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="72000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="74000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="76000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="78000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="82000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="84000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="86000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="88000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="90000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="92000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="94000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="96000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="98000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="102000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="104000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="106000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="108000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="110000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="112000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="114000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="116000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="118000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+		<Time until="200000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Wait" time="1000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="right" pos="0,2" power="6"/>
+		<action name="Wait" time="850"/>
+		<Action name="attack" func="directionDest" direction="right" pos="0,2" power="6"/>
+	</ActionList>
+
+
+	<ActionList name="2" next="2" >
+		<action name="Wait" time="5000"/>
+	</ActionList>
+
+
+</ScriptObject>
+-->
+
+
+# 스노우몬 해파리01
+            <ScriptObject>
+			<InitInfo 
+				boss="false" 
+				centerBase="20,19"
+				chatPos="21,48"
+				class="101"
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="false" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish1"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=5600,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="2,10" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+			<Action name="SetState" selflock="true"/>
+			<Action name="wait" time="10000"/>
+                </ActionList>
+
+</ScriptObject>
+
+
+# 스노우몬 해파리01
+            <ScriptObject>
+			<InitInfo 
+				boss="false" 
+				centerBase="20,19"
+				chatPos="21,48"
+				class="201"
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="false" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish1"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=3800,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="2,10" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+			<Action name="SetState" selflock="true"/>
+			<Action name="wait" time="10000"/>
+                </ActionList>
+
+</ScriptObject>
+
+
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+
+ 

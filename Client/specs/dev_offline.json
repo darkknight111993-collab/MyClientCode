@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "extends": "res://specs/modes/mode_normal.json",
+  "rng_seed": 12345,
+  "map": {
+    "map_path": "res://Assets/fx/Map/Aqua01/map.json",
+    "enable_monsters": false
+  },
+  "mode": {
+    "mode_id": "MODE_NORMAL",
+    "time_limit_sec": 180
+  },
+  "participants": [
+    {
+      "slot_id": 0,
+      "team_color": "TEAM_RED",
+      "controller": "LOCAL_HUMAN",
+      "character_id": 0,
+      "bomb_object_id": 4,
+      "spawn_index": 0,
+      "loadout": [
+        "ITEM_NIDDLE",
+        "ITEM_SHIELD"
+      ],
+      "cosmetics": {
+        "bomb_deco": null,
+        "avatar_deco": [],
+        "char_deco": [],
+        "emotes": []
+      }
+    }
+  ]
+}

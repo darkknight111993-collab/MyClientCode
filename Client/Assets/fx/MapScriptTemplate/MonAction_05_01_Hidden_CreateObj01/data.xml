@@ -1,0 +1,61 @@
+<MonAction>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			
+		</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="setState" trigger="false"/>
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=1,height=1"/>
+			<Action name="wait" time="20000"/>
+			<Action name="CreateObj" class="501" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="501" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="501" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="501" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="501" pos="script"/>
+			<Action name="wait" time="10000"/>
+
+			<Action name="CreateObj" class="502" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="502" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="502" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="502" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="502" pos="script"/>
+			<Action name="wait" time="10000"/>
+
+			<Action name="CreateObj" class="503" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="503" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="503" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="503" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="503" pos="script"/>
+			<Action name="wait" time="10000"/>
+
+			<Action name="CreateObj" class="504" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="504" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="504" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="504" pos="script"/>
+			<Action name="wait" time="800"/>
+			<Action name="CreateObj" class="504" pos="script"/>
+			<Action name="wait" time="10000"/>
+
+		</ActionList>
+
+
+</MonAction>

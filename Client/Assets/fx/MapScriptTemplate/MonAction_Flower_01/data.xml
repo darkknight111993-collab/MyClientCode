@@ -1,0 +1,40 @@
+<MonAction>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=15"/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setTriggerOption" trigger="approach" option="type=straight,dist=0"/>
+		<Action name="Say" say01=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1500"/>
+		<Action name="Say" say01="" say02="MonS2Fire02Approach18" say03="" say04=""/>
+		<Action name="createmonmissile" missiletype="2" angle="180" rotate="0" damage="1" speed="3" maxmovelen="400" accel="0.15"/>
+		<Action name="wait" time="3000"/>
+		<Action name="Say" say01="MonS2Fire02Approach16" say02="MonS2Fire02Approach17" say03="" say04=""/>
+		<Action name="createmonmissile" missiletype="2" angle="180" rotate="0" damage="1" speed="3" maxmovelen="400" accel="0.15"/>
+		<Action name="wait" time="1500"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="" say02="" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Fire02SelfDie02" say02="MonS2Fire02SelfDie08" say03="" say04=""/>
+        </ActionList>	
+
+
+</MonAction>

@@ -1,0 +1,28 @@
+# @orig_class: CGuildInfoWnd
+# @status: done
+class_name GuildInfoWnd
+extends UIDialog
+
+var guild_id: int = 0
+var guild_name: String = ""
+var guild_points: int = 0
+var guild_rank: int = 0
+var notice_text: String = ""
+
+
+# @orig_method: 0x0083C32F CGuildInfoWnd::CGuildInfoWnd
+func _init() -> void:
+	super._init()
+	guild_id = 0
+	guild_name = ""
+	guild_points = 0
+	guild_rank = 0
+	notice_text = ""
+
+
+func update_info(p_id: int, p_name: String, p_points: int, p_rank: int, p_notice: String = "") -> void:
+	guild_id = p_id
+	guild_name = p_name
+	guild_points = maxi(p_points, 0)
+	guild_rank = maxi(p_rank, 0)
+	notice_text = p_notice

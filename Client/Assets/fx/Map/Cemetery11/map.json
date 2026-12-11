@@ -1,0 +1,895 @@
+{
+ "version": 1000,
+ "h1": 8,
+ "h2": 1,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  8,
+  1,
+  15,
+  13,
+  8,
+  14,
+  0,
+  0,
+  0,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "spawns": [
+  [
+   1,
+   1
+  ],
+  [
+   13,
+   1
+  ],
+  [
+   1,
+   12
+  ],
+  [
+   14,
+   11
+  ],
+  [
+   1,
+   7
+  ],
+  [
+   13,
+   7
+  ],
+  [
+   8,
+   4
+  ],
+  [
+   6,
+   9
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1592,
+    "object": 1635
+   },
+   {
+    "ground": 1593,
+    "object": 1615
+   },
+   {
+    "ground": 1594,
+    "object": 1634
+   },
+   {
+    "ground": 1593,
+    "object": 1616
+   },
+   {
+    "ground": 1592,
+    "object": 1635
+   },
+   {
+    "ground": 1593,
+    "object": 1615
+   },
+   {
+    "ground": 1592,
+    "object": 1634
+   },
+   {
+    "ground": 1593,
+    "object": 1616
+   },
+   {
+    "ground": 1592,
+    "object": 1635
+   },
+   {
+    "ground": 1605,
+    "object": 1615
+   },
+   {
+    "ground": 1592,
+    "object": 1634
+   },
+   {
+    "ground": 1572,
+    "object": 1545
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1573,
+    "object": 1545
+   },
+   {
+    "ground": 1592,
+    "object": 1616
+   }
+  ],
+  [
+   {
+    "ground": 1575,
+    "object": 1545
+   },
+   {
+    "ground": 1576,
+    "object": -1
+   },
+   {
+    "ground": 1575,
+    "object": 1544
+   },
+   {
+    "ground": 1576,
+    "object": -1
+   },
+   {
+    "ground": 1575,
+    "object": 1545
+   },
+   {
+    "ground": 1576,
+    "object": -1
+   },
+   {
+    "ground": 1575,
+    "object": 1545
+   },
+   {
+    "ground": 1576,
+    "object": 1544
+   },
+   {
+    "ground": 1567,
+    "object": 1545
+   },
+   {
+    "ground": 1594,
+    "object": 1616
+   },
+   {
+    "ground": 1595,
+    "object": 1615
+   },
+   {
+    "ground": 1571,
+    "object": -1
+   },
+   {
+    "ground": 1591,
+    "object": 1543
+   },
+   {
+    "ground": 1574,
+    "object": -1
+   },
+   {
+    "ground": 1595,
+    "object": 1635
+   }
+  ],
+  [
+   {
+    "ground": 1588,
+    "object": 1629
+   },
+   {
+    "ground": 1607,
+    "object": 1542
+   },
+   {
+    "ground": 1590,
+    "object": 1629
+   },
+   {
+    "ground": 1613,
+    "object": 1543
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1591,
+    "object": 1542
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1573,
+    "object": -1
+   },
+   {
+    "ground": 1596,
+    "object": 1639
+   },
+   {
+    "ground": 1597,
+    "object": -1
+   },
+   {
+    "ground": 1572,
+    "object": 1545
+   },
+   {
+    "ground": 1589,
+    "object": 1629
+   },
+   {
+    "ground": 1573,
+    "object": 1544
+   },
+   {
+    "ground": 1597,
+    "object": 1615
+   }
+  ],
+  [
+   {
+    "ground": 1577,
+    "object": 1545
+   },
+   {
+    "ground": 1578,
+    "object": -1
+   },
+   {
+    "ground": 1577,
+    "object": 1544
+   },
+   {
+    "ground": 1578,
+    "object": -1
+   },
+   {
+    "ground": 1577,
+    "object": 1545
+   },
+   {
+    "ground": 1578,
+    "object": -1
+   },
+   {
+    "ground": 1583,
+    "object": 1545
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1573,
+    "object": 1545
+   },
+   {
+    "ground": 1592,
+    "object": 1615
+   },
+   {
+    "ground": 1603,
+    "object": 1616
+   },
+   {
+    "ground": 1571,
+    "object": -1
+   },
+   {
+    "ground": 1613,
+    "object": 1542
+   },
+   {
+    "ground": 1574,
+    "object": -1
+   },
+   {
+    "ground": 1595,
+    "object": 1634
+   }
+  ],
+  [
+   {
+    "ground": 1592,
+    "object": 1615
+   },
+   {
+    "ground": 1593,
+    "object": 1635
+   },
+   {
+    "ground": 1600,
+    "object": 1616
+   },
+   {
+    "ground": 1593,
+    "object": 1634
+   },
+   {
+    "ground": 1599,
+    "object": 1615
+   },
+   {
+    "ground": 1593,
+    "object": 1635
+   },
+   {
+    "ground": 1572,
+    "object": -1
+   },
+   {
+    "ground": 1587,
+    "object": 1543
+   },
+   {
+    "ground": 1573,
+    "object": -1
+   },
+   {
+    "ground": 1593,
+    "object": 1638
+   },
+   {
+    "ground": 1592,
+    "object": -1
+   },
+   {
+    "ground": 1572,
+    "object": 1544
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1573,
+    "object": 1545
+   },
+   {
+    "ground": 1592,
+    "object": 1616
+   }
+  ],
+  [
+   {
+    "ground": 1593,
+    "object": 1634
+   },
+   {
+    "ground": 1568,
+    "object": -1
+   },
+   {
+    "ground": 1575,
+    "object": 1545
+   },
+   {
+    "ground": 1575,
+    "object": -1
+   },
+   {
+    "ground": 1575,
+    "object": 1545
+   },
+   {
+    "ground": 1575,
+    "object": -1
+   },
+   {
+    "ground": 1586,
+    "object": 1545
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1585,
+    "object": 1544
+   },
+   {
+    "ground": 1575,
+    "object": -1
+   },
+   {
+    "ground": 1575,
+    "object": 1545
+   },
+   {
+    "ground": 1586,
+    "object": -1
+   },
+   {
+    "ground": 1612,
+    "object": 1543
+   },
+   {
+    "ground": 1574,
+    "object": -1
+   },
+   {
+    "ground": 1593,
+    "object": 1635
+   }
+  ],
+  [
+   {
+    "ground": 1592,
+    "object": 1616
+   },
+   {
+    "ground": 1571,
+    "object": 1545
+   },
+   {
+    "ground": 1589,
+    "object": 1629
+   },
+   {
+    "ground": 1587,
+    "object": 1542
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1610,
+    "object": 1543
+   },
+   {
+    "ground": 1589,
+    "object": 1629
+   },
+   {
+    "ground": 1590,
+    "object": 1631
+   },
+   {
+    "ground": 1591,
+    "object": 1629
+   },
+   {
+    "ground": 1611,
+    "object": 1543
+   },
+   {
+    "ground": 1589,
+    "object": 1629
+   },
+   {
+    "ground": 1587,
+    "object": 1542
+   },
+   {
+    "ground": 1591,
+    "object": 1629
+   },
+   {
+    "ground": 1573,
+    "object": 1544
+   },
+   {
+    "ground": 1592,
+    "object": 1615
+   }
+  ],
+  [
+   {
+    "ground": 1595,
+    "object": 1635
+   },
+   {
+    "ground": 1572,
+    "object": -1
+   },
+   {
+    "ground": 1606,
+    "object": 1543
+   },
+   {
+    "ground": 1584,
+    "object": -1
+   },
+   {
+    "ground": 1577,
+    "object": 1545
+   },
+   {
+    "ground": 1578,
+    "object": -1
+   },
+   {
+    "ground": 1583,
+    "object": -1
+   },
+   {
+    "ground": 1587,
+    "object": 1542
+   },
+   {
+    "ground": 1584,
+    "object": 1545
+   },
+   {
+    "ground": 1577,
+    "object": -1
+   },
+   {
+    "ground": 1577,
+    "object": 1544
+   },
+   {
+    "ground": 1577,
+    "object": -1
+   },
+   {
+    "ground": 1577,
+    "object": 1545
+   },
+   {
+    "ground": 1570,
+    "object": -1
+   },
+   {
+    "ground": 1593,
+    "object": 1634
+   }
+  ],
+  [
+   {
+    "ground": 1592,
+    "object": 1615
+   },
+   {
+    "ground": 1571,
+    "object": 1544
+   },
+   {
+    "ground": 1590,
+    "object": 1629
+   },
+   {
+    "ground": 1574,
+    "object": 1545
+   },
+   {
+    "ground": 1592,
+    "object": 1639
+   },
+   {
+    "ground": 1596,
+    "object": -1
+   },
+   {
+    "ground": 1571,
+    "object": 1545
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1573,
+    "object": 1544
+   },
+   {
+    "ground": 1593,
+    "object": 1635
+   },
+   {
+    "ground": 1599,
+    "object": 1616
+   },
+   {
+    "ground": 1598,
+    "object": 1634
+   },
+   {
+    "ground": 1592,
+    "object": 1615
+   },
+   {
+    "ground": 1596,
+    "object": 1635
+   },
+   {
+    "ground": 1592,
+    "object": 1616
+   }
+  ],
+  [
+   {
+    "ground": 1593,
+    "object": 1634
+   },
+   {
+    "ground": 1572,
+    "object": -1
+   },
+   {
+    "ground": 1612,
+    "object": 1542
+   },
+   {
+    "ground": 1573,
+    "object": -1
+   },
+   {
+    "ground": 1593,
+    "object": 1615
+   },
+   {
+    "ground": 1592,
+    "object": 1616
+   },
+   {
+    "ground": 1572,
+    "object": -1
+   },
+   {
+    "ground": 1591,
+    "object": 1543
+   },
+   {
+    "ground": 1585,
+    "object": -1
+   },
+   {
+    "ground": 1576,
+    "object": 1545
+   },
+   {
+    "ground": 1575,
+    "object": -1
+   },
+   {
+    "ground": 1576,
+    "object": 1544
+   },
+   {
+    "ground": 1575,
+    "object": -1
+   },
+   {
+    "ground": 1576,
+    "object": 1545
+   },
+   {
+    "ground": 1575,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1601,
+    "object": 1616
+   },
+   {
+    "ground": 1571,
+    "object": 1545
+   },
+   {
+    "ground": 1589,
+    "object": 1629
+   },
+   {
+    "ground": 1574,
+    "object": 1544
+   },
+   {
+    "ground": 1592,
+    "object": 1638
+   },
+   {
+    "ground": 1593,
+    "object": -1
+   },
+   {
+    "ground": 1572,
+    "object": 1545
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1590,
+    "object": 1542
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1609,
+    "object": 1543
+   },
+   {
+    "ground": 1589,
+    "object": 1629
+   },
+   {
+    "ground": 1587,
+    "object": 1542
+   },
+   {
+    "ground": 1590,
+    "object": 1629
+   },
+   {
+    "ground": 1608,
+    "object": 1543
+   }
+  ],
+  [
+   {
+    "ground": 1593,
+    "object": 1635
+   },
+   {
+    "ground": 1572,
+    "object": -1
+   },
+   {
+    "ground": 1590,
+    "object": 1543
+   },
+   {
+    "ground": 1573,
+    "object": -1
+   },
+   {
+    "ground": 1593,
+    "object": 1616
+   },
+   {
+    "ground": 1604,
+    "object": 1615
+   },
+   {
+    "ground": 1569,
+    "object": -1
+   },
+   {
+    "ground": 1578,
+    "object": 1544
+   },
+   {
+    "ground": 1577,
+    "object": -1
+   },
+   {
+    "ground": 1578,
+    "object": 1545
+   },
+   {
+    "ground": 1577,
+    "object": -1
+   },
+   {
+    "ground": 1578,
+    "object": 1544
+   },
+   {
+    "ground": 1577,
+    "object": -1
+   },
+   {
+    "ground": 1578,
+    "object": 1545
+   },
+   {
+    "ground": 1577,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1592,
+    "object": 1615
+   },
+   {
+    "ground": 1571,
+    "object": -1
+   },
+   {
+    "ground": 1587,
+    "object": 1629
+   },
+   {
+    "ground": 1574,
+    "object": -1
+   },
+   {
+    "ground": 1592,
+    "object": 1635
+   },
+   {
+    "ground": 1596,
+    "object": 1616
+   },
+   {
+    "ground": 1592,
+    "object": 1634
+   },
+   {
+    "ground": 1593,
+    "object": 1615
+   },
+   {
+    "ground": 1597,
+    "object": 1635
+   },
+   {
+    "ground": 1593,
+    "object": 1616
+   },
+   {
+    "ground": 1592,
+    "object": 1634
+   },
+   {
+    "ground": 1593,
+    "object": 1615
+   },
+   {
+    "ground": 1592,
+    "object": 1635
+   },
+   {
+    "ground": 1602,
+    "object": 1616
+   },
+   {
+    "ground": 1594,
+    "object": 1634
+   }
+  ]
+ ],
+ "after_grid_index": 426,
+ "items": [
+  {
+   "name": "Drill",
+   "weight": 600
+  },
+  {
+   "name": "Camouflage",
+   "weight": 500
+  },
+  {
+   "name": "Spring",
+   "weight": 500
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "bgm": "fx/MP3/Cemetery/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/Cemetery/sound.ogg"
+ },
+ "mask": 3614594536
+}

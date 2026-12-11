@@ -1,0 +1,529 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="10"
+    bgm="Mp3/npc"
+  />
+
+#RPGScr ipt=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	#맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	#count  = 통로숫자
+	<MoveMap count  = 2>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+
+		 <Move00  Dir = "up" rtLeft = 2 rtTop = 0 rtWidth = 3 rtHeight = 1
+				StartPosX00 = 2 StartPosY00 = 1
+				StartPosX01 = 4 StartPosY01 = 1
+				StartPosX02 = 2 StartPosY02 = 2
+				StartPosX03 = 4 StartPosY03 = 2/>
+		 <Move01  Dir = "right" rtLeft = 24 rtTop = 3 rtWidth = 1 rtHeight = 3
+				StartPosX00 = 23 StartPosY00 = 3
+				StartPosX01 = 23 StartPosY01 = 5
+				StartPosX02 = 22 StartPosY02 = 3
+				StartPosX03 = 22 StartPosY03 = 5/>
+	</MoveMap>
+
+	#아이템 드롭 확률 정의
+	<MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+#StageClearScript
+  <StageClearScript>
+
+#몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+
+
+
+# 히든물개 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="5,2"class="1101"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="10000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+# 히든물개 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="1,10"class="1102"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="10000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+# 히든물개 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="5,18"class="1103"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="15000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+
+
+
+# 히든물개 02-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="13,22"class="1111"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="10000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+# 히든물개 02-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="21,18"class="1112"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="10000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+# 히든물개 02-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="17,10"class="1113"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="5000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+
+
+# 히든물개 03-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="13,2"class="1121"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="5000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+# 히든물개 03-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="21,2"class="1122"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="5000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+
+# 히든물개 03-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="9,14"class="1123"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="5000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+# 히든물개 03-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="9,6"class="1124"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="5000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+
+# 히든물개 03-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_10_01_MonSeal_Hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="17,6"class="1125"/>
+
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="0" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="5000"/>
+
+	</OverrideActionList>
+</ScriptObjectTemplate>
+
+
+
+============================================================================
+
+
+
+소환 몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_01_SM_Yellow01">
+        <OverrideInitInfo pos="24,0" class="301" fromstart="1" hide ="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger type="Appear"		ActionList="1"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=1,top=5,width=7,height=10"/>
+			<Action name="wait" time="1500"/>
+
+	</OverrideActionList>
+
+	<OverrideActionList name="1" next="2">
+			<Action name="setState" trigger="false"/>
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=0,height=0"/>
+			<Action name="CreateObj" class="201" pos="1,7"/>
+			<Action name="CreateObj" class="201" pos="7,7"/>
+			<Action name="CreateObj" class="201" pos="1,11"/>
+			<Action name="CreateObj" class="201" pos="7,11"/>
+			<Action name="CreateObj" class="201" pos="1,15"/>
+			<Action name="CreateObj" class="201" pos="7,15"/>
+			<Action name="CreateObj" class="201" pos="1,19"/>
+			<Action name="CreateObj" class="201" pos="7,19"/>
+			<Action name="CreateObj" class="201" pos="1,23"/>
+			<Action name="CreateObj" class="201" pos="7,23"/>
+
+			<Action name="CreateObj" class="211" pos="2,7"/>
+			<Action name="CreateObj" class="211" pos="6,7"/>
+			<Action name="CreateObj" class="211" pos="2,11"/>
+			<Action name="CreateObj" class="211" pos="6,11"/>
+			<Action name="CreateObj" class="211" pos="2,15"/>
+			<Action name="CreateObj" class="211" pos="6,15"/>
+			<Action name="CreateObj" class="211" pos="2,19"/>
+			<Action name="CreateObj" class="211" pos="6,19"/>
+			<Action name="CreateObj" class="211" pos="2,23"/>
+			<Action name="CreateObj" class="211" pos="6,23"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+			<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+
+	</ScriptObjectTemplate>
+
+
+
+소환 몬스터 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_01_SM_Yellow01">
+        <OverrideInitInfo pos="24,0" class="302" fromstart="1" hide ="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger type="Appear"		ActionList="1"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=8,top=17,width=15,height=7"/>
+			<Action name="wait" time="1500"/>
+
+	</OverrideActionList>
+
+	<OverrideActionList name="1" next="2">
+			<Action name="setState" trigger="false"/>
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=0,height=0"/>
+			<Action name="CreateObj" class="201" pos="11,17"/>
+			<Action name="CreateObj" class="201" pos="11,23"/>
+			<Action name="CreateObj" class="201" pos="15,17"/>
+			<Action name="CreateObj" class="201" pos="15,23"/>
+			<Action name="CreateObj" class="201" pos="19,17"/>
+			<Action name="CreateObj" class="201" pos="19,23"/>
+			<Action name="CreateObj" class="201" pos="23,17"/>
+			<Action name="CreateObj" class="201" pos="23,23"/>
+
+			<Action name="CreateObj" class="211" pos="11,18"/>
+			<Action name="CreateObj" class="211" pos="11,22"/>
+			<Action name="CreateObj" class="211" pos="15,18"/>
+			<Action name="CreateObj" class="211" pos="15,22"/>
+			<Action name="CreateObj" class="211" pos="19,18"/>
+			<Action name="CreateObj" class="211" pos="19,21"/>
+			<Action name="CreateObj" class="211" pos="23,17"/>
+			<Action name="CreateObj" class="211" pos="23,21"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+			<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+
+	</ScriptObjectTemplate>
+
+
+소환 몬스터 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_01_SM_Yellow01">
+        <OverrideInitInfo pos="24,0" class="303" fromstart="1" hide ="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger type="Appear"		ActionList="1"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=9,top=9,width=14,height=7"/>
+			<Action name="wait" time="1500"/>
+
+	</OverrideActionList>
+
+	<OverrideActionList name="1" next="2">
+			<Action name="setState" trigger="false"/>
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=0,height=0"/>
+
+			<Action name="CreateObj" class="211" pos="21,9"/>
+			<Action name="CreateObj" class="211" pos="23,9"/>
+			<Action name="CreateObj" class="211" pos="21,10"/>
+			<Action name="CreateObj" class="211" pos="17,9"/>
+			<Action name="CreateObj" class="211" pos="19,9"/>
+			<Action name="CreateObj" class="211" pos="17,10"/>
+			<Action name="CreateObj" class="211" pos="13,9"/>
+			<Action name="CreateObj" class="211" pos="13,10"/>
+			<Action name="CreateObj" class="211" pos="13,14"/>
+			<Action name="CreateObj" class="211" pos="9,9"/>
+			<Action name="CreateObj" class="211" pos="9,10"/>
+			<Action name="CreateObj" class="211" pos="9,14"/>
+			<Action name="wait" time="2000"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+			<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+
+	</ScriptObjectTemplate>
+
+
+소환 몬스터 04
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_01_SM_Yellow01">
+        <OverrideInitInfo pos="24,0" class="304" fromstart="1" hide ="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger type="Appear"		ActionList="1"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=9,top=1,width=14,height=7"/>
+			<Action name="wait" time="1500"/>
+
+	</OverrideActionList>
+
+	<OverrideActionList name="1" next="2">
+			<Action name="setState" trigger="false"/>
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=0,height=0"/>
+			<Action name="CreateObj" class="211" pos="9,1"/>
+			<Action name="CreateObj" class="211" pos="11,1"/>
+			<Action name="CreateObj" class="211" pos="9,2"/>
+			<Action name="CreateObj" class="211" pos="13,1"/>
+			<Action name="CreateObj" class="211" pos="15,1"/>
+			<Action name="CreateObj" class="211" pos="13,2"/>
+			<Action name="CreateObj" class="211" pos="19,1"/>
+			<Action name="CreateObj" class="211" pos="19,2"/>
+			<Action name="CreateObj" class="211" pos="19,6"/>
+			<Action name="CreateObj" class="211" pos="23,1"/>
+			<Action name="CreateObj" class="211" pos="23,2"/>
+			<Action name="CreateObj" class="211" pos="23,6"/>
+			<Action name="wait" time="2000"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+			<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+	</ScriptObjectTemplate>
+
+
+==============================================================================
+
+
+# RPG 감귤몬 create 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_01_SM_Yellow01">
+        <OverrideInitInfo pos="0,0" class="201" fromstart="0"/>
+      </ScriptObjectTemplate>
+
+
+# 악어몬 create 02-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_01_1_SM_Pudak">
+        <OverrideInitInfo pos="0,0" class="211" fromstart="0"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

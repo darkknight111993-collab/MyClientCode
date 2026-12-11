@@ -1,0 +1,3122 @@
+{
+  "volume_table": [
+    0,
+    35,
+    56,
+    68,
+    76,
+    82,
+    86,
+    96,
+    100
+  ],
+  "wave": {
+    "0": {
+      "path": "Wave/Ui_BasketDisplayItem",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "1": {
+      "path": "Wave/Ui_BasketEggBreaking",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "2": {
+      "path": "Wave/Ui_BasketEggClick",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "3": {
+      "path": "Wave/Ui_BasketEggCreate",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "4": {
+      "path": "Wave/Ui_BasketEggDisappear",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "5": {
+      "path": "Wave/Ui_BasketEggMouseOver",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "6": {
+      "path": "Wave/Npc_FlyBat",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "7": {
+      "path": "Wave/Cha_BombExplode",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "8": {
+      "path": "Wave/Cha_BombExplodeMulti",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "9": {
+      "path": "Wave/Cha_BombIgnite",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "10": {
+      "path": "Wave/Cha_DominoBombIgnite",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "11": {
+      "path": "Wave/Ntc_BonusStageEffect",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "12": {
+      "path": "Wave/Ntc_BonusStageVocal",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "13": {
+      "path": "Wave/Bt_c_Buy",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "14": {
+      "path": "Wave/Bt_c_Cancle",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "15": {
+      "path": "Wave/Bt_c_CheckBox",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "16": {
+      "path": "Wave/Bt_c_Out",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "17": {
+      "path": "Wave/Bt_c_GameReadyOff",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "18": {
+      "path": "Wave/Bt_c_GameReadyOn",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "19": {
+      "path": "Wave/Bt_c_GameStart",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "20": {
+      "path": "Wave/Bt_c_GameStartNotAble",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "21": {
+      "path": "Wave/Bt_c_GameStartSuccess",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "22": {
+      "path": "Wave/Bt_c_Success",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "23": {
+      "path": "Wave/Bt_c_Pop",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "24": {
+      "path": "Wave/Itm_DropMedicine",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "25": {
+      "path": "Wave/Npc_BulaBatCreate",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "26": {
+      "path": "Wave/Npc_BulaBatDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "27": {
+      "path": "Wave/Ntc_BulaGhostWarning",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "28": {
+      "path": "Wave/Npc_BulaMummyCreate",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "29": {
+      "path": "Wave/Npc_BulaMummyDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "30": {
+      "path": "Wave/Obj_BulaTookHouse",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "31": {
+      "path": "Wave/Bt_c_Success",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "32": {
+      "path": "Wave/Itm_CookieRoller",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "33": {
+      "path": "Wave/Ntc_Count1",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "34": {
+      "path": "Wave/Ntc_Count2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "35": {
+      "path": "Wave/Ntc_Count3",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "36": {
+      "path": "Wave/Ntc_CoupleCongratulate",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "37": {
+      "path": "Wave/Cha_CoupleLockedIn",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "38": {
+      "path": "Wave/Itm_CoupleNiddle",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "39": {
+      "path": "Wave/Itm_Devil_End",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "40": {
+      "path": "Wave/Itm_Devil_Start",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "41": {
+      "path": "Wave/Bt_p_Default",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "42": {
+      "path": "Wave/Cha_Die",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "43": {
+      "path": "Wave/Ntc_Draw",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "44": {
+      "path": "Wave/Itm_Drill",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "45": {
+      "path": "Wave/Npc_Pen_NpcEggBreak",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "46": {
+      "path": "Wave/Npc_Pen_NpcEggIn",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "47": {
+      "path": "Wave/Ntc_GameEnd",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "48": {
+      "path": "Wave/Obj_FlowStart",
+      "vol_level": 1,
+      "volume": 35
+    },
+    "49": {
+      "path": "Wave/Obj_FlowStart",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "50": {
+      "path": "Wave/Ntc_KartFuelWarning",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "51": {
+      "path": "Wave/Ui_GachaponChoice",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "52": {
+      "path": "Wave/Ui_GachaponMouseOver",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "53": {
+      "path": "Wave/Ui_GachaponReset",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "54": {
+      "path": "Wave/Ui_GachaponRotation",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "55": {
+      "path": "Wave/Npc_Ghost",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "56": {
+      "path": "Wave/Npc_GhostTrans",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "57": {
+      "path": "Wave/Npc_GoldRabbitOut",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "58": {
+      "path": "Wave/Npc_GoldRabbitDie",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "59": {
+      "path": "Wave/Npc_GoldRabbitLockIn",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "60": {
+      "path": "Wave/Itm_GreenDevil",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "61": {
+      "path": "Wave/Cha_HedgehogRebirth",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "62": {
+      "path": "Wave/Cha_HedgehogStruggle",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "63": {
+      "path": "Wave/Obj_Herb",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "64": {
+      "path": "Wave/Ntc_HurryUp",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "65": {
+      "path": "Wave/Npc_Pen_NpcDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "66": {
+      "path": "Wave/Npc_Pen_NpcLockIn",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "67": {
+      "path": "Wave/Npc_Pen_NpcRelease",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "68": {
+      "path": "Wave/Itm_ItemEaten",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "69": {
+      "path": "Wave/Itm_ItemPop",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "70": {
+      "path": "Wave/Obj_ItemShip00",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "71": {
+      "path": "Wave/Obj_ItemShip01",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "72": {
+      "path": "Wave/Itm_KartAccel",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "73": {
+      "path": "Wave/Itm_KartMove",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "74": {
+      "path": "Wave/Itm_KartNitro",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "75": {
+      "path": "Wave/Itm_KartMove",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "76": {
+      "path": "Wave/Cha_KickBomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "77": {
+      "path": "Wave/Cha_LockedIn",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "78": {
+      "path": "Wave/Ntc_Lose",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "79": {
+      "path": "Wave/Npc_M_S_NpcDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "80": {
+      "path": "Wave/Npc_M_S_NpcAnger2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "81": {
+      "path": "Wave/Npc_M_S_NpcAnger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "82": {
+      "path": "Wave/Npc_M_SealMonsterAnger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "83": {
+      "path": "Wave/Npc_M_SealBomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "84": {
+      "path": "Wave/Npc_M_SealMonsterDamage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "85": {
+      "path": "Wave/Npc_M_SealDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "86": {
+      "path": "Wave/Npc_M_SealHurrah",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "87": {
+      "path": "Wave/Npc_M_SealLockIn",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "88": {
+      "path": "Wave/Npc_M_SealMove",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "89": {
+      "path": "Wave/Npc_M_SealRoll",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "90": {
+      "path": "Wave/Npc_Oct_MonsterAnger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "91": {
+      "path": "Wave/Npc_Oct_MonsterDamage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "92": {
+      "path": "Wave/Npc_Oct_MonsterDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "93": {
+      "path": "Wave/Npc_Oct_MonsterHurrah",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "94": {
+      "path": "Wave/Npc_Oct_MonsterLockIn",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "95": {
+      "path": "Wave/Npc_Oct_MonsterMove",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "96": {
+      "path": "Wave/Npc_Oct_MonsterAttack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "97": {
+      "path": "Wave/Bt_r_Default",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "98": {
+      "path": "Wave/Bt_r_List",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "99": {
+      "path": "Wave/Bt_r_Out",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "100": {
+      "path": "Wave/Bt_r_Motion",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "101": {
+      "path": "Wave/Itm_Niddle",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "102": {
+      "path": "Wave/Npc_Oct_NpcDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "103": {
+      "path": "Wave/Npc_Pen_MonsterAnger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "104": {
+      "path": "Wave/Npc_Pen_MonsterCreateEgg",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "105": {
+      "path": "Wave/Npc_Pen_MonsterDamage",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "106": {
+      "path": "Wave/Npc_Pen_MonsterDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "107": {
+      "path": "Wave/Npc_Pen_MonsterHurrah",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "108": {
+      "path": "Wave/Npc_Pen_MonsterLockIn",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "109": {
+      "path": "Wave/Npc_Pen_MonsterMove",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "110": {
+      "path": "Wave/PPL_002",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "111": {
+      "path": "Wave/PPL_003",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "112": {
+      "path": "Wave/Itm_PutBanana",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "113": {
+      "path": "Wave/Itm_PutBond",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "114": {
+      "path": "Wave/Itm_PutTrap",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "115": {
+      "path": "Wave/Ui_QCouponCongratulation",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "116": {
+      "path": "Wave/Ui_QCouponSlotChange",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "117": {
+      "path": "Wave/Ui_QCouponTimpani",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "118": {
+      "path": "Wave/Npc_RabbitAppear01",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "119": {
+      "path": "Wave/Npc_RabbitAppear02",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "120": {
+      "path": "Wave/Npc_RabbitAppear03",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "121": {
+      "path": "Wave/Cha_LockedIn",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "122": {
+      "path": "Wave/Cha_LockedIn",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "123": {
+      "path": "Wave/Cha_LockedIn",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "124": {
+      "path": "Wave/Npc_RabbitDisappear",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "125": {
+      "path": "Wave/Ntc_KartRallyPoint",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "126": {
+      "path": "Wave/Ntc_GameReady",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "127": {
+      "path": "Wave/Ntc_KartRefuel",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "128": {
+      "path": "Wave/Cha_Release",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "129": {
+      "path": "Wave/Itm_RescueCoinUse",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "130": {
+      "path": "Wave/Itm_Resurrection",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "131": {
+      "path": "Wave/Cha_Revive",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "132": {
+      "path": "Wave/Ntc_ScreenShot",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "133": {
+      "path": "Wave/Itm_ShieldFlash",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "134": {
+      "path": "Wave/Itm_ShieldOn",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "135": {
+      "path": "Wave/Itm_TeamShieldOn",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "136": {
+      "path": "Wave/Itm_ShieldProtect",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "137": {
+      "path": "Wave/Itm_SJNeedle1",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "138": {
+      "path": "Wave/Itm_SJNeedle2",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "139": {
+      "path": "Wave/Itm_SJNeedle3",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "140": {
+      "path": "Wave/Itm_SJNeedle4",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "141": {
+      "path": "Wave/Itm_SJNeedle5",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "142": {
+      "path": "Wave/Itm_SJNeedle6",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "143": {
+      "path": "Wave/Itm_SJNeedle7",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "144": {
+      "path": "Wave/Itm_Cokeneedle",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "145": {
+      "path": "Wave/Npc_SmallBird",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "146": {
+      "path": "Wave/Obj_SpitOutLucci",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "147": {
+      "path": "Wave/Itm_Spring",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "148": {
+      "path": "Wave/SprinklerBomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "149": {
+      "path": "Wave/Itm_SuperMan_End",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "150": {
+      "path": "Wave/Itm_SuperMan_Start",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "151": {
+      "path": "Wave/Itm_TakeCoin",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "152": {
+      "path": "Wave/Itm_TankFire",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "153": {
+      "path": "Wave/Itm_TankMove",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "154": {
+      "path": "Wave/Itm_TankRide",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "155": {
+      "path": "Wave/Itm_SharkFire",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "156": {
+      "path": "Wave/Itm_SharkEatBomb",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "157": {
+      "path": "Wave/Itm_SharkThrowBomb",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "158": {
+      "path": "Wave/Obj_Tent",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "159": {
+      "path": "Wave/Cha_ThrowBomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "160": {
+      "path": "Wave/Itm_ThrowDart",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "161": {
+      "path": "Wave/Ntc_TimebombCaution",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "162": {
+      "path": "Wave/Ntc_TimebombExplode",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "163": {
+      "path": "Wave/Ntc_TimebombRoulette",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "164": {
+      "path": "Wave/Ntc_TimebombTouch",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "165": {
+      "path": "Wave/Ntc_TimerGo",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "166": {
+      "path": "Wave/Itm_UseBanana",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "167": {
+      "path": "Wave/Itm_UseBond",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "168": {
+      "path": "Wave/Itm_UseCan",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "169": {
+      "path": "Wave/Itm_UseMotor",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "170": {
+      "path": "Wave/Itm_UseSpanner",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "171": {
+      "path": "Wave/Itm_UseSuperHedgehog",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "172": {
+      "path": "Wave/Itm_UseTrap",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "173": {
+      "path": "Wave/Ntc_Win",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "174": {
+      "path": "Wave/Bt_p_Messenger",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "175": {
+      "path": "Wave/M_R_NpcLock",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "176": {
+      "path": "Wave/M_R_NpcAnger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "178": {
+      "path": "Wave/M_R_NpcAnger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "179": {
+      "path": "Wave/M_R_NpcAnger2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "177": {
+      "path": "Wave/M_R_NpcDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "180": {
+      "path": "Wave/M_MRobotMove",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "181": {
+      "path": "Wave/M_MRobotMonsterDamage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "182": {
+      "path": "Wave/M_MRobotRay",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "183": {
+      "path": "Wave/M_MRobotHurrah",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "184": {
+      "path": "Wave/M_MRobotCombine",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "185": {
+      "path": "Wave/M_FRobotMonsterAnger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "186": {
+      "path": "Wave/M_FRobotMonsterDamage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "187": {
+      "path": "Wave/M_FRobotDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "188": {
+      "path": "Wave/M_FRobotHurrah",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "189": {
+      "path": "Wave/M_FRobotLockIn",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "190": {
+      "path": "Wave/M_FRobotMove",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "191": {
+      "path": "Wave/M_MRobotRay",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "192": {
+      "path": "Wave/M_MRobotRay",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "193": {
+      "path": "Wave/M_FRobotMissile",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "194": {
+      "path": "Wave/M_FRobotCom",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "195": {
+      "path": "Wave/Item_AffectedLaser",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "196": {
+      "path": "Wave/Item_MonsterStop",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "197": {
+      "path": "Wave/Ui_AIBattleReward",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "198": {
+      "path": "Wave/GachaponItemEffect",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "199": {
+      "path": "Wave/Itm_Niddle",
+      "vol_level": 1,
+      "volume": 35
+    },
+    "200": {
+      "path": "Wave/Itm_Spring",
+      "vol_level": 1,
+      "volume": 35
+    },
+    "201": {
+      "path": "Wave/Itm_UseCan",
+      "vol_level": 1,
+      "volume": 35
+    },
+    "202": {
+      "path": "Wave/Cha_Release",
+      "vol_level": 9,
+      "volume": null
+    },
+    "203": {
+      "path": "Wave/Ntc_GBBStart",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "204": {
+      "path": "Wave/Ntc_GBBTime",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "205": {
+      "path": "Wave/Ntc_GBBUserSelected",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "206": {
+      "path": "Wave/Ntc_GBBWin",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "207": {
+      "path": "Wave/Ntc_GBBLose",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "208": {
+      "path": "Wave/Cha_HedgehogStruggle_Edit",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "209": {
+      "path": "Wave/Ntc_Count1",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "210": {
+      "path": "Wave/Ntc_Count2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "211": {
+      "path": "Wave/Ntc_Count3",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "212": {
+      "path": "Wave/Npc_WriggleCreate",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "213": {
+      "path": "Wave/Npc_WriggleReleased",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "214": {
+      "path": "Wave/Npc_WriggleKilled",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "215": {
+      "path": "Wave/Npc_HaggardCreate",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "216": {
+      "path": "Wave/Npc_HaggardLockedIn",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "217": {
+      "path": "Wave/Npc_HaggardReleased",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "218": {
+      "path": "Wave/Npc_HaggardKilled",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "219": {
+      "path": "Wave/Npc_HaggardSweeping",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "220": {
+      "path": "Wave/Npc_TrashCombo",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "221": {
+      "path": "Wave/Npc_TrashSirenWin",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "222": {
+      "path": "Wave/Npc_TrashSirenLose",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "223": {
+      "path": "Wave/Itm_Ginseng_End",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "224": {
+      "path": "Wave/Itm_Ginseng_Start",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "225": {
+      "path": "Wave/Itm_Ginseng_Start_Sp",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "226": {
+      "path": "Wave/M_T_NpcDie",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "227": {
+      "path": "Wave/M_T_NpcLock",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "228": {
+      "path": "Wave/M_T_NpcKick",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "229": {
+      "path": "Wave/M_T_NpcHit",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "230": {
+      "path": "Wave/M_T_bossMove",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "231": {
+      "path": "Wave/M_T_bossDamage",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "232": {
+      "path": "Wave/M_T_bossKickDamage",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "233": {
+      "path": "Wave/M_T_bossAnger",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "234": {
+      "path": "Wave/M_T_bossLockIn",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "235": {
+      "path": "Wave/M_T_bossDie",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "236": {
+      "path": "Wave/M_T_bossHurrah",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "237": {
+      "path": "Wave/M_T_bossRoll_Start",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "238": {
+      "path": "Wave/M_T_bossRoll",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "239": {
+      "path": "Wave/M_T_bossRoll_End",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "240": {
+      "path": "Wave/Cha_Infection",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "241": {
+      "path": "Wave/Cha_InfecteeBg",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "242": {
+      "path": "Wave/Cha_ChangeZombie",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "243": {
+      "path": "Wave/Cha_DamageZombie",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "244": {
+      "path": "Wave/Cha_ZombieBoostStart",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "245": {
+      "path": "Wave/Cha_ZombieBoostEnd",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "246": {
+      "path": "Wave/Itm_CreateMedicine",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "247": {
+      "path": "Wave/Itm_EatMedicine",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "248": {
+      "path": "Wave/Itm_UseMedicine",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "249": {
+      "path": "Wave/Itm_DropMedicine",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "250": {
+      "path": "Wave/Ntc_ZombieWin",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "251": {
+      "path": "Wave/Ntc_ZombieLose",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "252": {
+      "path": "Wave/Ntc_ZombieHelp",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "253": {
+      "path": "Wave/Ui_LayerPopup",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "254": {
+      "path": "Wave/Npc_GoldWriggleAppear",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "255": {
+      "path": "Wave/Npc_GoldWriggleDisappear",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "256": {
+      "path": "Wave/UI_MissionGameOverCount",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "257": {
+      "path": "Wave/Item_UsePowerKit",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "258": {
+      "path": "Wave/Item_RewardPowerKit",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "259": {
+      "path": "Wave/IamBossSpring",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "260": {
+      "path": "Wave/IamBossRollAttack",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "261": {
+      "path": "Wave/IamBossNuclearBomb",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "262": {
+      "path": "Wave/IamBossDamage",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "263": {
+      "path": "Wave/IamBossWin",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "264": {
+      "path": "Wave/IamBossLose",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "265": {
+      "path": "Wave/Cha_CloverBomberDie",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "266": {
+      "path": "Wave/Cha_CloverEatBonusLucci",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "267": {
+      "path": "Wave/Itm_EatClover",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "268": {
+      "path": "Wave/Cha_CloverBomberSpeedUp",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "269": {
+      "path": "Wave/Cha_CloverBomberSpeedDown",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "270": {
+      "path": "Wave/Ntc_LuckyEffect",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "271": {
+      "path": "Wave/RPG_Eatpotion",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "272": {
+      "path": "Wave/RPG_LevelUp",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "273": {
+      "path": "Wave/RPG_UseSkill",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "274": {
+      "path": "Wave/M_G_bossAnger",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "275": {
+      "path": "Wave/M_G_bossAttack",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "276": {
+      "path": "Wave/M_G_bossBeforeAttack",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "277": {
+      "path": "Wave/M_G_bossDamage",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "278": {
+      "path": "Wave/M_G_bossDie",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "279": {
+      "path": "Wave/M_G_bossHurrah",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "280": {
+      "path": "Wave/M_G_bossLock",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "281": {
+      "path": "Wave/M_G_bossMove",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "282": {
+      "path": "Wave/M_G_bossRockDrop",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "283": {
+      "path": "Wave/M_G_NpcBeforeRoll",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "284": {
+      "path": "Wave/M_G_NpcRoll",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "285": {
+      "path": "Wave/M_G_NpcRoll",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "286": {
+      "path": "Wave/M_G_NpcDie",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "287": {
+      "path": "Wave/M_G2_NpcKick",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "288": {
+      "path": "Wave/M_G2_NpcLock",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "289": {
+      "path": "Wave/M_G2_NpcClashBomb",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "290": {
+      "path": "Wave/M_G2_Npc_Stun",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "291": {
+      "path": "Wave/M_G2_bossFury",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "292": {
+      "path": "Wave/M_G2_bossHurrah",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "293": {
+      "path": "Wave/M_G2_bossKickDamage",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "294": {
+      "path": "Wave/Pet_Appear",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "295": {
+      "path": "Wave/Pet_Disappear",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "296": {
+      "path": "Wave/Pet_Flustered",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "297": {
+      "path": "Wave/Pet_RescueOwner",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "298": {
+      "path": "Wave/SF_Fantastic",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "299": {
+      "path": "Wave/SF_Fight",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "300": {
+      "path": "Wave/SF_Round1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "301": {
+      "path": "Wave/SF_Round2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "302": {
+      "path": "Wave/SF_RoundFinal",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "304": {
+      "path": "Wave/SF_ScoreVS",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "305": {
+      "path": "Wave/SF_Perfect",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "306": {
+      "path": "Wave/SF_Win",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "307": {
+      "path": "Wave/SF_Lose",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "308": {
+      "path": "Wave/SF_Draw",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "309": {
+      "path": "Wave/SF_BkgndVictory",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "310": {
+      "path": "Wave/SF_BkgndDefeat",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "311": {
+      "path": "Wave/M_GR_GameStart",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "312": {
+      "path": "Wave/trigger_puzzlecomplete",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "313": {
+      "path": "Wave/Npc_M_BigGourdDamage",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "314": {
+      "path": "Wave/Npc_M_BigGourdDie",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "315": {
+      "path": "Wave/Ui_MarbleDisplayItem",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "316": {
+      "path": "Wave/Ui_MarbleDisplayItemPrecious",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "317": {
+      "path": "Wave/Ui_MarbleEggBreaking",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "318": {
+      "path": "Wave/Ui_MarbleEggClick",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "319": {
+      "path": "Wave/Ui_MarbleEggCreate",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "320": {
+      "path": "Wave/Ui_MarbleEggDisappear",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "321": {
+      "path": "Wave/Ui_MarbleEggMouseOver",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "322": {
+      "path": "Wave/Ui_BigLuckBox_DisplayItem",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "323": {
+      "path": "Wave/UI_BigLuckBox_Waiting",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "324": {
+      "path": "Wave/UI_BigLuckBox_OpenDlg",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "325": {
+      "path": "Wave/Npc_PooPoo_Create",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "326": {
+      "path": "Wave/Npc_PooPoo_Damage",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "327": {
+      "path": "Wave/Npc_PooPoo_Die",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "328": {
+      "path": "Wave/Npc_Zzolman_Create",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "329": {
+      "path": "Wave/Npc_Zzolman_Die",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "330": {
+      "path": "Wave/Npc_Zzolman_Hurrah",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "331": {
+      "path": "Wave/Npc_Zzolman_Locking",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "332": {
+      "path": "Wave/Itm_Devil_Start",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "333": {
+      "path": "Wave/Cha_BombExplode_SnowBall",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "334": {
+      "path": "Wave/Cha_BombIgnite_SnowBall",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "335": {
+      "path": "Wave/Cha_BomberRelease_SnowBall",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "336": {
+      "path": "Wave/Cha_BomberSlide_SnowBall",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "337": {
+      "path": "Wave/Cha_BomberDie_SnowBall",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "338": {
+      "path": "Wave/Cha_BomberDamage_SnowBall",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "339": {
+      "path": "Wave/Cha_BigSnowGet_SnowBall",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "340": {
+      "path": "Wave/Cha_BigSnowUse_SnowBall",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "341": {
+      "path": "Wave/Cha_FastCastEnable_SnowBall",
+      "vol_level": 7,
+      "volume": 96
+    },
+    "342": {
+      "path": "Wave/Effect_AvalancheAlert_SnowBall",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "343": {
+      "path": "Wave/Effect_AvalancheSnow_SnowBall",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "344": {
+      "path": "Wave/MonSeason2_BossFirstAppear",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "345": {
+      "path": "Wave/MonSeason2_BossMove",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "346": {
+      "path": "Wave/MonSeason2_BossBeforeAttack",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "347": {
+      "path": "Wave/MonSeason2_BossAttack",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "348": {
+      "path": "Wave/MonSeason2_BossDamaged",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "349": {
+      "path": "Wave/MonSeason2_BossHurrah",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "350": {
+      "path": "Wave/MonSeason2_BossAnger",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "351": {
+      "path": "Wave/MonSeason2_BossDie",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "352": {
+      "path": "Wave/MonSeason2_BossShowing",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "353": {
+      "path": "Wave/MonSeason2_BossHiding",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "354": {
+      "path": "Wave/MonSeason2_ShootBomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "355": {
+      "path": "Wave/MonSeason2_FatalBomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "356": {
+      "path": "Wave/MonSeason2_HitMonster",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "357": {
+      "path": "Wave/MonSeason2_HitPlayer",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "358": {
+      "path": "Wave/MonSeason2_RecoverHp",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "359": {
+      "path": "Wave/MonSeason2_GainShootItem",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "378": {
+      "path": "Wave/M_Antarctic_GameStart",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "360": {
+      "path": "Wave/MonSeason2_KuoGen",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "361": {
+      "path": "Wave/MonSeason2_KuoDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "362": {
+      "path": "Wave/MonSeason2_KuoAttack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "363": {
+      "path": "Wave/MonSeason2_RapidKuoGen",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "364": {
+      "path": "Wave/MonSeason2_RapidKuoDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "365": {
+      "path": "Wave/MonSeason2_RapidKuoAttack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "366": {
+      "path": "Wave/MonSeason2_MableKuoGen",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "367": {
+      "path": "Wave/MonSeason2_MableKuoDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "368": {
+      "path": "Wave/MonSeason2_MableKuoAttack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "369": {
+      "path": "Wave/MonSeason2_RigunerKuoGen",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "370": {
+      "path": "Wave/MonSeason2_RigunerKuoDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "371": {
+      "path": "Wave/MonSeason2_RigunerKuoAttack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "372": {
+      "path": "Wave/MonSeason2_SirenFlowerGen",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "373": {
+      "path": "Wave/MonSeason2_SirenFlowerDie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "374": {
+      "path": "Wave/MonSeason2_SirenFlowerAttack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "375": {
+      "path": "Wave/ConfusedFight_Ready",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "376": {
+      "path": "Wave/ConfusedFight_Result_Winner",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "377": {
+      "path": "Wave/ConfusedFight_Result_NotWinner",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "379": {
+      "path": "Wave/UI_MarbleCoinBonusMode",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "380": {
+      "path": "Wave/UI_MarbleCoinClick",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "381": {
+      "path": "Wave/UI_MarbleCoinBreaking",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "382": {
+      "path": "Wave/UI_MarbleCoinClick",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "383": {
+      "path": "Wave/UI_MarbleCoinCreate",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "384": {
+      "path": "Wave/UI_MarbleCoinDisappear",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "385": {
+      "path": "Wave/UI_MarbleCoinMouseOver",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "386": {
+      "path": "Wave/UI_MarbleCoinShuffle",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "387": {
+      "path": "Wave/UI_MarbleCoinRegenerate",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "388": {
+      "path": "Wave/Item_CloneBomber",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "389": {
+      "path": "Wave/M2_Sand_MapTornado",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "390": {
+      "path": "Wave/M2_Sand_Monkey_Attack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "391": {
+      "path": "Wave/M2_Sand_Monkey_Die",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "392": {
+      "path": "Wave/M2_Sand_Monkey_Gen",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "393": {
+      "path": "Wave/M2_Sand_Sancho_Attack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "394": {
+      "path": "Wave/M2_Sand_Sancho_Die",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "395": {
+      "path": "Wave/M2_Sand_Sancho_Gen",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "396": {
+      "path": "Wave/M2_Sand_Sancho_Locking",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "397": {
+      "path": "Wave/M2_Sand_SandKing_Anger",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "398": {
+      "path": "Wave/M2_Sand_SandKing_Appear",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "399": {
+      "path": "Wave/M2_Sand_SandKing_Attack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "400": {
+      "path": "Wave/M2_Sand_SandKing_Attack2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "401": {
+      "path": "Wave/M2_Sand_SandKing_BeforeAttack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "402": {
+      "path": "Wave/M2_Sand_SandKing_Die",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "403": {
+      "path": "Wave/M2_Sand_SandKing_Disappear",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "404": {
+      "path": "Wave/M2_Sand_SandKing_Hurrah",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "405": {
+      "path": "Wave/M2_Sand_SandKing_InEffect",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "406": {
+      "path": "Wave/M2_Sand_SandKing_Move",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "407": {
+      "path": "Wave/FighterOfLegend_Die",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "408": {
+      "path": "Wave/FighterOfLegend_Sp_Attack",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "409": {
+      "path": "Wave/FighterOfLegend_Win",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "410": {
+      "path": "Wave/FighterOfLegend_UseSkill",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "303": {
+      "path": "Wave/FighterOfLegend_Start",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "411": {
+      "path": "Wave/Ntc_GBBLose",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "412": {
+      "path": "Wave/UserTitle_Notify",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "413": {
+      "path": "Wave/Ntc_Draw1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "414": {
+      "path": "Wave/Ntc_Draw2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "415": {
+      "path": "Wave/Ntc_GameEnd1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "416": {
+      "path": "Wave/Ntc_GameEnd2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "417": {
+      "path": "Wave/Ntc_GameEnd3",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "418": {
+      "path": "Wave/Ntc_GameEnd4",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "419": {
+      "path": "Wave/Ntc_GameEnd5",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "420": {
+      "path": "Wave/Ntc_GameEnd6",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "421": {
+      "path": "Wave/Ntc_GameReady1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "422": {
+      "path": "Wave/Ntc_GameReady2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "423": {
+      "path": "Wave/Ntc_GameReady3",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "424": {
+      "path": "Wave/Ntc_GameReady4",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "425": {
+      "path": "Wave/Ntc_GameStart1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "426": {
+      "path": "Wave/Ntc_GameStart2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "427": {
+      "path": "Wave/Ntc_GameStart3",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "428": {
+      "path": "Wave/Ntc_GameStart4",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "429": {
+      "path": "Wave/Ntc_Help2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "430": {
+      "path": "Wave/Ntc_HurryUp1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "431": {
+      "path": "Wave/Ntc_HurryUp2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "432": {
+      "path": "Wave/Ntc_Lose1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "433": {
+      "path": "Wave/Ntc_Lose2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "434": {
+      "path": "Wave/Ntc_Lose3",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "435": {
+      "path": "Wave/Ntc_Lose4",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "436": {
+      "path": "Wave/Ntc_Lose5",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "437": {
+      "path": "Wave/Ntc_Lose6",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "438": {
+      "path": "Wave/Ntc_Win1",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "439": {
+      "path": "Wave/Ntc_Win2",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "440": {
+      "path": "Wave/Ntc_Win3",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "441": {
+      "path": "Wave/Ntc_Win4",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "442": {
+      "path": "Wave/Ntc_Win5",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "443": {
+      "path": "Wave/Cha_AppearStalker",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "444": {
+      "path": "Wave/Item_SuperStarOn",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "445": {
+      "path": "Wave/Item_SuperStarOff",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "446": {
+      "path": "Wave/Effect_AIBattleOpenChar",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "447": {
+      "path": "Wave/Bt_c_SelectAIBattleChar",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "448": {
+      "path": "Wave/Item_BlackDevil",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "449": {
+      "path": "Wave/Marble_Die",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "450": {
+      "path": "Wave/Marble_DieResult",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "451": {
+      "path": "Wave/Marble_MoveHorse",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "452": {
+      "path": "Wave/Marble_RewardPopUp",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "453": {
+      "path": "Wave/Itm_CrackerEffect",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "454": {
+      "path": "Wave/Item_UniverseEffect",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "455": {
+      "path": "Wave/BombExplosion001",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "456": {
+      "path": "Wave/HiddenCatch_Dubbing_GameStart",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "457": {
+      "path": "Wave/HiddenCatch_stage1",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "458": {
+      "path": "Wave/HiddenCatch_stage2",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "459": {
+      "path": "Wave/HiddenCatch_stage3",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "460": {
+      "path": "Wave/HiddenCatch_stage4",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "461": {
+      "path": "Wave/HiddenCatch_stage5",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "462": {
+      "path": "Wave/HiddenCatch_stage6",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "463": {
+      "path": "Wave/HiddenCatch_stage7",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "464": {
+      "path": "Wave/HiddenCatch_stage8",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "465": {
+      "path": "Wave/HiddenCatch_stage9",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "466": {
+      "path": "Wave/HiddenCatch_win",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "467": {
+      "path": "Wave/HiddenCatch_lose",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "468": {
+      "path": "Wave/hiddencatch_hintfull",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "469": {
+      "path": "Wave/hiddencatch_checkSuccess1",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "470": {
+      "path": "Wave/hiddencatch_checkSuccess2",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "471": {
+      "path": "Wave/hiddencatch_checkSuccess3",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "472": {
+      "path": "Wave/hiddencatch_checkfail",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "473": {
+      "path": "Wave/Hiddencatch_nextstage",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "474": {
+      "path": "Wave/hiddencatch_hurryup",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "475": {
+      "path": "Wave/hiddencatch_usehint",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "476": {
+      "path": "Wave/hiddencatch_dubbing_win",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "477": {
+      "path": "Wave/HiddenCatch_LastStage",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "478": {
+      "path": "Wave/hiddencatch_rank1",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "479": {
+      "path": "Wave/hiddencatch_rank2",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "480": {
+      "path": "Wave/hiddencatch_rank3",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "481": {
+      "path": "Wave/hiddencatch_rank4",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "482": {
+      "path": "Wave/hiddencatch_rank5",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "483": {
+      "path": "Wave/hiddencatch_rank6",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "484": {
+      "path": "Wave/hiddencatch_rankup",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "485": {
+      "path": "Wave/hiddencatch_rankdown",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "488": {
+      "path": "Wave/hiddencatch_combofirst",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "487": {
+      "path": "Wave/hiddencatch_combosecond",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "486": {
+      "path": "Wave/hiddencatch_combothird",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "489": {
+      "path": "Wave/hiddencatch_comboperfact",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "490": {
+      "path": "Wave/FishingLeftRight",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "491": {
+      "path": "Wave/FishingUpdown",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "492": {
+      "path": "Wave/FishingStart",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "493": {
+      "path": "Wave/FishingResult1",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "494": {
+      "path": "Wave/FishingResult2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "495": {
+      "path": "Wave/FishingArea1",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "496": {
+      "path": "Wave/FishingArea2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "497": {
+      "path": "Wave/Cha_ThrowBomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "498": {
+      "path": "Wave/Pet_Disappear",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "499": {
+      "path": "Wave/Obj_Herb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "500": {
+      "path": "Wave/M_Damage_Nomal_Snow",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "501": {
+      "path": "Wave/M_Slide_SnowBall",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "502": {
+      "path": "Wave/M_SB_Npc1Die",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "503": {
+      "path": "Wave/M_SB_Npc2Die",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "504": {
+      "path": "Wave/M_SB_Die",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "505": {
+      "path": "Wave/M_SB_Move",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "506": {
+      "path": "Wave/M_SB_Angry",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "507": {
+      "path": "Wave/M_SB_Blink",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "508": {
+      "path": "Wave/M_SB_Attack_SnowDrop",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "509": {
+      "path": "Wave/M_SB_Attack_SnowDrop_Angry",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "510": {
+      "path": "Wave/M_SB_Attack_Hand",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "511": {
+      "path": "Wave/M_SB_Win",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "512": {
+      "path": "Wave/M_SB_Attack_SnowBall_Explode",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "515": {
+      "path": "Wave/Item_PowerFusillade_Start",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "516": {
+      "path": "Wave/Item_PowerFusillade_End",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "517": {
+      "path": "Wave/M_Damage_PowerSnow",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "518": {
+      "path": "Wave/M_SB_Damage",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "519": {
+      "path": "Wave/M_Clash_SnowBall",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "520": {
+      "path": "Wave/M_Damage_SnowBall",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "521": {
+      "path": "Wave/M_SnowBall_Explode",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "522": {
+      "path": "Wave/M_SnowExplode",
+      "vol_level": 5,
+      "volume": 82
+    },
+    "523": {
+      "path": "Wave/M_Switch_SnowBall",
+      "vol_level": 5,
+      "volume": 82
+    }
+  },
+  "mp3": {
+    "0": {
+      "path": "Mp3/Bonus",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "1": {
+      "path": "Mp3/boss",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "2": {
+      "path": "Mp3/boss_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "3": {
+      "path": "Mp3/boss_warnig",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "4": {
+      "path": "Mp3/BreakTime",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "5": {
+      "path": "Mp3/Bula",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "6": {
+      "path": "Mp3/Camp",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "7": {
+      "path": "Mp3/Carol00",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "8": {
+      "path": "Mp3/Carol01",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "9": {
+      "path": "Mp3/Carol02",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "10": {
+      "path": "Mp3/Carol03",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "11": {
+      "path": "Mp3/Cemetery",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "12": {
+      "path": "Mp3/ChangeTime",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "13": {
+      "path": "Mp3/Cookie",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "14": {
+      "path": "Mp3/Desert",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "15": {
+      "path": "Wave/Itm_Devil_bdg",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "16": {
+      "path": "Mp3/EventBgm",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "17": {
+      "path": "Mp3/EventLyric",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "18": {
+      "path": "Mp3/Factory",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "19": {
+      "path": "Mp3/Forest",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "20": {
+      "path": "Mp3/Ice",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "21": {
+      "path": "Mp3/Kart",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "22": {
+      "path": "Mp3/Kartfast",
+      "vol_level": 8,
+      "volume": 100
+    },
+    "23": {
+      "path": "Mp3/kfg",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "24": {
+      "path": "Mp3/Mine",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "25": {
+      "path": "Mp3/M_P_BossStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "26": {
+      "path": "Mp3/M_P_BossStage_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "27": {
+      "path": "Mp3/M_P_BossStage_Warnig",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "28": {
+      "path": "Mp3/M_P_NormalStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "29": {
+      "path": "Mp3/M_S_BossStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "30": {
+      "path": "Mp3/M_S_BossStage_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "31": {
+      "path": "Mp3/M_S_BossStage_Warnig",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "32": {
+      "path": "Mp3/M_S_NormalStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "33": {
+      "path": "Mp3/npc",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "34": {
+      "path": "Mp3/Ocean",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "35": {
+      "path": "Mp3/BreakTime",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "36": {
+      "path": "Mp3/Patrit",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "37": {
+      "path": "Mp3/Prepare",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "38": {
+      "path": "Mp3/hiddencatch_prepare",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "39": {
+      "path": "Mp3/hiddencatch_Normalmode",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "40": {
+      "path": "Mp3/hiddencatch_copetitionmode",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "41": {
+      "path": "Mp3/Rabbit",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "42": {
+      "path": "Mp3/Rabbit_HurryUp",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "43": {
+      "path": "Mp3/ShowTime",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "44": {
+      "path": "Mp3/StageChannel",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "45": {
+      "path": "Mp3/StageLogin",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "46": {
+      "path": "Wave/Itm_superman_bdg",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "47": {
+      "path": "Mp3/Tomb",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "48": {
+      "path": "Mp3/Village",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "49": {
+      "path": "Mp3/Xmas",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "50": {
+      "path": "Mp3/M_R_NormalStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "51": {
+      "path": "Mp3/M_R_BossStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "52": {
+      "path": "Mp3/M_R_BossStage_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "53": {
+      "path": "Mp3/M_R_BossStage_Warning",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "54": {
+      "path": "Mp3/StageSquare",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "55": {
+      "path": "Mp3/LobbySquare",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "56": {
+      "path": "Mp3/Wriggle",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "57": {
+      "path": "Mp3/M_T_NormalStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "58": {
+      "path": "Mp3/M_T_BossStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "59": {
+      "path": "Mp3/M_T_BossStage_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "60": {
+      "path": "Mp3/M_T_BossStage_Warning",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "61": {
+      "path": "Mp3/Zombie",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "62": {
+      "path": "Mp3/ZombieZ",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "63": {
+      "path": "Mp3/Zombie10s",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "64": {
+      "path": "Mp3/ZombieZ10s",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "65": {
+      "path": "Mp3/M_G_NormalStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "66": {
+      "path": "Mp3/M_G_BossStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "67": {
+      "path": "Mp3/M_G_BossStage_Warning",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "68": {
+      "path": "Mp3/RPGIntro",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "69": {
+      "path": "Mp3/SuperFighter",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "70": {
+      "path": "Mp3/M_GR_BossStage_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "71": {
+      "path": "Mp3/M_GR_BossStage_Warning",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "72": {
+      "path": "Mp3/M_GR_NormalStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "73": {
+      "path": "Mp3/M_GR_NormalStage_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "74": {
+      "path": "Mp3/M_GR_BossStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "75": {
+      "path": "Mp3/Zzolman",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "76": {
+      "path": "Mp3/Zzolman2",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "77": {
+      "path": "Mp3/SnowBallFight",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "78": {
+      "path": "Mp3/ConfusedFight_Normal",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "79": {
+      "path": "Mp3/ConfusedFight_Fast",
+      "vol_level": 6,
+      "volume": 86
+    },
+    "80": {
+      "path": "Mp3/M_M2_NormalStage",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "81": {
+      "path": "Mp3/M_M2_NormalStage_Bridge",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "82": {
+      "path": "Mp3/M_M2_BossStage_Warning",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "83": {
+      "path": "Mp3/M_M2_BossStage_Bridge",
+      "vol_level": 3,
+      "volume": 68
+    },
+    "84": {
+      "path": "Mp3/M_Antarctic_NM",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "85": {
+      "path": "Mp3/M_Antarctic_Boss_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "86": {
+      "path": "Mp3/M_Antarctic_Boss_Warning",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "87": {
+      "path": "Mp3/M2_Sand_Normal",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "88": {
+      "path": "Mp3/M2_Sand_Boss",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "89": {
+      "path": "Mp3/M2_Sand_Boss_Warning",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "90": {
+      "path": "Mp3/M2_Sand_Boss_Bridge",
+      "vol_level": 2,
+      "volume": 56
+    },
+    "91": {
+      "path": "Mp3/IamBoss",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "92": {
+      "path": "Mp3/IamBoss10s",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "93": {
+      "path": "Mp3/CAHero_LobbyPopup",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "94": {
+      "path": "Mp3/M_Snow_NormalStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "95": {
+      "path": "Mp3/M_Snow_BossStage",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "96": {
+      "path": "Mp3/M_Snow_Bridge",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "97": {
+      "path": "Mp3/M_Snow_Warning",
+      "vol_level": 4,
+      "volume": 76
+    },
+    "98": {
+      "path": "Mp3/WinterMainTheme",
+      "vol_level": 3,
+      "volume": 68
+    }
+  }
+}

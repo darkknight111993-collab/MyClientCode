@@ -1,0 +1,653 @@
+<mapscript>
+
+	<mapscriptoption
+		playTime="120000"
+		gameEndWaitTime="5000"
+		bgm="Mp3/M_S_BossStage"
+		bgmExt01="Mp3/M_S_BossStage_Bridge,3000"
+		bgmExt02="Mp3/M_S_BossStage_Warnig"
+		clearbonus01="500x2"
+		clearbonus02="200x1"
+		clearbonus03="100x6"
+		clearbonus04="20x10"
+		clearbonus05="10x20"
+	/>
+
+<StageClearScript>
+<ScriptObjects>
+
+
+
+
+<!-- 1번째 : 보스님 -->
+  
+<ScriptObject>
+	<InitInfo
+		type="BossMon2"
+		image="Game/Monseal"
+		pos="6,7"
+		fromStart="1"
+		class="301"
+		boss="1"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="111x60"
+		CollisionBase="6,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=1,flames=1"
+		passType="Box=1,static=1,bomb=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BossAnger" 		ActionList="109"/> 
+			<Trigger type="SelfDamaged" 	ActionList="114"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Wait" time="2000"/>
+		<action name="Say" say01="Monseal06GeneralA5"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA2"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA12"/>
+		<action name="Wait" time="3000"/>
+		<action name="Say" say01="Monseal06GeneralA22"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="1,1" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="1,11" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="13,1" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="13,11" power="1"/>		
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+		<action name="Say" say01="Monseal06GeneralA14"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA21"/>
+		<action name="Wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<action name="Say" say01="Monseal06GeneralA9" say02="Monseal06GeneralA10" say03="Monseal06GeneralA4" say04="Monseal06GeneralA20"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+		<action name="Move" func="absolute" pos="7,6" timeout="8000"/>
+		<action name="Say" say01="Monseal06GeneralA8"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="Attack" func="roll" speed="6" destType="relative" dest="-2"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="roll" speed="6" destType="relative" dest="5"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="roll" speed="6" destType="relative" dest="-3"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal06GeneralA3"/>		
+		<action name="pattern" func="line" event="chase" userdist="3" duration="10000"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal06GeneralA15"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="7,3" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="7,9" power="1"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+		<action name="Wait" time="2000"/>		
+		<action name="Say" say01="Monseal06GeneralA6"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="5,1" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="9,1" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="5,11" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="pos" pos01="9,11" power="1"/>		
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal06GeneralA19"/>
+		<action name="Wait" time="500"/>		
+		<action name="pattern" func="line" event="chase" userdist="3" duration="10000"/>
+</ActionList>
+
+	<ActionList name="2" next="2" >
+		<action name="Say" say01="Monseal06GeneralA1" say02="Monseal06GeneralA16"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="5000"/>
+		<action name="Move" func="absolute" pos="3,6" timeout="8000"/>
+		<action name="Say" say01="Monseal06GeneralA7"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="Attack" func="roll" speed="6" destType="relative" dest="6"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="roll" speed="6" destType="relative" dest="-4"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+		<action name="Say" say01="Monseal06GeneralA18"/>		
+		<action name="pattern" func="line" event="chase" userdist="3" duration="5000"/>
+		<action name="Say" say01="Monseal06GeneralA24"/>
+		<action name="Move" func="absolute" pos="11,6" timeout="8000"/>		
+		<action name="Say" say01="Monseal06GeneralA17"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="Attack" func="roll" speed="6" destType="relative" dest="-6"/>
+		<action name="Wait" time="500"/>
+		<action name="Attack" func="roll" speed="6" destType="relative" dest="4"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+		<action name="Say" say01="Monseal06GeneralA23"/>
+		<action name="Wait" time="500"/>				
+		<action name="Say" say01="Monseal06GeneralA13"/>		
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>		
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+		<action name="Say" say01="Monseal06GeneralA11"/>
+		<action name="Wait" time="500"/>		
+		<action name="pattern" func="line" event="chase" userdist="3" duration="10000"/>
+</ActionList>
+    
+<ActionList name="101" next="101" >
+		<action name="Say" say01="Monseal06selfDieA01"/>
+</ActionList>
+
+<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal06UserbeLockedA1"/>
+</ActionList>
+
+<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal06MonDeadA1"/>
+</ActionList>
+
+<ActionList name="109" next="-1" >
+		<action name="Say" say01="Monseal06BossAngerA1"/>
+		<action name="SetState" speed="5"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="angry" />
+</ActionList>
+
+<ActionList name="114" next="-1" >
+		<action name="Say" say01="Monseal06BossdamageA1"/>
+</ActionList>
+
+
+</ScriptObject>
+
+
+
+
+
+
+<!-- 1번째 : 푸드득01 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="0,6"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="6000" speed="5"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01=""/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal06GeneralA25" say02="Monseal06GeneralA26" say03="" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="6000" speed="5"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal06MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="3"/>
+		<action name="Say" say01="Monseal06smallA1"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="chase" userdist="2" duration="5000"/>
+		<action name="Say" say01="Monseal06MonDeadA3" say02="Monseal06MonDeadA2" say03=""/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal06UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal06UserbeLockedA3"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+
+<!-- 2번째 : 푸드득02 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="14,6"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="6000" speed="5"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01=""/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal06GeneralA25" say02="Monseal06GeneralA26" say03="" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="6000" speed="5"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal06MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="3"/>
+		<action name="Say" say01="Monseal06smallA1"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="chase" userdist="2" duration="5000"/>
+		<action name="Say" say01="Monseal06MonDeadA3" say02="Monseal06MonDeadA2" say03=""/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal06UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal06UserbeLockedA3"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+<!-- 1번째 : 꼬마우드01 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="6,2"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+
+<!-- 2번째 : 꼬마우드02 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="6,3"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+<!-- 3번째 : 꼬마우드03 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="6,9"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+
+<!-- 4번째 : 꼬마우드04 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="6,10"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+<!-- 5번째 : 꼬마우드05 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="8,9"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+
+<!-- 6번째 : 꼬마우드06 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="8,10"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+
+<!-- 7번째 : 꼬마우드07 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="8,2"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+
+<!-- 8번째 : 꼬마우드08 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="8,3"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal06GeneralA30"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="4"/>
+		<action name="Say" say01="Monseal06GeneralA29" say02="Monseal06GeneralA27" say03="Monseal06GeneralA28" say04="Monseal06GeneralA31"/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000~15000"/>
+	</ActionList>
+</ScriptObject>
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+ 

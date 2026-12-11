@@ -1,0 +1,222 @@
+# @orig_class: CAIGoal
+# @orig_class: CAIGoalComposite
+# @orig_class: CAIGoalEvaluator
+# @orig_class: CAIBattleUtil
+# @orig_class: CAIBattleAbility
+# @orig_class: CAIBasicCollider
+# @orig_class: CAIPlayer
+# @orig_class: CAIGoalMove
+# @orig_class: CAIGoalMoveOneDir
+# @orig_class: CAIGoalMoveAside
+# @orig_class: CAIGoalWait
+# @orig_class: CAIGoalProvocation
+# @orig_class: CAIGoalStupid
+# @orig_class: CAIGoalEscape
+# @orig_class: CAIGoalBlockBreak
+# @orig_class: CAIGoalFight
+# @orig_class: CAIGoalGetItem
+# @orig_class: CAIGoalPushBlock
+# @orig_class: CAIGoalSave
+# @orig_class: CAIGoalAvoidStalker
+# @orig_class: CAIGoalThink
+# @orig_class: CAIGoalBlockBreakEvaluator
+# @orig_class: CAIGoalFightEvaluator
+# @orig_class: CAIGoalGetItemEvaluator
+# @orig_class: CAIGoalMoveAsideEvaluator
+# @orig_class: CAIGoalPushBlockEvaluator
+# @orig_class: CAIBattlePlayer
+# @orig_class: CAIBattleBalancer
+# @orig_class: CAIBattleComponent
+# @orig_class: CAIBattleNpcSelector
+# @orig_class: CAIBattleClientUtil
+# @orig_class: CAIMonsterAdapter
+# @orig_class: CGOAIBattleDisplay
+# @orig_class: CGOAIBattleHurrahBoy
+# @orig_class: CGOAIBattleHurrahGirl
+# @orig_class: CGOAIBattleStartBoy
+# @orig_class: CGOAIBattleStartGirl
+# @orig_class: CGOAIBattleStartStalker
+# @orig_class: CDlgAIBattleResult
+# @orig_class: CMapSelectAIBattleStrategy
+# @orig_class: CPrepareStrategyAIBattle
+# @orig_class: CCmdStageAIBattleSeason2LevelUp
+class_name TestAIGoalsAndBattle
+extends RefCounted
+
+
+func _check(cond: bool, msg: String, failures: Array[String]) -> void:
+	if not cond:
+		failures.append(msg)
+
+
+func _make_grid() -> TileGrid:
+	var grid: TileGrid = TileGrid.new(9, 9)
+	for r in range(9):
+		for c in range(9):
+			if r == 0 or r == 8 or c == 0 or c == 8:
+				grid.set_tile(c, r, TileGrid.TILE_STATIC)
+	return grid
+
+
+func _make_bomber(stage: GameStage, grid: TileGrid, col: int, row: int, slot: int, team: int) -> GOBomber:
+	var b: GOBomber = GOBomber.new(stage)
+	b.reset_bomber()
+	b.player_slot = slot
+	b.team_color = team
+	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+	b.clamp_pos_and_set_bound(anchor.x, anchor.y, grid.rows)
+	b.sync_last_update_pos()
+	b.set_valid(true)
+	b.set_map_grid(grid)
+	return b
+
+
+func run() -> Array[String]:
+	var failures: Array[String] = []
+
+	var stage: GameStage = GameStage.new()
+	var grid: TileGrid = _make_grid()
+	grid.set_tile(3, 2, TileGrid.TILE_BOX)
+	grid.set_tile(2, 4, TileGrid.TILE_BOX)
+	grid.box_movable[4 * grid.cols + 2] = 1
+
+	var bot_bomber: GOBomber = _make_bomber(stage, grid, 2, 2, 1, GameplayEnums.ETeamColor.TEAM_BLUE)
+	var enemy_bomber: GOBomber = _make_bomber(stage, grid, 6, 6, 0, GameplayEnums.ETeamColor.TEAM_RED)
+	var ally_bomber: GOBomber = _make_bomber(stage, grid, 4, 2, 2, GameplayEnums.ETeamColor.TEAM_BLUE)
+
+	var ai: AIBattlePlayer = AIBattlePlayer.new(1, bot_bomber, grid, 4)
+	ai.ability.stupid_chance_pct = 0
+	_check(ai.ability.difficulty_level == 4, "AIBattleAbility configures level 4", failures)
+	_check(AIBattleUtil.manhattan_dist(Vector2i(1, 1), Vector2i(4, 5)) == 7, "AIBattleUtil manhattan_dist", failures)
+	_check(AIBattleUtil.direction_between(Vector2i(2, 2), Vector2i(3, 2)) == GOBomberBase.DIR_RIGHT, "AIBattleUtil direction_between", failures)
+	_check(ai.collider.has_adjacent_box(Vector2i(2, 2)), "AIBasicCollider detects adjacent box", failures)
+	_check(ai.collider.is_box_movable_at(2, 4), "AIBasicCollider detects movable box", failures)
+
+	# 1. Escape priority when threatened by a bomb.
+	var bomb: GOBomb = GOBomb.new()
+	bomb.set_stage(stage)
+	bomb.spawn_init({"owner_slot": 0, "power": 2, "col": 2, "row": 2}, grid, null)
+	var bombs: Array[GOBomb] = [bomb]
+	var blasts: Array[Dictionary] = []
+	var items: Array[Dictionary] = []
+	var all_bombers: Array[GOBomber] = [enemy_bomber, bot_bomber, ally_bomber]
+	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
+	_check(ai.is_cell_threatened(Vector2i(2, 2)), "Threat map marks bomb cell", failures)
+	ai.update_ai()
+	_check(ai.brain.last_chosen_goal_type == AIGoal.GOAL_ESCAPE, "AIGoalThink prioritizes AIGoalEscape when threatened", failures)
+	_check(ai.desired_dir >= 0, "AIGoalEscape emits movement direction out of blast", failures)
+
+	# 2. Save trapped ally override.
+	bombs.clear()
+	ally_bomber.trap_bubble_state = 0
+	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
+	ai.update_ai()
+	_check(ai.brain.last_chosen_goal_type == AIGoal.GOAL_SAVE, "AIGoalThink prioritizes AIGoalSave for trapped ally", failures)
+	ally_bomber.trap_bubble_state = -1
+
+	# 3. Avoid stalker override.
+	ai.stalker_cells = [Vector2i(2, 3)]
+	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
+	ai.update_ai()
+	_check(ai.brain.last_chosen_goal_type == AIGoal.GOAL_AVOID_STALKER, "AIGoalThink prioritizes AIGoalAvoidStalker", failures)
+	ai.stalker_cells.clear()
+
+	# 4. Safe item pickup via AIGoalGetItemEvaluator.
+	items = [{"col": 2, "row": 3, "item_code": AssetEnums.EItemCode.ITEM_FIRE}]
+	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
+	var item_eval: AIGoalGetItemEvaluator = AIGoalGetItemEvaluator.new(1.0)
+	_check(item_eval.calculate_desirability(ai) > 0.5, "AIGoalGetItemEvaluator scores reachable safe item", failures)
+	var get_item_goal: AIGoalGetItem = AIGoalGetItem.new(ai)
+	_check(get_item_goal.process() == AIGoal.STATUS_ACTIVE, "AIGoalGetItem activates toward safe item", failures)
+	_check(ai.desired_dir == GOBomberBase.DIR_DOWN, "AIGoalGetItem steers toward item cell", failures)
+
+	# 5. Block break evaluator + goal.
+	items.clear()
+	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
+	var break_eval: AIGoalBlockBreakEvaluator = AIGoalBlockBreakEvaluator.new(1.0)
+	_check(break_eval.calculate_desirability(ai) > 0.5, "AIGoalBlockBreakEvaluator scores adjacent box", failures)
+	var break_goal: AIGoalBlockBreak = AIGoalBlockBreak.new(ai)
+	break_goal.process()
+	_check(ai.want_place_bomb, "AIGoalBlockBreak requests bomb placement next to box", failures)
+
+	# 6. Fight evaluator + goal (close enemy).
+	var enemy_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(2, 3)
+	enemy_bomber.clamp_pos_and_set_bound(enemy_anchor.x, enemy_anchor.y, grid.rows)
+	ai.want_place_bomb = false
+	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
+	var fight_eval: AIGoalFightEvaluator = AIGoalFightEvaluator.new(1.0)
+	_check(fight_eval.calculate_desirability(ai) >= 0.8, "AIGoalFightEvaluator scores nearby enemy high", failures)
+	var fight_goal: AIGoalFight = AIGoalFight.new(ai)
+	fight_goal.process()
+	_check(ai.want_place_bomb, "AIGoalFight places bomb when enemy in blast line", failures)
+
+	# 7. PushBlock evaluator + goal.
+	var push_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(2, 3)
+	bot_bomber.clamp_pos_and_set_bound(push_anchor.x, push_anchor.y, grid.rows)
+	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
+	var push_eval: AIGoalPushBlockEvaluator = AIGoalPushBlockEvaluator.new(1.0)
+	_check(push_eval.calculate_desirability(ai) > 0.0, "AIGoalPushBlockEvaluator detects movable box", failures)
+	var push_goal: AIGoalPushBlock = AIGoalPushBlock.new(ai)
+	_check(push_goal.process() == AIGoal.STATUS_ACTIVE, "AIGoalPushBlock pushes movable box", failures)
+	_check(ai.desired_dir == GOBomberBase.DIR_DOWN, "AIGoalPushBlock moves into movable box", failures)
+
+	# 8. MoveAside, MoveOneDir, Wait, Stupid, Provocation atomic goals.
+	var aside_eval: AIGoalMoveAsideEvaluator = AIGoalMoveAsideEvaluator.new(1.0)
+	_check(aside_eval.calculate_desirability(ai) > 0.0, "AIGoalMoveAsideEvaluator scores open neighbor", failures)
+	var aside_goal: AIGoalMoveAside = AIGoalMoveAside.new(ai)
+	_check(aside_goal.process() == AIGoal.STATUS_ACTIVE, "AIGoalMoveAside activates", failures)
+	var one_dir: AIGoalMoveOneDir = AIGoalMoveOneDir.new(ai, GOBomberBase.DIR_RIGHT, 2)
+	_check(one_dir.process() == AIGoal.STATUS_ACTIVE, "AIGoalMoveOneDir steps", failures)
+	_check(one_dir.process() == AIGoal.STATUS_COMPLETED, "AIGoalMoveOneDir completes", failures)
+	var wait_g: AIGoalWait = AIGoalWait.new(ai, 1)
+	_check(wait_g.process() == AIGoal.STATUS_COMPLETED, "AIGoalWait completes", failures)
+	var stupid_g: AIGoalStupid = AIGoalStupid.new(ai)
+	_check(stupid_g.process() == AIGoal.STATUS_ACTIVE, "AIGoalStupid wanders", failures)
+	var prov_g: AIGoalProvocation = AIGoalProvocation.new(ai, 2)
+	_check(prov_g.process() == AIGoal.STATUS_ACTIVE, "AIGoalProvocation activates", failures)
+	ai.on_kill_enemy()
+	_check(ai.kills == 1, "AIBattlePlayer records kill", failures)
+
+	# 9. AIBattleBalancer, AIBattleComponent, NpcSelector, ClientUtil, MonsterAdapter.
+	var comp: AIBattleComponent = AIBattleComponent.new()
+	comp.init_battle(2, 2)
+	comp.register_ai_player(ai)
+	comp.on_round_finished(true)
+	var lvl_after: int = comp.on_round_finished(true)
+	_check(lvl_after == 3, "AIBattleBalancer promotes tier after 2 consecutive wins", failures)
+	_check(AIBattleClientUtil.is_ai_battle_mode(GameplayEnums.EGameMode.MODE_AI_BATTLE), "AIBattleClientUtil detects MODE_AI_BATTLE", failures)
+	_check(AIBattleClientUtil.calc_season2_reward_lucci(3, true, 2) == 230, "AIBattleClientUtil calculates season 2 lucci", failures)
+
+	var prep: PrepareStrategyAIBattle = PrepareStrategyAIBattle.new(7)
+	var setup: Dictionary = prep.prepare(0, "Village10", 3, 3)
+	_check(str(setup["map_name"]) == "Village10" and int(setup["bot_count"]) == 3, "PrepareStrategyAIBattle builds valid setup", failures)
+
+	var monster_ai: AIMonsterAdapter = AIMonsterAdapter.new(99, 8)
+	var m_dir: int = monster_ai.update_target(Vector2i(2, 5), [enemy_bomber], grid)
+	_check(m_dir == GOBomberBase.DIR_UP, "AIMonsterAdapter steers toward nearest bomber", failures)
+
+	# 10. AIBattle GameObjects, Dialog, Command.
+	var disp: GOAIBattleDisplay = GOAIBattleDisplay.new(2, 2)
+	var lvl_cmd: CmdStageAIBattleSeason2LevelUp = CmdStageAIBattleSeason2LevelUp.new(3, 4)
+	_check(lvl_cmd.execute(comp, disp), "CmdStageAIBattleSeason2LevelUp promotes component and updates display", failures)
+	_check(comp.stage_level == 4 and disp.stage_level == 4, "LevelUp command syncs tier to component and banner", failures)
+
+	var h_boy: GOAIBattleHurrahBoy = GOAIBattleHurrahBoy.new()
+	var h_girl: GOAIBattleHurrahGirl = GOAIBattleHurrahGirl.new()
+	var s_boy: GOAIBattleStartBoy = GOAIBattleStartBoy.new()
+	var s_girl: GOAIBattleStartGirl = GOAIBattleStartGirl.new()
+	var s_stalker: GOAIBattleStartStalker = GOAIBattleStartStalker.new(1)
+	h_boy.start_hurrah(100, 100, 2)
+	h_girl.start_hurrah(120, 100, 2)
+	s_boy.play_intro(100, 100, 2)
+	s_girl.play_intro(120, 100, 2)
+	s_stalker.play_intro(140, 100, 2)
+	_check(h_boy.step_hurrah() and h_girl.step_hurrah(), "GOAIBattleHurrah Boy/Girl animate", failures)
+	_check(s_boy.step_intro() and s_girl.step_intro() and s_stalker.step_intro(), "GOAIBattleStart Boy/Girl/Stalker animate", failures)
+
+	var res_dlg: DlgAIBattleResult = DlgAIBattleResult.new()
+	res_dlg.show_result(GameplayEnums.EGameResult.RESULT_WIN, 4, 2, true)
+	var summary: Dictionary = res_dlg.get_summary()
+	_check(bool(summary["is_open"]) and int(summary["reward_lucci"]) == 290, "DlgAIBattleResult computes reward and opens modal", failures)
+
+	return failures

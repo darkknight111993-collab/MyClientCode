@@ -1,0 +1,12 @@
+<MonsterInfo>
+  #사이렌플라워
+  
+  # 몬스터 기본 정보 설정
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,63" class="1004" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_SFlower" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndSFlower"
+		pos="3,0"/>
+  
+</MonsterInfo>

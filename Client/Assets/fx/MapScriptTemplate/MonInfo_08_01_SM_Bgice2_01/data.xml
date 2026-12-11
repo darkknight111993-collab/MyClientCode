@@ -1,0 +1,846 @@
+<MonsterInfo>
+  # 아이스몬 02
+
+  # 몬스터 기본 정보 설정
+  <InitInfo
+    lockedAttr="LockDie=true,WaitTime=6000,HurryupTime=1000" 
+	boss="false"
+    centerBase="20,19"
+    chatPos="21,48"
+    class="-1"
+    collisionAttr="user=1,bomb=1,flames=1"
+    collisionBase="8,10"
+    collisionSize="22x19"
+    firePos="left=-3,top=-2,right=3,bottom=2"
+    fromStart="false"
+    image="Game/RPG_SmallMonster4"
+    gagebarpos="-2,59"
+    life="Max=250,Anger=20,gageBar=1"
+    defence="10"
+    lucci="None"
+    dierewardidx="1"
+    exp="2"
+    passType="box=1,static=1,bomb=0"
+    pos="0,0"
+    damage="40"
+    damageshow="true"
+    damageinterval="1500"
+    type="iceMon"
+	dierewarditemprob="20"
+    dierewardlucciprob="30"
+  />
+
+
+# MonLevel = 1에서 등장시 능력치
+  <MonLevel value="1">
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=130,Anger=0,gageBar=1" defence="30" dierewardidx="1" exp="1" pos="0,0" damage="42"
+      />
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=160,Anger=0,gageBar=1" defence="30" dierewardidx="1" exp="2" pos="0,0" damage="56"
+      />     
+    </Difficulty>	  
+	
+      
+  </MonLevel>
+  
+  # MonLevel = 2에서 등장시 능력치
+  <MonLevel value="2">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=170,Anger=0,gageBar=1" defence="36" dierewardidx="1" exp="4" pos="0,0" damage="72"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=204,Anger=0,gageBar=1" defence="36" dierewardidx="1" exp="5" pos="0,0" damage="100"
+      />         
+    </Difficulty>	  
+  
+  </MonLevel>
+  
+  # MonLevel = 3에서 등장시 능력치
+  <MonLevel value="3">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=220,Anger=0,gageBar=1" defence="46" dierewardidx="1" exp="7" pos="0,0" damage="98"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=242,Anger=0,gageBar=1" defence="46" dierewardidx="1" exp="8" pos="0,0" damage="112"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=319,Anger=0,gageBar=1" defence="46" dierewardidx="1" exp="10" pos="0,0" damage="128"
+      />         
+    </Difficulty>	    
+ 
+	
+  </MonLevel>
+  
+  # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="4">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=300,Anger=0,gageBar=1" defence="50" dierewardidx="1" exp="12" pos="0,0" damage="120"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=340,Anger=0,gageBar=1" defence="50" dierewardidx="1" exp="14" pos="0,0" damage="134"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=400,Anger=0,gageBar=1" defence="50" dierewardidx="1" exp="16" pos="0,0" damage="148"
+      />         
+    </Difficulty>	  
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=500,Anger=0,gageBar=1" defence="50" dierewardidx="1" exp="18" pos="0,0" damage="162"
+      />           
+    </Difficulty>	
+  </MonLevel>
+  
+    # MonLevel = 5에서 등장시 능력치
+  <MonLevel value="5">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=340,Anger=0,gageBar=1" defence="55" dierewardidx="1" exp="18" pos="0,0" damage="146"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=380,Anger=0,gageBar=1" defence="55" dierewardidx="1" exp="20" pos="0,0" damage="158"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=440,Anger=0,gageBar=1" defence="55" dierewardidx="1" exp="22" pos="0,0" damage="170"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=540,Anger=0,gageBar=1" defence="55" dierewardidx="1" exp="24" pos="0,0" damage="188"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+  # MonLevel = 501 에서 등장시 능력치
+  <MonLevel value="501">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=370,Anger=0,gageBar=1" defence="58" dierewardidx="1" exp="24" pos="0,0" damage="160"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=410,Anger=0,gageBar=1" defence="58" dierewardidx="1" exp="25" pos="0,0" damage="172"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=470,Anger=0,gageBar=1" defence="58" dierewardidx="1" exp="28" pos="0,0" damage="184"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=570,Anger=0,gageBar=1" defence="58" dierewardidx="1" exp="30" pos="0,0" damage="202"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+    # MonLevel = 6에서 등장시 능력치
+  <MonLevel value="6">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=400,Anger=0,gageBar=1" defence="62" dierewardidx="1" exp="28" pos="0,0" damage="176"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=440,Anger=0,gageBar=1" defence="62" dierewardidx="1" exp="30" pos="0,0" damage="188"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=500,Anger=0,gageBar=1" defence="62" dierewardidx="1" exp="34" pos="0,0" damage="200"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=600,Anger=0,gageBar=1" defence="62" dierewardidx="1" exp="36" pos="0,0" damage="218"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+  # MonLevel = 601에서 등장시 능력치
+  <MonLevel value="601">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=440,Anger=0,gageBar=1" defence="63" dierewardidx="1" exp="34" pos="0,0" damage="190"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=480,Anger=0,gageBar=1" defence="63" dierewardidx="1" exp="36" pos="0,0" damage="202"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=540,Anger=0,gageBar=1" defence="63" dierewardidx="1" exp="40" pos="0,0" damage="214"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=640,Anger=0,gageBar=1" defence="63" dierewardidx="1" exp="44" pos="0,0" damage="236"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+      # MonLevel = 7에서 등장시 능력치
+  <MonLevel value="7">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=480,Anger=0,gageBar=1" defence="65" dierewardidx="1" exp="40" pos="0,0" damage="206"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=528,Anger=0,gageBar=1" defence="65" dierewardidx="1" exp="44" pos="0,0" damage="220"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=600,Anger=0,gageBar=1" defence="65" dierewardidx="1" exp="48" pos="0,0" damage="234"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=720,Anger=0,gageBar=1" defence="65" dierewardidx="1" exp="52" pos="0,0" damage="254"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+        # MonLevel = 701에서 등장시 능력치
+  <MonLevel value="701">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=515,Anger=0,gageBar=1" defence="68" dierewardidx="1" exp="48" pos="0,0" damage="220"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=564,Anger=0,gageBar=1" defence="68" dierewardidx="1" exp="52" pos="0,0" damage="234"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=606,Anger=0,gageBar=1" defence="68" dierewardidx="1" exp="56" pos="0,0" damage="248"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=770,Anger=0,gageBar=1" defence="68" dierewardidx="1" exp="62" pos="0,0" damage="272"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+        # MonLevel = 8에서 등장시 능력치
+  <MonLevel value="8">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=550,Anger=0,gageBar=1" defence="71" dierewardidx="1" exp="56" pos="0,0" damage="236"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=605,Anger=0,gageBar=1" defence="71" dierewardidx="1" exp="60" pos="0,0" damage="252"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=687,Anger=0,gageBar=1" defence="71" dierewardidx="1" exp="66" pos="0,0" damage="268"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=825,Anger=0,gageBar=1" defence="71" dierewardidx="1" exp="72" pos="0,0" damage="292"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+  # MonLevel = 801에서 등장시 능력치
+  <MonLevel value="801">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=600,Anger=0,gageBar=1" defence="73" dierewardidx="1" exp="63" pos="0,0" damage="252"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=650,Anger=0,gageBar=1" defence="73" dierewardidx="1" exp="69" pos="0,0" damage="268"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=737,Anger=0,gageBar=1" defence="73" dierewardidx="1" exp="75" pos="0,0" damage="284"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=885,Anger=0,gageBar=1" defence="73" dierewardidx="1" exp="88" pos="0,0" damage="308"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+        # MonLevel = 9에서 등장시 능력치
+  <MonLevel value="9">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=650,Anger=0,gageBar=1" defence="76" dierewardidx="1" exp="80" pos="0,0" damage="268"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=715,Anger=0,gageBar=1" defence="76" dierewardidx="1" exp="88" pos="0,0" damage="284"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=812,Anger=0,gageBar=1" defence="76" dierewardidx="1" exp="96" pos="0,0" damage="300"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=942,Anger=0,gageBar=1" defence="76" dierewardidx="1" exp="104" pos="0,0" damage="324"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+        # MonLevel = 10에서 등장시 능력치
+  <MonLevel value="10">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=750,Anger=0,gageBar=1" defence="80" dierewardidx="1" exp="114" pos="0,0" damage="304"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=825,Anger=0,gageBar=1" defence="80" dierewardidx="1" exp="124" pos="0,0" damage="320"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=937,Anger=0,gageBar=1" defence="80" dierewardidx="1" exp="130" pos="0,0" damage="336"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=1087,Anger=0,gageBar=1" defence="80" dierewardidx="1" exp="134" pos="0,0" damage="360"
+      />         
+    </Difficulty>	  
+  </MonLevel>
+  
+        # MonLevel = 11에서 등장시 능력치
+  <MonLevel value="11">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        life="Max=800,Anger=0,gageBar=1" defence="86" dierewardidx="1" exp="140" pos="0,0" damage="340"
+      />        
+    </Difficulty>	  
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        life="Max=880,Anger=0,gageBar=1" defence="86" dierewardidx="1" exp="146" pos="0,0" damage="356"
+      />         
+    </Difficulty>	  
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        life="Max=1000,Anger=0,gageBar=1" defence="86" dierewardidx="1" exp="152" pos="0,0" damage="372"
+      />         
+    </Difficulty>	    
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        life="Max=1160,Anger=0,gageBar=1" defence="86" dierewardidx="1" exp="158" pos="0,0" damage="396"
+      />
+	  
+</Difficulty>
+</MonLevel>
+
+   <MonDieReward>
+	
+		<MonLevel value="1">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="0"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="10"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="2"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="11"/>
+			</Difficulty>
+		</MonLevel>
+		
+		<MonLevel value="2">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="2"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="20"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="4"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="21"/>
+			</Difficulty>
+		</MonLevel>	
+		
+		<MonLevel value="3">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="4"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="30"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="6"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="31"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="8"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="32"/>
+			</Difficulty>
+		</MonLevel>
+		
+		<MonLevel value="4">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="6"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="40"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="8"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="41"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="42"/>
+			</Difficulty>
+		</MonLevel>
+		
+		<MonLevel value="5">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="8"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="50"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="51"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="2"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="52"/>
+			</Difficulty>
+			<Difficulty value="3">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="4"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="53"/>
+			</Difficulty>
+		</MonLevel>	
+		
+		<MonLevel value="6">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="0"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="60"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="2"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="61"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="4"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="62"/>
+			</Difficulty>
+			<Difficulty value="3">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="6"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="63"/>
+			</Difficulty>
+		</MonLevel>	
+		
+		<MonLevel value="7">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="2"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="70"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="4"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="71"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="6"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="72"/>
+			</Difficulty>
+			<Difficulty value="3">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="8"/>
+					<Lucci type="LucciPocketBronze" weight="2"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="73"/>
+			</Difficulty>
+		</MonLevel>
+		
+		<MonLevel value="8">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="4"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="80"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="6"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="81"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="8"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="82"/>
+			</Difficulty>
+			<Difficulty value="3">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="10"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="83"/>
+			</Difficulty>
+		</MonLevel>
+		
+		<MonLevel value="9">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="5"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="90"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="7"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="91"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="9"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="92"/>
+			</Difficulty>
+			<Difficulty value="3">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="10"/>
+					<Lucci type="LucciPocketBronze" weight="1"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="93"/>
+			</Difficulty>
+		</MonLevel>
+		
+		<MonLevel value="10">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="6"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="100"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="8"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="101"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="10"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="102"/>
+			</Difficulty>
+			<Difficulty value="3">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="10"/>
+					<Lucci type="LucciPocketBronze" weight="2"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="103"/>
+			</Difficulty>
+		</MonLevel>	
+		
+		<MonLevel value="11">
+			<Difficulty value="0">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="7"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="110"/>
+			</Difficulty>
+			<Difficulty value="1">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="9"/>
+					<Lucci type="LucciPocketBronze" weight="0"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="111"/>
+			</Difficulty>
+			<Difficulty value="2">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="10"/>
+					<Lucci type="LucciPocketBronze" weight="1"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="112"/>
+			</Difficulty>
+			<Difficulty value="3">
+				<RewardLucci>
+					<Lucci type="LucciBronze" weight="10"/>
+					<Lucci type="LucciSilver" weight="10"/>
+					<Lucci type="LucciGold" weight="10"/>
+					<Lucci type="LucciPocketBronze" weight="3"/>
+					<Lucci type="LucciPocketSilver" weight="0"/>
+				</RewardLucci>
+				<RewardItem itemidx="113"/>
+			</Difficulty>
+		</MonLevel>	
+  </MonDieReward>
+  
+</MonsterInfo>

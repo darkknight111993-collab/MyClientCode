@@ -1,0 +1,243 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="8"
+    bgm="Mp3/npc"
+  />
+
+  #RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	  #맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	  #count  = 통로숫자
+	  <MoveMap count  = 1>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		<Move00  Dir = "right" rtLeft = 19 rtTop = 16 rtWidth = 1 rtHeight = 3
+		  StartPosX00 = 18 StartPosY00 = 16
+		  StartPosX01 = 18 StartPosY01 = 18
+		  StartPosX02 = 17 StartPosY02 = 16
+		  StartPosX03 = 17 StartPosY03 = 18/>
+
+	  </MoveMap>
+
+	  #아이템 드롭 확률 정의
+	  <MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+  #StageClearScript
+  <StageClearScript>
+
+    #몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+ 
+     # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal">
+        <OverrideInitInfo pos="16,7"/>
+      </ScriptObjectTemplate>
+
+     # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal">
+        <OverrideInitInfo pos="17,8"/>
+      </ScriptObjectTemplate>
+
+     # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal">
+        <OverrideInitInfo pos="17,9"/>
+      </ScriptObjectTemplate>
+     
+     # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal">
+        <OverrideInitInfo pos="17,11"/>
+      </ScriptObjectTemplate>
+
+     # 미끼 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_CreateObj06">
+      <OverrideInitInfo pos="13,2"/>
+      </ScriptObjectTemplate>
+ 
+   # 히든 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Hidden_CreateObj01">
+        <OverrideInitInfo class="100" pos="15,1" hide="true"fromstart="false" />
+      </ScriptObjectTemplate>
+
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="50" pos="12,1" fromstart="false"  limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="51" pos="13,1" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="52" pos="14,1" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="53" pos="12,10" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+ 
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="54" pos="13,10" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="55" pos="14,10" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+
+    # 미끼 쫄쫄이 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_CreateObj07">
+      <OverrideInitInfo pos="9,10"/>
+      </ScriptObjectTemplate>
+ 
+   # 히든 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Hidden_CreateObj02">
+        <OverrideInitInfo class="101" pos="11,1" hide="true"fromstart="false" />
+      </ScriptObjectTemplate>
+
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="60" pos="8,1" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="61" pos="9,1" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="62" pos="10,1" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="63" pos="8,10" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+ 
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="64" pos="9,10" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="65" pos="10,10" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+
+ # 미끼 쫄쫄이 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_CreateObj08">
+      <OverrideInitInfo pos="5,2"/>
+      </ScriptObjectTemplate>
+ 
+   # 히든 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Hidden_CreateObj03">
+        <OverrideInitInfo class="102" pos="7,1" hide="true"fromstart="false" />
+      </ScriptObjectTemplate>
+
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="70" pos="4,1" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="71" pos="5,1" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="72" pos="6,1" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="73" pos="4,10" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+ 
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="74" pos="5,10" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="75" pos="6,10" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+
+
+  # 미끼 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Black_CreateObj01">
+        <OverrideInitInfo pos="10,15" class="2"/>
+      </ScriptObjectTemplate>
+
+
+ # 히든 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Hidden_CreateObj04">
+        <OverrideInitInfo class="103" pos="4,14" hide="true"fromstart="false" />
+      </ScriptObjectTemplate>
+
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="80" pos="5,14" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="81" pos="5,15" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="82" pos="5,16" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="83" pos="5,17" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+ 
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="84" pos="15,14" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="85" pos="15,15" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="86" pos="15,16" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+    # 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_08_SM_Red_Normal_Regen">
+        <OverrideInitInfo class="87" pos="15,17" fromstart="false"limitcreateobj="2" />
+      </ScriptObjectTemplate>
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

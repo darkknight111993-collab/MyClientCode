@@ -1,0 +1,62 @@
+<MonAction>
+	<TriggerTable>
+	<Time until="120000">
+		<Trigger ActionList="0" Type="default"/>
+		<Trigger ActionList="600" Type="bossDamaged" />
+		<Trigger ActionList="601" Type="bossAnger"/>
+	</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="4"/>
+		<action name="Wait" time="1000"/>
+		
+		<Action direction="down" name="turn"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action func="autokick" name="attack" power="3"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		
+		<Action direction="left" name="turn"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action func="autokick" name="attack" power="3"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		
+		<Action direction="up" name="turn"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action func="autokick" name="attack" power="3"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		
+		<Action direction="right" name="turn"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action func="autokick" name="attack" power="3"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		
+		<Action anitype="BeforeAttack" count="3" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+	</ActionList>
+  
+	<ActionList name="600" next="-1">
+		<Action name="setState" speed="5"/>
+		<Action duration="3000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action name="setState" speed="3"/>
+	</ActionList>
+  
+	<ActionList name="601" next="-1">
+		<Action name="setState" speed="4"/>
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+	</ActionList>
+ 
+</MonAction>

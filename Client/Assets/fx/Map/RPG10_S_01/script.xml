@@ -1,0 +1,202 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="10"
+    bgm="Mp3/npc"
+  />
+
+  #RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	  #맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	  #count  = 통로숫자
+	  <MoveMap count  = 1>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		<Move00  Dir = "up" rtLeft = 8 rtTop = 0 rtWidth = 3 rtHeight = 1
+		  StartPosX00 = 8 StartPosY00 = 1
+		  StartPosX01 = 10 StartPosY01 = 1
+		  StartPosX02 = 8 StartPosY02 = 2
+		  StartPosX03 = 10 StartPosY03 = 2/>
+
+		
+	  </MoveMap>
+
+	  #아이템 드롭 확률 정의
+	  <MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+  #StageClearScript
+  <StageClearScript>
+
+    #몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+      # 히든 감귤몬 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Hidden_CreateObj05">
+         <OverrideInitInfo class="100" pos="7,13" hide="true" />
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="50" pos="3,15" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="51" pos="4,15" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="52" pos="3,14" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="53" pos="3,16" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="54" pos="4,16" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="55" pos="15,14" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="56" pos="15,15" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="57" pos="15,16" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="58" pos="14,15" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+       # 감귤몬  01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_00_Regen">
+        <OverrideInitInfo class="59" pos="14,16" fromstart="false" limitcreateobj="2"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="1,9"/>
+      </ScriptObjectTemplate>
+    
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="2,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="3,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="4,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="13,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="14,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="15,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="16,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="5,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="6,9"/>
+      </ScriptObjectTemplate>
+
+      # 감귤몬 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Yellow_01" monAction="MapScriptTemplate/MonAction_10_SM_Yellow_Appear05">
+        <OverrideInitInfo pos="12,9"/>
+      </ScriptObjectTemplate>
+
+
+
+
+    # 히든 감귤이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_10_SM_Hidden_CreateObj07">
+        <OverrideInitInfo class="101" pos="9,5" hide="true" />
+      </ScriptObjectTemplate>
+
+
+      # 푸다닥악어 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_SM_Pudak_01">
+        <OverrideInitInfo pos="5,5" class="70" fromstart="false" />
+      </ScriptObjectTemplate>
+
+
+      # 푸다닥악어 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_SM_Pudak_01">
+        <OverrideInitInfo pos="5,6" class="71" fromstart="false" />
+      </ScriptObjectTemplate>
+
+      # 푸다닥악어 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_SM_Pudak_01">
+        <OverrideInitInfo pos="5,7" class="72" fromstart="false" />
+      </ScriptObjectTemplate>
+
+      # 푸다닥악어 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_SM_Pudak_01">
+        <OverrideInitInfo pos="8,4" class="73" fromstart="false" />
+      </ScriptObjectTemplate>
+
+      # 푸다닥악어 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_SM_Pudak_01">
+        <OverrideInitInfo pos="10,4" class="74" fromstart="false" />
+      </ScriptObjectTemplate>
+
+      # 푸다닥악어 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_SM_Pudak_01">
+        <OverrideInitInfo pos="9,4" class="75" fromstart="false" />
+      </ScriptObjectTemplate>
+     
+     # 푸다닥악어 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_pudak_01" monAction="MapScriptTemplate/MonAction_10_SM_Pudak_01">
+        <OverrideInitInfo pos="11,4" class="76" fromstart="false" />
+      </ScriptObjectTemplate>
+
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

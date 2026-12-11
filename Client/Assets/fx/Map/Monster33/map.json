@@ -1,0 +1,955 @@
+{
+ "version": 1000,
+ "h1": 1,
+ "h2": 4,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  1,
+  4,
+  15,
+  13,
+  4,
+  1,
+  0,
+  0,
+  0,
+  0,
+  60000,
+  22000,
+  0,
+  0,
+  0,
+  0,
+  0,
+  42926
+ ],
+ "spawns": [
+  [
+   2,
+   11
+  ],
+  [
+   6,
+   11
+  ],
+  [
+   8,
+   11
+  ],
+  [
+   12,
+   11
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": 1251
+   },
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": 1251
+   },
+   {
+    "ground": 1245,
+    "object": 1263
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": 1263
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1251
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1245,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1215
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1229,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1228,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1225,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1225,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1245,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1225,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1224,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1215
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1224,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1225,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1230,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1231,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1245,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1215
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1211
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1212
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1215
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": 1216
+   }
+  ]
+ ],
+ "after_grid_index": 418,
+ "items": [
+  {
+   "name": "Item/ItemShoe",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemPunch",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemMaxPower",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemHollow",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemOwl",
+   "weight": 50
+  },
+  {
+   "name": "Item/ItemTurtle0",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemTurtle1",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemAirshipBroken",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemAirship",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemDart",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemNiddle",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemShield",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemSensor",
+   "weight": 40
+  },
+  {
+   "name": "Spring",
+   "weight": 40
+  },
+  {
+   "name": "RemoteBomb",
+   "weight": 40
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciGold",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 0
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "script_xml": "<mapscript>\r\n\r\n\r\n\t<mapscriptoption\r\n\t\tplayTime=\"120000\"\r\n\t\tgameEndWaitTime=\"5000\"\r\n\t\tbgm=\"Mp3/Boss\"\r\n\t\tbgmExt01=\"Mp3/Boss_Bridge,3000\"\r\n\t\tbgmExt02=\"Mp3/Boss_Warnig\"\r\n\t\tclearbonus01=\"200x1\"\r\n\t\tclearbonus02=\"100x2\"\r\n\t\tclearbonus03=\"50x10\"\r\n\t\tclearbonus04=\"20x20\"\r\n\t\tclearbonus05=\"10x40\"\r\n\t/>\r\n\r\n\r\n    <StageClearScript>\r\n        <ScriptObjects>\r\n\r\n\r\n#진짜 보스몬스터\r\n            <ScriptObject>\r\n\r\n                <InitInfo boss=\"true\" \r\n                centerBase=\"60,39\" \r\n                chatPos=\"60,195\" \r\n                class=\"1\" \r\n                collisionAttr=\"user=1,bomb=1,flames=1\" \r\n                collisionBase=\"6,10\" \r\n                collisionSize=\"111x68\" \r\n                firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n                fromStart=\"true\" \r\n                gagebarpos=\"19,181\" \r\n                image=\"Game/BigMonster\" \r\n                life=\"Max=10,Anger=3,gageBar=true\" \r\n                lucci=\"None\" \r\n                passType=\"box=1,static=0,bomb=1\" \r\n                pos=\"5,1\" \r\n                type=\"bossMon1\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"111\" Type=\"selfLocked\"/>\r\n                        <Trigger ActionList=\"115\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"601\" next=\"-1\">\r\n                    <Action anitype=\"Angry\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"wait\" time=\"1000\"/>\r\n                    <Action name=\"setState\" speed=\"5\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA04\" say01=\"NPmst33bossA04\" say02=\"NPmst33bossA04\" say03=\"NPmst33bossA04\" say04=\"NPmst33bossA04\" say05=\"NPmst33bossA04\" say06=\"NPmst33bossA04\" say07=\"NPmst33bossA04\" say08=\"NPmst33bossA04\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA09\" say01=\"NPmst33bossA09\" say02=\"NPmst33bossA09\" say03=\"NPmst33bossA09\" say04=\"NPmst33bossA09\" say05=\"NPmst33bossA09\" say06=\"NPmst33bossA09\" say07=\"NPmst33bossA09\" say08=\"NPmst33bossA09\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA02\" say01=\"NPmst33bossA02\" say02=\"NPmst33bossA02\" say03=\"NPmst33bossA02\" say04=\"NPmst33bossA02\" say05=\"NPmst33bossA02\" say06=\"NPmst33bossA02\" say07=\"NPmst33bossA02\" say08=\"NPmst33bossA02\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA01\" say01=\"NPmst33bossA01\" say02=\"NPmst33bossA01\" say03=\"NPmst33bossA01\" say04=\"NPmst33bossA01\" say05=\"NPmst33bossA01\" say06=\"NPmst33bossA01\" say07=\"NPmst33bossA01\" say08=\"NPmst33bossA01\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossAA08\" say01=\"NPmst33bossAA08\" say02=\"NPmst33bossAA08\" say03=\"NPmst33bossAA08\" say04=\"NPmst33bossAA08\" say05=\"NPmst33bossAA08\" say06=\"NPmst33bossAA08\" say07=\"NPmst33bossAA08\" say08=\"NPmst33bossAA08\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"5\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action direction=\"down\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA03\" say01=\"NPmst33bossA03\" say02=\"NPmst33bossA03\" say03=\"NPmst33bossA03\" say04=\"NPmst33bossA03\" say05=\"NPmst33bossA03\" say06=\"NPmst33bossA03\" say07=\"NPmst33bossA03\" say08=\"NPmst33bossA03\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA07\" say01=\"NPmst33bossA07\" say02=\"NPmst33bossA07\" say03=\"NPmst33bossA07\" say04=\"NPmst33bossA07\" say05=\"NPmst33bossA07\" say06=\"NPmst33bossA07\" say07=\"NPmst33bossA07\" say08=\"NPmst33bossA07\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"up\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA06\" say01=\"NPmst33bossA06\" say02=\"NPmst33bossA06\" say03=\"NPmst33bossA06\" say04=\"NPmst33bossA06\" say05=\"NPmst33bossA06\" say06=\"NPmst33bossA06\" say07=\"NPmst33bossA06\" say08=\"NPmst33bossA06\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"9,1\" timeout=\"0\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA05\" say01=\"NPmst33bossA05\" say02=\"NPmst33bossA05\" say03=\"NPmst33bossA05\" say04=\"NPmst33bossA05\" say05=\"NPmst33bossA05\" say06=\"NPmst33bossA05\" say07=\"NPmst33bossA05\" say08=\"NPmst33bossA05\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"up\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA03\" say01=\"NPmst33bossA03\" say02=\"NPmst33bossA03\" say03=\"NPmst33bossA03\" say04=\"NPmst33bossA03\" say05=\"NPmst33bossA03\" say06=\"NPmst33bossA03\" say07=\"NPmst33bossA03\" say08=\"NPmst33bossA03\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA07\" say01=\"NPmst33bossA07\" say02=\"NPmst33bossA07\" say03=\"NPmst33bossA07\" say04=\"NPmst33bossA07\" say05=\"NPmst33bossA07\" say06=\"NPmst33bossA07\" say07=\"NPmst33bossA07\" say08=\"NPmst33bossA07\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"down\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA06\" say01=\"NPmst33bossA06\" say02=\"NPmst33bossA06\" say03=\"NPmst33bossA06\" say04=\"NPmst33bossA06\" say05=\"NPmst33bossA06\" say06=\"NPmst33bossA06\" say07=\"NPmst33bossA06\" say08=\"NPmst33bossA06\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"6,1\" timeout=\"0\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA05\" say01=\"NPmst33bossA05\" say02=\"NPmst33bossA05\" say03=\"NPmst33bossA05\" say04=\"NPmst33bossA05\" say05=\"NPmst33bossA05\" say06=\"NPmst33bossA05\" say07=\"NPmst33bossA05\" say08=\"NPmst33bossA05\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"down\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA03\" say01=\"NPmst33bossA03\" say02=\"NPmst33bossA03\" say03=\"NPmst33bossA03\" say04=\"NPmst33bossA03\" say05=\"NPmst33bossA03\" say06=\"NPmst33bossA03\" say07=\"NPmst33bossA03\" say08=\"NPmst33bossA03\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA07\" say01=\"NPmst33bossA07\" say02=\"NPmst33bossA07\" say03=\"NPmst33bossA07\" say04=\"NPmst33bossA07\" say05=\"NPmst33bossA07\" say06=\"NPmst33bossA07\" say07=\"NPmst33bossA07\" say08=\"NPmst33bossA07\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action direction=\"up\" name=\"turn\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA06\" say01=\"NPmst33bossA06\" say02=\"NPmst33bossA06\" say03=\"NPmst33bossA06\" say04=\"NPmst33bossA06\" say05=\"NPmst33bossA06\" say06=\"NPmst33bossA06\" say07=\"NPmst33bossA06\" say08=\"NPmst33bossA06\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"111\" next=\"111\">\r\n                    <Action name=\"say\" say00=\"NPmst33MonDeadWithBossB1\" say01=\"NPmst33MonDeadWithBossB1\" say02=\"NPmst33MonDeadWithBossB1\" say03=\"NPmst33MonDeadWithBossB1\" say04=\"NPmst33MonDeadWithBossB1\" say05=\"NPmst33MonDeadWithBossB1\" say06=\"NPmst33MonDeadWithBossB1\" say07=\"NPmst33MonDeadWithBossB1\" say08=\"NPmst33MonDeadWithBossB1\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"115\" next=\"200\">\r\n                    <Action name=\"say\" say00=\"NPmst33MonDeadBoss1\" say01=\"NPmst33MonDeadBoss1\" say02=\"NPmst33MonDeadBoss1\" say03=\"NPmst33MonDeadBoss1\" say04=\"NPmst33MonDeadBoss1\" say05=\"NPmst33MonDeadBoss1\" say06=\"NPmst33MonDeadBoss1\" say07=\"NPmst33MonDeadBoss1\" say08=\"NPmst33MonDeadBoss1\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"200\" next=\"201\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"7,8\" timeout=\"0\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"201\" next=\"202\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"11,8\" timeout=\"0\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"202\" next=\"203\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"11,4\" timeout=\"0\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"203\" next=\"204\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"7,4\" timeout=\"0\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"5\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"6\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"204\" next=\"205\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"3,4\" timeout=\"0\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"205\" next=\"206\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"3,8\" timeout=\"0\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"206\" next=\"207\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"7,8\" timeout=\"0\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"5\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"6\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"207\" next=\"201\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"7,6\" timeout=\"0\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n            <ScriptObject>\r\n\r\n\r\n# 가짜 보스몬스터\r\n                <InitInfo boss=\"false\" \r\n                centerBase=\"60,39\" \r\n                chatPos=\"60,195\" \r\n                class=\"101\" \r\n                collisionAttr=\"user=1,bomb=1,flames=1\" \r\n                collisionBase=\"6,10\" \r\n                collisionSize=\"111x68\" \r\n                firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n                fromStart=\"true\" \r\n                gagebarpos=\"19,181\" \r\n                image=\"Game/BigMonster\" \r\n                life=\"Max=10,Anger=3,gageBar=true\" \r\n                lucci=\"None\" \r\n                passType=\"box=1,static=1,bomb=1\" \r\n                pos=\"8,1\" \r\n                type=\"bossMon1\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"18000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"20000\">\r\n                        <Trigger ActionList=\"20\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"25000\">\r\n                        <Trigger ActionList=\"25\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"30000\">\r\n                        <Trigger ActionList=\"30\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"35000\">\r\n                        <Trigger ActionList=\"35\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"40000\">\r\n                        <Trigger ActionList=\"40\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"45000\">\r\n                        <Trigger ActionList=\"45\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"50000\">\r\n                        <Trigger ActionList=\"50\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"55000\">\r\n                        <Trigger ActionList=\"55\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"60000\">\r\n                        <Trigger ActionList=\"60\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"65000\">\r\n                        <Trigger ActionList=\"65\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"70000\">\r\n                        <Trigger ActionList=\"70\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"75000\">\r\n                        <Trigger ActionList=\"75\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"80000\">\r\n                        <Trigger ActionList=\"80\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"85000\">\r\n                        <Trigger ActionList=\"85\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"90000\">\r\n                        <Trigger ActionList=\"90\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"95000\">\r\n                        <Trigger ActionList=\"95\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"100000\">\r\n                        <Trigger ActionList=\"100\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"105000\">\r\n                        <Trigger ActionList=\"105\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"110000\">\r\n                        <Trigger ActionList=\"110\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"115000\">\r\n                        <Trigger ActionList=\"115\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"120\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"103\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"106\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"601\" Type=\"bossAnger\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"5\">\r\n                    <Action name=\"setState\" speed=\"6\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossB04\" say01=\"NPmst33bossB04\" say02=\"NPmst33bossB04\" say03=\"NPmst33bossB04\" say04=\"NPmst33bossB04\" say05=\"NPmst33bossB04\" say06=\"NPmst33bossB04\" say07=\"NPmst33bossB04\" say08=\"NPmst33bossB04\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossB08\" say01=\"NPmst33bossB08\" say02=\"NPmst33bossB08\" say03=\"NPmst33bossB08\" say04=\"NPmst33bossB08\" say05=\"NPmst33bossB08\" say06=\"NPmst33bossB08\" say07=\"NPmst33bossB08\" say08=\"NPmst33bossB08\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossB09\" say01=\"NPmst33bossB09\" say02=\"NPmst33bossB09\" say03=\"NPmst33bossB09\" say04=\"NPmst33bossB09\" say05=\"NPmst33bossB09\" say06=\"NPmst33bossB09\" say07=\"NPmst33bossB09\" say08=\"NPmst33bossB09\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossA01\" say01=\"NPmst33bossA01\" say02=\"NPmst33bossA01\" say03=\"NPmst33bossA01\" say04=\"NPmst33bossA01\" say05=\"NPmst33bossA01\" say06=\"NPmst33bossA01\" say07=\"NPmst33bossA01\" say08=\"NPmst33bossA01\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossB05\" say01=\"NPmst33bossB05\" say02=\"NPmst33bossB05\" say03=\"NPmst33bossB05\" say04=\"NPmst33bossB05\" say05=\"NPmst33bossB05\" say06=\"NPmst33bossB05\" say07=\"NPmst33bossB05\" say08=\"NPmst33bossB05\"/>\r\n                    <Action name=\"wait\" time=\"1000\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"7,7\" timeout=\"0\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"6\">\r\n                    <Action name=\"setState\" speed=\"4\"/>\r\n                    <Action name=\"say\" say00=\"NPmst33bossB07\" say01=\"NPmst33bossB07\" say02=\"NPmst33bossB07\" say03=\"NPmst33bossB07\" say04=\"NPmst33bossB07\" say05=\"NPmst33bossB07\" say06=\"NPmst33bossB07\" say07=\"NPmst33bossB07\" say08=\"NPmst33bossB07\"/>\r\n                    <Action name=\"wait\" time=\"2000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"6\" next=\"6\">\r\n                    <Action name=\"say\" say00=\"NPmst33bossB02\" say01=\"NPmst33bossB02\" say02=\"NPmst33bossB01\" say03=\"NPmst33bossB01\" say04=\"NPmst33bossB03\" say05=\"NPmst33bossB03\" say06=\"NPmst33bossB06\" say07=\"NPmst33bossB06\" say08=\"NPmst33bossB06\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"7,7\" timeout=\"0\"/>\r\n                    <Action duration=\"8000\" event=\"chase\" func=\"free\" name=\"pattern\" userDist=\"5\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"103\" next=\"6\">\r\n                    <Action name=\"say\" say00=\"NPmst33UserDeadB2\" say01=\"NPmst33UserDeadB2\" say02=\"NPmst33UserDeadB2\" say03=\"NPmst33UserDeadB2\" say04=\"NPmst33UserDeadB2\" say05=\"NPmst33UserDeadB2\" say06=\"NPmst33UserDeadB2\" say07=\"NPmst33UserDeadB2\" say08=\"NPmst33UserDeadB2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"106\" next=\"6\">\r\n                    <Action name=\"say\" say00=\"NPmst33UserDeadB1\" say01=\"NPmst33UserDeadB1\" say02=\"NPmst33UserDeadB1\" say03=\"NPmst33UserDeadB1\" say04=\"NPmst33UserDeadB1\" say05=\"NPmst33UserDeadB1\" say06=\"NPmst33UserDeadB1\" say07=\"NPmst33UserDeadB1\" say08=\"NPmst33UserDeadB1\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"601\" next=\"-1\">\r\n                    <Action anitype=\"Angry\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"10\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"15\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"20\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"25\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"30\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"35\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"40\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"45\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"50\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"55\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"60\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"65\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"4\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"70\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"75\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"80\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"85\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"90\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"95\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"100\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"105\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"110\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                    <Action anitype=\"BeforeAttack\" count=\"1\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action func=\"autokick\" name=\"attack\" power=\"2\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"115\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"120\" next=\"6\">\r\n                    <Action anitype=\"BeforeAttack\" count=\"2\" func=\"PlayAndWait\" name=\"playAnim\"/>\r\n                    <Action dist=\"3\" func=\"rectangle\" name=\"attack\"/>\r\n                    <Action anitype=\"Attack\" count=\"1\" func=\"WaitOnly\" name=\"playAnim\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n        </ScriptObjects>\r\n    </StageClearScript>\r\n</mapscript>\r\n\u0000",
+ "bgm": "fx/MP3/Boss/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/Boss/sound.ogg",
+  "bgmExt01": "fx/MP3/Boss_Bridge/sound.ogg",
+  "bgmExt01_delay_ms": 3000,
+  "bgmExt02": "fx/MP3/Boss_Warnig/sound.ogg"
+ },
+ "mask": 1786958278
+}

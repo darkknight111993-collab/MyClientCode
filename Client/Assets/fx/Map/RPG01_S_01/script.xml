@@ -1,0 +1,199 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="1"
+    bgm="Mp3/npc"
+  />
+
+  #RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	  #맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	  #count  = 통로숫자
+	  <MoveMap count  = 1>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		<Move00  Dir = "right" rtLeft = 24 rtTop = 11 rtWidth = 1 rtHeight = 3
+		  StartPosX00 = 23 StartPosY00 = 11
+		  StartPosX01 = 23 StartPosY01 = 13
+		  StartPosX02 = 22 StartPosY02 = 11
+		  StartPosX03 = 22 StartPosY03 = 13/>
+	  </MoveMap>
+
+	  #아이템 드롭 확률 정의
+	  <MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+  #StageClearScript
+  <StageClearScript>
+
+    #몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+
+      # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="22,7" class="2" />
+      </ScriptObjectTemplate>
+
+     # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="23,7" class="2"/>
+      </ScriptObjectTemplate>
+
+        # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="22,10"  class="2"/>
+      </ScriptObjectTemplate>
+
+     # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="23,10"  class="2"/>
+      </ScriptObjectTemplate>
+
+     # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="22,14"  class="2"/>
+      </ScriptObjectTemplate>
+
+     # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="23,14"  class="2"/>
+      </ScriptObjectTemplate>
+
+     # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="22,17"  class="2"/>
+      </ScriptObjectTemplate>
+
+     # 큰 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_01_SM_Golem_Appear02">
+        <OverrideInitInfo pos="23,17"  class="2"/>
+      </ScriptObjectTemplate>
+  
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="14,12" />
+      </ScriptObjectTemplate>
+
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,12" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="16,12" />
+      </ScriptObjectTemplate>
+
+       # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="17,12" />
+      </ScriptObjectTemplate>  
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="14,18" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,18" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="16,18" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="17,18" />
+      </ScriptObjectTemplate>
+
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="4,10" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="8,10" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="4,6" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="8,6" />
+      </ScriptObjectTemplate>
+
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="14,6" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="15,6" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="16,6" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="17,6" />
+      </ScriptObjectTemplate>
+
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="4,9" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="8,9" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="4,8" />
+      </ScriptObjectTemplate>
+
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="8,8" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="14,9" />
+      </ScriptObjectTemplate>
+
+     # 미니 골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_01_SM_MiniGolem_Normal">
+        <OverrideInitInfo pos="14,15" />
+      </ScriptObjectTemplate>
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

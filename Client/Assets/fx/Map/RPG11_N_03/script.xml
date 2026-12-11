@@ -1,0 +1,777 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="11"
+    bgm="Mp3/M_G_NormalStage"
+  />
+
+  #RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	  #맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	  #count  = 통로숫자
+	  <MoveMap count  = 2>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		<Move00  Dir = "up" rtLeft = 1 rtTop = 0 rtWidth = 3 rtHeight = 1
+		  StartPosX00 = 1 StartPosY00 = 1
+		  StartPosX01 = 3 StartPosY01 = 1
+		  StartPosX02 = 1 StartPosY02 = 2
+		  StartPosX03 = 3 StartPosY03 = 2/>
+
+		<Move01  Dir = "right" rtLeft = 24 rtTop = 21 rtWidth = 1 rtHeight = 3
+		  StartPosX00 = 23 StartPosY00 = 21
+		  StartPosX01 = 23 StartPosY01 = 23
+		  StartPosX02 = 22 StartPosY02 = 21
+		  StartPosX03 = 22 StartPosY03 = 23/>
+	  </MoveMap>
+
+	  #아이템 드롭 확률 정의
+	  <MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+  #StageClearScript
+  <StageClearScript>
+
+    #몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+# 히든골렘 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="5,2"class="1101"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="6,2"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="10,3"class="1102"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="11,3"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="15,2"class="1103"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="16,2"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+# 히든골렘 01-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="20,3"class="1104"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="21,3"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+# 히든골렘 01-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="10,7"class="1105"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="11,7"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+# 히든골렘 01-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="15,8"class="1106"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="16,8"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+# 히든골렘 01-7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="13,12"class="1107"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="14,12"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="2,17"class="1108"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="3,17"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-9
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="4,21"class="1109"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="5,21"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="8,17"class="1110"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="9,17"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="9,22"class="1111"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="10,22"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-12
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="14,21"class="1112"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="15,21"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-13
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_MonGolem_hidden" monAction="MapScriptTemplate/MonAction_11_MonGolem_hidden">
+        <OverrideInitInfo pos="20,20"class="1113"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setTriggerOption" trigger="Approach" option="type=rectangle,dist=1"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="2" next="0">
+		<Action name="setState" trigger="false"/>
+		<Action func="FallingRock" name="attack" pos00="21,20"  damage="150"  power="1" stuntime="5000" shaketime="0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" trigger="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="5,9"class="302" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="1,13"class="303" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="11,11"class="306" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="7,15"class="307" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="17,14"class="310" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="13,18"class="311" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="23,6"class="314" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="19,10"class="315" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="23,12"class="318" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+무적몬스터 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_NeverdieRoll">
+        <OverrideInitInfo pos="19,16"class="319" NoInfluenceGameEnd="1" life="max=1000,anger=0,gagebar=false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+ 
+# 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="13,10"class="101"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="17,10"class="102"/>
+      </ScriptObjectTemplate>
+
+
+# 쫄쫄이 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="8,7"class="103"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 04
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="8,8"class="104"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="14,16"class="105"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 06
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="16,16"class="106"/>
+      </ScriptObjectTemplate>
+
+
+# 쫄쫄이 07
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="3,17"class="107"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 08
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="7,17"class="108"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 09
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="2,22"class="109"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="5,22"class="110"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="11,22"class="111"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 12
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="15,22"class="112"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 13
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="23,20"class="113"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 14
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="23,22"class="114"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 15
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="9,3"class="115"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 16
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="13,3"class="116"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 17
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="15,4"class="117"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 18
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="18,1"class="118"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 19
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="20,1"class="119"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 20
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="23,4"class="120"/>
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 23
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="3,16"class="123"/>
+      </ScriptObjectTemplate>
+
+# 쫄쫄이 24
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="9,17"class="124"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+# 버럭이 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="22,7" class="202"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="20,9" class="203"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 04
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="22,9" class="204"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+# 버럭이 06
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="4,10" class="206"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 07
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="2,12" class="207"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 08
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="4,12" class="208"/>
+      </ScriptObjectTemplate>
+
+
+
+
+# 버럭이 09
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="8,12" class="209"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="10,12" class="210"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="8,14" class="211"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+
+
+
+# 버럭이 14
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="22,13" class="214"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 15
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="20,15" class="215"/>
+      </ScriptObjectTemplate>
+
+
+# 버럭이 16
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Golem_01" monAction="MapScriptTemplate/MonAction_11_SM_Golem_00">
+        <OverrideInitInfo pos="22,15" class="216"/>
+      </ScriptObjectTemplate>
+
+
+
+
+# 미니골렘 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="23,1" class="401"/>
+      </ScriptObjectTemplate>
+
+# 미니골렘 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="20,4" class="402"/>
+      </ScriptObjectTemplate>
+
+
+
+# 미니골렘 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="14,15" class="403"/>
+      </ScriptObjectTemplate>
+
+# 미니골렘 04
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="16,15" class="404"/>
+      </ScriptObjectTemplate>
+
+
+
+# 미니골렘 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="13,6" class="405"/>
+      </ScriptObjectTemplate>
+
+# 미니골렘 06
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="17,6" class="406"/>
+      </ScriptObjectTemplate>
+
+
+# 미니골렘 07
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="1,6" class="407"/>
+      </ScriptObjectTemplate>
+
+# 미니골렘 08
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="1,7" class="408"/>
+      </ScriptObjectTemplate>
+
+
+
+# 미니골렘 09
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="1,16" class="409"/>
+      </ScriptObjectTemplate>
+
+# 미니골렘 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="1,17" class="410"/>
+      </ScriptObjectTemplate>
+
+
+# 미니골렘 09
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="2,20" class="411"/>
+      </ScriptObjectTemplate>
+
+# 미니골렘 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="5,20" class="412"/>
+      </ScriptObjectTemplate>
+
+
+
+# 미니골렘 09
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="19,20" class="413"/>
+      </ScriptObjectTemplate>
+
+# 미니골렘 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_11_SM_MiniGolem_00" monAction="MapScriptTemplate/MonAction_11_SM_MiniGolem_00">
+        <OverrideInitInfo pos="19,22" class="414"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

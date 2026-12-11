@@ -1,0 +1,703 @@
+<mapscript>
+   <!-- 연결 스테이지에서만 먹힌다.!!! --> 
+  <!-- type : 1-npc --> 
+  <StageInfo type="1">
+
+    <!-- 게임 전체 시간 -->
+    <TotalTime> 120000 </TotalTime>
+
+
+    <!--  Bonus, BreakTime, Bula, Camp, Carol00, Carol01,
+          Carol02, Carol03, Cemetery, Desert, EventBgm, EventLyric,
+          Factory, Forest, Ice, Kart, Kartfast, kfg, Mine, Ocean,
+          PangLand, Patrit, Prepare, ShowTime, Tomb, Village, Xmas -->
+    <BackMp3 name="Mp3/Npc"/>
+
+    <!-- 게임 클리어 보너스 클리어하면 보너스가 나온다.
+            type  : 0 루찌 보너스 attr0:수량 attr1:최저 attr2:최고 
+        - 수량보다 놓을수 있는 자리가 없다면 랜덤하게 제거진다. 
+    -->
+  </StageInfo>
+  <MapObject>
+<ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+   <InitInfo>
+     <ObjName Name="Game/SmallMonster"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-23"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="200" Row="80"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+<TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="1"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="1"/> <!-- 자기팀이 죽었을때 -->
+<TriggerAction type="10" Select="102"/>
+      </TimeActionTable>
+
+                <ActionList ID="0" NextActionList="101" >
+ <action type="0" attr0="parody02generala4" attr1="parody02generala4" attr2="parody02generala4" attr3="parody02generala4" attr4="parody02generala2" attr5="parody02generala7" attr6="parody02generala3" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="101" NextActionList="103" >
+<action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="9" attr0="10000" attr1="1" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="101" >
+ <action type="0" attr0="parody02generala4" attr1="parody02generala4" attr2="parody02generala4" attr3="parody02generala4" attr4="parody02generala2" attr5="parody02generala7" attr6="parody02generala3" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="1" NextActionList="101" >
+ <action type="0" attr0="parody02mondeada2" attr1="parody02mondeada2" attr2="parody02mondeada2" attr3="parody02mondeada2" attr4="parody02mondeada1" attr5="parody02mondeada1" attr6="parody02mondeada1" attr7="parody02mondeada1" attr8="parody02mondeada1"/>
+</ActionList>
+
+                <ActionList ID="4" NextActionList="1" >
+<action type="0" attr0="parody02mondiea1" attr1="parody02mondiea1" attr2="parody02mondiea1" attr3="parody02mondiea1" attr4="parody02mondiea1" attr5="parody02mondiea1" attr6="parody02mondiea1" attr7="parody02mondiea1" attr8="parody02mondiea1"/>
+<action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+   <InitInfo>
+     <ObjName Name="Game/SmallMonster"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-23"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="280" Row="80"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+<TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="1"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="1"/> <!-- 자기팀이 죽었을때 -->
+      </TimeActionTable>
+
+                <ActionList ID="0" NextActionList="101" >
+ <action type="0" attr0="parody02generala4" attr1="parody02generala4" attr2="parody02generala4" attr3="parody02generala4" attr4="parody02generala2" attr5="parody02generala7" attr6="parody02generala3" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="101" NextActionList="103" >
+<action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="9" attr0="10000" attr1="1" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="101" >
+ <action type="0" attr0="parody02generala4" attr1="parody02generala4" attr2="parody02generala4" attr3="parody02generala4" attr4="parody02generala2" attr5="parody02generala7" attr6="parody02generala3" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="1" NextActionList="101" >
+ <action type="0" attr0="parody02mondeada2" attr1="parody02mondeada2" attr2="parody02mondeada2" attr3="parody02mondeada2" attr4="parody02mondeada1" attr5="parody02mondeada1" attr6="parody02mondeada1" attr7="parody02mondeada1" attr8="parody02mondeada1"/>
+</ActionList>
+
+                <ActionList ID="4" NextActionList="1" >
+<action type="0" attr0="parody02mondiea1" attr1="parody02mondiea1" attr2="parody02mondiea1" attr3="parody02mondiea1" attr4="parody02mondiea1" attr5="parody02mondiea1" attr6="parody02mondiea1" attr7="parody02mondiea1" attr8="parody02mondiea1"/>
+<action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+   <InitInfo>
+     <ObjName Name="Game/SmallMonster"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-23"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="360" Row="80"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+<TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="1"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="1"/> <!-- 자기팀이 죽었을때 -->
+      </TimeActionTable>
+
+                <ActionList ID="0" NextActionList="101" >
+ <action type="0" attr0="parody02generala4" attr1="parody02generala4" attr2="parody02generala4" attr3="parody02generala4" attr4="parody02generala2" attr5="parody02generala7" attr6="parody02generala3" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="101" NextActionList="103" >
+<action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="3" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="1" attr2="2" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="9" attr0="10000" attr1="1" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="101" >
+ <action type="0" attr0="parody02generala4" attr1="parody02generala4" attr2="parody02generala4" attr3="parody02generala4" attr4="parody02generala2" attr5="parody02generala7" attr6="parody02generala3" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="1" NextActionList="101" >
+ <action type="0" attr0="parody02mondeada2" attr1="parody02mondeada2" attr2="parody02mondeada2" attr3="parody02mondeada2" attr4="parody02mondeada1" attr5="parody02mondeada1" attr6="parody02mondeada1" attr7="parody02mondeada1" attr8="parody02mondeada1"/>
+</ActionList>
+
+                <ActionList ID="4" NextActionList="1" >
+<action type="0" attr0="parody02mondiea1" attr1="parody02mondiea1" attr2="parody02mondiea1" attr3="parody02mondiea1" attr4="parody02mondiea1" attr5="parody02mondiea1" attr6="parody02mondiea1" attr7="parody02mondiea1" attr8="parody02mondiea1"/>
+<action type="4" attr0="5000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+</ScriptObject>
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="0" Row="120"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+    </TimeActionTable>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="301" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="301" NextActionList="102" >
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="2" attr1="3" attr2="1" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada5" attr1="parody02mondeada4" attr2="parody02mondeada5" attr3="parody02mondeada5" attr4="parody02mondeada4" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="40" Row="120"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+    </TimeActionTable>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="301" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="301" NextActionList="102" >
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="2" attr1="3" attr2="1" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada5" attr1="parody02mondeada4" attr2="parody02mondeada5" attr3="parody02mondeada5" attr4="parody02mondeada4" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="520" Row="120"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+    </TimeActionTable>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="301" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="301" NextActionList="102" >
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="2" attr1="3" attr2="1" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada5" attr1="parody02mondeada4" attr2="parody02mondeada5" attr3="parody02mondeada5" attr4="parody02mondeada4" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="560" Row="120"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+    </TimeActionTable>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="301" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="4" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="301" NextActionList="102" >
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="2" attr1="3" attr2="1" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="2" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada5" attr1="parody02mondeada4" attr2="parody02mondeada5" attr3="parody02mondeada5" attr4="parody02mondeada4" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="3" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="120" Row="120"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+    </TimeActionTable>
+
+ <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="2" attr1="3" attr2="1" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="parody02generala6" attr4="parody02generala6" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="102" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+           
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada3" attr1="parody02mondeada3" attr2="parody02mondeada3" attr3="parody02mondeada3" attr4="parody02mondeada3" attr5="parody02mondeada3" attr6="parody02mondeada3" attr7="parody02mondeada3" attr8="parody02mondeada3"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="440" Row="120"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+    </TimeActionTable>
+
+ <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="2" attr1="3" attr2="1" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="parody02generala6" attr4="parody02generala6" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="102" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+           
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada3" attr1="parody02mondeada3" attr2="parody02mondeada3" attr3="parody02mondeada3" attr4="parody02mondeada3" attr5="parody02mondeada3" attr6="parody02mondeada3" attr7="parody02mondeada3" attr8="parody02mondeada3"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="160" Row="240"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+<TriggerAction type="10" Select="201"/>
+    </TimeActionTable>
+
+ <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="2" attr1="2" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="0" attr2="8" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="2" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="0" attr2="8" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="2" attr1="2" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="parody02generala6" attr4="parody02generala6" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="102" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+           
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada3" attr1="parody02mondeada3" attr2="parody02mondeada3" attr3="parody02mondeada3" attr4="parody02mondeada3" attr5="parody02mondeada3" attr6="parody02mondeada3" attr7="parody02mondeada3" attr8="parody02mondeada3"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+</ScriptObject>
+
+  <ScriptObject name="Monster" type="4" fromstart="1" boss="0">
+
+<InitInfo>
+     <ObjName Name="Game/SmallMonster2"/>
+     <ObjSize Width="30" Height="30"/>
+     <ObjCollisionSize Width="23" Height="22" ExceptTop="2" ExceptSide="8"/>
+     <ChatBalloonPosition x="4"  y="-30"/>
+     <GageBarPosition x="25"  y="25"/>
+     <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+     <Life Max="1" Anger="0" GageBarEnable="0"/>
+     <PassType Box="1" Static="1" Bomb="1"/>
+     <CollisionAttr User="1" Bomb="0" Flames="1"/>
+ <StartPosition Col="160" Row="320"/>
+         <Lucci Type="1"/></InitInfo>
+
+<TimeActionTable Time="1000000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="3"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="4"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="5"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="6"/> <!-- 유저가 죽었을때 -->
+<TriggerAction type="10" Select="201"/>
+    </TimeActionTable>
+
+ <ActionList ID="0" NextActionList="102" >
+<action type="1" attr0="1" attr1="10" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="1" attr1="4" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="1" attr1="10" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="1" attr1="4" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="1" attr0="1" attr1="10" attr2="7" attr3="1000" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="102" NextActionList="103" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="103" NextActionList="102" >
+ <action type="0" attr0="parody02generala1" attr1="parody02generala5" attr2="parody02generala6" attr3="parody02generala6" attr4="parody02generala6" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="3" NextActionList="102" >
+ <action type="0" attr0="parody02userbelockeda1" attr1="parody02userbelockeda1" attr2="parody02userbelockeda1" attr3="parody02userbelockeda2" attr4="parody02userbelockeda2" attr5="parody02userbelockeda2" attr6="0" attr7="0" attr8="0"/>
+<action type="7" attr0="1" attr1="5" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="5000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+           
+                <ActionList ID="4" NextActionList="4" >
+ <action type="0" attr0="parody02mondiea5" attr1="parody02mondiea4" attr2="parody02mondiea3" attr3="parody02mondiea7" attr4="parody02mondiea6" attr5="윽" attr6="악" attr7="parody02mondiea2" attr8="악"/>
+<action type="4" attr0="10000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="5" NextActionList="201" >
+ <action type="0" attr0="parody02mondeada3" attr1="parody02mondeada3" attr2="parody02mondeada3" attr3="parody02mondeada3" attr4="parody02mondeada3" attr5="parody02mondeada3" attr6="parody02mondeada3" attr7="parody02mondeada3" attr8="parody02mondeada3"/>
+</ActionList>
+
+                <ActionList ID="201" NextActionList="102" >
+<action type="7" attr0="1" attr1="7" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+<action type="9" attr0="10000" attr1="1" attr2="3" attr3="5" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+</ActionList>
+
+                <ActionList ID="6" NextActionList="102" >
+ <action type="0" attr0="parody02userdeada1" attr1="parody02userdeada1" attr2="parody02userdeada1" attr3="parody02userdeada1" attr4="parody02userdeada1" attr5="parody02userdeada1" attr6="parody02userdeada1" attr7="parody02userdeada1" attr8="parody02userdeada1"/>
+</ActionList>
+</ScriptObject>
+
+  </MapObject>
+</mapscript>
+
+ 

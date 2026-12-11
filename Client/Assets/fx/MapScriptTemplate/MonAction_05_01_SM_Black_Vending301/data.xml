@@ -1,0 +1,289 @@
+<MonAction>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger type="Appear"			ActionList="2"/>
+		</Time>
+		</TriggerTable>
+		
+		<ActionList name="0" next="0">
+		<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=2,top=1,width=5,height=2"/>
+			<Action name="setState" speed="6"/>
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+		<ActionList name="2" next="3">
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=1,height=1"/>
+			<Action name="setState" speed="6"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+			<action name="move" func="absolute" pos="11,8" timeout="1000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="@#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="301" pos="script"/>
+
+			<action name="move" func="absolute" pos="9,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="  @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="302" pos="script"/>
+
+			<action name="move" func="absolute" pos="7,8" timeout="2000"/>
+			<Action name="turn" direction="up"/>
+			<Action name="Say" say01="    @#%$&~"/>
+			<Action name="wait" time="100"/>
+			<Action name="CreateObj" class="303" pos="script"/>
+
+
+
+
+			<Action name="Say" say01="!!!"/>
+			<Action name="wait" time="1000"/>
+			<Action name="setState" speed="4"/>
+		</ActionList>
+
+		<ActionList name="3" next="3">
+			<Action name="pattern" duration="2000" event="chase" userDist="4" func="free"/>
+			<Action name="pattern" duration="2000" event="chase" userDist="4" func="free"/>
+			<Action name="pattern" duration="2000" event="chase" userDist="4" func="free"/>
+			<Action name="pattern" duration="2000" event="chase" userDist="4" func="free"/>
+			<Action name="pattern" duration="2000" event="chase" userDist="4" func="free"/>
+			<Action name="pattern" duration="2000" event="chase" userDist="4" func="free"/>
+		</ActionList>
+
+</MonAction>

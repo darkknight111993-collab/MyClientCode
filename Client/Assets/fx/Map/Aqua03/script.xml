@@ -1,0 +1,384 @@
+<mapscript>
+<StageClearScript>
+
+<ItemTables>
+	<ItemTable tablename="ItemTable00"> 
+		<Item name="Shark" weight="100" eateffect="0"/>
+	</ItemTable>	
+</ItemTables>
+
+<ScriptObjects>
+
+
+================================================================================================
+<ScriptObject>
+	<InitInfo
+		type="SharkMon"
+		image="Game/AquaMon00"
+		pos="7,3"
+		fromStart="true"
+		class="206"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=0"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+		diedropitemtable="ItemTable00" 
+		diedropitemprob="100"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="2"/>
+			<Action name="Move" func="absolute" pos="9,3" timeout="6000" />
+			<Action name="Move" func="absolute" pos="7,3" timeout="6000" />
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="105" next="1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<ScriptObject>
+	<InitInfo
+		type="SharkMon"
+		image="Game/AquaMon00"
+		pos="5,9"
+		fromStart="true"
+		class="206"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=0"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+		diedropitemtable="ItemTable00" 
+		diedropitemprob="100"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="2"/>
+			<Action name="Move" func="absolute" pos="7,9" timeout="6000" />
+			<Action name="Move" func="absolute" pos="5,9" timeout="6000" />
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="105" next="1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<ScriptObject>
+	<InitInfo
+		type="SharkMon"
+		image="Game/AquaMon00"
+		pos="10,7"
+		fromStart="true"
+		class="206"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=0"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+		diedropitemtable="ItemTable00" 
+		diedropitemprob="100"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="2"/>
+			<Action name="Move" func="absolute" pos="12,7" timeout="6000" />
+			<Action name="Move" func="absolute" pos="10,7" timeout="6000" />
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="105" next="1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<ScriptObject>
+	<InitInfo
+		type="SharkMon"
+		image="Game/AquaMon00"
+		pos="2,5"
+		fromStart="true"
+		class="206"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=0"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+		diedropitemtable="ItemTable00" 
+		diedropitemprob="100"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="2"/>
+			<Action name="Move" func="absolute" pos="4,5" timeout="6000" />
+			<Action name="Move" func="absolute" pos="2,5" timeout="6000" />
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="105" next="1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<ScriptObject>
+	<InitInfo
+		type="SharkMon"
+		image="Game/AquaMon00"
+		pos="10,5"
+		fromStart="true"
+		class="206"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=0"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+		diedropitemtable="ItemTable00" 
+		diedropitemprob="100"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="2"/>
+			<Action name="Move" func="absolute" pos="12,5" timeout="6000" />
+			<Action name="Move" func="absolute" pos="10,5" timeout="6000" />
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="105" next="1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<ScriptObject>
+	<InitInfo
+		type="SharkMon"
+		image="Game/AquaMon00"
+		pos="2,7"
+		fromStart="true"
+		class="206"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=0"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+		diedropitemtable="ItemTable00" 
+		diedropitemprob="100"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="2"/>
+			<Action name="Move" func="absolute" pos="4,7" timeout="6000" />
+			<Action name="Move" func="absolute" pos="2,7" timeout="6000" />
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="105" next="1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<ScriptObject>
+	<InitInfo
+		type="SharkMon"
+		image="Game/AquaMon00"
+		pos="9,1"
+		fromStart="true"
+		class="206"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=0"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+		diedropitemtable="ItemTable00" 
+		diedropitemprob="100"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="2"/>
+			<Action name="Move" func="absolute" pos="11,1" timeout="6000" />
+			<Action name="Move" func="absolute" pos="9,1" timeout="6000" />
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="105" next="1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+
+ 

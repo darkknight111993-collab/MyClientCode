@@ -1,0 +1,570 @@
+<mapscript>
+
+  <mapscriptoption 
+  	playTime="120000" 
+  	gameEndWaitTime="5000" 
+	bgm="Mp3/M_T_BossStage"
+	bgmExt01="Mp3/M_T_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_T_BossStage_Warning"
+  	clearbonus01="100x1" 
+  	clearbonus02="50x10" 
+  	clearbonus03="20x20" 
+  	clearbonus04="10x40" />
+
+<StageClearScript>
+<ScriptObjects>
+
+# locked 불가사리 101
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="101" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish1"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=7000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="7,3" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="2"/>		
+			<Action name="move" func="absolute" pos="5,3" timeout="10000"/>
+			<Action name="move" func="absolute" pos="9,3" timeout="10000"/>
+                </ActionList>                
+
+                <ActionList name="102" next="102">
+			<action name="CreateObj" class="101" pos="script"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>                
+
+                <ActionList name="108" next="108">
+			<Action name="say" say00=""/>		
+                </ActionList>                
+            </ScriptObject>
+
+# locked 불가사리 102
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="102" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish1"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=7000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="7,5" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="2"/>		
+			<Action name="move" func="absolute" pos="9,5" timeout="10000"/>
+			<Action name="move" func="absolute" pos="5,5" timeout="10000"/>
+                </ActionList>                
+
+                <ActionList name="102" next="102">
+			<action name="CreateObj" class="102" pos="script"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>                
+
+                <ActionList name="108" next="108">
+			<Action name="say" say00=""/>		
+                </ActionList>                
+            </ScriptObject>
+
+# locked 불가사리 103
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="103" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish1"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=7000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="7,7" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="2"/>		
+			<Action name="move" func="absolute" pos="5,7" timeout="10000"/>
+			<Action name="move" func="absolute" pos="9,7" timeout="10000"/>
+                </ActionList>                
+
+                <ActionList name="102" next="108">
+			<action name="CreateObj" class="103" pos="script"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>                
+
+                <ActionList name="108" next="108">
+			<Action name="say" say00=""/>		
+                </ActionList>                
+            </ScriptObject>
+
+# locked 불가사리 104
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="104" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish1"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=7000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="7,9" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="2"/>		
+			<Action name="move" func="absolute" pos="9,9" timeout="10000"/>
+			<Action name="move" func="absolute" pos="5,9" timeout="10000"/>
+                </ActionList>                
+
+                <ActionList name="102" next="108">
+			<action name="CreateObj" class="104" pos="script"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>                
+
+                <ActionList name="108" next="108">
+			<Action name="say" say00=""/>		
+                </ActionList>                
+            </ScriptObject>
+
+# 이동 불가사리 1
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="112" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish2"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="4,1" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="1"/>		
+			<action name="pattern" func="free" event="none" duration="3000"/>			
+                </ActionList>
+
+                <ActionList name="102" next="108">
+			<action name="CreateObj" class="112" pos="script"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="108" next="108">
+			<Action name="say" say00=""/>		
+                </ActionList>                
+            </ScriptObject>
+
+# 이동 불가사리 2
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="113" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish2"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="4,11" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="1"/>		
+			<action name="pattern" func="free" event="none" duration="3000"/>			
+                </ActionList>
+
+                <ActionList name="102" next="108">
+			<action name="CreateObj" class="113" pos="script"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="108" next="108">
+			<Action name="say" say00=""/>		
+                </ActionList>                
+            </ScriptObject>
+
+# 이동 불가사리 3
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="114" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish2"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="10,1" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="1"/>		
+			<action name="pattern" func="free" event="none" duration="3000"/>			
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<action name="CreateObj" class="114" pos="script"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+# 이동 불가사리 4
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="115" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish2"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="10,11" 
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="102" Type="selfdie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+			<Action name="setstate" speed="1"/>		
+			<action name="pattern" func="free" event="none" duration="3000"/>
+                </ActionList>
+
+                <ActionList name="102" next="108">
+			<action name="CreateObj" class="115" pos="script"/>
+			<action name="Wait" time="2000"/>		
+                </ActionList>
+
+                <ActionList name="108" next="108">
+			<Action name="say" say00=""/>		
+                </ActionList>                
+            </ScriptObject>
+
+# 보스
+	<ScriptObject>
+	    <InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="11,6"
+		fromStart="1"
+		class="1"
+		boss="1"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=20,anger=0,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=1,flames=1"
+		passType="Box=0,static=1,bomb=0"
+		lucci="many"
+	     />
+
+	<TriggerTable>
+		<Time until="25000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfDamaged" 	ActionList="114"/> 
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 		ActionList="2"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfDamaged" 	ActionList="115"/> 
+		</Time>
+		<Time until="75000">
+			<Trigger type="Default" 		ActionList="3"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfDamaged" 	ActionList="116"/> 
+		</Time>
+		<Time until="100000">
+			<Trigger type="Default" 		ActionList="4"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfDamaged" 	ActionList="117"/> 
+		</Time>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="5"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfDamaged" 	ActionList="118"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="10">
+		<action name="Wait" time="500"/>
+		<Action name="turn" direction="left"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say00="monturtle03default10"/>
+		<action name="Wait" time="1000"/>
+ 		<action name="Say" say00="monturtle03default01"/>
+		<action name="Wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="10" next="10">		
+		<Action name="setstate" speed="5"/>		
+		<Action name="move" func="absolute" pos="11,1" timeout="10000"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="10000"/>
+		<Action name="Say" say00="monturtle03default02"/>
+		<Action name="move" func="absolute" pos="11,6" timeout="10000"/>
+		<Action name="Say" say00="monturtle03default03"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="10000"/>
+	</ActionList>
+
+	<ActionList name="2" next="20">		
+		<Action name="setstate" speed="5"/>		
+		<Action name="Say" say00="monturtle03BeforeAttack09"/>
+
+		##회전 액션 
+		<Action name="move" func="absolute" pos="11,10" timeout="10000"/>		
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+
+		<Action name="move" func="absolute" pos="3,10" timeout="6000"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="6000"/>
+
+		<action name="Say" say00="monturtle03AfterAttack06"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="6000"/>
+	</ActionList>
+		
+	<ActionList name="20" next="20">		
+		<Action name="setstate" speed="5"/>		
+		<Action name="move" func="absolute" pos="3,10" timeout="10000"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="10000"/>
+		<Action name="Say" say00="monturtle03default02"/>
+		<Action name="move" func="absolute" pos="3,6" timeout="10000"/>
+		<Action name="Say" say00="monturtle03default03"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="10000"/>
+	</ActionList>
+	
+	<ActionList name="3" next="30">		
+		<Action name="setstate" speed="5"/>
+		<Action name="Say" say00="monturtle03BeforeAttack09"/>		
+		
+		##회전 액션 
+		<Action name="move" func="absolute" pos="3,1" timeout="10000"/>
+
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	
+		<Action name="move" func="absolute" pos="11,1" timeout="6000"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="6000"/>
+
+		<action name="Say" say00="monturtle03AfterAttack06"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="6000"/>
+	</ActionList>		
+
+	<ActionList name="30" next="30">		
+		<Action name="setstate" speed="5"/>		
+		<Action name="move" func="absolute" pos="11,1" timeout="10000"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="10000"/>
+		<Action name="move" func="absolute" pos="11,6" timeout="5000"/>
+		<Action name="Say" say00="monturtle03default04"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="5000"/>
+	</ActionList>
+
+	<ActionList name="4" next="40">		
+		<Action name="setstate" speed="5"/>
+		<Action name="Say" say00="monturtle03BeforeAttack09"/>				
+
+		##회전 액션 
+		<Action name="move" func="absolute" pos="11,10" timeout="10000"/>		
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	
+		<Action name="move" func="absolute" pos="3,10" timeout="6000"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="6000"/>
+		
+		<action name="Say" say00="monturtle03AfterAttack06"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="6000"/>
+	</ActionList>		
+
+	<ActionList name="40" next="40">		
+		<Action name="setstate" speed="5"/>		
+		<Action name="move" func="absolute" pos="3,10" timeout="10000"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="10000"/>
+		<Action name="Say" say00="monturtle03default02"/>
+		<Action name="move" func="absolute" pos="3,5" timeout="10000"/>
+		<Action name="move" func="absolute" pos="3,1" timeout="10000"/>
+	</ActionList>
+
+	<ActionList name="5" next="50">		
+		<Action name="setstate" speed="5"/>
+		<Action name="Say" say00="monturtle03BeforeAttack09"/>		
+		
+		##회전 액션 
+		<Action name="move" func="absolute" pos="3,1" timeout="10000"/>
+
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	
+		<Action name="move" func="absolute" pos="11,1" timeout="6000"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="6000"/>
+
+		<action name="Say" say00="monturtle03AfterAttack06"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="6000"/>
+	</ActionList>		
+
+	<ActionList name="50" next="50">		
+		<Action name="setstate" speed="5"/>		
+		<Action name="move" func="absolute" pos="11,1" timeout="10000"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="10000"/>
+		<Action name="move" func="absolute" pos="11,6" timeout="5000"/>
+		<Action name="move" func="absolute" pos="11,10" timeout="5000"/>
+	</ActionList>
+    
+	<ActionList name="101" next="108" >
+		<action name="Say" say00="monturtle03selfdie07"/>
+	</ActionList>
+
+	<ActionList name="114" next="-1" >
+		<Action name="setstate" speed="7"/>
+		<action name="Say" say00="monturtle03selfdamaged08"/>
+	</ActionList>
+
+	<ActionList name="115" next="-1" >
+		<Action name="setstate" speed="7"/>
+		<action name="Say" say00="monturtle03selfdamaged05" say01="monturtle03selfdamaged08"/>
+	</ActionList>
+
+	<ActionList name="116" next="-1" >
+		<Action name="setstate" speed="7"/>
+		<action name="Say" say00="monturtle03selfdamaged05" say01="monturtle03selfdamaged08"/>
+	</ActionList>
+
+	<ActionList name="117" next="-1" >
+		<Action name="setstate" speed="7"/>
+		<action name="Say" say00="monturtle03selfdamaged05" say01="monturtle03selfdamaged08"/>
+	</ActionList>
+
+	<ActionList name="118" next="-1" >
+		<Action name="setstate" speed="7"/>
+		<action name="Say" say00="monturtle03selfdamaged05" say01="monturtle03selfdamaged08"/>
+	</ActionList>
+
+	<ActionList name="108" next="108" >
+		<action name="Say" say00=""/>
+	</ActionList>
+</ScriptObject>
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+
+ 

@@ -1,0 +1,108 @@
+# @orig_class: CPrepareStage
+# @status: done
+class_name PrepareStage
+extends SlotStage
+
+const LAYOUT_PVP_8: int = 0
+const LAYOUT_PVE_4: int = 1
+const LAYOUT_AI_BATTLE: int = 2
+const LAYOUT_PRACTICE: int = 3
+
+var room_id: int = -1
+var room_title: String = ""
+var room_state: int = StageEnums.ERoomState.ROOM_WAITING
+var selected_map_id: int = 0
+var selected_map_name: String = "Patrit01"
+var selected_game_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
+var room_layout: int = LAYOUT_PVP_8
+var max_player_slots: int = DEFAULT_SLOT_COUNT
+var all_ready: bool = false
+var event_widget: RefCounted = null
+var map_select_dialog: MapSelectDialog = null
+
+
+# @orig_method: 0x006CF82B CPrepareStage::CPrepareStage
+func _init() -> void:
+	super._init(StageEnums.EStageId.STAGE_PREPARE, DEFAULT_SLOT_COUNT)
+	room_id = -1
+	room_title = ""
+	room_state = StageEnums.ERoomState.ROOM_WAITING
+	selected_map_id = 0
+	selected_map_name = "Patrit01"
+	selected_game_mode = GameplayEnums.EGameMode.MODE_NORMAL
+	room_layout = LAYOUT_PVP_8
+	max_player_slots = DEFAULT_SLOT_COUNT
+	all_ready = false
+	map_select_dialog = MapSelectDialog.new(MapSelectNormalStrategy.new())
+
+
+static func get_layout_for_mode(mode_id: int) -> int:
+	match mode_id:
+		GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, GameplayEnums.EGameMode.MODE_RPG:
+			return LAYOUT_PVE_4
+		GameplayEnums.EGameMode.MODE_AI_BATTLE:
+			return LAYOUT_AI_BATTLE
+		GameplayEnums.EGameMode.MODE_PRACTICE:
+			return LAYOUT_PRACTICE
+		_:
+			return LAYOUT_PVP_8
+
+
+static func get_max_slots_for_mode(mode_id: int) -> int:
+	match get_layout_for_mode(mode_id):
+		LAYOUT_PVE_4:
+			return 4
+		LAYOUT_PRACTICE:
+			return 2
+		_:
+			return DEFAULT_SLOT_COUNT
+
+
+func configure_for_mode(mode_id: int) -> int:
+	selected_game_mode = mode_id
+	room_layout = get_layout_for_mode(mode_id)
+	max_player_slots = get_max_slots_for_mode(mode_id)
+	for i: int in range(slots.size()):
+		set_slot_locked(i, i >= max_player_slots)
+	if map_select_dialog != null:
+		if mode_id == GameplayEnums.EGameMode.MODE_RPG:
+			map_select_dialog.strategy = MapSelectRpgStrategy.new()
+		elif mode_id == GameplayEnums.EGameMode.MODE_MONSTER or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			map_select_dialog.strategy = MapSelectStageClearStrategy.new()
+		else:
+			map_select_dialog.strategy = MapSelectNormalStrategy.new()
+	return room_layout
+
+
+# @orig_method: 0x006CE111 CPrepareStage::~CPrepareStage
+func on_leave() -> void:
+	all_ready = false
+	super.on_leave()
+
+
+func check_all_ready() -> bool:
+	if active_slot_count <= 0:
+		all_ready = false
+		return false
+	for i: int in range(slots.size()):
+		var s: Dictionary = slots[i]
+		if bool(s["occupied"]) and i != host_slot_index and not bool(s["ready"]):
+			all_ready = false
+			return false
+	all_ready = true
+	return true
+
+
+func apply_map_selection(map_name: String) -> bool:
+	if map_select_dialog != null and map_select_dialog.select_map(map_name):
+		selected_map_name = map_select_dialog.selected_map_name
+		return true
+	return false
+
+
+func start_room_match() -> bool:
+	if not check_all_ready():
+		return false
+	room_state = StageEnums.ERoomState.ROOM_PLAYING
+	request_transition(StageEnums.EStageId.STAGE_GAME)
+	return true

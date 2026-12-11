@@ -1,0 +1,944 @@
+{
+ "version": 1000,
+ "h1": 8,
+ "h2": 1,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  8,
+  1,
+  15,
+  13,
+  8,
+  1,
+  0,
+  0,
+  0,
+  0,
+  30,
+  20,
+  0,
+  0,
+  0,
+  0,
+  0,
+  7766
+ ],
+ "spawns": [
+  [
+   5,
+   3
+  ],
+  [
+   7,
+   3
+  ],
+  [
+   9,
+   3
+  ],
+  [
+   5,
+   5
+  ],
+  [
+   9,
+   5
+  ],
+  [
+   5,
+   7
+  ],
+  [
+   7,
+   7
+  ],
+  [
+   9,
+   7
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   }
+  ],
+  [
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1871
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1871
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   }
+  ],
+  [
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   }
+  ],
+  [
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1859
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1860
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1860
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1860
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   }
+  ],
+  [
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1882
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   }
+  ],
+  [
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1860
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": 1860
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   }
+  ],
+  [
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1860
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   }
+  ],
+  [
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   }
+  ],
+  [
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1871
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": -1
+   },
+   {
+    "ground": 1867,
+    "object": 1863
+   },
+   {
+    "ground": 1866,
+    "object": 1871
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   },
+   {
+    "ground": 1867,
+    "object": -1
+   },
+   {
+    "ground": 1866,
+    "object": 1864
+   }
+  ]
+ ],
+ "after_grid_index": 426,
+ "items": [
+  {
+   "name": "Item/ItemBond",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemDart",
+   "weight": 300
+  },
+  {
+   "name": "Item/ItemNiddle",
+   "weight": 300
+  },
+  {
+   "name": "Item/ItemScanner",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemShoe",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemMaxPower",
+   "weight": 2000
+  },
+  {
+   "name": "Item/ItemRoller",
+   "weight": 3000
+  },
+  {
+   "name": "Item/ItemBomb",
+   "weight": 4500
+  },
+  {
+   "name": "Item/ItemFire",
+   "weight": 3500
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 50
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 50
+  },
+  {
+   "name": "LucciGold",
+   "weight": 100
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 200
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 100
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 30
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "script_xml": "<mapscript>\r\n<ground name=\"Tile17_Ground/Tile01\" state=\"1\"/>\r\n\r\n<!-- show time1 -->\r\n<time ms=\"0\">\r\n<mp3 name=\"mp3/ChangeTime\"/>\r\n<state col=\"6\" row=\"6\" state=\"1\" repeat=\"1\" randomidx=\"1\"/>\r\n</time>\r\n\r\n\r\n<time ms=\"1000\">\r\n<mp3 name=\"mp3/ShowTime\"/>\r\n<state col=\"6\" row=\"6\" state=\"2\" repeat=\"1\" randomidx=\"1\"/>\r\n</time>\r\n\r\n<time ms=\"2000\">\r\n<state col=\"6\" row=\"6\" state=\"4\" repeat=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"1\" targetrow=\"0\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"0\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"6\" targetrow=\"0\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"8\" targetrow=\"0\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"0\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"13\" targetrow=\"0\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"0\" targetrow=\"1\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"1\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"5\" targetrow=\"1\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"7\" targetrow=\"1\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"9\" targetrow=\"1\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"1\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"14\" targetrow=\"1\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"1\" targetrow=\"2\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"13\" targetrow=\"2\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"3\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"3\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"0\" targetrow=\"4\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"4\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"4\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"14\" targetrow=\"4\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"1\" targetrow=\"5\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"13\" targetrow=\"5\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"1\" targetrow=\"6\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"13\" targetrow=\"6\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"0\" targetrow=\"7\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"7\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"7\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"14\" targetrow=\"7\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"8\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"8\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"1\" targetrow=\"9\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"5\" targetrow=\"9\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"7\" targetrow=\"9\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"9\" targetrow=\"9\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"9\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"13\" targetrow=\"9\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"1\" targetrow=\"10\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"5\" targetrow=\"10\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"9\" targetrow=\"10\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"13\" targetrow=\"10\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"0\" targetrow=\"11\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"11\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"7\" targetrow=\"11\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"11\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"14\" targetrow=\"11\" extendscope=\"0\"/>\r\n\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"1\" targetrow=\"12\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"3\" targetrow=\"12\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"5\" targetrow=\"12\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"7\" targetrow=\"12\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"9\" targetrow=\"12\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"11\" targetrow=\"12\" extendscope=\"0\"/>\r\n<wave name=\"wave/SprinklerBomb\"/><bomb x=\"284\" y=\"178\" count=\"1\" power=\"1\" state=\"3\" targetcol=\"13\" targetrow=\"12\" extendscope=\"0\"/>\r\n\r\n</time>\r\n\r\n<!-- break time -->\r\n<time ms=\"5000\">\r\n<state col=\"6\" row=\"6\" state=\"3\" repeat=\"0\"/>\r\n</time>\r\n\r\n\r\n<time ms=\"6000\">\r\n<mp3 name=\"mp3/BreakTime\"/>\r\n<state col=\"6\" row=\"6\" state=\"0\" repeat=\"1\" randomidx=\"1\"/>\r\n\r\n</time>\r\n\r\n\r\n\r\n\r\n</mapscript>\r\n\u0000",
+ "bgm": "fx/MP3/PangLand/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/PangLand/sound.ogg"
+ },
+ "mask": 1405723173
+}

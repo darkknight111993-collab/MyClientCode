@@ -1,0 +1,58 @@
+<MonAction>
+  <TriggerTable>
+    <Time until="120000">
+      <Trigger ActionList="1" Type="default"/>
+      <Trigger ActionList="601" Type="bossAnger"/>
+    </Time>
+  </TriggerTable>
+  
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="3"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		
+		<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action class="100" name="createObj" pos="random"/>
+		<Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+	</ActionList>
+
+	<ActionList name="10" next="10">
+		<Action name="setState" speed="5"/>
+
+		<Action duration="2000" event="chase" func="line" name="pattern" userDist="5"/>
+
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action dist="4" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action dist="4" func="rectangle" name="attack" damage="50"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action class="100" name="createObj" pos="random"/>
+		<Action class="100" name="createObj" pos="random"/>
+		<Action class="100" name="createObj" pos="random"/>
+		<Action class="100" name="createObj" pos="random"/>
+		<Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+
+	</ActionList>
+  
+ 
+	<ActionList name="601" next="10">
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+	</ActionList>
+</MonAction>

@@ -1,0 +1,924 @@
+{
+ "version": 1000,
+ "h1": 1,
+ "h2": 4,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  1,
+  4,
+  15,
+  13,
+  4,
+  1,
+  0,
+  0,
+  0,
+  0,
+  60000,
+  22000,
+  0,
+  0,
+  0,
+  0,
+  0,
+  26200
+ ],
+ "spawns": [
+  [
+   3,
+   4
+  ],
+  [
+   3,
+   10
+  ],
+  [
+   11,
+   10
+  ],
+  [
+   11,
+   4
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1179,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1179,
+    "object": -1
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1198
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1168,
+    "object": 1166
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1179,
+    "object": 1163
+   },
+   {
+    "ground": 1179,
+    "object": 1163
+   },
+   {
+    "ground": 1179,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1179,
+    "object": -1
+   },
+   {
+    "ground": 1179,
+    "object": -1
+   },
+   {
+    "ground": 1179,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1178,
+    "object": 1163
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1178,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1179,
+    "object": -1
+   },
+   {
+    "ground": 1179,
+    "object": -1
+   },
+   {
+    "ground": 1179,
+    "object": 1163
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1169,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": 1193
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   },
+   {
+    "ground": 1168,
+    "object": -1
+   }
+  ]
+ ],
+ "after_grid_index": 418,
+ "items": [
+  {
+   "name": "Item/ItemBomb",
+   "weight": 6000
+  },
+  {
+   "name": "Item/ItemFire",
+   "weight": 5000
+  },
+  {
+   "name": "Item/ItemDart",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemNiddle",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemShield",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemSensor",
+   "weight": 40
+  },
+  {
+   "name": "Spring",
+   "weight": 40
+  },
+  {
+   "name": "RemoteBomb",
+   "weight": 40
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciGold",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 0
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "script_xml": "<?xml version=\"1.0\" ?>\r\n<mapscript>\r\n    <StageClearScript>\r\n        <ScriptObjects>\r\n\r\n\r\n# 쫄쫄이 01\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"6,1\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"5\" Type=\"bomberDie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA9\" say01=\"NPmst13GeneralA10\" say02=\"NPmst13GeneralA11\" say03=\"NPmst13GeneralA2\" say04=\"NPmst13GeneralA1\" say05=\"NPmst13GeneralA1\" say06=\"NPmst13GeneralA1\" say07=\"NPmst13GeneralA1\" say08=\"NPmst13GeneralA1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"6,5\" timeout=\"0\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"6,1\" timeout=\"0\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA3\" say01=\"NPmst13UserbeLockedA3\" say02=\"NPmst13UserbeLockedA3\" say03=\"NPmst13UserbeLockedA3\" say04=\"NPmst13UserbeLockedA3\" say05=\"NPmst13UserbeLockedA3\" say06=\"NPmst13UserbeLockedA3\" say07=\"NPmst13UserbeLockedA3\" say08=\"NPmst13UserbeLockedA3\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"NPmst13MonDieA4\" say02=\"NPmst13MonDieA1\" say03=\"NPmst13MonDieA2\" say04=\"NPmst13MonDieA1\" say05=\"NPmst13MonDieA2\" say06=\"NPmst13MonDieA2\" say07=\"NPmst13MonDieA2\" say08=\"NPmst13MonDieA2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"NPmst13MonDeadA1\" say02=\"NPmst13MonDeadA1\" say03=\"NPmst13MonDeadA1\" say04=\"NPmst13MonDeadA1\" say05=\"NPmst13MonDeadA1\" say06=\"NPmst13MonDeadA1\" say07=\"NPmst13MonDeadA1\" say08=\"NPmst13MonDeadA1\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"NPmst13UserDeadA2\" say02=\"NPmst13UserDeadA3\" say03=\"NPmst13UserDeadA1\" say04=\"NPmst13UserDeadA5\" say05=\"NPmst13UserDeadA4\" say06=\"NPmst13UserDeadA4\" say07=\"NPmst13UserDeadA4\" say08=\"NPmst13UserDeadA4\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n\r\n# 쫄쫄이 02\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"8,1\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"5\" Type=\"bomberDie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA9\" say01=\"NPmst13GeneralA10\" say02=\"NPmst13GeneralA11\" say03=\"NPmst13GeneralA2\" say04=\"NPmst13GeneralA1\" say05=\"NPmst13GeneralA1\" say06=\"NPmst13GeneralA1\" say07=\"NPmst13GeneralA1\" say08=\"NPmst13GeneralA1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"8,5\" timeout=\"0\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"8,1\" timeout=\"0\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA3\" say01=\"NPmst13UserbeLockedA3\" say02=\"NPmst13UserbeLockedA3\" say03=\"NPmst13UserbeLockedA3\" say04=\"NPmst13UserbeLockedA3\" say05=\"NPmst13UserbeLockedA3\" say06=\"NPmst13UserbeLockedA3\" say07=\"NPmst13UserbeLockedA3\" say08=\"NPmst13UserbeLockedA3\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"NPmst13MonDieA4\" say02=\"NPmst13MonDieA1\" say03=\"NPmst13MonDieA2\" say04=\"NPmst13MonDieA1\" say05=\"NPmst13MonDieA2\" say06=\"NPmst13MonDieA2\" say07=\"NPmst13MonDieA2\" say08=\"NPmst13MonDieA2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"NPmst13MonDeadA1\" say02=\"NPmst13MonDeadA1\" say03=\"NPmst13MonDeadA1\" say04=\"NPmst13MonDeadA1\" say05=\"NPmst13MonDeadA1\" say06=\"NPmst13MonDeadA1\" say07=\"NPmst13MonDeadA1\" say08=\"NPmst13MonDeadA1\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"NPmst13UserDeadA2\" say02=\"NPmst13UserDeadA3\" say03=\"NPmst13UserDeadA1\" say04=\"NPmst13UserDeadA5\" say05=\"NPmst13UserDeadA4\" say06=\"NPmst13UserDeadA4\" say07=\"NPmst13UserDeadA4\" say08=\"NPmst13UserDeadA4\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n\r\n# 쫄쫄이 03\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"5,6\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"5\" Type=\"bomberDie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA9\" say01=\"NPmst13GeneralA10\" say02=\"NPmst13GeneralA11\" say03=\"NPmst13GeneralA2\" say04=\"NPmst13GeneralA1\" say05=\"NPmst13GeneralA1\" say06=\"NPmst13GeneralA1\" say07=\"NPmst13GeneralA1\" say08=\"NPmst13GeneralA1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"1,6\" timeout=\"0\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"5,6\" timeout=\"0\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA3\" say01=\"NPmst13UserbeLockedA3\" say02=\"NPmst13UserbeLockedA3\" say03=\"NPmst13UserbeLockedA3\" say04=\"NPmst13UserbeLockedA3\" say05=\"NPmst13UserbeLockedA3\" say06=\"NPmst13UserbeLockedA3\" say07=\"NPmst13UserbeLockedA3\" say08=\"NPmst13UserbeLockedA3\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"NPmst13MonDieA4\" say02=\"NPmst13MonDieA1\" say03=\"NPmst13MonDieA2\" say04=\"NPmst13MonDieA1\" say05=\"NPmst13MonDieA2\" say06=\"NPmst13MonDieA2\" say07=\"NPmst13MonDieA2\" say08=\"NPmst13MonDieA2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"NPmst13MonDeadA1\" say02=\"NPmst13MonDeadA1\" say03=\"NPmst13MonDeadA1\" say04=\"NPmst13MonDeadA1\" say05=\"NPmst13MonDeadA1\" say06=\"NPmst13MonDeadA1\" say07=\"NPmst13MonDeadA1\" say08=\"NPmst13MonDeadA1\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n\r\n# 쫄쫄이 04\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"9,6\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA9\" say01=\"NPmst13GeneralA10\" say02=\"NPmst13GeneralA11\" say03=\"NPmst13GeneralA2\" say04=\"NPmst13GeneralA1\" say05=\"NPmst13GeneralA1\" say06=\"NPmst13GeneralA1\" say07=\"NPmst13GeneralA1\" say08=\"NPmst13GeneralA1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"13,6\" timeout=\"0\"/>\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"9,6\" timeout=\"0\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA3\" say01=\"NPmst13UserbeLockedA3\" say02=\"NPmst13UserbeLockedA3\" say03=\"NPmst13UserbeLockedA3\" say04=\"NPmst13UserbeLockedA3\" say05=\"NPmst13UserbeLockedA3\" say06=\"NPmst13UserbeLockedA3\" say07=\"NPmst13UserbeLockedA3\" say08=\"NPmst13UserbeLockedA3\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"NPmst13MonDieA4\" say02=\"NPmst13MonDieA1\" say03=\"NPmst13MonDieA2\" say04=\"NPmst13MonDieA1\" say05=\"NPmst13MonDieA2\" say06=\"NPmst13MonDieA2\" say07=\"NPmst13MonDieA2\" say08=\"NPmst13MonDieA2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"NPmst13MonDeadA1\" say02=\"NPmst13MonDeadA1\" say03=\"NPmst13MonDeadA1\" say04=\"NPmst13MonDeadA1\" say05=\"NPmst13MonDeadA1\" say06=\"NPmst13MonDeadA1\" say07=\"NPmst13MonDeadA1\" say08=\"NPmst13MonDeadA1\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n\r\n# 버럭이 01\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"0,0\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"5\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"100\" Type=\"failAction\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"100\" next=\"1\">\r\n                    <Action duration=\"2000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA6\" say01=\"NPmst13GeneralA5\" say02=\"NPmst13GeneralA4\" say03=\"NPmst13GeneralA3\" say04=\"NPmst13GeneralA1\" say05=\"NPmst13GeneralA1\" say06=\"NPmst13GeneralA1\" say07=\"NPmst13GeneralA1\" say08=\"NPmst13GeneralA1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"101\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"0,3\" timeout=\"500\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"101\" next=\"101\">\r\n                    <Action duration=\"180000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA1\" say01=\"NPmst13UserbeLockedA2\" say02=\"NPmst13UserbeLockedA2\" say03=\"NPmst13UserbeLockedA2\" say04=\"NPmst13UserbeLockedA2\" say05=\"NPmst13UserbeLockedA1\" say06=\"NPmst13UserbeLockedA1\" say07=\"NPmst13UserbeLockedA1\" say08=\"NPmst13UserbeLockedA1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"NPmst13MonDieA4\" say02=\"NPmst13MonDieA1\" say03=\"NPmst13MonDieA2\" say04=\"NPmst13MonDieA1\" say05=\"NPmst13MonDieA2\" say06=\"NPmst13MonDieA2\" say07=\"NPmst13MonDieA2\" say08=\"NPmst13MonDieA2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"NPmst13MonDeadA1\" say02=\"NPmst13MonDeadA1\" say03=\"NPmst13MonDeadA1\" say04=\"NPmst13MonDeadA1\" say05=\"NPmst13MonDeadA1\" say06=\"NPmst13MonDeadA1\" say07=\"NPmst13MonDeadA1\" say08=\"NPmst13MonDeadA1\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n\r\n# 버럭이 02\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"14,12\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"5\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"100\" Type=\"failAction\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"100\" next=\"1\">\r\n                    <Action duration=\"2000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA6\" say01=\"NPmst13GeneralA5\" say02=\"NPmst13GeneralA4\" say03=\"NPmst13GeneralA3\" say04=\"NPmst13GeneralA1\" say05=\"NPmst13GeneralA1\" say06=\"NPmst13GeneralA1\" say07=\"NPmst13GeneralA1\" say08=\"NPmst13GeneralA1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"101\">\r\n                    <Action func=\"absolute\" name=\"move\" pos=\"3,0\" timeout=\"500\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"101\" next=\"101\">\r\n                    <Action duration=\"180000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA1\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"101\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n\r\n# 버럭이 03\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"7,3\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"5\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"100\" Type=\"failAction\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"100\" next=\"1\">\r\n                    <Action duration=\"2000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA7\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action duration=\"180000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA1\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"NPmst13MonDieA4\" say02=\"NPmst13MonDieA1\" say03=\"NPmst13MonDieA2\" say04=\"NPmst13MonDieA1\" say05=\"NPmst13MonDieA2\" say06=\"NPmst13MonDieA2\" say07=\"NPmst13MonDieA2\" say08=\"NPmst13MonDieA2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"NPmst13MonDeadA1\" say02=\"NPmst13MonDeadA1\" say03=\"NPmst13MonDeadA1\" say04=\"NPmst13MonDeadA1\" say05=\"NPmst13MonDeadA1\" say06=\"NPmst13MonDeadA1\" say07=\"NPmst13MonDeadA1\" say08=\"NPmst13MonDeadA1\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n\r\n# 버럭이 04\r\n            <ScriptObject>\r\n                <InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"-1\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallMonster2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"7,9\" \r\n\t\t\ttype=\"basicMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"1000000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"2\" Type=\"bomberLocked\"/>\r\n                        <Trigger ActionList=\"3\" Type=\"selfDie\"/>\r\n                        <Trigger ActionList=\"4\" Type=\"die\"/>\r\n                        <Trigger ActionList=\"5\" Type=\"bomberDie\"/>\r\n                        <Trigger ActionList=\"100\" Type=\"failAction\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"100\" next=\"1\">\r\n                    <Action duration=\"2000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13GeneralA8\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action duration=\"180000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"10\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"2\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserbeLockedA1\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"3\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDieA3\" say01=\"NPmst13MonDieA4\" say02=\"NPmst13MonDieA1\" say03=\"NPmst13MonDieA2\" say04=\"NPmst13MonDieA1\" say05=\"NPmst13MonDieA2\" say06=\"NPmst13MonDieA2\" say07=\"NPmst13MonDieA2\" say08=\"NPmst13MonDieA2\"/>\r\n                    <Action name=\"wait\" time=\"3000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"4\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13MonDeadA1\" say01=\"NPmst13MonDeadA1\" say02=\"NPmst13MonDeadA1\" say03=\"NPmst13MonDeadA1\" say04=\"NPmst13MonDeadA1\" say05=\"NPmst13MonDeadA1\" say06=\"NPmst13MonDeadA1\" say07=\"NPmst13MonDeadA1\" say08=\"NPmst13MonDeadA1\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                    <Action direction=\"left\" name=\"turn\"/>\r\n                    <Action direction=\"right\" name=\"turn\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"5\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"NPmst13UserDeadA6\" say01=\"\" say02=\"\" say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n        </ScriptObjects>\r\n    </StageClearScript>\r\n</mapscript>\r\n\u0000",
+ "bgm": "fx/MP3/M_P_NormalStage/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/M_P_NormalStage/sound.ogg"
+ },
+ "mask": 3833236711
+}

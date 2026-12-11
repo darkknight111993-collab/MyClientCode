@@ -1,0 +1,296 @@
+<mapscript>
+
+<mapscriptoption
+playTime="120000"
+gameEndWaitTime="5000"
+bgm="Mp3/M_R_BossStage"
+bgmExt01="Mp3/M_R_BossStage_Bridge,3000"
+bgmExt02="Mp3/M_R_BossStage_Warning"
+clearbonus01="500x2"
+clearbonus02="200x1"
+clearbonus03="100x4"
+clearbonus04="20x10"
+clearbonus05="10x30"
+/>
+
+    <StageClearScript>
+	<ScriptObjects>
+
+
+
+#파란 중간보스
+
+	<ScriptObject>
+
+		<InitInfo boss="false" 
+		centerBase="41,31"
+		chatPos="30,144"
+		class="1"
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="8,1" 
+		collisionSize="60x50" 
+		firePos="left=0,top=0,right=0,bottom=0" 
+		fromStart="true" 
+		gagebarpos="-3,119" 
+		image="Game/MonRobotSmall1" 
+		life="Max=10,Anger=8,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=0,bomb=1" 
+		pos="5,2" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 		ActionList="1" />
+				<Trigger Type="bossAnger" 		ActionList="2"/>
+				<Trigger Type="combine" 		ActionList="3"/>
+				<Trigger Type="transform" 		ActionList="4"/>
+				<Trigger type="SelfDamaged" 	ActionList="5"/> 
+			</Time>
+		</TriggerTable>
+	
+		<ActionList name="1" next="111">
+			<Action name="setState" speed="3"/>
+			<action name="Wait" time="2000"/>
+			<Action name="say" say00="monrobot21boss05"/>
+			<action name="Wait" time="2000"/>
+			<Action name="say" say00="monrobot21boss04"/>
+			<action name="Wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="111" next="111">
+			<Action name="say" say00="monrobot21boss01"/>
+			<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+			<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		</ActionList>
+
+
+		<ActionList name="5" next="-1">                    
+			<Action name="say" say00="monrobot21boss09"/>
+		</ActionList>
+	
+		<ActionList name="2" next="11">
+			<Action name="setState" speed="4"/>
+			<Action name="setState" collisionbomb="0" collisionflames="0"/>
+			<Action name="move" func="absolute" pos="5,6" timeout="5000"/>
+			<Action name="turn" direction="right"/>
+			<Action name="say" say00="monrobot21boss03"/>
+			<Action name="setState" combineReady= "1"/>
+		</ActionList>
+
+		<ActionList name="11" next="11">                    
+			<Action name="wait" time="120000~120000"/>
+		</ActionList>
+
+		<ActionList name="3" next="11">
+			<Action name="setState" speed="3"/>
+			<Action name="playAnim" anitype="Angry" count="1" func="PlayAndWait"/>
+			<Action name="move" func="absolute2" pos="7,6" timeout="500"/>
+			<Action name="turn" direction="down"/>
+			<Action name="say" say00="monrobot21boss14"/>
+			<Action name="setState" combineReady= "2"/>
+		</ActionList>
+
+		<ActionList name="4" next="11">
+			<Action name="setState" speed="0" collisionuser="0" valid="0"/>
+		</ActionList>
+	</ScriptObject>
+
+
+#노란 중간보스
+
+	<ScriptObject>
+
+		<InitInfo boss="false" 
+		centerBase="41,31"
+		chatPos="30,144"
+		class="1"
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="8,1" 
+		collisionSize="60x50" 
+		firePos="left=0,top=0,right=0,bottom=0" 
+		fromStart="true" 
+		gagebarpos="-3,119" 
+		image="Game/MonRobotSmall2" 
+		life="Max=10,Anger=8,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=0,bomb=1" 
+		pos="8,2" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" 		ActionList="1" />
+				<Trigger Type="bossAnger" 		ActionList="2"/>
+				<Trigger Type="combine" 		ActionList="3"/>
+				<Trigger Type="transform" 		ActionList="4"/>
+				<Trigger type="SelfDamaged" 	ActionList="5"/> 
+			</Time>
+		</TriggerTable>
+	
+		<ActionList name="1" next="111">
+			<Action name="setState" speed="3"/>
+			<action name="Wait" time="2000"/>
+			<Action name="say" say00="monrobot21boss05"/>
+			<action name="Wait" time="2000"/>
+			<Action name="say" say00="monrobot21boss04"/>
+			<action name="Wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="111" next="111">
+			<Action name="say" say00="monrobot21boss01"/>
+			<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+			<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		</ActionList>
+
+
+		<ActionList name="5" next="-1">                    
+			<Action name="say" say00="monrobot21boss09"/>
+		</ActionList>
+	
+		<ActionList name="2" next="11">
+			<Action name="setState" speed="4"/>
+			<Action name="setState" collisionbomb="0" collisionflames="0"/>
+			<Action name="move" func="absolute" pos="9,6" timeout="5000"/>
+			<Action name="turn" direction="right"/>
+			<Action name="say" say00="monrobot21boss03"/>
+			<Action name="setState" combineReady= "1"/>
+		</ActionList>
+
+		<ActionList name="11" next="11">                    
+			<Action name="wait" time="120000~120000"/>
+		</ActionList>
+
+		<ActionList name="3" next="11">
+			<Action name="setState" speed="3"/>
+			<Action name="playAnim" anitype="Angry" count="1" func="PlayAndWait"/>
+			<Action name="move" func="absolute2" pos="7,6" timeout="500"/>
+			<Action name="turn" direction="down"/>
+			<Action name="say" say00="monrobot21boss14"/>
+			<Action name="setState" combineReady= "2"/>
+		</ActionList>
+
+		<ActionList name="4" next="11">
+			<Action name="setState" speed="0" collisionuser="0" valid="0"/>
+		</ActionList>
+	</ScriptObject>
+
+
+
+#최종보스
+	<ScriptObject>
+		<InitInfo boss="true"
+		centerBase="60,47"
+		chatPos="60,195"
+		class="3"
+		collisionAttr="user=1,bomb=0,flames=1"
+		collisionBase="6,10"
+		collisionSize="111x68"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		fromStart="true"
+		gagebarpos="19,181"
+		image="Game/MonRobot"
+		life="Max=18,Anger=5,gageBar=1"
+		lucci="None"
+		passType="box=0,static=0,bomb=1"
+		pos="6,7"
+		type="bossRobot" />
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="10" />
+				<Trigger Type="bossAnger" ActionList="1"/>
+				<Trigger Type="transform" ActionList="3"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="10" next="10">
+			<Action name="setState" speed="4" collisionuser="1" collisionbomb="1" collisionflames="1" valid="1" />
+		</ActionList>
+
+		<ActionList name="3" next="2">
+			<Action name="setState" speed="4" collisionuser="1" collisionbomb="1" collisionflames="1" valid="1" />
+		</ActionList>
+
+		<ActionList name="2" next="20">
+			<Action name="setState" speed="3" collisionuser="1" valid="1"/>
+			<Action name="say" say00="monrobot21boss15"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+			<Action name="say" say00="monrobot21boss02"/>
+		</ActionList>
+
+		<ActionList name="20" next="20">
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot21boss12"/>
+
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot21boss06"/>
+
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot21boss13"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="say" say00="monrobot21boss11"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="say" say00="monrobot21boss07"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<action name="CreateObj" class="101" pos="currentPos"/>
+			<action name="CreateObj" class="101" pos="currentPos"/>
+			<action name="CreateObj" class="101" pos="currentPos"/>
+			<action name="CreateObj" class="101" pos="currentPos"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+		</ActionList>
+
+		<ActionList name="1" next="20">
+
+			<Action name="setState" speed="4"/>
+			<Action name="say" say00="monrobot21boss10"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+			<Action name="say" say00="monrobot21boss08"/>
+
+		</ActionList>
+	</ScriptObject>
+
+#Missile
+	<ScriptObject>
+		<InitInfo class="101" boss="false" centerBase="20,19" chatPos="21,48"  collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/BombMissile" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="14,10" type="bombmissile"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="1"/>
+			<Action duration="500" event="chase" func="free" name="pattern" userDist="10"/>
+			<Action name="setState" speed="2"/>
+			<Action duration="500" event="chase" func="free" name="pattern" userDist="10"/>
+			<Action name="setState" speed="3"/>
+			<Action duration="500" event="chase" func="free" name="pattern" userDist="10"/>
+			<Action name="setState" speed="4"/>
+			<Action duration="500" event="chase" func="free" name="pattern" userDist="10"/>
+			<Action name="setState" speed="5"/>
+			<Action duration="5000" event="chase" func="free" name="pattern" userDist="10"/>
+		</ActionList>
+	</ScriptObject>
+
+
+
+            
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+
+ 

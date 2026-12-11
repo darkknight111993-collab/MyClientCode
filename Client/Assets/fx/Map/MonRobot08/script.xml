@@ -1,0 +1,2164 @@
+<mapscript>
+    <StageClearScript>
+	<ScriptObjects>
+
+
+#1-1 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="1,1" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+#1-2 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="3,1" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+
+#1-3 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="1,11" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+
+#1-4 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="3,11" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+#1-5 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="11,1" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+#1-6 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="13,1" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+#1-7 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="11,11" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+
+#1-8 느린 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="13,11" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="5000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="10000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="15000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="20000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="25000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="30000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="35000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="40000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="45000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="50000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="55000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="60000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="65000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="70000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="75000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="80000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="85000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="90000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="95000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="100000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="105000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="110000">
+				<Trigger ActionList="2" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="115000">
+				<Trigger ActionList="0" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+			<Time until="120000">
+				<Trigger ActionList="1" Type="default"/>
+				<Trigger ActionList="105" Type="die"/>
+				<Trigger ActionList="106" Type="bomberDie"/>
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="monrobot08general01"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="1" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general27" say02="monrobot08general20"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="say" say00="monrobot08general02"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="2000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="" say02="monrobot08general05"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="say" say00="monrobot08general03"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+			<Action name="say" say00="" say01="monrobot08general04" say02=""/>
+			<Action name="pattern" duration="3000" event="chase" func="line" userDist="6" wait="1"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="setState" speed="7"/>
+			<Action name="say" say00="monrobot08general11"/>
+			<action name="Wait" time="1000"/>
+			<Action name="say" say00="monrobot08general24"/>
+			<Action name="pattern" duration="3000~4000" event="chase" func="line" userdist="10" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="setState" speed="2"/>
+			<Action name="say" say00="monrobot08general15" say01="monrobot08general16" say02="monrobot08general26"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+	</ScriptObject>
+            
+
+
+
+
+#02-01 가운데 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="5,4" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger Type="SelfLocked" 	ActionList="107" />
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+		<ActionList name="107" next="107">
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general18"/>
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general19"/>
+		</ActionList>
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot08general07" say01="monrobot08general09" say02="" say03=""/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="105" next="0">
+		<Action name="setState" speed="4"/>
+		<Action name="say" say00="monrobot08general21" say01="monrobot08general10" say02="" say03=""/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="say" say00="" say01="monrobot08general06" say02="monrobot08general25" say03=""/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="6"/>
+		<Action name="say" say00="monrobot08general14"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#02-02 가운데 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="9,4" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger Type="SelfLocked" 	ActionList="107" />
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+		<ActionList name="107" next="107">
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general18"/>
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general19"/>
+		</ActionList>
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot08general07" say01="monrobot08general09" say02="monrobot08general17" say03=""/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="105" next="0">
+		<Action name="setState" speed="4"/>
+		<Action name="say" say00="monrobot08general21" say01="monrobot08general10" say02="monrobot08general22" say03=""/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="say" say00="monrobot08general08" say01="monrobot08general06" say02="monrobot08general25" say03=""/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="6"/>
+		<Action name="say" say00="monrobot08general14"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#02-03 가운데 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="5,8" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger Type="SelfLocked" 	ActionList="107" />
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+		<ActionList name="107" next="107">
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general18"/>
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general19"/>
+		</ActionList>
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot08general07" say01="monrobot08general09" say02="monrobot08general17" say03=""/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="105" next="0">
+		<Action name="setState" speed="4"/>
+		<Action name="say" say00="monrobot08general21" say01="monrobot08general10" say02="monrobot08general22" say03=""/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="say" say00="monrobot08general08" say01="monrobot08general06" say02="monrobot08general25" say03=""/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="6"/>
+		<Action name="say" say00="monrobot08general14"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#02-04 가운데 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="9,8" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger Type="SelfLocked" 	ActionList="107" />
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+		<ActionList name="107" next="107">
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general18"/>
+			<Action name="wait" time="1000~2000" />
+			<Action name="say" say00="monrobot08general19"/>
+		</ActionList>
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot08general07" say01="monrobot08general09" say02="monrobot08general17" say03=""/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+		<Action name="pattern" duration="4000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="105" next="0">
+		<Action name="setState" speed="4"/>
+		<Action name="say" say00="monrobot08general21" say01="monrobot08general10" say02="monrobot08general22" say03=""/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+		<Action name="pattern" duration="3000~5000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="0">
+		<Action name="setState" speed="3"/>
+		<Action name="say" say00="monrobot08general08" say01="monrobot08general06" say02="monrobot08general25" say03=""/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="6"/>
+		<Action name="say" say00="monrobot08general14"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="pattern" duration="3000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+
+
+
+#03-01 졸라빠른 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,0" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+
+		<Time until="5000">
+			<Trigger ActionList="0" Type="default"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="1" Type="default"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<action name="Wait" time="3000"/>
+		<Action name="setState" anger="true" wait="1"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="say" say00="monrobot08general12" say01="monrobot08general23" say02="monrobot08general13" say03=""/>
+		<action name="Wait" time="5000~10000"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#03-02 졸라빠른 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="14,0" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+
+		<Time until="5000">
+			<Trigger ActionList="0" Type="default"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="1" Type="default"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<action name="Wait" time="3000"/>
+		<Action name="setState" anger="true" wait="1"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="say" say00="monrobot08general12" say01="monrobot08general23" say02="monrobot08general13" say03=""/>
+		<action name="Wait" time="5000~10000"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#03-03 졸라빠른 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="14,12" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+
+		<Time until="5000">
+			<Trigger ActionList="0" Type="default"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="1" Type="default"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<action name="Wait" time="3000"/>
+		<Action name="setState" anger="true" wait="1"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="say" say00="monrobot08general12" say01="monrobot08general23" say02="monrobot08general13" say03=""/>
+		<action name="Wait" time="5000~10000"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#03-04 졸라빠른 녀석들
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot2" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=true,WaitTime=8000,HurryupTime=1000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,12" 
+		type="SmallRobot"/>
+
+	<TriggerTable>
+
+		<Time until="5000">
+			<Trigger ActionList="0" Type="default"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="1" Type="default"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<action name="Wait" time="3000"/>
+		<Action name="setState" anger="true" wait="1"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="say" say00="monrobot08general12" say01="monrobot08general23" say02="monrobot08general13" say03=""/>
+		<action name="Wait" time="5000~10000"/>
+	</ActionList>
+
+	</ScriptObject>
+            
+
+
+            
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

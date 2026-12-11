@@ -1,0 +1,582 @@
+<mapscript>
+<RabbitCatchScript>
+
+<SmallBird start="5000" delay="15000~30000"/>
+<MissionGoal RabbitCatch="20" hurryup="18"/>
+
+
+<ScriptObjects>
+
+
+============================================================================
+============================================================================
+  
+#Gold bunny01
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit02"  
+     pos="9, 7" 
+     size="78,30"
+     objclass="10" 
+     fromStart="true" 
+     catchpoint="5"/>
+
+
+<TriggerTable>
+
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="createdefault" actionList="Hide"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+
+
+</TriggerTable>
+=======================================
+
+
+
+<ActionList name="Dead" next="Hide">
+	<action name="create" objclass="10"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+<ActionList name="Hide" next="Normal">
+	<action name="disappear"/>
+	<action name="wait" time= "3000"/>       
+</ActionList>
+
+<ActionList name="Normal" next="Normal">
+	<action name="transfer" 
+		pos0="5,5" 
+		pos1="5,7" 
+		pos2="9,5" 
+		pos3="9,7"
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "500"/>
+	<action name="disappear"/>
+	<action name="wait" time= "500~10000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "5000"/>
+	<action name="disappear"/>
+	<action name="wait" time= "500~10000"/>
+</ActionList>
+
+</ScriptObject>
+
+
+=======================================================================
+#Gold bunny02
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit02"  
+     pos="5, 5" 
+     size="78,30"
+     objclass="11" 
+     fromStart="true" 
+     catchpoint="5"/>
+
+
+<TriggerTable>
+
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="createdefault" actionList="Hide"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+
+
+</TriggerTable>
+=======================================
+
+
+
+<ActionList name="Dead" next="Hide">
+	<action name="create" objclass="11"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+<ActionList name="Hide" next="Normal">
+	<action name="disappear"/>
+	<action name="wait" time= "3000"/>       
+</ActionList>
+
+<ActionList name="Normal" next="Normal">
+	<action name="transfer" 
+		pos0="5,5" 
+		pos1="5,7" 
+		pos2="9,5" 
+		pos3="9,7"
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "500"/>
+	<action name="disappear"/>
+	<action name="wait" time= "500~10000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "5000"/>
+	<action name="disappear"/>
+	<action name="wait" time= "500~10000"/>
+</ActionList>
+
+</ScriptObject>
+
+
+
+
+
+
+
+====================================================================================
+====================================================================================
+#bunny01
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="3, 3" 
+     size="78,30"
+     objclass="101" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="101"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="3,3"
+		pos1="4,4" 
+		pos2="5,3"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+====================================================================================
+#bunny02
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="6, 4" 
+     size="78,30"
+     objclass="102" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="102"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="6,4"
+		pos1="7,3" 
+		pos2="8,4"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+====================================================================================
+#bunny03
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="9, 3" 
+     size="78,30"
+     objclass="103" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="103"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="9,3"
+		pos1="10,4" 
+		pos2="11,3"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+====================================================================================
+#bunny04
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="11, 5" 
+     size="78,30"
+     objclass="104" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="104"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="11,5"
+		pos1="10,6" 
+		pos2="11,7"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+====================================================================================
+#bunny05
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="9,9" 
+     size="78,30"
+     objclass="105" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="105"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="9,9"
+		pos1="10,8" 
+		pos2="11,9"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+====================================================================================
+#bunny06
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="6, 8" 
+     size="78,30"
+     objclass="106" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="106"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="6,8"
+		pos1="7,9" 
+		pos2="8,8"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+v====================================================================================
+#bunny07
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="3, 9" 
+     size="78,30"
+     objclass="107" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="107"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="3,9"
+		pos1="4,8" 
+		pos2="5,9"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+====================================================================================
+#bunny08
+<ScriptObject>
+
+<InitInfo
+     type="Mole" 
+     image="Game/Rabbit00"  
+     pos="3, 5" 
+     size="78,30"
+     objclass="108" 
+     fromStart="true" 
+     catchpoint="1"/>
+
+
+<TriggerTable>
+
+<time until="180000">
+	<trigger type="default" actionList="Normal"/>
+	<trigger type="selfdie" actionList="Dead"/>
+	<trigger type="failaction" actionList="fail"/>
+</time>
+
+</TriggerTable>
+=======================================
+
+
+<ActionList name="Dead" next="Dead">
+	<action name="create" objclass="108"/>
+	<action name="wait" time= "120000"/>
+</ActionList>
+
+<ActionList name="fail" next="back">
+	<action name="disappear"/>
+</ActionList>
+
+
+<ActionList name="Normal" next="Normal">
+	<action name="disappear"/> 
+	<action name="wait" time= "500"/>
+	<action name="transfer" 
+		pos0="3,5"
+		pos1="4,6" 
+		pos2="3,7"  
+	allowDelay="5000"/>
+	<action name="appear" allowDelay="2000" />
+	<action name="wait" time= "2000~5000"/>
+	<action name="disappear"/> 
+	<action name="wait" time= "1000~5000"/>       
+</ActionList>
+
+</ScriptObject>
+
+
+
+
+
+
+
+
+
+
+   </ScriptObjects>
+
+   </RabbitCatchScript>
+   </mapscript>
+
+ 

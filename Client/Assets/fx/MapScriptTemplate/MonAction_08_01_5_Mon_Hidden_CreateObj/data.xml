@@ -1,0 +1,25 @@
+<MonAction>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1">
+		<Action name="CreateObj" class="8015" pos00="3,2"/>
+		<Action name="CreateObj" class="8015" pos00="2,3"/>
+		<Action name="CreateObj" class="8015" pos00="17,2"/>
+		<Action name="CreateObj" class="8015" pos00="18,3"/>
+		<Action name="CreateObj" class="8015" pos00="2,13"/>
+		<Action name="CreateObj" class="8015" pos00="4,14"/>
+		<Action name="CreateObj" class="8015" pos00="17,14"/>
+		<Action name="CreateObj" class="8015" pos00="18,13"/>
+		<Action name="wait" time="20000"/>
+	</ActionList>
+	
+</MonAction>

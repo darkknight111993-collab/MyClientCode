@@ -1,0 +1,529 @@
+<mapscript>
+
+<RabbitCatchScript>
+<SmallBird start="30000" delay="30000"/>
+<MissionGoal RabbitCatch="20" hurryup="18"/>
+
+<ScriptObjects>
+
+<ScriptObject>	<!-- 황금 토끼 1-->
+	<InitInfo  type="Mole" image="Game/Rabbit01" size="78,30" fromStart="true" catchpoint="5" 
+     		objclass="1000"  pos="7,6" />
+
+	<TriggerTable>
+	<time until="4500">
+		<trigger type="default" actionList="default"/>
+		<trigger type="createdefault" actionList="DoNothing"/>
+		<trigger type="selfdie" actionList="create"/>
+	</time>
+	<time until="30000">
+		<trigger type="default" actionList="DoNothing"/>
+	</time>
+	<time until="60000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="createdefault" actionList="DoNothing"/>
+		<trigger type="selfdie" actionList="create"/>
+	</time>
+	<time until="90000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="createdefault" actionList="DoNothing"/>
+		<trigger type="selfdie" actionList="create"/>
+	</time>
+	<time until="120000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="createdefault" actionList="DoNothing"/>
+		<trigger type="selfdie" actionList="create"/>
+	</time>
+	<time until="150000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="createdefault" actionList="DoNothing"/>
+		<trigger type="selfdie" actionList="create"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="createdefault" actionList="DoNothing"/>
+		<trigger type="selfdie" actionList="create"/>
+	</time>
+	</TriggerTable>
+      
+	<ActionList name="create" next="DoNothing">
+		<action name="create"/>
+	</ActionList>                         
+	<ActionList name="DoNothing" next="DoNothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="DoNothing">
+		<action name="appear" allowDelay="10000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 1-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="101" pos="4,2"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 2-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="102" pos="8,2"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 3-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="103" pos="10,2"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 4-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="104" pos="6,10"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 5-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="105" pos="8,10"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 6-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="106" pos="10,10"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 7-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="107" pos="2,4"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 8-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="108" pos="2,8"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 9-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="109" pos="12,6"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+<ScriptObject>	<!-- 일반 토끼 10-->
+	<InitInfo  type="Mole" image="Game/Rabbit00"  size="78,30" fromStart="true" catchpoint="1"
+                	objclass="110" pos="12,8"/>
+
+	<TriggerTable>
+	<time until="3500">
+		<trigger type="default" actionList="donothing"/>
+	</time>
+	<time until="180000">
+		<trigger type="default" actionList="default"/>
+		<trigger type="selfdie" actionList="create"/>
+		<trigger type="failaction" actionList="fail"/>
+	</time>
+	</TriggerTable>
+
+	<ActionList name="fail" next="back">
+		<action name="disappear"/>
+	</ActionList>
+      
+	<ActionList name="create" next="default">
+		<action name="create"/>
+	</ActionList>
+
+	<ActionList name="donothing" next="donothing">
+		<action name="disappear"/>
+		<action name="wait"  time="1000"/>
+	</ActionList>                          
+
+	<ActionList name="default" next="default">
+		<action name="wait"  time="2000~3000"/>
+		<action name="transfer" 	pos0="2,2" pos1="4,2" 
+					pos2="6,2" pos3="8,2" 
+					pos4="10,2" pos5="12,2"
+					pos6="2,4" pos7="2,6"
+					pos8="2,8" pos9="2,10"
+					pos10="12,4" pos11="12,6"
+					pos12="12,8" pos13="12,10"
+					pos14="4,10" pos15="6,10"
+					pos16="8,10" pos17="10,10"
+					allowDelay="1000"/>
+		<action name="appear" allowDelay="1000" />
+		<action name="wait" time= "4500"/>
+		<action name="disappear"/>
+	</ActionList>  
+</ScriptObject>
+
+</ScriptObjects>
+
+</RabbitCatchScript>
+</mapscript>
+
+ 

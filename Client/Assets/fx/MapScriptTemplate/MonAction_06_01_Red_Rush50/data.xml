@@ -1,0 +1,26 @@
+<MonAction>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger Type="selfdamaged"		ActionList="107" />
+			
+		</Time>
+		</TriggerTable>
+		
+		<ActionList name="0" next="1">
+			<Action name="setState" speed="5"/>
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+		<ActionList name="1" next="1">
+			<Action name="Pattern" func="line" event="none" userDist="1" duration="120000" />
+		</ActionList>		
+ 
+  		<ActionList name="107" next="-1">
+			<Action name="wait" time="1000"/>
+		</ActionList>
+		
+
+
+</MonAction>

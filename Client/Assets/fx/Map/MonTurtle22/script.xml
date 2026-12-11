@@ -1,0 +1,1529 @@
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+
+
+# 중앙
+# 문지기 별몬 01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,8" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="5" />
+                   <Action name="move" func="absolute2" pos="10,8" timeout="500" />
+                   <Action name="move" func="absolute2" pos="4,8" timeout="500" />
+                   <Action name="say" say00="monturtle22normal06" say01="monturtle22normal04" say02="monturtle22normal24" say03="" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="105">
+                   <Action name="setState" speed="4" />
+                   <Action name="Pattern" func="free" event="chase" userDist="3" duration="120000" />
+                   <Action name="say" say00="monturtle22normal26" say01="monturtle22normal22" say02="monturtle22normal25" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 문지기 별몬 02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,7" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="6" />
+                   <Action name="move" func="absolute2" pos="4,7" timeout="500" />
+                   <Action name="move" func="absolute2" pos="10,7" timeout="500" />
+                   <Action name="say" say00="monturtle22normal06" say01="monturtle22normal04" say02="monturtle22normal24" say03="" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="105">
+                   <Action name="setState" speed="4" />
+                   <Action name="Pattern" func="free" event="chase" userDist="3" duration="120000" />
+                   <Action name="say" say00="monturtle22normal26" say01="monturtle22normal22" say02="monturtle22normal25" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 도는 별몬 01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,6" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="4,7" timeout="500" />
+                   <Action name="move" func="absolute2" pos="7,7" timeout="500" />
+                   <Action name="move" func="absolute2" pos="7,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="4,5" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30"/>
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 도는 별몬 02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,6" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="10,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="7,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="7,7" timeout="500" />
+                   <Action name="move" func="absolute2" pos="10,7" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15" />
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 도는 별몬 03
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,3" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="5,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="7,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="7,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="5,3" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 도는 별몬 04
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,3" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="7,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="9,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="9,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="7,3" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 도는 별몬 05
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,1" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="4,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="6,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="6,1" timeout="500" />
+                   <Action name="move" func="absolute2" pos="4,1" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 도는 별몬 06
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,1" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="8,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="10,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="10,1" timeout="500" />
+                   <Action name="move" func="absolute2" pos="8,1" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 좌측
+# 왔다리 별몬 01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,7" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="0,7" timeout="500" />
+                   <Action name="move" func="absolute2" pos="2,7" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 왔다리 별몬 02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,5" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="2,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="0,5" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 왔다리 별몬 03
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,3" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="0,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="2,3" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 왔다리 별몬 04
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,1" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="2,1" timeout="500" />
+                   <Action name="move" func="absolute2" pos="0,1" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 우측
+# 왔다리 별몬 01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,1" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="14,1" timeout="500" />
+                   <Action name="move" func="absolute2" pos="12,1" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 왔다리 별몬 02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,3" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="12,3" timeout="500" />
+                   <Action name="move" func="absolute2" pos="14,3" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 왔다리 별몬 03
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,5" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="14,5" timeout="500" />
+                   <Action name="move" func="absolute2" pos="12,5" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 왔다리 별몬 04
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,7" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="failAction"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="3" />
+                   <Action name="move" func="absolute2" pos="12,7" timeout="500" />
+                   <Action name="move" func="absolute2" pos="14,7" timeout="500" />
+                   <Action name="say" say00="monturtle22normal03" say01="monturtle22normal17" say02="monturtle22normal07" say03="monturtle22normal11" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal34" say01="monturtle22normal33" say02="monturtle22normal08" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal21" say02="monturtle22normal12" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="115">
+                   <Action name="setState" speed="6" />
+                   <Action name="say" say00="monturtle22normal14" say01="monturtle22normal10" say02="monturtle22normal30" />
+                   <Action name="Pattern" func="free" event="avoid" userDist="5" duration="3000" />
+                </ActionList>
+
+                <ActionList name="115" next="115">
+                   <Action name="setState" speed="2" />
+                   <Action name="say" say00="monturtle22normal23" say01="monturtle22normal19" say02="monturtle22normal15"/>
+                   <Action name="Pattern" func="line" event="none" userDist="0" duration="12000" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 하단 별몬
+# 우측 별몬 01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="110" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<action name="CreateObj" class="120" pos="script" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 우측 별몬 02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="120" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<action name="CreateObj" class="130" pos="script" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 우측 별몬 03
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="130" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<action name="CreateObj" class="140" pos="script" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 우측 별몬 04
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="140" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<Action name="say" say00="monturtle22normal28" say01="monturtle22normal09" say02="monturtle22normal29" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 좌측 별몬 01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="210" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<action name="CreateObj" class="220" pos="script" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 좌측 별몬 02
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="220" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<action name="CreateObj" class="230" pos="script" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 좌측 별몬 03
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="230" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<action name="CreateObj" class="240" pos="script" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+# 좌측 별몬 04
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="240" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3"
+			collisionSize="35x33"  
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                   <Action name="setState" speed="4" />
+                   <Action name="move" func="absolute2" pos="14,10" timeout="0" />
+                   <Action name="move" func="absolute2" pos="0,10" timeout="0" />
+                   <Action name="say" say00="monturtle22normal31" say01="monturtle22normal05" say02="" say03="" say04="monturtle22normal32" say05="" say06="" say07=""/>
+                </ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="say" say00="monturtle22normal16" say01="monturtle22normal33" say02="monturtle22normal35" say03="" say04="" say05=""/>
+			<action name="Wait" time="8000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monturtle22normal01" say01="monturtle22normal20" say02="monturtle22normal13" say03="" say04="" say05=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+			<Action name="say" say00="monturtle22normal28" say01="monturtle22normal09" say02="monturtle22normal29" />
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monturtle22normal18" say01="monturtle22normal02" say02="monturtle22normal27" say03="monturtle22normal36" say04="" say05="" say06="" say07=""/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+ 

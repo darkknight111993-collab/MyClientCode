@@ -1,0 +1,885 @@
+<mapscript>
+
+<mapscriptoption 
+	playTime="360000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M2_Sand_Boss"
+	bgmExt01="Mp3/M2_Sand_Boss_Bridge,3000"
+	bgmExt02="Mp3/M2_Sand_Boss_Warning"
+	clearbonus01="500x2"
+	clearbonus02="200x3"
+	clearbonus03="100x10"
+	clearbonus04="10x20"
+	radiusclearbonus="10,7"
+	skilltablename="MonsterSeason2/SkillTable"
+ />
+
+<MapItemConfig>
+	<ItemSkillAttrTable>
+		<Item name="SkillThrowNuclearBomb" SkillName="ThrowNuclearBomb" SkillLevel="1" image="Item/MonS2SkillNuclear"/>
+	</ItemSkillAttrTable>
+
+	<GameMapItemAttrTable>
+		<Item name="Item/ItemNiddle" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemCokeNeedle" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleC" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleE" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleG" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleL" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedle_Bazzi" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedle_Marid" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedle_Uni" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle1" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle2" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle3" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle4" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle5" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle6" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle7" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNiddleplus" image="Item/MonS2Niddle"/>
+
+		<Item name="Item/ItemBomb" image="Item/MonS2Bomb" />
+		<Item name="Item/ItemFire" image="Item/MonS2Fire" />
+		<Item name="Item/ItemSuperMan" image="Item/MonS2SuperMan" />
+	</GameMapItemAttrTable>
+</MapItemConfig>
+
+
+<MapUIScript>
+	<UIOption MapOrgPos="0,130"/>		<!-- 화면에서 맵이 그려지기 시작하는 위치 -->
+	<UILayer index="0">			<!-- index(0 : background) -->	
+		<UIObject objectid="0" type="scrollimg">			
+			<UIData path="MonsterSeason2/BackGround_BossStage_Desert01"/>			
+			<UIData path="MonsterSeason2/BackGround_BossStage_Desert02"/>			
+		</UIObject>
+	</UILayer>	
+</MapUIScript>
+
+
+<camerascript>
+	<move posx="36" posy="-1" isTeleport="true"/>
+	<move waittime="4000"/>
+	<move posx="5" posy="-1" velocity="100" accel="1000"/>
+</camerascript>
+
+<GamePlayAreaScript>
+	<AreaList>
+		<Area idx="0" left="0" top="0" right="19" bottom="100"/>				<!-- GameArea 스크립트가 있으면 시작시 0번이 기본 게임 영역으로 설정 -->
+		<Area idx="1" left="0" top="0" right="39" bottom="100"/>
+		<Area idx="2" left="19" top="0" right="39" bottom="100"/>		
+	</AreaList>
+</GamePlayAreaScript>
+
+
+ <StageClearScript>
+
+	<ItemTables>
+		<ItemTable tablename="ItemTable00"> <!--마블쿠오, 인포에 80%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="20" eateffect="0"/>
+			<Item name="Item/ItemHPNeedle" weight="10" eateffect="0"/>
+			<Item name="SkillThrowNuclearBomb" weight="5" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable01">  <!--래피드 쿠오, 리구너쿠오, 인포에 20%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="20" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="5" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable02"> <!--쿠오, 인포에 10%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="3" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable03">  <!--보스가 드롭, dropitemcount="2" 50%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="10" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="4" eateffect="0"/>
+			<Item name="Item/ItemHPNeedle" weight="4" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable04">  <!--오아시스(투명몬) 드롭 -->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="10" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="4" eateffect="0"/>
+			<Item name="Item/ItemHPNeedle" weight="4" eateffect="0"/>
+			<Item name="Item/ItemCloneBomber" weight="40" eateffect="0"/>
+		</ItemTable>	
+
+	</ItemTables>
+
+
+<ScriptObjectTemplates difficulty="0">
+#스테이지1##################################################################
+
+#선인장산쵸1
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Sancho_01" monAction="MapScriptTemplate/MonAction_Sancho_01">
+		<OverrideInitInfo pos="6,5" class="1" fromStart="true" />
+	 </ScriptObjectTemplate>
+
+#사막원숭이101
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Monkey_01" monAction="MapScriptTemplate/MonAction_Monkey_01">
+		<OverrideInitInfo pos="0,0" class="101" />
+	 </ScriptObjectTemplate>
+
+#쿠오102
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Kuo_01" monAction="MapScriptTemplate/MonAction_Kuo_01">
+		<OverrideInitInfo pos="0,0" class="102" />
+	 </ScriptObjectTemplate>
+
+
+#부활몬스터##################################################################
+
+#쿠오1001
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Kuo_01" monAction="MapScriptTemplate/MonAction_Kuo_01">
+		<OverrideInitInfo pos="0,0" class="1001" />
+	 </ScriptObjectTemplate>
+
+#래피드쿠오1002
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_RKuo_01" monAction="MapScriptTemplate/MonAction_RKuo_01">
+		<OverrideInitInfo pos="0,0" class="1002" />
+	 </ScriptObjectTemplate>
+
+#사막원숭이1003
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Monkey_01" monAction="MapScriptTemplate/MonAction_Monkey_01">
+		<OverrideInitInfo pos="0,0" class="1003" />
+	 </ScriptObjectTemplate>
+
+#싸이렌플라워1004
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Flower_01" monAction="MapScriptTemplate/MonAction_Flower_01">
+		<OverrideInitInfo pos="0,0" class="1004"/>
+	 </ScriptObjectTemplate>
+
+#선인장산쵸1005
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Sancho_01" monAction="MapScriptTemplate/MonAction_Sancho_01">
+		<OverrideInitInfo pos="0,0" class="1005" />
+	 </ScriptObjectTemplate>
+
+#########################################################################
+</ScriptObjectTemplates>
+
+
+<ScriptObjects>
+#스테이지1#################################################################
+
+#투명몬1-1
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1000" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="1"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="101" pos00="10,4"/>
+		<action name="CreateObj" class="101" pos00="10,7"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#투명몬1-2
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1000" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="101"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="wait" time="1000"/>
+		<action name="CreateObj" class="102" pos00="15,4"/>
+		<action name="CreateObj" class="102" pos00="15,5"/>
+		<action name="CreateObj" class="102" pos00="15,6"/>
+		<action name="CreateObj" class="102" pos00="16,4"/>
+		<action name="CreateObj" class="102" pos00="16,5"/>
+		<action name="CreateObj" class="102" pos00="16,6"/>
+		<Action name="showeffect" code="movegamearea_right"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#투명몬1-3
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1000" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="102"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="101">
+		<Action name="setgameplayarea" idx="1"/>
+		<Action name="DestroyBox" Pos="18,3"/>
+		<Action name="DestroyBox" Pos="18,4"/>
+		<Action name="DestroyBox" Pos="18,5"/>
+		<Action name="DestroyBox" Pos="18,6"/>
+		<Action name="DestroyBox" Pos="18,7"/>
+		<Action name="DestroyBox" Pos="19,3"/>
+		<Action name="DestroyBox" Pos="19,4"/>
+		<Action name="DestroyBox" Pos="19,5"/>
+		<Action name="DestroyBox" Pos="19,6"/>
+		<Action name="DestroyBox" Pos="19,7"/>
+		<action name="CreateObj" class="20000" pos00="30,5"/>
+	</ActionList>
+
+	<ActionList name="101" next="자살">
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="15,3" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="15,4" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="15,5" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="15,6" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="15,7" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="wait" time="1000"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="16,3" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="16,4" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="16,5" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="16,6" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="16,7" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="wait" time="1000"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="17,3" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="17,4" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="17,5" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="17,6" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="17,7" damage="1" duration="360000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="Wait" time="10000"/>
+		<action name="SetState" selfdamage="100"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#스테이지2#################################################################
+
+#보스 샌드킹 테스트
+
+<ScriptObject>
+
+#인잇인포는 그대로 사용
+	<InitInfo boss="true" 
+		centerBase="60,39" 
+		chatPos="60,155" 
+		class="20000" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="26,-10" 
+		collisionSize="80x80"
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" 
+		gagebarpos="19,181" 
+		image="Monster2nd/BossMon_SandKing"
+		life="Max=450,Anger=150,gageBar=0"
+		damageshow="true"
+		nodamagedelay="true"
+		lucci="none"
+		passType="box=0,static=0,bomb=1" 
+		pos="30,5"
+		type="Mon2ndSandKing"
+		movablearea="absolutepos=1,force=1,left=22,top=3,right=38,bottom=7"
+		HpChangedTrigger="120,70,30"
+	/>
+
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"		ActionList="11"/>
+			<Trigger Type="bomberDie" 	ActionList="12"/>
+			<Trigger Type="bossAnger"		ActionList="100"/>
+			<Trigger Type="monhpchanged"	ActionList="1000"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="11" next="-1">
+		<Action name="say" say00="MonS2Sand01BossSelfDie01"  say01="MonS2Sand01BossSelfDie02"  say02="MonS2Sand01BossSelfDie03"  say03=""/>		
+		<Action name="wait" time="36000"/>
+	</ActionList>
+
+	<ActionList name="12" next="-1">
+		<Action name="say" say00="MonS2Sand01BossbomberDie01" say01="MonS2Sand01BossbomberDie02"  say02="MonS2Sand01BossbomberDie03"  say03=""/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+
+	<ActionList name="0" next="1">
+		<Action name="setstate" collisionflames="0"/>
+		<Action name="setstate" speed="0"/>
+		<Action name="wait" time="5000"/>
+		<Action name="say" say00="MonS2Sand01Bossdefault01" say01="MonS2Sand01Bossdefault02" say02="MonS2Sand01Bossdefault03"/>
+		<Action name="setstate" collisionflames="1"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">		<!-- 이동 -->
+		<Action name="setstate" speed="3"/>
+		<action name="pattern" func="free" event="none" userDist="3" duration="2000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="3">			<!-- 중심고정 회오리 공격1-->
+		<Action name="setstate" speed="3"/>
+		<Action name="say" say00="MonS2Sand01Bossdefault04" say01="MonS2Sand01Bossdefault05"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="0.0" circleradiusdeleta="1.0" circlestartangle="0" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="0.0" circleradiusdeleta="1.0" circlestartangle="120" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="0.0" circleradiusdeleta="1.0" circlestartangle="240" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="3000"/>
+		<action name="pattern" func="free" event="none" userDist="3" duration="2000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="1000"/>
+
+		<Action name="say" say00="MonS2Sand01Bossdefault06"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="135" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="180" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="225" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="315" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="45" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="3000"/>
+		<action name="pattern" func="free" event="chase" userDist="3" duration="3000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="2000"/>
+
+	</ActionList>
+
+	<ActionList name="3" next="4">
+		<Action name="say" say00="MonS2Sand01Bossdefault07"/>	<!-- 온몸 회오리 공격 - 자유이동-->		
+		<Action name="setstate" speed="5"/>
+		<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=9,top=3" duration="3000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="2000"/>
+		<Action name="say" say00="MonS2Sand01Bossdefault08"/>		
+		<Action anitype="damaged" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="setstate" speed="3"/>
+		<Action name="wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="4" next="5">			<!-- 회오리 슈팅 3발 -->
+		<Action name="setstate" speed="3"/>
+		<Action name="say" say00="MonS2Sand01Bossdefault06"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="135" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="180" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="225" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="315" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="45" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="3000"/>
+
+		<action name="pattern" func="free" event="chase" userDist="3" duration="3000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="2000"/>
+		<Action name="wait" time="1000"/>
+
+		<Action name="say" say00="MonS2Sand01Bossdefault09"/>			<!-- 중심고정 회오리 공격1-->
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="0.0" circleradiusdeleta="1.0" circlestartangle="0" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="0.0" circleradiusdeleta="1.0" circlestartangle="120" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="0.0" circleradiusdeleta="1.0" circlestartangle="240" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="3000"/>
+
+		<action name="pattern" func="free" event="chase" userDist="3" duration="3000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="2000"/>
+		<Action name="wait" time="1000"/>
+
+
+	</ActionList>
+
+	<ActionList name="5" next="6">	
+		<Action name="say" say00="MonS2Sand01Bossdefault10"/>	<!-- 회오리 사구 공격-->
+		<Action name="setstate" speed="0"/>
+		<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,-1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="wait" time="500"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-4,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-6,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-4,-1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,-2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,-3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,-2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="4,-1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="6,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="4,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="setstate" speed="3"/>
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="chase" userDist="3" duration="3000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="2000"/>
+	</ActionList>
+
+	<ActionList name="6" next="7">		<!-- 흡입 -->
+		<Action name="say" say00="MonS2Sand01Bossdefault11"/>
+		<Action name="setstate" speed="0"/>
+		<Action anitype="BeforeAttack3" count="1" func="PlayAndWait" name="playAnim"/>
+		<action name="createeffectarea" effect="pull" duration="5000" option="relativepos"  optionpos="0,0"  strength="3" continuouslyaction="1"/>
+		<Action name="wait" time="5000"/>
+		<Action name="say" say00="MonS2Sand01Bossdefault08"/>		
+		<Action name="setstate" speed="3"/>
+		<Action anitype="damaged" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="wait" time="3000"/>
+	</ActionList>
+
+
+	<ActionList name="7" next="4">			<!-- 회오리 슈팅 _시간차-->
+		<Action name="setstate" speed="3"/>
+		<Action name="say" say00="MonS2Sand01Bossdefault12"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="180" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="2" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="135" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="225" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="315" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="45" rotate="0" damage="1" speed="4" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="3000"/>
+
+		<action name="pattern" func="free" event="chase" userDist="3" duration="3000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+
+# 보스앵그리
+	<ActionList name="100" next="101">		<!-- 앵그리 - 소환 및 속도 변경-->
+		<Action name="setstate" collisionflames="0"/>
+
+		<Action name="say" say00="MonS2Sand01BossbossAnger01" say01="MonS2Sand01BossbossAnger02" say02="MonS2Sand01BossbossAnger03"/>		<!-- 중심고정 회오리 공격2-->
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="0" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="90" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="180" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="270" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="setState" speed="5"/>
+		<Action name="setstate" collisionflames="1"/>
+
+		<Action name="say" say00="MonS2Sand01BossbossAnger04"/>	<!-- 회오리 사구 공격-->
+		<Action name="setstate" speed="0"/>
+		<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="30,3" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="30,3" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="28,4" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>			
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="30,5" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="32,4" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="wait" time="1000"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="28,2" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="26,3" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="24,4" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="26,5" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="28,6" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="30,7" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="32,6" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="34,5" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="36,4" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="34,3" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="32,2" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="wait" time="1000"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="24,2" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="22,3" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="20,4" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="22,5" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="24,6" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="26,7" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="34,7" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="36,6" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="38,5" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="createcollidingobj" type="tornadonight01" postype="absolutepos" option="38,3" damage="1" duration="3000" loopcount="1" loopdelay="0" continuouslyaction="1"/>	
+		<Action name="setstate" speed="5"/>
+		<Action name="wait" time="3000"/>
+
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>	<!-- 앵그리 - 소환-->
+		<Action name="say" say00="MonS2Sand01BossbossAnger05"/>
+		<Action name="CreateObj" class="1003" pos="24,5"/>
+		<Action name="CreateObj" class="1003" pos="33,3"/>
+		<Action name="CreateObj" class="1003" pos="29,3"/>
+		<Action name="CreateObj" class="1005" pos="29,5"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=9,top=3" duration="2000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="1000"/>
+	</ActionList>
+
+	<ActionList name="101" next="102">
+		<Action name="say" say00="MonS2Sand01BossbossAnger06"/>
+		<Action anitype="BossDisappear" count="1" func="PlayAndWait" name="playAnim" />	<!-- 앵그리 - 순간이동 & 사구 심기-->
+		<Action name="teleport" type="fixedpos" option="pos=33,5"/>
+		<Action name="say" say00="MonS2Sand01BossbossAnger07"/>
+		<Action name="wait" time="1000"/>
+		<Action anitype="BossAppear" count="1" func="PlayAndWait" name="playAnim"/>
+
+		<Action name="say" say00="MonS2Sand01BossbossAnger08"/>			<!-- 앵그리 - 사구 심기-->
+		<Action name="setstate" speed="0"/>
+		<Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="wait" time="500"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-4,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-6,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-4,-1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,-2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,-3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,-2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="4,-1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="6,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="4,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="wait" time="500"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,5" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,4" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-4,3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-6,2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-8,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="10,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-8,-1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-6,-2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-4,-3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="-2,-4" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="0,-5" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,-4" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="4,-3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="6,-2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="8,-1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="10,0" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="8,1" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="6,2" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="4,3" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadonight01" postype="relativepos" option="2,4" damage="1" duration="1000" loopcount="1" loopdelay="0" continuouslyaction="1"/>
+		<Action name="setstate" speed="5"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=4,top=1" duration="2000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="1000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="102" next="103">				
+		<Action name="say" say00="MonS2Sand01BossbossAnger09"/>		<!-- 앵그리 - 앵그리 온몸회오리  공격-->
+		<Action name="setstate" speed="7"/>
+		<Action anitype="BeforeAttack3" count="1" func="PlayAndWait" name="playAnim"/>
+		<action name="createeffectarea" effect="pull" duration="5000" option="ownerpos"  optionpos="0,0"  strength="2" continuouslyaction="1"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=9,top=3" duration="5000" think="1"/>
+		<Action name="say" say00="MonS2Sand01BossbossAnger10"/>		
+		<Action anitype="damaged" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="setstate" speed="5"/>
+		<Action name="wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="103" next="104">			<!-- 앵그리 - 앵그리 슈팅 공격-->
+		<Action name="say" say00="MonS2Sand01BossbossAnger11"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="135" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="180" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="225" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="315" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="45" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="500"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="158" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="203" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="338" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="23" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="3000"/>
+
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=4,top=1" duration="2000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,5" timeout="1000"/>
+		<Action name="wait" time="1000"/>
+
+		<Action name="say" say00="MonS2Sand01BossbossAnger12" say01="" say02=""/>		<!-- 중심고정 회오리 공격2-->
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="0" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="90" circleanglespeed="1.0" circleangleaccel="0.0"/>		
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="180" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="0" maxmovelen="1000"continuouslyaction="1" 
+				circleradius="75.0" circleradiusdeleta="-2.0" circlestartangle="270" circleanglespeed="1.0" circleangleaccel="0.0"/>
+	</ActionList>
+
+	<ActionList name="104" next="105">		<!-- 흡입 -->
+		<Action name="say" say00="MonS2Sand01BossbossAnger13"/>
+		<Action name="setstate" speed="0"/>
+		<Action anitype="BeforeAttack3" count="1" func="PlayAndWait" name="playAnim"/>
+		<action name="createeffectarea" effect="pull" duration="3000" option="relativepos"  optionpos="0,0"  strength="5" continuouslyaction="1"/>
+		<Action name="wait" time="3000"/>
+		<Action name="say" say00="MonS2Sand01BossbossAnger10"/>		
+		<Action name="setstate" speed="3"/>
+		<Action anitype="damaged" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="105" next="101">			<!-- 앵그리 - 앵그리 확산 5연발 슈팅 공격-->
+		<Action name="say" say00="MonS2Sand01BossbossAnger14"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="135" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="180" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="225" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="315" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="45" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="createmonmissile" missiletype="6" angle="158" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="203" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="338" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="23" rotate="0" damage="1" speed="5" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.5" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="wait" time="3000"/>
+
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=4,top=1" duration="2000" think="1"/>
+		<Action name="move" func="absolute2" pos="30,4" timeout="1000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+
+	<ActionList name="1000" next="-1">			<!-- 앵그리 - 데미지 트리거 시  무적 슈팅공격-->
+		<Action name="setstate" collisionflames="0"/>
+		<Action name="say" say00="MonS2Sand01Bossmonhpchanged01" say01="" say02="" say03=""/>
+		<Action name="wait" time="500"/>
+		<Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="say" say00="MonS2Sand01Bossmonhpchanged02"/>
+		<Action name="createmonmissile" missiletype="6" angle="135" rotate="0" damage="1" speed="7" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="180" rotate="0" damage="1" speed="7" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="225" rotate="0" damage="1" speed="7" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="315" rotate="0" damage="1" speed="7" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="0" rotate="0" damage="1" speed="7" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="createmonmissile" missiletype="6" angle="45" rotate="0" damage="1" speed="7" maxmovelen="1000"continuouslyaction="1"
+				circleradius="20.0" circleradiusdeleta="0.0" circleanglespeed="1.0" circleangleaccel="0.0"/>
+		<Action name="setstate" collisionflames="1"/>
+		<Action name="wait" time="1000"/>	
+
+		<Action name="say" say00="MonS2Sand01Bossmonhpchanged03"/>		<!-- 앵그리 - 데미지 트리거 시  사라짐-->
+		<Action anitype="BossDisappear" count="1" func="PlayAndWait" name="playAnim" />
+		<Action name="dropitem" tablename="ItemTable03" radius="4" prob="50" dropitemcount="2"/>	<!-- 보스 아이템 드롭-->
+		<Action name="teleport" type="randomarea" option="left=23;top=3;right=34;bottom=5"/>
+		<Action name="say" say00="MonS2Sand01Bossmonhpchanged04"/>
+		<Action name="wait" time="1000"/>
+		<Action anitype="BossAppear" count="1" func="PlayAndWait" name="playAnim" />
+	</ActionList>
+
+
+</ScriptObject>
+
+
+
+#오아시스##################################################################
+
+#오아시스투명몬1(아이템 뿌리기)
+<ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="10000" 
+		collisionAttr="user=0,bomb=0,flames=0" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Monster2nd/Mon_SFlower" life="Max=3,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="Mon2ndSFlower" hide="true"
+		pos="7,6" listenClass ="20000"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+            <Trigger  Type="classAllDie"		ActionList="100"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=15"/>
+        </ActionList>
+
+	<ActionList name="1" next="1">		
+		<Action name="wait" time="7000"/>
+		<Action name="tilecontrol" tiletype="static" col="7" row="6" state="1" repeat="0"/>
+		<Action name="wait" time="500"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="100" dropitemcount="1" linkairplaneevent="1" continuouslyaction="1"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="50" dropitemcount="1" linkairplaneevent="1" continuouslyaction="1"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="20" dropitemcount="1" linkairplaneevent="1" continuouslyaction="1"/>
+		<Action name="wait" time="500"/>
+		<Action name="tilecontrol" tiletype="static" col="7" row="6" state="0" repeat="1"/>
+		<Action name="wait" time="23000"/>	
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<action name="SetState" selfdamage="100"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#오아시스투명몬2(아이템 뿌리기)
+<ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="10000" 
+		collisionAttr="user=0,bomb=0,flames=0" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Monster2nd/Mon_SFlower" life="Max=3,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="Mon2ndSFlower" hide="true"
+		pos="37,2" listenClass ="20000"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+            <Trigger  Type="classAllDie"		ActionList="100"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=15"/>
+        </ActionList>
+
+	<ActionList name="1" next="1">		
+		<Action name="wait" time="30000"/>
+		<Action name="tilecontrol" tiletype="static" col="37" row="2" state="1" repeat="0"/>
+		<Action name="wait" time="500"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="100" dropitemcount="1" linkairplaneevent="1" continuouslyaction="1"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="50" dropitemcount="1" linkairplaneevent="1" continuouslyaction="1"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="20" dropitemcount="1" linkairplaneevent="1" continuouslyaction="1"/>
+		<Action name="wait" time="500"/>
+		<Action name="tilecontrol" tiletype="static" col="37" row="2" state="0" repeat="1"/>	
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<action name="SetState" selfdamage="100"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#######################################################################
+
+     </ScriptObjects>
+
+  </StageClearScript>
+
+</mapscript>
+
+
+
+
+
+
+ 

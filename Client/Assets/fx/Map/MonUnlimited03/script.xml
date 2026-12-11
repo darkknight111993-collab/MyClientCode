@@ -1,0 +1,486 @@
+<?xml version="1.0" ?>
+<mapscript>
+
+  <mapscriptoption 
+  	playTime="120000" 
+  	gameEndWaitTime="5000" 
+	bgm="Mp3/M_P_BossStage"
+	bgmExt01="Mp3/M_P_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_P_BossStage_Warnig"
+  	clearbonus01="500x4" 
+  	clearbonus02="200x2" 
+  	clearbonus03="100x3"
+	clearbonus04="50x15"
+	 clearbonus05="20x35"
+  	clearbonus06="10x45" />
+
+    <StageClearScript>
+        <ScriptObjects>
+            <ScriptObject>
+
+		<InitInfo boss="true" 
+			centerBase="60,36" 
+			chatPos="60,195" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="6,10" 
+			collisionSize="107x55" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="17,167" 
+			image="Game/PenguinMon" 
+			life="Max=20,Anger=6,gageBar=true" 
+			lockedAttr="" 
+			lucci="many" 
+			passType="box=0,static=1,bomb=0" 
+			pos="6,11" 
+			type="bossMon1"
+		/>                
+		
+		<TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="108" Type="bossDamaged"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="8"/>
+                    <Action name="say" say00="monunlimited03BossStart1" say01="monunlimited03BossStart1" say02="monunlimited03BossStart1" say03="monunlimited03BossStart1" say04="monunlimited03BossStart1" say05="monunlimited03BossStart1" say06="monunlimited03BossStart1" say07="monunlimited03BossStart1" say08="monunlimited03BossStart1"/>
+                    <Action func="absolute" name="move" pos="7,2" timeout="0"/>
+                    <Action func="absolute" name="move" pos="1,2" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="say" say00="monunlimited03BossStart2" say01="monunlimited03BossStart2" say02="monunlimited03BossStart2" say03="monunlimited03BossStart2" say04="monunlimited03BossStart2" say05="monunlimited03BossStart2" say06="monunlimited03BossStart2" say07="monunlimited03BossStart2" say08="monunlimited03BossStart2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited03BossStart3" say01="monunlimited03BossStart3" say02="monunlimited03BossStart3" say03="monunlimited03BossStart3" say04="monunlimited03BossStart3" say05="monunlimited03BossStart3" say06="monunlimited03BossStart3" say07="monunlimited03BossStart3" say08="monunlimited03BossStart3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited03BossStart4" say01="monunlimited03BossStart4" say02="monunlimited03BossStart4" say03="monunlimited03BossStart4" say04="monunlimited03BossStart4" say05="monunlimited03BossStart4" say06="monunlimited03BossStart4" say07="monunlimited03BossStart4" say08="monunlimited03BossStart4"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="51" name="createObj" pos="script"/>
+                    <Action class="53" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" speed="5"/>
+                    <Action func="absolute" name="move" pos="13,2" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="52" name="createObj" pos="script"/>
+                    <Action class="54" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action func="absolute" name="move" pos="13,12" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft1" say01="monunlimited03BossTimeLeft1" say02="monunlimited03BossTimeLeft1" say03="monunlimited03BossTimeLeft1" say04="monunlimited03BossTimeLeft1" say05="monunlimited03BossTimeLeft1" say06="monunlimited03BossTimeLeft1" say07="monunlimited03BossTimeLeft1" say08="monunlimited03BossTimeLeft1"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="51" name="createObj" pos="script"/>
+                    <Action class="53" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action func="absolute" name="move" pos="1,12" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="51" name="createObj" pos="script"/>
+                    <Action class="62" name="createObj" pos="script"/>
+                    <Action class="54" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="61" name="createObj" pos="script"/>
+                    <Action class="64" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft2" say01="monunlimited03BossTimeLeft2" say02="monunlimited03BossTimeLeft2" say03="monunlimited03BossTimeLeft2" say04="monunlimited03BossTimeLeft2" say05="monunlimited03BossTimeLeft2" say06="monunlimited03BossTimeLeft2" say07="monunlimited03BossTimeLeft2" say08="monunlimited03BossTimeLeft2"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft3" say01="monunlimited03BossTimeLeft3" say02="monunlimited03BossTimeLeft3" say03="monunlimited03BossTimeLeft3" say04="monunlimited03BossTimeLeft3" say05="monunlimited03BossTimeLeft3" say06="monunlimited03BossTimeLeft3" say07="monunlimited03BossTimeLeft3" say08="monunlimited03BossTimeLeft3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft4" say01="monunlimited03BossTimeLeft4" say02="monunlimited03BossTimeLeft4" say03="monunlimited03BossTimeLeft4" say04="monunlimited03BossTimeLeft4" say05="monunlimited03BossTimeLeft4" say06="monunlimited03BossTimeLeft4" say07="monunlimited03BossTimeLeft4" say08="monunlimited03BossTimeLeft4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" speed="8"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="61" name="createObj" pos="script"/>
+                    <Action class="62" name="createObj" pos="script"/>
+                    <Action class="63" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action func="absolute" name="move" pos="13,11" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="61" name="createObj" pos="script"/>
+                    <Action class="62" name="createObj" pos="script"/>
+                    <Action class="53" name="createObj" pos="script"/>
+                    <Action class="64" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action func="absolute" name="move" pos="1,11" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="61" name="createObj" pos="script"/>
+                    <Action class="62" name="createObj" pos="script"/>
+                    <Action class="53" name="createObj" pos="script"/>
+                    <Action class="54" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="1000"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft5" say01="monunlimited03BossTimeLeft5" say02="monunlimited03BossTimeLeft5" say03="monunlimited03BossTimeLeft5" say04="monunlimited03BossTimeLeft5" say05="monunlimited03BossTimeLeft5" say06="monunlimited03BossTimeLeft5" say07="monunlimited03BossTimeLeft5" say08="monunlimited03BossTimeLeft5"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft6" say01="monunlimited03BossTimeLeft6" say02="monunlimited03BossTimeLeft6" say03="monunlimited03BossTimeLeft6" say04="monunlimited03BossTimeLeft6" say05="monunlimited03BossTimeLeft6" say06="monunlimited03BossTimeLeft6" say07="monunlimited03BossTimeLeft6" say08="monunlimited03BossTimeLeft6"/>
+                    <Action name="wait" time="2000"/>
+                    <Action func="absolute" name="move" pos="7,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="7,6" timeout="0"/>
+                    <Action name="wait" time="1000"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft7" say01="monunlimited03BossTimeLeft7" say02="monunlimited03BossTimeLeft7" say03="monunlimited03BossTimeLeft7" say04="monunlimited03BossTimeLeft7" say05="monunlimited03BossTimeLeft7" say06="monunlimited03BossTimeLeft7" say07="monunlimited03BossTimeLeft7" say08="monunlimited03BossTimeLeft7"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft8" say01="monunlimited03BossTimeLeft8" say02="monunlimited03BossTimeLeft8" say03="monunlimited03BossTimeLeft8" say04="monunlimited03BossTimeLeft8" say05="monunlimited03BossTimeLeft8" say06="monunlimited03BossTimeLeft8" say07="monunlimited03BossTimeLeft8" say08="monunlimited03BossTimeLeft8"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft9" say01="monunlimited03BossTimeLeft9" say02="monunlimited03BossTimeLeft9" say03="monunlimited03BossTimeLeft9" say04="monunlimited03BossTimeLeft9" say05="monunlimited03BossTimeLeft9" say06="monunlimited03BossTimeLeft9" say07="monunlimited03BossTimeLeft9" say08="monunlimited03BossTimeLeft9"/>
+                    <Action name="wait" time="3000"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03BossTimeLeft10" say01="monunlimited03BossTimeLeft10" say02="monunlimited03BossTimeLeft12" say03="monunlimited03BossTimeLeft12" say04="monunlimited03BossTimeLeft11" say05="monunlimited03BossTimeLeft11" say06="" say07="" say08=""/>
+                    <Action duration="5000" event="chase" func="free" name="pattern" userDist="9"/>
+                </ActionList>
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="monunlimited03SelfbeLockedBoss1" say01="monunlimited03SelfbeLockedBoss1" say02="monunlimited03SelfbeLockedBoss1" say03="monunlimited03SelfbeLockedBoss2" say04="monunlimited03SelfbeLockedBoss2" say05="monunlimited03SelfbeLockedBoss2" say06="monunlimited03SelfbeLockedBoss3" say07="monunlimited03SelfbeLockedBoss3" say08="monunlimited03SelfbeLockedBoss3"/>
+                    <Action name="wait" time="6000"/>
+                </ActionList>
+                <ActionList name="102" next="-1">
+                    <Action name="say" say00="monunlimited03MonbeLockedBoss1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monunlimited03UserbeLockedBoss1" say01="monunlimited03UserbeLockedBoss1" say02="monunlimited03UserbeLockedBoss2" say03="monunlimited03UserbeLockedBoss2" say04="monunlimited03UserbeLockedBoss2" say05="monunlimited03UserbeLockedBoss2" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="monunlimited03SelfDeadBoss1" say01="monunlimited03SelfDeadBoss1" say02="monunlimited03SelfDeadBoss2" say03="monunlimited03SelfDeadBoss2" say04="monunlimited03SelfDeadBoss2" say05="monunlimited03SelfDeadBoss2" say06="monunlimited03SelfDeadBoss3" say07="monunlimited03SelfDeadBoss3" say08="monunlimited03SelfDeadBoss3"/>
+                </ActionList>
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="monunlimited03MonDeadBoss1" say01="monunlimited03MonDeadBoss1" say02="monunlimited03MonDeadBoss1" say03="monunlimited03MonDeadBoss2" say04="monunlimited03MonDeadBoss2" say05="monunlimited03MonDeadBoss2" say06="monunlimited03MonDeadBoss2" say07="monunlimited03MonDeadBoss2" say08="monunlimited03MonDeadBoss2"/>
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monunlimited03UserDeadBoss1" say01="monunlimited03UserDeadBoss1" say02="monunlimited03UserDeadBoss2" say03="monunlimited03UserDeadBoss2" say04="monunlimited03UserDeadBoss2" say05="monunlimited03UserDeadBoss2" say06="monunlimited03UserDeadBoss3" say07="monunlimited03UserDeadBoss3" say08="monunlimited03UserDeadBoss3"/>
+                </ActionList>
+                <ActionList name="108" next="-1"/>
+                <ActionList name="109" next="-1">
+                    <Action name="say" say00="monunlimited03SelfbeAngryBoss1" say01="monunlimited03SelfbeAngryBoss1" say02="monunlimited03SelfbeAngryBoss1" say03="monunlimited03SelfbeAngryBoss2" say04="monunlimited03SelfbeAngryBoss2" say05="monunlimited03SelfbeAngryBoss2" say06="monunlimited03SelfbeAngryBoss3" say07="monunlimited03SelfbeAngryBoss3" say08="monunlimited03SelfbeAngryBoss3"/>
+                    <Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="51" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="5,4" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="52" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="9,4" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="53" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="9,8" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="54" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="5,8" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="61" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="5,4" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="92" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="62" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="9,4" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="92" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="63" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="9,8" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="92" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="64" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/MonsterEgg" life="Max=1,Anger=0,gageBar=false" lockedAttr="" lucci="None" passType="box=1,static=1,bomb=1" pos="5,8" type="eggMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="1"/>
+                    <Action name="say" say00="monunlimited03InitEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="114" next="0">
+                    <Action name="say" say00="monunlimited03MakeOtherEgg1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action class="92" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="91" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" lucci="one" passType="box=1,static=1,bomb=1" pos="9,6" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="monunlimited03SelfbeLockedC3" say01="monunlimited03SelfbeLockedC2" say02="monunlimited03SelfbeLockedC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="102" next="-1"/>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monunlimited03UserbeLockedC3" say01="monunlimited03UserbeLockedC3" say02="monunlimited03UserbeLockedC1" say03="monunlimited03UserbeLockedC1" say04="monunlimited03UserbeLockedC2" say05="monunlimited03UserbeLockedC2" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="monunlimited03SelfDeadC2" say01="monunlimited03SelfDeadC2" say02="monunlimited03SelfDeadC1" say03="monunlimited03SelfDeadC1" say04="monunlimited03SelfDeadC3" say05="monunlimited03SelfDeadC3" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="monunlimited03MonDeadC3" say01="monunlimited03MonDeadC2" say02="monunlimited03MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monunlimited03UserDeadC2" say01="monunlimited03UserDeadC3" say02="monunlimited03UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="monunlimited03SelfReleaseC2" say01="monunlimited03SelfReleaseC3" say02="monunlimited03SelfReleaseC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="monunlimited03MonReleaseC1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="monunlimited03UserReleaseC2" say01="monunlimited03UserReleaseC1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="92" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster4" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" lucci="one" passType="box=1,static=1,bomb=1" pos="14,12" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="112" Type="released"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="101" next="-1">
+                    <Action name="say" say00="monunlimited03SelfbeLockedD2" say01="monunlimited03SelfbeLockedD1" say02="monunlimited03SelfbeLockedD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="102" next="-1">
+                    <Action name="say" say00="monunlimited03MonbeLockedD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monunlimited03UserbeLockedD3" say01="monunlimited03UserbeLockedD1" say02="monunlimited03UserbeLockedD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="monunlimited03SelfDeadD3" say01="monunlimited03SelfDeadD2" say02="monunlimited03SelfDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="monunlimited03MonDeadD2" say01="monunlimited03MonDeadD1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monunlimited03UserDeadD1" say01="monunlimited03UserDeadD2" say02="monunlimited03UserDeadD3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="monunlimited03SelfReleaseD1" say01="monunlimited03SelfReleaseD3" say02="monunlimited03SelfReleaseD2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="6"/>
+                </ActionList>
+                <ActionList name="112" next="-1">
+                    <Action name="say" say00="monunlimited03MonReleaseD1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="monunlimited03UserReleaseD1" say01="monunlimited03UserReleaseD2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

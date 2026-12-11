@@ -1,0 +1,576 @@
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+
+
+# 버럭이 01
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,12" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA5" say01="NPmst32UserDeadA6" say02="NPmst32UserDeadA8" say03="NPmst32UserDeadA7" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="none" func="free" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadA3" say01="NPmst32MonDeadA1" say02="NPmst32MonDeadA2" say03="NPmst32MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="9"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA2" say01="NPmst32UserDeadA4" say02="NPmst32UserDeadA1" say03="NPmst32UserDeadA3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA5" say01="NPmst32UserDeadA6" say02="NPmst32UserDeadA8" say03="NPmst32UserDeadA7" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="none" func="free" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadA3" say01="NPmst32MonDeadA1" say02="NPmst32MonDeadA2" say03="NPmst32MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="9"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA2" say01="NPmst32UserDeadA4" say02="NPmst32UserDeadA1" say03="NPmst32UserDeadA3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 03
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,0" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA5" say01="NPmst32UserDeadA6" say02="NPmst32UserDeadA8" say03="NPmst32UserDeadA7" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="none" func="free" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadA3" say01="NPmst32MonDeadA1" say02="NPmst32MonDeadA2" say03="NPmst32MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="9"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA2" say01="NPmst32UserDeadA4" say02="NPmst32UserDeadA1" say03="NPmst32UserDeadA3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 04
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralA5" say01="NPmst32GeneralA4" say02="NPmst32GeneralA2" say03="NPmst32GeneralA1" say04="NPmst32GeneralA3" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="7"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA5" say01="NPmst32UserDeadA6" say02="NPmst32UserDeadA8" say03="NPmst32UserDeadA7" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="none" func="free" name="pattern"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadA3" say01="NPmst32MonDeadA1" say02="NPmst32MonDeadA2" say03="NPmst32MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="9"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadA2" say01="NPmst32UserDeadA4" say02="NPmst32UserDeadA1" say03="NPmst32UserDeadA3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 01
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,8" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action direction="right" name="turn"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="2000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000~5000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadB2" say01="NPmst32UserDeadB5" say02="NPmst32MonDeadB3" say03="NPmst32MonDeadB2" say04="NPmst32UserDeadB5" say05="NPmst32MonDeadB3" say06="NPmst32MonDeadB2" say07="NPmst32UserDeadB5" say08="NPmst32MonDeadB3"/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadB1" say01="NPmst32UserDeadB3" say02="NPmst32UserDeadB2" say03="NPmst32UserDeadB4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="8000~10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,8" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action direction="up" name="turn"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="2000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000~5000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadB2" say01="NPmst32UserDeadB5" say02="NPmst32MonDeadB3" say03="NPmst32MonDeadB2" say04="NPmst32UserDeadB5" say05="NPmst32MonDeadB3" say06="NPmst32MonDeadB2" say07="NPmst32UserDeadB5" say08="NPmst32MonDeadB3"/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadB1" say01="NPmst32UserDeadB3" say02="NPmst32UserDeadB2" say03="NPmst32UserDeadB4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="8000~10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 03
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,4" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action direction="left" name="turn"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="2000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000~5000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadB2" say01="NPmst32UserDeadB5" say02="NPmst32MonDeadB3" say03="NPmst32MonDeadB2" say04="NPmst32UserDeadB5" say05="NPmst32MonDeadB3" say06="NPmst32MonDeadB2" say07="NPmst32UserDeadB5" say08="NPmst32MonDeadB3"/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadB1" say01="NPmst32UserDeadB3" say02="NPmst32UserDeadB2" say03="NPmst32UserDeadB4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="8000~10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 04
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One"
+			passType="box=1,static=1,bomb=1" 
+			pos="4,4" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action direction="left" name="turn"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="2000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralB2" say01="NPmst32GeneralB5" say02="NPmst32GeneralB4" say03="NPmst32GeneralB3" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000~5000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadB2" say01="NPmst32UserDeadB5" say02="NPmst32MonDeadB3" say03="NPmst32MonDeadB2" say04="NPmst32UserDeadB5" say05="NPmst32MonDeadB3" say06="NPmst32MonDeadB2" say07="NPmst32UserDeadB5" say08="NPmst32MonDeadB3"/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="8000~10000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadB1" say01="NPmst32UserDeadB3" say02="NPmst32UserDeadB2" say03="NPmst32UserDeadB4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="8000~10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 05
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralB1" say01="NPmst32GeneralB1" say02="NPmst32GeneralB1" say03="NPmst32GeneralB1" say04="NPmst32GeneralB1" say05="NPmst32GeneralB1" say06="NPmst32GeneralB1" say07="NPmst32GeneralB1" say08="NPmst32GeneralB1"/>
+                    <Action direction="left" name="turn"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000~5000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralB1" say01="NPmst32GeneralB1" say02="NPmst32GeneralB1" say03="NPmst32GeneralB1" say04="NPmst32GeneralB1" say05="NPmst32GeneralB1" say06="NPmst32GeneralB1" say07="NPmst32GeneralB1" say08="NPmst32GeneralB1"/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="4000~5000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadB1" say01="NPmst32MonDeadB1" say02="NPmst32MonDeadB1" say03="NPmst32MonDeadB1" say04="NPmst32MonDeadB1" say05="NPmst32MonDeadB1" say06="NPmst32MonDeadB1" say07="NPmst32MonDeadB1" say08="NPmst32MonDeadB1"/>
+                    <Action name="setState" speed="5"/>
+                    <Action duration="8000~10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadB1" say01="NPmst32UserDeadB3" say02="NPmst32UserDeadB2" say03="NPmst32UserDeadB4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="8000~10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 06
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst32GeneralB1" say01="NPmst32GeneralB1" say02="NPmst32GeneralB1" say03="NPmst32GeneralB1" say04="NPmst32GeneralB1" say05="NPmst32GeneralB1" say06="NPmst32GeneralB1" say07="NPmst32GeneralB1" say08="NPmst32GeneralB1"/>
+                    <Action direction="right" name="turn"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000~6000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst32GeneralB1" say01="NPmst32GeneralB1" say02="NPmst32GeneralB1" say03="NPmst32GeneralB1" say04="NPmst32GeneralB1" say05="NPmst32GeneralB1" say06="NPmst32GeneralB1" say07="NPmst32GeneralB1" say08="NPmst32GeneralB1"/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="4000~6000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="105" next="101">
+                    <Action name="say" say00="NPmst32MonDeadB1" say01="NPmst32MonDeadB1" say02="NPmst32MonDeadB1" say03="NPmst32MonDeadB1" say04="NPmst32MonDeadB1" say05="NPmst32MonDeadB1" say06="NPmst32MonDeadB1" say07="NPmst32MonDeadB1" say08="NPmst32MonDeadB1"/>
+                    <Action name="setState" speed="5"/>
+                    <Action duration="8000~10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="106" next="101">
+                    <Action name="say" say00="NPmst32UserDeadB1" say01="NPmst32UserDeadB3" say02="NPmst32UserDeadB2" say03="NPmst32UserDeadB4" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="8000~10000" event="none" func="line" name="pattern"/>
+                </ActionList>
+            </ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+ 

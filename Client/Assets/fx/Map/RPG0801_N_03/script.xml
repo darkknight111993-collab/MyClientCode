@@ -1,0 +1,394 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="8"
+    bgm="Mp3/npc"
+  />
+
+  #RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	  #맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	  #count  = 통로숫자
+	  <MoveMap count  = 2>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		<Move00  Dir = "right" rtLeft = 20 rtTop = 1 rtWidth = 1 rtHeight = 3
+		  StartPosX00 = 18 StartPosY00 = 1
+		  StartPosX01 = 18 StartPosY01 = 3
+		  StartPosX02 = 19 StartPosY02 = 1
+		  StartPosX03 = 19 StartPosY03 = 3/>
+
+		<Move01  Dir = "down" rtLeft = 1 rtTop = 16 rtWidth = 3 rtHeight = 1
+		  StartPosX00 = 1 StartPosY00 = 14
+		  StartPosX01 = 3 StartPosY01 = 14
+		  StartPosX02 = 1 StartPosY02 = 15
+		  StartPosX03 = 3 StartPosY03 = 15/>
+
+	  </MoveMap>
+
+	  #아이템 드롭 확률 정의
+	  <MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+  #StageClearScript
+  <StageClearScript>
+
+    #몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+ 
+# 붉은두건 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="5,11"class="101"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="7,11"class="102"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="13,11"class="103"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 04
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="15,11"class="104"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 05
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="16,14"class="105"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 06
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="19,14"class="106"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 07
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="8,8"class="107"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 08
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="11,8"class="108"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 09
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="5,5"class="109"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="7,5"class="110"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="13,5"class="111"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 12
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="15,5"class="112"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 13
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="1,1"class="113"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 14
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="4,1"class="114"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 15
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="16,1"class="115"/>
+      </ScriptObjectTemplate>
+
+
+# 붉은두건 16
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_08_01_1_SM_MonIce_Normal">
+        <OverrideInitInfo pos="19,1"class="116"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+# 검은두건 1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal01">
+        <OverrideInitInfo pos="8,2"class="201"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal02">
+        <OverrideInitInfo pos="10,4"class="202"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal03">
+        <OverrideInitInfo pos="12,2"class="203"/>
+
+      </ScriptObjectTemplate>
+
+# 검은두건 4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal04">
+        <OverrideInitInfo pos="2,6"class="204"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal05">
+        <OverrideInitInfo pos="4,8"class="205"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal06">
+        <OverrideInitInfo pos="2,10"class="206"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal07">
+        <OverrideInitInfo pos="18,6"class="207"/>
+
+      </ScriptObjectTemplate>
+
+# 검은두건 8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal08">
+        <OverrideInitInfo pos="16,8"class="208"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 9
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal09">
+        <OverrideInitInfo pos="18,10"class="209"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal10">
+        <OverrideInitInfo pos="8,14"class="210"/>
+
+      </ScriptObjectTemplate>
+
+
+# 검은두건 11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal11">
+        <OverrideInitInfo pos="10,12"class="211"/>
+
+      </ScriptObjectTemplate>
+
+# 검은두건 12
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal12">
+        <OverrideInitInfo pos="12,14"class="212"/>
+
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+
+#히든보스 1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="801301"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj02">
+        <OverrideInitInfo pos="1,3"class="801302"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj03">
+        <OverrideInitInfo pos="1,3"class="801303"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj04">
+        <OverrideInitInfo pos="1,3"class="801304"/>
+
+      </ScriptObjectTemplate>
+
+
+#히든보스 5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj05">
+        <OverrideInitInfo pos="1,3"class="801305"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj06">
+        <OverrideInitInfo pos="1,3"class="801306"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj07">
+        <OverrideInitInfo pos="1,3"class="801307"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj08">
+        <OverrideInitInfo pos="1,3"class="801308"/>
+
+      </ScriptObjectTemplate>
+
+
+#히든보스 9
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj09">
+        <OverrideInitInfo pos="1,3"class="801309"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj10">
+        <OverrideInitInfo pos="1,3"class="801310"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj11">
+        <OverrideInitInfo pos="1,3"class="801311"/>
+
+      </ScriptObjectTemplate>
+
+#히든보스 12
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_3_Mon_Hidden_CreateObj12">
+        <OverrideInitInfo pos="1,3"class="801312"/>
+
+      </ScriptObjectTemplate>
+
+
+
+
+
+#소환두건 11
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal101">
+        <OverrideInitInfo pos="17,10"class="301"/>
+
+      </ScriptObjectTemplate>
+
+#소환두건 12
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal102">
+        <OverrideInitInfo pos="17,10"class="302"/>
+
+      </ScriptObjectTemplate>
+
+#소환두건 13
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal103">
+        <OverrideInitInfo pos="17,10"class="303"/>
+
+      </ScriptObjectTemplate>
+
+
+#소환두건 14
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal104">
+        <OverrideInitInfo pos="17,10"class="304"/>
+
+      </ScriptObjectTemplate>
+
+
+#소환두건 15
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal105">
+        <OverrideInitInfo pos="17,10"class="305"/>
+
+      </ScriptObjectTemplate>
+
+#소환두건 16
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal106">
+        <OverrideInitInfo pos="17,10"class="306"/>
+
+      </ScriptObjectTemplate>
+
+#소환두건 17
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal107">
+        <OverrideInitInfo pos="17,10"class="307"/>
+
+      </ScriptObjectTemplate>
+
+
+#소환두건 18
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal108">
+        <OverrideInitInfo pos="17,10"class="308"/>
+
+      </ScriptObjectTemplate>
+
+
+#소환두건 19
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal109">
+        <OverrideInitInfo pos="17,10"class="309"/>
+
+      </ScriptObjectTemplate>
+
+#소환두건 20
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal110">
+        <OverrideInitInfo pos="17,10"class="310"/>
+
+      </ScriptObjectTemplate>
+
+#소환두건 21
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal111">
+        <OverrideInitInfo pos="17,10"class="311"/>
+
+      </ScriptObjectTemplate>
+
+
+#소환두건 22
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_SM_Bgice2_01" monAction="MapScriptTemplate/MonAction_08_01_3_SM_MonIce2_Normal112">
+        <OverrideInitInfo pos="17,10"class="312"/>
+
+      </ScriptObjectTemplate>
+
+
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

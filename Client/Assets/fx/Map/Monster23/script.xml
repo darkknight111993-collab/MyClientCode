@@ -1,0 +1,406 @@
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+
+
+# 버럭이 01
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,2" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="die"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst23GeneralB5" say01="NPmst23GeneralB7" say02="NPmst23GeneralB1" say03="" say04="NPmst23GeneralB8" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="60000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst23GeneralB2" say01="NPmst23GeneralB3" say02="NPmst23GeneralB4" say03="NPmst23GeneralB3" say04="NPmst23GeneralB6" say05="NPmst23GeneralB2" say06="NPmst23GeneralB4" say07="NPmst23GeneralB6" say08="NPmst23GeneralB4"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="120000" event="chase" func="free" name="pattern" userDist="10"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,2" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="die"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst23GeneralB5" say01="NPmst23GeneralB7" say02="NPmst23GeneralB1" say03="" say04="NPmst23GeneralB8" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="60000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst23GeneralB2" say01="NPmst23GeneralB3" say02="NPmst23GeneralB4" say03="NPmst23GeneralB3" say04="NPmst23GeneralB6" say05="NPmst23GeneralB2" say06="NPmst23GeneralB4" say07="NPmst23GeneralB6" say08="NPmst23GeneralB4"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="120000" event="chase" func="free" name="pattern" userDist="10"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 03
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="die"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst23GeneralB5" say01="NPmst23GeneralB7" say02="NPmst23GeneralB1" say03="" say04="NPmst23GeneralB8" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="60000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst23GeneralB2" say01="NPmst23GeneralB3" say02="NPmst23GeneralB4" say03="NPmst23GeneralB3" say04="NPmst23GeneralB6" say05="NPmst23GeneralB2" say06="NPmst23GeneralB4" say07="NPmst23GeneralB6" say08="NPmst23GeneralB4"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="120000" event="chase" func="free" name="pattern" userDist="10"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 04
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,6" 
+			type="basicMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="die"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst23GeneralB5" say01="NPmst23GeneralB7" say02="NPmst23GeneralB1" say03="" say04="NPmst23GeneralB8" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="60000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst23GeneralB2" say01="NPmst23GeneralB3" say02="NPmst23GeneralB4" say03="NPmst23GeneralB3" say04="NPmst23GeneralB6" say05="NPmst23GeneralB2" say06="NPmst23GeneralB4" say07="NPmst23GeneralB6" say08="NPmst23GeneralB4"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="120000" event="chase" func="free" name="pattern" userDist="10"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 05
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,10" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="die"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst23GeneralB5" say01="NPmst23GeneralB7" say02="NPmst23GeneralB1" say03="" say04="NPmst23GeneralB8" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="60000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst23GeneralB2" say01="NPmst23GeneralB3" say02="NPmst23GeneralB4" say03="NPmst23GeneralB3" say04="NPmst23GeneralB6" say05="NPmst23GeneralB2" say06="NPmst23GeneralB4" say07="NPmst23GeneralB6" say08="NPmst23GeneralB4"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="120000" event="chase" func="free" name="pattern" userDist="10"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 06
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,10" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="die"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="101">
+                    <Action name="say" say00="NPmst23GeneralB5" say01="NPmst23GeneralB7" say02="NPmst23GeneralB1" say03="" say04="NPmst23GeneralB8" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="60000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst23GeneralB2" say01="NPmst23GeneralB3" say02="NPmst23GeneralB4" say03="NPmst23GeneralB3" say04="NPmst23GeneralB6" say05="NPmst23GeneralB2" say06="NPmst23GeneralB4" say07="NPmst23GeneralB6" say08="NPmst23GeneralB4"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="120000" event="chase" func="free" name="pattern" userDist="10"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 01
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,0" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPmst23GeneralA1" say01="NPmst23GeneralA1" say02="NPmst23GeneralA1" say03="NPmst23GeneralA1" say04="NPmst23GeneralA4" say05="NPmst23GeneralA4" say06="NPmst23GeneralA4" say07="NPmst23GeneralA4" say08="NPmst23GeneralA4"/>
+                    <Action direction="right" name="turn"/>
+                    <Action name="setState" speed="3"/>
+                    <Action duration="20000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="0">
+                    <Action name="say" say00="NPmst23GeneralA3" say01="NPmst23GeneralA2" say02="NPmst23GeneralA3" say03="NPmst23GeneralA2" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,12" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPmst23GeneralA1" say01="NPmst23GeneralA1" say02="NPmst23GeneralA1" say03="NPmst23GeneralA1" say04="NPmst23GeneralA4" say05="NPmst23GeneralA4" say06="NPmst23GeneralA4" say07="NPmst23GeneralA4" say08="NPmst23GeneralA4"/>
+                    <Action direction="right" name="turn"/>
+                    <Action name="setState" speed="3"/>
+                    <Action duration="20000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="0">
+                    <Action name="say" say00="NPmst23GeneralA3" say01="NPmst23GeneralA2" say02="NPmst23GeneralA3" say03="NPmst23GeneralA2" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 03
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,0" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPmst23GeneralA1" say01="NPmst23GeneralA1" say02="NPmst23GeneralA1" say03="NPmst23GeneralA1" say04="NPmst23GeneralA4" say05="NPmst23GeneralA4" say06="NPmst23GeneralA4" say07="NPmst23GeneralA4" say08="NPmst23GeneralA4"/>
+                    <Action direction="right" name="turn"/>
+                    <Action name="setState" speed="3"/>
+                    <Action duration="20000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="0">
+                    <Action name="say" say00="NPmst23GeneralA3" say01="NPmst23GeneralA2" say02="NPmst23GeneralA3" say03="NPmst23GeneralA2" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 04
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,11" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPmst23GeneralA1" say01="NPmst23GeneralA1" say02="NPmst23GeneralA1" say03="NPmst23GeneralA1" say04="NPmst23GeneralA4" say05="NPmst23GeneralA4" say06="NPmst23GeneralA4" say07="NPmst23GeneralA4" say08="NPmst23GeneralA4"/>
+                    <Action direction="right" name="turn"/>
+                    <Action name="setState" speed="3"/>
+                    <Action duration="20000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="0">
+                    <Action name="say" say00="NPmst23GeneralA3" say01="NPmst23GeneralA2" say02="NPmst23GeneralA3" say03="NPmst23GeneralA2" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" speed="4"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="3"/>
+                </ActionList>
+            </ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+ 

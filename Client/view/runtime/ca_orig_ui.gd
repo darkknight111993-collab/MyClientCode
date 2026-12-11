@@ -1,0 +1,553 @@
+class_name CAOrigUI
+extends RefCounted
+
+# Authentic Crazy Arcade / Boom Online VN (800x600) UI skin & original sprite loader.
+# Automatically uses real sprites from CatalogDB whenever unpacked PNGs exist in Assets/fx/,
+# and falls back to authentic Boom Online glossy aquatic StyleBoxes + VN localization.
+
+const LOCALE_PATH: String = "res://Assets/fx/CustomJson/vn_locale.json"
+const MAPS_VI_PATH: String = "res://Assets/fx/CustomJson/maps_vi.json"
+
+const COL_BG_SKY_TOP: Color = Color(0.11, 0.56, 0.94, 1.0)
+const COL_BG_SKY_BOT: Color = Color(0.05, 0.31, 0.68, 1.0)
+const COL_FRAME_BLUE: Color = Color(0.18, 0.62, 0.96, 1.0)
+const COL_FRAME_DARK: Color = Color(0.05, 0.25, 0.55, 1.0)
+const COL_HEADER_BLUE: Color = Color(0.10, 0.48, 0.86, 1.0)
+const COL_INNER_ICE: Color = Color(0.91, 0.97, 1.0, 0.98)
+const COL_INNER_CARD: Color = Color(0.97, 0.99, 1.0, 1.0)
+const COL_CARD_BORDER: Color = Color(0.42, 0.74, 0.96, 1.0)
+const COL_TEXT_NAVY: Color = Color(0.06, 0.20, 0.42, 1.0)
+const COL_TEXT_SUB: Color = Color(0.22, 0.38, 0.58, 1.0)
+const COL_GOLD: Color = Color(1.0, 0.82, 0.14, 1.0)
+
+const CHAR_COLORS: Array[Color] = [
+	Color(0.92, 0.24, 0.24), # C00 Dao / Nhanh Nhẩu (Red)
+	Color(0.96, 0.46, 0.66), # C01 Dizni / Mật Ngọt (Pink)
+	Color(0.98, 0.80, 0.18), # C02 Uni / Bé Bỏng (Yellow)
+	Color(0.24, 0.72, 0.36), # C03 Mos / Đầu Đinh (Green)
+	Color(0.58, 0.42, 0.92), # C04 Marid / Mắt Xanh (Violet)
+	Color(0.22, 0.64, 0.94), # C05 Ethi / Mọt Sách (Sky Blue)
+	Color(0.16, 0.46, 0.88), # C06 Bazzi / Khò Khò (Royal Blue)
+	Color(0.95, 0.52, 0.18), # C07 Kephi / Thịt Mỡ (Orange)
+]
+
+static var _locale_loaded: bool = false
+static var _vn_locale: Dictionary = {}
+static var _maps_meta_by_name: Dictionary = {}
+
+
+static func ensure_locale_loaded() -> void:
+	if _locale_loaded:
+		return
+	_locale_loaded = true
+	if FileAccess.file_exists(LOCALE_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LOCALE_PATH))
+		if parsed is Dictionary:
+			_vn_locale = parsed as Dictionary
+	if FileAccess.file_exists(MAPS_VI_PATH):
+		var parsed_m: Variant = JSON.parse_string(FileAccess.get_file_as_string(MAPS_VI_PATH))
+		if parsed_m is Array:
+			for entry in (parsed_m as Array):
+				if entry is Dictionary:
+					var d: Dictionary = entry as Dictionary
+					var mname: String = str(d.get("map", ""))
+					if not mname.is_empty():
+						_maps_meta_by_name[mname] = d
+
+
+static func get_char_vn_name(char_id: int) -> String:
+	ensure_locale_loaded()
+	var code: String = "Character/C%02d" % char_id
+	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
+	if chars.has(code):
+		return str((chars[code] as Dictionary).get("name_vn", "C%02d" % char_id))
+	var fallback: Array[String] = ["Nhanh Nhẩu", "Mật Ngọt", "Bé Bỏng", "Đầu Đinh", "Mắt Xanh", "Mọt Sách", "Khò Khò", "Thịt Mỡ"]
+	if char_id >= 0 and char_id < fallback.size():
+		return fallback[char_id]
+	return "C%02d" % char_id
+
+
+static func get_char_vn_desc(char_id: int) -> String:
+	ensure_locale_loaded()
+	var code: String = "Character/C%02d" % char_id
+	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
+	if chars.has(code):
+		return str((chars[code] as Dictionary).get("desc_vn", ""))
+	return ""
+
+
+static func get_char_select_sprite(char_id: int) -> String:
+	ensure_locale_loaded()
+	var code: String = "Character/C%02d" % char_id
+	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
+	if chars.has(code):
+		return str((chars[code] as Dictionary).get("select_sprite", ""))
+	return "Shop/S_SelChara%02d" % char_id
+
+
+static func get_map_theme_key(map_name: String) -> String:
+	ensure_locale_loaded()
+	if _maps_meta_by_name.has(map_name):
+		return str((_maps_meta_by_name[map_name] as Dictionary).get("theme", ""))
+	var letters: String = ""
+	for i in range(map_name.length()):
+		var ch: String = map_name.substr(i, 1)
+		if (ch >= "A" and ch <= "Z") or (ch >= "a" and ch <= "z"):
+			letters += ch
+		else:
+			break
+	return letters
+
+
+static func get_map_vn_info(map_name: String) -> Dictionary:
+	ensure_locale_loaded()
+	var maps_dict: Dictionary = _vn_locale.get("maps", {}) as Dictionary
+	var themes_dict: Dictionary = _vn_locale.get("map_themes", {}) as Dictionary
+	var theme_key: String = get_map_theme_key(map_name)
+	var theme_vn: String = theme_key
+	var desc_vn: String = "Bản đồ thi đấu Boom Online."
+	if themes_dict.has(theme_key):
+		var td: Dictionary = themes_dict[theme_key] as Dictionary
+		theme_vn = str(td.get("name_vn", theme_key))
+		desc_vn = str(td.get("desc_vn", desc_vn))
+	var display_name: String = map_name
+	if maps_dict.has(map_name):
+		var md: Dictionary = maps_dict[map_name] as Dictionary
+		display_name = str(md.get("name_vn", map_name))
+		var mdesc: String = str(md.get("desc_vn", ""))
+		if not mdesc.is_empty():
+			desc_vn = mdesc
+	return {
+		"name_vn": display_name,
+		"theme_key": theme_key,
+		"theme_vn": theme_vn if not theme_vn.is_empty() else "Cổ điển",
+		"desc_vn": desc_vn,
+	}
+
+
+static func get_mode_vn_name(mode_id: int) -> String:
+	match mode_id:
+		GameplayEnums.EGameMode.MODE_NORMAL: return "Thường (Cổ điển)"
+		GameplayEnums.EGameMode.MODE_SURVIVAL: return "Sinh tồn"
+		GameplayEnums.EGameMode.MODE_CAPTAIN: return "Bảo vệ Đội trưởng"
+		GameplayEnums.EGameMode.MODE_HEDGEHOG: return "Nhím xù lông"
+		GameplayEnums.EGameMode.MODE_MONSTER: return "Săn Quái vật (Boss)"
+		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2: return "Quái vật Mùa 2"
+		GameplayEnums.EGameMode.MODE_AI_BATTLE: return "Đấu Máy AI"
+		GameplayEnums.EGameMode.MODE_LADDER: return "Đấu Hạng (Ladder)"
+		GameplayEnums.EGameMode.MODE_RPG: return "Đột kích RPG"
+		GameplayEnums.EGameMode.MODE_IAM_BOSS: return "Ta là Trùm (Boss)"
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT: return "Loạn chiến"
+		GameplayEnums.EGameMode.MODE_ZOMBIE: return "Đại dịch Zombie"
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT: return "Ném bóng tuyết"
+		GameplayEnums.EGameMode.MODE_GOLD_FLAG: return "Cướp Cờ Vàng"
+		GameplayEnums.EGameMode.MODE_PRACTICE: return "Tập luyện"
+		_: return "Chế độ %d" % mode_id
+
+
+static func try_load_orig_texture(catalog: CatalogDB, obj_or_sprite: String, frame_idx: int = 0) -> Texture2D:
+	if catalog == null or obj_or_sprite.is_empty():
+		return null
+	var vis: Dictionary = catalog.get_default_visual(obj_or_sprite, "Default")
+	if vis.is_empty():
+		vis = catalog.get_frame_visual(obj_or_sprite, 0, frame_idx)
+	if vis.is_empty():
+		vis = catalog.get_sprite_frame_direct(obj_or_sprite, frame_idx)
+	return vis.get("texture", null) as Texture2D
+
+
+static func make_box(
+	bg: Color,
+	border: Color,
+	radius: int = 10,
+	border_w: int = 2,
+	pad_x: int = 10,
+	pad_y: int = 8,
+	shadow_px: int = 0
+) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	if shadow_px > 0:
+		sb.shadow_color = Color(0.02, 0.10, 0.25, 0.35)
+		sb.shadow_size = shadow_px
+		sb.shadow_offset = Vector2(0.0, 2.0)
+	return sb
+
+
+static func style_dialog_panel(panel: PanelContainer, catalog: CatalogDB = null, orig_sprite: String = "") -> void:
+	var tex: Texture2D = try_load_orig_texture(catalog, orig_sprite)
+	if tex != null:
+		var sbt := StyleBoxTexture.new()
+		sbt.texture = tex
+		sbt.content_margin_left = 14
+		sbt.content_margin_right = 14
+		sbt.content_margin_top = 12
+		sbt.content_margin_bottom = 12
+		panel.add_theme_stylebox_override("panel", sbt)
+		return
+	var sb: StyleBoxFlat = make_box(COL_FRAME_BLUE, COL_FRAME_DARK, 14, 3, 12, 10, 6)
+	sb.border_width_top = 4
+	panel.add_theme_stylebox_override("panel", sb)
+
+
+static func style_inner_panel(panel: PanelContainer, bg: Color = COL_INNER_ICE) -> void:
+	panel.add_theme_stylebox_override("panel", make_box(bg, COL_CARD_BORDER, 10, 2, 10, 8, 0))
+
+
+static func style_button(btn: Button, variant: String = "blue", catalog: CatalogDB = null, orig_sprite: String = "") -> void:
+	var tex: Texture2D = try_load_orig_texture(catalog, orig_sprite, StageEnums.EUIButtonState.BTN_NORMAL)
+	if tex != null:
+		var s_norm := StyleBoxTexture.new()
+		s_norm.texture = tex
+		btn.add_theme_stylebox_override("normal", s_norm)
+		var tex_h: Texture2D = try_load_orig_texture(catalog, orig_sprite, StageEnums.EUIButtonState.BTN_HOVER)
+		if tex_h != null:
+			var s_hov := StyleBoxTexture.new()
+			s_hov.texture = tex_h
+			btn.add_theme_stylebox_override("hover", s_hov)
+		var tex_p: Texture2D = try_load_orig_texture(catalog, orig_sprite, StageEnums.EUIButtonState.BTN_PRESSED)
+		if tex_p != null:
+			var s_pre := StyleBoxTexture.new()
+			s_pre.texture = tex_p
+			btn.add_theme_stylebox_override("pressed", s_pre)
+		return
+
+	var base_c: Color = Color(0.17, 0.60, 0.96)
+	var hov_c: Color = Color(0.32, 0.72, 1.0)
+	var pre_c: Color = Color(0.10, 0.44, 0.78)
+	var brd_c: Color = Color(0.06, 0.28, 0.56)
+
+	match variant:
+		"gold", "orange":
+			base_c = Color(1.0, 0.66, 0.08)
+			hov_c = Color(1.0, 0.78, 0.24)
+			pre_c = Color(0.86, 0.48, 0.02)
+			brd_c = Color(0.56, 0.26, 0.0)
+		"green":
+			base_c = Color(0.22, 0.76, 0.30)
+			hov_c = Color(0.34, 0.86, 0.42)
+			pre_c = Color(0.14, 0.58, 0.20)
+			brd_c = Color(0.07, 0.38, 0.12)
+		"red":
+			base_c = Color(0.94, 0.32, 0.28)
+			hov_c = Color(1.0, 0.46, 0.42)
+			pre_c = Color(0.76, 0.18, 0.15)
+			brd_c = Color(0.48, 0.09, 0.08)
+		"purple":
+			base_c = Color(0.56, 0.38, 0.92)
+			hov_c = Color(0.68, 0.52, 0.98)
+			pre_c = Color(0.42, 0.24, 0.76)
+			brd_c = Color(0.24, 0.12, 0.48)
+		"card":
+			base_c = Color(0.95, 0.98, 1.0)
+			hov_c = Color(0.84, 0.94, 1.0)
+			pre_c = Color(0.72, 0.88, 1.0)
+			brd_c = Color(0.32, 0.66, 0.94)
+
+	btn.add_theme_stylebox_override("normal", make_box(base_c, brd_c, 9, 2, 10, 6, 2))
+	btn.add_theme_stylebox_override("hover", make_box(hov_c, brd_c, 9, 2, 10, 6, 3))
+	btn.add_theme_stylebox_override("pressed", make_box(pre_c, brd_c, 9, 2, 10, 6, 0))
+	btn.add_theme_stylebox_override("disabled", make_box(Color(0.55, 0.62, 0.70, 0.75), Color(0.35, 0.42, 0.50), 9, 2, 10, 6, 0))
+	var txt_col: Color = COL_TEXT_NAVY if variant == "card" else Color(1.0, 1.0, 1.0)
+	btn.add_theme_color_override("font_color", txt_col)
+	btn.add_theme_color_override("font_hover_color", txt_col)
+	btn.add_theme_color_override("font_pressed_color", txt_col)
+	if variant != "card":
+		btn.add_theme_color_override("font_outline_color", brd_c)
+		btn.add_theme_constant_override("outline_size", 3)
+
+
+static func style_line_edit(le: LineEdit) -> void:
+	le.add_theme_stylebox_override("normal", make_box(Color(1.0, 1.0, 1.0), COL_CARD_BORDER, 7, 2, 8, 5, 0))
+	le.add_theme_stylebox_override("focus", make_box(Color(1.0, 1.0, 0.96), Color(1.0, 0.68, 0.12), 7, 2, 8, 5, 0))
+	le.add_theme_color_override("font_color", COL_TEXT_NAVY)
+	le.add_theme_color_override("font_placeholder_color", Color(0.45, 0.58, 0.72))
+
+
+static func style_item_list(il: ItemList) -> void:
+	il.add_theme_stylebox_override("panel", make_box(Color(0.97, 0.99, 1.0), COL_CARD_BORDER, 8, 2, 6, 6, 0))
+	il.add_theme_stylebox_override("selected", make_box(Color(0.24, 0.68, 0.98), COL_FRAME_DARK, 6, 1, 6, 4, 0))
+	il.add_theme_color_override("font_color", COL_TEXT_NAVY)
+	il.add_theme_color_override("font_selected_color", Color(1.0, 1.0, 1.0))
+
+
+static func style_option_button(ob: OptionButton) -> void:
+	style_button(ob, "card")
+
+
+static func style_label_title(lbl: Label, size_px: int = 18, col: Color = Color(1.0, 1.0, 1.0)) -> void:
+	lbl.add_theme_font_size_override("font_size", size_px)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_color_override("font_outline_color", COL_FRAME_DARK)
+	lbl.add_theme_constant_override("outline_size", 3)
+
+
+static func style_label_body(lbl: Label, size_px: int = 13, col: Color = COL_TEXT_NAVY) -> void:
+	lbl.add_theme_font_size_override("font_size", size_px)
+	lbl.add_theme_color_override("font_color", col)
+
+
+static func make_dialog_header(title_text: String, on_close: Callable = Callable()) -> PanelContainer:
+	var hdr := PanelContainer.new()
+	hdr.add_theme_stylebox_override("panel", make_box(COL_HEADER_BLUE, COL_FRAME_DARK, 10, 2, 10, 5, 0))
+	var row := HBoxContainer.new()
+	hdr.add_child(row)
+	var lbl := Label.new()
+	lbl.text = title_text
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	style_label_title(lbl, 16, Color(1.0, 0.98, 0.85))
+	row.add_child(lbl)
+	if on_close.is_valid():
+		var btn_x := Button.new()
+		btn_x.text = "X"
+		btn_x.custom_minimum_size = Vector2(30.0, 26.0)
+		style_button(btn_x, "red")
+		btn_x.pressed.connect(on_close)
+		row.add_child(btn_x)
+	return hdr
+
+
+static func get_char_accent_color(char_id: int) -> Color:
+	return CHAR_COLORS[clampi(char_id, 0, CHAR_COLORS.size() - 1)]
+
+
+static func create_aquatic_backdrop(size_px: Vector2 = Vector2(800.0, 600.0)) -> Control:
+	var bg := Control.new()
+	bg.position = Vector2.ZERO
+	bg.size = size_px
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.draw.connect(func() -> void:
+		# Classic Crazy Arcade sunny sky-blue vertical bands + glossy floating water bubbles
+		var bands: int = 12
+		var band_h: float = size_px.y / float(bands)
+		for i in range(bands):
+			var t: float = float(i) / float(bands - 1)
+			var c: Color = COL_BG_SKY_TOP.lerp(COL_BG_SKY_BOT, t)
+			bg.draw_rect(Rect2(Vector2(0.0, i * band_h), Vector2(size_px.x, band_h + 1.0)), c, true)
+		var bubbles: Array[Vector3] = [
+			Vector3(68.0, 96.0, 34.0),
+			Vector3(730.0, 88.0, 44.0),
+			Vector3(140.0, 520.0, 48.0),
+			Vector3(690.0, 510.0, 38.0),
+			Vector3(410.0, 68.0, 24.0),
+			Vector3(260.0, 210.0, 18.0),
+			Vector3(580.0, 190.0, 22.0),
+		]
+		for b: Vector3 in bubbles:
+			var center := Vector2(b.x, b.y)
+			var r: float = b.z
+			bg.draw_circle(center, r, Color(0.55, 0.86, 1.0, 0.16))
+			bg.draw_arc(center, r, 0.0, TAU, 24, Color(0.82, 0.96, 1.0, 0.35), 2.0)
+			bg.draw_circle(center + Vector2(-r * 0.32, -r * 0.32), r * 0.22, Color(1.0, 1.0, 1.0, 0.40))
+	)
+	return bg
+
+
+static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vector2 = Vector2(56.0, 56.0), loadout: Dictionary = {}) -> Control:
+	var tex: Texture2D = try_load_orig_texture(catalog, "Character/C%02d_Portrait_A" % char_id)
+	if tex == null:
+		tex = try_load_orig_texture(catalog, get_char_select_sprite(char_id))
+	var frame_d: Dictionary = loadout.get("frame", {}) as Dictionary
+	var flag_d: Dictionary = loadout.get("flag", {}) as Dictionary
+	var eff_d: Dictionary = loadout.get("effect", {}) as Dictionary
+	var wing_d: Dictionary = loadout.get("accessory", {}) as Dictionary
+	var cloth_d: Dictionary = loadout.get("cloth", {}) as Dictionary
+	var face_d: Dictionary = loadout.get("face", {}) as Dictionary
+	var head_d: Dictionary = loadout.get("head", {}) as Dictionary
+	var frame_tex: Texture2D = try_load_orig_texture(catalog, str(frame_d.get("resolved_template", frame_d.get("template", "")))) if not frame_d.is_empty() else null
+	var flag_tex: Texture2D = try_load_orig_texture(catalog, str(flag_d.get("resolved_template", flag_d.get("template", "")))) if not flag_d.is_empty() else null
+
+	var holder := Control.new()
+	holder.custom_minimum_size = box_size
+	var cid: int = char_id
+	var ld: Dictionary = loadout.duplicate(true)
+	holder.draw.connect(func() -> void:
+		var w: float = holder.size.x
+		var h: float = holder.size.y
+		var cx: float = w * 0.5
+		var cy: float = h * 0.54
+		var rad: float = minf(w, h) * 0.34
+		var accent: Color = get_char_accent_color(cid)
+
+		# 1. Background & Character Frame (GradeDeco)
+		var bg_col: Color = Color(0.84, 0.95, 1.0, 1.0)
+		var border_col: Color = accent
+		var border_w: float = 2.0
+		var f_spec: Dictionary = ld.get("frame", {}) as Dictionary
+		if not f_spec.is_empty():
+			var fc1: Color = f_spec.get("primary_color", accent) as Color
+			var fc2: Color = f_spec.get("secondary_color", accent) as Color
+			bg_col = Color(fc1.r * 0.25 + 0.74, fc1.g * 0.25 + 0.74, fc1.b * 0.25 + 0.74, 1.0)
+			border_col = fc1
+			border_w = 3.2
+			holder.draw_rect(Rect2(Vector2.ZERO, Vector2(w, h)), bg_col, true)
+			holder.draw_rect(Rect2(Vector2(2.0, 2.0), Vector2(w - 4.0, h - 4.0)), fc2, false, 4.0)
+			holder.draw_rect(Rect2(Vector2(1.0, 1.0), Vector2(w - 2.0, h - 2.0)), fc1, false, border_w)
+			# Corner jewel accents for GradeDeco frame
+			for corner in [Vector2(4.0, 4.0), Vector2(w - 4.0, 4.0), Vector2(4.0, h - 4.0), Vector2(w - 4.0, h - 4.0)]:
+				holder.draw_circle(corner, 3.0, fc1)
+		else:
+			holder.draw_rect(Rect2(Vector2.ZERO, Vector2(w, h)), bg_col, true)
+			holder.draw_rect(Rect2(Vector2(1.0, 1.0), Vector2(w - 2.0, h - 2.0)), border_col, false, border_w)
+		if frame_tex != null:
+			holder.draw_texture_rect(frame_tex, Rect2(Vector2.ZERO, Vector2(w, h)), false)
+
+		# 2. Shared CharDeco Aura & Wings behind character
+		var e_spec: Dictionary = ld.get("effect", {}) as Dictionary
+		if not e_spec.is_empty():
+			var ec1: Color = e_spec.get("primary_color", Color(1.0, 0.88, 0.24)) as Color
+			var ec2: Color = e_spec.get("secondary_color", Color(0.46, 0.90, 1.0)) as Color
+			holder.draw_arc(Vector2(cx, cy), rad * 1.18, 0.0, TAU, 24, Color(ec1.r, ec1.g, ec1.b, 0.80), 2.2)
+			for si in range(4):
+				var ang: float = float(si) * (TAU * 0.25) + 0.4
+				holder.draw_circle(Vector2(cx + cos(ang) * rad * 1.15, cy + sin(ang) * rad * 1.02), 2.3, ec2)
+
+		var w_spec: Dictionary = ld.get("accessory", {}) as Dictionary
+		if not w_spec.is_empty():
+			var wc1: Color = w_spec.get("primary_color", Color(0.98, 0.99, 1.0)) as Color
+			var wc2: Color = w_spec.get("secondary_color", Color(0.68, 0.90, 1.0)) as Color
+			var lw := PackedVector2Array([Vector2(cx - rad * 0.4, cy + rad * 0.2), Vector2(cx - rad * 1.35, cy - rad * 0.35), Vector2(cx - rad * 1.15, cy + rad * 0.55)])
+			var rw := PackedVector2Array([Vector2(cx + rad * 0.4, cy + rad * 0.2), Vector2(cx + rad * 1.35, cy - rad * 0.35), Vector2(cx + rad * 1.15, cy + rad * 0.55)])
+			holder.draw_colored_polygon(lw, wc1)
+			holder.draw_colored_polygon(rw, wc1)
+			holder.draw_polyline(lw, wc2, 1.3)
+			holder.draw_polyline(rw, wc2, 1.3)
+
+		# 3. Character base (original portrait texture if unpacked, otherwise stylized mascot)
+		if tex != null:
+			holder.draw_texture_rect(tex, Rect2(Vector2(3.0, 3.0), Vector2(w - 6.0, h - 6.0)), false)
+		else:
+			# Outfit torso (AvatarDeco cloth)
+			var cl_spec: Dictionary = ld.get("cloth", {}) as Dictionary
+			var cl_col: Color = cl_spec.get("primary_color", accent) as Color if not cl_spec.is_empty() else accent
+			var cl_trim: Color = cl_spec.get("secondary_color", Color(1.0, 1.0, 1.0)) as Color if not cl_spec.is_empty() else Color(1.0, 1.0, 1.0, 0.5)
+			holder.draw_rect(Rect2(Vector2(cx - rad * 0.65, cy + rad * 0.52), Vector2(rad * 1.3, rad * 0.65)), cl_col, true)
+			if not cl_spec.is_empty():
+				holder.draw_rect(Rect2(Vector2(cx - rad * 0.65, cy + rad * 0.52), Vector2(rad * 1.3, rad * 0.65)), cl_trim, false, 1.6)
+				holder.draw_line(Vector2(cx, cy + rad * 0.52), Vector2(cx, cy + rad * 1.15), cl_trim, 1.6)
+			# Head / Cap
+			holder.draw_circle(Vector2(cx, cy - rad * 0.22), rad * 0.88, accent)
+			# Face
+			holder.draw_circle(Vector2(cx, cy + rad * 0.08), rad * 0.68, Color(1.0, 0.89, 0.76))
+			# Eyes
+			holder.draw_circle(Vector2(cx - rad * 0.24, cy + rad * 0.04), maxf(rad * 0.12, 2.0), Color(0.10, 0.14, 0.22))
+			holder.draw_circle(Vector2(cx + rad * 0.24, cy + rad * 0.04), maxf(rad * 0.12, 2.0), Color(0.10, 0.14, 0.22))
+			# Cheeks
+			holder.draw_circle(Vector2(cx - rad * 0.40, cy + rad * 0.22), maxf(rad * 0.11, 1.5), Color(1.0, 0.56, 0.62, 0.65))
+			holder.draw_circle(Vector2(cx + rad * 0.40, cy + rad * 0.22), maxf(rad * 0.11, 1.5), Color(1.0, 0.56, 0.62, 0.65))
+
+		# 4. AvatarDeco Glasses / Face
+		var fa_spec: Dictionary = ld.get("face", {}) as Dictionary
+		if not fa_spec.is_empty():
+			var fac1: Color = fa_spec.get("primary_color", Color(0.12, 0.14, 0.20)) as Color
+			var fac2: Color = fa_spec.get("secondary_color", Color(1.0, 0.88, 0.22)) as Color
+			var gw: float = rad * 0.48
+			var gh: float = rad * 0.30
+			var gy: float = cy - rad * 0.10
+			holder.draw_rect(Rect2(Vector2(cx - gw - 1.5, gy), Vector2(gw, gh)), fac1, true)
+			holder.draw_rect(Rect2(Vector2(cx + 1.5, gy), Vector2(gw, gh)), fac1, true)
+			holder.draw_rect(Rect2(Vector2(cx - gw - 1.5, gy), Vector2(gw, gh)), fac2, false, 1.2)
+			holder.draw_rect(Rect2(Vector2(cx + 1.5, gy), Vector2(gw, gh)), fac2, false, 1.2)
+			holder.draw_line(Vector2(cx - 1.5, gy + gh * 0.45), Vector2(cx + 1.5, gy + gh * 0.45), fac2, 1.4)
+
+		# 5. AvatarDeco Hat / Crown
+		var h_spec: Dictionary = ld.get("head", {}) as Dictionary
+		if not h_spec.is_empty():
+			var hstyle: String = str(h_spec.get("visual_style", "hat_pirate"))
+			var hc1: Color = h_spec.get("primary_color", Color(0.16, 0.14, 0.22)) as Color
+			var hc2: Color = h_spec.get("secondary_color", Color(1.0, 0.82, 0.18)) as Color
+			var hy: float = cy - rad * 0.78
+			if hstyle == "hat_crown":
+				var pts := PackedVector2Array([
+					Vector2(cx - rad * 0.55, hy + 2.0),
+					Vector2(cx - rad * 0.62, hy - rad * 0.48),
+					Vector2(cx - rad * 0.20, hy - rad * 0.14),
+					Vector2(cx, hy - rad * 0.58),
+					Vector2(cx + rad * 0.20, hy - rad * 0.14),
+					Vector2(cx + rad * 0.62, hy - rad * 0.48),
+					Vector2(cx + rad * 0.55, hy + 2.0),
+				])
+				holder.draw_colored_polygon(pts, hc1)
+				holder.draw_circle(Vector2(cx, hy - rad * 0.14), 2.2, hc2)
+			elif hstyle == "hat_knight":
+				holder.draw_circle(Vector2(cx, hy - rad * 0.08), rad * 0.56, hc1)
+				holder.draw_rect(Rect2(Vector2(cx - 2.0, hy - rad * 0.72), Vector2(4.0, rad * 0.42)), hc2, true)
+			elif hstyle == "hat_speed":
+				holder.draw_rect(Rect2(Vector2(cx - rad * 0.68, hy - rad * 0.28), Vector2(rad * 1.36, rad * 0.36)), hc1, true)
+				holder.draw_line(Vector2(cx - rad * 0.60, hy - rad * 0.10), Vector2(cx + rad * 0.60, hy - rad * 0.10), hc2, 2.0)
+			else:
+				var brim := PackedVector2Array([
+					Vector2(cx - rad * 0.88, hy + 2.0),
+					Vector2(cx - rad * 0.58, hy - rad * 0.48),
+					Vector2(cx, hy - rad * 0.64),
+					Vector2(cx + rad * 0.58, hy - rad * 0.48),
+					Vector2(cx + rad * 0.88, hy + 2.0),
+				])
+				holder.draw_colored_polygon(brim, hc1)
+				holder.draw_polyline(brim, hc2, 1.5)
+				holder.draw_circle(Vector2(cx, hy - rad * 0.22), 2.4, hc2)
+
+		# 6. LadderDeco Rank Flag at top-right corner
+		var fl_spec: Dictionary = ld.get("flag", {}) as Dictionary
+		if not fl_spec.is_empty():
+			if flag_tex != null:
+				holder.draw_texture_rect(flag_tex, Rect2(Vector2(w - 18.0, 2.0), Vector2(16.0, 16.0)), false)
+			else:
+				var lc1: Color = fl_spec.get("primary_color", Color(1.0, 0.78, 0.16)) as Color
+				var lc2: Color = fl_spec.get("secondary_color", Color(0.84, 0.18, 0.22)) as Color
+				var fx: float = w - 14.0
+				var fy: float = 4.0
+				holder.draw_line(Vector2(fx, fy), Vector2(fx, fy + 13.0), Color(0.95, 0.92, 0.80), 1.6)
+				holder.draw_colored_polygon(PackedVector2Array([Vector2(fx, fy), Vector2(fx + 10.0, fy + 4.0), Vector2(fx, fy + 8.0)]), lc2)
+				holder.draw_circle(Vector2(fx + 3.5, fy + 4.0), 1.6, lc1)
+	)
+	return holder
+
+
+static func create_bomb_preview(deco_id: int, catalog: CatalogDB, box_size: Vector2 = Vector2(44.0, 44.0)) -> Control:
+	var tpl: String = BombDecoMan.format_bomb_deco_path(deco_id) if deco_id > 0 else "Bomb/BasicBomb"
+	var btex: Texture2D = try_load_orig_texture(catalog, tpl)
+	var holder := Control.new()
+	holder.custom_minimum_size = box_size
+	var did: int = deco_id
+	holder.draw.connect(func() -> void:
+		var w: float = holder.size.x
+		var h: float = holder.size.y
+		holder.draw_rect(Rect2(Vector2.ZERO, Vector2(w, h)), Color(0.90, 0.96, 1.0), true)
+		holder.draw_rect(Rect2(Vector2(1.0, 1.0), Vector2(w - 2.0, h - 2.0)), Color(0.26, 0.56, 0.86), false, 1.8)
+		if btex != null:
+			holder.draw_texture_rect(btex, Rect2(Vector2(4.0, 4.0), Vector2(w - 8.0, h - 8.0)), false)
+			return
+		var center := Vector2(w * 0.5, h * 0.52)
+		var r: float = minf(w, h) * 0.34
+		if did <= 0:
+			holder.draw_circle(center, r, Color(0.16, 0.58, 0.98))
+			holder.draw_arc(center, r, 0.0, TAU, 20, Color(0.84, 0.96, 1.0), 1.8)
+			holder.draw_circle(center + Vector2(-r * 0.32, -r * 0.32), r * 0.24, Color(1.0, 1.0, 1.0, 0.7))
+			return
+		var spec: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(did)
+		var c1: Color = spec.get("primary_color", Color(1.0, 0.80, 0.14)) as Color
+		var c2: Color = spec.get("secondary_color", Color(1.0, 0.98, 0.72)) as Color
+		var style: String = str(spec.get("visual_style", "bomb_star"))
+		holder.draw_circle(center, r, c1)
+		holder.draw_arc(center, r, 0.0, TAU, 20, c2, 2.0)
+		if style == "bomb_heart":
+			holder.draw_circle(center + Vector2(-3.5, -1.5), 4.0, c2)
+			holder.draw_circle(center + Vector2(3.5, -1.5), 4.0, c2)
+		elif style == "bomb_skull":
+			holder.draw_circle(center, r * 0.45, c2)
+			holder.draw_circle(center + Vector2(-2.2, -1.0), 1.4, Color(0.1, 0.1, 0.15))
+			holder.draw_circle(center + Vector2(2.2, -1.0), 1.4, Color(0.1, 0.1, 0.15))
+		elif style == "bomb_ice":
+			holder.draw_colored_polygon(PackedVector2Array([center + Vector2(0, -r * 0.6), center + Vector2(r * 0.5, 0), center + Vector2(0, r * 0.6), center + Vector2(-r * 0.5, 0)]), c2)
+		else:
+			holder.draw_circle(center, r * 0.36, c2)
+	)
+	return holder

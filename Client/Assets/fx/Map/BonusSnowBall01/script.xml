@@ -1,0 +1,370 @@
+<mapscript>
+
+<mapscriptoption 
+	playTime="40000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_G_BossStage"
+	bgmExt01="Mp3/M_G_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_G_BossStage_Warning"  	
+	clearbonus01="100x1" 
+	clearbonus02="50x10" 
+	clearbonus03="20x20" 
+	clearbonus04="10x40"
+	skilltablename="rpg/SnowBallSkillTable"
+ />
+
+  <StageClearScript>
+	<ScriptObjects>
+
+#히든보스######################################################################
+       <ScriptObject>
+	 	  <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="990" 
+			collisionAttr="user=0,bomb=0,flames=0,Npc=0" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			NoInfluenceGameEnd="0"
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/MonLodumani"
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=3000" 
+			lucci="one" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,4" 
+			hide="true"
+			type="LodumaniMon"/>
+
+		<TriggerTable>
+			<Time until="40000">
+                     <Trigger ActionList="100" Type="default"/>
+                    </Time>
+		</TriggerTable>
+
+		<ActionList name="100" next="101">
+			<action name="Wait" time="4000"/>	
+		</ActionList>
+
+                <ActionList name="101" next="102">
+			<action name="CreateObj" class="101" pos="3,3"/>
+			<action name="CreateObj" class="102" pos="3,5"/>
+			<action name="CreateObj" class="101" pos="3,7"/>
+			<action name="CreateObj" class="102" pos="3,9"/>
+			<action name="Wait" time="2000"/>
+			<action name="CreateObj" class="101" pos="11,2"/>
+			<action name="CreateObj" class="102" pos="11,4"/>
+			<action name="CreateObj" class="101" pos="11,6"/>
+			<action name="CreateObj" class="102" pos="11,8"/>
+			<action name="CreateObj" class="101" pos="11,10"/>
+			<action name="Wait" time="4000"/>
+
+			<action name="CreateObj" class="102" pos="2,2"/>
+			<action name="CreateObj" class="101" pos="2,4"/>
+			<action name="CreateObj" class="102" pos="2,6"/>
+			<action name="CreateObj" class="101" pos="2,8"/>
+			<action name="CreateObj" class="102" pos="2,10"/>
+			<action name="Wait" time="2000"/>
+			<action name="CreateObj" class="101" pos="12,3"/>
+			<action name="CreateObj" class="102" pos="12,5"/>
+			<action name="CreateObj" class="101" pos="12,7"/>
+			<action name="CreateObj" class="102" pos="12,9"/>
+			<action name="Wait" time="4000"/>
+
+                </ActionList> 
+
+#16초######################################################
+
+		  <ActionList name="102" next="103">
+			<action name="CreateObj" class="103" pos="7,2"/>
+			<action name="CreateObj" class="104" pos="7,4"/>
+			<action name="CreateObj" class="103" pos="7,6"/>
+			<action name="CreateObj" class="104" pos="7,8"/>
+			<action name="CreateObj" class="103" pos="7,10"/>
+			<action name="Wait" time="2000"/>
+
+			<action name="CreateObj" class="104" pos="2,2"/>
+			<action name="CreateObj" class="103" pos="2,6"/>
+			<action name="CreateObj" class="104" pos="2,10"/>
+			<action name="CreateObj" class="103" pos="12,5"/>
+			<action name="CreateObj" class="104" pos="12,7"/>
+			<action name="Wait" time="2000"/>
+
+			<action name="CreateObj" class="103" pos="3,5"/>
+			<action name="CreateObj" class="104" pos="3,7"/>
+			<action name="CreateObj" class="103" pos="11,2"/>
+			<action name="CreateObj" class="104" pos="11,6"/>
+			<action name="CreateObj" class="103" pos="11,10"/>
+			<action name="Wait" time="3000"/>
+
+                </ActionList>   
+
+#5초######################################################
+
+		  <ActionList name="103" next="103">
+			<action name="CreateObj" class="105" pos="7,4"/>
+			<action name="CreateObj" class="106" pos="7,8"/>
+			<action name="Wait" time="1000"/>
+
+			<action name="CreateObj" class="105" pos="2,4"/>
+			<action name="CreateObj" class="106" pos="2,8"/>
+			<action name="CreateObj" class="105" pos="12,3"/>
+			<action name="CreateObj" class="106" pos="12,9"/>
+			<action name="Wait" time="1000"/>
+
+			<action name="CreateObj" class="105" pos="3,3"/>
+			<action name="CreateObj" class="106" pos="3,9"/>
+			<action name="CreateObj" class="105" pos="11,4"/>
+			<action name="CreateObj" class="106" pos="11,8"/>
+			<action name="Wait" time="1000"/>
+
+			<action name="CreateObj" class="105" pos="7,2"/>
+			<action name="CreateObj" class="106" pos="7,6"/>
+			<action name="CreateObj" class="105" pos="7,10"/>
+			<action name="Wait" time="5000"/>
+
+                </ActionList>   
+
+#3+5초#######################################################
+
+       </ScriptObject>
+
+ 
+
+#로두마니######################################################################
+       <ScriptObject>
+	 	  <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="101" 
+			collisionAttr="user=1,bomb=1,flames=1,Npc=0" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			NoInfluenceGameEnd="0"
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonLodumani"
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=3000" 
+			lucci="adjmany"  
+			passType="box=1,static=1,bomb=1" 
+			pos="6,1" 
+			type="LodumaniMon"/>
+
+                <TriggerTable>
+			<Time until="40000">
+			<Trigger ActionList="100" Type="default"/>
+			</Time>
+                </TriggerTable>
+		
+		<ActionList name="100" next="101">
+			<action name="Wait" time="7000"/>	
+		</ActionList>
+
+		<ActionList name="101" next="101">
+			<Action name="setstate" disappear="true" />
+			<action name="Wait" time="3000"/>		
+		</ActionList>
+
+	</ScriptObject>
+
+       <ScriptObject>
+	 	  <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="102" 
+			collisionAttr="user=1,bomb=1,flames=1,Npc=0" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			NoInfluenceGameEnd="0"
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonLodumani02"
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=3000" 
+			lucci="adjmany" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,2" 
+			type="LodumaniMon"/>
+
+                <TriggerTable>
+			<Time until="40000">
+			<Trigger ActionList="100" Type="default"/>
+			</Time>
+                </TriggerTable>
+		
+		<ActionList name="100" next="101">
+			<action name="Wait" time="7000"/>	
+		</ActionList>
+
+		<ActionList name="101" next="101">
+			<Action name="setstate" disappear="true" />
+			<action name="Wait" time="3000"/>		
+		</ActionList>
+
+
+	</ScriptObject>
+
+
+       <ScriptObject>
+	 	  <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="103" 
+			collisionAttr="user=1,bomb=1,flames=1,Npc=0" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			NoInfluenceGameEnd="0"
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonLodumani"
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=3000" 
+			lucci="adjmany" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,1" 
+			type="LodumaniMon"/>
+
+                <TriggerTable>
+			<Time until="40000">
+			<Trigger ActionList="100" Type="default"/>
+			</Time>
+                </TriggerTable>
+		
+		<ActionList name="100" next="101">
+			<action name="Wait" time="5000"/>	
+		</ActionList>
+
+		<ActionList name="101" next="101">
+			<Action name="setstate" disappear="true" />
+			<action name="Wait" time="3000"/>		
+		</ActionList>
+
+	</ScriptObject>
+
+
+       <ScriptObject>
+	 	  <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="104" 
+			collisionAttr="user=1,bomb=1,flames=1,Npc=0" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			NoInfluenceGameEnd="0"
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonLodumani02"
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=3000" 
+			lucci="adjmany"  
+			passType="box=1,static=1,bomb=1" 
+			pos="8,2" 
+			type="LodumaniMon"/>
+
+                <TriggerTable>
+			<Time until="40000">
+			<Trigger ActionList="100" Type="default"/>
+			</Time>
+                </TriggerTable>
+		
+		<ActionList name="100" next="101">
+			<action name="Wait" time="5000"/>	
+		</ActionList>
+
+		<ActionList name="101" next="101">
+			<Action name="setstate" disappear="true" />
+			<action name="Wait" time="3000"/>		
+		</ActionList>
+
+	</ScriptObject>
+
+       <ScriptObject>
+	 	  <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="105" 
+			collisionAttr="user=1,bomb=1,flames=1,Npc=0" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			NoInfluenceGameEnd="0"
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonLodumani"
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=3000" 
+			lucci="adjmany" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,1" 
+			type="LodumaniMon"/>
+
+                <TriggerTable>
+			<Time until="40000">
+			<Trigger ActionList="100" Type="default"/>
+			</Time>
+                </TriggerTable>
+		
+		<ActionList name="100" next="101">
+			<action name="Wait" time="3000"/>	
+		</ActionList>
+
+		<ActionList name="101" next="101">
+			<Action name="setstate" disappear="true" />
+			<action name="Wait" time="3000"/>		
+		</ActionList>
+
+	</ScriptObject>
+
+
+       <ScriptObject>
+	 	  <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="106" 
+			collisionAttr="user=1,bomb=1,flames=1,Npc=0" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			NoInfluenceGameEnd="0"
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonLodumani02"
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=3000" 
+			lucci="adjmany" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,2" 
+			type="LodumaniMon"/>
+
+                <TriggerTable>
+			<Time until="40000">
+			<Trigger ActionList="100" Type="default"/>
+			</Time>
+                </TriggerTable>
+		
+		<ActionList name="100" next="101">
+			<action name="Wait" time="3000"/>	
+		</ActionList>
+
+		<ActionList name="101" next="101">
+			<Action name="setstate" disappear="true" />
+			<action name="Wait" time="3000"/>		
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+	</ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+ 

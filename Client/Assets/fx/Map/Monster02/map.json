@@ -1,0 +1,959 @@
+{
+ "version": 1000,
+ "h1": 1,
+ "h2": 4,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  1,
+  4,
+  15,
+  13,
+  4,
+  1,
+  0,
+  0,
+  0,
+  0,
+  60000,
+  22000,
+  0,
+  0,
+  0,
+  0,
+  0,
+  59691
+ ],
+ "spawns": [
+  [
+   6,
+   5
+  ],
+  [
+   8,
+   5
+  ],
+  [
+   6,
+   7
+  ],
+  [
+   8,
+   7
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": 1072
+   },
+   {
+    "ground": 1079,
+    "object": 1098
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   },
+   {
+    "ground": 1080,
+    "object": -1
+   },
+   {
+    "ground": 1079,
+    "object": -1
+   }
+  ]
+ ],
+ "after_grid_index": 418,
+ "items": [
+  {
+   "name": "Item/ItemShoe",
+   "weight": 80
+  },
+  {
+   "name": "Item/ItemPunch",
+   "weight": 80
+  },
+  {
+   "name": "Item/ItemMaxPower",
+   "weight": 50
+  },
+  {
+   "name": "Item/ItemHollow",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemOwl",
+   "weight": 50
+  },
+  {
+   "name": "Item/ItemTurtle0",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemTurtle1",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemAirshipBroken",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemAirship",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemDart",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemNiddle",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemShield",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemSensor",
+   "weight": 40
+  },
+  {
+   "name": "Spring",
+   "weight": 40
+  },
+  {
+   "name": "RemoteBomb",
+   "weight": 40
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciGold",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 0
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [
+  {
+   "name": "RemoteBomb",
+   "x": 7,
+   "y": 6,
+   "chance": 100
+  }
+ ],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "script_xml": "<mapscript>\r\n  <mapscriptoption bgm=\"Mp3/npc\" />\r\n  <StageClearScript>\r\n    <ScriptObjects>\r\n\r\n\r\n#쫄쫄이 01-01\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n\t\tcenterBase=\"20,19\" \r\n\t\tchatPos=\"21,48\" \r\n\t\tclass=\"-1\" \r\n\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\tcollisionBase=\"8,10\" \r\n\t\tcollisionSize=\"22x19\" \r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\tfromStart=\"true\" \r\n\t\tgagebarpos=\"0,0\" \r\n\t\timage=\"Game/SmallMonster\" \r\n\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\tlucci=\"One\" \r\n\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\tpos=\"4,4\" \r\n\t\ttype=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start1\" \r\n          say01=\"NPmst02Start1\" \r\n          say02=\"NPmst02Start1\" \r\n          say03=\"NPmst02Start1\" \r\n          say04=\"NPmst02Start1\" \r\n          say05=\"NPmst02Start1\" \r\n          say06=\"NPmst02Start1\" \r\n          say07=\"NPmst02Start1\" \r\n          say08=\"NPmst02Start1\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 01-02\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"4,8\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start2\" \r\n          say01=\"NPmst02Start2\" \r\n          say02=\"NPmst02Start2\" \r\n          say03=\"NPmst02Start2\" \r\n          say04=\"NPmst02Start2\" \r\n          say05=\"NPmst02Start2\" \r\n          say06=\"NPmst02Start2\" \r\n          say07=\"NPmst02Start2\" \r\n          say08=\"NPmst02Start2\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 01-03\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"10,8\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start3\" \r\n          say01=\"NPmst02Start3\" \r\n          say02=\"NPmst02Start3\" \r\n          say03=\"NPmst02Start3\" \r\n          say04=\"NPmst02Start3\" \r\n          say05=\"NPmst02Start3\" \r\n          say06=\"NPmst02Start3\" \r\n          say07=\"NPmst02Start3\" \r\n          say08=\"NPmst02Start3\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 01-04\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"10,4\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start4\" \r\n          say01=\"NPmst02Start4\" \r\n          say02=\"NPmst02Start4\" \r\n          say03=\"NPmst02Start4\" \r\n          say04=\"NPmst02Start4\" \r\n          say05=\"NPmst02Start4\" \r\n          say06=\"NPmst02Start4\" \r\n          say07=\"NPmst02Start4\" \r\n          say08=\"NPmst02Start4\" \r\n          />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,4\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"4,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,8\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"10,4\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 02-01\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"2,2\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start5\" \r\n          say01=\"NPmst02Start5\" \r\n          say02=\"NPmst02Start5\" \r\n          say03=\"NPmst02Start5\" \r\n          say04=\"NPmst02Start5\" \r\n          say05=\"NPmst02Start5\" \r\n          say06=\"NPmst02Start5\" \r\n          say07=\"NPmst02Start5\" \r\n          say08=\"NPmst02Start5\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 02-02\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"2,10\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start6\" \r\n          say01=\"NPmst02Start6\" \r\n          say02=\"NPmst02Start6\" \r\n          say03=\"NPmst02Start6\" \r\n          say04=\"NPmst02Start6\" \r\n          say05=\"NPmst02Start6\" \r\n          say06=\"NPmst02Start6\" \r\n          say07=\"NPmst02Start6\" \r\n          say08=\"NPmst02Start6\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 02-03\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"12,10\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start7\" \r\n          say01=\"NPmst02Start7\" \r\n          say02=\"NPmst02Start7\" \r\n          say03=\"NPmst02Start7\" \r\n          say04=\"NPmst02Start7\" \r\n          say05=\"NPmst02Start7\" \r\n          say06=\"NPmst02Start7\" \r\n          say07=\"NPmst02Start7\" \r\n          say08=\"NPmst02Start7\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 02-04\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"12,2\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"30000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start8\" \r\n          say01=\"NPmst02Start8\" \r\n          say02=\"NPmst02Start8\" \r\n          say03=\"NPmst02Start8\" \r\n          say04=\"NPmst02Start8\" \r\n          say05=\"NPmst02Start8\" \r\n          say06=\"NPmst02Start8\" \r\n          say07=\"NPmst02Start8\" \r\n          say08=\"NPmst02Start8\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,2\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"2,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,10\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"12,2\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 03-01\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"0,0\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"90000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start9\" \r\n          say01=\"NPmst02Start9\" \r\n          say02=\"NPmst02Start9\" \r\n          say03=\"NPmst02Start9\" \r\n          say04=\"NPmst02Start9\" \r\n          say05=\"NPmst02Start9\" \r\n          say06=\"NPmst02Start9\" \r\n          say07=\"NPmst02Start9\" \r\n          say08=\"NPmst02Start9\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 03-02\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"0,12\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"90000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start10\" \r\n          say01=\"NPmst02Start10\" \r\n          say02=\"NPmst02Start10\" \r\n          say03=\"NPmst02Start10\" \r\n          say04=\"NPmst02Start10\" \r\n          say05=\"NPmst02Start10\" \r\n          say06=\"NPmst02Start10\" \r\n          say07=\"NPmst02Start10\" \r\n          say08=\"NPmst02Start10\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 03-03\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"14,12\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"90000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start11\" \r\n          say01=\"NPmst02Start11\" \r\n          say02=\"NPmst02Start11\" \r\n          say03=\"NPmst02Start11\" \r\n          say04=\"NPmst02Start11\" \r\n          say05=\"NPmst02Start11\" \r\n          say06=\"NPmst02Start11\" \r\n          say07=\"NPmst02Start11\" \r\n          say08=\"NPmst02Start11\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#쫄쫄이 03-04\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"14,0\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"60000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"90000\">\r\n            <Trigger ActionList=\"3\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"1\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n            <Trigger ActionList=\"2\" Type=\"failAction\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"3\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n          <Action name=\"say\" say00=\"NPmst02Start12\" \r\n          say01=\"NPmst02Start12\" \r\n          say02=\"NPmst02Start12\" \r\n          say03=\"NPmst02Start12\" \r\n          say04=\"NPmst02Start12\" \r\n          say05=\"NPmst02Start12\" \r\n          say06=\"NPmst02Start12\" \r\n          say07=\"NPmst02Start12\" \r\n          say08=\"NPmst02Start12\" \r\n          />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"2\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action duration=\"1000\" event=\"chase\" func=\"line\" name=\"pattern\" userDist=\"2\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"1\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02Special1\" \r\n          say01=\"NPmst02Special2\" \r\n          say02=\"NPmst02Special1\" \r\n          say03=\"NPmst02Special1\" \r\n          say04=\"NPmst02Special1\" \r\n          say05=\"NPmst02Special1\" \r\n          say06=\"NPmst02Special2\" \r\n          say07=\"NPmst02Special2\" \r\n          say08=\"NPmst02Special2\" \r\n          />\r\n          <Action name=\"setState\" selfDamage=\"0\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"2\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,0\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"0,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,12\" timeout=\"500\" />\r\n          <Action func=\"absolute\" name=\"move\" pos=\"14,0\" timeout=\"500\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedA1\" \r\n          say01=\"NPmst02UserbeLockedA2\" \r\n          say02=\"NPmst02UserbeLockedA3\" \r\n          say03=\"NPmst02UserbeLockedA4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadA1\" \r\n          say01=\"NPmst02MonDeadA2\" \r\n          say02=\"\" say03=\"NPmst02MonDeadA3\" \r\n          say04=\"NPmst02MonDeadA4\" \r\n          say05=\"NPmst02MonDeadA5\" \r\n          say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadA1\" \r\n          say01=\"NPmst02UserDeadA2\" \r\n          say02=\"NPmst02UserDeadA3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#버럭이 01-01\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster2\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"7,0\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"3\" />\r\n          <Action duration=\"10000\" event=\"chase\" func=\"free\" name=\"pattern\" userDist=\"3\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedB1\" \r\n          say01=\"NPmst02UserbeLockedB2\" \r\n          say02=\"NPmst02UserbeLockedB3\" \r\n          say03=\"NPmst02UserbeLockedB4\" \r\n          say04=\"NPmst02UserbeLockedB5\" \r\n          say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadB1\" \r\n          say01=\"NPmst02MonDeadB2\" \r\n          say02=\"NPmst02MonDeadB3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadB1\" \r\n          say01=\"NPmst02UserDeadB2\" \r\n          say02=\"NPmst02UserDeadB3\" \r\n          say03=\"NPmst02UserDeadB4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#버럭이 01-02\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster2\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"7,12\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"3\" />\r\n          <Action duration=\"10000\" event=\"chase\" func=\"free\" name=\"pattern\" userDist=\"3\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedB1\" \r\n          say01=\"NPmst02UserbeLockedB2\" \r\n          say02=\"NPmst02UserbeLockedB3\" \r\n          say03=\"NPmst02UserbeLockedB4\" \r\n          say04=\"NPmst02UserbeLockedB5\" \r\n          say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadB1\" \r\n          say01=\"NPmst02MonDeadB2\" \r\n          say02=\"NPmst02MonDeadB3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadB1\" \r\n          say01=\"NPmst02UserDeadB2\" \r\n          say02=\"NPmst02UserDeadB3\" \r\n          say03=\"NPmst02UserDeadB4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n#버럭이 02-01\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster2\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"2,6\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"3\" />\r\n          <Action duration=\"10000\" event=\"chase\" func=\"free\" name=\"pattern\" userDist=\"3\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedB1\" \r\n          say01=\"NPmst02UserbeLockedB2\" \r\n          say02=\"NPmst02UserbeLockedB3\" \r\n          say03=\"NPmst02UserbeLockedB4\" \r\n          say04=\"NPmst02UserbeLockedB5\" \r\n          say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadB1\" \r\n          say01=\"NPmst02MonDeadB2\" \r\n          say02=\"NPmst02MonDeadB3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadB1\" \r\n          say01=\"NPmst02UserDeadB2\" \r\n          say02=\"NPmst02UserDeadB3\" \r\n          say03=\"NPmst02UserDeadB4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n\r\n#버럭이 02-02\r\n      <ScriptObject>\r\n        <InitInfo boss=\"false\" \r\n        centerBase=\"20,19\" \r\n        chatPos=\"21,48\" \r\n        class=\"-1\" \r\n        collisionAttr=\"user=1,bomb=0,flames=1\" \r\n        collisionBase=\"8,10\" \r\n        collisionSize=\"22x19\" \r\n        firePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n        fromStart=\"true\" \r\n        gagebarpos=\"0,0\" \r\n        image=\"Game/SmallMonster2\" \r\n        life=\"Max=1,Anger=0,gageBar=false\" \r\n        lucci=\"One\" \r\n        passType=\"box=1,static=1,bomb=1\" \r\n        pos=\"12,6\" \r\n        type=\"basicMon\" />\r\n\r\n        <TriggerTable>\r\n          <Time until=\"120000\">\r\n            <Trigger ActionList=\"0\" Type=\"default\" />\r\n            <Trigger ActionList=\"103\" Type=\"bomberLocked\" />\r\n            <Trigger ActionList=\"105\" Type=\"die\" />\r\n            <Trigger ActionList=\"106\" Type=\"bomberDie\" />\r\n          </Time>\r\n        </TriggerTable>\r\n\r\n        <ActionList name=\"0\" next=\"0\">\r\n          <Action name=\"setState\" speed=\"3\" />\r\n          <Action duration=\"10000\" event=\"chase\" func=\"free\" name=\"pattern\" userDist=\"3\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"103\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserbeLockedB1\" \r\n          say01=\"NPmst02UserbeLockedB2\" \r\n          say02=\"NPmst02UserbeLockedB3\" \r\n          say03=\"NPmst02UserbeLockedB4\" \r\n          say04=\"NPmst02UserbeLockedB5\" \r\n          say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"105\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02MonDeadB1\" \r\n          say01=\"NPmst02MonDeadB2\" \r\n          say02=\"NPmst02MonDeadB3\" \r\n          say03=\"\" say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n\r\n        <ActionList name=\"106\" next=\"0\">\r\n          <Action name=\"say\" say00=\"NPmst02UserDeadB1\" \r\n          say01=\"NPmst02UserDeadB2\" \r\n          say02=\"NPmst02UserDeadB3\" \r\n          say03=\"NPmst02UserDeadB4\" \r\n          say04=\"\" say05=\"\" say06=\"\" say07=\"\" say08=\"\" />\r\n        </ActionList>\r\n      </ScriptObject>\r\n\r\n\r\n    </ScriptObjects>\r\n  </StageClearScript>\r\n</mapscript>\r\n\u0000",
+ "bgm": "fx/MP3/npc/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/npc/sound.ogg"
+ },
+ "mask": 2353723744
+}

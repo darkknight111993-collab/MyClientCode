@@ -1,0 +1,1040 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="1"
+    gameEndWaitTime="5000"
+    bgm="Mp3/M_P_NormalStage"
+  />
+
+  #RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	  #맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	  #count  = 통로숫자
+	  <MoveMap count  = 0>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		<Move00  Dir = "right" rtLeft = 9 rtTop = 9 rtWidth = 3 rtHeight = 1
+		  StartPosX00 = 19 StartPosY00 = 1
+		  StartPosX01 = 19 StartPosY01 = 2
+		  StartPosX02 = 19 StartPosY02 = 3
+		  StartPosX03 = 19 StartPosY03 = 4/>
+
+	  </MoveMap>
+
+	  #아이템 드롭 확률 정의
+	  <MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+  #StageClearScript
+  <StageClearScript>
+
+    #몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+
+
+# 히든물개 01-0
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_MonEvent_00" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="9,10"class="1100"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="1">
+		<Action func="FallingBomb" name="attack" damage="10" randomradius="15" power="1" stuntime="0" randomradiustarget="true"/>
+		<Action name="wait" time="2000"/>
+	</OverrideActionList>
+
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1101" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="1,0" pos01="3,0" pos02="5,0" pos03="7,0" pos04="9,0"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+# 히든골렘 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1102" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="11,0" pos01="13,0" pos02="15,0" pos03="17,0" pos04="19,0"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1103" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,1" pos01="20,3" pos02="20,5" pos03="20,7" pos04="20,9"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1104" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="20,11" pos01="20,13" pos02="20,15" pos03="20,17"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1105" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="19,18" pos01="17,18" pos02="15,18" pos03="13,18" pos04="11,18"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1106" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="9,18" pos01="7,18" pos02="5,18" pos03="3,18" pos04="1,18"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1107" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"	ActionList="0"/>
+		 </Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,17" pos01="0,15" pos02="0,13" pos03="0,11"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 히든골렘 01-8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_08_01_Monhidden" monAction="MapScriptTemplate/MonAction_08_01_1_Mon_Hidden_CreateObj01">
+        <OverrideInitInfo pos="1,3"class="1108" fromStart="true"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+	
+	<OverrideActionList name="1" next="2">
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="2000~3000"/>
+		<Action name="CreateObj" class="101" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1600~2600"/>
+		<Action name="CreateObj" class="102" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="1200~2200"/>
+		<Action name="CreateObj" class="103" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+		<Action name="CreateObj" class="104" pos00="0,9" pos01="0,7" pos02="0,5" pos03="0,3" pos04="0,1"/>
+		<Action name="wait" time="800~1800"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+# 쫄쫄이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_EventIce_00" monAction="MapScriptTemplate/MonAction_00_SM_MonIce2_00">
+        <OverrideInitInfo class="101" pos="0,0"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger Type="selfReleased"	ActionList="2"/>
+		<Trigger Type="selfdamaged"	ActionList="3"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="1" next="2">
+		<Action name="setState" speed="4"/>
+		<Action name="pattern" func="line" event="none" duration="500"/>
+		<Action name="pattern" func="free" event="none" duration="3500"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="3" next="2">
+		<Action name="wait" time="9000"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+
+# 쫄쫄이 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_EventIce_00" monAction="MapScriptTemplate/MonAction_00_SM_MonIce2_00">
+        <OverrideInitInfo class="102" pos="0,0"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger Type="selfReleased"	ActionList="2"/>
+		<Trigger Type="selfdamaged"	ActionList="3"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="1" next="2">
+		<Action name="setState" speed="5"/>
+		<Action name="pattern" func="line" event="none" duration="500"/>
+		<Action name="pattern" func="free" event="none" duration="3500"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="3" next="2">
+		<Action name="wait" time="9000"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+
+# 쫄쫄이 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_EventIce_00" monAction="MapScriptTemplate/MonAction_00_SM_MonIce2_00">
+        <OverrideInitInfo class="103" pos="0,0"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger Type="selfReleased"	ActionList="2"/>
+		<Trigger Type="selfdamaged"	ActionList="3"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="1" next="2">
+		<Action name="setState" speed="6"/>
+		<Action name="pattern" func="line" event="none" duration="500"/>
+		<Action name="pattern" func="free" event="none" duration="3500"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="3" next="2">
+		<Action name="wait" time="9000"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+
+
+
+# 쫄쫄이 04
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_EventIce_00" monAction="MapScriptTemplate/MonAction_00_SM_MonIce2_00">
+        <OverrideInitInfo class="104" pos="0,0"/>
+
+	<OverrideTriggerTable>
+		<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger Type="selfReleased"	ActionList="2"/>
+		<Trigger Type="selfdamaged"	ActionList="3"/>
+		</Time>
+	</OverrideTriggerTable>
+
+	<OverrideActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="1" next="2">
+		<Action name="setState" speed="7"/>
+		<Action name="pattern" func="line" event="none" duration="500"/>
+		<Action name="pattern" func="free" event="none" duration="3500"/>
+	</OverrideActionList>
+
+
+	<OverrideActionList name="2" next="2">
+		<Action name="setState" disappear="true"/>
+	</OverrideActionList>
+
+	<OverrideActionList name="3" next="2">
+		<Action name="wait" time="9000"/>
+	</OverrideActionList>
+
+      </ScriptObjectTemplate>
+
+    </ScriptObjectTemplates>
+
+
+  </StageClearScript>
+</mapscript>
+ 

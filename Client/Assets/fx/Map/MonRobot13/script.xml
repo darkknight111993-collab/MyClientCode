@@ -1,0 +1,874 @@
+<mapscript>
+
+
+    <StageClearScript>
+	<ScriptObjects>
+
+	<ScriptObject>
+
+		<InitInfo boss="false" 
+		centerBase="41,31"
+		chatPos="30,144"
+		class="1"
+		collisionAttr="user=0,bomb=0,flames=0" 
+		collisionBase="8,1" 
+		collisionSize="60x50" 
+		firePos="left=0,top=0,right=0,bottom=0" 
+		fromStart="true" 
+		gagebarpos="-3,119" 
+		image="Game/MonRobotSmall2" 
+		life="Max=1,Anger=1,gageBar=0" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=0" 
+		pos="3,1" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="0" />
+			</Time>
+		</TriggerTable>
+	
+		<ActionList name="0" next="0">
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="monrobot13normal04"/>
+			<Action name="wait" time="2000" />
+			<Action name="say" say00="monrobot13normal03"/>
+			<Action name="wait" time="2000" />
+			<Action name="say" say00="monrobot13normal02"/>
+			<Action name="wait" time="2000" />
+			<Action name="say" say00="monrobot13normal01"/>
+			<Action name="setState" selfDamage="1"/>
+		 </ActionList>
+	</ScriptObject>
+
+#2222222222
+	<ScriptObject>
+		<InitInfo boss="false" 
+		hide ="true"
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=0,bomb=0,flames=0" 
+		collisionBase="8,10"
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,0"
+		type="SmallRobot"/>
+
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default"		ActionList="0"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<action name="Wait" time="6000"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="101" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="101" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+		</ActionList>
+
+		<ActionList name="1" next="2">
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="102" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="102" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+		</ActionList>
+
+		<ActionList name="2" next="3">
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="CreateObj" class="103" pos00="0,1" pos01="0,3" pos02="0,5"/>
+			<action name="CreateObj" class="103" pos00="0,7" pos01="0,9" pos02="0,11"/>
+			<action name="Wait" time="1000~1500"/>
+
+		</ActionList>
+
+		<ActionList name="3" next="11">
+			<Action name="setState" selfDamage="1"/>
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="11" next="11">
+			<action name="Wait" time="20000"/>
+		</ActionList>
+	</ScriptObject>
+
+
+
+#33333333333333
+	<ScriptObject>
+		<InitInfo boss="false" 
+		hide ="true"
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=0,bomb=0,flames=0" 
+		collisionBase="8,10"
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,0" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default"		ActionList="0"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="1">
+			<action name="Wait" time="6000"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="201" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="201" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+		</ActionList>
+
+		<ActionList name="1" next="2">
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="202" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="202" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+		</ActionList>
+
+
+		<ActionList name="2" next="3">
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="CreateObj" class="203" pos00="14,0" pos01="14,2" pos02="14,4" pos03="14,6"/>
+			<action name="CreateObj" class="203" pos00="14,8" pos01="14,10" pos02="14,12"/>
+			<action name="Wait" time="1000~1500"/>
+
+		</ActionList>
+
+		<ActionList name="3" next="11">
+			<Action name="setState" selfDamage="1"/>
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="11" next="11">
+			<action name="Wait" time="20000"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+#Missile 01
+	<ScriptObject>
+		<InitInfo 
+			class="101" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1"
+			pos="0,1"  
+			missiletime="max=5000,flash=1000"
+			type="bombmissile2"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="0"/>
+				<Trigger Type="failAction" ActionList="200"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="100">
+			<Action name="setState" speed="5"/>
+			<Action name="move" direction="right" func="relative" len="14" timeout="200"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="200" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+==========================================================================
+#Missile 01-2
+	<ScriptObject>
+		<InitInfo 
+			class="102" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,1"  
+			missiletime="max=5000,flash=1000"
+			type="bombmissile2"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="0"/>
+				<Trigger Type="failAction" ActionList="200"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="100">
+			<Action name="setState" speed="7"/>
+			<Action name="move" direction="right" func="relative" len="14" timeout="200"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="200" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+=====================================================================================
+
+
+#Missile 01-3
+	<ScriptObject>
+		<InitInfo 
+			class="103" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,1"  
+			missiletime="max=5000,flash=1000"
+			type="bombmissile2"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="0"/>
+				<Trigger Type="failAction" ActionList="200"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="100">
+			<Action name="setState" speed="9"/>
+			<Action name="move" direction="right" func="relative" len="14" timeout="200"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="200" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+=====================================================================================
+
+
+
+#Missile 21
+	<ScriptObject>
+		<InitInfo 
+			class="201" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,0"  
+			missiletime="max=5000,flash=1000"
+			type="bombmissile2"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="0"/>
+				<Trigger Type="failAction" ActionList="200"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="100">
+			<Action name="setState" speed="5"/>
+			<Action name="move" direction="left" func="relative" len="14" timeout="200"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="200" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+===================================================================
+
+
+#Missile 21-2
+	<ScriptObject>
+		<InitInfo 
+			class="202" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,0"  
+			missiletime="max=5000,flash=1000"
+			type="bombmissile2"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="0"/>
+				<Trigger Type="failAction" ActionList="200"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="100">
+			<Action name="setState" speed="7"/>
+			<Action name="move" direction="left" func="relative" len="14" timeout="200"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="200" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+===================================================================
+
+
+#Missile 21-3
+	<ScriptObject>
+		<InitInfo 
+			class="203" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,0"  
+			missiletime="max=5000,flash=1000"
+			type="bombmissile2"/>
+
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="0"/>
+				<Trigger Type="failAction" ActionList="200"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="100">
+			<Action name="setState" speed="9"/>
+			<Action name="move" direction="left" func="relative" len="14" timeout="200"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="200" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+<!--유령몬스터01-->
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,0" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+		<Time until="90000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="100" Type="default"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="15000" event="chase" userdist="12" func="line"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="15000" event="chase" userdist="12" func="line"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monrobot13mondie01"/>
+			<Action class="302" name="createObj" pos00="0,12"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+	<ScriptObject>
+		<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="302" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,11" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+		<Time until="75000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="100" Type="default"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="15000" event="chase" userdist="12" func="line"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="15000" event="chase" userdist="12" func="line"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="monrobot13mondie01"/>
+			<Action class="301" name="createObj" pos00="0,0"/>
+		</ActionList>
+
+		<ActionList name="100" next="100">
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+            
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

@@ -1,0 +1,747 @@
+<mapscript>
+
+<mapscriptoption
+playTime="120000"
+gameEndWaitTime="5000"
+bgm="Mp3/Boss"
+bgmExt01="Mp3/Boss_Bridge,3000"
+bgmExt02="Mp3/Boss_Warnig"
+clearbonus01="200x2"
+clearbonus02="100x10"
+clearbonus03="50x0"
+clearbonus04="20x30"
+clearbonus05="10x40"
+
+/>
+
+
+    <StageClearScript>
+        <ScriptObjects>
+
+# 보스
+            <ScriptObject>
+
+		<InitInfo boss="true" 
+		centerBase="60,47" 
+		chatPos="60,195" 
+		class="1" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="6,10" 
+		collisionSize="111x60" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="19,0" 
+		image="Game/BigMonster" 
+		life="Max=20,Anger=6,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=0,bomb=1" 
+		pos="6,2" 
+		type="bossMon1"/>
+
+                <TriggerTable>
+                    <Time until="56000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="108" Type="bossDamaged"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="2" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="108" Type="bossDamaged"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="8"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossStart1" say01="NPmst30BossStart1" say02="NPmst30BossStart1" say03="NPmst30BossStart1" say04="NPmst30BossStart1" say05="NPmst30BossStart1" say06="NPmst30BossStart1" say07="NPmst30BossStart1" say08="NPmst30BossStart1"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossStart2" say01="NPmst30BossStart2" say02="NPmst30BossStart2" say03="NPmst30BossStart2" say04="NPmst30BossStart2" say05="NPmst30BossStart2" say06="NPmst30BossStart2" say07="NPmst30BossStart2" say08="NPmst30BossStart2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossStart3" say01="NPmst30BossStart3" say02="NPmst30BossStart3" say03="NPmst30BossStart3" say04="NPmst30BossStart3" say05="NPmst30BossStart3" say06="NPmst30BossStart3" say07="NPmst30BossStart3" say08="NPmst30BossStart3"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPmst30BossStart4" say01="NPmst30BossStart4" say02="NPmst30BossStart4" say03="NPmst30BossStart4" say04="NPmst30BossStart4" say05="NPmst30BossStart4" say06="NPmst30BossStart4" say07="NPmst30BossStart4" say08="NPmst30BossStart4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="2" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action direction="left" func="directionDest" name="attack" pos="5,7" power="1"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="9,7" power="1"/>
+                    <Action direction="up" func="directionDest" name="attack" pos="5,7" power="1"/>
+                    <Action direction="up" func="directionDest" name="attack" pos="9,7" power="1"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="5,7" power="1"/>
+                    <Action direction="left" func="directionDest" name="attack" pos="9,7" power="1"/>
+                    <Action direction="down" func="directionDest" name="attack" pos="5,7" power="1"/>
+                    <Action direction="down" func="directionDest" name="attack" pos="9,7" power="1"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst30BossStart5" say01="NPmst30BossStart5" say02="NPmst30BossStart5" say03="NPmst30BossStart5" say04="NPmst30BossStart5" say05="NPmst30BossStart5" say06="NPmst30BossStart5" say07="NPmst30BossStart5" say08="NPmst30BossStart5"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossStart6" say01="NPmst30BossStart6" say02="NPmst30BossStart6" say03="NPmst30BossStart6" say04="NPmst30BossStart6" say05="NPmst30BossStart6" say06="NPmst30BossStart6" say07="NPmst30BossStart6" say08="NPmst30BossStart6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="9,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="7,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action func="absolute" name="move" pos="9,1" timeout="0"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="7,1" timeout="0"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action direction="down" name="turn"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-1" say01="NPmst30BossTimeLeft1-1" say02="NPmst30BossTimeLeft1-2" say03="NPmst30BossTimeLeft1-2" say04="NPmst30BossTimeLeft1-2" say05="NPmst30BossTimeLeft1-2" say06="NPmst30BossTimeLeft1-2" say07="NPmst30BossTimeLeft1-2" say08="NPmst30BossTimeLeft1-2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-3" say01="NPmst30BossTimeLeft1-3" say02="NPmst30BossTimeLeft1-3" say03="NPmst30BossTimeLeft1-3" say04="NPmst30BossTimeLeft1-3" say05="NPmst30BossTimeLeft1-3" say06="NPmst30BossTimeLeft1-3" say07="NPmst30BossTimeLeft1-3" say08="NPmst30BossTimeLeft1-3"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action direction="left" func="directionDest" name="attack" pos="1,7" power="1"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="13,7" power="1"/>
+                    <Action direction="up" func="directionDest" name="attack" pos="1,7" power="1"/>
+                    <Action direction="up" func="directionDest" name="attack" pos="13,7" power="1"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="1,7" power="1"/>
+                    <Action direction="left" func="directionDest" name="attack" pos="13,7" power="1"/>
+                    <Action direction="down" func="directionDest" name="attack" pos="1,7" power="1"/>
+                    <Action direction="down" func="directionDest" name="attack" pos="13,7" power="1"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action func="absolute" name="move" pos="7,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-4" say01="NPmst30BossTimeLeft1-4" say02="NPmst30BossTimeLeft1-4" say03="NPmst30BossTimeLeft1-4" say04="NPmst30BossTimeLeft1-4" say05="NPmst30BossTimeLeft1-4" say06="NPmst30BossTimeLeft1-4" say07="NPmst30BossTimeLeft1-4" say08="NPmst30BossTimeLeft1-4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-5" say01="NPmst30BossTimeLeft1-5" say02="NPmst30BossTimeLeft1-5" say03="NPmst30BossTimeLeft1-5" say04="NPmst30BossTimeLeft1-5" say05="NPmst30BossTimeLeft1-5" say06="NPmst30BossTimeLeft1-5" say07="NPmst30BossTimeLeft1-5" say08="NPmst30BossTimeLeft1-5"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-6" say01="NPmst30BossTimeLeft1-6" say02="NPmst30BossTimeLeft1-6" say03="NPmst30BossTimeLeft1-6" say04="NPmst30BossTimeLeft1-6" say05="NPmst30BossTimeLeft1-6" say06="NPmst30BossTimeLeft1-6" say07="NPmst30BossTimeLeft1-6" say08="NPmst30BossTimeLeft1-6"/>
+                    <Action anitype="BeforeAttack" count="6" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="11" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="9" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-7" say01="NPmst30BossTimeLeft1-7" say02="NPmst30BossTimeLeft1-7" say03="NPmst30BossTimeLeft1-7" say04="NPmst30BossTimeLeft1-7" say05="NPmst30BossTimeLeft1-7" say06="NPmst30BossTimeLeft1-7" say07="NPmst30BossTimeLeft1-7" say08="NPmst30BossTimeLeft1-7"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-8" say01="NPmst30BossTimeLeft1-8" say02="NPmst30BossTimeLeft1-8" say03="NPmst30BossTimeLeft1-8" say04="NPmst30BossTimeLeft1-8" say05="NPmst30BossTimeLeft1-8" say06="NPmst30BossTimeLeft1-8" say07="NPmst30BossTimeLeft1-8" say08="NPmst30BossTimeLeft1-8"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="setState" speed="8"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-9" say01="NPmst30BossTimeLeft1-9" say02="NPmst30BossTimeLeft1-9" say03="NPmst30BossTimeLeft1-9" say04="NPmst30BossTimeLeft1-9" say05="NPmst30BossTimeLeft1-9" say06="NPmst30BossTimeLeft1-9" say07="NPmst30BossTimeLeft1-9" say08="NPmst30BossTimeLeft1-9"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="9,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="9,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="7,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft2-1" say01="NPmst30BossTimeLeft2-1" say02="NPmst30BossTimeLeft2-1" say03="NPmst30BossTimeLeft2-1" say04="NPmst30BossTimeLeft2-1" say05="NPmst30BossTimeLeft2-1" say06="NPmst30BossTimeLeft2-1" say07="NPmst30BossTimeLeft2-1" say08="NPmst30BossTimeLeft2-1"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft2-2" say01="NPmst30BossTimeLeft2-2" say02="NPmst30BossTimeLeft2-2" say03="NPmst30BossTimeLeft2-2" say04="NPmst30BossTimeLeft2-2" say05="NPmst30BossTimeLeft2-2" say06="NPmst30BossTimeLeft2-2" say07="NPmst30BossTimeLeft2-2" say08="NPmst30BossTimeLeft2-2"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft1-6" say01="NPmst30BossTimeLeft1-6" say02="NPmst30BossTimeLeft1-6" say03="NPmst30BossTimeLeft1-6" say04="NPmst30BossTimeLeft1-6" say05="NPmst30BossTimeLeft1-6" say06="NPmst30BossTimeLeft1-6" say07="NPmst30BossTimeLeft1-6" say08="NPmst30BossTimeLeft1-6"/>
+                    <Action anitype="BeforeAttack" count="6" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="10" func="rectangle" name="attack"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft2-3" say01="NPmst30BossTimeLeft2-3" say02="NPmst30BossTimeLeft2-3" say03="NPmst30BossTimeLeft2-3" say04="NPmst30BossTimeLeft2-3" say05="NPmst30BossTimeLeft2-3" say06="NPmst30BossTimeLeft2-3" say07="NPmst30BossTimeLeft2-3" say08="NPmst30BossTimeLeft2-3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst30BossTimeLeft2-4" say01="NPmst30BossTimeLeft2-4" say02="NPmst30BossTimeLeft2-4" say03="NPmst30BossTimeLeft2-4" say04="NPmst30BossTimeLeft2-4" say05="NPmst30BossTimeLeft2-4" say06="NPmst30BossTimeLeft2-4" say07="NPmst30BossTimeLeft2-4" say08="NPmst30BossTimeLeft2-4"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="9,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="5,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="9,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="13,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="9,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="1,1" timeout="0"/>
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="direction" name="attack" power="10"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPmst06MonDeadWithBossBoss1" say01="NPmst06MonDeadWithBossBoss1" say02="NPmst06MonDeadWithBossBoss1" say03="NPmst06MonDeadWithBossBoss1" say04="NPmst06MonDeadWithBossBoss1" say05="NPmst06MonDeadWithBossBoss2" say06="NPmst06MonDeadWithBossBoss2" say07="NPmst06MonDeadWithBossBoss2" say08="NPmst06MonDeadWithBossBoss2"/>
+                    <Action name="wait" time="10000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst06UserbeLockedBoss1" say01="NPmst06UserbeLockedBoss1" say02="NPmst06UserbeLockedBoss1" say03="NPmst06UserbeLockedBoss1" say04="NPmst06UserbeLockedBoss1" say05="NPmst06UserbeLockedBoss2" say06="NPmst06UserbeLockedBoss2" say07="NPmst06UserbeLockedBoss2" say08="NPmst06UserbeLockedBoss2"/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst06MonDeadWithBossBoss1" say01="NPmst06MonWhenDieBoss1" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst06UserDeadBoss1" say01="NPmst06UserDeadBoss2" say02="NPmst06UserDeadBoss2" say03="NPmst06UserDeadBoss3" say04="NPmst06UserDeadBoss1" say05="NPmst06UserDeadBoss4" say06="NPmst06UserDeadBoss2" say07="NPmst06UserDeadBoss3" say08="NPmst06UserDeadBoss2"/>
+                </ActionList>
+
+                <ActionList name="108" next="-1">
+                    <Action name="say" say00="NPmst06MonCheerBoss1" say01="NPmst06MonCheerBoss2" say02="NPmst06MonCheerBoss3" say03="NPmst06MonCheerBoss4" say04="NPmst06MonCheerBoss1" say05="NPmst06MonCheerBoss2" say06="NPmst06MonCheerBoss3" say07="NPmst06MonCheerBoss4" say08="NPmst06MonCheerBoss1"/>
+                </ActionList>
+
+                <ActionList name="109" next="-1">
+                    <Action name="say" say00="NPmst06BossAngry1" say01="NPmst06BossAngry2" say02="NPmst06BossAngry3" say03="NPmst06BossAngry4" say04="NPmst06BossAngry4" say05="NPmst06BossAngry5" say06="NPmst06BossAngry6" say07="NPmst06BossAngry7" say08="NPmst06BossAngry8"/>
+                    <Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="BeforeAttack2" count="3" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                </ActionList>
+            </ScriptObject>
+
+
+#유령 01
+#스몰몬스터의 속성에 MonGhost라는 새로운 애니세트를 만들어 매칭시켜서 만듬
+#다른 몬스터(캐릭터)의 애니를 조합하여 새로운 애니세트를 만드는 것이 가능, 단, 모든 액션에 대해 이미지가 들어가야 가능
+            <ScriptObject>
+                <InitInfo boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="-1" 
+                collisionAttr="user=1,bomb=0,flames=0" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="true" 
+                gagebarpos="0,0" 
+                image="Game/MonGhost" 
+                life="Max=1,Anger=0,gageBar=false" 
+                lucci="One" 
+                passType="box=1,static=1,bomb=1" 
+                pos="5,7" 
+                type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="9000">
+                        <Trigger ActionList="1" Type="default"/>
+                    </Time>
+                    <Time until="60000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                    <Time until="90000">
+                        <Trigger ActionList="3" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="4" next="2">
+                    <Action name="setState" speed="2"/>
+                    <Action name="say" say00="NPmst30GeneralA1" say01="NPmst30GeneralA1" say02="NPmst30GeneralA1" say03="NPmst30GeneralA1" say04="NPmst30GeneralA1" say05="NPmst30GeneralA1" say06="NPmst30GeneralA1" say07="NPmst30GeneralA1" say08="NPmst30GeneralA1"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="0"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="0"/>
+                </ActionList>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="2"/>
+                    <Action duration="5000" event="chase" func="free" name="pattern" userDist="0"/>
+                </ActionList>
+
+                <ActionList name="107" next="200">
+                    <Action name="say" say00="NPmst30MonDeadWithBossA1" say01="NPmst30MonDeadWithBossA1" say02="NPmst30MonDeadWithBossA1" say03="NPmst30MonDeadWithBossA1" say04="NPmst30MonDeadWithBossA1" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="200" next="200">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst30UserbeLockedA1" say01="NPmst30UserbeLockedA1" say02="NPmst30UserbeLockedA1" say03="NPmst30UserbeLockedA2" say04="NPmst30UserbeLockedA2" say05="NPmst30UserbeLockedA2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1"/>
+                <ActionList name="105" next="-1"/>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst30UserDeadA1" say01="NPmst30UserDeadA1" say02="NPmst30UserDeadA1" say03="NPmst30UserDeadA1" say04="NPmst30UserDeadA1" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 유령 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="-1" 
+                collisionAttr="user=1,bomb=0,flames=0" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="true" 
+                gagebarpos="0,0" 
+                image="Game/MonGhost" 
+                life="Max=1,Anger=0,gageBar=false" 
+                lucci="One" 
+                passType="box=1,static=1,bomb=1" 
+                pos="9,7" 
+                type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="9000">
+                        <Trigger ActionList="1" Type="default"/>
+                    </Time>
+                    <Time until="60000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                    <Time until="90000">
+                        <Trigger ActionList="3" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="4" next="2">
+                    <Action name="setState" speed="2"/>
+                    <Action name="say" say00="NPmst30GeneralA1" say01="NPmst30GeneralA1" say02="NPmst30GeneralA1" say03="NPmst30GeneralA1" say04="NPmst30GeneralA1" say05="NPmst30GeneralA1" say06="NPmst30GeneralA1" say07="NPmst30GeneralA1" say08="NPmst30GeneralA1"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" speed="1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="0"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="0"/>
+                </ActionList>
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="2"/>
+                    <Action duration="5000" event="chase" func="free" name="pattern" userDist="0"/>
+                </ActionList>
+
+                <ActionList name="107" next="200">
+                    <Action name="say" say00="NPmst30MonDeadWithBossA1" say01="NPmst30MonDeadWithBossA1" say02="NPmst30MonDeadWithBossA1" say03="NPmst30MonDeadWithBossA1" say04="NPmst30MonDeadWithBossA1" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="200" next="200">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst30UserbeLockedA1" say01="NPmst30UserbeLockedA1" say02="NPmst30UserbeLockedA1" say03="NPmst30UserbeLockedA2" say04="NPmst30UserbeLockedA2" say05="NPmst30UserbeLockedA2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1"/>
+                <ActionList name="105" next="-1"/>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst30UserDeadA1" say01="NPmst30UserDeadA1" say02="NPmst30UserDeadA1" say03="NPmst30UserDeadA1" say04="NPmst30UserDeadA1" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 유령 03
+            <ScriptObject>
+                <InitInfo boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="-1" 
+                collisionAttr="user=1,bomb=0,flames=0" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="true" 
+                gagebarpos="0,0" 
+                image="Game/MonGhost2" 
+                life="Max=1,Anger=0,gageBar=false" lucci="One" 
+                passType="box=1,static=1,bomb=1" pos="1,7" 
+                type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="60000">
+                        <Trigger ActionList="1" Type="default"/>
+                    </Time>
+                    <Time until="90000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="5" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="4" next="2">
+                    <Action name="say" say00="NPmst30GeneralB1" say01="NPmst30GeneralB1" say02="NPmst30GeneralB1" say03="NPmst30GeneralB1" say04="NPmst30GeneralB1" say05="NPmst30GeneralB1" say06="NPmst30GeneralB1" say07="NPmst30GeneralB1" say08="NPmst30GeneralB1"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action name="wait" time="2000"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPmst30GeneralB5" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="5" next="3">
+                    <Action name="say" say00="NPmst30GeneralB2" say01="NPmst30GeneralB2" say02="NPmst30GeneralB2" say03="NPmst30GeneralB2" say04="NPmst30GeneralB2" say05="NPmst30GeneralB2" say06="NPmst30GeneralB2" say07="NPmst30GeneralB2" say08="NPmst30GeneralB2"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="wait" time="2000"/>
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPmst30GeneralB5" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="2"/>
+                    <Action duration="5000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="107" next="200">
+                    <Action name="say" say00="NPmst30MonDeadWithBossA1" say01="NPmst30MonDeadWithBossA1" say02="NPmst30MonDeadWithBossA1" say03="NPmst30MonDeadWithBossA1" say04="NPmst30MonDeadWithBossA1" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="200" next="200">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst30UserbeLockedA1" say01="NPmst30UserbeLockedA1" say02="NPmst30UserbeLockedA1" say03="NPmst30UserbeLockedA2" say04="NPmst30UserbeLockedA2" say05="NPmst30UserbeLockedA2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1"/>
+                <ActionList name="105" next="-1"/>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst30UserDeadA1" say01="NPmst30UserDeadA1" say02="NPmst30UserDeadA1" say03="NPmst30UserDeadA1" say04="NPmst30UserDeadA1" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 유령 04
+            <ScriptObject>
+                <InitInfo boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="-1" 
+                collisionAttr="user=1,bomb=0,flames=0" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="true" 
+                gagebarpos="0,0" 
+                image="Game/MonGhost2" 
+                life="Max=1,Anger=0,gageBar=false" 
+                lucci="One" 
+                passType="box=1,static=1,bomb=1" 
+                pos="13,7" 
+                type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="60000">
+                        <Trigger ActionList="1" Type="default"/>
+                    </Time>
+                    <Time until="90000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="5" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="1" next="1">
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="4" next="2">
+                    <Action name="say" say00="NPmst30GeneralB3" say01="NPmst30GeneralB3" say02="NPmst30GeneralB3" say03="NPmst30GeneralB3" say04="NPmst30GeneralB3" say05="NPmst30GeneralB3" say06="NPmst30GeneralB3" say07="NPmst30GeneralB3" say08="NPmst30GeneralB3"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action name="wait" time="2000"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPmst30GeneralB5" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="5" next="3">
+                    <Action name="say" say00="NPmst30GeneralB4" say01="NPmst30GeneralB4" say02="NPmst30GeneralB4" say03="NPmst30GeneralB4" say04="NPmst30GeneralB4" say05="NPmst30GeneralB4" say06="NPmst30GeneralB4" say07="NPmst30GeneralB4" say08="NPmst30GeneralB4"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="wait" time="2000"/>
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPmst30GeneralB5" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="2"/>
+                    <Action duration="5000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="107" next="200">
+                    <Action name="say" say00="NPmst30MonDeadWithBossA1" say01="NPmst30MonDeadWithBossA1" say02="NPmst30MonDeadWithBossA1" say03="NPmst30MonDeadWithBossA1" say04="NPmst30MonDeadWithBossA1" say05="" say06="" say07="" say08=""/>
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="200" next="200">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst30UserbeLockedA1" say01="NPmst30UserbeLockedA1" say02="NPmst30UserbeLockedA1" say03="NPmst30UserbeLockedA2" say04="NPmst30UserbeLockedA2" say05="NPmst30UserbeLockedA2" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1"/>
+                <ActionList name="105" next="-1"/>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst30UserDeadA1" say01="NPmst30UserDeadA1" say02="NPmst30UserDeadA1" say03="NPmst30UserDeadA1" say04="NPmst30UserDeadA1" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

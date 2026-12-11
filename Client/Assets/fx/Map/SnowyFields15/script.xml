@@ -1,0 +1,130 @@
+<mapscript>
+
+
+<time ms="20000">
+<state col="0" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="5" state="3" targetcol="2" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="5" state="3" targetcol="2" targetrow="9" extendscope="0"/>
+<state col="14" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="5" state="3" targetcol="12" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="5" state="3" targetcol="12" targetrow="9" extendscope="0"/>
+</time>
+
+<time ms="25000">
+<state col="14" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="4" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="4" targetrow="9" extendscope="0"/>
+<state col="0" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="10" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="10" targetrow="9" extendscope="0"/>
+</time>
+
+<time ms="30000">
+<state col="0" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="1" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="1" targetrow="11" extendscope="0"/>
+<state col="14" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="13" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="13" targetrow="11" extendscope="0"/>
+</time>
+
+<time ms="35000">
+<state col="14" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="5" state="3" targetcol="2" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="5" state="3" targetcol="2" targetrow="9" extendscope="0"/>
+<state col="0" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="5" state="3" targetcol="12" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="5" state="3" targetcol="12" targetrow="9" extendscope="0"/>
+</time>
+
+<time ms="40000">
+<state col="0" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="4" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="4" targetrow="9" extendscope="0"/>
+<state col="14" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="10" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="10" targetrow="9" extendscope="0"/>
+</time>
+
+<time ms="45000">
+<state col="14" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="1" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="1" targetrow="11" extendscope="0"/>
+<state col="0" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="13" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="13" targetrow="11" extendscope="0"/>
+</time>
+
+
+
+
+
+
+<time ms="60000">
+<state col="0" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="5" state="3" targetcol="2" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="5" state="3" targetcol="7" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="5" state="3" targetcol="12" targetrow="1" extendscope="0"/>
+<state col="14" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="5" state="3" targetcol="2" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="5" state="3" targetcol="7" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="5" state="3" targetcol="12" targetrow="11" extendscope="0"/>
+</time>
+
+<time ms="65000">
+<state col="14" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="1" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="1" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="1" targetrow="10" extendscope="0"/>
+<state col="0" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="13" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="13" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="13" targetrow="10" extendscope="0"/>
+</time>
+
+<time ms="70000">
+<state col="0" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="5" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="4" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="5" targetrow="9" extendscope="0"/>
+<state col="14" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="9" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="10" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="9" targetrow="9" extendscope="0"/>
+</time>
+
+<time ms="75000">
+<state col="14" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="5" state="3" targetcol="2" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="5" state="3" targetcol="7" targetrow="1" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="5" state="3" targetcol="12" targetrow="1" extendscope="0"/>
+<state col="0" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="5" state="3" targetcol="2" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="5" state="3" targetcol="7" targetrow="11" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="5" state="3" targetcol="12" targetrow="11" extendscope="0"/>
+</time>
+
+<time ms="80000">
+<state col="0" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="1" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="1" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="20" count="1" power="3" state="4" targetcol="1" targetrow="10" extendscope="0"/>
+<state col="14" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="13" targetrow="2" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="13" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="500" count="1" power="3" state="4" targetcol="13" targetrow="10" extendscope="0"/>
+</time>
+
+<time ms="85000">
+<state col="14" row="0" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="5" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="4" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="580" y="20" count="1" power="3" state="4" targetcol="5" targetrow="9" extendscope="0"/>
+<state col="0" row="12" state="4" repeat="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="9" targetrow="3" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="10" targetrow="6" extendscope="0"/>
+<wave name="wave/SprinklerBomb"/><bomb x="20" y="500" count="1" power="3" state="4" targetcol="9" targetrow="9" extendscope="0"/>
+</time>
+
+</mapscript>
+ 

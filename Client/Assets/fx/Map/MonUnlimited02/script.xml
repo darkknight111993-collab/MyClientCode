@@ -1,0 +1,574 @@
+<mapscript>
+  <mapscriptoption
+playTime="120000"
+gameEndWaitTime="5000"
+bgm="Mp3/Boss"
+bgmExt01="Mp3/Boss_Bridge,3000"
+bgmExt02="Mp3/Boss_Warnig"
+clearbonus01="50x10"
+clearbonus02="20x20"
+clearbonus03="10x30"
+/>
+
+
+<!-- 오프닝 -->
+<!-- break time -->
+<time ms="0">
+  <ground name="Tile17_Ground/Tile01" state="0"/>
+  <state col="5" row="8" state="0" repeat="1"/>
+  <state col="9" row="4" state="0" repeat="1"/>
+</time>
+<time ms="5500">
+  <state col="6" row="4" state="1" repeat="1" randomidx="1"/>
+  <state col="8" row="4" state="1" repeat="1" randomidx="1"/>
+  <state col="5" row="5" state="1" repeat="1" randomidx="1"/>
+  <state col="9" row="5" state="1" repeat="1" randomidx="1"/>
+  <state col="5" row="7" state="1" repeat="1" randomidx="1"/>
+  <state col="9" row="7" state="1" repeat="1" randomidx="1"/>
+  <state col="6" row="8" state="1" repeat="1" randomidx="1"/>
+  <state col="8" row="8" state="1" repeat="1" randomidx="1"/>
+</time>
+<time ms="13000">
+  <state col="6" row="4" state="0" repeat="1" randomidx="1"/>
+  <state col="8" row="4" state="0" repeat="1" randomidx="1"/>
+  <state col="5" row="5" state="0" repeat="1" randomidx="1"/>
+  <state col="9" row="5" state="0" repeat="1" randomidx="1"/>
+  <state col="5" row="7" state="0" repeat="1" randomidx="1"/>
+  <state col="9" row="7" state="0" repeat="1" randomidx="1"/>
+  <state col="6" row="8" state="0" repeat="1" randomidx="1"/>
+  <state col="8" row="8" state="0" repeat="1" randomidx="1"/>
+</time>
+
+<!-- show time -->
+<time ms="15000">
+  <state col="5" row="8" state="1" repeat="0"/>
+  <state col="9" row="4" state="1" repeat="0"/>
+</time>
+<time ms="16000">
+<ground name="Tile17_Ground/Tile01" state="1"/>
+  <state col="5" row="8" state="2" repeat="1"/>
+  <state col="9" row="4" state="2" repeat="1"/>
+</time>
+
+<time ms="17000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="0" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="2" extendscope="0"/>
+
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="0" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="12" extendscope="0"/>
+</time>
+
+<time ms="17500">
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="14" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="2" extendscope="0"/>
+
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="14" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="12" extendscope="0"/>
+</time>
+
+<time ms="22000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="0" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="3" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="4" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="5" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="6" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="7" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="8" targetrow="12" extendscope="0"/>
+
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="3" targetcol="1" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="3" targetcol="2" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="3" targetcol="3" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="3" targetcol="4" targetrow="3" extendscope="0"/>
+</time>
+<time ms="22500">
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="6" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="7" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="8" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="9" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="10" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="11" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="14" targetrow="8" extendscope="0"/>
+
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="3" targetcol="10" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="3" targetcol="11" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="3" targetcol="12" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="3" targetcol="13" targetrow="12" extendscope="0"/>
+</time>
+
+<time ms="23500">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="0" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="3" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="4" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="5" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="6" targetrow="12" extendscope="0"/>
+</time>
+<time ms="24000">
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="8" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="9" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="10" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="11" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="14" targetrow="6" extendscope="0"/>
+</time>
+
+<time ms="25000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="0" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="3" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="4" targetrow="12" extendscope="0"/>
+</time>
+<time ms="25500">
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="10" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="11" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="14" targetrow="4" extendscope="0"/>
+</time>
+
+<time ms="26500">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="0" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="1" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="12" extendscope="0"/>
+</time>
+<time ms="27000">
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="13" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="14" targetrow="2" extendscope="0"/>
+</time>
+
+<!-- break time -->
+<time ms="30000">
+<ground name="Tile17_Ground/Tile01" state="0"/>
+  <state col="5" row="8" state="3" repeat="0"/>
+  <state col="9" row="4" state="3" repeat="0"/>
+</time>
+
+<time ms="31000">
+  <state col="5" row="8" state="0" repeat="1"/>
+  <state col="9" row="4" state="0" repeat="1"/>
+</time>
+
+<time ms="31000">
+  <state col="6" row="4" state="1" repeat="1" randomidx="1"/>
+  <state col="8" row="4" state="1" repeat="1" randomidx="1"/>
+  <state col="5" row="5" state="1" repeat="1" randomidx="1"/>
+  <state col="9" row="5" state="1" repeat="1" randomidx="1"/>
+  <state col="5" row="7" state="1" repeat="1" randomidx="1"/>
+  <state col="9" row="7" state="1" repeat="1" randomidx="1"/>
+  <state col="6" row="8" state="1" repeat="1" randomidx="1"/>
+  <state col="8" row="8" state="1" repeat="1" randomidx="1"/>
+</time>
+
+
+<!-- show time -->
+<time ms="75000">
+  <state col="5" row="8" state="1" repeat="0"/>
+  <state col="9" row="4" state="1" repeat="0"/>
+</time>
+<time ms="76000">
+<ground name="Tile17_Ground/Tile01" state="1"/>
+  <state col="5" row="8" state="2" repeat="1"/>
+  <state col="9" row="4" state="2" repeat="1"/>
+</time>
+
+<time ms="77000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="3" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="7" targetrow="10" extendscope="0"/>
+
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="7" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="11" targetrow="6" extendscope="0"/>
+</time>
+
+<time ms="81000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="5" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="5" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="5" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="5" targetrow="3" extendscope="0"/>
+
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="4" state="3" targetcol="0" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="4" state="3" targetcol="1" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="4" state="3" targetcol="2" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="4" state="3" targetcol="3" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="4" state="3" targetcol="4" targetrow="8" extendscope="0"/>
+
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="9" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="9" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="9" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="9" targetrow="12" extendscope="0"/>
+
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="4" state="3" targetcol="10" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="4" state="3" targetcol="11" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="4" state="3" targetcol="12" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="4" state="3" targetcol="13" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="4" state="3" targetcol="14" targetrow="4" extendscope="0"/>
+</time>
+
+<time ms="85000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="4" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="4" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="6" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="8" targetrow="9" extendscope="0"/>
+
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="6" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="8" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="10" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="10" targetrow="7" extendscope="0"/>
+</time>
+
+<time ms="90000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="7" targetrow="0" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="6" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="5" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="4" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="3" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="2" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="1" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="2" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="3" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="4" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="5" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="2" state="4" targetcol="6" targetrow="11" extendscope="0"/>
+
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="8" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="9" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="10" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="11" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="12" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="13" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="12" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="11" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="10" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="9" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="8" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="2" state="4" targetcol="7" targetrow="12" extendscope="0"/>
+</time>
+
+<time ms="92000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="3" state="3" targetcol="5" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="3" state="3" targetcol="7" targetrow="8" extendscope="0"/>
+
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="3" state="3" targetcol="7" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="3" state="3" targetcol="9" targetrow="6" extendscope="0"/>
+</time>
+
+<time ms="94000">
+  <state col="5" row="8" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="2" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="3" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="4" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="5" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="6" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="7" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="8" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="9" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="10" targetrow="11" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="210" y="317" count="1" power="1" state="4" targetcol="11" targetrow="11" extendscope="0"/>
+
+  <state col="9" row="4" state="4" repeat="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="3" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="4" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="5" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="6" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="7" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="8" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="9" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="10" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="11" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="1" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="2" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="3" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="4" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="5" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="6" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="7" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="8" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="9" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="10" extendscope="0"/>
+  <wave name="wave/SprinklerBomb"/><bomb x="370" y="317" count="1" power="1" state="4" targetcol="12" targetrow="11" extendscope="0"/>
+</time>
+ 
+<!-- break time -->
+<time ms="99000">
+<ground name="Tile17_Ground/Tile01" state="0"/>
+  <state col="5" row="8" state="3" repeat="0"/>
+  <state col="9" row="4" state="3" repeat="0"/>
+</time>
+
+<time ms="100000">
+  <state col="5" row="8" state="0" repeat="1"/>
+  <state col="9" row="4" state="0" repeat="1"/>
+</time>
+
+    <StageClearScript>
+        <ScriptObjects>
+            <ScriptObject>
+<!-- 1번째 : 보스님 -->
+<InitInfo boss="true" 
+centerBase="60,47" 
+chatPos="60,195" 
+class="1" 
+collisionAttr="user=1,bomb=1,flames=1" 
+collisionBase="6,10" 
+collisionSize="111x68" 
+firePos="left=-3,top=-2,right=3,bottom=2" 
+fromStart="true" 
+gagebarpos="19,181" 
+image="Game/BigMonster" 
+life="Max=20,Anger=6,gageBar=1" 
+lucci="None" 
+passType="box=1,static=0,bomb=1" 
+pos="6,7" 
+type="bossMon1"/>
+
+    <TriggerTable>
+                    <Time until="20000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                    <Time until="30000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="108" Type="bossDamaged"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                    <Time until="45000">
+                        <Trigger ActionList="2" Type="default"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                    <Time until="70000">
+                        <Trigger ActionList="3" Type="default"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                    <Time until="75000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                    <Time until="100000">
+                        <Trigger ActionList="5" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="108" Type="bossDamaged"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="6" Type="default"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="monunlimited02BossStart1" say01="monunlimited02BossStart1" say02="monunlimited02BossStart1" say03="monunlimited02BossStart1" say04="monunlimited02BossStart1" say05="monunlimited02BossStart1" say06="monunlimited02BossStart1" say07="monunlimited02BossStart1" say08="monunlimited02BossStart1"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02BossStart2" say01="monunlimited02BossStart2" say02="monunlimited02BossStart2" say03="monunlimited02BossStart2" say04="monunlimited02BossStart2" say05="monunlimited02BossStart2" say06="monunlimited02BossStart2" say07="monunlimited02BossStart2" say08="monunlimited02BossStart2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02BossStart3" say01="monunlimited02BossStart3" say02="monunlimited02BossStart3" say03="monunlimited02BossStart3" say04="monunlimited02BossStart3" say05="monunlimited02BossStart3" say06="monunlimited02BossStart3" say07="monunlimited02BossStart3" say08="monunlimited02BossStart3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02BossStart4" say01="monunlimited02BossStart4" say02="monunlimited02BossStart4" say03="monunlimited02BossStart4" say04="monunlimited02BossStart4" say05="monunlimited02BossStart4" say06="monunlimited02BossStart4" say07="monunlimited02BossStart4" say08="monunlimited02BossStart4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="2" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="2500"/>
+                    <Action name="say" say00="monunlimited02BossStart5" say01="monunlimited02BossStart5" say02="monunlimited02BossStart5" say03="monunlimited02BossStart5" say04="monunlimited02BossStart5" say05="monunlimited02BossStart5" say06="monunlimited02BossStart5" say07="monunlimited02BossStart5" say08="monunlimited02BossStart5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02BossStart6" say01="monunlimited02BossStart6" say02="monunlimited02BossStart6" say03="monunlimited02BossStart6" say04="monunlimited02BossStart6" say05="monunlimited02BossStart6" say06="monunlimited02BossStart6" say07="monunlimited02BossStart6" say08="monunlimited02BossStart6"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02BossStart7" say01="monunlimited02BossStart7" say02="monunlimited02BossStart7" say03="monunlimited02BossStart7" say04="monunlimited02BossStart7" say05="monunlimited02BossStart7" say06="monunlimited02BossStart7" say07="monunlimited02BossStart7" say08="monunlimited02BossStart7"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass1Boss1" say01="monunlimited02TimePass1Boss1" say02="monunlimited02TimePass1Boss1" say03="monunlimited02TimePass1Boss1" say04="monunlimited02TimePass1Boss1" say05="monunlimited02TimePass1Boss1" say06="monunlimited02TimePass1Boss1" say07="monunlimited02TimePass1Boss1" say08="monunlimited02TimePass1Boss1"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="6,5" power="2"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="5000"/>
+                </ActionList>
+                <ActionList name="2" next="1">
+                    <Action name="say" say00="monunlimited02TimePass1Boss2" say01="monunlimited02TimePass1Boss2" say02="monunlimited02TimePass1Boss2" say03="monunlimited02TimePass1Boss2" say04="monunlimited02TimePass1Boss2" say05="monunlimited02TimePass1Boss2" say06="monunlimited02TimePass1Boss2" say07="monunlimited02TimePass1Boss2" say08="monunlimited02TimePass1Boss2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass1Boss3" say01="monunlimited02TimePass1Boss3" say02="monunlimited02TimePass1Boss3" say03="monunlimited02TimePass1Boss3" say04="monunlimited02TimePass1Boss3" say05="monunlimited02TimePass1Boss3" say06="monunlimited02TimePass1Boss3" say07="monunlimited02TimePass1Boss3" say08="monunlimited02TimePass1Boss3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass1Boss4" say01="monunlimited02TimePass1Boss4" say02="monunlimited02TimePass1Boss4" say03="monunlimited02TimePass1Boss4" say04="monunlimited02TimePass1Boss4" say05="monunlimited02TimePass1Boss4" say06="monunlimited02TimePass1Boss4" say07="monunlimited02TimePass1Boss4" say08="monunlimited02TimePass1Boss4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="2" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="500"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="2" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="2500"/>
+                    <Action name="say" say00="monunlimited02TimePass1Boss5" say01="monunlimited02TimePass1Boss5" say02="monunlimited02TimePass1Boss5" say03="monunlimited02TimePass1Boss5" say04="monunlimited02TimePass1Boss5" say05="monunlimited02TimePass1Boss5" say06="monunlimited02TimePass1Boss5" say07="monunlimited02TimePass1Boss5" say08="monunlimited02TimePass1Boss5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass1Boss6" say01="monunlimited02TimePass1Boss6" say02="monunlimited02TimePass1Boss6" say03="monunlimited02TimePass1Boss6" say04="monunlimited02TimePass1Boss6" say05="monunlimited02TimePass1Boss6" say06="monunlimited02TimePass1Boss6" say07="monunlimited02TimePass1Boss6" say08="monunlimited02TimePass1Boss6"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+                <ActionList name="3" next="3">
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action direction="right" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action direction="left" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action direction="up" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action func="autokick" name="attack" power="3"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="5" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action name="wait" time="200"/>
+                    <Action direction="down" name="turn"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+                <ActionList name="4" next="1">
+                    <Action direction="down" name="turn"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass2Boss1" say01="monunlimited02TimePass2Boss1" say02="monunlimited02TimePass2Boss1" say03="monunlimited02TimePass2Boss1" say04="monunlimited02TimePass2Boss1" say05="monunlimited02TimePass2Boss1" say06="monunlimited02TimePass2Boss1" say07="monunlimited02TimePass2Boss1" say08="monunlimited02TimePass2Boss1"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass2Boss2" say01="monunlimited02TimePass2Boss2" say02="monunlimited02TimePass2Boss2" say03="monunlimited02TimePass2Boss2" say04="monunlimited02TimePass2Boss2" say05="monunlimited02TimePass2Boss2" say06="monunlimited02TimePass2Boss2" say07="monunlimited02TimePass2Boss2" say08="monunlimited02TimePass2Boss2"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+                <ActionList name="5" next="1">
+                    <Action direction="down" name="turn"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="6,5" power="2"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="5000"/>
+                </ActionList>
+                <ActionList name="6" next="1">
+                    <Action direction="down" name="turn"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass2Boss3" say01="monunlimited02TimePass2Boss3" say02="monunlimited02TimePass2Boss3" say03="monunlimited02TimePass2Boss3" say04="monunlimited02TimePass2Boss3" say05="monunlimited02TimePass2Boss3" say06="monunlimited02TimePass2Boss3" say07="monunlimited02TimePass2Boss3" say08="monunlimited02TimePass2Boss3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="monunlimited02TimePass2Boss4" say01="monunlimited02TimePass2Boss4" say02="monunlimited02TimePass2Boss4" say03="monunlimited02TimePass2Boss4" say04="monunlimited02TimePass2Boss4" say05="monunlimited02TimePass2Boss4" say06="monunlimited02TimePass2Boss4" say07="monunlimited02TimePass2Boss4" say08="monunlimited02TimePass2Boss4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="2" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="500"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="2" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="monunlimited02TimePass2Boss5" say01="monunlimited02TimePass2Boss5" say02="monunlimited02TimePass2Boss5" say03="monunlimited02TimePass2Boss5" say04="monunlimited02TimePass2Boss5" say05="monunlimited02TimePass2Boss5" say06="monunlimited02TimePass2Boss5" say07="monunlimited02TimePass2Boss5" say08="monunlimited02TimePass2Boss5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="2" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="2500"/>
+                    <Action name="say" say00="monunlimited02TimePass2Boss6" say01="monunlimited02TimePass2Boss6" say02="monunlimited02TimePass2Boss6" say03="monunlimited02TimePass2Boss6" say04="monunlimited02TimePass2Boss6" say05="monunlimited02TimePass2Boss6" say06="monunlimited02TimePass2Boss6" say07="monunlimited02TimePass2Boss6" say08="monunlimited02TimePass2Boss6"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action name="wait" time="500"/>
+                </ActionList>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="monunlimited02UserbeLocked" say01="monunlimited02UserbeLocked" say02="monunlimited02UserbeLocked" say03="monunlimited02UserbeLocked" say04="monunlimited02UserbeLocked" say05="monunlimited02UserbeLocked" say06="monunlimited02UserbeLocked" say07="monunlimited02UserbeLocked" say08="monunlimited02UserbeLocked"/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="monunlimited02UserDead" say01="monunlimited02UserDead" say02="monunlimited02UserDead" say03="monunlimited02UserDead" say04="monunlimited02UserDead" say05="monunlimited02UserDead" say06="monunlimited02UserDead" say07="monunlimited02UserDead" say08="monunlimited02UserDead"/>
+                </ActionList>
+                <ActionList name="108" next="-1">
+                    <Action name="say" say00="monunlimited02MonCheerA1" say01="monunlimited02MonCheerA1" say02="monunlimited02MonCheerA1" say03="monunlimited02MonCheerA2" say04="monunlimited02MonCheerA2" say05="monunlimited02MonCheerA3" say06="monunlimited02MonCheerA3" say07="monunlimited02MonCheerA4" say08="monunlimited02MonCheerA4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                </ActionList>
+                <ActionList name="109" next="-1">
+                    <Action name="say" say00="monunlimited02BossAngry" say01="monunlimited02BossAngry" say02="monunlimited02BossAngry" say03="monunlimited02BossAngry" say04="monunlimited02BossAngry" say05="monunlimited02BossAngry" say06="monunlimited02BossAngry" say07="monunlimited02BossAngry" say08="monunlimited02BossAngry"/>
+                    <Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+                </ActionList>
+            </ScriptObject>
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+ 

@@ -1,0 +1,977 @@
+{
+ "version": 1000,
+ "h1": 1,
+ "h2": 4,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  1,
+  4,
+  15,
+  13,
+  4,
+  1,
+  0,
+  0,
+  0,
+  0,
+  60000,
+  22000,
+  0,
+  0,
+  0,
+  0,
+  0,
+  49685
+ ],
+ "spawns": [
+  [
+   0,
+   0
+  ],
+  [
+   14,
+   0
+  ],
+  [
+   14,
+   12
+  ],
+  [
+   0,
+   12
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1339,
+    "object": -1
+   },
+   {
+    "ground": 1323,
+    "object": -1
+   },
+   {
+    "ground": 1321,
+    "object": -1
+   },
+   {
+    "ground": 1322,
+    "object": -1
+   },
+   {
+    "ground": 1344,
+    "object": -1
+   },
+   {
+    "ground": 1321,
+    "object": -1
+   },
+   {
+    "ground": 1344,
+    "object": -1
+   },
+   {
+    "ground": 1322,
+    "object": -1
+   },
+   {
+    "ground": 1344,
+    "object": -1
+   },
+   {
+    "ground": 1321,
+    "object": -1
+   },
+   {
+    "ground": 1344,
+    "object": -1
+   },
+   {
+    "ground": 1322,
+    "object": -1
+   },
+   {
+    "ground": 1322,
+    "object": -1
+   },
+   {
+    "ground": 1325,
+    "object": -1
+   },
+   {
+    "ground": 1339,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1339,
+    "object": -1
+   },
+   {
+    "ground": 1327,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1335,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1319,
+    "object": -1
+   },
+   {
+    "ground": 1340,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1340,
+    "object": 1311
+   },
+   {
+    "ground": 1328,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1319,
+    "object": -1
+   },
+   {
+    "ground": 1339,
+    "object": 1311
+   }
+  ],
+  [
+   {
+    "ground": 1340,
+    "object": -1
+   },
+   {
+    "ground": 1327,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1320,
+    "object": -1
+   },
+   {
+    "ground": 1339,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1339,
+    "object": 1311
+   },
+   {
+    "ground": 1328,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1320,
+    "object": -1
+   },
+   {
+    "ground": 1340,
+    "object": 1311
+   }
+  ],
+  [
+   {
+    "ground": 1340,
+    "object": 1302
+   },
+   {
+    "ground": 1328,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1319,
+    "object": -1
+   },
+   {
+    "ground": 1339,
+    "object": 1302
+   }
+  ],
+  [
+   {
+    "ground": 1339,
+    "object": 1311
+   },
+   {
+    "ground": 1327,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1320,
+    "object": -1
+   },
+   {
+    "ground": 1340,
+    "object": 1311
+   }
+  ],
+  [
+   {
+    "ground": 1339,
+    "object": -1
+   },
+   {
+    "ground": 1327,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1319,
+    "object": -1
+   },
+   {
+    "ground": 1339,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1339,
+    "object": 1311
+   },
+   {
+    "ground": 1328,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1320,
+    "object": -1
+   },
+   {
+    "ground": 1339,
+    "object": 1311
+   }
+  ],
+  [
+   {
+    "ground": 1340,
+    "object": -1
+   },
+   {
+    "ground": 1328,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1336,
+    "object": -1
+   },
+   {
+    "ground": 1319,
+    "object": -1
+   },
+   {
+    "ground": 1340,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1339,
+    "object": -1
+   },
+   {
+    "ground": 1324,
+    "object": -1
+   },
+   {
+    "ground": 1317,
+    "object": -1
+   },
+   {
+    "ground": 1341,
+    "object": -1
+   },
+   {
+    "ground": 1318,
+    "object": -1
+   },
+   {
+    "ground": 1341,
+    "object": -1
+   },
+   {
+    "ground": 1317,
+    "object": -1
+   },
+   {
+    "ground": 1317,
+    "object": -1
+   },
+   {
+    "ground": 1318,
+    "object": -1
+   },
+   {
+    "ground": 1341,
+    "object": -1
+   },
+   {
+    "ground": 1318,
+    "object": -1
+   },
+   {
+    "ground": 1341,
+    "object": -1
+   },
+   {
+    "ground": 1317,
+    "object": -1
+   },
+   {
+    "ground": 1326,
+    "object": -1
+   },
+   {
+    "ground": 1339,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1338,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   },
+   {
+    "ground": 1337,
+    "object": -1
+   }
+  ]
+ ],
+ "after_grid_index": 418,
+ "items": [
+  {
+   "name": "Item/ItemShoe",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemPunch",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemMaxPower",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemHollow",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemOwl",
+   "weight": 50
+  },
+  {
+   "name": "Item/ItemTurtle0",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemTurtle1",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemAirshipBroken",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemAirship",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemDart",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemNiddle",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemShield",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemSensor",
+   "weight": 40
+  },
+  {
+   "name": "Spring",
+   "weight": 40
+  },
+  {
+   "name": "RemoteBomb",
+   "weight": 40
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciGold",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 0
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [
+  {
+   "name": "Item/ItemBomb",
+   "x": 0,
+   "y": 4,
+   "chance": 100
+  },
+  {
+   "name": "Item/ItemBomb",
+   "x": 0,
+   "y": 8,
+   "chance": 100
+  },
+  {
+   "name": "Item/ItemBomb",
+   "x": 14,
+   "y": 4,
+   "chance": 100
+  },
+  {
+   "name": "Item/ItemBomb",
+   "x": 14,
+   "y": 8,
+   "chance": 100
+  }
+ ],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "script_xml": "<mapscript>\r\n    <StageClearScript>\r\n        <ScriptObjects>\r\n\r\n# 분홍 불가사리 01\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"11\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"4,1\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n\t\t\t<action name=\"Wait\" time=\"1000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default01\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                     <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"11000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 01 소환\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"11000\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"false\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"4,1\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"11000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 02\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"12\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"6,1\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"12\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 03\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"13\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"8,1\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n\t\t\t<action name=\"Wait\" time=\"1000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default01\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"13000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 03 소환\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"13000\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"false\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"8,1\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"13000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 04\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"14\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"10,1\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"14\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 05\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"15\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"3,11\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"15\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 06\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"16\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"5,11\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n\t\t\t<action name=\"Wait\" time=\"1000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default01\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"16000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n\r\n# 분홍 불가사리 06 소환\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"16000\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"false\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"5,11\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"16000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 07\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"17\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"9,11\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"17\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 08\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"18\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"true\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"11,11\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n\t\t\t<action name=\"Wait\" time=\"1000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default01\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"18000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 분홍 불가사리 08 소환\r\n            <ScriptObject>\r\n\t\t\t<InitInfo\r\n\t\t\t\tboss=\"false\" \r\n\t\t\t\tcenterBase=\"20,19\" \r\n\t\t\t\tchatPos=\"21,48\" \r\n\t\t\t\tclass=\"18000\" \r\n\t\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\t\tcollisionBase=\"2,3\"\r\n\t\t\t\tcollisionSize=\"35x33\" \r\n\t\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\t\tfromStart=\"false\" \r\n\t\t\t\tgagebarpos=\"0,0\"\r\n\t\t\t\tNoInfluenceGameEnd=\"1\" \r\n\t\t\t\timage=\"Game/SmallStarFish1\"\r\n\t\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\t\tlockedAttr=\"LockDie=true,WaitTime=7000,HurryupTime=3000\" \r\n\t\t\t\tlucci=\"none\" \r\n\t\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\t\tpos=\"11,11\" \r\n\t\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"1\" Type=\"default\"/>\r\n                        <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n                    <Action name=\"say\" say00=\"\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"18000\" pos=\"script\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n                </ActionList>\r\n</ScriptObject>\r\n\r\n# 보라 불가사리 01\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"101\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,2\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"5\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,2\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,2\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 02\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"102\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,3\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,3\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,3\" timeout=\"5000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1021\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 02 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1021\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,3\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"1\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,3\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,3\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 03\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"103\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,4\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"3\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,4\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,4\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 04\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"104\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,5\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"2\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,5\" timeout=\"5000\"/>\r\n                    <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,5\" timeout=\"5000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1041\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 04 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1041\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,5\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"9\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,5\" timeout=\"5000\"/>\r\n                    <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,5\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 05\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"105\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,6\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"4\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,6\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,6\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 06\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"106\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,7\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"8\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,7\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,7\" timeout=\"5000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1061\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 06 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1061\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,7\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"5\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,7\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,7\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 07\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"107\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,8\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"4\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,8\" timeout=\"5000\"/>\r\n                    <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,8\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 08\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"108\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,9\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"4\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,9\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,9\" timeout=\"5000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1081\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 08 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1081\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,9\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"6\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,9\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,9\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 09\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"109\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"2,10\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"4\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,10\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,10\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 10\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"110\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,2\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"3\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,2\" timeout=\"5000\"/>\r\n                    <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,2\" timeout=\"5000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1101\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 10 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1101\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,2\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"8\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,2\" timeout=\"5000\"/>\r\n                    <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,2\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 11\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"111\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,3\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"5\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,3\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,3\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 12\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"112\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,4\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"3\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,4\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,4\" timeout=\"5000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1121\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 12 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1121\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,4\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"7\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,4\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,4\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 13\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"113\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,5\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"5\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,5\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,5\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 14\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"114\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,6\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"6\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,6\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,6\" timeout=\"5000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1141\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 14 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1141\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,6\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"9\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,6\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\" say02=\"\" say03=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,6\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 15\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"115\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,7\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"1\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,7\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,7\" timeout=\"5000\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 16\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"116\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,8\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"4\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,8\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,8\" timeout=\"5000\"/>\r\n                 </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1161\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 16 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1161\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,8\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"6\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,8\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,8\" timeout=\"5000\"/>\r\n                 </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 17\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"117\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"none\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,9\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n                    </Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"2\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,9\" timeout=\"5000\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,9\" timeout=\"5000\"/>\r\n                 </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 18\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"118\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"true\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,10\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t   <Trigger ActionList=\"102\" Type=\"selfdie\"/>\r\n\t\t\t</Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"8\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,10\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,10\" timeout=\"5000\"/>\r\n                 </ActionList>\r\n\r\n                <ActionList name=\"102\" next=\"1\">\r\n\t\t\t<action name=\"CreateObj\" class=\"1181\" pos=\"script\"/>\r\n                </ActionList>\r\n            </ScriptObject>\r\n\r\n# 보라 불가사리 18 소환\r\n            <ScriptObject>\r\n\t\t<InitInfo boss=\"false\" \r\n\t\t\tcenterBase=\"20,19\" \r\n\t\t\tchatPos=\"21,48\" \r\n\t\t\tclass=\"1181\" \r\n\t\t\tcollisionAttr=\"user=1,bomb=0,flames=1\" \r\n\t\t\tcollisionBase=\"8,10\" \r\n\t\t\tcollisionSize=\"22x19\" \r\n\t\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\" \r\n\t\t\tfromStart=\"false\" \r\n\t\t\tgagebarpos=\"0,0\" \r\n\t\t\timage=\"Game/SmallStarFish2\" \r\n\t\t\tlife=\"Max=1,Anger=0,gageBar=false\" \r\n\t\t\tlockedAttr=\"LockDie=true,WaitTime=8000,HurryupTime=3000\" \r\n\t\t\tlucci=\"One\" \r\n\t\t\tpassType=\"box=1,static=1,bomb=1\" \r\n\t\t\tpos=\"12,10\" \r\n\t\t\ttype=\"StarFishMon\"/>\r\n\r\n                <TriggerTable>\r\n                    <Time until=\"120000\">\r\n                        <Trigger ActionList=\"0\" Type=\"default\"/>\r\n\t\t\t</Time>\r\n                </TriggerTable>\r\n\r\n                <ActionList name=\"0\" next=\"1\">\r\n                    <Action name=\"setState\" speed=\"7\"/>\r\n\t\t\t<Action name=\"wait\" time=\"1000\"/>\r\n                </ActionList>\r\n\r\n                <ActionList name=\"1\" next=\"1\">\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"2,10\" timeout=\"5000\"/>\r\n                     <Action name=\"say\" say00=\"monturtle02default02\" say01=\"\"/>\r\n\t\t\t<action name=\"Move\"  func=\"absolute\" pos=\"12,10\" timeout=\"5000\"/>\r\n                 </ActionList>\r\n            </ScriptObject>\r\n\r\n        </ScriptObjects>\r\n    </StageClearScript>\r\n</mapscript>\r\n\r\n\u0000",
+ "bgm": "fx/MP3/M_T_NormalStage/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/M_T_NormalStage/sound.ogg"
+ },
+ "mask": 3914084920
+}

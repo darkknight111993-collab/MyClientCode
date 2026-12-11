@@ -1,0 +1,623 @@
+<mapscript>
+
+	<mapscriptoption
+		bgm="Mp3/M_S_NormalStage"
+	/>
+
+<StageClearScript>
+<ScriptObjects>
+
+
+================================================================================================
+================================================================================================
+<!-- 1번째 : bm01 -->
+<ScriptObject>
+
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="7,0"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"             ActionList="2"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+
+	<ActionList name="0" next="1" >
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="5,0" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="6,2" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="11,0" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="9,0" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="3,0" timeout="2000~4000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="3"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala8"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="5"/>
+		<action name="Say" say01="Monseal11generalb1"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+	</ActionList>
+
+	<ActionList name="101" next="101" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2"/>
+		<action name="Say" say01="Monseal11generala9"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal11generala10"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal11generala11"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal11generala12"/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+================================================================================================
+<!-- 2번째 : bm02 -->
+<ScriptObject>
+
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="14,7"
+		fromStart="true"
+		class="103"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"             ActionList="2"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="14,3" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,6" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="14,9" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="14,1" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,8" timeout="2000~4000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="3"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala8"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="5"/>
+		<action name="Say" say01="Monseal11generalb1"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+	</ActionList>
+
+	<ActionList name="101" next="101" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2"/>
+		<action name="Say" say01="Monseal11generala9"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal11generala10"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal11generala11"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal11generala12"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+=========================================================================================
+=========================================================================================
+<!-- 3번째 : bm03 -->
+<ScriptObject>
+
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="7,12"
+		fromStart="true"
+		class="103"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"             ActionList="2"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="9,12" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="3,12" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="4,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="8,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="11,12" timeout="2000~4000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="3"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala8"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="5"/>
+		<action name="Say" say01="Monseal11generalb1"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+	</ActionList>
+
+	<ActionList name="101" next="101" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2"/>
+		<action name="Say" say01="Monseal11generala9"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal11generala10"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal11generala11"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal11generala12"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 4번째 : bm04 -->
+<ScriptObject>
+
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="0,5"
+		fromStart="true"
+		class="104"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"             ActionList="2"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="0,9" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,6" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="0,9" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="0,3" timeout="2000~4000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="3"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala8"/>
+	</ActionList>
+
+	<ActionList name="2" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="5"/>
+		<action name="Say" say01="Monseal11generalb1"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+	</ActionList>
+
+	<ActionList name="101" next="101" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2"/>
+		<action name="Say" say01="Monseal11generala9"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal11generala10"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal11generala11"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal11generala12"/>
+	</ActionList>
+
+</ScriptObject>
+
+<!-- 5번째 : bm05 -->
+<ScriptObject>
+
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="12,6"
+		fromStart="true"
+		class="105"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"             ActionList="1"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,2" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="10,2" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="4,2" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,4" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,8" timeout="2000~4000"/>
+
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="6,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="10,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,6" timeout="2000~4000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="3"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala8"/>
+	</ActionList>
+
+	<ActionList name="101" next="101" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2"/>
+		<action name="Say" say01="Monseal11generala9"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal11generala10"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal11generala11"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal11generala12"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!-- 6번째 : bm06 -->
+<ScriptObject>
+
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="2,6"
+		fromStart="true"
+		class="106"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"             ActionList="1"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+
+	<ActionList name="0" next="1" >
+
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,8" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="6,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="10,10" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,10" timeout="2000~4000"/>
+
+		<action name="Say" say01="Monseal11generala2"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,4" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala5"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="12,2" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala4"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="8,2" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala6"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,2" timeout="2000~4000"/>
+		<action name="Say" say01="Monseal11generala1"/>
+		<action name="wait" time="3000~5000"/>
+		<action name="Say" say01="Monseal11generala3"/>
+		<action name="move" func="absolute" pos="2,4" timeout="2000~4000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="5000" speed="3"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala7"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000~10000"/>
+		<action name="Say" say01="Monseal11generala8"/>
+	</ActionList>
+
+	<ActionList name="101" next="101" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2"/>
+		<action name="Say" say01="Monseal11generala9"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal11generala10"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal11generala11"/>
+		<action name="Pattern" func="free" event="chase" userdist="3" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal11generala12"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+ 

@@ -1,0 +1,137 @@
+<MonAction>
+	<TriggerTable>
+	<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger type="Appear"	ActionList="2"/>
+
+	</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+	</ActionList>
+ 
+	<ActionList name="1" next="1">
+		<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=7,top=8,width=11,height=9"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=1,height=1"/>
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="CreateObj" class="11" pos="script" />
+		<Action name="CreateObj" class="12" pos="script" />
+		<Action name="CreateObj" class="13" pos="script" />
+		<Action name="CreateObj" class="14" pos="script" />
+		<Action name="CreateObj" class="15" pos="script" />
+		<Action name="CreateObj" class="16" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="50" pos="script" />
+		<Action name="CreateObj" class="51" pos="script" />
+		<Action name="CreateObj" class="52" pos="script" />
+		<Action name="CreateObj" class="53" pos="script" />
+		<Action name="CreateObj" class="54" pos="script" />
+		<Action name="CreateObj" class="55" pos="script" />
+		<Action name="CreateObj" class="56" pos="script" />
+		<Action name="CreateObj" class="57" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="30" pos="script" />
+		<Action name="CreateObj" class="31" pos="script" />
+		<Action name="CreateObj" class="32" pos="script" />
+		<Action name="CreateObj" class="33" pos="script" />
+		<Action name="CreateObj" class="34" pos="script" />
+		<Action name="CreateObj" class="35" pos="script" />
+		<Action name="CreateObj" class="36" pos="script" />
+		<Action name="CreateObj" class="37" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="40" pos="script" />
+		<Action name="CreateObj" class="41" pos="script" />
+		<Action name="CreateObj" class="42" pos="script" />
+		<Action name="CreateObj" class="43" pos="script" />
+		<Action name="CreateObj" class="44" pos="script" />
+		<Action name="CreateObj" class="45" pos="script" />
+		<Action name="CreateObj" class="46" pos="script" />
+		<Action name="CreateObj" class="47" pos="script" />
+		<Action name="wait" time="15000"/>
+
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="CreateObj" class="11" pos="script" />
+		<Action name="CreateObj" class="12" pos="script" />
+		<Action name="CreateObj" class="13" pos="script" />
+		<Action name="CreateObj" class="14" pos="script" />
+		<Action name="CreateObj" class="15" pos="script" />
+		<Action name="CreateObj" class="16" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="50" pos="script" />
+		<Action name="CreateObj" class="51" pos="script" />
+		<Action name="CreateObj" class="52" pos="script" />
+		<Action name="CreateObj" class="53" pos="script" />
+		<Action name="CreateObj" class="54" pos="script" />
+		<Action name="CreateObj" class="55" pos="script" />
+		<Action name="CreateObj" class="56" pos="script" />
+		<Action name="CreateObj" class="57" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="30" pos="script" />
+		<Action name="CreateObj" class="31" pos="script" />
+		<Action name="CreateObj" class="32" pos="script" />
+		<Action name="CreateObj" class="33" pos="script" />
+		<Action name="CreateObj" class="34" pos="script" />
+		<Action name="CreateObj" class="35" pos="script" />
+		<Action name="CreateObj" class="36" pos="script" />
+		<Action name="CreateObj" class="37" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="40" pos="script" />
+		<Action name="CreateObj" class="41" pos="script" />
+		<Action name="CreateObj" class="42" pos="script" />
+		<Action name="CreateObj" class="43" pos="script" />
+		<Action name="CreateObj" class="44" pos="script" />
+		<Action name="CreateObj" class="45" pos="script" />
+		<Action name="CreateObj" class="46" pos="script" />
+		<Action name="CreateObj" class="47" pos="script" />
+		<Action name="wait" time="10000"/>
+
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="CreateObj" class="11" pos="script" />
+		<Action name="CreateObj" class="12" pos="script" />
+		<Action name="CreateObj" class="13" pos="script" />
+		<Action name="CreateObj" class="14" pos="script" />
+		<Action name="CreateObj" class="15" pos="script" />
+		<Action name="CreateObj" class="16" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="50" pos="script" />
+		<Action name="CreateObj" class="51" pos="script" />
+		<Action name="CreateObj" class="52" pos="script" />
+		<Action name="CreateObj" class="53" pos="script" />
+		<Action name="CreateObj" class="54" pos="script" />
+		<Action name="CreateObj" class="55" pos="script" />
+		<Action name="CreateObj" class="56" pos="script" />
+		<Action name="CreateObj" class="57" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="30" pos="script" />
+		<Action name="CreateObj" class="31" pos="script" />
+		<Action name="CreateObj" class="32" pos="script" />
+		<Action name="CreateObj" class="33" pos="script" />
+		<Action name="CreateObj" class="34" pos="script" />
+		<Action name="CreateObj" class="35" pos="script" />
+		<Action name="CreateObj" class="36" pos="script" />
+		<Action name="CreateObj" class="37" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="40" pos="script" />
+		<Action name="CreateObj" class="41" pos="script" />
+		<Action name="CreateObj" class="42" pos="script" />
+		<Action name="CreateObj" class="43" pos="script" />
+		<Action name="CreateObj" class="44" pos="script" />
+		<Action name="CreateObj" class="45" pos="script" />
+		<Action name="CreateObj" class="46" pos="script" />
+		<Action name="CreateObj" class="47" pos="script" />
+		<Action name="wait" time="5000"/>
+
+		<Action name="SetState" disappear="true" />
+		<Action name="wait" time="2000"/>	
+	</ActionList>
+
+
+</MonAction>

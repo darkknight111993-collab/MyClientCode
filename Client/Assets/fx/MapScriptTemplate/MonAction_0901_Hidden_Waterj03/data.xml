@@ -1,0 +1,57 @@
+<MonAction>
+	<TriggerTable>
+	<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+
+	</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="1"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="2"/>
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="3"/>
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="4"/>
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="5"/>
+		<Action name="wait" time="5000"/>    
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="6"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="7"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="8"/>
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="9"/>
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="10"/>
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="11"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="12"/>
+		<Action name="wait" time="5000"/>
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="13"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="14"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="15"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="16"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="17"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="18"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="19"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="20"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="21"/>
+		<Action name="wait" time="5000"/> 
+		<Action name="Attack" func="DirectionDest" pos="1,11" direction="right" power="22"/>
+		<Action name="wait" time="1000"/>      
+	</ActionList>
+ 
+</MonAction>

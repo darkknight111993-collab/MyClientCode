@@ -1,0 +1,542 @@
+<mapscript>
+  <!-- 스테이지가 연결된 맵에서만 사용된다. --> 
+  <!-- type : 1-npc - 현재는 별다른 의미없음. 그냥 1로 셋팅 --> 
+  <StageInfo type="1">
+
+    <!-- 게임 전체 시간 -->
+    <TotalTime> 120000 </TotalTime>
+
+    <!--  BGM 셋팅 -->
+    <BackMp3 name="Mp3/Boss"/>
+  </StageInfo>
+
+<MapObject>
+
+<!-- 1번째 : sm01 -->
+<!-- 일반, 보스 몬스터는 모두 "Monster"로 셋팅하고, type : 일반=4, 보스=3 -->
+<ScriptObject name="Monster" type="4">
+	<!-- 초기화 정보  
+	ObjName : ite에 있는 오브젝트 이름 Game/BigMonster BulaBat
+	ObjSize : 오브젝트의 사이즈
+	ObjCollisionSize : 충돌영역 ExceptTop : 입체효과를 위한 윗부분 위치보정(여유공간)
+				    ExceptSide : 좌우영역 조정. 양수면 오른쪽, 음수이면 왼쪽으로 이동한다.
+			 : 충돌영역은 디버그 모드 클라이언트에서 붉은색 사각형으로 표시된다.
+	ChatBalloonPosition : 채팅창의 위치 ObjSize 기준
+	GageBarPosition : HP 게이지 바의 위치
+	StartPosition : 시작 위치 일반,보스 몬스터는 픽셀 단위의 x,y좌표, 캐릭터형의 도우미는 col.row
+	Life : Max: 최대치  Anger: 화날때 GageBarEnable: 게이지바를 보여주는가?
+	FirePosition : 몬스터 직접 공격시 몬스터의 크기를 고려해 온스터가 물풍선을 발사하는 위치
+	PassType : 통과할 수 있는 맵의 물체 0이면 통과, 1이면 통과 안됨.
+	CollisionAttr : 충돌 방법. 1이면 충돌 0이면 충돌 안함.
+	-->
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/>
+    <StartPosition Col="120" Row="120"/> </InitInfo>
+
+	<!-- 액션 선택 리스트. 
+        	Type: 0-기본, 1-보스가 갇혔을때(일반 몬스터 전용), 2-자기팀이갇혔을때, 3-유저팀이 갇혔을때,
+	         4-죽었을때(작동안함), 5-자기팀이 죽었을때, 6-유저팀이 죽었을때, 
+	         8-보스가 물줄기에 맞았을때,  9-보스가 화났을때
+	         10-강제 이동시 뭔가에 막혀 더이상 갈 수 없을때
+	         7은 개발관련 코드. 사용안됨.
+	-->
+  <TimeActionTable Time="50000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="2" Select="102"/> <!-- 보스가 갇혔을때 (스몰몬스터전용) -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="104"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+    <TriggerAction type="8" Select="108"/> <!-- 보스가 물줄기에 맞았을때 -->
+    <TriggerAction type="9" Select="109"/> <!-- 보스가 화났을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="52000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="2" Select="102"/> <!-- 보스가 갇혔을때 (스몰몬스터전용) -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="104"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+    <TriggerAction type="8" Select="108"/> <!-- 물줄기에 맞았을때 -->
+    <TriggerAction type="9" Select="109"/> <!-- 화났을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="2" Select="102"/> <!-- 보스가 갇혔을때 (스몰몬스터전용) -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="4" Select="104"/> <!-- 자기가 죽을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+    <TriggerAction type="8" Select="108"/> <!-- 물줄기에 맞았을때 -->
+    <TriggerAction type="9" Select="109"/> <!-- 화났을때 -->
+  </TimeActionTable>
+
+	<!-- type:
+      	type: 0     attr0-메세지
+      	type: 1     attr0 : 1 attr1-X축 attr2-Y축 - 몬스터이동 범위(1~14, 0~12)
+		 attr0 : 2 attr1-방향 attr2-이동거리
+		                attr3 - 막혀서 전진 못할때 대기시간
+      	type: 2     속성 없음
+      	type: 3     attr0-아이템 인덱스(  Dart 65, Niddle 67, Spring 86 )
+      	type: 4, 5  attr0-대기 시간 (1000 = 1초)
+      	type: 6     attr0-회전 0:좌 1:상 2:우 3:하
+      	type: 7     attr0- 1:스피드 attr1 , attr0- 2:(몬)흥분상태,  attr0- 3:(몬)공격준비동작횟수 attr1 attr0- 4:데미지 - 한번에 1씩 데미지를 먹는다. (몬스터를 자폭하게 할 수 있다.)
+      	type: 8     attr0-공격방법 (1:팡랜드의 물풍선 쏘기와 같다. 팡랜드 스크립트와 같은 순서로 셋팅한다. x, y, count, power, state, targetcol, targetrow, extendscope
+				                           ( 불특정 위치로 떨어지게 하기 위해 다음을 셋팅하지 않을때에는 -1로 셋팅한다. targetcol, targetrow, extendscope, )
+				            2:몬스터가 직접 물을 전방으로 발사 (attr1:파워(15이하)), - 그래픽상의 문제로, 사용하지 말것.
+				            3:맵상의 특정 위치에서 물줄기가 나오게 하기 (attr1:x attr2:y attr3:방향 attr4:파워(15이하))  )
+				            4:몬스터 주변 폭발. 시한폭탄 타입에서의 캐릭터 폭발과 유사하다. (attr1:몬스터와의 거리)  )
+				            5:전방으로 물풍선 발사. 캠프맵에서 탱크를 타고 물풍선을 쏠때와 같다. (attr1:파워)
+	      type: 9     일반 몬스터의 이동패턴 셋팅. 일반몬스터 전용이다.
+		                attr0-패턴의 지속 시간 attr1: 기본 동작 패턴 1-line, 2-free  
+		                attr2 : 추가 동작 -> 3-Chase(현재 Chase만 있으므로 항상 3으로 셋팅) attr3 : Chase의 유저 인식 거리 -일직선 상으로만 인식한다.
+	-->
+
+  <ActionList ID="1" NextActionList="0" >
+    <action type="0" attr0="음?무슨소리지?" attr1="오늘도열심히일하자!" attr2="대왕문어님이제일좋아" attr3="음?뭐라고?" attr4="누가있나?" attr5="날씨가좋아!" attr6="음음~" attr7="랄라~~" attr8="놀자~"/>
+  </ActionList>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="2" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="2000" attr1="1" attr2="3" attr3="1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="102" NextActionList="102" > 
+    <action type="6" attr0="3" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="0" attr0="으악!보스님!" attr1="으앙~~" attr2="큰일났다!" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="4" attr0="1000" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="잡았다!잡았다!" attr1="저기!저기!" attr2="바보!" attr3="잡으러가자!" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="104" NextActionList="0" >
+    <action type="0" attr0="쿠헹!" attr1="0" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="뭐지?뭐지?" attr1="비상~~~!비상~~~~!" attr2="0" attr3="으악!으악!" attr4="도망쳐!도망쳐!" attr5="잡아라!잡아라!" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="만세!만세!" attr1="잘했어!" attr2="아하하하~" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="108" NextActionList="0" >
+    <action type="0" attr0="보스님 조심해요!" attr1="으악~" attr2="우리보스때리지마요~~" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="109" NextActionList="0" >
+  </ActionList>
+
+	<!-- 본 스크립트는 보스몬스터를 기준으로 제작되었으므로, 일반 몬스터의 경우는 각 동작을 보스몬스터의 동작에 매칭시켜서
+	        해당 동작이 작동할 수 있게 한다. -->
+<ActionNumberMapping>
+       <mode ID = "0">
+          <!-- 좌, 상, 우, 하 차례되로 -->
+          <List>
+            <FromObjNo>
+              <ObjNo>1/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="6"/>
+          </List>
+
+          <List>
+            <FromObjNo>
+              <ObjNo>2/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="7"/>
+          </List>
+
+          <List>
+            <FromObjNo>
+              <ObjNo>3/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="8"/>
+          </List>
+
+          <List>
+            <FromObjNo>
+              <ObjNo>4/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="9"/>
+          </List>
+
+          <!-- 좌, 상, 우, 하 차례되로 -->
+          <List>
+            <FromObjNo>
+              <ObjNo>5/</ObjNo>
+              <ObjNo>9/</ObjNo>
+              <ObjNo>13/</ObjNo>
+              <ObjNo>17/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="2"/>
+          </List>
+      
+          <List>
+            <FromObjNo>
+              <ObjNo>6/</ObjNo>
+              <ObjNo>10/</ObjNo>
+              <ObjNo>14/</ObjNo>
+              <ObjNo>18/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="3"/>
+          </List>
+      
+          <List>
+            <FromObjNo>
+              <ObjNo>7/</ObjNo>
+              <ObjNo>11/</ObjNo>
+              <ObjNo>15/</ObjNo>
+              <ObjNo>19/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="4"/>
+          </List>
+      
+          <List>
+            <FromObjNo>
+              <ObjNo>8/</ObjNo>
+              <ObjNo>12/</ObjNo>
+              <ObjNo>16/</ObjNo>
+              <ObjNo>20/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="5"/>
+          </List>
+      
+          <!-- 그밖의 동작 -->
+          <List>
+            <FromObjNo>
+              <ObjNo>21/</ObjNo>
+              <ObjNo>22/</ObjNo>
+              <ObjNo>24/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="9"/>
+          </List>
+      
+          <!-- 시작 -->
+          <List>
+            <FromObjNo>
+              <ObjNo>0/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="0"/>
+          </List>
+      
+          <!-- 죽을때 -->
+          <List>
+            <FromObjNo>
+              <ObjNo>23/</ObjNo>
+            </FromObjNo>
+            <ToObjNo ObjNo="1"/>
+          </List>
+      </mode>
+      
+      </ActionNumberMapping>
+
+</ScriptObject>
+
+
+<!-- 2번째 : sm01 -->
+<ScriptObject name="Monster" type="4">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/>
+    <StartPosition Col="280" Row="040"/> </InitInfo>
+
+  <TimeActionTable Time="30000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="32000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="1" NextActionList="0" >
+    <action type="0" attr0="음?무슨소리지?" attr1="오늘도열심히일하자!" attr2="대왕문어님이제일좋아" attr3="음?뭐라고?" attr4="누가있나?" attr5="날씨가좋아!" attr6="음음~" attr7="랄라~~" attr8="놀자~"/>
+  </ActionList>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="2" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="120000" attr1="1" attr2="3" attr3="1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="잡았다!잡았다!" attr1="저기!저기!" attr2="바보!" attr3="잡으러가자!" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="뭐지?뭐지?" attr1="비상~~~!비상~~~~!" attr2="0" attr3="으악!으악!" attr4="도망쳐!도망쳐!" attr5="잡아라!잡아라!" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="만세!만세!" attr1="잘했어!" attr2="아하하하~" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+      <ActionNumberMapping> <mode ID = "0"> 
+        <List> <FromObjNo> <ObjNo>1/</ObjNo> </FromObjNo> <ToObjNo ObjNo="6"/> </List> <List> <FromObjNo> <ObjNo>2/</ObjNo> </FromObjNo> <ToObjNo ObjNo="7"/> </List>
+        <List> <FromObjNo> <ObjNo>3/</ObjNo> </FromObjNo> <ToObjNo ObjNo="8"/> </List> <List> <FromObjNo> <ObjNo>4/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>5/</ObjNo> <ObjNo>9/</ObjNo> <ObjNo>13/</ObjNo> <ObjNo>17/</ObjNo> </FromObjNo> <ToObjNo ObjNo="2"/> </List>
+        <List> <FromObjNo> <ObjNo>6/</ObjNo> <ObjNo>10/</ObjNo> <ObjNo>14/</ObjNo> <ObjNo>18/</ObjNo> </FromObjNo> <ToObjNo ObjNo="3"/> </List>
+        <List> <FromObjNo> <ObjNo>7/</ObjNo> <ObjNo>11/</ObjNo> <ObjNo>15/</ObjNo> <ObjNo>19/</ObjNo> </FromObjNo> <ToObjNo ObjNo="4"/> </List>
+        <List> <FromObjNo> <ObjNo>8/</ObjNo> <ObjNo>12/</ObjNo> <ObjNo>16/</ObjNo> <ObjNo>20/</ObjNo> </FromObjNo> <ToObjNo ObjNo="5"/> </List>
+        <List> <FromObjNo> <ObjNo>21/</ObjNo> <ObjNo>22/</ObjNo> <ObjNo>24/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>0/</ObjNo> </FromObjNo> <ToObjNo ObjNo="0"/> </List> <List> <FromObjNo> <ObjNo>23/</ObjNo> </FromObjNo> <ToObjNo ObjNo="1"/> </List> </mode> </ActionNumberMapping>
+
+</ScriptObject>
+
+
+<!-- 3번째 : sm01 -->
+<ScriptObject name="Monster" type="4">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/>
+    <StartPosition Col="440" Row="120"/> </InitInfo>
+
+  <TimeActionTable Time="40000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="42000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="1" NextActionList="0" >
+    <action type="0" attr0="음?무슨소리지?" attr1="오늘도열심히일하자!" attr2="대왕문어님이제일좋아" attr3="음?뭐라고?" attr4="누가있나?" attr5="날씨가좋아!" attr6="음음~" attr7="랄라~~" attr8="놀자~"/>
+  </ActionList>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="2" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="120000" attr1="1" attr2="3" attr3="1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="잡았다!잡았다!" attr1="저기!저기!" attr2="바보!" attr3="잡으러가자!" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="뭐지?뭐지?" attr1="비상~~~!비상~~~~!" attr2="0" attr3="으악!으악!" attr4="도망쳐!도망쳐!" attr5="잡아라!잡아라!" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="만세!만세!" attr1="잘했어!" attr2="아하하하~" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+      <ActionNumberMapping> <mode ID = "0"> 
+        <List> <FromObjNo> <ObjNo>1/</ObjNo> </FromObjNo> <ToObjNo ObjNo="6"/> </List> <List> <FromObjNo> <ObjNo>2/</ObjNo> </FromObjNo> <ToObjNo ObjNo="7"/> </List>
+        <List> <FromObjNo> <ObjNo>3/</ObjNo> </FromObjNo> <ToObjNo ObjNo="8"/> </List> <List> <FromObjNo> <ObjNo>4/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>5/</ObjNo> <ObjNo>9/</ObjNo> <ObjNo>13/</ObjNo> <ObjNo>17/</ObjNo> </FromObjNo> <ToObjNo ObjNo="2"/> </List>
+        <List> <FromObjNo> <ObjNo>6/</ObjNo> <ObjNo>10/</ObjNo> <ObjNo>14/</ObjNo> <ObjNo>18/</ObjNo> </FromObjNo> <ToObjNo ObjNo="3"/> </List>
+        <List> <FromObjNo> <ObjNo>7/</ObjNo> <ObjNo>11/</ObjNo> <ObjNo>15/</ObjNo> <ObjNo>19/</ObjNo> </FromObjNo> <ToObjNo ObjNo="4"/> </List>
+        <List> <FromObjNo> <ObjNo>8/</ObjNo> <ObjNo>12/</ObjNo> <ObjNo>16/</ObjNo> <ObjNo>20/</ObjNo> </FromObjNo> <ToObjNo ObjNo="5"/> </List>
+        <List> <FromObjNo> <ObjNo>21/</ObjNo> <ObjNo>22/</ObjNo> <ObjNo>24/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>0/</ObjNo> </FromObjNo> <ToObjNo ObjNo="0"/> </List> <List> <FromObjNo> <ObjNo>23/</ObjNo> </FromObjNo> <ToObjNo ObjNo="1"/> </List> </mode> </ActionNumberMapping>
+
+</ScriptObject>
+
+
+<!-- 4번째 : sm01 -->
+<ScriptObject name="Monster" type="4">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/>
+    <StartPosition Col="120" Row="420"/> </InitInfo>
+
+  <TimeActionTable Time="10000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="12000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="1" NextActionList="0" >
+    <action type="0" attr0="음?무슨소리지?" attr1="오늘도열심히일하자!" attr2="대왕문어님이제일좋아" attr3="음?뭐라고?" attr4="누가있나?" attr5="날씨가좋아!" attr6="음음~" attr7="랄라~~" attr8="놀자~"/>
+  </ActionList>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="2" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="120000" attr1="1" attr2="3" attr3="1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="잡았다!잡았다!" attr1="저기!저기!" attr2="바보!" attr3="잡으러가자!" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="뭐지?뭐지?" attr1="비상~~~!비상~~~~!" attr2="0" attr3="으악!으악!" attr4="도망쳐!도망쳐!" attr5="잡아라!잡아라!" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="만세!만세!" attr1="잘했어!" attr2="아하하하~" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+      <ActionNumberMapping> <mode ID = "0"> 
+        <List> <FromObjNo> <ObjNo>1/</ObjNo> </FromObjNo> <ToObjNo ObjNo="6"/> </List> <List> <FromObjNo> <ObjNo>2/</ObjNo> </FromObjNo> <ToObjNo ObjNo="7"/> </List>
+        <List> <FromObjNo> <ObjNo>3/</ObjNo> </FromObjNo> <ToObjNo ObjNo="8"/> </List> <List> <FromObjNo> <ObjNo>4/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>5/</ObjNo> <ObjNo>9/</ObjNo> <ObjNo>13/</ObjNo> <ObjNo>17/</ObjNo> </FromObjNo> <ToObjNo ObjNo="2"/> </List>
+        <List> <FromObjNo> <ObjNo>6/</ObjNo> <ObjNo>10/</ObjNo> <ObjNo>14/</ObjNo> <ObjNo>18/</ObjNo> </FromObjNo> <ToObjNo ObjNo="3"/> </List>
+        <List> <FromObjNo> <ObjNo>7/</ObjNo> <ObjNo>11/</ObjNo> <ObjNo>15/</ObjNo> <ObjNo>19/</ObjNo> </FromObjNo> <ToObjNo ObjNo="4"/> </List>
+        <List> <FromObjNo> <ObjNo>8/</ObjNo> <ObjNo>12/</ObjNo> <ObjNo>16/</ObjNo> <ObjNo>20/</ObjNo> </FromObjNo> <ToObjNo ObjNo="5"/> </List>
+        <List> <FromObjNo> <ObjNo>21/</ObjNo> <ObjNo>22/</ObjNo> <ObjNo>24/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>0/</ObjNo> </FromObjNo> <ToObjNo ObjNo="0"/> </List> <List> <FromObjNo> <ObjNo>23/</ObjNo> </FromObjNo> <ToObjNo ObjNo="1"/> </List> </mode> </ActionNumberMapping>
+
+</ScriptObject>
+
+
+<!-- 5번째 : sm01 -->
+<ScriptObject name="Monster" type="4">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/>
+    <StartPosition Col="280" Row="519"/> </InitInfo>
+
+  <TimeActionTable Time="60000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="62000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="1" NextActionList="0" >
+    <action type="0" attr0="음?무슨소리지?" attr1="오늘도열심히일하자!" attr2="대왕문어님이제일좋아" attr3="음?뭐라고?" attr4="누가있나?" attr5="날씨가좋아!" attr6="음음~" attr7="랄라~~" attr8="놀자~"/>
+  </ActionList>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="2" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="120000" attr1="1" attr2="3" attr3="1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="잡았다!잡았다!" attr1="저기!저기!" attr2="바보!" attr3="잡으러가자!" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="뭐지?뭐지?" attr1="비상~~~!비상~~~~!" attr2="0" attr3="으악!으악!" attr4="도망쳐!도망쳐!" attr5="잡아라!잡아라!" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="만세!만세!" attr1="잘했어!" attr2="아하하하~" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+      <ActionNumberMapping> <mode ID = "0"> 
+        <List> <FromObjNo> <ObjNo>1/</ObjNo> </FromObjNo> <ToObjNo ObjNo="6"/> </List> <List> <FromObjNo> <ObjNo>2/</ObjNo> </FromObjNo> <ToObjNo ObjNo="7"/> </List>
+        <List> <FromObjNo> <ObjNo>3/</ObjNo> </FromObjNo> <ToObjNo ObjNo="8"/> </List> <List> <FromObjNo> <ObjNo>4/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>5/</ObjNo> <ObjNo>9/</ObjNo> <ObjNo>13/</ObjNo> <ObjNo>17/</ObjNo> </FromObjNo> <ToObjNo ObjNo="2"/> </List>
+        <List> <FromObjNo> <ObjNo>6/</ObjNo> <ObjNo>10/</ObjNo> <ObjNo>14/</ObjNo> <ObjNo>18/</ObjNo> </FromObjNo> <ToObjNo ObjNo="3"/> </List>
+        <List> <FromObjNo> <ObjNo>7/</ObjNo> <ObjNo>11/</ObjNo> <ObjNo>15/</ObjNo> <ObjNo>19/</ObjNo> </FromObjNo> <ToObjNo ObjNo="4"/> </List>
+        <List> <FromObjNo> <ObjNo>8/</ObjNo> <ObjNo>12/</ObjNo> <ObjNo>16/</ObjNo> <ObjNo>20/</ObjNo> </FromObjNo> <ToObjNo ObjNo="5"/> </List>
+        <List> <FromObjNo> <ObjNo>21/</ObjNo> <ObjNo>22/</ObjNo> <ObjNo>24/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>0/</ObjNo> </FromObjNo> <ToObjNo ObjNo="0"/> </List> <List> <FromObjNo> <ObjNo>23/</ObjNo> </FromObjNo> <ToObjNo ObjNo="1"/> </List> </mode> </ActionNumberMapping>
+
+</ScriptObject>
+
+
+<!-- 6번째 : sm01 -->
+<ScriptObject name="Monster" type="4">
+  <InitInfo> <ObjName Name="Game/SmallMonster"/> <ObjSize Width="30" Height="30"/> <ObjCollisionSize Width="22" Height="19" ExceptTop="4" ExceptSide="8"/>
+    <ChatBalloonPosition x="4"  y="-23"/> <GageBarPosition x="25"  y="25"/> <Life Max="1" Anger="0" GageBarEnable="0"/> <FirePosition top="-2" left="-3" bottom="3" right="2"/>
+    <PassType Box="1" Static="1" Bomb="1"/> <CollisionAttr User="1" Bomb="0" Flames="1"/>
+    <StartPosition Col="440" Row="440"/> </InitInfo>
+
+  <TimeActionTable Time="20000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="22000">
+    <TriggerAction type="0" Select="1"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+  <TimeActionTable Time="120000">
+    <TriggerAction type="0" Select="0"/> <!-- 기본 -->
+    <TriggerAction type="3" Select="103"/> <!-- 유저가 갇혔을때 -->
+    <TriggerAction type="5" Select="105"/> <!-- 자기팀이 죽었을때 -->
+    <TriggerAction type="6" Select="106"/> <!-- 유저가 죽었을때 -->
+  </TimeActionTable>
+
+  <ActionList ID="1" NextActionList="0" >
+    <action type="0" attr0="음?무슨소리지?" attr1="오늘도열심히일하자!" attr2="대왕문어님이제일좋아" attr3="음?뭐라고?" attr4="누가있나?" attr5="날씨가좋아!" attr6="음음~" attr7="랄라~~" attr8="놀자~"/>
+  </ActionList>
+
+  <ActionList ID="0" NextActionList="0" >
+    <action type="7" attr0="1" attr1="2" attr2="0" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+    <action type="9" attr0="120000" attr1="1" attr2="3" attr3="1" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="103" NextActionList="0" >
+    <action type="0" attr0="잡았다!잡았다!" attr1="저기!저기!" attr2="바보!" attr3="잡으러가자!" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="105" NextActionList="0" >
+    <action type="0" attr0="뭐지?뭐지?" attr1="비상~~~!비상~~~~!" attr2="0" attr3="으악!으악!" attr4="도망쳐!도망쳐!" attr5="잡아라!잡아라!" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+  <ActionList ID="106" NextActionList="0" >
+    <action type="0" attr0="만세!만세!" attr1="잘했어!" attr2="아하하하~" attr3="0" attr4="0" attr5="0" attr6="0" attr7="0" attr8="0"/>
+  </ActionList>
+
+      <ActionNumberMapping> <mode ID = "0"> 
+        <List> <FromObjNo> <ObjNo>1/</ObjNo> </FromObjNo> <ToObjNo ObjNo="6"/> </List> <List> <FromObjNo> <ObjNo>2/</ObjNo> </FromObjNo> <ToObjNo ObjNo="7"/> </List>
+        <List> <FromObjNo> <ObjNo>3/</ObjNo> </FromObjNo> <ToObjNo ObjNo="8"/> </List> <List> <FromObjNo> <ObjNo>4/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>5/</ObjNo> <ObjNo>9/</ObjNo> <ObjNo>13/</ObjNo> <ObjNo>17/</ObjNo> </FromObjNo> <ToObjNo ObjNo="2"/> </List>
+        <List> <FromObjNo> <ObjNo>6/</ObjNo> <ObjNo>10/</ObjNo> <ObjNo>14/</ObjNo> <ObjNo>18/</ObjNo> </FromObjNo> <ToObjNo ObjNo="3"/> </List>
+        <List> <FromObjNo> <ObjNo>7/</ObjNo> <ObjNo>11/</ObjNo> <ObjNo>15/</ObjNo> <ObjNo>19/</ObjNo> </FromObjNo> <ToObjNo ObjNo="4"/> </List>
+        <List> <FromObjNo> <ObjNo>8/</ObjNo> <ObjNo>12/</ObjNo> <ObjNo>16/</ObjNo> <ObjNo>20/</ObjNo> </FromObjNo> <ToObjNo ObjNo="5"/> </List>
+        <List> <FromObjNo> <ObjNo>21/</ObjNo> <ObjNo>22/</ObjNo> <ObjNo>24/</ObjNo> </FromObjNo> <ToObjNo ObjNo="9"/> </List>
+        <List> <FromObjNo> <ObjNo>0/</ObjNo> </FromObjNo> <ToObjNo ObjNo="0"/> </List> <List> <FromObjNo> <ObjNo>23/</ObjNo> </FromObjNo> <ToObjNo ObjNo="1"/> </List> </mode> </ActionNumberMapping>
+
+</ScriptObject>
+
+
+</MapObject>
+</mapscript>
+ 

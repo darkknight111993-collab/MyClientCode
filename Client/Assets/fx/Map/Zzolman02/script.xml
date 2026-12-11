@@ -1,0 +1,2762 @@
+<mapscript>
+
+<mapscriptoption 
+	playTime="120000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_G_BossStage"
+	bgmExt01="Mp3/M_G_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_G_BossStage_Warning"  	
+	clearbonus01="100x1" 
+	clearbonus02="50x10" 
+	clearbonus03="20x20" 
+	clearbonus04="10x40"
+	skilltablename="rpg/ZzolmanSkillTable"
+ />
+
+<ZzolmanScript>
+	<MapConfig
+		DefeatZzolmanNum="80"
+		WarningZzolmanNum="99"
+		LucciShowPercentage="30"
+		LucciShowElapsedSec="30"
+		LucciShowDurationSec="15"
+	/>
+</ZzolmanScript>
+
+<MapItemConfig>
+	<ItemSkillAttrTable>
+		<Item name="Skill00" SkillName="RectNuclearBomb" SkillLevel=1 image="Item/SkillNuclear"/>
+		<Item name="Skill01" SkillName="RectNuclearBomb" SkillLevel=1 image="Item/SkillNuclear"/>
+		<Item name="Skill02" SkillName="RectNuclearBomb" SkillLevel=1 image="Item/SkillNuclear"/>
+	</ItemSkillAttrTable>
+</MapItemConfig>
+
+  <StageClearScript>
+	
+	<ItemTables>
+		<ItemTable tablename="스킬드랍">
+			<Item name="Skill00" weight=100 eateffect=0/>
+		</ItemTable>
+		<ItemTable tablename="롤러드랍">
+			<Item name="Item/ItemRoller" weight=100 eateffect=0/>
+			<Item name="Item/ItemMaxPower" weight=100 eateffect=0/>
+		</ItemTable>
+		<ItemTable tablename="루찌드랍">
+			<Item name="LucciGold" weight=30 count=3 eateffect=0/>
+			<Item name="LucciSilver" weight=30 count=5 eateffect=0/>
+			<Item name="LucciBronze" weight=30 count=5 eateffect=0/>
+		</ItemTable>
+		<ItemTable tablename="노말드랍" fixedtotalweight=100>
+			<Item name="Item/ItemFire" weight=15 eateffect=0/>
+			<Item name="Item/ItemRoller" weight=15 eateffect=0/>
+			<Item name="Item/ItemBomb" weight=15 eateffect=0/>
+		</ItemTable>
+	</ItemTables>
+
+	<CustomTriggerTable>
+		<CustomTrigger TriggerType="1루찌타임시작트리거" EventCode=0/>
+		<CustomTrigger TriggerType="1루찌타임종료트리거" EventCode=1/>
+		<CustomTrigger TriggerType="2루찌타임시작트리거" EventCode=2/>
+		<CustomTrigger TriggerType="2루찌타임종료트리거" EventCode=3/>
+		<CustomTrigger TriggerType="허리업시작트리거" EventCode=10/>
+		<CustomTrigger TriggerType="허리업종료트리거" EventCode=11/>
+	</CustomTriggerTable>
+
+
+	<ScriptObjects>
+
+#------------------------------------------------------------------------------------------------
+#타임 관리자(루찌 타임)
+	<ScriptObject>
+		<InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="1020" 
+			collisionAttr="user=0,bomb=0,flames=0" collisionBase="8,10" collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+			gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+			lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+			pos="0,0"/>
+
+		<TriggerTable>
+			<Time until="360000">
+				<Trigger Type="default"		ActionList="0" />
+				<Trigger Type="1루찌타임시작트리거"	ActionList="루찌타임시작"/>
+				<Trigger Type="1루찌타임종료트리거"	ActionList="루찌타임종료"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="메인루프">
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="메인루프" next="메인루프">
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+		<ActionList name="루찌타임시작" next="메인루프">
+			<Action name="showeffect" code="zzmanluccishow"/>
+		</ActionList>
+
+		<ActionList name="루찌타임종료" next="메인루프">
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+      </ScriptObject>
+
+
+
+#타임 관리자(경고 및 종료)
+	<ScriptObject>
+		<InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="1030" 
+			collisionAttr="user=0,bomb=0,flames=0" collisionBase="8,10" collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+			gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+			lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+			pos="0,0"/>
+
+		<TriggerTable>
+			<Time until="70000">
+				<Trigger Type="default"		ActionList="0" />
+				<Trigger Type="허리업시작트리거"	ActionList="매우많아경고"/>
+				<Trigger Type="허리업종료트리거"	ActionList="매우많아경고종료"/>
+			</Time>
+			<Time until="360000">
+				<Trigger Type="default"		ActionList="1" />
+				<Trigger Type="허리업시작트리거"	ActionList="매우많아경고"/>
+				<Trigger Type="허리업종료트리거"	ActionList="매우많아경고종료"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="0" next="메인루프">
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="1" next="매우많아경고">
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+		<ActionList name="메인루프" next="메인루프">
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+		<ActionList name="매우많아경고" next="매우많아경고">
+			<Action name="showeffect" code="zzmanhurryup"/>
+			<Action name="Wait" time="1000"/>
+			<Action name="ChangeBgm" bgm ="Mp3/Zzolman2"/>
+			<Action name="Wait" time="300000"/>
+		</ActionList>
+
+		<ActionList name="매우많아경고종료" next="메인루프">
+			<Action name="Wait" time="2000"/>
+		</ActionList>
+
+      </ScriptObject>
+#------------------------------------------------------------------------------------------------
+
+#투명몬
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="1000" 
+		collisionAttr="user=0,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0"/>
+
+        <TriggerTable>
+          <Time until="20000">
+            <Trigger ActionList="0" Type="default" />
+          </Time>
+          <Time until="30000">
+            <Trigger ActionList="자살" Type="default" />
+          </Time>
+          <Time until="40000">
+            <Trigger ActionList="자살" Type="default" />
+          </Time>
+          <Time until="60000">
+            <Trigger ActionList="자살" Type="default" />
+          </Time>
+          <Time until="360000">
+            <Trigger ActionList="자살" Type="default" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="15000"/>
+		<Action name="CreateObj" class="101" pos00="6,6"/>
+	</ActionList>
+
+	<ActionList name="자살" next="메인루프">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+
+
+#똥
+<ScriptObject>
+
+  <InitInfo boss="false"
+    centerBase="60,40" 
+    chatPos="21,48" 
+    class="101"
+    collisionAttr="user=0,bomb=0,flames=0" 
+    collisionBase="10,10" 
+    collisionSize="100x60" 
+    collisionSolid="1"
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+	NoInfluenceGameEnd="1"
+    fromStart="false" 
+    gagebarpos="40,129"
+    image="Game/LargePooPoo" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="6,6" 
+    type="largepoopoo"
+    life="Max=100,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable timeRelative="true">
+		<Time until="150000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="1루찌타임시작트리거"	ActionList="루찌타임시작"/>
+			<Trigger Type="1루찌타임종료트리거"	ActionList="루찌타임종료"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="루찌타임시작" next="루찌타임시작">
+		<Action name="CreateObj" class="202" pos00="7,8"/>
+		<Action name="CreateObj" class="202" pos00="5,7"/>
+		<Action name="CreateObj" class="202" pos00="9,7"/>
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="202" pos00="7,8"/>
+		<Action name="CreateObj" class="202" pos00="5,7"/>
+		<Action name="CreateObj" class="202" pos00="9,7"/>
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="202" pos00="7,8"/>
+		<Action name="CreateObj" class="202" pos00="5,7"/>
+		<Action name="CreateObj" class="202" pos00="9,7"/>
+		<Action name="CreateObj" class="202" pos00="7,8"/>
+		<Action name="wait" time="300000"/>
+	</ActionList>
+
+	<ActionList name="루찌타임종료" next="0">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="0" next="0">
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="999" pos00="7,3"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="999" pos00="4,4"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="202" pos00="10,4"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="999" pos00="4,8"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="202" pos00="10,8"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="202" pos00="7,9"/>
+
+		<Action name="wait" time="12000"/>
+
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="203" pos00="7,3"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="202" pos00="4,4"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="201" pos00="10,4"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="202" pos00="4,8"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="203" pos00="10,8"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="203" pos00="7,9"/>
+
+		<Action name="wait" time="12000"/>
+
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="203" pos00="7,3"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="201" pos00="4,4"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="203" pos00="10,4"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="202" pos00="4,8"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="201" pos00="10,8"/>
+		<Action anitype="Attack" count="1" func="PlayAndWait" name="playAnim"/>
+		<Action name="CreateObj" class="203" pos00="7,9"/>
+
+
+		<Action name="wait" time="300000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+
+#AI
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="999" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/ZzolmanBombMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="aizzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000"
+		pos="0,0"/>
+		
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setstate" speed="3"/>
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+		<action name="ai" level="2" maxbomb="5" maxspeed="5" maxpower="5" haveitems="" time="5000000"/>
+	</ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+
+#내부 이동몬1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="201" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" 
+		pos="0,0"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="1루찌타임시작트리거"	ActionList="루찌타임시작"/>
+			<Trigger Type="1루찌타임종료트리거"	ActionList="루찌타임종료"/>
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="루찌타임시작" next="루찌타임시작">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="300000"/>
+	</ActionList>
+
+	<ActionList name="루찌타임종료" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+#내부 이동몬1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="202" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/ZzolmanLucciMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" 
+		diedropitemtable="루찌드랍"
+		pos="0,0"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#내부 이동몬1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="203" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/ZzolmanQuestionMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" 
+		diedropitemtable="스킬드랍"
+		pos="0,0"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#-------------------------------------------------------------------------
+
+
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="2,3"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="3,3"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="4,3"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="3,4"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="0,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="1,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="2,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="3,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="4,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="5,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="6,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="0,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="2,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="3,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="4,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="6,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="0,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="2,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="3,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="4,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="6,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="2,8"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="4,8"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="2,9"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="4,9"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="10,3"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="11,3"/>
+
+ 	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="12,3"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="11,4"/>
+
+ 	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="8,5"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="9,5"/>
+
+ 	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="10,5"/>
+
+  	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="11,5"/>
+
+   	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="12,5"/>
+
+  	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="13,5"/>
+
+  	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="14,5"/>
+
+  	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="8,6"/>
+
+ 	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="10,6"/>
+
+ 	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="11,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="12,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="14,6"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="8,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="10,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="11,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="12,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="14,7"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="10,8"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="12,8"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="10,9"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+#쫄맨 똥상태
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="302"  
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/ZzolmanNormalMon" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="zzolman"
+		lockedAttr="LockDie=1,WaitTime=2000000,HurryupTime=3000" diedropitemtable="노말드랍" 
+		pos="12,9"/>
+
+	<TriggerTable>
+		<Time until="360000">
+			<Trigger Type="default" ActionList="0" />
+			<Trigger Type="SelfLocked" ActionList="충돌영역확장" />
+			<Trigger Type="SelfReleased" ActionList="충돌영역원래대로" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="9000"/>
+		<Action name="setState" selfrelease="1"/>
+ 
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<action name="pattern" func="free" event="avoid" duration="2000" userDist="2" think="1" />
+		<Action name="say" say00="" say01="" say02="" say03="" say04=""/>	
+        </ActionList>
+
+	<ActionList name="충돌영역확장" next="back">
+		<Action name="SetState" CollisionSize="34x31" />
+		<Action name="SetState" CollisionBase="2,4" />
+	</ActionList>
+	<ActionList name="충돌영역원래대로" next="back">
+		<Action name="SetState" CollisionSize="22x19" />
+		<Action name="SetState" CollisionBase="8,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+ 

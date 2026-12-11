@@ -1,0 +1,70 @@
+<MonAction>
+	<TriggerTable>
+	<Time until="120000">
+		<Trigger Type="default"		ActionList="0"/>
+		<Trigger type="Appear"	ActionList="2"/>
+
+	</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+	</ActionList>
+ 
+	<ActionList name="1" next="1">
+		<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=1,top=9,width=11,height=8"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=1,height=1"/>
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="5000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="9" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="CreateObj" class="10" pos="script" />
+		<Action name="wait" time="1000"/>
+		<Action name="SetState" disappear="true" />
+		<Action name="wait" time="2000"/>	
+	</ActionList>
+
+
+</MonAction>

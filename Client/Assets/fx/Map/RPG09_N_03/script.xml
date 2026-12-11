@@ -1,0 +1,167 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="9"
+    bgm="Mp3/npc"
+  />
+
+  #RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	  #맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	  #count  = 통로숫자
+	  <MoveMap count  = 2>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		<Move00  Dir = "up" rtLeft = 11 rtTop = 0 rtWidth = 3 rtHeight = 1
+		  StartPosX00 = 11 StartPosY00 = 1
+		  StartPosX01 = 13 StartPosY01 = 1
+		  StartPosX02 = 11 StartPosY02 = 2
+		  StartPosX03 = 13 StartPosY03 = 2/>
+
+		<Move01  Dir = "left" rtLeft = 0 rtTop = 6 rtWidth = 1 rtHeight = 3
+		  StartPosX00 = 1 StartPosY00 = 6
+		  StartPosX01 = 1 StartPosY01 = 8
+		  StartPosX02 = 2 StartPosY02 = 6
+		  StartPosX03 = 2 StartPosY03 = 8/>
+	  </MoveMap>
+
+	  #아이템 드롭 확률 정의
+	  <MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+  #StageClearScript
+  <StageClearScript>
+
+    #몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+      # RPG 작은 아이스몬 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="8,5" class="1001" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="8,7" class="1002" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="8,9" class="1003" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="4,3" class="1004" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="4,5" class="1005" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="4,9" class="1006" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="4,11" class="1007" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="6,5" class="1008" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-9
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="6,9" class="1009" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 01-10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="2,7" class="1010" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+
+
+
+      # RPG 작은 아이스몬 02-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="16,5" class="1011" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="16,7" class="1012" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="16,9" class="1013" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="18,5" class="1014" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="18,9" class="1015" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="20,3" class="1016" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-7
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="20,5" class="1017" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-8
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="20,9" class="1018" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-9
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="20,11" class="1019" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+      # RPG 작은 아이스몬 02-10
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce_Approach-Regen">
+        <OverrideInitInfo pos="22,7" class="1020" limitcreateobj="1"/>
+      </ScriptObjectTemplate>
+
+
+      # RPG 큰 아이스몬 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce2_Approach-Regen">
+        <OverrideInitInfo pos="11,7" class="2001" limitcreateobj="3"/>
+      </ScriptObjectTemplate>
+
+      # RPG 큰 아이스몬 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce2_Approach-Regen">
+        <OverrideInitInfo pos="12,7" class="2002" limitcreateobj="3"/>
+      </ScriptObjectTemplate>
+
+      # RPG 큰 아이스몬 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Bgice_01" monAction="MapScriptTemplate/MonAction_09_SM_MonIce2_Approach-Regen">
+        <OverrideInitInfo pos="13,7" class="2003" limitcreateobj="3"/>
+      </ScriptObjectTemplate>
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

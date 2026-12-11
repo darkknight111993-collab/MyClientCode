@@ -1,0 +1,50 @@
+<MonAction>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger type="Appear"		ActionList="2"/>
+			
+		</Time>
+		</TriggerTable>
+		
+		<ActionList name="0" next="0">
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=3,top=9,width=13,height=7"/>
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+			<Action name="setState" trigger="false"/>
+			<Action name=setTriggerOption trigger="Appear" option="triggerInterval=1000,left=0,top=0,width=1,height=1"/>
+
+			<Action name="CreateObj" class="491" pos="script"/>
+			<Action name="wait" time="500"/>
+			<Action name="CreateObj" class="491" pos="script"/>
+			<Action name="CreateObj" class="401" pos="script"/>
+			<Action name="CreateObj" class="402" pos="script"/>
+			<Action name="CreateObj" class="403" pos="script"/>
+			<Action name="CreateObj" class="404" pos="script"/>
+			<Action name="CreateObj" class="405" pos="script"/>
+			<Action name="CreateObj" class="406" pos="script"/>
+			<Action name="CreateObj" class="407" pos="script"/>
+			<Action name="CreateObj" class="408" pos="script"/>
+			<Action name="CreateObj" class="409" pos="script"/>
+			<Action name="CreateObj" class="410" pos="script"/>
+			<Action name="wait" time="10000"/>
+			<Action name="CreateObj" class="401" pos="script"/>
+			<Action name="CreateObj" class="402" pos="script"/>
+			<Action name="CreateObj" class="403" pos="script"/>
+			<Action name="CreateObj" class="404" pos="script"/>
+			<Action name="CreateObj" class="405" pos="script"/>
+			<Action name="CreateObj" class="406" pos="script"/>
+			<Action name="CreateObj" class="407" pos="script"/>
+			<Action name="CreateObj" class="408" pos="script"/>
+			<Action name="CreateObj" class="409" pos="script"/>
+			<Action name="CreateObj" class="410" pos="script"/>
+
+			<Action name="setState" disappear="true"/>
+			<Action name="wait" time="7000"/>
+		</ActionList>
+
+
+</MonAction>

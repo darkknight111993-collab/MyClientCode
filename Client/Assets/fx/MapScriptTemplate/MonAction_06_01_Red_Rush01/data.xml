@@ -1,0 +1,30 @@
+<MonAction>
+
+		<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"			ActionList="0"/>
+			<Trigger Type="selfdamaged"		ActionList="107" />
+			
+		</Time>
+		</TriggerTable>
+		
+		<ActionList name="0" next="1">
+			<Action name="setState" speed="8"/>
+			<Action name="wait" time="1000"/>
+		</ActionList>	
+
+
+		<ActionList name="1" next="1">
+			<Action name="Move" func="absolute2" pos="8,4" timeout="5000" />
+			<Action name="Move" func="absolute2" pos="8,1" timeout="5000" />
+		</ActionList>
+
+		
+ 
+  		<ActionList name="107" next="-1">
+			<Action name="wait" time="1000"/>
+		</ActionList>
+		
+
+
+</MonAction>

@@ -1,0 +1,2297 @@
+<mapscript>
+
+<mapscriptoption 
+	playTime="120000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_G_BossStage"
+	bgmExt01="Mp3/M_G_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_G_BossStage_Warning"  	
+	clearbonus01="200x1"
+	clearbonus02="100x2"
+	clearbonus03="50x10"
+	clearbonus04="20x20"
+	clearbonus05="10x40"
+ />
+
+<StageClearScript>
+<ScriptObjects>
+
+
+
+# 스몰골렘1
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="51" pos="0,0" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘51
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="51" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,1"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="52" pos="0,1" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+# 스몰골렘52
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="52" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,1"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘3
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="3" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,2"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="53" pos="0,2" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+# 스몰골렘53
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="53" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,2"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘4
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="4" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,3"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="54" pos="0,3" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘54
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="54" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,3"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘5
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="5" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,3"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="55" pos="0,4" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+# 스몰골렘55
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="55" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,4"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘6
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="6" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="56" pos="0,12" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+# 스몰골렘56
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="56" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘7
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="7" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="57" pos="1,12" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘57
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="57" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘 8
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="8" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="2,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="58" pos="2,12" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+# 스몰골렘58
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="58" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="2,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘9
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="9" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="3,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="59" pos="3,12" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘59
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="59" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="3,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘10
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="10" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="4,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="60" pos="4,12" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘60
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="60" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="4,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘11
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="11" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="61" pos="14,12" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘61
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="61" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,12"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘12
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="12" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,11"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="62" pos="14,11" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+# 스몰골렘62
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="62" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,11"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘13
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="13" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,10"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="63" pos="14,10" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘63
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="63" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,10"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘14
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="14" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,9"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="64" pos="14,9" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+# 스몰골렘64
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="64" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,9"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘15
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="15" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,8"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="65" pos="14,8" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘65
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="65" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,8"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+# 스몰골렘 16
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="16" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="66" pos="14,0" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+# 스몰골렘66
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="66" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="14,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘 17
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="17" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="67" pos="13,0" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+# 스몰골렘67
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="67" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘 18
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="18" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="12,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="68" pos="12,0" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+
+
+
+
+# 스몰골렘68
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="68" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="12,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘 19
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="19" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="11,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="69" pos="11,0" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+
+
+# 스몰골렘69
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="69" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="11,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘 20
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="20" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="10,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="CreateObj" class="70" pos="10,0" />
+	</ActionList>
+
+
+      </ScriptObject>
+
+# 스몰골렘70
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="70" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="10,0"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="3"/>
+		<Action func="absolute2" name="move" pos="0,0" timeout="500" />
+		<Action func="absolute2" name="move" pos="0,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,12" timeout="500" />
+		<Action func="absolute2" name="move" pos="14,0" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,4"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,5"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,6"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,7"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,8"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="4,11"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="5,11"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="6,11"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="7,11"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="8,11"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,8"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,7"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,6"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,5"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+# 스몰골렘2
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="2" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,4"/>
+
+  	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="5"/>
+		<Action func="absolute2" name="move" pos="13,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,11" timeout="500" />
+	</ActionList>
+
+      </ScriptObject>
+
+
+#인디언 51
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="51" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="3,3" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="3,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="3,3" timeout="3000"/>
+
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem19Selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="151" pos00="3,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#소환 인디언 151
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="151" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="3,3" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="3,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="3,3" timeout="3000"/>
+
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem19Selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="151" pos00="3,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#인디언 52
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="52" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="4,3" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="10,3" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,3" timeout="3000"/>
+
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem19Selflocked02"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="152" pos00="4,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#소환인디언 152
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="152" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="4,3" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="10,3" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,3" timeout="3000"/>
+
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1"> 
+		<Action name="say" say00="mongolem19Selflocked02"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="152" pos00="4,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#인디언 53
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="53" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="11,3" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="11,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="11,3" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem19Selflocked03"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="153" pos00="11,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#소환인디언 153
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="153" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="11,3" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="11,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="11,3" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem19Selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="153" pos00="11,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#인디언 54
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="54" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="4,9" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="10,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,9" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem19Selflocked03"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="154" pos00="4,9"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#소환인디언 154
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="154" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="4,9" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+
+		<Action name="move" func="absolute2" pos="10,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,9" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem19FirstMonDie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem19Selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="154" pos00="4,9"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#스몰골렘 200
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="200"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="-2,59"
+		image="Game/SmallGolem" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,5" 
+		type="basicMon"
+		life="Max=1,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="2">
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<Action name="say" say00="mongolem19default02"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<Action name="say" say00="mongolem19default06"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<Action name="say" say00="mongolem19default02"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<Action name="say" say00="mongolem19default06"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<action name="pattern" func="free" event="none" duration="2000" />
+	</ActionList>
+
+
+</ScriptObject>
+
+#스몰골렘 201
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="201"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true"  
+		gagebarpos="-2,59"
+		image="Game/SmallGolem" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,7" 
+		type="basicMon"
+		life="Max=1,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="2">
+		<Action name="say" say00="mongolem19default05"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<Action name="say" say00="mongolem19default04"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<Action name="say" say00="mongolem19default01"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<Action name="say" say00="mongolem19default03"/>
+		<action name="pattern" func="free" event="none" duration="2000" />
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<action name="pattern" func="free" event="none" duration="2000" />
+		<action name="pattern" func="free" event="none" duration="2000" />
+	</ActionList>
+
+
+</ScriptObject>
+
+#스몰골렘 202
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="202"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="-2,59"
+		image="Game/SmallGolem" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,5" 
+		type="basicMon"
+		life="Max=1,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="1">
+		<action name="pattern" func="free" event="none" duration="2000" />
+	</ActionList>
+
+
+</ScriptObject>
+
+#스몰골렘 203
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="203"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true"  
+		gagebarpos="-2,59"
+		image="Game/SmallGolem" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,7" 
+		type="basicMon"
+		life="Max=1,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="1">
+		<action name="pattern" func="free" event="none" duration="2000" />
+	</ActionList>
+
+
+</ScriptObject>
+
+
+
+
+
+
+
+
+
+
+
+
+
+     </ScriptObjects>
+  </StageClearScript>
+</mapscript>
+
+
+
+
+
+
+
+ 

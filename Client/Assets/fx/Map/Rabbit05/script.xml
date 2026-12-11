@@ -1,0 +1,915 @@
+<mapscript>
+<RabbitCatchScript>
+
+<SmallBird start="60000" delay="60000"/>
+<MissionGoal RabbitCatch="20" hurryup="18"/>
+
+<ScriptObjects>
+
+
+
+
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="6,0" size="78,30"
+     objclass="100" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">   
+   <action name="disappear"/>
+
+   <action name="transfer" pos0="6,1" allowDelay="2000"/>
+   <action name="wait" time= "2500"/>     
+
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                     
+   </ScriptObject>
+   
+
+
+
+
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="7,0" size="78,30"
+     objclass="101" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="7,1" allowDelay="2000"/>
+   <action name="wait" time= "3500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                    
+   </ScriptObject>
+
+  <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="8,0" size="78,30"
+     objclass="102" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="8,1" allowDelay="2000"/>
+   <action name="wait" time= "4500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                    
+   </ScriptObject>
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="9,0" size="78,30"
+     objclass="103" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="9,1" allowDelay="2000"/>
+   <action name="wait" time= "5500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                     
+   </ScriptObject>   
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="11,2" size="78,30"
+     objclass="104" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="10,2" allowDelay="2000"/>
+   <action name="wait" time= "6500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+      
+                    
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="11,3" size="78,30"
+     objclass="105" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="10,3" allowDelay="2000"/>
+   <action name="wait" time= "7500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                    
+   </ScriptObject>
+   
+   <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="11,4" size="78,30"
+     objclass="106" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="10,4" allowDelay="2000"/>
+   <action name="wait" time= "8500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+      
+                     
+   </ScriptObject>
+   
+   <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="9,6" size="78,30"
+     objclass="107" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="9,5" allowDelay="2000"/>
+   <action name="wait" time= "9500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                      
+   </ScriptObject>
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="8,6" size="78,30"
+     objclass="108" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="8,5" allowDelay="2000"/>
+   <action name="wait" time= "10500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+      
+                       
+   </ScriptObject>
+         
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="7,6" size="78,30"
+     objclass="109" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="7,5" allowDelay="2000"/>
+   <action name="wait" time= "11500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                     
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="6,6" size="78,30"
+     objclass="110" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="6,5" allowDelay="2000"/>
+   <action name="wait" time= "12500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                      
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="4,4" size="78,30"
+     objclass="111" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="5,4" allowDelay="2000"/>
+   <action name="wait" time= "13500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+      
+                    
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="4,3" size="78,30"
+     objclass="112" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="5,3" allowDelay="2000"/>
+   <action name="wait" time= "14500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                      
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="4,2" size="78,30"
+     objclass="113" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="5,2" allowDelay="2000"/>
+   <action name="wait" time= "15500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                       
+   </ScriptObject>
+
+   <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="6,8" size="78,30"
+     objclass="200" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="6,7" allowDelay="2000"/>
+   <action name="wait" time= "16500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+      
+                       
+   </ScriptObject>
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="7,8" size="78,30"
+     objclass="201" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="7,7" allowDelay="2000"/>
+   <action name="wait" time= "17500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                         
+   </ScriptObject>
+
+  <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="8,8" size="78,30"
+     objclass="202" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="8,7" allowDelay="2000"/>
+   <action name="wait" time= "18500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                       
+   </ScriptObject>
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="9,8" size="78,30"
+     objclass="203" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="9,7" allowDelay="2000"/>
+   <action name="wait" time= "19500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                      
+   </ScriptObject>   
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="11,8" size="78,30"
+     objclass="204" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="10,8" allowDelay="2000"/>
+   <action name="wait" time= "20500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                      
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="11,9" size="78,30"
+     objclass="205" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="10,9" allowDelay="2000"/>
+   <action name="wait" time= "21500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                     
+   </ScriptObject>
+   
+   <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="11,10" size="78,30"
+     objclass="206" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="10,10" allowDelay="2000"/>
+   <action name="wait" time= "22500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                    
+   </ScriptObject>
+   
+   <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="9,12" size="78,30"
+     objclass="207" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="9,11" allowDelay="2000"/>
+   <action name="wait" time= "23500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                     
+   </ScriptObject>
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="8,12" size="78,30"
+     objclass="208" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="8,11" allowDelay="2000"/>
+   <action name="wait" time= "24500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                     
+   </ScriptObject>
+         
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="7,12" size="78,30"
+     objclass="209" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="7,11" allowDelay="2000"/>
+   <action name="wait" time= "25500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                  
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="6,12" size="78,30"
+     objclass="210" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="6,11" allowDelay="2000"/>
+   <action name="wait" time= "26500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                     
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="4,10" size="78,30"
+     objclass="211" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="5,10" allowDelay="2000"/>
+   <action name="wait" time= "27500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+      
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="4,9" size="78,30"
+     objclass="212" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="5,9" allowDelay="2000"/>
+   <action name="wait" time= "28500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                    
+   </ScriptObject>
+      
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit01"  pos="4,8" size="78,30"
+     objclass="213" fromStart="true" catchpoint="5"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>
+         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="default">
+   <action name="disappear"/>
+   <action name="transfer" pos0="5,8" allowDelay="2000"/>
+   <action name="wait" time= "29500"/>     
+     <action name="appear" allowDelay="2000" />
+     <action name="wait" time= "1500"/>     
+     <action name="disappear"/>
+     <action name="wait" time= "1000"/>     
+     <action name="suicide"/>
+     </ActionList>
+                  
+   </ScriptObject>   
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="2,2" size="78,30"
+     objclass="10000" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="next">
+   <action name="disappear"/>
+   <action name="wait" time= "31000"/>
+   <action name="create" objclass="100"/>
+   <action name="create" objclass="101"/>     
+   <action name="create" objclass="102"/>     
+   <action name="create" objclass="103"/>     
+   <action name="create" objclass="104"/>     
+   <action name="create" objclass="105"/>     
+   <action name="create" objclass="106"/>
+   <action name="create" objclass="107"/>     
+   <action name="create" objclass="108"/>     
+   <action name="create" objclass="109"/>     
+   <action name="create" objclass="110"/>     
+   <action name="create" objclass="111"/>     
+   <action name="create" objclass="112"/>     
+   <action name="create" objclass="113"/>  
+   <action name="wait" time= "66000"/>
+     <action name="suicide"/>
+     </ActionList>
+     
+     <ActionList name="next" next="next">
+     <action name="wait" time= "58000"/>
+     <action name="suicide"/>
+     </ActionList>      
+   </ScriptObject>   
+
+   
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="3,3" size="78,30"
+     objclass="10001" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="next">
+   <action name="disappear"/>
+   <action name="wait" time= "34000"/>
+   <action name="create" objclass="200"/>
+   <action name="create" objclass="201"/>     
+   <action name="create" objclass="202"/>     
+   <action name="create" objclass="203"/>     
+   <action name="create" objclass="204"/>     
+   <action name="create" objclass="205"/>     
+   <action name="create" objclass="206"/>
+   <action name="create" objclass="207"/>     
+   <action name="create" objclass="208"/>     
+   <action name="create" objclass="209"/>     
+   <action name="create" objclass="210"/>     
+   <action name="create" objclass="211"/>     
+   <action name="create" objclass="212"/>     
+   <action name="create" objclass="213"/>
+   <action name="wait" time= "69000"/>  
+     <action name="suicide"/>
+     </ActionList>
+     
+     <ActionList name="next" next="next">
+     <action name="wait" time= "58000"/>
+     <action name="suicide"/>
+     </ActionList>      
+   </ScriptObject>      
+   
+   
+   <ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="11,11" size="78,30"
+     objclass="10002" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="next">
+   <action name="disappear"/>
+   <action name="wait" time= "67000"/>   
+      <action name="create" objclass="100"/>
+   <action name="create" objclass="101"/>     
+   <action name="create" objclass="102"/>     
+   <action name="create" objclass="103"/>     
+   <action name="create" objclass="104"/>     
+   <action name="create" objclass="105"/>     
+   <action name="create" objclass="106"/>
+   <action name="create" objclass="107"/>     
+   <action name="create" objclass="108"/>     
+   <action name="create" objclass="109"/>     
+   <action name="create" objclass="110"/>     
+   <action name="create" objclass="111"/>     
+   <action name="create" objclass="112"/>     
+   <action name="create" objclass="113"/>  
+     <action name="suicide"/>
+     </ActionList>
+     
+     <ActionList name="next" next="next">
+     <action name="wait" time= "58000"/>
+     <action name="suicide"/>
+     </ActionList>      
+   </ScriptObject>   
+   
+    
+<ScriptObject>
+  <InitInfo
+     type="Mole" image="Game/Rabbit00"  pos="11,10" size="78,30"
+     objclass="10003" fromStart="true" catchpoint="1"
+   />
+
+      <TriggerTable>
+      <time until="180000">
+         <trigger type="default" actionList="default"/>         
+         </time>
+   </TriggerTable>
+   
+   <ActionList name="default" next="next">
+   <action name="disappear"/>
+   <action name="wait" time= "73000"/>   
+      <action name="create" objclass="200"/>
+   <action name="create" objclass="201"/>     
+   <action name="create" objclass="202"/>     
+   <action name="create" objclass="203"/>     
+   <action name="create" objclass="204"/>     
+   <action name="create" objclass="205"/>     
+   <action name="create" objclass="206"/>
+   <action name="create" objclass="207"/>     
+   <action name="create" objclass="208"/>     
+   <action name="create" objclass="209"/>     
+   <action name="create" objclass="210"/>     
+   <action name="create" objclass="211"/>     
+   <action name="create" objclass="212"/>     
+   <action name="create" objclass="213"/>
+     <action name="suicide"/>
+     </ActionList>
+     
+     <ActionList name="next" next="next">
+     <action name="wait" time= "58000"/>
+     <action name="suicide"/>
+     </ActionList>      
+   </ScriptObject>      
+   
+   
+   
+</ScriptObjects>
+</RabbitCatchScript>
+</mapscript>
+
+ 

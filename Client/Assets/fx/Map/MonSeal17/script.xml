@@ -1,0 +1,890 @@
+					
+<mapscript>					
+					
+	<mapscriptoption				
+		bgm="Mp3/M_S_NormalStage"			
+	/>				
+					
+<StageClearScript>					
+<ScriptObjects>					
+					
+<!-- 푸다닥악어1 -->					
+<ScriptObject>					
+					
+	<InitInfo				
+		type="PudadakMon"			
+		image="Game/MonPudadak2"			
+		pos="0,1"			
+		fromStart="true"			
+		class="101"			
+		boss="false"			
+		chatPos="20,80"			
+		gagebarPos="0,60"			
+		CenterBase="20,20"			
+		CollisionSize="22x19"			
+		CollisionBase="5,5"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="20000">			
+			<Trigger type="Default"		ActionList="0"/>
+			<Trigger type="SelfReleased"             ActionList="104"/>		
+			<Trigger type="SelfLocked"            ActionList="105"/>		
+			<Trigger type="SelfDie" 		ActionList="106"/>
+			<Trigger type="FailAction" 		ActionList="107"/>
+		</Time>			
+		<Time until="30000">			
+			<Trigger type="Default"		ActionList="10"/>
+			<Trigger type="SelfReleased"             ActionList="104"/>		
+			<Trigger type="SelfLocked"            ActionList="105"/>		
+			<Trigger type="SelfDie" 		ActionList="106"/>
+			<Trigger type="FailAction" 		ActionList="107"/>
+		</Time>			
+		<Time until="50000">			
+			<Trigger type="Default"		ActionList="0"/>
+			<Trigger type="SelfReleased"             ActionList="104"/>		
+			<Trigger type="SelfLocked"            ActionList="105"/>		
+			<Trigger type="SelfDie" 		ActionList="106"/>
+			<Trigger type="FailAction" 		ActionList="107"/>
+		</Time>			
+		<Time until="60000">			
+			<Trigger type="Default"		ActionList="10"/>
+			<Trigger type="SelfReleased"             ActionList="104"/>		
+			<Trigger type="SelfLocked"            ActionList="105"/>		
+			<Trigger type="SelfDie" 		ActionList="106"/>
+			<Trigger type="FailAction" 		ActionList="107"/>
+		</Time>			
+		<Time until="80000">			
+			<Trigger type="Default"		ActionList="0"/>
+			<Trigger type="SelfReleased"             ActionList="104"/>		
+			<Trigger type="SelfLocked"            ActionList="105"/>		
+			<Trigger type="SelfDie" 		ActionList="106"/>
+			<Trigger type="FailAction" 		ActionList="107"/>
+		</Time>			
+		<Time until="90000">			
+			<Trigger type="Default"		ActionList="10"/>
+			<Trigger type="SelfReleased"             ActionList="104"/>		
+			<Trigger type="SelfLocked"            ActionList="105"/>		
+			<Trigger type="SelfDie" 		ActionList="106"/>
+			<Trigger type="FailAction" 		ActionList="107"/>
+		</Time>			
+		<Time until="120000">			
+			<Trigger type="Default"		ActionList="0"/>
+			<Trigger type="SelfReleased"             ActionList="104"/>		
+			<Trigger type="SelfLocked"            ActionList="105"/>		
+			<Trigger type="SelfDie" 		ActionList="106"/>
+			<Trigger type="FailAction" 		ActionList="107"/>
+		</Time>	
+
+	</TriggerTable>				
+					
+	<ActionList name="0" next="1" >				
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="3"/>			
+		<action name="Say" say01="monseal17Default4" say02="monseal17Default8"/>	
+		<action name="Wait" time="500"/>
+		<action name="Say" say01="monseal17Default16"/>	
+		<action name="Wait" time="500"/>
+	</ActionList>	
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="3"/>			
+		<action name="Say" say01="monseal17Default5" say02="monseal17Default6" say03="" say04="" say05=""/>
+		<action name="pattern" func="free" event="chase" userdist="1" duration="1000"/>
+	</ActionList>				
+					
+	<ActionList name="107" next="1" >				
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="3"/>			
+		<action name="Move" func="absolute" pos="0,1" timeout="4000"/>
+	</ActionList>				
+
+	<ActionList name="10" next="1" >				
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="5"/>			
+		<action name="Say" say01="monseal17Default3"/>			
+		<action name="Wait" time="500"/>			
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="3"/>			
+		<action name="Say" say01="monseal17Default32" say02="monseal17Default12"/>			
+		<action name="CreateObj" class="201" pos="script"/>			
+		<action name="CreateObj" class="202" pos="script"/>			
+		<action name="CreateObj" class="203" pos="script"/>			
+		<action name="CreateObj" class="204" pos="script"/>			
+		<action name="Wait" time="500"/>
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="3"/>			
+		<action name="Wait" time="500"/>
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="3"/>						
+		<action name="Say" say01="monseal17Default14" say02="monseal17Default13"/>			
+		<action name="Wait" time="500"/>
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="3"/>						
+		<action name="Say" say01="monseal17Default33"/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="104" >	
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="monseal17SelfReleased22" say02="monseal17SelfLocked20" say03=""/>	
+		<action name="Pattern" func="free" event="avoid" userdist="3" duration="6000"/>
+	</ActionList>
+					
+	<ActionList name="104" next="1" >				
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4"/>			
+		<action name="Say" say01="monseal17SelfReleased1" say02="" say03=""/>
+		<action name="pattern" func="free" event="chase" userdist="4" duration="10000"/>
+	</ActionList>	
+
+	<ActionList name="106" next="1" >				
+		<action name="Say" say01="monseal17SelfDie31" say02="monseal17SelfDie30"/>			
+	</ActionList>				
+					
+</ScriptObject>					
+
+<!-- 양파몬 소환1-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="5,4"			
+		fromStart="false"			
+		class="201"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="0" >				
+		<action name="SetState" speed="3"/>			
+		<action name="Say" say01="monseal17Default15" say02="monseal17Default17" say03="" say04=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2500"/>			
+	</ActionList>				
+
+	<ActionList name="0" next="0" >				
+		<action name="SetState" speed="2"/>			
+		<action name="Say" say01="monseal17Default6" say02="" say03="" say04="" say05="" say06="" say07=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="0" >				
+		<action name="Say" say01="monseal17SelfDie25" say02="monseal17SelfDie21" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="0" >				
+		<action name="Say" say01="monseal17Die2" say02="" say03="" say04="" say05="" say06=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberDie24" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+					
+<!-- 양파몬 소환2-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="7,4"			
+		fromStart="false"			
+		class="202"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="0" >				
+		<action name="SetState" speed="3"/>			
+		<action name="Say" say01="monseal17Default15" say02="monseal17Default17" say03="" say04=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2500"/>			
+	</ActionList>				
+
+	<ActionList name="0" next="0" >				
+		<action name="SetState" speed="2"/>			
+		<action name="Say" say01="monseal17Default23" say02="" say03="" say04="" say05="" say06="" say07=""/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked11" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="0" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="monseal17SelfDie19" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="0" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+					
+<!-- 양파몬 소환3-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="9,4"			
+		fromStart="false"			
+		class="203"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="0" >				
+		<action name="SetState" speed="3"/>			
+		<action name="Say" say01="monseal17Default15" say02="monseal17Default17" say03="" say04=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2500"/>			
+	</ActionList>				
+
+	<ActionList name="0" next="0" >				
+		<action name="SetState" speed="2"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked11" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="0" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="monseal17SelfDie19" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="0" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+					
+<!-- 양파몬 소환4-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="11,4"			
+		fromStart="false"			
+		class="204"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="0" >				
+		<action name="SetState" speed="3"/>			
+		<action name="Say" say01="monseal17Default15" say02="monseal17Default17" say03="" say04=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2500"/>			
+	</ActionList>				
+
+	<ActionList name="0" next="0" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked11" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="0" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="monseal17SelfDie19" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="0" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+				
+<!-- 양파몬1-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="2,9"			
+		fromStart="true"			
+		class="101"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="Say" say01="monseal17Default27" say02="monseal17Default18" say03="monseal17Default10" say04="" say05="" say06="" say07="" say08=""/>	
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="1" >				
+		<action name="SetState" speed="3"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberDie24" say03="" say04=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+
+<!-- 양파몬2-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="4,10"			
+		fromStart="true"			
+		class="102"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="1" >				
+		<action name="SetState" speed="3"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberDie24" say03="" say04=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+				
+<!-- 양파몬3-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="7,10"			
+		fromStart="true"			
+		class="103"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="Say" say01="monseal17Default27" say02="monseal17Default18" say03="monseal17Default9" say04="" say05="" say06="" say07="" say08=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="1" >				
+		<action name="Say" say01="monseal17Die2" say02="" say03="" say04=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberDie24" say03="" say04=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+					
+<!-- 양파몬4-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="12,9"			
+		fromStart="true"			
+		class="104"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="Say" say01="monseal17Default27" say02="monseal17Default18" say03="" say04="" say05="" say06=""/>			
+		<action name="pattern" func="free" event="chase" userdist="4" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="" say02="monseal17Default28" say03="" say04="" say06="" say07=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="1" >				
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberLocked36" say03="" say04=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+					
+<!-- 양파몬6-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="8,7"			
+		fromStart="true"			
+		class="106"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="4" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17Die2" say02="" say03="" say04="" say06="" say07=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="1" >				
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberLocked36" say03="" say04=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+
+<!-- 양파몬7-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="4,6"			
+		fromStart="true"			
+		class="107"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17Die2" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+	<ActionList name="105" next="1" >				
+		<action name="Say" say01="monseal17Die35" say02="" say03="" say04=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberDie24" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+					
+<!-- 양파몬8-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="2,4"			
+		fromStart="true"			
+		class="108"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="Say" say01="monseal17Default27" say02="monseal17Default18" say03="monseal17Default7" say04="" say05="" say06="" say07="" say08=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="1" >				
+		<action name="SetState" speed="4"/>			
+		<action name="Say" say01="monseal17Die34" say02="" say03="" say04="" say05="" say06=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberDie24" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+	
+<!-- 양파몬9-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="1,6"			
+		fromStart="true"			
+		class="109"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="2"/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="monseal17BomberLocked36" say02="" say03=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17Die2" say02="" say03="" say04="" say05=""/>			
+	</ActionList>				
+	<ActionList name="105" next="1" >				
+		<action name="Say" say01="" say02="" say03="" say04=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="monseal17BomberDie24" say03="" say04="" say05="" say06=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+
+<!-- 양파몬10-->					
+<ScriptObject>					
+	<InitInfo				
+		type="BasicMon"			
+		image="Game/monwood"			
+		pos="12,9"			
+		fromStart="true"			
+		class="110"			
+		boss="false"			
+		chatPos="21,48"			
+		gagebarPos="0,60"			
+		CenterBase="20,19"			
+		CollisionSize="22x19"			
+		CollisionBase="8,10"			
+		life="max=1,anger=0,gagebar=false"			
+		firePos="left=-3,top=-2,right=3,bottom=2"			
+		CollisionAttr="user=1,bomb=0,flames=1"			
+		passType="Box=1,static=1,bomb=1"			
+		lucci="one"			
+	/>				
+					
+	<TriggerTable>				
+		<Time until="120000">			
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 	
+			<Trigger type="SelfDie" 		ActionList="102"/> 
+			<Trigger type="Die" 		ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>			
+	</TriggerTable>				
+					
+	<ActionList name="1" next="1" >				
+		<action name="SetState" speed="3"/>			
+		<action name="pattern" func="free" event="chase" userdist="4" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="103" next="-1" >				
+		<action name="Say" say01="" say02="" say03=""/>			
+	</ActionList>				
+					
+	<ActionList name="102" next="1" >				
+		<action name="Say" say01="monseal17SelfDie29" say02="" say03="" say04=""/>			
+	</ActionList>				
+					
+	<ActionList name="105" next="1" >				
+		<action name="Say" say01="monseal17Die34" say02="" say03="" say04="" say05="" say06=""/>			
+		<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>			
+	</ActionList>				
+					
+	<ActionList name="106" next="-1" >				
+		<action name="Say" say01="monseal17BomberDie26" say02="" say03="" say04=""/>			
+	</ActionList>				
+					
+</ScriptObject>					
+					
+</ScriptObjects>					
+					
+</StageClearScript>					
+					
+</mapscript>								
+ 

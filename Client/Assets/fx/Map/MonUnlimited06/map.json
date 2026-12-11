@@ -1,0 +1,980 @@
+{
+ "version": 1000,
+ "h1": 1,
+ "h2": 4,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  1,
+  4,
+  15,
+  13,
+  4,
+  1,
+  0,
+  0,
+  0,
+  0,
+  60000,
+  22000,
+  0,
+  0,
+  0,
+  0,
+  0,
+  13631
+ ],
+ "spawns": [
+  [
+   5,
+   12
+  ],
+  [
+   9,
+   12
+  ],
+  [
+   1,
+   12
+  ],
+  [
+   13,
+   12
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1237,
+    "object": 1208
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1208
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1208
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1208
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1229,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1228,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1225,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1225,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1224,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1224,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1230,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1226,
+    "object": -1
+   },
+   {
+    "ground": 1227,
+    "object": -1
+   },
+   {
+    "ground": 1231,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   }
+  ],
+  [
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": 1222
+   },
+   {
+    "ground": 1246,
+    "object": -1
+   }
+  ],
+  [
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   },
+   {
+    "ground": 1245,
+    "object": -1
+   },
+   {
+    "ground": 1237,
+    "object": -1
+   }
+  ]
+ ],
+ "after_grid_index": 418,
+ "items": [
+  {
+   "name": "Item/ItemShoe",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemPunch",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemMaxPower",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemHollow",
+   "weight": 0
+  },
+  {
+   "name": "Item/ItemOwl",
+   "weight": 50
+  },
+  {
+   "name": "Item/ItemTurtle0",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemTurtle1",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemAirshipBroken",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemAirship",
+   "weight": 10
+  },
+  {
+   "name": "Item/ItemDart",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemNiddle",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemShield",
+   "weight": 40
+  },
+  {
+   "name": "Item/ItemSensor",
+   "weight": 40
+  },
+  {
+   "name": "Spring",
+   "weight": 40
+  },
+  {
+   "name": "RemoteBomb",
+   "weight": 40
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciGold",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 0
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 0
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [
+  {
+   "name": "Item/ItemFire",
+   "x": 0,
+   "y": 0,
+   "chance": 100
+  },
+  {
+   "name": "Item/ItemFire",
+   "x": 4,
+   "y": 0,
+   "chance": 100
+  },
+  {
+   "name": "Item/ItemFire",
+   "x": 10,
+   "y": 0,
+   "chance": 100
+  },
+  {
+   "name": "Item/ItemFire",
+   "x": 14,
+   "y": 0,
+   "chance": 100
+  }
+ ],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "script_xml": "<mapscript>\r\n\r\n\t<mapscriptoption\r\n\t\tplayTime=\"120000\"\r\n\t\tgameEndWaitTime=\"5000\"\r\n\t\tbgm=\"Mp3/M_S_BossStage\"\r\n\t\tbgmExt01=\"Mp3/M_S_BossStage_Bridge,3000\"\r\n\t\tbgmExt02=\"Mp3/M_S_BossStage_Warnig\"\r\n\t\tclearbonus01=\"500x1\"\r\n\t\tclearbonus02=\"200x1\"\r\n\t\tclearbonus03=\"100x8\"\r\n\t       clearbonus04=\"50x20\"\r\n\t\tclearbonus05=\"20x30\"\r\n\t\tclearbonus06=\"10x50\"\r\n\t/>\r\n\r\n<StageClearScript>\r\n<ScriptObjects>\r\n\r\n<!-- 분신1 -->\r\n  \r\n<ScriptObject>\r\n\t<InitInfo\r\n\t\ttype=\"basicmon\"\r\n\t\timage=\"Game/penguinmon\"\r\n\t\tpos=\"6,3\"\r\n\t\tfromStart=\"0\"\r\n\t\tclass=\"101\"\r\n\t\tboss=\"0\"\r\n\t\tchatPos=\"60,175\"\r\n\t\tgagebarPos=\"19,148\"\r\n\t\tCenterBase=\"60,43\"\r\n\t\tCollisionSize=\"111x60\"\r\n\t\tCollisionBase=\"6,10\"\r\n\t\tlife=\"max=50,anger=1,gagebar=0\"\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\r\n\t\tCollisionAttr=\"user=1,bomb=1,flames=1\"\r\n\t\tpassType=\"Box=0,static=0,bomb=0\"\r\n\t\tlucci=\"many\"\r\n\t/>\r\n\r\n\t<TriggerTable>\r\n\t\t#120초동안 현재의 트리거 테이블 적용\r\n\t\t<Time until=\"120000\">\r\n\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"0\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BossAnger\" \t\tActionList=\"109\"/> \r\n\r\n\t\t</Time>\r\n\t</TriggerTable>\r\n\r\n\r\n\t#현재 Actionlist와 다음 Actionlist설정\r\n\t<ActionList name=\"0\" next=\"1\" >\r\n\r\n\t\t<action name=\"setstate\" speed=\"3\"/>\r\n\t\t<action name=\"Wait\" time=\"300\"/>\r\n\t\t<action name=\"move\" func=\"absolute\" pos=\"3,2\" timeout=\"5000\"/>\r\n\t\t<action name=\"Wait\" time=\"1000\"/>\r\n\t\t<action name=\"turn\" direction=\"down\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss02\"/>\r\n\t\t<action name=\"Wait\" time=\"5000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala6\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala3\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala9\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala8\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\r\n\t<ActionList name=\"1\" next=\"1\" >\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala5\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala12\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala4\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala10\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"105\" next=\"105\" >\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss25\"/>\r\n\t\t<action name=\"Wait\" time=\"30000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"109\" next=\"1\" >\r\n\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\"  duration=\"7000\"/>\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala11\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\"  duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala7\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala1\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\r\n</ScriptObject>\r\n==================================================================\r\n==================================================================\r\n<!-- 분신2 -->\r\n  \r\n<ScriptObject>\r\n\t<InitInfo\r\n\t\ttype=\"basicmon\"\r\n\t\timage=\"Game/penguinmon\"\r\n\t\tpos=\"6,3\"\r\n\t\tfromStart=\"0\"\r\n\t\tclass=\"102\"\r\n\t\tboss=\"0\"\r\n\t\tchatPos=\"60,175\"\r\n\t\tgagebarPos=\"19,148\"\r\n\t\tCenterBase=\"60,43\"\r\n\t\tCollisionSize=\"111x60\"\r\n\t\tCollisionBase=\"6,10\"\r\n\t\tlife=\"max=50,anger=1,gagebar=0\"\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\r\n\t\tCollisionAttr=\"user=1,bomb=1,flames=1\"\r\n\t\tpassType=\"Box=0,static=0,bomb=0\"\r\n\t\tlucci=\"many\"\r\n\t/>\r\n\r\n\t<TriggerTable>\r\n\t\t#120초동안 현재의 트리거 테이블 적용\r\n\t\t<Time until=\"120000\">\r\n\t\t\t\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"0\"/> \r\n\t\t\t<Trigger type=\"Die\" \t\tActionList=\"105\"/> \r\n\t\t\t<Trigger type=\"BossAnger\" \t\tActionList=\"109\"/> \r\n\r\n\t\t</Time>\r\n\t</TriggerTable>\r\n\r\n\r\n\t#현재 Actionlist와 다음 Actionlist설정\r\n\t<ActionList name=\"0\" next=\"1\" >\r\n\t\r\n\t\t<action name=\"setstate\" speed=\"3\"/>\r\n\t\t<action name=\"move\" func=\"absolute\" pos=\"11,2\" timeout=\"5000\"/>\r\n\t\t<action name=\"Wait\" time=\"1000\"/>\r\n\t\t<action name=\"turn\" direction=\"down\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss02\"/>\r\n\t\t<action name=\"Wait\" time=\"5000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala6\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala3\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala9\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala8\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"105\" next=\"105\" >\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss25\"/>\r\n\t\t<action name=\"Wait\" time=\"30000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"1\" next=\"1\" >\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala5\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala12\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala4\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala10\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"109\" next=\"1\" >\r\n\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\"  duration=\"7000\"/>\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala11\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\"  duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala7\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala1\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\r\n\r\n\t\r\n\r\n\r\n</ScriptObject>\r\n==================================================================\r\n==================================================================\r\n<!-- 진짜 황제물개님 -->\r\n  \r\n<ScriptObject>\r\n\t<InitInfo\r\n\t\ttype=\"BossMon2\"\r\n\t\timage=\"Game/Monseal\"\r\n\t\tpos=\"6,4\"\r\n\t\tfromStart=\"1\"\r\n\t\tclass=\"103\"\r\n\t\tboss=\"1\"\r\n\t\tchatPos=\"60,175\"\r\n\t\tgagebarPos=\"19,148\"\r\n\t\tCenterBase=\"60,43\"\r\n\t\tCollisionSize=\"111x60\"\r\n\t\tCollisionBase=\"6,10\"\r\n\t\tlife=\"max=20,anger=6,gagebar=1\"\r\n\t\tfirePos=\"left=-3,top=-2,right=3,bottom=2\"\r\n\t\tCollisionAttr=\"user=1,bomb=1,flames=1\"\r\n\t\tpassType=\"Box=0,static=1,bomb=0\"\r\n\t\tlucci=\"many\"\r\n\t/>\r\n\r\n\t<TriggerTable>\r\n\t\t#120초동안 현재의 트리거 테이블 적용\r\n\t\t<Time until=\"120000\">\r\n\t\t\t\r\n\r\n\t\t\t<Trigger type=\"Default\" \t\tActionList=\"0\"/> \r\n\r\n\t\t\t<Trigger type=\"SelfLocked\" \t\tActionList=\"101\"/> \r\n\t\t\t\r\n\t\t\t<Trigger type=\"BomberLocked\" \tActionList=\"103\"/> \r\n\t\t\t\r\n\t\t\t<Trigger type=\"BossAnger\" \t\tActionList=\"109\"/> \r\n\t\t\t\r\n\t\t\t<Trigger type=\"SelfDamaged\" \tActionList=\"114\"/> \r\n\r\n\t\t</Time>\r\n\t</TriggerTable>\r\n\r\n\r\n\t#현재 Actionlist와 다음 Actionlist설정\r\n\t<ActionList name=\"0\" next=\"1\" >\r\n\t\t<action name=\"setstate\" speed=\"4\"/>\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss09\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss14\"/>\r\n\t\t<action name=\"Wait\" time=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss10\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"Playonly\"  count=\"3\" anitype=\"BeforeAttack\"/>\r\n\t\t<action name=\"createobj\" class=\"101\" pos=\"script\"/>\r\n\t\t<action name=\"createobj\" class=\"102\" pos=\"script\"/>\r\n\t\t<action name=\"wait\" time=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss04\"/>\r\n\t\t<action name=\"Wait\" time=\"500\"/>\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss05\"/>\r\n\t\t<action name=\"Wait\" time=\"500\"/>\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss01\"/>\r\n\t\t<action name=\"Wait\" time=\"1000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss20\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss16\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss03\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss15\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss22\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"Playandwait\"  count=\"3\" anitype=\"BeforeAttack\"/>\r\n\t\t<action name=\"Attack\" func=\"NuclearBomb\" dest=\"pos\" pos01=\"2,6\" power=\"1\"/>\r\n\t\t<action name=\"Attack\" func=\"NuclearBomb\" dest=\"pos\" pos01=\"12,6\" power=\"1\"/>\r\n\t\t<action name=\"Attack\" func=\"NuclearBomb\" dest=\"pos\" pos01=\"7,6\" power=\"1\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"WaitOnly\"  count=\"1\" anitype=\"Attack\" />\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"1\" next=\"1\" >\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss06\"/>\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss07\"/>\t\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"chase\" userdist=\"2\" duration=\"5000~10000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss23\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"Playandwait\"  count=\"3\" anitype=\"BeforeAttack\"/>\r\n\t\t<action name=\"Attack\" func=\"NuclearBomb\" dest=\"random\" power=\"1\"/>\r\n\t\t<action name=\"Attack\" func=\"NuclearBomb\" dest=\"random\" power=\"1\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"WaitOnly\"  count=\"1\" anitype=\"Attack\" />\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"109\" next=\"209\" >\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss18\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"PlayAndWait\"  count=\"1\" anitype=\"angry\" />\r\n\t\t<action name=\"setstate\" speed=\"6\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss11\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss08\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t</ActionList>\r\n\r\n\t<ActionList name=\"209\" next=\"209\" >\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss12\"/>\r\n\t\t<action name=\"setstate\" speed=\"4\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss19\"/>\r\n\t\t<action name=\"setstate\" speed=\"6\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala2\"/>\r\n\t\t<action name=\"setstate\" speed=\"6\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss24\"/>\r\n\t\t<action name=\"SetState\" collisionSize=\"58x111\" CollisionBase=\"32,5\" CenterBase=\"60,43\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"PlayAndWait\"  count=\"1\" anitype=\"BeforeAttack2\"/>\r\n\t\t<action name=\"Attack\" func=\"roll\" speed=\"10\" destType=\"relative\"  dest=\"4\"/>\r\n\t\t<action name=\"Attack\" func=\"roll\" speed=\"10\" destType=\"relative\"  dest=\"-8\"/>\r\n\t\t<action name=\"Attack\" func=\"roll\" speed=\"10\" destType=\"relative\"  dest=\"4\"/>\r\n\t\t<action name=\"SetState\" collisionSize=\"111x60\" CollisionBase=\"6,10\" CenterBase=\"60,43\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"WaitOnly\"  count=\"1\" anitype=\"Attack2\" />\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss12\"/>\r\n\t\t<action name=\"setstate\" speed=\"4\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss19\"/>\r\n\t\t<action name=\"setstate\" speed=\"6\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06generala2\"/>\r\n\t\t<action name=\"setstate\" speed=\"6\"/>\r\n\t\t<action name=\"pattern\" func=\"free\" event=\"none\" duration=\"2000\"/>\r\n\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss24\"/>\r\n\t\t<action name=\"SetState\" collisionSize=\"58x111\" CollisionBase=\"32,5\" CenterBase=\"60,43\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"PlayAndWait\"  count=\"1\" anitype=\"BeforeAttack2\"/>\r\n\t\t<action name=\"Attack\" func=\"roll\" speed=\"10\" destType=\"relative\"  dest=\"-4\"/>\r\n\t\t<action name=\"Attack\" func=\"roll\" speed=\"10\" destType=\"relative\"  dest=\"8\"/>\r\n\t\t<action name=\"Attack\" func=\"roll\" speed=\"10\" destType=\"relative\"  dest=\"-4\"/>\r\n\t\t<action name=\"SetState\" collisionSize=\"111x60\" CollisionBase=\"6,10\" CenterBase=\"60,43\"/>\r\n\t\t<action name=\"PlayAnim\" func=\"WaitOnly\"  count=\"1\" anitype=\"Attack2\" />\r\n\r\n\t</ActionList>\r\n\r\n<ActionList name=\"101\" next=\"101\" >\r\n\t\t#대사 설정\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss17\"/>\r\n</ActionList>\r\n\r\n<ActionList name=\"103\" next=\"-1\" >\r\n\t\t#대사 설정\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss13\"/>\r\n</ActionList>\r\n\r\n<ActionList name=\"114\" next=\"-1\" >\r\n\t\t<action name=\"Say\" say01=\"monunlimited06boss21\"/>\r\n\t\t<action name=\"Attack\" func=\"NuclearBomb\" dest=\"random\" power=\"1\"/>\r\n</ActionList>\r\n\r\n\r\n</ScriptObject>\r\n==================================================================\r\n==================================================================\r\n\r\n\r\n</ScriptObjects>\r\n</StageClearScript>\r\n</mapscript>\r\n\u0000",
+ "bgm": "fx/MP3/M_S_BossStage/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/M_S_BossStage/sound.ogg",
+  "bgmExt01": "fx/MP3/M_S_BossStage_Bridge/sound.ogg",
+  "bgmExt01_delay_ms": 3000,
+  "bgmExt02": "fx/MP3/M_S_BossStage_Warnig/sound.ogg"
+ },
+ "mask": 2887496704
+}

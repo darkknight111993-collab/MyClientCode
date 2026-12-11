@@ -1,0 +1,1209 @@
+<mapscript>
+	<StageClearScript>
+	<ScriptObjects>
+
+<!--꼬마몬스터01-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+
+		<Time until="15000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="22000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="55000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="62000">
+			<Trigger ActionList="2" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA39" say01="NPpen29GeneralA11" say02="NPpen29GeneralA24" say03="" say04="" say05=""/>
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA19" say01="NPpen29GeneralA17" say02="" say03="" say04=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="15000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA3"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA34"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="2" next="0">
+			<Action name="say" say00="NPpen29GeneralA4"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA35"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA33" />
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA18"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="chase" userDist="1" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA23"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA5"/>
+			<Action name="setState" speed="4"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="none" func="line"/>
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+<!--꼬마몬스터02-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,9" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+
+		<Time until="15000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="22000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="55000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="62000">
+			<Trigger ActionList="2" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA39" say01="NPpen29GeneralA11" say02="NPpen29GeneralA24" say03="" say04="" say05=""/>
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA19" say01="NPpen29GeneralA17" say02="" say03="" say04=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="15000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA3"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA34"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="2" next="0">
+			<Action name="say" say00="NPpen29GeneralA4"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA35"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA33" />
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA18"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="chase" userDist="1" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA23"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA5"/>
+			<Action name="setState" speed="4"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="none" func="line"/>
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+
+
+<!--꼬마몬스터03-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,3" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+
+		<Time until="15000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="22000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="55000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="62000">
+			<Trigger ActionList="2" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA39" say01="NPpen29GeneralA11" say02="NPpen29GeneralA24" say03="" say04="" say05=""/>
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA19" say01="NPpen29GeneralA17" say02="" say03="" say04=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="15000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA3"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA34"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="2" next="0">
+			<Action name="say" say00="NPpen29GeneralA4"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA35"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA33" />
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA18"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="chase" userDist="1" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA23"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA5"/>
+			<Action name="setState" speed="4"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="none" func="line"/>
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+
+
+<!--꼬마몬스터04-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,3" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+
+		<Time until="15000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="22000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="55000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="62000">
+			<Trigger ActionList="2" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA39" say01="NPpen29GeneralA11" say02="NPpen29GeneralA24" say03="" say04="" say05=""/>
+			<Action name="setState" speed="2"/>
+			<Action name="pattern" duration="5000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA19" say01="NPpen29GeneralA17" say02="" say03="" say04=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="15000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA3"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA34"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="2" next="0">
+			<Action name="say" say00="NPpen29GeneralA4"/>
+			<Action name="setState" speed="5"/>
+			<Action name="pattern" duration="4000" event="chase" userDist="5" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA35"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="3000" event="none" func="line"/>
+		</ActionList>
+
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA33" />
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA18"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="chase" userDist="1" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA23"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA5"/>
+			<Action name="setState" speed="4"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="none" func="line"/>
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+
+
+<!--겁쟁이몬스터01-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,0" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+		<Time until="12000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA7" say01="NPpen29GeneralA8"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA10" say01="NPpen29GeneralA9"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA26"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA28"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="5000" event="none" func="free" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA12"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+
+<!--겁쟁이몬스터02-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,0" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+		<Time until="12000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA7" say01="NPpen29GeneralA8"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA10" say01="NPpen29GeneralA9"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA26"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA28"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="5000" event="none" func="free" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA12"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+<!--겁쟁이몬스터03-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="4,12" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+		<Time until="12000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA7" say01="NPpen29GeneralA8"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA10" say01="NPpen29GeneralA9"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA26"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA28"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="5000" event="none" func="free" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA12"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+<!--겁쟁이몬스터04-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,12" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+		<Time until="12000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="104" Type="selfDie"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA7" say01="NPpen29GeneralA8"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA10" say01="NPpen29GeneralA9"/>
+			<Action name="pattern" duration="2000" event="none" func="free"/>
+		</ActionList>
+
+		<ActionList name="104" next="-1">
+			<Action name="say" say00="NPpen29GeneralA32"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA26"/>
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA28"/>
+			<Action name="setState" speed="1"/>
+			<Action name="pattern" duration="5000" event="none" func="free" />
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA12"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="3000" event="chase" userDist="5" func="free" />
+			<Action name="setState" anger="false" />
+		</ActionList>
+	</ScriptObject>
+
+
+<!--형님몬스터01-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false"
+			centerBase="20,19"
+			chatPos="21,48"
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,5" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+		<Time until="20000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="30000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA27" say01="NPpen29GeneralA1" say02="" say03=""/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA38" say01="NPpen29GeneralA36" say02=""/>
+			<action name="Wait" time="2000"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA22"/>
+			<Action name="setState" anger="true" />
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA31"/>
+			<Action name="setState" anger="false" />
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA37"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA30" say01="NPpen29GeneralA21" say02="NPpen29GeneralA25"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA15" say01="NPpen29GeneralA13"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA6" say01="NPpen29GeneralA29" say02=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA14"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="chase" userDist="1" func="line" />
+		</ActionList>
+	</ScriptObject>
+
+<!--형님몬스터02-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false"
+			centerBase="20,19"
+			chatPos="21,48"
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,7" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+		<Time until="20000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="30000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA27" say01="NPpen29GeneralA1" say02="" say03=""/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA38" say01="NPpen29GeneralA36" say02=""/>
+			<action name="Wait" time="2000"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA22"/>
+			<Action name="setState" anger="true" />
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA31"/>
+			<Action name="setState" anger="false" />
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA37"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA30" say01="NPpen29GeneralA21" say02="NPpen29GeneralA25"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA15" say01="NPpen29GeneralA13"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA6" say01="NPpen29GeneralA29" say02=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA14"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="chase" userDist="1" func="line" />
+		</ActionList>
+	</ScriptObject>
+
+<!--형님몬스터03-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false"
+			centerBase="20,19"
+			chatPos="21,48"
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,5" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+		<Time until="20000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="30000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA27" say01="NPpen29GeneralA1" say02="" say03=""/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA38" say01="NPpen29GeneralA36" say02=""/>
+			<action name="Wait" time="2000"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA16"/>
+			<Action name="setState" anger="true" />
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA2"/>
+			<Action name="setState" anger="false" />
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA20"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA30" say01="NPpen29GeneralA21" say02="NPpen29GeneralA25"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA15" say01="NPpen29GeneralA13"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA6" say01="NPpen29GeneralA29" say02=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA14"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="chase" userDist="1" func="line" />
+		</ActionList>
+	</ScriptObject>
+
+<!--형님몬스터04-->
+	<ScriptObject>
+		<InitInfo 
+			boss="false"
+			centerBase="20,19"
+			chatPos="21,48"
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,7" 
+			type="iceMon"
+		/>
+
+		<TriggerTable>
+
+		<Time until="20000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="30000">
+			<Trigger ActionList="1" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="103" Type="bomberLocked"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+		</TriggerTable>
+
+
+		<ActionList name="0" next="0">
+			<Action name="say" say00="NPpen29GeneralA27" say01="NPpen29GeneralA1" say02="" say03=""/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA38" say01="NPpen29GeneralA36" say02=""/>
+			<action name="Wait" time="2000"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="12000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="1" next="0">
+			<Action name="say" say00="NPpen29GeneralA16"/>
+			<Action name="setState" anger="true" />
+			<Action name="setState" speed="6"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="free"/>
+			<Action name="say" say00="NPpen29GeneralA2"/>
+			<Action name="setState" anger="false" />
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+			<Action name="say" say00="NPpen29GeneralA20"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="3000" event="chase" userDist="4" func="line"/>
+		</ActionList>
+
+		<ActionList name="103" next="-1">
+			<Action name="say" say00="NPpen29GeneralA30" say01="NPpen29GeneralA21" say02="NPpen29GeneralA25"/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="105" next="-1">
+			<Action name="say" say00="NPpen29GeneralA15" say01="NPpen29GeneralA13"/>
+			<Action name="setState" speed="4"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="106" next="-1">
+			<Action name="say" say00="NPpen29GeneralA6" say01="NPpen29GeneralA29" say02=""/>
+			<Action name="setState" speed="3"/>
+			<Action name="pattern" duration="5000" event="none" func="line"/>
+		</ActionList>
+
+		<ActionList name="111" next="-1">
+			<Action name="say" say00="NPpen29GeneralA14"/>
+			<Action name="setState" speed="6"/>
+			<Action name="setState" anger="true" />
+			<Action name="pattern" duration="10000" event="chase" userDist="1" func="line" />
+		</ActionList>
+	</ScriptObject>
+
+	</ScriptObjects>
+	</StageClearScript>
+	</mapscript>
+
+ 

@@ -1,0 +1,310 @@
+<MonsterInfo>
+  #대왕문어
+  
+  # 몬스터 기본 정보 설정
+  <InitInfo boss="true" 
+	hide ="true"
+    centerBase="60,39" 
+    chatPos="60,195" 
+    class="101" 
+    collisionAttr="user=1,bomb=1,flames=1" 
+    collisionBase="6,10" 
+    collisionSize="111x68" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="19,181" 
+    image="Game/BigMonster" 
+    life="Max=2000,Anger=60,gageBar=1" 
+    defence="25"
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="0,0" 
+    damage="100"
+    exp = "100"
+    damageshow="true"
+    type="bossMon1"
+	NoInfluenceGameEnd='1'
+  />
+
+  # MonLevel = 1에서 등장시 능력치
+  <MonLevel value="1">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=4500,Anger=900,gageBar=1" defence="0" exp="10" damage="103"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=4800,Anger=960,gageBar=1" defence="25" exp="20" damage="109"
+      />     
+    </Difficulty>   
+  
+  </MonLevel>
+  
+  # MonLevel = 2에서 등장시 능력치
+  <MonLevel value="2">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=5100,Anger=1020,gageBar=1" defence="25" exp="40" damage="116"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=5400,Anger=1080,gageBar=1" defence="25" exp="50" damage="123"
+      />     
+    </Difficulty>   
+   
+  </MonLevel>
+  
+  # MonLevel = 3에서 등장시 능력치
+  <MonLevel value="3">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=5700,Anger=1140,gageBar=1" defence="25" exp="70" damage="130"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=6000,Anger=1200,gageBar=1" defence="25" exp="80" damage="138"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=6300,Anger=1260,gageBar=1" defence="25" exp="100" damage="145"
+      />     
+    </Difficulty>     
+  
+  </MonLevel>
+  
+  # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="4">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=7700,Anger=1925,gageBar=1" defence="64" exp="120" damage="204"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=8960,Anger=2240,gageBar=1" defence="66" exp="140" damage="215"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=9800,Anger=2450,gageBar=1" defence="68" exp="160" damage="230"
+      />     
+    </Difficulty>   
+     # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=11000,Anger=3095,gageBar=1" defence="79" exp="240" damage="255"
+      />     
+    </Difficulty> 	
+  </MonLevel>
+  
+    # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="5">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=7500,Anger=1500,gageBar=1" defence="25" exp="180" damage="176"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=7800,Anger=1560,gageBar=1" defence="25" exp="200" damage="183"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=8100,Anger=1620,gageBar=1" defence="25" exp="220" damage="191"
+      />     
+    </Difficulty>     
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=8400,Anger=1680,gageBar=1" defence="25" exp="240" damage="199"
+      />     
+    </Difficulty>   
+  </MonLevel>
+  
+    # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="6">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=8700,Anger=1740,gageBar=1" defence="25" exp="280" damage="270"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=9000,Anger=1800,gageBar=1" defence="25" exp="300" damage="215"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=9300,Anger=1860,gageBar=1" defence="25" exp="340" damage="223"
+      />     
+    </Difficulty>     
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=9600,Anger=1920,gageBar=1" defence="25" exp="360" damage="231"
+      />     
+    </Difficulty>   
+  </MonLevel>
+  
+    # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="7">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=9900,Anger=1980,gageBar=1" defence="25" exp="400" damage="240"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=10200,Anger=2040,gageBar=1" defence="25" exp="440" damage="248"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=10500,Anger=2100,gageBar=1" defence="25" exp="480" damage="260"
+      />     
+    </Difficulty>     
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=10800,Anger=2160,gageBar=1" defence="25" exp="520" damage="272"
+      />     
+    </Difficulty>   
+  </MonLevel>
+  
+    # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="8">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=11100,Anger=2220,gageBar=1" defence="25" exp="560" damage="284"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=11400,Anger=2280,gageBar=1" defence="25" exp="600" damage="297"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=11700,Anger=2340,gageBar=1" defence="25" exp="660" damage="310"
+      />     
+    </Difficulty>     
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=12000,Anger=2400,gageBar=1" defence="25" exp="720" damage="323"
+      />     
+    </Difficulty>   
+  </MonLevel>
+  
+    # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="9">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=12300,Anger=2460,gageBar=1" defence="25" exp="800" damage="336"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=12600,Anger=2520,gageBar=1" defence="25" exp="880" damage="350"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=12900,Anger=2580,gageBar=1" defence="25" exp="960" damage="364"
+      />     
+    </Difficulty>     
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=13200,Anger=2640,gageBar=1" defence="25" exp="1040" damage="378"
+      />     
+    </Difficulty>   
+  </MonLevel>
+  
+    # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="10">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=13500,Anger=2700,gageBar=1" defence="25" exp="1140" damage="392"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=13800,Anger=2760,gageBar=1" defence="25" exp="1240" damage="407"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=139500,Anger=2790,gageBar=1" defence="25" exp="1300" damage="413"
+      />     
+    </Difficulty>     
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=14100,Anger=2820,gageBar=1" defence="25" exp="1340" damage="422"
+      />     
+    </Difficulty>   
+  </MonLevel>
+  
+    # MonLevel = 4에서 등장시 능력치
+  <MonLevel value="11">  
+    # easy 난이도
+    <Difficulty value="0">
+      <OverrideInitInfo
+        pos="0,0" life="Max=14250,Anger=2850,gageBar=1" defence="25" exp="1400" damage="430"
+      />        
+    </Difficulty>   
+    # normal 난이도
+    <Difficulty value="1">
+      <OverrideInitInfo
+        pos="0,0" life="Max=14400,Anger=2880,gageBar=1" defence="25" exp="1460" damage="437"
+      />     
+    </Difficulty>   
+    # hard 난이도
+    <Difficulty value="2">
+      <OverrideInitInfo
+        pos="0,0" life="Max=14550,Anger=2910,gageBar=1" defence="25" exp="1520" damage="444"
+      />     
+    </Difficulty>     
+    # very hard 난이도
+    <Difficulty value="3">
+      <OverrideInitInfo
+        pos="0,0" life="Max=14700,Anger=2940,gageBar=1" defence="25" exp="1580" damage="453"
+      />     
+    </Difficulty>   
+  </MonLevel>
+
+</MonsterInfo>

@@ -1,0 +1,24 @@
+<MonAction>
+  <TriggerTable>
+    <Time until="120000">
+ 	<Trigger ActionList="1" Type="default"/>
+ 	<Trigger ActionList="107" Type="selfdamaged"/>
+	<Trigger Type="selfDie"	ActionList="120" />
+    </Time>
+  </TriggerTable>
+  
+  <ActionList name="1" next="1">
+    <Action name="setState" speed="3"/>
+    <Action duration="120000" event="chase" func="free" name="pattern" userDist="5"/>
+  </ActionList>
+  
+  <ActionList name="107" next="1">
+    <Action name="wait" time="1000"/>
+    <Action duration="3000" event="chase" func="free" name="pattern" userDist="5"/>
+  </ActionList>
+
+		<ActionList name="120" next="-1">
+			<Action name="createObj" pos="script"/>
+		</ActionList>
+  
+</MonAction>

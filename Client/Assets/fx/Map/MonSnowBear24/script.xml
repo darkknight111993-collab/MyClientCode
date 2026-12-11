@@ -1,0 +1,973 @@
+<mapscript>
+
+<mapscriptoption 
+	skilltablename="rpg/SnowBallSkillTable"
+	playTime="180000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_Snow_BossStage"
+	bgmExt01="Mp3/M_Snow_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_Snow_BossStage_Warning"  	
+	clearbonus01="200x2"
+	clearbonus02="100x10"
+	clearbonus03="20x30"
+	clearbonus04="10x40"
+ />
+
+<PuzzleBoxScript >
+	<PuzzleBox index = "0" >
+		<Box target="14,0" BoxPos="13,0" />
+		<Box target="0,12" BoxPos="0,11" />
+	</PuzzleBox>
+</PuzzleBoxScript>
+
+<MapItemConfig>
+	<ItemSkillAttrTable>
+		<Item name="SnowBigBall" SkillName="BigSnowBall" SkillLevel=1 image="Item/ItemBigSnowBall"/>
+	</ItemSkillAttrTable>
+
+	<GameMapItemAttrTable>
+		<Item name="Item/ItemRoller" image="Item/FigureSkate"/>
+	</GameMapItemAttrTable>
+
+</MapItemConfig>
+
+<StageClearScript>
+<ScriptObjects>
+
+#중간보스 설곰
+<ScriptObject>
+
+#인잇인포는 그대로 사용
+	<InitInfo boss="false" 
+		centerBase="60,39" 
+		chatPos="60,195" 
+		class="1001" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="6,10" 
+		collisionSize="111x68" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="19,181" 
+		image="Game/MonSnowBear"
+		life="Max=35,Anger=10,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=0" 
+		pos="7,5" 
+		type="snowbear"
+
+	/>
+
+	<TriggerTable>
+
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDamaged"	ActionList="10"/>
+			<Trigger Type="bossAnger"		ActionList="11"/>
+			<Trigger Type="bomberDie" 	ActionList="13"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="1"/>
+		<Action name="say" say00="MonSnowBear24default01"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="move" func="absolute2" pos="4,5" timeout="8000"/>
+		<Action name="move" func="absolute2" pos="10,5" timeout="8000"/>
+		<Action name="say" say00="MonSnowBear24default02" say01="MonSnowBear24default05"/>
+	</ActionList>
+
+
+	<ActionList name="2" next="3">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="MonSnowBear24default07" say01="MonSnowBear24default04" say02="MonSnowBear24default03"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+	</ActionList>
+
+
+	<ActionList name="3" next="4">
+		<Action name="move" func="absolute2" pos="7,5" timeout="5000"/>
+		<Action name="move" func="absolute2" pos="4,5" timeout="8000"/>
+		<Action name="move" func="absolute2" pos="10,5" timeout="8000"/>
+		<Action name="say" say00=""/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="4" next="4">
+		<Action name="say" say00="MonSnowBear24default06"/>
+		<Action name="setState" speed="4"/>
+	</ActionList>
+
+
+	<ActionList name="10" next="-1">
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="11" next="-1">
+	<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+
+		<Action name="say" say00=""/>
+		<Action name="setState" speed="3"/>
+		
+		# 분노 후, 눈덩이 떨구기 
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="fallingrocksnow" name="attack" pos00="3,9" power="1" stuntime="5000"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		# 자유이동
+		<Action name="move" func="absolute2" pos="6,6" timeout="5000"/>
+
+	</ActionList>
+
+	<ActionList name="13" next="-1">
+	</ActionList>
+
+</ScriptObject>
+
+#소환 투명몬1
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1000" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="1001"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="wait" time="2000"/>
+		<action name="CreateObj" class="1002" pos00="7,5"/>
+		<Action name="DestroyBox" Pos="0,12"/>
+		<Action name="DestroyBox" Pos="14,0"/>
+		<Action name="wait" time="1000"/>
+		<Action name="DestroyBox" Pos="2,2"/>
+		<Action name="DestroyBox" Pos="3,2"/>
+		<Action name="DestroyBox" Pos="4,2"/>
+		<Action name="DestroyBox" Pos="5,2"/>
+		<Action name="DestroyBox" Pos="6,2"/>
+		<Action name="DestroyBox" Pos="7,2"/>
+		<Action name="DestroyBox" Pos="8,2"/>
+		<Action name="DestroyBox" Pos="9,2"/>
+		<Action name="DestroyBox" Pos="10,2"/>
+		<Action name="DestroyBox" Pos="11,2"/>
+		<Action name="DestroyBox" Pos="12,2"/>
+		<Action name="DestroyBox" Pos="12,3"/>
+		<Action name="DestroyBox" Pos="12,4"/>
+		<Action name="DestroyBox" Pos="12,5"/>
+		<Action name="DestroyBox" Pos="12,6"/>
+		<Action name="DestroyBox" Pos="12,7"/>
+		<Action name="DestroyBox" Pos="12,8"/>
+		<Action name="DestroyBox" Pos="12,9"/>
+		<Action name="DestroyBox" Pos="12,10"/>
+		<Action name="DestroyBox" Pos="11,10"/>
+		<Action name="DestroyBox" Pos="10,10"/>
+		<Action name="DestroyBox" Pos="9,10"/>
+		<Action name="DestroyBox" Pos="8,10"/>
+		<Action name="DestroyBox" Pos="7,10"/>
+		<Action name="DestroyBox" Pos="6,10"/>
+		<Action name="DestroyBox" Pos="5,10"/>
+		<Action name="DestroyBox" Pos="4,10"/>
+		<Action name="DestroyBox" Pos="3,10"/>
+		<Action name="DestroyBox" Pos="2,10"/>
+		<Action name="DestroyBox" Pos="2,9"/>
+		<Action name="DestroyBox" Pos="2,8"/>
+		<Action name="DestroyBox" Pos="2,7"/>
+		<Action name="DestroyBox" Pos="2,6"/>
+		<Action name="DestroyBox" Pos="2,5"/>
+		<Action name="DestroyBox" Pos="2,4"/>
+		<Action name="DestroyBox" Pos="2,3"/>
+		<Action name="DestroyBox" Pos="2,2"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+	
+#보스 폭군설곰
+<ScriptObject>
+
+	<InitInfo boss="true" 
+		centerBase="60,39" 
+		chatPos="60,195" 
+		class="1002" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="6,10" 
+		collisionSize="111x68" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" 
+		gagebarpos="19,181" 
+		image="Game/MonSnowBear"
+		life="Max=95,Anger=50,gageBar=1" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=0" 
+		pos="7,5" 
+		type="snowbear"
+
+	/>
+
+	<TriggerTable>
+
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDamaged"	ActionList="10"/>
+			<Trigger Type="bossAnger"		ActionList="11"/>
+			<Trigger Type="SelfDie" 		ActionList="100"/>
+			<Trigger Type="bomberDie" 	ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="3000"/>
+		<Action name="say" say00=""/>
+
+		<Action name="setstate" speed="3"/>
+		<Action name="pattern" func="free" event="none" duration="3000"/>
+
+		<Action name="say" say00=""/>
+		<Action name="move" func="absolute2" pos="3,2" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="11,2" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="11,10" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="11,2" timeout="3000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="3"/>
+
+		<Action name="say" say00="monsnowbear24default03"/>
+
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+
+		<Action name="say" say00="monsnowbear24default04"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+
+		<Action name="say" say00="monsnowbear24default05"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+	</ActionList>
+
+	<ActionList name="2" next="3">
+		<Action name="setstate" speed="3"/>
+		<action name="pattern" func="free" event="none" userDist="3" duration="3000"/>
+		<Action name="wait" time="1000"/>
+
+		# 분노 전, 눈덩이 떨구기 
+		<Action name="say" say00="monsnowbear24default06"/>
+
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="fallingrocksnow" name="attack" pos00="4,3" power="1" stuntime="5000"/>
+
+		<Action name="wait" time="500"/>
+
+		<Action name="say" say00="monsnowbear24default07"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+	</ActionList>
+
+
+	<ActionList name="3" next="4">
+		<Action name="wait" time="1000"/>
+
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action name="say" say00="monsnowbear24default08"/>
+
+		<Action name="setState" speed="4"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<Action name="move" func="absolute2" pos="11,2" timeout="1000"  event="none" duration="1000"/>
+
+		<Action name="say" say00="monsnowbear24default09"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<Action name="move" func="absolute2" pos="8,2" timeout="1000"  event="none" duration="1000"/>
+
+		<Action name="say" say00="monsnowbear24default10"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<Action name="move" func="absolute2" pos="8,6" timeout="1000"  event="none" duration="1000"/>
+
+		<Action name="say" say00="monsnowbear24default11"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<Action name="move" func="absolute2" pos="11,2" timeout="1000"  event="none" duration="1000"/>
+	</ActionList>
+
+	<ActionList name="4" next="4">
+		<Action name="setstate" speed="2"/>
+
+		<Action name="say" say00="monsnowbear24default13"/>
+		<Action name="move" func="absolute2" pos="11,10" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="8,10" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="8,2" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="11,2" timeout="3000"/>
+
+		# 분노 전, 눈덩이 떨구기 
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+
+		<Action name="say" say00="monsnowbear24default06"/>
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="fallingrocksnow" name="attack" pos00="4,3" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="10,8" power="1" stuntime="5000"/>
+
+		<Action name="say" say00="monsnowbear24default12"/>
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="fallingrocksnow" name="attack" pos00="4,3" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="10,8" power="1" stuntime="5000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+	</ActionList>
+
+
+	<ActionList name="10" next="-1">
+		<Action name="say" say00="monsnowbear24SelfDamaged01" say01="monsnowbear24SelfDamaged02" say02="monsnowbear24SelfDamaged03" say03="monsnowbear24SelfDamaged04" say04="monsnowbear24SelfDamaged05" />
+	</ActionList>
+
+
+	<ActionList name="11" next="12">
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+		<Action name="say" say00="monsnowbear24bossAnger01"/>
+
+		<action name="pattern" func="free" event="none" duration="1000"/>
+
+		<Action name="say" say00="monsnowbear24bossAnger07" say01=""/>
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<action name="Attack" func="directattack" speed="7" destType="relative"  dest="10" direction="right"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		<action name="pattern" func="free" event="none" duration="2000"/>
+
+		<Action anitype="BeforeAttack2" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action name="say" say00="monsnowbear24bossAnger03" say01=""/>
+		<action name="Attack" func="directattack" speed="7" destType="relative"  dest="10" direction="left"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		<action name="pattern" func="free" event="none" duration="3000"/>
+	</ActionList>
+
+
+	<ActionList name="12" next="12">
+
+		# 분노 후, 눈덩이 떨구기 
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+
+		<Action name="say" say00="monsnowbear24bossAnger04" say01=""/>
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="fallingrocksnow" name="attack" pos00="3,2" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="11,10" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="2,10" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="11,2" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="7,5" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="8,4" power="1" stuntime="5000"/>
+		<Action func="fallingrocksnow" name="attack" pos00="11,5" power="1" stuntime="5000"/>
+
+		<Action name="wait" time="1000"/>
+		<Action name="say" say00="monsnowbear24bossAnger05" say01="monsnowbear24bossAnger06"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+
+		<action name="pattern" func="free" event="none" duration="1000"/>
+
+		# 돌진->팔공격
+		<Action name="say" say00="monsnowbear24bossAnger07" say01=""/>
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action name="say" say00="monsnowbear24bossAnger02" say01=""/>
+		<action name="Attack" func="directattack" speed="6" destType="relative"  dest="10" direction="left"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+		<action name="pattern" func="free" event="none" duration="3000"/>
+
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="say" say00="monsnowbear24bossAnger08" say01="" say02="" say03=""/>
+		<Action name="setState" speed="5"/>
+		<Action name="move" func="absolute2" pos="10,3" timeout="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="monsnowbear24SelfDie01" say01="monsnowbear24SelfDie02" say02="monsnowbear24SelfDie03" say03="monsnowbear24SelfDie04"/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say00="monsnowbear24bomberDie01" say01="" say02="monsnowbear24bomberDie02"/>
+	</ActionList>
+
+</ScriptObject>
+
+#퍼즐 투명몬 8001
+      <ScriptObject>
+		<InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="8001" 
+		collisionAttr="user=0,bomb=0,flames=0" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="14,0" listenpuzzle ="0"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+		<Trigger Type="puzzlebox" ActionList="100"/> 
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="say" say00=""/>	
+		<Action name="DestroyBox" Pos="1,0"/>
+		<Action name="DestroyBox" Pos="2,0"/>
+		<Action name="DestroyBox" Pos="3,0"/>
+		<Action name="DestroyBox" Pos="4,0"/>
+		<Action name="DestroyBox" Pos="5,0"/>
+		<Action name="DestroyBox" Pos="6,0"/>
+		<Action name="DestroyBox" Pos="7,0"/>
+		<Action name="DestroyBox" Pos="8,0"/>
+		<Action name="DestroyBox" Pos="9,0"/>
+		<Action name="DestroyBox" Pos="10,0"/>
+		<Action name="DestroyBox" Pos="11,0"/>
+		<Action name="DestroyBox" Pos="14,1"/>
+		<Action name="DestroyBox" Pos="14,2"/>
+		<Action name="DestroyBox" Pos="14,3"/>
+		<Action name="DestroyBox" Pos="14,4"/>
+		<Action name="DestroyBox" Pos="14,5"/>
+		<Action name="DestroyBox" Pos="14,6"/>
+		<Action name="DestroyBox" Pos="14,7"/>
+		<Action name="DestroyBox" Pos="14,8"/>
+		<Action name="DestroyBox" Pos="14,9"/>
+		<Action name="DestroyBox" Pos="14,10"/>
+		<Action name="DestroyBox" Pos="14,11"/>
+		<Action name="DestroyBox" Pos="13,12"/>
+		<Action name="DestroyBox" Pos="12,12"/>
+		<Action name="DestroyBox" Pos="11,12"/>
+		<Action name="DestroyBox" Pos="10,12"/>
+		<Action name="DestroyBox" Pos="9,12"/>
+		<Action name="DestroyBox" Pos="8,12"/>
+		<Action name="DestroyBox" Pos="7,12"/>
+		<Action name="DestroyBox" Pos="6,12"/>
+		<Action name="DestroyBox" Pos="5,12"/>
+		<Action name="DestroyBox" Pos="4,12"/>
+		<Action name="DestroyBox" Pos="3,12"/>
+		<Action name="DestroyBox" Pos="2,12"/>
+		<Action name="DestroyBox" Pos="1,12"/>
+		<Action name="DestroyBox" Pos="0,9"/>
+		<Action name="DestroyBox" Pos="0,8"/>
+		<Action name="DestroyBox" Pos="0,7"/>
+		<Action name="DestroyBox" Pos="0,6"/>
+		<Action name="DestroyBox" Pos="0,5"/>
+		<Action name="DestroyBox" Pos="0,4"/>
+		<Action name="DestroyBox" Pos="0,3"/>
+		<Action name="DestroyBox" Pos="0,2"/>
+		<Action name="DestroyBox" Pos="0,1"/>
+		<Action name="wait" time="3000"/>
+		<action name="CreateObj" class="3" pos00="4,3"/>
+		<action name="CreateObj" class="4" pos00="10,9"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+# 일반몬스터 셋팅 참고
+
+# lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+# WaitTime + HurryupTime 의 숫자변경을 통해
+# 눈 녹는 속도를 조절할 수 있음.
+# (숫자가 증가할 수록 녹는 속도가 달라짐)
+
+# life="max=3,Anger=0,gageBar=0" 
+# max=3은 유지할 것?
+
+# * 사과멀 쫄쫄이 이미지, 코드타입인점 확인
+# InitInfo에서
+# image="Game/SmallMonster5" 
+# type="pebblesnow"
+
+# * 샤이가이악어 이미지, 코드타입인점 확인
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+
+
+# 샤이가이 악어 1 
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="1" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="5,4"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="5,8" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="5,4" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="11" pos="script"/>
+	</ActionList>
+</ScriptObject>
+
+# 샤이가이 악어 11 (리젠)
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="11" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="5,4"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="5,8" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="5,4" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="11" pos="script"/>
+	</ActionList>
+</ScriptObject>
+
+# 샤이가이 악어 2 
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="2" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="9,8"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="9,4" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="9,8" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="12" pos="script"/>
+	</ActionList>
+
+</ScriptObject>
+
+# 샤이가이 악어 12 (리젠) 
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="12" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="9,8"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="9,4" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="9,8" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="12" pos="script"/>
+	</ActionList>
+
+</ScriptObject>
+
+# 샤이가이 악어 3
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="3" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="4,3"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="10,3" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,3" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="13" pos="script"/>
+	</ActionList>
+</ScriptObject>
+
+# 샤이가이 악어 13 (리젠)
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="13" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="4,3"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="10,3" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,3" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="13" pos="script"/>
+	</ActionList>
+</ScriptObject>
+
+# 샤이가이 악어 4 
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="4" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="10,9"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="4,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="10,9" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="14" pos="script"/>
+	</ActionList>
+
+</ScriptObject>
+
+# 샤이가이 악어 14 (리젠) 
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="14" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="10,9"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="4,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="10,9" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" class="14" pos="script"/>
+	</ActionList>
+
+</ScriptObject>
+
+# 샤이가이 악어 5
+# InitInfo에서
+# image="Game/MonCrocodile"
+# type="pebblesnow1"
+# 샤이가이악어 이미지, 코드타입인점 확인
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="5" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      NoInfluenceGameEnd="1" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="4,8"
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+	</ActionList>
+
+</ScriptObject>
+
+
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+ 

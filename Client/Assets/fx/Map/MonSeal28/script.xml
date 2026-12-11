@@ -1,0 +1,521 @@
+<mapscript>
+  <mapscriptoption bgm="Mp3/M_S_NormalStage" />
+  <StageClearScript>
+    <ScriptObjects>
+
+
+      <!--악어1 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="3,2" 
+		fromStart="true" 
+		class="100" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="300" />
+            <Trigger type="BomberLocked" ActionList="400" />
+            <Trigger type="Die" ActionList="500" />
+            <Trigger type="BomberDie" ActionList="600" />
+            <Trigger type="LastMonLeft" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--100: Default : 기본 설정 -> 110 -->
+        <ActionList name="100" next="110">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+		<action name="say" say00="Mseal28pddefault22" say01="" say02="Mseal28pddefault12" say03="" />
+		<action name="say" say00="" say01="" say02="" say03="" />
+        </ActionList>
+
+        <!--110: 유저를 추적한다. -> 110 -->
+        <ActionList name="110" next="110">
+          <action name="Pattern" func="free" event="chase" userDist="3" duration="4000" />
+		<action name="say" say00="Mseal28pddefault13" say01="" say02="" say03="" />
+        </ActionList>
+
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1" />
+          <action name="say" say01="Mseal28pdselflocked9" say02="" say03="" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--300: 풀려났을때 -> 100 -->
+        <ActionList name="300" next="100">
+          <action name="Say" say01="" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+        </ActionList>
+
+        <!--400: 유저가 갇혔을 때 -> -1 -->
+        <ActionList name="400" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--500: 다른 몹 사망시 -> -1 -->
+        <ActionList name="500" next="-1">
+          <action name="SetState" speed="5" />
+          <action name="say" say01="Mseal28pddie1" />
+          <action name="wait" time="500" />
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--600: 유저 사망시 -> -1 -->
+        <ActionList name="600" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--700: 혼자 남았을 때: 속도 상승 -->
+        <ActionList name="700" next="-1">
+          <action name="Say" say01="Mseal28pdselfreleased7" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="6" />
+          <action name="pattern" func="free" event="chase" userdist="4" duration="5000" />
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--악어2 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="11,2" 
+		fromStart="true" 
+		class="101" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="300" />
+            <Trigger type="BomberLocked" ActionList="400" />
+            <Trigger type="Die" ActionList="500" />
+            <Trigger type="BomberDie" ActionList="600" />
+            <Trigger type="LastMonLeft" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--100: Default : 기본 설정 -> 110 -->
+        <ActionList name="100" next="110">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+		<action name="say" say00="Mseal28pddefault21" say01="" say02="" say03="" />
+        </ActionList>
+
+        <!--110: 유저를 추적한다. -> 110 -->
+        <ActionList name="110" next="110">
+          <action name="Pattern" func="free" event="chase" userDist="3" duration="4000" />
+		<action name="say" say00="" say01="Mseal28pddefault4" say02="" say03="" />
+        </ActionList>
+
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1" />
+          <action name="say" say01="" say02="" say03="" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--300: 풀려났을때 -> 100 -->
+        <ActionList name="300" next="100">
+          <action name="Say" say01="" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+        </ActionList>
+
+        <!--400: 유저가 갇혔을 때 -> -1 -->
+        <ActionList name="400" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--500: 다른 몹 사망시 -> -1 -->
+        <ActionList name="500" next="-1">
+          <action name="SetState" speed="5" />
+          <action name="say" say01="Mseal28pddie1" />
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--600: 유저 사망시 -> -1 -->
+        <ActionList name="600" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--700: 혼자 남았을 때: 속도 상승 -->
+        <ActionList name="700" next="-1">
+          <action name="Say" say01="Mseal28pdselfreleased7" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="6" />
+          <action name="pattern" func="free" event="chase" userdist="4" duration="5000" />
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--악어3 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="3,10" 
+		fromStart="true" 
+		class="102" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="300" />
+            <Trigger type="BomberLocked" ActionList="400" />
+            <Trigger type="Die" ActionList="500" />
+            <Trigger type="BomberDie" ActionList="600" />
+            <Trigger type="LastMonLeft" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--100: Default : 기본 설정 -> 110 -->
+        <ActionList name="100" next="110">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+		<action name="say" say00="" say01="Mseal28pddefault22" say02="" say03="" />
+        </ActionList>
+
+        <!--110: 유저를 추적한다. -> 110 -->
+        <ActionList name="110" next="110">
+          <action name="Pattern" func="free" event="chase" userDist="3" duration="4000" />
+		<action name="say" say00="Mseal28pddefault5" say01="" say02="" say03="" />
+        </ActionList>
+
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1" />
+          <action name="say" say01="" say02="" say03="" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--300: 풀려났을때 -> 100 -->
+        <ActionList name="300" next="100">
+          <action name="Say" say01="" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+        </ActionList>
+
+        <!--400: 유저가 갇혔을 때 -> -1 -->
+        <ActionList name="400" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--500: 다른 몹 사망시 -> -1 -->
+        <ActionList name="500" next="-1">
+          <action name="SetState" speed="5" />
+          <action name="say" say01="Mseal28pddie1" />
+        </ActionList>
+
+        <!--600: 유저 사망시 -> -1 -->
+        <ActionList name="600" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--700: 혼자 남았을 때: 속도 상승 -->
+        <ActionList name="700" next="-1">
+          <action name="Say" say01="Mseal28pdselfreleased7" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="6" />
+          <action name="pattern" func="free" event="chase" userdist="4" duration="5000" />
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--악어4 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon"
+		image="Game/MonPudadak2" 
+		pos="11,10" 
+		fromStart="true" 
+		class="104" 
+		boss="false"
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="300" />
+            <Trigger type="BomberLocked" ActionList="400" />
+            <Trigger type="Die" ActionList="500" />
+            <Trigger type="BomberDie" ActionList="600" />
+            <Trigger type="LastMonLeft" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--100: Default : 기본 설정 -> 110 -->
+        <ActionList name="100" next="110">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+		<action name="say" say00="Mseal28pdbombdie6" say01="" say02="" say03="" />
+        </ActionList>
+
+        <!--110: 유저를 추적한다. -> 110 -->
+        <ActionList name="110" next="110">
+          <action name="Pattern" func="free" event="chase" userDist="3" duration="4000" />
+		<action name="say" say00="Mseal28pdbombdie2" say01="" say02="" say03="" />
+        </ActionList>
+
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1" />
+          <action name="say" say01="Mseal28pdselfdie3" say02="Mseal28pdselfdie16" say03="" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--300: 풀려났을때 -> 100 -->
+        <ActionList name="300" next="100">
+          <action name="Say" say01="" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+        </ActionList>
+
+        <!--400: 유저가 갇혔을 때 -> -1 -->
+        <ActionList name="400" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--500: 다른 몹 사망시 -> -1 -->
+        <ActionList name="500" next="-1">
+          <action name="SetState" speed="5" />
+          <action name="say" say01="Mseal28pddie1" />
+        </ActionList>
+
+        <!--600: 유저 사망시 -> -1 -->
+        <ActionList name="600" next="-1">
+          <action name="Say" say01="Mseal28pdbombdie19" />
+        </ActionList>
+
+        <!--700: 혼자 남았을 때: 속도 상승 -->
+        <ActionList name="700" next="-1">
+          <action name="Say" say01="Mseal28pdselfreleased7" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="6" />
+          <action name="pattern" func="free" event="chase" userdist="4" duration="5000" />
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--악어5 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="6,7" 
+		fromStart="true" 
+		class="105" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="300" />
+            <Trigger type="BomberLocked" ActionList="400" />
+            <Trigger type="Die" ActionList="500" />
+            <Trigger type="BomberDie" ActionList="600" />
+            <Trigger type="LastMonLeft" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--100: Default : 기본 설정 -> 110 -->
+        <ActionList name="100" next="110">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+		<action name="say" say00="Mseal28pddefault18" say01="" say02="Mseal28pddefault11" say03="" />
+        </ActionList>
+
+        <!--110: 유저를 추적한다. -> 110 -->
+        <ActionList name="110" next="110">
+          <action name="Pattern" func="free" event="chase" userDist="3" duration="4000" />
+		<action name="say" say00="Mseal28pdselfreleased17" say01="" say02="" say03="" />
+        </ActionList>
+
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1" />
+          <action name="say" say01="Mseal28pdselflocked8" say02="Mseal28pdselflocked20" say03="" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--300: 풀려났을때 -> 100 -->
+        <ActionList name="300" next="100">
+          <action name="Say" say01="" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+        </ActionList>
+
+        <!--400: 유저가 갇혔을 때 -> -1 -->
+        <ActionList name="400" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--500: 다른 몹 사망시 -> -1 -->
+        <ActionList name="500" next="-1">
+          <action name="SetState" speed="5" />
+          <action name="say" say01="Mseal28pddie1" />
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--600: 유저 사망시 -> -1 -->
+        <ActionList name="600" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--700: 혼자 남았을 때: 속도 상승 -->
+        <ActionList name="700" next="-1">
+          <action name="Say" say01="Mseal28pdselfreleased7" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="6" />
+          <action name="pattern" func="free" event="chase" userdist="4" duration="5000" />
+        </ActionList>
+      </ScriptObject>
+
+
+
+      <!--악어6 -->
+      <ScriptObject>
+        <InitInfo 
+		type="PudadakMon" 
+		image="Game/MonPudadak2" 
+		pos="8,5" 
+		fromStart="true" 
+		class="106" 
+		boss="false" 
+		chatPos="20,80" 
+		gagebarPos="0,60" 
+		CenterBase="20,20" 
+		CollisionSize="22x19" 
+		CollisionBase="5,5" 
+		life="max=1,anger=0,gagebar=false" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		CollisionAttr="user=1,bomb=0,flames=1" 
+		passType="Box=1,static=1,bomb=1" 
+		lucci="one" />
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="SelfReleased" ActionList="300" />
+            <Trigger type="BomberLocked" ActionList="400" />
+            <Trigger type="Die" ActionList="500" />
+            <Trigger type="BomberDie" ActionList="600" />
+            <Trigger type="LastMonLeft" ActionList="700" />
+          </Time>
+        </TriggerTable>
+
+        <!--100: Default : 기본 설정 -> 110 -->
+        <ActionList name="100" next="110">
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+		<action name="say" say00="Mseal28pddefault14" say01="Mseal28pddefault15" say02="" say03="" />
+        </ActionList>
+
+        <!--110: 유저를 추적한다. -> 110 -->
+        <ActionList name="110" next="110">
+          <action name="Pattern" func="free" event="chase" userDist="3" duration="4000" />
+		<action name="say" say00="Mseal28pddefault10" say01="" say02="" say03="" />
+        </ActionList>
+
+
+        <!--자신이 갇혔을 때 -->
+        <ActionList name="200" next="200">
+          <action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1" />
+          <action name="say" say01="" say02="" say03="" />
+          <action name="Pattern" func="line" event="avoid" userdist="3" duration="6000" />
+        </ActionList>
+
+        <!--300: 풀려났을때 -> 100 -->
+        <ActionList name="300" next="100">
+          <action name="Say" say01="" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="4" />
+        </ActionList>
+
+        <!--400: 유저가 갇혔을 때 -> -1 -->
+        <ActionList name="400" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--500: 다른 몹 사망시 -> -1 -->
+        <ActionList name="500" next="-1">
+          <action name="SetState" speed="5" />
+          <action name="say" say01="Mseal28pddie1" />
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--600: 유저 사망시 -> -1 -->
+        <ActionList name="600" next="-1">
+          <action name="Say" say01="" />
+        </ActionList>
+
+        <!--700: 혼자 남았을 때: 속도 상승 -->
+        <ActionList name="700" next="-1">
+          <action name="Say" say01="Mseal28pdselfreleased7" />
+          <action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="6" />
+          <action name="pattern" func="free" event="chase" userdist="4" duration="5000" />
+        </ActionList>
+      </ScriptObject>
+
+
+    </ScriptObjects>
+  </StageClearScript>
+</mapscript>
+
+
+ 

@@ -1,0 +1,21 @@
+# @orig_class: CShopActionBomberLocked
+# @status: done
+class_name ShopActionBomberLocked
+extends ShopAction
+
+var bomber: GOShopBomber = null
+
+
+# @orig_method: 0x007EF02B CShopActionBomberLocked::CShopActionBomberLocked
+func _init(p_bomber: GOShopBomber = null) -> void:
+	super._init()
+	bomber = p_bomber
+
+
+# @orig_method: 0x007EF07B CShopActionBomberLocked::Execute
+func execute(delta_ms: int) -> bool:
+	var _dt: int = delta_ms
+	if bomber != null:
+		bomber.lock_in_bubble()
+	is_completed = true
+	return true

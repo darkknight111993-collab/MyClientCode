@@ -1,0 +1,1495 @@
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+
+
+# 버럭이 01
+            <ScriptObject>
+                <InitInfo boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="1" 
+                collisionAttr="user=1,bomb=0,flames=1" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="true" 
+                gagebarpos="0,0" 
+                image="Game/SmallMonster2" 
+                life="Max=1,Anger=0,gageBar=false" 
+                lucci="One" 
+                passType="box=1,static=1,bomb=1" 
+                pos="2,0" 
+                type="basicMon"/>
+                
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="20000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="30000">
+                        <Trigger ActionList="2" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="40000">
+                        <Trigger ActionList="3" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="50000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="60000">
+                        <Trigger ActionList="5" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="90000">
+                        <Trigger ActionList="6" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="7" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralC1" say01="NPmst38GeneralC1" say02="NPmst38GeneralC1" say03="NPmst38GeneralC1" say04="NPmst38GeneralC1" say05="NPmst38GeneralC1" say06="NPmst38GeneralC1" say07="NPmst38GeneralC1" say08="NPmst38GeneralC1"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralC2" say01="NPmst38GeneralC2" say02="NPmst38GeneralC2" say03="NPmst38GeneralC2" say04="NPmst38GeneralC2" say05="NPmst38GeneralC2" say06="NPmst38GeneralC2" say07="NPmst38GeneralC2" say08="NPmst38GeneralC2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralC3" say01="NPmst38GeneralC3" say02="NPmst38GeneralC3" say03="NPmst38GeneralC3" say04="NPmst38GeneralC3" say05="NPmst38GeneralC3" say06="NPmst38GeneralC3" say07="NPmst38GeneralC3" say08="NPmst38GeneralC3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralC4" say01="NPmst38GeneralC4" say02="NPmst38GeneralC4" say03="NPmst38GeneralC4" say04="NPmst38GeneralC4" say05="NPmst38GeneralC4" say06="NPmst38GeneralC4" say07="NPmst38GeneralC4" say08="NPmst38GeneralC4"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralAll1" say01="NPmst38GeneralAll1" say02="NPmst38GeneralAll1" say03="NPmst38GeneralAll1" say04="NPmst38GeneralAll1" say05="NPmst38GeneralAll1" say06="NPmst38GeneralAll1" say07="NPmst38GeneralAll1" say08="NPmst38GeneralAll1"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralC5" say01="NPmst38GeneralC5" say02="NPmst38GeneralC5" say03="NPmst38GeneralC5" say04="NPmst38GeneralC5" say05="NPmst38GeneralC5" say06="NPmst38GeneralC5" say07="NPmst38GeneralC5" say08="NPmst38GeneralC5"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="11" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="12" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="13" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="3" next="4">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="4" next="5">
+                    <Action name="say" say00="NPmst38GeneralC6" say01="NPmst38GeneralC6" say02="NPmst38GeneralC6" say03="NPmst38GeneralC6" say04="NPmst38GeneralC6" say05="NPmst38GeneralC6" say06="NPmst38GeneralC6" say07="NPmst38GeneralC6" say08="NPmst38GeneralC6"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="51" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="11" name="createObj" pos="script"/>
+                    <Action class="12" name="createObj" pos="script"/>
+                    <Action class="13" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="6" next="7">
+                    <Action name="wait" time="60000"/>
+                </ActionList>
+
+                <ActionList name="7" next="7">
+                    <Action name="say" say00="NPmst38GeneralC7" say01="NPmst38GeneralC7" say02="NPmst38GeneralC7" say03="NPmst38GeneralC7" say04="NPmst38GeneralC7" say05="NPmst38GeneralC7" say06="NPmst38GeneralC7" say07="NPmst38GeneralC7" say08="NPmst38GeneralC7"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralC8" say01="NPmst38GeneralC8" say02="NPmst38GeneralC8" say03="NPmst38GeneralC8" say04="NPmst38GeneralC8" say05="NPmst38GeneralC8" say06="NPmst38GeneralC8" say07="NPmst38GeneralC8" say08="NPmst38GeneralC8"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralC9" say01="NPmst38GeneralC9" say02="NPmst38GeneralC9" say03="NPmst38GeneralC9" say04="NPmst38GeneralC9" say05="NPmst38GeneralC9" say06="NPmst38GeneralC9" say07="NPmst38GeneralC9" say08="NPmst38GeneralC9"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralAll2" say01="NPmst38GeneralAll2" say02="NPmst38GeneralAll2" say03="NPmst38GeneralAll2" say04="NPmst38GeneralAll2" say05="NPmst38GeneralAll2" say06="NPmst38GeneralAll2" say07="NPmst38GeneralAll2" say08="NPmst38GeneralAll2"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="51" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="11" name="createObj" pos="script"/>
+                    <Action class="12" name="createObj" pos="script"/>
+                    <Action class="13" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedC1" say01="NPmst38UserbeLockedC2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadC1" say01="NPmst38SelfDeadC2" say02="NPmst38SelfDeadC3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadC1" say01="NPmst38MonDeadC2" say02="NPmst38MonDeadC3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadC1" say01="NPmst38UserDeadC2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+            
+# 버럭이 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="2" 
+                collisionAttr="user=1,bomb=0,flames=1" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="true" 
+                gagebarpos="0,0" 
+                image="Game/SmallMonster2" 
+                life="Max=1,Anger=0,gageBar=false" 
+                lucci="One" 
+                passType="box=1,static=1,bomb=1" 
+                pos="7,0" 
+                type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                    <Time until="20000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                    <Time until="30000">
+                        <Trigger ActionList="2" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                    <Time until="40000">
+                        <Trigger ActionList="3" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                    <Time until="50000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                    <Time until="60000">
+                        <Trigger ActionList="5" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                    <Time until="90000">
+                        <Trigger ActionList="6" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+
+                    <Time until="120000">
+                        <Trigger ActionList="7" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralD1" say01="NPmst38GeneralD1" say02="NPmst38GeneralD1" say03="NPmst38GeneralD1" say04="NPmst38GeneralD1" say05="NPmst38GeneralD1" say06="NPmst38GeneralD1" say07="NPmst38GeneralD1" say08="NPmst38GeneralD1"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralD2" say01="NPmst38GeneralD2" say02="NPmst38GeneralD2" say03="NPmst38GeneralD2" say04="NPmst38GeneralD2" say05="NPmst38GeneralD2" say06="NPmst38GeneralD2" say07="NPmst38GeneralD2" say08="NPmst38GeneralD2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralD3" say01="NPmst38GeneralD3" say02="NPmst38GeneralD3" say03="NPmst38GeneralD3" say04="NPmst38GeneralD3" say05="NPmst38GeneralD3" say06="NPmst38GeneralD3" say07="NPmst38GeneralD3" say08="NPmst38GeneralD3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralD4" say01="NPmst38GeneralD4" say02="NPmst38GeneralD4" say03="NPmst38GeneralD4" say04="NPmst38GeneralD4" say05="NPmst38GeneralD4" say06="NPmst38GeneralD4" say07="NPmst38GeneralD4" say08="NPmst38GeneralD4"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralAll1" say01="NPmst38GeneralAll1" say02="NPmst38GeneralAll1" say03="NPmst38GeneralAll1" say04="NPmst38GeneralAll1" say05="NPmst38GeneralAll1" say06="NPmst38GeneralAll1" say07="NPmst38GeneralAll1" say08="NPmst38GeneralAll1"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="3" next="4">
+                    <Action name="say" say00="NPmst38GeneralD5" say01="NPmst38GeneralD5" say02="NPmst38GeneralD5" say03="NPmst38GeneralD5" say04="NPmst38GeneralD5" say05="NPmst38GeneralD5" say06="NPmst38GeneralD5" say07="NPmst38GeneralD5" say08="NPmst38GeneralD5"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="14" name="createObj" pos="script"/>
+                    <Action class="15" name="createObj" pos="script"/>
+                    <Action class="16" name="createObj" pos="script"/>
+                    <Action class="17" name="createObj" pos="script"/>
+                    <Action class="18" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="4" next="5">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="6" next="7">
+                    <Action name="say" say00="NPmst38GeneralD6" say01="NPmst38GeneralD6" say02="NPmst38GeneralD6" say03="NPmst38GeneralD6" say04="NPmst38GeneralD6" say05="NPmst38GeneralD6" say06="NPmst38GeneralD6" say07="NPmst38GeneralD6" say08="NPmst38GeneralD6"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="53" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="52" name="createObj" pos="script"/>
+                    <Action class="54" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="14" name="createObj" pos="script"/>
+                    <Action class="15" name="createObj" pos="script"/>
+                    <Action class="16" name="createObj" pos="script"/>
+                    <Action class="17" name="createObj" pos="script"/>
+                    <Action class="18" name="createObj" pos="script"/>
+                    <Action name="wait" time="60000"/>
+                </ActionList>
+
+                <ActionList name="7" next="7">
+                    <Action name="say" say00="NPmst38GeneralD7" say01="NPmst38GeneralD7" say02="NPmst38GeneralD7" say03="NPmst38GeneralD7" say04="NPmst38GeneralD7" say05="NPmst38GeneralD7" say06="NPmst38GeneralD7" say07="NPmst38GeneralD7" say08="NPmst38GeneralD7"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralD8" say01="NPmst38GeneralD8" say02="NPmst38GeneralD8" say03="NPmst38GeneralD8" say04="NPmst38GeneralD8" say05="NPmst38GeneralD8" say06="NPmst38GeneralD8" say07="NPmst38GeneralD8" say08="NPmst38GeneralD8"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralD9" say01="NPmst38GeneralD9" say02="NPmst38GeneralD9" say03="NPmst38GeneralD9" say04="NPmst38GeneralD9" say05="NPmst38GeneralD9" say06="NPmst38GeneralD9" say07="NPmst38GeneralD9" say08="NPmst38GeneralD9"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralAll2" say01="NPmst38GeneralAll2" say02="NPmst38GeneralAll2" say03="NPmst38GeneralAll2" say04="NPmst38GeneralAll2" say05="NPmst38GeneralAll2" say06="NPmst38GeneralAll2" say07="NPmst38GeneralAll2" say08="NPmst38GeneralAll2"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="53" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="52" name="createObj" pos="script"/>
+                    <Action class="54" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="14" name="createObj" pos="script"/>
+                    <Action class="15" name="createObj" pos="script"/>
+                    <Action class="16" name="createObj" pos="script"/>
+                    <Action class="17" name="createObj" pos="script"/>
+                    <Action class="18" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedC1" say01="NPmst38UserbeLockedC2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadC1" say01="NPmst38SelfDeadC2" say02="NPmst38SelfDeadC3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadC1" say01="NPmst38MonDeadC2" say02="NPmst38MonDeadC3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadC1" say01="NPmst38UserDeadC2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 03
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="3" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,0" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="20000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="30000">
+                        <Trigger ActionList="2" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="40000">
+                        <Trigger ActionList="3" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="50000">
+                        <Trigger ActionList="4" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="60000">
+                        <Trigger ActionList="5" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="90000">
+                        <Trigger ActionList="6" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="7" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralE1" say01="NPmst38GeneralE1" say02="NPmst38GeneralE1" say03="NPmst38GeneralE1" say04="NPmst38GeneralE1" say05="NPmst38GeneralE1" say06="NPmst38GeneralE1" say07="NPmst38GeneralE1" say08="NPmst38GeneralE1"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralE2" say01="NPmst38GeneralE2" say02="NPmst38GeneralE2" say03="NPmst38GeneralE2" say04="NPmst38GeneralE2" say05="NPmst38GeneralE2" say06="NPmst38GeneralE2" say07="NPmst38GeneralE2" say08="NPmst38GeneralE2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralE3" say01="NPmst38GeneralE3" say02="NPmst38GeneralE3" say03="NPmst38GeneralE3" say04="NPmst38GeneralE3" say05="NPmst38GeneralE3" say06="NPmst38GeneralE3" say07="NPmst38GeneralE3" say08="NPmst38GeneralE3"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralE4" say01="NPmst38GeneralE4" say02="NPmst38GeneralE4" say03="NPmst38GeneralE4" say04="NPmst38GeneralE4" say05="NPmst38GeneralE4" say06="NPmst38GeneralE4" say07="NPmst38GeneralE4" say08="NPmst38GeneralE4"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralAll1" say01="NPmst38GeneralAll1" say02="NPmst38GeneralAll1" say03="NPmst38GeneralAll1" say04="NPmst38GeneralAll1" say05="NPmst38GeneralAll1" say06="NPmst38GeneralAll1" say07="NPmst38GeneralAll1" say08="NPmst38GeneralAll1"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action name="say" say00="NPmst38GeneralE5" say01="NPmst38GeneralE5" say02="NPmst38GeneralE5" say03="NPmst38GeneralE5" say04="NPmst38GeneralE5" say05="NPmst38GeneralE5" say06="NPmst38GeneralE5" say07="NPmst38GeneralE5" say08="NPmst38GeneralE5"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="21" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="20" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="19" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="3" next="4">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="4" next="5">
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="5" next="6">
+                    <Action name="say" say00="NPmst38GeneralE6" say01="NPmst38GeneralE6" say02="NPmst38GeneralE6" say03="NPmst38GeneralE6" say04="NPmst38GeneralE6" say05="NPmst38GeneralE6" say06="NPmst38GeneralE6" say07="NPmst38GeneralE6" say08="NPmst38GeneralE6"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="55" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="19" name="createObj" pos="script"/>
+                    <Action class="20" name="createObj" pos="script"/>
+                    <Action class="21" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="6" next="7">
+                    <Action name="wait" time="60000"/>
+                </ActionList>
+
+                <ActionList name="7" next="7">
+                    <Action name="say" say00="NPmst38GeneralE7" say01="NPmst38GeneralE7" say02="NPmst38GeneralE7" say03="NPmst38GeneralE7" say04="NPmst38GeneralE7" say05="NPmst38GeneralE7" say06="NPmst38GeneralE7" say07="NPmst38GeneralE7" say08="NPmst38GeneralE7"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralE8" say01="NPmst38GeneralE8" say02="NPmst38GeneralE8" say03="NPmst38GeneralE8" say04="NPmst38GeneralE8" say05="NPmst38GeneralE8" say06="NPmst38GeneralE8" say07="NPmst38GeneralE8" say08="NPmst38GeneralE8"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralE9" say01="NPmst38GeneralE9" say02="NPmst38GeneralE9" say03="NPmst38GeneralE9" say04="NPmst38GeneralE9" say05="NPmst38GeneralE9" say06="NPmst38GeneralE9" say07="NPmst38GeneralE9" say08="NPmst38GeneralE9"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPmst38GeneralAll2" say01="NPmst38GeneralAll2" say02="NPmst38GeneralAll2" say03="NPmst38GeneralAll2" say04="NPmst38GeneralAll2" say05="NPmst38GeneralAll2" say06="NPmst38GeneralAll2" say07="NPmst38GeneralAll2" say08="NPmst38GeneralAll2"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="55" name="createObj" pos="script"/>
+                    <Action name="wait" time="500"/>
+                    <Action class="19" name="createObj" pos="script"/>
+                    <Action class="20" name="createObj" pos="script"/>
+                    <Action class="21" name="createObj" pos="script"/>
+                    <Action name="wait" time="30000"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedC1" say01="NPmst38UserbeLockedC2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadC1" say01="NPmst38SelfDeadC2" say02="NPmst38SelfDeadC3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadC1" say01="NPmst38MonDeadC2" say02="NPmst38MonDeadC3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadC1" say01="NPmst38UserDeadC2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 01
+            <ScriptObject>
+                <InitInfo boss="false"
+			centerBase="20,19"
+			chatPos="21,48"
+			class="11"
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 02
+            <ScriptObject>
+                <InitInfo boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="12" 
+                collisionAttr="user=1,bomb=0,flames=1" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="0" 
+                gagebarpos="0,0" 
+                image="Game/SmallMonster" 
+                life="Max=1,Anger=0,gageBar=false" 
+                lucci="One" 
+                passType="box=1,static=1,bomb=1" 
+                pos="2,5" 
+                type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 03
+            <ScriptObject>
+                <InitInfo 
+                boss="false" 
+                centerBase="20,19" 
+                chatPos="21,48" 
+                class="13" 
+                collisionAttr="user=1,bomb=0,flames=1" 
+                collisionBase="8,10" 
+                collisionSize="22x19" 
+                firePos="left=-3,top=-2,right=3,bottom=2" 
+                fromStart="0" gagebarpos="0,0" 
+                image="Game/SmallMonster" 
+                life="Max=1,Anger=0,gageBar=false" 
+                lucci="One" 
+                passType="box=1,static=1,bomb=1" 
+                pos="3,5" 
+                type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 04
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="14" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 05
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="15" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 06
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="16" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 07
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="17" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 08
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="18" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 09
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="19" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 10
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="20" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 쫄쫄이 11
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="21" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,5" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="113" Type="bomberReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                    <Action name="wait" time="500"/>
+                    <Action name="say" say00="NPmst38GeneralA1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="3"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedA1" say01="NPmst38UserbeLockedA2" say02="NPmst38UserbeLockedA3" say03="NPmst38UserbeLockedA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadA1" say01="NPmst38SelfDeadA1" say02="NPmst38SelfDeadA2" say03="NPmst38SelfDeadA2" say04="NPmst38SelfDeadA3" say05="NPmst38SelfDeadA3" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadA1" say01="NPmst38MonDeadA2" say02="NPmst38MonDeadA3" say03="NPmst38MonDeadA4" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadA1" say01="NPmst38UserDeadA2" say02="NPmst38UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="113" next="-1">
+                    <Action name="say" say00="NPmst38UserReleaseA1" say01="NPmst38UserReleaseA2" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 02-01
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="51" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="2,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="5"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralB1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="6000" event="chase" func="line" name="pattern" userDist="3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" speed="8"/>
+                    <Action name="say" say00="NPmst38GeneralB2" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="4000" event="chase" func="line" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedB1" say01="NPmst38UserbeLockedB2" say02="NPmst38UserbeLockedB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadB1" say01="NPmst38SelfDeadB2" say02="NPmst38SelfDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadB1" say01="NPmst38MonDeadB2" say02="NPmst38MonDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadB1" say01="NPmst38UserDeadB2" say02="NPmst38UserDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 02-02
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="52" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="5"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralB1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="6000" event="chase" func="line" name="pattern" userDist="3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" speed="8"/>
+                    <Action name="say" say00="NPmst38GeneralB2" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="4000" event="chase" func="line" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedB1" say01="NPmst38UserbeLockedB2" say02="NPmst38UserbeLockedB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadB1" say01="NPmst38SelfDeadB2" say02="NPmst38SelfDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadB1" say01="NPmst38MonDeadB2" say02="NPmst38MonDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadB1" say01="NPmst38UserDeadB2" say02="NPmst38UserDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 02-03
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="53" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="5"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralB1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="6000" event="chase" func="line" name="pattern" userDist="3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" speed="8"/>
+                    <Action name="say" say00="NPmst38GeneralB2" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="4000" event="chase" func="line" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedB1" say01="NPmst38UserbeLockedB2" say02="NPmst38UserbeLockedB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadB1" say01="NPmst38SelfDeadB2" say02="NPmst38SelfDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadB1" say01="NPmst38MonDeadB2" say02="NPmst38MonDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadB1" say01="NPmst38UserDeadB2" say02="NPmst38UserDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 02-04
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="54" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="8,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="5"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralB1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="6000" event="chase" func="line" name="pattern" userDist="3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" speed="8"/>
+                    <Action name="say" say00="NPmst38GeneralB2" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="4000" event="chase" func="line" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedB1" say01="NPmst38UserbeLockedB2" say02="NPmst38UserbeLockedB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadB1" say01="NPmst38SelfDeadB2" say02="NPmst38SelfDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadB1" say01="NPmst38MonDeadB2" say02="NPmst38MonDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadB1" say01="NPmst38UserDeadB2" say02="NPmst38UserDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 버럭이 02-05
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="55" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="0"
+			gagebarpos="0,0" 
+			image="Game/SmallMonster2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,6" 
+			type="basicMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="5"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPmst38GeneralB1" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="6000" event="chase" func="line" name="pattern" userDist="3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" speed="8"/>
+                    <Action name="say" say00="NPmst38GeneralB2" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action duration="4000" event="chase" func="line" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPmst38UserbeLockedB1" say01="NPmst38UserbeLockedB2" say02="NPmst38UserbeLockedB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPmst38SelfDeadB1" say01="NPmst38SelfDeadB2" say02="NPmst38SelfDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPmst38MonDeadB1" say01="NPmst38MonDeadB2" say02="NPmst38MonDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPmst38UserDeadB1" say01="NPmst38UserDeadB2" say02="NPmst38UserDeadB3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+            </ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+ 

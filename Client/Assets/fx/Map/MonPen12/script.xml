@@ -1,0 +1,1118 @@
+<mapscript>
+
+  <mapscriptoption 
+  	playTime="120000" 
+  	gameEndWaitTime="5000" 
+	bgm="Mp3/M_P_BossStage"
+	bgmExt01="Mp3/M_P_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_P_BossStage_Warnig"
+  	clearbonus01="500x2" 
+  	clearbonus02="200x1" 
+  	clearbonus03="100x6" 
+  	clearbonus04="20x10"
+	clearbonus05="10x20" />
+
+    <StageClearScript>
+        <ScriptObjects>
+
+# 보스
+            <ScriptObject>
+		<InitInfo 
+			boss="true" 
+			centerBase="60,36" 
+			chatPos="60,195" 
+			class="1" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="6,10" 
+			collisionSize="107x55" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="17,167" 
+			image="Game/PenguinMon" 
+			life="Max=20,Anger=6,gageBar=true" 
+			lockedAttr="" 
+			lucci="many" 
+			passType="box=0,static=1,bomb=0" 
+			pos="2,3" 
+			type="bossMon1"
+		/>                
+
+		<TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                        <Trigger ActionList="102" Type="locked"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="108" Type="bossDamaged"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="5"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen12boss1" say01="NPpen12boss1" say02="NPpen12boss1" say03="NPpen12boss1" say04="NPpen12boss1" say05="NPpen12boss1" say06="NPpen12boss1" say07="NPpen12boss1" say08="NPpen12boss1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPpen12boss2" say01="NPpen12boss2" say02="NPpen12boss2" say03="NPpen12boss2" say04="NPpen12boss2" say05="NPpen12boss2" say06="NPpen12boss2" say07="NPpen12boss2" say08="NPpen12boss2"/>
+                    <Action name="wait" time="1500"/>
+                    <Action name="say" say00="NPpen12boss3" say01="NPpen12boss3" say02="NPpen12boss3" say03="NPpen12boss3" say04="NPpen12boss3" say05="NPpen12boss3" say06="NPpen12boss3" say07="NPpen12boss3" say08="NPpen12boss3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="101" name="createObj" pos="script"/>
+                    <Action class="102" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen12boss4" say01="NPpen12boss4" say02="NPpen12boss4" say03="NPpen12boss4" say04="NPpen12boss4" say05="NPpen12boss4" say06="NPpen12boss4" say07="NPpen12boss4" say08="NPpen12boss4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss5" say01="NPpen12boss5" say02="NPpen12boss5" say03="NPpen12boss5" say04="NPpen12boss5" say05="NPpen12boss5" say06="NPpen12boss5" say07="NPpen12boss5" say08="NPpen12boss5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss6" say01="NPpen12boss6" say02="NPpen12boss6" say03="NPpen12boss6" say04="NPpen12boss6" say05="NPpen12boss6" say06="NPpen12boss6" say07="NPpen12boss6" say08="NPpen12boss6"/>
+                    <Action func="absolute" name="move" pos="3,10" timeout="5000"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen12boss3" say01="NPpen12boss3" say02="NPpen12boss3" say03="NPpen12boss3" say04="NPpen12boss3" say05="NPpen12boss3" say06="NPpen12boss3" say07="NPpen12boss3" say08="NPpen12boss3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="105" name="createObj" pos="script"/>
+                    <Action class="106" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen12boss4" say01="NPpen12boss4" say02="NPpen12boss4" say03="NPpen12boss4" say04="NPpen12boss4" say05="NPpen12boss4" say06="NPpen12boss4" say07="NPpen12boss4" say08="NPpen12boss4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss5" say01="NPpen12boss5" say02="NPpen12boss5" say03="NPpen12boss5" say04="NPpen12boss5" say05="NPpen12boss5" say06="NPpen12boss5" say07="NPpen12boss5" say08="NPpen12boss5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss6" say01="NPpen12boss6" say02="NPpen12boss6" say03="NPpen12boss6" say04="NPpen12boss6" say05="NPpen12boss6" say06="NPpen12boss6" say07="NPpen12boss6" say08="NPpen12boss6"/>
+                    <Action func="absolute" name="move" pos="11,10" timeout="5000"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen12boss3" say01="NPpen12boss3" say02="NPpen12boss3" say03="NPpen12boss3" say04="NPpen12boss3" say05="NPpen12boss3" say06="NPpen12boss3" say07="NPpen12boss3" say08="NPpen12boss3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="109" name="createObj" pos="script"/>
+                    <Action class="110" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen12boss4" say01="NPpen12boss4" say02="NPpen12boss4" say03="NPpen12boss4" say04="NPpen12boss4" say05="NPpen12boss4" say06="NPpen12boss4" say07="NPpen12boss4" say08="NPpen12boss4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss5" say01="NPpen12boss5" say02="NPpen12boss5" say03="NPpen12boss5" say04="NPpen12boss5" say05="NPpen12boss5" say06="NPpen12boss5" say07="NPpen12boss5" say08="NPpen12boss5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss6" say01="NPpen12boss6" say02="NPpen12boss6" say03="NPpen12boss6" say04="NPpen12boss6" say05="NPpen12boss6" say06="NPpen12boss6" say07="NPpen12boss6" say08="NPpen12boss6"/>
+                    <Action func="absolute" name="move" pos="11,2" timeout="5000"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen12boss3" say01="NPpen12boss3" say02="NPpen12boss3" say03="NPpen12boss3" say04="NPpen12boss3" say05="NPpen12boss3" say06="NPpen12boss3" say07="NPpen12boss3" say08="NPpen12boss3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="113" name="createObj" pos="script"/>
+                    <Action class="114" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen12boss4" say01="NPpen12boss4" say02="NPpen12boss4" say03="NPpen12boss4" say04="NPpen12boss4" say05="NPpen12boss4" say06="NPpen12boss4" say07="NPpen12boss4" say08="NPpen12boss4"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss5" say01="NPpen12boss5" say02="NPpen12boss5" say03="NPpen12boss5" say04="NPpen12boss5" say05="NPpen12boss5" say06="NPpen12boss5" say07="NPpen12boss5" say08="NPpen12boss5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss7" say01="NPpen12boss7" say02="NPpen12boss7" say03="NPpen12boss7" say04="NPpen12boss7" say05="NPpen12boss7" say06="NPpen12boss7" say07="NPpen12boss7" say08="NPpen12boss7"/>
+                    <Action func="absolute" name="move" pos="7,2" timeout="5000"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen12boss3" say01="NPpen12boss3" say02="NPpen12boss3" say03="NPpen12boss3" say04="NPpen12boss3" say05="NPpen12boss3" say06="NPpen12boss3" say07="NPpen12boss3" say08="NPpen12boss3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="103" name="createObj" pos="script"/>
+                    <Action class="107" name="createObj" pos="script"/>
+                    <Action class="111" name="createObj" pos="script"/>
+                    <Action class="115" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen12boss8" say01="NPpen12boss8" say02="NPpen12boss8" say03="NPpen12boss8" say04="NPpen12boss8" say05="NPpen12boss8" say06="NPpen12boss8" say07="NPpen12boss8" say08="NPpen12boss8"/>
+                    <Action anitype="BeforeAttack" count="3" func="PlayAndWait" name="playAnim"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="2,6" power="3"/>
+                    <Action direction="up" func="directionDest" name="attack" pos="7,11" power="3"/>
+                    <Action direction="left" func="directionDest" name="attack" pos="12,6" power="3"/>
+                    <Action direction="left" func="directionDest" name="attack" pos="4,6" power="3"/>
+                    <Action direction="down" func="directionDest" name="attack" pos="7,9" power="3"/>
+                    <Action direction="right" func="directionDest" name="attack" pos="10,6" power="3"/>
+                    <Action anitype="Attack" count="6" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss3" say01="NPpen12boss3" say02="NPpen12boss3" say03="NPpen12boss3" say04="NPpen12boss3" say05="NPpen12boss3" say06="NPpen12boss3" say07="NPpen12boss3" say08="NPpen12boss3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action class="104" name="createObj" pos="script"/>
+                    <Action class="108" name="createObj" pos="script"/>
+                    <Action class="112" name="createObj" pos="script"/>
+                    <Action class="116" name="createObj" pos="script"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen12boss9" say01="NPpen12boss9" say02="NPpen12boss9" say03="NPpen12boss9" say04="NPpen12boss9" say05="NPpen12boss9" say06="NPpen12boss9" say07="NPpen12boss9" say08="NPpen12boss9"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action name="say" say00="NPpen12boss10" say01="NPpen12boss10" say02="NPpen12boss10" say03="NPpen12boss10" say04="NPpen12boss10" say05="NPpen12boss10" say06="NPpen12boss10" say07="NPpen12boss10" say08="NPpen12boss10"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="3,2" timeout="5000"/>
+                    <Action name="say" say00="NPpen12boss10" say01="NPpen12boss10" say02="NPpen12boss10" say03="NPpen12boss10" say04="NPpen12boss10" say05="NPpen12boss10" say06="NPpen12boss10" say07="NPpen12boss10" say08="NPpen12boss10"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="3,10" timeout="5000"/>
+                    <Action name="say" say00="NPpen12boss10" say01="NPpen12boss10" say02="NPpen12boss10" say03="NPpen12boss10" say04="NPpen12boss10" say05="NPpen12boss10" say06="NPpen12boss10" say07="NPpen12boss10" say08="NPpen12boss10"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action func="absolute" name="move" pos="11,10" timeout="5000"/>
+                    <Action name="say" say00="NPpen12boss10" say01="NPpen12boss10" say02="NPpen12boss10" say03="NPpen12boss10" say04="NPpen12boss10" say05="NPpen12boss10" say06="NPpen12boss10" say07="NPpen12boss10" say08="NPpen12boss10"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action dist="6" func="rectangle" name="attack"/>
+                    <Action dist="7" func="rectangle" name="attack"/>
+                    <Action dist="8" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                </ActionList>
+
+                <ActionList name="101" next="101">
+                    <Action name="say" say00="NPpen12bossdead1" say01="NPpen12bossdead1" say02="NPpen12bossdead1" say03="NPpen12bossdead1" say04="NPpen12bossdead1" say05="NPpen12bossdead1" say06="NPpen12bossdead1" say07="NPpen12bossdead1" say08="NPpen12bossdead1"/>
+                    <Action name="wait" time="6000"/>
+                </ActionList>
+
+                <ActionList name="102" next="-1"/>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen12bossUserdead1" say01="NPpen12bossUserdead1" say02="NPpen12bossUserdead1" say03="NPpen12bossUserdead1" say04="NPpen12bossUserdead1" say05="NPpen12bossUserdead1" say06="NPpen12bossUserdead1" say07="NPpen12bossUserdead1" say08="NPpen12bossUserdead1"/>
+                </ActionList>
+
+                <ActionList name="104" next="-1">
+                    <Action name="say" say00="NPpen12bossdead2" say01="NPpen12bossdead2" say02="NPpen12bossdead2" say03="NPpen12bossdead2" say04="NPpen12bossdead2" say05="NPpen12bossdead2" say06="NPpen12bossdead2" say07="NPpen12bossdead2" say08="NPpen12bossdead2"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen12bossmondead" say01="NPpen12bossmondead" say02="NPpen12bossmondead" say03="NPpen12bossmondead" say04="NPpen12bossmondead" say05="NPpen12bossmondead" say06="NPpen12bossmondead" say07="NPpen12bossmondead" say08="NPpen12bossmondead"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen12bossUserdead2" say01="NPpen12bossUserdead2" say02="NPpen12bossUserdead2" say03="NPpen12bossUserdead2" say04="NPpen12bossUserdead2" say05="NPpen12bossUserdead2" say06="NPpen12bossUserdead2" say07="NPpen12bossUserdead2" say08="NPpen12bossUserdead2"/>
+                </ActionList>
+
+                <ActionList name="108" next="-1">
+                    <Action name="say" say00="NPpen12bossHit" say01="NPpen12bossHit" say02="NPpen12bossHit" say03="NPpen12bossHit" say04="NPpen12bossHit" say05="NPpen12bossHit" say06="NPpen12bossHit" say07="NPpen12bossHit" say08="NPpen12bossHit"/>
+                </ActionList>
+
+                <ActionList name="109" next="-1">
+                    <Action name="setState" speed="5"/>
+                    <Action name="say" say00="NPpen12bossBurn" say01="NPpen12bossBurn" say02="NPpen12bossBurn" say03="NPpen12bossBurn" say04="NPpen12bossBurn" say05="NPpen12bossBurn" say06="NPpen12bossBurn" say07="NPpen12bossBurn" say08="NPpen12bossBurn"/>
+                    <Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 01
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="101" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr=""
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,1" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 02
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="102" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0"
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,3" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 03
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="103" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,1" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 04
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="104" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg"
+			life="Max=1,Anger=0,gageBar=false"
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,3" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 05
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="105" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,9" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 06
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="106" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false"
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,11" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 07
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="107" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,9" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 08
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="108" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,11" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 09
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="109" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,9" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 10
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="110" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,11" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 11
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="111" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,9" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 12
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="112" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,11" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 13
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="113" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,1" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 14
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="114" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,3" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 15
+            <ScriptObject>
+                <InitInfo 
+			boss="false"
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="115" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="12,1" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 알몬 16
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="116" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1"
+			pos="12,3" 
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="0">
+                    <Action name="say" say00="NPpen12GeneraA2" say01="NPpen12GeneraA2" say02="NPpen12GeneraA2" say03="NPpen12GeneraA6" say04="NPpen12GeneraA1" say05="NPpen12GeneraA1" say06="NPpen12GeneraA1" say07="NPpen12GeneraA6" say08="NPpen12GeneraA6"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="1"/>
+                </ActionList>
+
+                <ActionList name="107" next="-1">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="91" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 검은두건 01
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="91" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="one" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,6" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPpen12GeneraA3" say01="NPpen12GeneraA3" say02="NPpen12GeneraA3" say03="NPpen12GeneraA5" say04="NPpen12GeneraA5" say05="NPpen12GeneraA5" say06="NPpen12GeneraA4" say07="NPpen12GeneraA4" say08="NPpen12GeneraA4"/>
+                    <Action name="setState" speed="3"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPpen12GeneraA7" say01="NPpen12GeneraA7" say02="NPpen12GeneraA8" say03="NPpen12GeneraA8" say04="" say05="" say06="" say07="" say08="NPpen12GeneraA9"/>
+                    <Action duration="8000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen12UserDeadA1" say01="NPpen12UserDeadA1" say02="NPpen12UserDeadA1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen12UserDeadA4" say01="NPpen12UserDeadA4" say02="NPpen12UserDeadA4" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen12UserDeadA3" say01="NPpen12UserDeadA3" say02="NPpen12UserDeadA3" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen12MonRebirthA1" say01="NPpen12MonRebirthA1" say02="NPpen12MonRebirthA1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 01
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="92" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="one" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,12" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="107" Type="bossLocked"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPpen12GeneraA3" say01="NPpen12GeneraA3" say02="NPpen12GeneraA3" say03="NPpen12GeneraA5" say04="NPpen12GeneraA5" say05="NPpen12GeneraA5" say06="NPpen12GeneraA4" say07="NPpen12GeneraA4" say08="NPpen12GeneraA4"/>
+                    <Action name="setState" speed="2"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPpen12GeneraA7" say01="NPpen12GeneraA7" say02="NPpen12GeneraA8" say03="NPpen12GeneraA8" say04="" say05="" say06="" say07="" say08="NPpen12GeneraA9"/>
+                    <Action duration="7000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen12UserDeadA1" say01="NPpen12UserDeadA1" say02="NPpen12UserDeadA1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen12UserDeadA4" say01="NPpen12UserDeadA4" say02="NPpen12UserDeadA4" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen12UserDeadA2" say01="NPpen12UserDeadA2" say02="NPpen12UserDeadA2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+
+                <ActionList name="107" next="107">
+                    <Action name="setState" selfDamage="1"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen12MonRebirthA1" say01="NPpen12MonRebirthA1" say02="NPpen12MonRebirthA1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

@@ -1,0 +1,73 @@
+<MonAction>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+            <Trigger type="SelfDamaged" ActionList="600" />
+			<Trigger ActionList="601" Type="bossAnger"/>
+		</Time>
+	</TriggerTable>
+
+
+	
+	
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="2000" />
+	</ActionList>
+	
+
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+			
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" />
+		<action name="Attack" func="roll" speed="7" destType="relative" dest="5" />
+		<action name="Attack" func="roll" speed="7" destType="relative" dest="-10" />
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" />
+		<action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />
+		
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" />
+		<action name="Attack" func="NuclearBomb" dest="random" power="1" />
+		
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		<action name="pattern" func="free" event="chase" userdist="2" duration="2000"/>
+		
+		<Action anitype="BeforeAttack" count="3" func="PlayAndWait" name="playAnim"/>
+		<Action dist="3" func="rectangle" name="attack"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+	</ActionList>
+
+	
+	<ActionList name="600" next="-1" >
+		<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" />
+		<action name="Attack" func="roll" speed="9" destType="relative" dest="1" />
+		<action name="Attack" func="roll" speed="9" destType="relative" dest="-2" />
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" />
+		<action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />
+	</ActionList>
+	
+	<ActionList name="601" next="-1">
+		<Action name="setState" speed="4"/>
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+	</ActionList>
+
+</MonAction>

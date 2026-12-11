@@ -1,0 +1,248 @@
+<mapscript>
+  <mapscriptoption
+    maplevel="5"
+    bgm="Mp3/npc"
+  />
+
+#RPGScript=스테이지 시작할 때의 스타트 포인트, 게임 종료 후 다른 스테이지로 이동할 때 사용할 통로를 정의
+  <RPGScript>
+	#맵에 통로를 몇 설정할 것인지 정의한다. 아래는 이 스테이지에 통로가 2개임을 표시한다.
+	#count  = 통로숫자
+	<MoveMap count  = 2>
+		#통로의 이동방향과 위치, 크기를 설정한다.
+		#[Dir = "이동할 방향"], [rtLeft = 가로좌표] [rtTop = 세로좌표] [rtWidth = 통로의 폭] [rtHeight = 통로의 높이]
+
+		#유저의 스타트 포인트를 정의한다.
+		#[StartPosX00 = 첫번째 스타트포인트의 가로좌표] [StartPosY00 = 첫번째 스타트포인트의 세로좌표]
+		 <Move00  Dir = "left" rtLeft = 0 rtTop = 21 rtWidth = 1 rtHeight = 3
+				StartPosX00 = 1 StartPosY00 = 21
+				StartPosX01 = 1 StartPosY01 = 23
+				StartPosX02 = 2 StartPosY02 = 21
+				StartPosX03 = 2 StartPosY03 = 23/>
+		 <Move01  Dir = "down" rtLeft = 21 rtTop = 24 rtWidth = 3 rtHeight = 1
+				StartPosX00 = 21 StartPosY00 = 23
+				StartPosX01 = 23 StartPosY01 = 23
+				StartPosX02 = 21 StartPosY02 = 22
+				StartPosX03 = 23 StartPosY03 = 22/>
+	</MoveMap>
+
+	#아이템 드롭 확률 정의
+	<MonDieRewardProb Lucci = 30 Item = 40/>
+
+  </RPGScript>
+
+#StageClearScript
+  <StageClearScript>
+
+#몬스터의 InitInfo를 몬스터마다 각각 설정하지 않고 기본값을 만들어 놓은 다음 호출하는 형식으로 정의한다.
+    # 난이도 : 0-easy, 1-normal, 2-hard, 3-very hard
+    # 난이도별 몬스터 배치 및 종류를 설정하고 싶다면 
+    # ScriptObjectTemplates difficulty="난이도번호" 와 같은 형식으로 별도로 설정하면 된다.
+    <ScriptObjectTemplates difficulty="0,1,2,3">
+
+# RPG 쫄쫄이 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="7,15"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="7,15"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="7,15"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 01-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="9,15"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 01-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="9,15"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 01-6
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="9,15"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 02-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="19,11"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 02-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="15,8"/>
+      </ScriptObjectTemplate>
+
+# RPG 쫄쫄이 02-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="14,7"/>
+      </ScriptObjectTemplate>
+
+
+
+
+# 미끼 RPG 버럭이 01
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_05_SM_Black_Appear02">
+        <OverrideInitInfo pos="21,19" class="11"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 01-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="15,15" class="531" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 01-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="19,15" class="532" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 01-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="15,16" class="533" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 01-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="15,17" class="534" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+# 미끼 RPG 버럭이 02
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_05_SM_Black_Appear03">
+        <OverrideInitInfo pos="11,8" class="10"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 02-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="11,7" class="535" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 02-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="12,8" class="536" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 02-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="11,9" class="537" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 02-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="10,8" class="538" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+
+# 기다리는 RPG 쫄쫄이 03-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Wait">
+        <OverrideInitInfo pos="9,4"/>
+      </ScriptObjectTemplate>
+
+# 기다리는 RPG 쫄쫄이 03-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Wait">
+        <OverrideInitInfo pos="10,4"/>
+      </ScriptObjectTemplate>
+
+# 기다리는 RPG 쫄쫄이 03-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Wait">
+        <OverrideInitInfo pos="11,4"/>
+      </ScriptObjectTemplate>
+
+# 기다리는 RPG 쫄쫄이 03-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Wait">
+        <OverrideInitInfo pos="12,4"/>
+      </ScriptObjectTemplate>
+
+# 기다리는 RPG 쫄쫄이 03-5
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Wait">
+        <OverrideInitInfo pos="13,4"/>
+      </ScriptObjectTemplate>
+
+
+
+
+# 기다리는 RPG 쫄쫄이 04-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Wait">
+        <OverrideInitInfo pos="6,10"/>
+      </ScriptObjectTemplate>
+
+# 기다리는 RPG 쫄쫄이 04-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Wait">
+        <OverrideInitInfo pos="7,10"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+
+# 미끼 RPG 버럭이 03
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_05_SM_Black_Appear04">
+        <OverrideInitInfo pos="1,3" class="10"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 03-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="1,4" class="539" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 03-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="1,5" class="540" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 03-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="1,15" class="541" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+# 생성되는 RPG 쫄쫄이 03-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Red_01" monAction="MapScriptTemplate/MonAction_05_SM_Red_Normal">
+        <OverrideInitInfo pos="1,14" class="542" fromStart="false"/>
+      </ScriptObjectTemplate>
+
+
+
+
+
+# RPG 버럭이 04-1
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_05_SM_Black_Normal">
+        <OverrideInitInfo pos="13,1" class="2"/>
+      </ScriptObjectTemplate>
+
+# RPG 버럭이 04-2
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_05_SM_Black_Normal">
+        <OverrideInitInfo pos="14,1" class="2"/>
+      </ScriptObjectTemplate>
+
+# RPG 버럭이 04-3
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_05_SM_Black_Normal">
+        <OverrideInitInfo pos="15,1" class="2"/>
+      </ScriptObjectTemplate>
+
+# RPG 버럭이 04-4
+      <ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_00_SM_Black_01" monAction="MapScriptTemplate/MonAction_05_SM_Black_Normal">
+        <OverrideInitInfo pos="16,1" class="2"/>
+      </ScriptObjectTemplate>
+
+
+    </ScriptObjectTemplates>
+  </StageClearScript>
+</mapscript>
+ 

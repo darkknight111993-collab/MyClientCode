@@ -1,0 +1,3217 @@
+<mapscript>
+
+  <mapscriptoption 
+  	playTime="120000" 
+  	gameEndWaitTime="5000" 
+	bgm="Mp3/M_P_BossStage"
+	bgmExt01="Mp3/M_P_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_P_BossStage_Warnig"
+  	clearbonus01="500x2" 
+  	clearbonus02="200x1" 
+  	clearbonus03="100x6" 
+  	clearbonus04="20x10"
+	clearbonus05="10x20" />
+
+    <StageClearScript>
+        <ScriptObjects>
+
+
+# 펭귄보스
+            <ScriptObject>
+		<InitInfo 
+			boss="true" 
+			centerBase="60,36" 
+			chatPos="60,195" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="6,10" 
+			collisionSize="107x55" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="17,167" 
+			image="Game/PenguinMon" 
+			life="Max=15,Anger=6,gageBar=true" 
+			lockedAttr="" 
+			lucci="many" 
+			passType="box=0,static=1,bomb=0" 
+			pos="6,4" 
+			type="bossMon1"
+		/>
+
+		<TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                    <Action name="say" say00="NPpen27GeneralBoss5" say01="NPpen27GeneralBoss5" say02="NPpen27GeneralBoss5" say03="NPpen27GeneralBoss5" say04="NPpen27GeneralBoss5" say05="NPpen27GeneralBoss5" say06="NPpen27GeneralBoss5" say07="NPpen27GeneralBoss5" say08="NPpen27GeneralBoss5"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralBoss1" say01="NPpen27GeneralBoss1" say02="NPpen27GeneralBoss1" say03="NPpen27GeneralBoss1" say04="NPpen27GeneralBoss1" say05="NPpen27GeneralBoss1" say06="NPpen27GeneralBoss1" say07="NPpen27GeneralBoss1" say08="NPpen27GeneralBoss1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralBoss3" say01="NPpen27GeneralBoss3" say02="NPpen27GeneralBoss3" say03="NPpen27GeneralBoss3" say04="NPpen27GeneralBoss3" say05="NPpen27GeneralBoss3" say06="NPpen27GeneralBoss3" say07="NPpen27GeneralBoss3" say08="NPpen27GeneralBoss3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="8000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action name="say" say00="NPpen27GeneralBoss2" say01="NPpen27GeneralBoss2" say02="NPpen27GeneralBoss2" say03="NPpen27GeneralBoss2" say04="NPpen27GeneralBoss2" say05="NPpen27GeneralBoss2" say06="NPpen27GeneralBoss2" say07="NPpen27GeneralBoss2" say08="NPpen27GeneralBoss2"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action duration="8000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action name="say" say00="NPpen27GeneralBoss2" say01="NPpen27GeneralBoss2" say02="NPpen27GeneralBoss2" say03="NPpen27GeneralBoss2" say04="NPpen27GeneralBoss2" say05="NPpen27GeneralBoss2" say06="NPpen27GeneralBoss2" say07="NPpen27GeneralBoss2" say08="NPpen27GeneralBoss2"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                    <Action duration="8000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action name="say" say00="NPpen27GeneralBoss2" say01="NPpen27GeneralBoss2" say02="NPpen27GeneralBoss2" say03="NPpen27GeneralBoss2" say04="NPpen27GeneralBoss2" say05="NPpen27GeneralBoss2" say06="NPpen27GeneralBoss2" say07="NPpen27GeneralBoss2" say08="NPpen27GeneralBoss2"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                </ActionList>
+
+                <ActionList name="104" next="104">
+                    <Action name="say" say00="NPpen27BossdeadBoss1" say01="NPpen27BossdeadBoss1" say02="NPpen27BossdeadBoss1" say03="NPpen27BossdeadBoss1" say04="NPpen27BossdeadBoss1" say05="NPpen27BossdeadBoss1" say06="NPpen27BossdeadBoss1" say07="NPpen27BossdeadBoss1" say08="NPpen27BossdeadBoss1"/>
+                    <Action name="wait" time="5000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27MondeadBoss1" say01="NPpen27MondeadBoss1" say02="NPpen27MondeadBoss1" say03="NPpen27MondeadBoss1" say04="NPpen27MondeadBoss1" say05="NPpen27MondeadBoss1" say06="NPpen27MondeadBoss1" say07="NPpen27MondeadBoss1" say08="NPpen27MondeadBoss1"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27EserdeadBoss1" say01="NPpen27EserdeadBoss1" say02="NPpen27EserdeadBoss1" say03="NPpen27EserdeadBoss1" say04="NPpen27EserdeadBoss1" say05="NPpen27EserdeadBoss1" say06="NPpen27EserdeadBoss1" say07="NPpen27EserdeadBoss1" say08="NPpen27EserdeadBoss1"/>
+                </ActionList>
+
+                <ActionList name="109" next="1">
+                    <Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action name="setState" speed="4"/>
+                    <Action func="absolute" name="move" pos="7,7" timeout="0"/>
+                    <Action name="say" say00="NPpen27GeneralBoss4" say01="NPpen27GeneralBoss4" say02="NPpen27GeneralBoss4" say03="NPpen27GeneralBoss4" say04="NPpen27GeneralBoss4" say05="NPpen27GeneralBoss4" say06="NPpen27GeneralBoss4" say07="NPpen27GeneralBoss4" say08="NPpen27GeneralBoss4"/>
+                    <Action name="wait" time="1500"/>
+                    <Action anitype="BeforeAttack2" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action name="say" say00="NPpen27GeneralBoss6" say01="NPpen27GeneralBoss6" say02="NPpen27GeneralBoss6" say03="NPpen27GeneralBoss6" say04="NPpen27GeneralBoss6" say05="NPpen27GeneralBoss6" say06="NPpen27GeneralBoss6" say07="NPpen27GeneralBoss6" say08="NPpen27GeneralBoss6"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action dist="5" func="rectangle" name="attack"/>
+                    <Action anitype="Attack2" count="1" func="WaitOnly" name="playAnim"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 01
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="101" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,0" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB2" say01="NPpen27GeneralB2" say02="NPpen27GeneralB2" say03="NPpen27GeneralB2" say04="NPpen27GeneralB2" say05="NPpen27GeneralB2" say06="NPpen27GeneralB2" say07="NPpen27GeneralB2" say08="NPpen27GeneralB2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="201" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 02
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="102" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="24000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="19000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="202" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 03
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="103" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,2" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="38000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="33000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="203" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 04
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="104" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,3" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="52000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="48000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="204" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 05
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="105" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,4" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB2" say01="NPpen27GeneralB2" say02="NPpen27GeneralB2" say03="NPpen27GeneralB2" say04="NPpen27GeneralB2" say05="NPpen27GeneralB2" say06="NPpen27GeneralB2" say07="NPpen27GeneralB2" say08="NPpen27GeneralB2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="205" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 06
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="106" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="24000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="19000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="206" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 07
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="107" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,6" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="38000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="33000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="207" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 08
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="108" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,7" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="52000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="48000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="208" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 09
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="109" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,8" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB2" say01="NPpen27GeneralB2" say02="NPpen27GeneralB2" say03="NPpen27GeneralB2" say04="NPpen27GeneralB2" say05="NPpen27GeneralB2" say06="NPpen27GeneralB2" say07="NPpen27GeneralB2" say08="NPpen27GeneralB2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="209" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 10
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="110" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="24000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="19000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="210" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 11
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="111" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,10" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="38000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="33000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="211" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 12
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="112" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="0,11" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="52000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="48000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="212" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 13
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="121" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,0" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB2" say01="NPpen27GeneralB2" say02="NPpen27GeneralB2" say03="NPpen27GeneralB2" say04="NPpen27GeneralB2" say05="NPpen27GeneralB2" say06="NPpen27GeneralB2" say07="NPpen27GeneralB2" say08="NPpen27GeneralB2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="221" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 14
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="122" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="24000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="19000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="222" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 15
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="123" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,2" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="38000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="33000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="223" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+ # 붉은두건16
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="124" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0"
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,3" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="52000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="48000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="224" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 17
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="125" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,4" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB2" say01="NPpen27GeneralB2" say02="NPpen27GeneralB2" say03="NPpen27GeneralB2" say04="NPpen27GeneralB2" say05="NPpen27GeneralB2" say06="NPpen27GeneralB2" say07="NPpen27GeneralB2" say08="NPpen27GeneralB2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="225" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 18
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="126" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="24000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="19000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="226" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 19
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="127" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,6" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="38000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="33000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="227" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 20
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="128" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,7" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="52000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="48000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="228" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 21
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="129" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10"
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,8" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="10000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB2" say01="NPpen27GeneralB2" say02="NPpen27GeneralB2" say03="NPpen27GeneralB2" say04="NPpen27GeneralB2" say05="NPpen27GeneralB2" say06="NPpen27GeneralB2" say07="NPpen27GeneralB2" say08="NPpen27GeneralB2"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="229" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 22
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="130" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false"
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="24000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="19000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="230" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 23
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="131" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,10" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="38000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="33000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="231" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 24
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="132" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="14,11" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="52000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="2">
+                    <Action name="wait" time="3000"/>
+                    <Action name="say" say00="NPpen27GeneralB1" say01="NPpen27GeneralB1" say02="NPpen27GeneralB1" say03="NPpen27GeneralB1" say04="NPpen27GeneralB1" say05="NPpen27GeneralB1" say06="NPpen27GeneralB1" say07="NPpen27GeneralB1" say08="NPpen27GeneralB1"/>
+                    <Action name="wait" time="48000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen27GeneralB4" say01="NPpen27GeneralB4" say02="NPpen27GeneralB4" say03="NPpen27GeneralB4" say04="NPpen27GeneralB4" say05="NPpen27GeneralB4" say06="NPpen27GeneralB4" say07="NPpen27GeneralB4" say08="NPpen27GeneralB4"/>
+                    <Action name="wait" time="18000"/>
+                    <Action name="say" say00="NPpen27GeneralB3" say01="NPpen27GeneralB3" say02="NPpen27GeneralB3" say03="NPpen27GeneralB3" say04="NPpen27GeneralB3" say05="NPpen27GeneralB3" say06="NPpen27GeneralB3" say07="NPpen27GeneralB3" say08="NPpen27GeneralB3"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="3">
+                    <Action class="232" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="3" next="3">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="105" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB5" say01="NPpen27GeneralB5" say02="NPpen27GeneralB5" say03="NPpen27GeneralB5" say04="NPpen27GeneralB5" say05="NPpen27GeneralB5" say06="NPpen27GeneralB5" say07="NPpen27GeneralB5" say08="NPpen27GeneralB5"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB6" say01="NPpen27GeneralB6" say02="NPpen27GeneralB6" say03="NPpen27GeneralB6" say04="NPpen27GeneralB6" say05="NPpen27GeneralB6" say06="NPpen27GeneralB6" say07="NPpen27GeneralB6" say08="NPpen27GeneralB6"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+
+                <ActionList name="111" next="-1">
+                    <Action name="say" say00="NPpen27GeneralB7" say01="NPpen27GeneralB7" say02="NPpen27GeneralB7" say03="NPpen27GeneralB7" say04="NPpen27GeneralB7" say05="NPpen27GeneralB7" say06="NPpen27GeneralB7" say07="NPpen27GeneralB7" say08="NPpen27GeneralB7"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 25
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="201" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="101" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 26
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="202" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="102" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 27
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="203" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="103" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 28
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="204" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="104" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 29
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="205" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="105" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 30
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="206" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="106" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 31
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="207" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="107" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 32
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="208" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="108" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 33
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="209" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="109" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 34
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="210" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="110" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 35
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="211" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="111" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 36
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="212" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="112" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 37
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="221" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="121" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 38
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="222" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="122" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 39
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="223" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="123" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 40
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="224" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,1" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="124" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 41
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="225" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="125" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 42
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="226" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="126" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 43
+           <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="227" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="126" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 44
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="228" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,5" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="128" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 45
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="229" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="129" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 46
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="230" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="130" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 47
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="231" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false"
+			gagebarpos="0,0" 
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="131" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+
+# 붉은두건 48
+            <ScriptObject>
+                <InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="232" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0"
+			image="Game/SmallMonster4" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,9" 
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="say" say00="NPpen27GeneralA4" say01="NPpen27GeneralA4" say02="NPpen27GeneralA4" say03="NPpen27GeneralA4" say04="NPpen27GeneralA4" say05="NPpen27GeneralA4" say06="NPpen27GeneralA4" say07="NPpen27GeneralA4" say08="NPpen27GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="3"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="1"/>
+                    <Action name="say" say00="NPpen27GeneralA1" say01="NPpen27GeneralA1" say02="NPpen27GeneralA1" say03="NPpen27GeneralA1" say04="NPpen27GeneralA1" say05="NPpen27GeneralA1" say06="NPpen27GeneralA1" say07="NPpen27GeneralA1" say08="NPpen27GeneralA1"/>
+                    <Action name="setState" speed="2"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="2"/>
+                    <Action name="say" say00="NPpen27GeneralA2" say01="NPpen27GeneralA2" say02="NPpen27GeneralA2" say03="NPpen27GeneralA2" say04="NPpen27GeneralA2" say05="NPpen27GeneralA2" say06="NPpen27GeneralA2" say07="NPpen27GeneralA2" say08="NPpen27GeneralA2"/>
+                    <Action name="setState" speed="1"/>
+                    <Action duration="4000" event="chase" func="free" name="pattern" userDist="3"/>
+                    <Action name="say" say00="NPpen27GeneralA3" say01="NPpen27GeneralA3" say02="NPpen27GeneralA3" say03="NPpen27GeneralA3" say04="NPpen27GeneralA3" say05="NPpen27GeneralA3" say06="NPpen27GeneralA3" say07="NPpen27GeneralA3" say08="NPpen27GeneralA3"/>
+                    <Action name="wait" time="4000"/>
+                    <Action class="132" name="createObj" pos="script"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="1500"/>
+                </ActionList>
+            </ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+ 

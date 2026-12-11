@@ -1,0 +1,3630 @@
+class_name MatchController
+extends RefCounted
+
+const DEFAULT_FUSE_TICKS: int = 90
+const BLAST_DURATION_TICKS: int = 14
+const TRAP_DURATION_TICKS: int = 150
+const DEFAULT_MAX_BOMBS: int = 1
+const DEFAULT_BOMB_POWER: int = 1
+const MAX_BOMB_LIMIT: int = 8
+const MAX_POWER_LIMIT: int = 7
+const PUSH_BOX_HOLD_TICKS: int = 12
+const BOX_SLIDE_TICKS: int = 5
+const WILD_GINSENG_TICKS: int = 333
+const MYRIAD_GINSENG_TICKS: int = 600
+const REMOTE_BOMB_FUSE_TICKS: int = 900
+
+# Standard Win32 / ASCII virtual key codes dispatched into InputMan
+const VK_RETURN: int = 13
+const VK_SHIFT: int = 16
+const VK_CTRL: int = 17
+const VK_SPACE: int = 32
+const VK_LEFT: int = 37
+const VK_UP: int = 38
+const VK_RIGHT: int = 39
+const VK_DOWN: int = 40
+const VK_0: int = 48
+const VK_1: int = 49
+const VK_2: int = 50
+const VK_3: int = 51
+const VK_4: int = 52
+const VK_5: int = 53
+const VK_6: int = 54
+const VK_7: int = 55
+const VK_8: int = 56
+const VK_9: int = 57
+const VK_A: int = 65
+const VK_D: int = 68
+const VK_E: int = 69
+const VK_Q: int = 81
+const VK_S: int = 83
+const VK_W: int = 87
+const VK_KP_0: int = 96
+const VK_KP_1: int = 97
+const VK_KP_2: int = 98
+const VK_KP_3: int = 99
+const VK_KP_4: int = 100
+const VK_KP_5: int = 101
+const VK_KP_6: int = 102
+const VK_KP_ENTER: int = 108
+const VK_LSHIFT: int = 160
+const VK_RSHIFT: int = 161
+const VK_LCONTROL: int = 162
+const VK_RCONTROL: int = 163
+const VK_EQUAL: int = 187
+const VK_MINUS: int = 189
+const VK_SLASH: int = 191
+
+const CHAR_TEMPLATES: Array[String] = [
+	"Character/C00_A",
+	"Character/C01_A",
+	"Character/C02_A",
+	"Character/C03_A",
+	"Character/C04_A",
+	"Character/C05_A",
+	"Character/C06_A",
+	"Character/C07_A",
+]
+
+# Per-character starting and maximum stats from Client/Assets/fx/Attr/BomberAttr/bomber_attr.json
+const CHAR_BASE_STATS: Array[Dictionary] = [
+	{"speed_init": 5, "speed_max": 7, "bombs_init": 1, "bombs_max": 10, "power_init": 1, "power_max": 7}, # 0: C00 (Bazzi)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 2, "bombs_max": 7, "power_init": 1, "power_max": 9},  # 1: C01 (Dao)
+	{"speed_init": 5, "speed_max": 8, "bombs_init": 1, "bombs_max": 6, "power_init": 2, "power_max": 7},  # 2: C02 (Dizni)
+	{"speed_init": 5, "speed_max": 8, "bombs_init": 1, "bombs_max": 8, "power_init": 1, "power_max": 5},  # 3: C03 (Cappi)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 2, "bombs_max": 9, "power_init": 1, "power_max": 6},  # 4: C04 (Ethi)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 10, "power_init": 1, "power_max": 8}, # 5: C05 (Kephi)
+	{"speed_init": 5, "speed_max": 9, "bombs_init": 1, "bombs_max": 6, "power_init": 1, "power_max": 7},  # 6: C06 (Uni)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 9, "power_init": 2, "power_max": 8},  # 7: C07 (Mos)
+]
+
+var ctx: AppContext = null
+var game_stage: GameStage = null
+var tile_grid: TileGrid = null
+
+var bombers: Array[GOBomber] = []
+var bomber_stats: Array[Dictionary] = []
+var ai_players: Array[AIBattlePlayer] = []
+var ai_battle_component: AIBattleComponent = AIBattleComponent.new()
+var monster_component: MonsterComponent = MonsterComponent.new()
+var mon_s2_component: MonSeason2Component = MonSeason2Component.new()
+var zombie_component: ZombieComponent = ZombieComponent.new()
+var iam_boss_component: IamBossComponent = IamBossComponent.new()
+var snowball_component: SnowBallFightComponent = SnowBallFightComponent.new()
+var captain_component: CaptainComponent = CaptainComponent.new()
+var gold_flag_component: GoldFlagComponent = GoldFlagComponent.new()
+var survival_component: SurvivalComponent = SurvivalComponent.new()
+var hedgehog_component: HedgehogComponent = HedgehogComponent.new()
+var confused_fight_component: ConfusedFightComponent = ConfusedFightComponent.new()
+var local_skill_char: SkillCharacter = SkillCharacter.new(0, 0)
+var local_pet: GOPet = null
+var local_pet_ai: PetAIFollowOwner = null
+var local_pet_helper: PetHelper = PetHelper.new(1)
+var local_pet_save_fx: PetSaveEffectOnOwner = PetSaveEffectOnOwner.new()
+var local_avatar_decos: GOCharDecoratorSet = GOCharDecoratorSet.new()
+var game_context: GameContext = GameContext.new()
+var play_map: GamePlayMap = GamePlayMap.new()
+var game_wnd: GameWnd = GameWnd.new()
+var game_strategy: GameStrategy = GameStrategy.new()
+var result_reward_dlg: GameResultRewardDlg = null
+var ai_battle_result_dlg: DlgAIBattleResult = null
+var match_end_reason: String = ""
+var match_winner_slot: int = -1
+var match_winner_label: String = ""
+var last_reward_summary: Dictionary = {}
+var bombs: Array[GOBomb] = []
+var bomb_fuses: Array[int] = []
+var blasts: Array[Dictionary] = []
+var flames: Array[GOFlame] = []
+var bubbles: Dictionary = {}
+var active_effects: Array[GOSimpleShowEffect] = []
+var id_tags: Array[GOIdTag] = []
+var field_items: Array[Dictionary] = []
+var field_item_objs: Array[GOItem] = []
+var item_belts: Array[ActiveItemMan] = []
+var active_darts: Array[Dictionary] = []
+var active_traps: Array[Dictionary] = []
+var monster_stop_ticks: int = 0
+var scanner_ticks: int = 0
+var active_box_pushes: Array[Dictionary] = []
+var _box_move_events: Array[Dictionary] = []
+var passable_tiles: Dictionary = {} # Vector2i -> GOTilePassable
+var spike_hazards: Array[Dictionary] = []
+var hole_cells: Array[Vector2i] = []
+var hole_group_cells: Dictionary = {} # ground_name -> Array[Vector2i]
+var teleport_links: Dictionary = {} # Vector2i -> Vector2i
+var _active_blast_hole_visited: Dictionary = {}
+
+var map_name: String = ""
+var map_bgm_path: String = ""
+var item_drop_rate: int = 35
+var weighted_drops: Array[Dictionary] = []
+var cell_item_map: Dictionary = {}
+var rng_state: int = 1337
+var sim_tick_index: int = 0
+var _prev_bomb_pressed: bool = false
+var _prev_item_pressed: bool = false
+var _prev_skill_pressed: bool = false
+var _prev_ctrl_pressed: bool = false
+var _prev_belt_keys: Array[bool] = [false, false, false, false, false, false]
+var _prev_p2_bomb_pressed: bool = false
+var _prev_p2_item_pressed: bool = false
+var _prev_p2_ctrl_pressed: bool = false
+var _prev_p2_belt_keys: Array[bool] = [false, false, false, false, false, false]
+var remote_controlled_slots: Dictionary = {} # slot -> true
+var remote_slot_inputs: Dictionary = {} # slot -> {dir, place_bomb, use_needle}
+var is_network_client: bool = false
+
+
+func _init(p_ctx: AppContext, p_stage: GameStage = null) -> void:
+	ctx = p_ctx
+	game_stage = p_stage if p_stage != null else GameStage.new()
+	tile_grid = TileGrid.new(15, 13)
+
+
+func _next_rand(modulus: int) -> int:
+	if modulus <= 1:
+		return 0
+	rng_state = (rng_state * 1103515245 + 12345) & 0x7FFFFFFF
+	return rng_state % modulus
+
+
+func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: String = "", bot_count: int = 1, p_seed: int = 1337) -> void:
+	map_name = p_map_name if not p_map_name.is_empty() else ctx.selected_map_name
+	map_bgm_path = str(map_data.get("bgm", ""))
+	rng_state = p_seed
+	sim_tick_index = 0
+	_prev_bomb_pressed = false
+	_prev_item_pressed = false
+	_prev_skill_pressed = false
+	_prev_ctrl_pressed = false
+	_prev_belt_keys = [false, false, false, false, false, false]
+	_prev_p2_bomb_pressed = false
+	_prev_p2_item_pressed = false
+	_prev_p2_ctrl_pressed = false
+	_prev_p2_belt_keys = [false, false, false, false, false, false]
+	match_winner_slot = -1
+	match_winner_label = ""
+	remote_controlled_slots.clear()
+	remote_slot_inputs.clear()
+
+	bombers.clear()
+	bomber_stats.clear()
+	item_belts.clear()
+	ai_players.clear()
+	ai_battle_component.init_battle(clampi(ctx.ai_battle_tier, 1, 5), 2)
+	monster_component.init_stage(1)
+	monster_component.enabled = false
+	mon_s2_component = MonSeason2Component.new()
+	zombie_component = ZombieComponent.new()
+	iam_boss_component = IamBossComponent.new()
+	snowball_component = SnowBallFightComponent.new()
+	captain_component = CaptainComponent.new()
+	gold_flag_component = GoldFlagComponent.new()
+	survival_component = SurvivalComponent.new()
+	hedgehog_component = HedgehogComponent.new()
+	confused_fight_component = ConfusedFightComponent.new()
+	local_skill_char = SkillCharacter.new(ctx.selected_character_id, 0)
+	local_skill_char.skill_addon.equip_skill(RPGSkillDodge.new())
+	local_skill_char.skill_addon.equip_skill(RPGSkillDefenseUp.new())
+	local_pet = null
+	local_pet_ai = null
+	local_pet_helper = PetHelper.new(1)
+	local_pet_save_fx = PetSaveEffectOnOwner.new()
+	local_avatar_decos = GOCharDecoratorSet.new()
+	game_context.reset(ctx.selected_game_mode, map_name, 180000)
+	game_strategy = GameStrategy.new(ctx.selected_game_mode)
+	result_reward_dlg = null
+	ai_battle_result_dlg = null
+	match_end_reason = ""
+	last_reward_summary = {}
+	bombs.clear()
+	bomb_fuses.clear()
+	blasts.clear()
+	flames.clear()
+	bubbles.clear()
+	active_effects.clear()
+	id_tags.clear()
+	field_items.clear()
+	field_item_objs.clear()
+	active_darts.clear()
+	active_traps.clear()
+	monster_stop_ticks = 0
+	scanner_ticks = 0
+	active_box_pushes.clear()
+	_box_move_events.clear()
+	passable_tiles.clear()
+	spike_hazards.clear()
+	hole_cells.clear()
+	hole_group_cells.clear()
+	teleport_links.clear()
+	_active_blast_hole_visited.clear()
+	weighted_drops.clear()
+	cell_item_map.clear()
+
+	var tile_info_by_id: Dictionary = ctx.build_tile_info_by_id(id_to_name)
+	tile_grid.load_from_map_dict(map_data, tile_info_by_id)
+	ctx.grid_man.cols = tile_grid.cols
+	ctx.grid_man.rows = tile_grid.rows
+	ctx.grid_man.tile_size_px = TileGrid.TILE_SIZE
+	_init_special_tiles_from_grid(map_data)
+
+	item_drop_rate = clampi(int(map_data.get("item_drop_rate", 40)), 0, 100)
+	var raw_items: Variant = map_data.get("items", [])
+	if raw_items is Array:
+		for raw_it in (raw_items as Array):
+			if raw_it is Dictionary:
+				var it: Dictionary = raw_it as Dictionary
+				var code: int = _item_name_to_code(str(it.get("name", "")))
+				if code >= 0:
+					weighted_drops.append({
+						"code": code,
+						"name": str(it.get("name", "")),
+						"weight": maxi(int(it.get("weight", 100)), 1),
+					})
+	if weighted_drops.is_empty():
+		weighted_drops = [
+			{"code": AssetEnums.EItemCode.ITEM_BOMB, "name": "Item/Bomb", "weight": 300},
+			{"code": AssetEnums.EItemCode.ITEM_FIRE, "name": "Item/Fire", "weight": 300},
+			{"code": AssetEnums.EItemCode.ITEM_ROLLER, "name": "Item/Roller", "weight": 210},
+			{"code": AssetEnums.EItemCode.ITEM_SHOE, "name": "Item/Shoe", "weight": 95},
+			{"code": AssetEnums.EItemCode.ITEM_PUNCH, "name": "Item/Punch", "weight": 85},
+			{"code": AssetEnums.EItemCode.ITEM_MAX_POWER, "name": "Item/MaxPower", "weight": 55},
+			{"code": AssetEnums.EItemCode.ITEM_RED_DEVIL, "name": "Item/RedDevil", "weight": 40},
+			{"code": AssetEnums.EItemCode.ITEM_GREEN_DEVIL, "name": "Item/GreenDevil", "weight": 35},
+			{"code": AssetEnums.EItemCode.ITEM_BLACK_DEVIL, "name": "Item/BlackDevil", "weight": 35},
+			{"code": AssetEnums.EItemCode.ITEM_HOLLOW, "name": "Item/Hollow", "weight": 35},
+			{"code": AssetEnums.EItemCode.ITEM_NIDDLE, "name": "Item/Niddle", "weight": 80},
+			{"code": AssetEnums.EItemCode.ITEM_SHIELD, "name": "Item/Shield", "weight": 65},
+			{"code": AssetEnums.EItemCode.ITEM_SPRING, "name": "Item/Spring", "weight": 55},
+			{"code": AssetEnums.EItemCode.ITEM_DART, "name": "Item/Dart", "weight": 55},
+			{"code": AssetEnums.EItemCode.ITEM_BOND, "name": "Item/Bond", "weight": 50},
+			{"code": AssetEnums.EItemCode.ITEM_RADIO_BOMB, "name": "Item/RadioBomb", "weight": 45},
+			{"code": AssetEnums.EItemCode.ITEM_ITEM_WILD_GINSENG, "name": "Item/ItemWildGinseng", "weight": 40},
+		]
+
+	var raw_cell_items: Variant = map_data.get("cell_items", [])
+	if raw_cell_items is Array:
+		for raw_ci in (raw_cell_items as Array):
+			if raw_ci is Dictionary:
+				var ci: Dictionary = raw_ci as Dictionary
+				var cx: int = int(ci.get("x", -1))
+				var cy: int = int(ci.get("y", -1))
+				var code: int = _item_name_to_code(str(ci.get("name", "")))
+				if cx >= 0 and cy >= 0 and code >= 0:
+					cell_item_map[Vector2i(cx, cy)] = {
+						"code": code,
+						"name": str(ci.get("name", "")),
+						"chance": clampi(int(ci.get("chance", 100)), 0, 100),
+					}
+
+	_spawn_bombers(clampi(bot_count, 0, 7))
+	_init_local_pet_and_cosmetics()
+	_init_special_mode()
+	play_map.bind_tile_grid(map_name, tile_grid, map_bgm_path)
+	game_wnd.init_for_match(bombers.size(), tile_grid.cols, tile_grid.rows, 180000)
+	game_context.push_event(GameEvent.new(GameEvent.EV_MATCH_START, 0, -1, {"map": map_name}, 0))
+	game_stage.game_mode = ctx.selected_game_mode
+	game_stage.set_match_end_callback(Callable(self, "_on_stage_timeout"))
+	game_stage.start_match(180000, 0)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_GAME_START_0)
+	var match_bgm: String = _resolve_match_bgm()
+	if not match_bgm.is_empty():
+		game_stage.active_bgm = match_bgm
+		ctx.sound_man.play_bgm(match_bgm)
+
+
+func _resolve_match_bgm() -> String:
+	match ctx.selected_game_mode:
+		GameplayEnums.EGameMode.MODE_ZOMBIE:
+			return "Mp3/Zombie"
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+			return "Mp3/SnowBallFight"
+		GameplayEnums.EGameMode.MODE_IAM_BOSS:
+			return "Mp3/IamBoss"
+		GameplayEnums.EGameMode.MODE_MONSTER:
+			return "Mp3/boss"
+		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			return "Mp3/M2_Sand_Normal"
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			return "Mp3/ConfusedFight_Normal"
+		_:
+			if not map_bgm_path.is_empty():
+				return map_bgm_path
+			return "Mp3/Patrit"
+
+
+func _spawn_bombers(bot_count: int) -> void:
+	var spawn_list: Array[Vector2i] = []
+	for sp: Vector2i in tile_grid.spawns:
+		if tile_grid.is_in_bounds(sp.x, sp.y):
+			spawn_list.append(sp)
+	if spawn_list.is_empty():
+		spawn_list = [
+			Vector2i(1, 1),
+			Vector2i(maxi(tile_grid.cols - 2, 1), maxi(tile_grid.rows - 2, 1)),
+			Vector2i(maxi(tile_grid.cols - 2, 1), 1),
+			Vector2i(1, maxi(tile_grid.rows - 2, 1)),
+		]
+
+	var layout: int = PrepareStage.get_layout_for_mode(ctx.selected_game_mode)
+	var is_2p: bool = ctx.is_two_player_mode()
+	var human_count: int = 2 if is_2p else 1
+	var effective_bots: int = bot_count
+	if layout == PrepareStage.LAYOUT_PVE_4:
+		effective_bots = clampi(bot_count, 0, maxi(4 - human_count, 0))
+	elif layout == PrepareStage.LAYOUT_AI_BATTLE:
+		effective_bots = clampi(ctx.ai_ally_count + ctx.ai_enemy_count, 1, maxi(8 - human_count, 1))
+	elif layout == PrepareStage.LAYOUT_PRACTICE:
+		effective_bots = 0 if is_2p else (1 if ctx.practice_dummy_enabled else 0)
+	else:
+		effective_bots = clampi(bot_count, 0, maxi(8 - human_count, 0))
+
+	var total_players: int = mini(human_count + effective_bots, spawn_list.size())
+	for slot in range(total_players):
+		var sp: Vector2i = spawn_list[slot]
+		# Ensure spawn tile itself is clear so the bomber never spawns inside a wall/box.
+		if tile_grid.is_box_blocked(sp.x, sp.y):
+			tile_grid.destroy_box(sp.x, sp.y)
+
+		var is_local_p2: bool = is_2p and slot == 1
+		var is_ai_slot: bool = (slot > 0) and (not is_local_p2)
+
+		var b: GOBomber = GOBomber.new(game_stage)
+		b.reset_attrs()
+		b.player_slot = slot
+		if layout == PrepareStage.LAYOUT_PVE_4:
+			b.team_color = GameplayEnums.ETeamColor.TEAM_RED
+		elif layout == PrepareStage.LAYOUT_AI_BATTLE:
+			b.team_color = GameplayEnums.ETeamColor.TEAM_RED if slot < (human_count + ctx.ai_ally_count) else GameplayEnums.ETeamColor.TEAM_BLUE
+		elif slot < ctx.room_slot_teams.size():
+			b.team_color = ctx.room_slot_teams[slot]
+		else:
+			b.team_color = GameplayEnums.ETeamColor.TEAM_RED if slot == 0 else (GameplayEnums.ETeamColor.TEAM_BLUE + slot - 1)
+		if slot == 0:
+			b.char_id = ctx.selected_character_id
+		elif is_local_p2:
+			b.char_id = ctx.selected_character_id_p2
+		else:
+			b.char_id = (ctx.selected_character_id + slot) % CHAR_TEMPLATES.size()
+		var tpl_idx: int = clampi(b.char_id, 0, CHAR_TEMPLATES.size() - 1)
+		b.bind_template(CHAR_TEMPLATES[tpl_idx], -1, [])
+		var cstats: Dictionary = CHAR_BASE_STATS[tpl_idx]
+		var init_speed: int = int(cstats["speed_init"])
+		var max_speed: int = int(cstats["speed_max"])
+		var init_bombs: int = int(cstats["bombs_init"])
+		var max_bombs_cap: int = int(cstats["bombs_max"])
+		var init_power: int = int(cstats["power_init"])
+		var max_power_cap: int = int(cstats["power_max"])
+		b.base_speed = init_speed
+		b.speed_cap = max_speed
+		var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(sp.x, sp.y)
+		b.clamp_pos_and_set_bound(anchor.x, anchor.y, tile_grid.rows)
+		b.sync_last_update_pos()
+		b.set_valid(true)
+		b.move_dir = GOBomberBase.DIR_DOWN
+		b.play_action_state(GOBomber.STATE_START, 48) # 24 = Match Start intro animation
+		_spawn_simple_fx(anchor.x, anchor.y, "Item/BlueSpark", 18)
+		b.set_map_grid(tile_grid)
+		b.set_bomb_blocked_callback(Callable(self, "_is_bomb_blocking_for_bomber").bind(slot))
+		b.set_tile_passable_callback(Callable(self, "_on_bomber_crossed_cell").bind(slot))
+		b.set_tile_move_check_callback(Callable(self, "_can_bomber_cross_tile").bind(slot))
+		bombers.append(b)
+		item_belts.append(ActiveItemMan.new())
+		var label_name: String = ctx.player_name if slot == 0 else (ctx.player2_name if is_local_p2 else ("BOT%d" % (slot - 1 if is_2p else slot)))
+		bomber_stats.append({
+			"is_ai": is_ai_slot,
+			"is_human": not is_ai_slot,
+			"display_name": label_name,
+			"init_bombs": init_bombs,
+			"max_bombs_cap": max_bombs_cap,
+			"max_bombs": init_bombs,
+			"init_power": init_power,
+			"max_power_cap": max_power_cap,
+			"bomb_power": init_power,
+			"init_speed": init_speed,
+			"needles": 0,
+			"can_kick": false,
+			"can_punch": false,
+			"ship_id": 0,
+			"ginseng_ticks": 0,
+			"ginseng_saved_bombs": init_bombs,
+			"ginseng_saved_power": init_power,
+			"ginseng_saved_speed": init_speed,
+			"fast_cast_ticks": 0,
+			"oxygen_ticks": 0,
+			"push_dir": -1,
+			"push_target": Vector2i(-1, -1),
+			"push_ticks": 0,
+			"trap_timer": 0,
+			"ai_dir": -1,
+			"ai_think_timer": 0,
+			"bomb_cooldown": 0,
+			"ice_last_dir": -1,
+			"teleport_cooldown": 0,
+		})
+		if is_ai_slot:
+			var ai_p: AIBattlePlayer = AIBattlePlayer.new(slot, b, tile_grid, ai_battle_component.stage_level)
+			ai_battle_component.register_ai_player(ai_p)
+			ai_players.append(ai_p)
+		game_context.register_slot(GameSessionSlot.new(slot, label_name, b.team_color, b.char_id, is_ai_slot))
+		var tag: GOIdTag = GOIdTag.new(label_name, slot)
+		tag.bind_to_bomber(b)
+		id_tags.append(tag)
+
+
+func set_slot_remote_controlled(slot: int, enabled: bool) -> void:
+	if enabled:
+		remote_controlled_slots[slot] = true
+		if slot >= 0 and slot < bomber_stats.size():
+			bomber_stats[slot]["is_ai"] = false
+	else:
+		remote_controlled_slots.erase(slot)
+		if slot > 0 and slot < bomber_stats.size():
+			var is_local_p2: bool = ctx != null and ctx.is_two_player_mode() and slot == 1
+			bomber_stats[slot]["is_ai"] = not is_local_p2
+
+
+func apply_remote_input(slot: int, move_dir: int, place_bomb: bool = false, use_needle: bool = false) -> void:
+	remote_slot_inputs[slot] = {
+		"dir": move_dir,
+		"place_bomb": place_bomb,
+		"use_needle": use_needle,
+	}
+
+
+func export_net_snapshot() -> Dictionary:
+	var b_arr: Array = []
+	for i in range(bombers.size()):
+		var b: GOBomber = bombers[i]
+		b_arr.append({
+			"slot": i,
+			"x": b.pos_x,
+			"y": b.pos_y,
+			"dir": b.move_dir,
+			"state": b.state,
+			"trapped": b.is_trapped,
+			"dead": b.is_dead,
+		})
+	var bomb_arr: Array = []
+	for i in range(bombs.size()):
+		var bm: GOBomb = bombs[i]
+		if bm.is_valid:
+			bomb_arr.append({
+				"col": bm.grid_col,
+				"row": bm.grid_row,
+				"owner": bm.owner_slot,
+				"power": bm.power,
+				"fuse": bomb_fuses[i] if i < bomb_fuses.size() else 0,
+			})
+	return {
+		"tick": sim_tick_index,
+		"map": map_name,
+		"mode": ctx.selected_game_mode,
+		"round_state": game_stage.round_state,
+		"game_result": game_stage.game_result,
+		"bombers": b_arr,
+		"bombs": bomb_arr,
+	}
+
+
+func apply_net_snapshot(snap: Dictionary) -> void:
+	var b_arr: Variant = snap.get("bombers", [])
+	if b_arr is Array:
+		for raw_b in (b_arr as Array):
+			if not (raw_b is Dictionary):
+				continue
+			var bd: Dictionary = raw_b as Dictionary
+			var slot: int = int(bd.get("slot", -1))
+			if slot < 0 or slot >= bombers.size():
+				continue
+			var b: GOBomber = bombers[slot]
+			b.clamp_pos_and_set_bound(int(bd.get("x", b.pos_x)), int(bd.get("y", b.pos_y)), tile_grid.rows)
+			b.move_dir = int(bd.get("dir", b.move_dir))
+			b.trap_bubble_state = 0 if bool(bd.get("trapped", false)) else -1
+			if bool(bd.get("dead", false)) and not b.is_dead:
+				b.is_dead = true
+				b.is_popped = true
+	var rs: int = int(snap.get("round_state", game_stage.round_state))
+	if rs == StageEnums.EGameRoundState.ROUND_RESULT and game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
+		game_stage.finish_match(int(snap.get("game_result", GameplayEnums.EGameResult.RESULT_DRAW)))
+
+
+func _is_bomb_blocking_for_bomber(col: int, row: int, slot: int) -> bool:
+	var bomb_idx: int = find_bomb_at_cell(col, row)
+	if bomb_idx < 0:
+		return false
+	if slot >= 0 and slot < bombers.size():
+		var b: GOBomber = bombers[slot]
+		var hb: Rect2i = b.get_tile_hitbox()
+		var bomb_rect: Rect2i = Rect2i(col * TileGrid.TILE_SIZE, row * TileGrid.TILE_SIZE, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE)
+		# Classic Crazy Arcade rule: allow walking off a bomb you are already standing inside.
+		if hb.intersects(bomb_rect):
+			return false
+	return true
+
+
+func find_bomb_at_cell(col: int, row: int) -> int:
+	for i in range(bombs.size()):
+		if bombs[i].is_valid and bombs[i].grid_col == col and bombs[i].grid_row == row:
+			return i
+	return -1
+
+
+func _is_cell_occupied_by_actor(col: int, row: int, ignore_slot: int = -1) -> bool:
+	for i in range(bombers.size()):
+		if i == ignore_slot:
+			continue
+		var b: GOBomber = bombers[i]
+		if b.is_dead or not b.is_valid:
+			continue
+		var c: Vector2i = b.get_grid_cell()
+		if c.x == col and c.y == row:
+			return true
+	if monster_component.enabled:
+		for mon: GONpcObject in monster_component.monsters:
+			if mon == null or not mon.is_valid or mon.hp <= 0:
+				continue
+			var mc: Vector2i = TileGrid.pixel_to_grid(mon.pos_x + 20, mon.pos_y - 19)
+			if mc.x == col and mc.y == row:
+				return true
+	return false
+
+
+func _is_cell_blocked_for_sliding_bomb(col: int, row: int, self_bomb: GOBomb) -> bool:
+	for b: GOBomb in bombs:
+		if b.is_valid and b != self_bomb and b.grid_col == col and b.grid_row == row:
+			return true
+	return _is_cell_occupied_by_actor(col, row, -1)
+
+
+func _has_blast_at_cell(col: int, row: int) -> bool:
+	for bl: Dictionary in blasts:
+		if int(bl["col"]) == col and int(bl["row"]) == row:
+			return true
+	return false
+
+
+func drain_box_move_events() -> Array[Dictionary]:
+	var copy: Array[Dictionary] = _box_move_events.duplicate()
+	_box_move_events.clear()
+	return copy
+
+
+func count_active_bombs_for_slot(slot: int) -> int:
+	var count: int = 0
+	for b: GOBomb in bombs:
+		if b.is_valid and b.owner_slot == slot:
+			count += 1
+	return count
+
+
+func is_two_player_match() -> bool:
+	return ctx != null and ctx.is_two_player_mode() and bombers.size() >= 2 and bomber_stats.size() >= 2 and not bool(bomber_stats[1].get("is_ai", true))
+
+
+func get_local_bomber() -> GOBomber:
+	return bombers[0] if not bombers.is_empty() else null
+
+
+func get_local_stats() -> Dictionary:
+	return bomber_stats[0] if not bomber_stats.is_empty() else {}
+
+
+func get_p2_bomber() -> GOBomber:
+	return bombers[1] if is_two_player_match() else null
+
+
+func get_p2_stats() -> Dictionary:
+	return bomber_stats[1] if is_two_player_match() else {}
+
+
+func get_slot_display_name(slot: int) -> String:
+	if slot >= 0 and slot < bomber_stats.size():
+		var dn: String = str(bomber_stats[slot].get("display_name", ""))
+		if not dn.is_empty():
+			return dn
+	if slot == 0 and ctx != null:
+		return ctx.player_name
+	if slot == 1 and is_two_player_match() and ctx != null:
+		return ctx.player2_name
+	return "BOT%d" % slot
+
+
+func get_alive_count() -> int:
+	var alive: int = 0
+	for b: GOBomber in bombers:
+		if b.is_valid and not b.is_dead:
+			alive += 1
+	return alive
+
+
+func step_tick() -> void:
+	sim_tick_index += 1
+	# Sync interpolation baseline BEFORE advancing sim positions.
+	for b: GOBomber in bombers:
+		b.sync_last_update_pos()
+		if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
+			b.ship.sync_last_update_pos()
+	for bomb: GOBomb in bombs:
+		bomb.sync_last_update_pos()
+	for d_rec: Dictionary in active_darts:
+		var dobj: GODart = d_rec.get("obj", null) as GODart
+		if dobj != null and dobj.is_valid:
+			dobj.sync_last_update_pos()
+	if local_pet != null and local_pet.is_valid:
+		local_pet.sync_last_update_pos()
+	for slot_key in bubbles.keys():
+		var bub: GOBubble = bubbles[slot_key] as GOBubble
+		if bub != null:
+			bub.sync_last_update_pos()
+	if monster_component.enabled:
+		for mon: GONpcObject in monster_component.monsters:
+			if mon != null and mon.is_valid:
+				mon.sync_last_update_pos()
+
+	if game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT:
+		if game_stage.game_result < 0:
+			_on_stage_timeout()
+		for b: GOBomber in bombers:
+			b.move_input_dir = -1
+			b.step_anim()
+		return
+
+	_handle_local_input()
+	_apply_remote_slot_inputs()
+	_step_ai_bombers()
+
+	for i in range(bombers.size()):
+		var b: GOBomber = bombers[i]
+		var st: Dictionary = bomber_stats[i]
+		if int(st["bomb_cooldown"]) > 0:
+			st["bomb_cooldown"] = int(st["bomb_cooldown"]) - 1
+		if int(st.get("teleport_cooldown", 0)) > 0:
+			st["teleport_cooldown"] = int(st["teleport_cooldown"]) - 1
+
+		if b.is_dead:
+			b.is_ice_sliding = false
+			st["ice_last_dir"] = -1
+			b.move_input_dir = -1
+			b.step_anim()
+			continue
+
+		if b.is_trapped:
+			b.is_ice_sliding = false
+			st["ice_last_dir"] = -1
+			b.move_input_dir = -1
+			var rem: int = int(st["trap_timer"]) - 1
+			st["trap_timer"] = rem
+			if rem <= 0:
+				_kill_bomber(i)
+			else:
+				b.step_anim()
+			continue
+
+		_prepare_special_floor_movement(i)
+		b.step_anim()
+		if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
+			b.ship.set_pos(b.pos_x, b.pos_y)
+		_try_kick_or_push_for_bomber(i)
+		_check_teleport_for_bomber(i)
+		_update_bomber_visual_state(b)
+		_flush_bomber_sounds(b)
+		_process_bomber_events(i)
+		_check_item_pickup_for_bomber(i)
+
+	_step_passable_tiles()
+	_step_spike_hazards()
+	_update_bomber_cover_visibility()
+	if ctx != null and ctx.dynamic_map_man != null and ctx.dynamic_map_man.running:
+		ctx.dynamic_map_man.step(GameObject.TICK_MS)
+
+	_step_active_items()
+	_check_trap_overlaps()
+	_step_bombs()
+	_step_blasts()
+	_step_monsters()
+	_step_battle_effects()
+	if not bombers.is_empty():
+		local_skill_char.skill_addon.step_all(bombers[0])
+		if sim_tick_index % 15 == 0:
+			local_skill_char.regen_sp(1)
+		_step_local_pet_and_cosmetics()
+	_step_special_modes()
+	_check_match_result()
+	if game_context.step_clock(GameObject.TICK_MS):
+		game_wnd.on_hurry_up()
+		game_context.push_event(GameEvent.new(GameEvent.EV_HURRY_UP, -1, -1, {}, sim_tick_index))
+	if game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
+		if game_context.get_remaining_ms() <= 0 or (game_stage.match_clock.is_clock_active() and game_stage.get_remaining_match_ms() <= 0):
+			_on_stage_timeout()
+	for i in range(bombers.size()):
+		var sess: GameSessionSlot = game_context.get_slot(i)
+		if sess != null:
+			sess.sync_from_bomber(bombers[i])
+		if i < id_tags.size():
+			id_tags[i].bind_to_bomber(bombers[i])
+	game_wnd.step_hud(bombers, bomber_stats, bombs, field_items, game_context.get_remaining_ms())
+	game_stage.step_screen_shake()
+
+
+func _trigger_needle_or_remote(slot: int) -> void:
+	if slot < 0 or slot >= bombers.size() or slot >= bomber_stats.size():
+		return
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	if b.is_trapped and not b.is_dead:
+		var nslot: int = item_belts[slot].find_needle_slot() if slot < item_belts.size() else -1
+		if nslot >= 0:
+			use_belt_slot(slot, nslot)
+		elif int(st["needles"]) > 0:
+			st["needles"] = int(st["needles"]) - 1
+			_escape_bubble_for_bomber(slot)
+	elif not b.is_dead and _has_active_remote_bombs(slot):
+		detonate_remote_bombs(slot)
+
+
+func _trigger_selected_belt_or_remote(slot: int) -> void:
+	if slot < 0 or slot >= bombers.size():
+		return
+	if not _has_active_remote_bombs(slot) or not detonate_remote_bombs(slot):
+		if slot < item_belts.size():
+			var sel: int = item_belts[slot].selected_slot
+			if item_belts[slot].get_slot(sel).is_empty():
+				for bi in range(ActiveItemMan.MAX_BELT_SLOTS):
+					if not item_belts[slot].get_slot(bi).is_empty():
+						sel = bi
+						break
+			use_belt_slot(slot, sel)
+
+
+func _handle_local_input() -> void:
+	if bombers.is_empty():
+		return
+	var player: GOBomber = bombers[0]
+	var im: InputMan = ctx.input_man
+	var is_2p: bool = is_two_player_match()
+
+	# --- P1 Movement & Actions ---
+	var dir: int = -1
+	if is_2p:
+		# 2P Mode: P1 uses WASD strictly (arrow keys belong exclusively to P2).
+		if im.is_key_down(VK_A):
+			dir = GOBomberBase.DIR_LEFT
+		elif im.is_key_down(VK_D):
+			dir = GOBomberBase.DIR_RIGHT
+		elif im.is_key_down(VK_W):
+			dir = GOBomberBase.DIR_UP
+		elif im.is_key_down(VK_S):
+			dir = GOBomberBase.DIR_DOWN
+	else:
+		# 1P Mode: P1 accepts both Arrow keys and WASD.
+		if im.is_key_down(VK_LEFT) or im.is_key_down(VK_A):
+			dir = GOBomberBase.DIR_LEFT
+		elif im.is_key_down(VK_RIGHT) or im.is_key_down(VK_D):
+			dir = GOBomberBase.DIR_RIGHT
+		elif im.is_key_down(VK_UP) or im.is_key_down(VK_W):
+			dir = GOBomberBase.DIR_UP
+		elif im.is_key_down(VK_DOWN) or im.is_key_down(VK_S):
+			dir = GOBomberBase.DIR_DOWN
+	player.move_input_dir = dir
+
+	var bomb_down: bool = (im.is_key_down(VK_SPACE) or im.is_key_down(VK_LSHIFT)) if is_2p else im.is_key_down(VK_SPACE)
+	if bomb_down and not _prev_bomb_pressed:
+		if not player.is_dead and player.is_normal_alive():
+			player.trigger_bomb_or_action()
+	_prev_bomb_pressed = bomb_down
+
+	var item_down: bool = im.is_key_down(VK_E) if is_2p else (im.is_key_down(VK_E) or im.is_key_down(VK_SHIFT))
+	if item_down and not _prev_item_pressed:
+		_trigger_needle_or_remote(0)
+	_prev_item_pressed = item_down
+
+	# P1 Belt slots 1..6.
+	var belt_vks: Array[int] = [VK_1, VK_2, VK_3, VK_4, VK_5, VK_6]
+	for bi in range(ActiveItemMan.MAX_BELT_SLOTS):
+		var down_i: bool = im.is_key_down(belt_vks[bi])
+		if down_i and not _prev_belt_keys[bi]:
+			use_belt_slot(0, bi)
+		_prev_belt_keys[bi] = down_i
+
+	# P1 Selected belt / remote detonate: Left Ctrl in 2P, either Ctrl in 1P.
+	var ctrl_down: bool = im.is_key_down(VK_LCONTROL) if is_2p else im.is_key_down(VK_CTRL)
+	if ctrl_down and not _prev_ctrl_pressed:
+		_trigger_selected_belt_or_remote(0)
+	_prev_ctrl_pressed = ctrl_down
+
+	var skill_down: bool = im.is_key_down(VK_Q)
+	if skill_down and not _prev_skill_pressed:
+		if not player.is_dead and local_skill_char.use_skill_with_sp(0, 30, player):
+			player.invuln_timer = maxi(player.invuln_timer, 45)
+			_spawn_simple_fx(player.pos_x, player.pos_y, "RPG/ContinueSkillEffect", 20)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+	_prev_skill_pressed = skill_down
+
+	# --- P2 Movement & Actions (2P local same-keyboard mode only) ---
+	if not is_2p:
+		return
+	var p2: GOBomber = bombers[1]
+	var dir2: int = -1
+	if im.is_key_down(VK_LEFT):
+		dir2 = GOBomberBase.DIR_LEFT
+	elif im.is_key_down(VK_RIGHT):
+		dir2 = GOBomberBase.DIR_RIGHT
+	elif im.is_key_down(VK_UP):
+		dir2 = GOBomberBase.DIR_UP
+	elif im.is_key_down(VK_DOWN):
+		dir2 = GOBomberBase.DIR_DOWN
+	p2.move_input_dir = dir2
+
+	var p2_bomb_down: bool = im.is_key_down(VK_RETURN) or im.is_key_down(VK_RSHIFT) or im.is_key_down(VK_KP_0)
+	if p2_bomb_down and not _prev_p2_bomb_pressed:
+		if not p2.is_dead and p2.is_normal_alive():
+			p2.trigger_bomb_or_action()
+	_prev_p2_bomb_pressed = p2_bomb_down
+
+	var p2_item_down: bool = im.is_key_down(VK_SLASH) or im.is_key_down(VK_KP_ENTER)
+	if p2_item_down and not _prev_p2_item_pressed:
+		_trigger_needle_or_remote(1)
+	_prev_p2_item_pressed = p2_item_down
+
+	# P2 Belt slots: top-row 7, 8, 9, 0, -, = OR Numpad 1..6.
+	var p2_belt_vks: Array[int] = [VK_7, VK_8, VK_9, VK_0, VK_MINUS, VK_EQUAL]
+	var p2_kp_vks: Array[int] = [VK_KP_1, VK_KP_2, VK_KP_3, VK_KP_4, VK_KP_5, VK_KP_6]
+	for bi in range(ActiveItemMan.MAX_BELT_SLOTS):
+		var down2_i: bool = im.is_key_down(p2_belt_vks[bi]) or im.is_key_down(p2_kp_vks[bi])
+		if down2_i and not _prev_p2_belt_keys[bi]:
+			use_belt_slot(1, bi)
+		_prev_p2_belt_keys[bi] = down2_i
+
+	var p2_ctrl_down: bool = im.is_key_down(VK_RCONTROL)
+	if p2_ctrl_down and not _prev_p2_ctrl_pressed:
+		_trigger_selected_belt_or_remote(1)
+	_prev_p2_ctrl_pressed = p2_ctrl_down
+
+
+func _apply_remote_slot_inputs() -> void:
+	for slot_key in remote_controlled_slots.keys():
+		var slot: int = int(slot_key)
+		if slot < 0 or slot >= bombers.size():
+			continue
+		var b: GOBomber = bombers[slot]
+		if b.is_dead:
+			continue
+		var inp: Variant = remote_slot_inputs.get(slot, null)
+		if not (inp is Dictionary):
+			continue
+		var d: Dictionary = inp as Dictionary
+		b.move_input_dir = int(d.get("dir", -1))
+		if bool(d.get("place_bomb", false)) and b.is_normal_alive():
+			b.trigger_bomb_or_action()
+			d["place_bomb"] = false
+		if bool(d.get("use_needle", false)) and b.is_trapped and int(bomber_stats[slot]["needles"]) > 0:
+			bomber_stats[slot]["needles"] = int(bomber_stats[slot]["needles"]) - 1
+			b.trap_bubble_state = -1
+			bomber_stats[slot]["trap_timer"] = 0
+			b.invuln_timer = 20
+			b.set_state_and_reset(26)
+			d["use_needle"] = false
+
+
+func _step_ai_bombers() -> void:
+	for ai_p: AIBattlePlayer in ai_players:
+		var slot: int = ai_p.slot
+		if slot < 0 or slot >= bombers.size():
+			continue
+		if remote_controlled_slots.has(slot):
+			continue
+		var b: GOBomber = bombers[slot]
+		var st: Dictionary = bomber_stats[slot]
+		if b.is_dead:
+			b.move_input_dir = -1
+			continue
+
+		ai_p.step_battle_timers()
+		var can_drop: bool = int(st["bomb_cooldown"]) <= 0 and count_active_bombs_for_slot(slot) < int(st["max_bombs"])
+		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop)
+		ai_p.update_ai()
+
+		if b.is_trapped:
+			if ai_p.want_use_item and int(st["needles"]) > 0:
+				st["needles"] = int(st["needles"]) - 1
+				b.trap_bubble_state = -1
+				st["trap_timer"] = 0
+				b.invuln_timer = 20
+				b.set_state_and_reset(26) # Release
+				ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+			b.move_input_dir = -1
+			continue
+
+		if ai_p.want_place_bomb and can_drop:
+			if try_place_bomb(slot):
+				st["bomb_cooldown"] = 45
+				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false)
+				ai_p.update_ai()
+
+		st["ai_dir"] = ai_p.desired_dir
+		b.move_input_dir = ai_p.desired_dir
+
+
+func _update_bomber_visual_state(b: GOBomber) -> void:
+	if b.is_dead:
+		if b.state != GOBomber.STATE_DIE:
+			b.set_state_and_reset(GOBomber.STATE_DIE)
+		return
+	if b.is_trapped:
+		if b.state != GOBomber.STATE_LOCKED_IN:
+			b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
+		return
+
+	var facing: int = clampi(b.get_mount_dir(), 0, 3)
+	if int(b.buff_timers.get("moonwalk", 0)) > 0:
+		facing = (facing + 2) % 4
+
+	# 1. Active Spring Jump (states 31..34: Jump Left/Up/Right/Down).
+	if b.jump_duration > 0 and b.jump_step < b.jump_duration:
+		var jstate: int = GOBomber.STATE_JUMP_BASE + clampi(b.jump_dir, 0, 3)
+		if b.state != jstate:
+			b.set_state_and_reset(jstate)
+		return
+
+	# 2. Locked transient action state (Start, Release, Drill, Throw, Slide/SlideRide, Faint, MountHop, Hurrah).
+	if b.action_state_ticks > 0:
+		if b.state == GOBomber.STATE_START and b.move_input_dir >= 0:
+			# Allow player movement to smoothly cancel the Start intro early.
+			b.action_state_ticks = 0
+		else:
+			return
+
+	# 2b. Passive Ice Floor sliding pose.
+	if b.is_ice_sliding:
+		b.idle_ticks = 0
+		var slide_state: int = (GOBomber.STATE_SLIDE_RIDE_BASE + facing) if b.is_mounted_ship else (GOBomber.STATE_SLIDE_BASE + facing)
+		if b.state != slide_state:
+			b.set_state_and_reset(slide_state)
+		return
+
+	# 3. Mounted on Rideable Ship (states 4..7 Ride, 8..11 Stop Ride) — also drives GOShip.step_anim().
+	if b.is_mounted_ship:
+		b.idle_ticks = 0
+		var rstate: int = (GOBomber.STATE_RIDE_BASE + facing) if b.move_input_dir >= 0 else (GOBomber.STATE_STOP_RIDE_BASE + facing)
+		if b.state != rstate:
+			b.set_state_and_reset(rstate)
+		return
+
+	# 4. On-foot Walk (20..23), Stop (12..15), or Idle Blink (0) after standing facing Down.
+	if b.move_input_dir >= 0:
+		b.idle_ticks = 0
+		var wstate: int = GOBomber.STATE_WALK_BASE + facing
+		if b.state != wstate:
+			b.set_state_and_reset(wstate)
+	else:
+		b.idle_ticks += 1
+		var sstate: int = GOBomber.STATE_BLINK if (facing == GOBomberBase.DIR_DOWN and b.idle_ticks >= 90) else (GOBomber.STATE_STOP_BASE + facing)
+		if b.state != sstate:
+			b.set_state_and_reset(sstate)
+
+
+func _flush_bomber_sounds(b: GOBomber) -> void:
+	if b.emitted_sounds.is_empty():
+		return
+	for sid: int in b.emitted_sounds:
+		ctx.emit_sound(sid)
+	b.emitted_sounds.clear()
+
+
+func _process_bomber_events(slot: int) -> void:
+	var b: GOBomber = bombers[slot]
+	if b.emitted_events.is_empty():
+		return
+	var events: Array[Dictionary] = b.emitted_events.duplicate()
+	b.emitted_events.clear()
+	var can_punch: bool = slot >= 0 and slot < bomber_stats.size() and bool(bomber_stats[slot].get("can_punch", false))
+	for ev: Dictionary in events:
+		var ev_type: String = str(ev.get("type", ""))
+		if ev_type == "bomb_place":
+			if can_punch:
+				var cur_cell: Vector2i = b.get_grid_cell()
+				if find_bomb_at_cell(cur_cell.x, cur_cell.y) >= 0:
+					try_punch_throw_bomb(slot)
+					continue
+			if not try_place_bomb(slot) and can_punch:
+				try_punch_throw_bomb(slot)
+
+
+func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
+	if slot < 0 or slot >= bombers.size():
+		return false
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	if b.is_dead or not b.is_normal_alive() or not bool(st.get("can_punch", false)):
+		return false
+	var facing: int = clampi(b.get_mount_dir(), 0, 3)
+	var cell: Vector2i = b.get_grid_cell()
+	var target_idx: int = find_bomb_at_cell(cell.x, cell.y)
+	if target_idx < 0:
+		var adj: Vector2i = cell + GOBomb.BOMB_DIR_DELTAS[facing]
+		target_idx = find_bomb_at_cell(adj.x, adj.y)
+	if target_idx < 0:
+		return false
+	var bomb: GOBomb = bombs[target_idx]
+	if bomb.slide_state != GOBomb.SLIDE_IDLE and bomb.slide_state != GOBomb.SLIDE_LANDED:
+		return false
+	bomb.start_throw(facing, far, bomb.grid_col, bomb.grid_row)
+	bomb.set_draw_z_bias(40)
+	b.play_action_state(GOBomber.STATE_THROW_BASE + facing, 10)
+	_spawn_simple_fx(bomb.pos_x, bomb.pos_y, "Effect/SnowDust", 12)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+	return true
+
+
+func try_place_bomb(
+	slot: int,
+	extra_flags: int = 0,
+	bomb_type: int = 0,
+	power_override: int = -1,
+	fuse_override: int = -1,
+	ignore_limit: bool = false
+) -> bool:
+	if slot < 0 or slot >= bombers.size():
+		return false
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	if b.is_dead or not b.is_normal_alive():
+		return false
+	if not ignore_limit and int(b.buff_timers.get("no_bomb_curse", 0)) > 0:
+		return false
+	if not ignore_limit and count_active_bombs_for_slot(slot) >= int(st["max_bombs"]):
+		return false
+	var cell: Vector2i = b.get_grid_cell()
+	if not tile_grid.is_in_bounds(cell.x, cell.y):
+		return false
+	if tile_grid.is_static_blocked(cell.x, cell.y) or tile_grid.is_box_blocked(cell.x, cell.y):
+		return false
+	if find_bomb_at_cell(cell.x, cell.y) >= 0:
+		return false
+
+	var eff_power: int = power_override if power_override > 0 else int(st["bomb_power"])
+	if power_override <= 0 and int(b.buff_timers.get("min_power_curse", 0)) > 0:
+		eff_power = 1
+	var eff_fuse: int = fuse_override
+	if eff_fuse < 0:
+		if (extra_flags & (GOBomb.FLAG_REMOTE | GOBomb.FLAG_EXTRA_32)) != 0:
+			eff_fuse = REMOTE_BOMB_FUSE_TICKS
+		elif int(st.get("fast_cast_ticks", 0)) > 0:
+			eff_fuse = int(DEFAULT_FUSE_TICKS / 2)
+		else:
+			eff_fuse = DEFAULT_FUSE_TICKS
+
+	var bomb: GOBomb = GOBomb.new()
+	bomb.set_stage(game_stage)
+	bomb.set_cell_callbacks(Callable(self, "_is_cell_blocked_for_sliding_bomb"))
+	bomb.spawn_init({
+		"owner_slot": slot,
+		"power": eff_power,
+		"col": cell.x,
+		"row": cell.y,
+		"bomb_type": bomb_type,
+		"deco_id": b.bomb_deco_id,
+		"flags": extra_flags,
+	}, tile_grid, ctx.bomb_deco_man)
+	if int(b.buff_timers.get("snow_bomb", 0)) > 0:
+		bomb.set_snow_flag(1)
+	bomb.sync_last_update_pos()
+	bombs.append(bomb)
+	bomb_fuses.append(eff_fuse)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_IGNITE)
+	return true
+
+
+func _is_bomber_touching_cell_edge(b: GOBomber, cell: Vector2i, dir: int) -> bool:
+	var left_edge: int = cell.x * TileGrid.TILE_SIZE
+	var right_edge: int = (cell.x + 1) * TileGrid.TILE_SIZE - 1
+	var top_edge: int = cell.y * TileGrid.TILE_SIZE
+	var bottom_edge: int = (cell.y + 1) * TileGrid.TILE_SIZE - 1
+	match dir:
+		GOBomberBase.DIR_LEFT:
+			return b.pos_x <= left_edge + 2
+		GOBomberBase.DIR_RIGHT:
+			return b.pos_x + TileGrid.TILE_SIZE - 1 >= right_edge - 2
+		GOBomberBase.DIR_UP:
+			return b.pos_y - (TileGrid.TILE_SIZE - 1) <= top_edge + 2
+		GOBomberBase.DIR_DOWN:
+			return b.pos_y >= bottom_edge - 2
+	return false
+
+
+func _reset_push_state(st: Dictionary) -> void:
+	st["push_dir"] = -1
+	st["push_target"] = Vector2i(-1, -1)
+	st["push_ticks"] = 0
+
+
+func _try_kick_or_push_for_bomber(slot: int) -> void:
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	if b.is_dead or b.is_trapped or b.move_input_dir < 0 or b.move_input_dir > 3:
+		_reset_push_state(st)
+		return
+	var eff_dir: int = (b.move_input_dir + 2) % 4 if b.is_reverse_control_curse() else b.move_input_dir
+	var cell: Vector2i = b.get_grid_cell()
+	if not _is_bomber_touching_cell_edge(b, cell, eff_dir):
+		_reset_push_state(st)
+		return
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[eff_dir]
+	var adj: Vector2i = cell + delta
+	var dest: Vector2i = adj + delta
+
+	# 1. Kick adjacent stationary bomb when equipped with Shoe (ITEM_SHOE).
+	if bool(st.get("can_kick", false)):
+		var b_idx: int = find_bomb_at_cell(adj.x, adj.y)
+		if b_idx >= 0:
+			var bomb: GOBomb = bombs[b_idx]
+			if bomb.slide_state == GOBomb.SLIDE_IDLE or bomb.slide_state == GOBomb.SLIDE_LANDED:
+				if tile_grid.is_in_bounds(dest.x, dest.y) and not tile_grid.is_blocked(dest.x, dest.y, true) and not _is_cell_blocked_for_sliding_bomb(dest.x, dest.y, bomb):
+					bomb.start_kick_slide(eff_dir)
+					ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+					_reset_push_state(st)
+					return
+
+	# 2. Push adjacent movable box into free ground tile after sustained press.
+	if tile_grid.is_box_movable(adj.x, adj.y):
+		var dest_free: bool = (
+			tile_grid.is_in_bounds(dest.x, dest.y)
+			and tile_grid.get_tile_type(dest.x, dest.y) == MapEnums.ETileType.TILE_GROUND
+			and find_bomb_at_cell(dest.x, dest.y) < 0
+			and not _is_cell_occupied_by_actor(dest.x, dest.y, -1)
+		)
+		if dest_free:
+			if int(st["push_dir"]) == eff_dir and st["push_target"] == adj:
+				st["push_ticks"] = int(st["push_ticks"]) + 1
+			else:
+				st["push_dir"] = eff_dir
+				st["push_target"] = adj
+				st["push_ticks"] = 1
+			if int(st["push_ticks"]) >= PUSH_BOX_HOLD_TICKS:
+				var oid: int = tile_grid.get_object_id(adj.x, adj.y)
+				_clear_item_at_cell(dest.x, dest.y)
+				if tile_grid.move_box(adj.x, adj.y, dest.x, dest.y):
+					var ev: Dictionary = {
+						"from": adj,
+						"to": dest,
+						"obj_id": oid,
+						"ticks_left": BOX_SLIDE_TICKS,
+						"total_ticks": BOX_SLIDE_TICKS,
+					}
+					active_box_pushes.append(ev)
+					_box_move_events.append(ev.duplicate())
+					ctx.emit_sound(AssetEnums.ESoundId.SOUND_BLOCK_DOWN)
+				_reset_push_state(st)
+			return
+
+	_reset_push_state(st)
+
+
+func _step_bombs() -> void:
+	var to_detonate: Array[int] = []
+	for i in range(bombs.size()):
+		if not bombs[i].is_valid:
+			continue
+		var bm: GOBomb = bombs[i]
+		bm.step_anim()
+		if bm.is_sliding_or_thrown() and _has_blast_at_cell(bm.grid_col, bm.grid_row):
+			bm.detonation_pending = true
+		# Proximity Sensor Mine (FLAG_EXTRA_32): arms after 25 ticks and detonates when an enemy approaches within 1 tile.
+		if (bm.bomb_flags & GOBomb.FLAG_EXTRA_32) != 0 and (REMOTE_BOMB_FUSE_TICKS - bomb_fuses[i]) >= 25:
+			for s_idx in range(bombers.size()):
+				var tgt: GOBomber = bombers[s_idx]
+				if tgt.is_dead or tgt.is_trapped or s_idx == bm.owner_slot:
+					continue
+				if bm.owner_slot >= 0 and bm.owner_slot < bombers.size() and tgt.team_color == bombers[bm.owner_slot].team_color:
+					continue
+				var tc: Vector2i = tgt.get_grid_cell()
+				if absi(tc.x - bm.grid_col) + absi(tc.y - bm.grid_row) <= 1:
+					bm.detonation_pending = true
+					break
+		var is_airborne_throw: bool = (
+			bm.slide_state == GOBomb.SLIDE_THROW_NORMAL
+			or bm.slide_state == GOBomb.SLIDE_THROW_FAR
+			or bm.is_thrown_arc != 0
+		)
+		if not is_airborne_throw:
+			bomb_fuses[i] = bomb_fuses[i] - 1
+		if (not is_airborne_throw and bomb_fuses[i] <= 0) or bm.detonation_pending:
+			to_detonate.append(i)
+
+	if not to_detonate.is_empty():
+		_active_blast_hole_visited.clear()
+		var queue: Array[int] = to_detonate.duplicate()
+		var exploded: Dictionary = {}
+		while not queue.is_empty():
+			var idx: int = queue.pop_front()
+			if exploded.has(idx) or idx < 0 or idx >= bombs.size() or not bombs[idx].is_valid:
+				continue
+			exploded[idx] = true
+			_detonate_bomb(idx, queue)
+
+		var next_bombs: Array[GOBomb] = []
+		var next_fuses: Array[int] = []
+		for i in range(bombs.size()):
+			if bombs[i].is_valid and not exploded.has(i):
+				next_bombs.append(bombs[i])
+				next_fuses.append(bomb_fuses[i])
+		bombs = next_bombs
+		bomb_fuses = next_fuses
+
+
+func _detonate_bomb(idx: int, chain_queue: Array[int]) -> void:
+	var bomb: GOBomb = bombs[idx]
+	bomb.set_valid(false)
+	var col: int = bomb.grid_col
+	var row: int = bomb.grid_row
+	var reach: int = maxi(bomb.power, 1)
+
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_EXPLODE)
+	game_stage.shake_ticks = 10 if bomb.bomb_type == 9 else 6
+	game_stage.shake_amplitude = 4 if bomb.bomb_type == 9 else 2
+
+	var is_snow: bool = snowball_component.enabled or bomb.snow_flag != 0
+	var b_deco: int = bomb.deco_id
+	_spawn_blast_cell(col, row, -1, false, true, chain_queue, is_snow, b_deco)
+	# Nuclear Skill Bomb (bomb_type == 9): blasts 3x3 core area in addition to 4 rays.
+	if bomb.bomb_type == 9:
+		for dr in range(-1, 2):
+			for dc in range(-1, 2):
+				if dc == 0 and dr == 0:
+					continue
+				var nc0: int = col + dc
+				var nr0: int = row + dr
+				if not tile_grid.is_in_bounds(nc0, nr0) or tile_grid.is_static_blocked(nc0, nr0):
+					continue
+				if tile_grid.is_box_blocked(nc0, nr0):
+					tile_grid.destroy_box(nc0, nr0)
+					_maybe_spawn_item_at(nc0, nr0)
+				_spawn_blast_cell(nc0, nr0, -1, false, true, chain_queue, is_snow, b_deco)
+
+	var center_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+	for d in range(4):
+		if center_pt != null and not center_pt.can_blast_pass_dir(d):
+			continue
+		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
+		for step in range(1, reach + 1):
+			var nc: int = col + delta.x * step
+			var nr: int = row + delta.y * step
+			if not tile_grid.is_in_bounds(nc, nr):
+				break
+			if tile_grid.is_static_blocked(nc, nr):
+				break
+			var next_pt: GOTilePassable = passable_tiles.get(Vector2i(nc, nr), null) as GOTilePassable
+			if next_pt != null:
+				var incoming_face: int = GOTilePassable._remap_dir(d)
+				if not next_pt.can_blast_pass_dir(incoming_face):
+					break
+			if tile_grid.is_box_blocked(nc, nr):
+				tile_grid.destroy_box(nc, nr)
+				_maybe_spawn_item_at(nc, nr)
+				_spawn_blast_cell(nc, nr, d, true, false, chain_queue, is_snow, b_deco)
+				break
+			_spawn_blast_cell(nc, nr, d, step == reach, false, chain_queue, is_snow, b_deco)
+			if next_pt != null and not next_pt.can_blast_pass_dir(d):
+				break
+
+
+func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bool, chain_queue: Array[int], is_snow: bool = false, bomb_deco_id: int = 0) -> void:
+	blasts.append({
+		"col": col,
+		"row": row,
+		"dir": dir,
+		"is_end": is_end,
+		"is_center": is_center,
+		"remaining_ticks": BLAST_DURATION_TICKS,
+		"bomb_deco_id": bomb_deco_id,
+	})
+	var fl: GOFlame = GOFlame.new()
+	fl.bomb_deco_id = bomb_deco_id
+	if is_snow or snowball_component.enabled:
+		fl.template_name = "Flame/FlameSnow"
+	fl.spawn_flame(col, row, dir, is_end, is_center, BLAST_DURATION_TICKS)
+	flames.append(fl)
+	# Chain-react any bomb sitting in the blast path.
+	var hit_bomb: int = find_bomb_at_cell(col, row)
+	if hit_bomb >= 0:
+		bombs[hit_bomb].detonation_pending = true
+		chain_queue.append(hit_bomb)
+	# Clear exposed field items destroyed by water stream.
+	_clear_item_at_cell(col, row)
+	# Trap any bomber hit by this blast cell.
+	_apply_blast_to_bombers(col, row)
+	# Damage any active PvE monsters caught in the water stream.
+	if monster_component.enabled:
+		var mon_kills: int = monster_component.apply_blast_at_cell(col, row, 1)
+		if mon_kills > 0:
+			var pslot: GameSessionSlot = game_context.get_slot(0)
+			if pslot != null:
+				for _mk in range(mon_kills):
+					pslot.record_kill()
+			var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+			_spawn_simple_fx(anchor.x, anchor.y, "Monster2nd/Effect_MonExplosion00", 18)
+	# Chain-explosion Hole ground tiles (Hole00 / Hole01).
+	var hpos := Vector2i(col, row)
+	if hole_cells.has(hpos) and not _active_blast_hole_visited.has(hpos):
+		_active_blast_hole_visited[hpos] = true
+		for linked: Vector2i in _get_linked_holes(col, row):
+			if _active_blast_hole_visited.has(linked):
+				continue
+			_active_blast_hole_visited[linked] = true
+			if tile_grid.is_static_blocked(linked.x, linked.y) or tile_grid.is_box_blocked(linked.x, linked.y):
+				continue
+			var l_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(linked.x, linked.y)
+			_spawn_simple_fx(l_anchor.x, l_anchor.y, "Effect/BubbleEffect", 14)
+			_spawn_blast_cell(linked.x, linked.y, -1, false, true, chain_queue, is_snow, bomb_deco_id)
+			for ld in range(4):
+				var ldelta: Vector2i = GOBomb.BOMB_DIR_DELTAS[ld]
+				var lnc: int = linked.x + ldelta.x
+				var lnr: int = linked.y + ldelta.y
+				if not tile_grid.is_in_bounds(lnc, lnr) or tile_grid.is_static_blocked(lnc, lnr):
+					continue
+				if tile_grid.is_box_blocked(lnc, lnr):
+					tile_grid.destroy_box(lnc, lnr)
+					_maybe_spawn_item_at(lnc, lnr)
+				_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id)
+
+
+func _step_blasts() -> void:
+	var remaining: Array[Dictionary] = []
+	for bl: Dictionary in blasts:
+		var t: int = int(bl["remaining_ticks"]) - 1
+		if t > 0:
+			bl["remaining_ticks"] = t
+			_apply_blast_to_bombers(int(bl["col"]), int(bl["row"]))
+			remaining.append(bl)
+	blasts = remaining
+
+	var next_flames: Array[GOFlame] = []
+	for fl: GOFlame in flames:
+		if fl.step_flame():
+			next_flames.append(fl)
+	flames = next_flames
+
+
+func spawn_monster_encounter(mon: GONpcObject, col: int, row: int) -> void:
+	if mon == null:
+		return
+	if mon.template_name.is_empty():
+		mon.bind_template(_resolve_monster_template_name(mon), -1, [])
+	var diff: int = clampi(ctx.pve_difficulty, 1, 3)
+	if diff > 1:
+		var hp_mult: float = 1.5 if diff == 2 else 2.0
+		mon.max_hp = maxi(int(round(float(mon.max_hp) * hp_mult)), mon.max_hp)
+		mon.hp = mon.max_hp
+	monster_component.enabled = true
+	mon.spawn_at_cell(col, row)
+	monster_component.spawn_monster(mon)
+
+
+static func _resolve_monster_template_name(mon: GONpcObject) -> String:
+	if mon is GONpcMonSeason2SandKing:
+		return "Monster2nd/BossMon_SandKing"
+	if mon is GONpcGolemMon:
+		return "Game/MonGolem"
+	if mon is GONpcBlueMon:
+		return "Game/BlueMon"
+	if mon is GONpcAttackMon:
+		return "Game/BigMonster"
+	if mon is GONpcMonSeason2BasicMon:
+		return "Game/BounceMon"
+	return "Game/AquaMon00"
+
+
+func _step_monsters() -> void:
+	if not monster_component.enabled or monster_stop_ticks > 0:
+		return
+	var bomb_cells: Dictionary = {}
+	for bomb: GOBomb in bombs:
+		if bomb.is_valid:
+			bomb_cells[Vector2i(bomb.grid_col, bomb.grid_row)] = true
+	var events: Array[Dictionary] = monster_component.step_all(tile_grid, bombers, bomb_cells)
+	for ev: Dictionary in events:
+		var kind: String = str(ev.get("kind", ""))
+		if kind == "contact":
+			var slot: int = int(ev.get("slot", -1))
+			var act: int = int(ev.get("action", NpcCollideStrategy.ACT_NONE))
+			if slot >= 0 and slot < bombers.size():
+				var b: GOBomber = bombers[slot]
+				if act == NpcCollideStrategy.ACT_KILL_PLAYER:
+					_kill_bomber(slot)
+				elif (act == NpcCollideStrategy.ACT_TRAP_PLAYER or act == NpcCollideStrategy.ACT_FREEZE_PLAYER) and not b.is_trapped:
+					b.trap_bubble_state = 0
+					bomber_stats[slot]["trap_timer"] = TRAP_DURATION_TICKS
+					b.set_state_and_reset(25)
+					var bub: GOBubble = GOIceBubble.new(slot, TRAP_DURATION_TICKS) if act == NpcCollideStrategy.ACT_FREEZE_PLAYER else GOBubble.new(slot, TRAP_DURATION_TICKS)
+					bub.attach_to_bomber(b, TRAP_DURATION_TICKS)
+					bubbles[slot] = bub
+					ctx.emit_sound(AssetEnums.ESoundId.SOUND_LOCKED_IN)
+		elif kind == "npc_missile_hit":
+			var mslot: int = int(ev.get("slot", -1))
+			if mslot >= 0 and mslot < bombers.size() and not bombers[mslot].is_trapped:
+				_kill_bomber(mslot)
+	mon_s2_component.step_banners()
+
+
+func _step_battle_effects() -> void:
+	var to_remove: Array[int] = []
+	for slot_key in bubbles.keys():
+		var slot: int = int(slot_key)
+		var bub: GOBubble = bubbles[slot] as GOBubble
+		var b: GOBomber = bombers[slot] if slot >= 0 and slot < bombers.size() else null
+		if bub == null or b == null or not b.is_trapped or b.is_dead:
+			to_remove.append(slot)
+		else:
+			bub.step_bubble(b)
+	for s: int in to_remove:
+		bubbles.erase(s)
+
+	var next_fx: Array[GOSimpleShowEffect] = []
+	for fx: GOSimpleShowEffect in active_effects:
+		if fx.step_effect():
+			next_fx.append(fx)
+	active_effects = next_fx
+
+	for item_obj: GOItem in field_item_objs:
+		if item_obj != null and item_obj.is_valid:
+			item_obj.step_anim()
+
+	var next_pushes: Array[Dictionary] = []
+	for bp: Dictionary in active_box_pushes:
+		var rem: int = int(bp["ticks_left"]) - 1
+		if rem > 0:
+			bp["ticks_left"] = rem
+			next_pushes.append(bp)
+	active_box_pushes = next_pushes
+
+
+func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16) -> void:
+	var fx: GOSimpleShowEffect = GOSimpleShowEffect.new(fx_name)
+	fx.play_at(x, y, fx_name, ttl)
+	active_effects.append(fx)
+
+
+func _apply_blast_to_bombers(col: int, row: int) -> void:
+	for i in range(bombers.size()):
+		var b: GOBomber = bombers[i]
+		if b.is_dead or b.is_trapped or b.invuln_timer > 0:
+			continue
+		if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
+			continue
+		var bcell: Vector2i = b.get_grid_cell()
+		if bcell.x == col and bcell.y == row:
+			# Auto-Shield (Group 53/54) automatically triggers from belt to negate water blast.
+			if i < item_belts.size():
+				var as_slot: int = item_belts[i].find_auto_shield_slot()
+				if as_slot >= 0:
+					var as_entry: Dictionary = item_belts[i].get_slot(as_slot)
+					var dur_ticks: int = maxi(int(int(as_entry.get("p3", 2000)) / 30), 45)
+					item_belts[i].consume_slot(as_slot, 1)
+					_sync_belt_to_bomber(i)
+					b.buff_timers["shield"] = dur_ticks
+					b.invuln_timer = maxi(b.invuln_timer, 30)
+					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ShieldFlash", 18)
+					ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_FLASH)
+					continue
+			# Mounted rideable ship absorbs 1 blast and dismounts bomber safely.
+			if b.is_mounted_ship:
+				dismount_ship(i)
+				continue
+			_trap_bomber_in_bubble(i)
+
+
+func _trap_bomber_in_bubble(slot: int) -> void:
+	if slot < 0 or slot >= bombers.size():
+		return
+	var b: GOBomber = bombers[slot]
+	if b.is_dead or b.is_trapped:
+		return
+	var st: Dictionary = bomber_stats[slot]
+	var trap_dur: int = TRAP_DURATION_TICKS
+	if bool(st.get("trap_oxygen_bonus", false)):
+		trap_dur += 60
+	if int(st.get("oxygen_ticks", 0)) > 0:
+		trap_dur += 120
+		st["oxygen_ticks"] = 0
+	b.trap_bubble_state = 0
+	st["trap_timer"] = trap_dur
+	b.action_state_ticks = 0
+	b.set_state_and_reset(GOBomber.STATE_LOCKED_IN) # 25 = Locked In
+	var bub: GOBubble = GOBubble.new(slot, trap_dur)
+	bub.attach_to_bomber(b, trap_dur)
+	bubbles[slot] = bub
+	game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_TRAPPED, -1, slot, {}, sim_tick_index))
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_LOCKED_IN)
+
+
+func _escape_bubble_for_bomber(slot: int) -> void:
+	if slot < 0 or slot >= bombers.size():
+		return
+	var b: GOBomber = bombers[slot]
+	b.trap_bubble_state = -1
+	bomber_stats[slot]["trap_timer"] = 0
+	b.invuln_timer = 20
+	b.play_action_state(GOBomber.STATE_RELEASE, 16) # 26 = Release
+	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 14)
+	if bubbles.has(slot):
+		(bubbles[slot] as GOBubble).rescue()
+		bubbles.erase(slot)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+
+
+func _check_trap_overlaps() -> void:
+	for i in range(bombers.size()):
+		var a: GOBomber = bombers[i]
+		if a.is_dead or not a.is_normal_alive():
+			continue
+		for j in range(bombers.size()):
+			if i == j:
+				continue
+			var other: GOBomber = bombers[j]
+			var res: int = a.check_trap_overlap(other)
+			if res == 1:
+				bomber_stats[j]["trap_timer"] = 0
+				other.invuln_timer = 20
+				other.play_action_state(GOBomber.STATE_RELEASE, 16) # 26 = Release
+				if bubbles.has(j):
+					(bubbles[j] as GOBubble).rescue()
+					bubbles.erase(j)
+				var saver_slot: GameSessionSlot = game_context.get_slot(i)
+				if saver_slot != null:
+					saver_slot.record_rescue()
+				_spawn_simple_fx(other.pos_x, other.pos_y, "Effect/BubbleEffect", 16)
+				game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_RESCUED, i, j, {}, sim_tick_index))
+				ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+			elif res == 2:
+				other.action_state_ticks = 0
+				other.set_state_and_reset(GOBomber.STATE_DIE) # 01 = Die
+				if bubbles.has(j):
+					(bubbles[j] as GOBubble).pop()
+					bubbles.erase(j)
+				var killer_slot: GameSessionSlot = game_context.get_slot(i)
+				if killer_slot != null:
+					killer_slot.record_kill()
+				var victim_slot: GameSessionSlot = game_context.get_slot(j)
+				if victim_slot != null:
+					victim_slot.record_death()
+				_spawn_simple_fx(other.pos_x, other.pos_y, "Effect/BubbleEffect", 18)
+				if hedgehog_component.enabled:
+					hedgehog_component.record_pop(a.team_color)
+				if confused_fight_component.enabled:
+					confused_fight_component.add_points(i, 10, other.pos_x, other.pos_y)
+				game_wnd.on_kill(i, killer_slot.kills if killer_slot != null else 1)
+				game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_KILLED, i, j, {}, sim_tick_index))
+				ctx.emit_sound(AssetEnums.ESoundId.SOUND_DIE)
+		a.emitted_events.clear()
+
+
+func _kill_bomber(slot: int) -> void:
+	var b: GOBomber = bombers[slot]
+	b.trap_bubble_state = -1
+	b.is_popped = true
+	b.is_dead = true
+	b.action_state_ticks = 0
+	b.set_state_and_reset(GOBomber.STATE_DIE) # 01 = Die
+	if bubbles.has(slot):
+		(bubbles[slot] as GOBubble).pop()
+		bubbles.erase(slot)
+	var victim_slot: GameSessionSlot = game_context.get_slot(slot)
+	if victim_slot != null:
+		victim_slot.record_death()
+	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 18)
+	game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_KILLED, -1, slot, {}, sim_tick_index))
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_DIE)
+
+
+func _create_field_item_obj(col: int, row: int, item_code: int, raw_name: String) -> GOItem:
+	var item_obj: GOItem = GOItem.new()
+	item_obj.set_map_grid(tile_grid)
+	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+	item_obj.init_item(game_stage, field_item_objs.size(), item_code, 0, -1, -1, -1, anchor.x, anchor.y)
+	item_obj.bind_icon(1)
+	item_obj.sync_last_update_pos()
+	item_obj.is_animated_template = true
+	item_obj.template_name = _resolve_item_template_name(item_code, raw_name)
+	item_obj.set_state_and_reset(0)
+	item_obj.set_draw_z_bias(15)
+	field_item_objs.append(item_obj)
+	return item_obj
+
+
+func _create_field_item_obj_arc(col: int, row: int, item_code: int, raw_name: String, src_x: int, src_y: int) -> GOItem:
+	var item_obj: GOItem = GOItem.new()
+	item_obj.set_map_grid(tile_grid)
+	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+	item_obj.init_item(game_stage, field_item_objs.size(), item_code, 0, src_x, src_y, -1, anchor.x, anchor.y)
+	item_obj.bind_icon(1)
+	item_obj.sync_last_update_pos()
+	item_obj.is_animated_template = true
+	item_obj.template_name = _resolve_item_template_name(item_code, raw_name)
+	# Keep state == -1 so GOItem.step_anim() animates the 15-tick parabolic scatter arc before landing at state 0.
+	item_obj.set_draw_z_bias(25)
+	field_item_objs.append(item_obj)
+	return item_obj
+
+
+static func _resolve_item_template_name(item_code: int, raw_name: String) -> String:
+	var clean: String = raw_name.strip_edges()
+	if not clean.is_empty():
+		var lower: String = clean.to_lower()
+		if lower.begins_with("lucci"):
+			return "Item/Lucci"
+		return clean
+	match item_code:
+		AssetEnums.EItemCode.ITEM_BOMB:
+			return "Item/Bomb"
+		AssetEnums.EItemCode.ITEM_FIRE:
+			return "Item/Fire"
+		AssetEnums.EItemCode.ITEM_MAX_POWER:
+			return "Item/MaxPower"
+		AssetEnums.EItemCode.ITEM_ROLLER:
+			return "Item/Roller"
+		AssetEnums.EItemCode.ITEM_SKATE:
+			return "Item/Skate"
+		AssetEnums.EItemCode.ITEM_SHOE:
+			return "Item/Shoe"
+		AssetEnums.EItemCode.ITEM_PUNCH:
+			return "Item/Punch"
+		AssetEnums.EItemCode.ITEM_HOLLOW:
+			return "Item/Hollow"
+		AssetEnums.EItemCode.ITEM_SKELETON0:
+			return "Item/Skeleton0"
+		AssetEnums.EItemCode.ITEM_SKELETON1:
+			return "Item/Skeleton1"
+		AssetEnums.EItemCode.ITEM_MOON_WALK:
+			return "Item/MoonWalk"
+		AssetEnums.EItemCode.ITEM_SUPER_MAN:
+			return "Item/SuperMan"
+		AssetEnums.EItemCode.ITEM_RED_DEVIL:
+			return "Item/RedDevil"
+		AssetEnums.EItemCode.ITEM_GREEN_DEVIL:
+			return "Item/GreenDevil"
+		AssetEnums.EItemCode.ITEM_BLACK_DEVIL:
+			return "Item/BlackDevil"
+		AssetEnums.EItemCode.ITEM_MASK:
+			return "Item/Mask"
+		AssetEnums.EItemCode.ITEM_SWIMMING:
+			return "Item/Swimming"
+		AssetEnums.EItemCode.ITEM_ITEM_SNOW:
+			return "Item/ItemSnow"
+		AssetEnums.EItemCode.ITEM_SUPER_STAR:
+			return "Item/SuperStar"
+		AssetEnums.EItemCode.ITEM_LIFE_ITEM:
+			return "Item/LifeItem"
+		AssetEnums.EItemCode.ITEM_RANDOM_BOX:
+			return "Item/RandomBox"
+		AssetEnums.EItemCode.ITEM_QUESTION_MARK:
+			return "Item/QuestionMark"
+		AssetEnums.EItemCode.ITEM_LIQUID_MEDICINE:
+			return "Item/LiquidMedicine"
+		AssetEnums.EItemCode.ITEM_ITEM_CLOVER:
+			return "Item/ItemClover"
+		AssetEnums.EItemCode.ITEM_NIDDLE:
+			return "Item/Niddle"
+		AssetEnums.EItemCode.ITEM_SHIELD:
+			return "Item/Shield"
+		_:
+			var spec: Dictionary = ActiveItemMan.get_item_spec(item_code)
+			if not spec.is_empty():
+				var stpl: String = str(spec.get("template", ""))
+				if not stpl.is_empty():
+					return stpl
+			return "Item/Bomb"
+
+
+func _maybe_spawn_item_at(col: int, row: int) -> void:
+	var key: Vector2i = Vector2i(col, row)
+	if cell_item_map.has(key):
+		var ci: Dictionary = cell_item_map[key]
+		cell_item_map.erase(key)
+		if _next_rand(100) < int(ci["chance"]):
+			var ci_code: int = int(ci["code"])
+			var ci_name: String = str(ci["name"])
+			var ci_obj: GOItem = _create_field_item_obj(col, row, ci_code, ci_name)
+			field_items.append({
+				"col": col,
+				"row": row,
+				"item_code": ci_code,
+				"name": ci_name,
+				"obj": ci_obj,
+			})
+			return
+
+	if _next_rand(100) >= item_drop_rate or weighted_drops.is_empty():
+		return
+	var total_w: int = 0
+	for wd: Dictionary in weighted_drops:
+		total_w += int(wd["weight"])
+	if total_w <= 0:
+		return
+	var roll: int = _next_rand(total_w)
+	var acc: int = 0
+	for wd: Dictionary in weighted_drops:
+		acc += int(wd["weight"])
+		if roll < acc:
+			var wd_code: int = int(wd["code"])
+			var wd_name: String = str(wd["name"])
+			var wd_obj: GOItem = _create_field_item_obj(col, row, wd_code, wd_name)
+			field_items.append({
+				"col": col,
+				"row": row,
+				"item_code": wd_code,
+				"name": wd_name,
+				"obj": wd_obj,
+			})
+			return
+
+
+func _clear_item_at_cell(col: int, row: int) -> void:
+	for i in range(field_items.size() - 1, -1, -1):
+		if int(field_items[i]["col"]) == col and int(field_items[i]["row"]) == row:
+			var obj_v: Variant = field_items[i].get("obj", null)
+			if obj_v is GOItem:
+				(obj_v as GOItem).set_valid(false)
+				field_item_objs.erase(obj_v)
+			field_items.remove_at(i)
+
+
+func _check_item_pickup_for_bomber(slot: int) -> void:
+	var b: GOBomber = bombers[slot]
+	if b.is_dead or b.is_trapped:
+		return
+	var cell: Vector2i = b.get_grid_cell()
+	for i in range(field_items.size() - 1, -1, -1):
+		var it: Dictionary = field_items[i]
+		if int(it["col"]) == cell.x and int(it["row"]) == cell.y:
+			var obj_v: Variant = it.get("obj", null)
+			if obj_v is GOItem and (obj_v as GOItem).state == -1:
+				continue
+			var code: int = int(it["item_code"])
+			if obj_v is GOItem:
+				(obj_v as GOItem).set_valid(false)
+				field_item_objs.erase(obj_v)
+			field_items.remove_at(i)
+			b.on_pickup_item(code, 1, 0)
+			_apply_item_effect(slot, code)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 14)
+			game_context.push_event(GameEvent.new(GameEvent.EV_ITEM_PICKUP, slot, -1, {"item_code": code}, sim_tick_index))
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_EATEN)
+
+
+func get_belt(slot: int) -> ActiveItemMan:
+	if slot < 0 or slot >= item_belts.size():
+		return null
+	return item_belts[slot]
+
+
+func give_active_item(slot: int, item_code: int, charges: int = -1) -> int:
+	if slot < 0 or slot >= item_belts.size():
+		return -1
+	var b_idx: int = item_belts[slot].add_item(item_code, charges)
+	if b_idx >= 0:
+		_sync_belt_to_bomber(slot)
+	return b_idx
+
+
+func _sync_belt_to_bomber(slot: int) -> void:
+	if slot < 0 or slot >= bombers.size() or slot >= item_belts.size():
+		return
+	var belt: ActiveItemMan = item_belts[slot]
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	var needle_groups: Array[int] = [ActiveItemMan.GRP_NEEDLE, ActiveItemMan.GRP_CP_NEEDLE, ActiveItemMan.GRP_SJ_NEEDLE]
+	st["needles"] = belt.count_charges_in_groups(needle_groups)
+	var cur: Dictionary = belt.get_slot(belt.selected_slot)
+	if cur.is_empty():
+		for i in range(ActiveItemMan.MAX_BELT_SLOTS):
+			var cand: Dictionary = belt.get_slot(i)
+			if not cand.is_empty():
+				cur = cand
+				break
+	if cur.is_empty():
+		b.active_item_id = -1
+		b.active_item_charges = 0
+	else:
+		b.active_item_id = int(cur["code"])
+		b.active_item_charges = int(cur["charges"])
+
+
+func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false) -> bool:
+	if slot < 0 or slot >= bombers.size():
+		return false
+	var b: GOBomber = bombers[slot]
+	if b.is_dead or b.is_trapped:
+		return false
+	var sspec: Dictionary = ActiveItemMan.get_ship_spec(ship_id)
+	var spd: int = int(sspec.get("speed", 5))
+	var tpl: String = str(sspec.get("template", "Ship/Owl"))
+	if b.ship == null:
+		b.ship = GOShip.new(b)
+	b.ship.init_ship(ship_id, 0, {"attr_speed": [spd, maxi(spd - 1, 2)]}, tpl, [])
+	b.ship.set_pos(b.pos_x, b.pos_y)
+	b.ship.sync_last_update_pos()
+	b.ship.set_draw_z_bias(-5)
+	b.is_mounted_ship = true
+	b.ship_turbo_override = false
+	b.ship_fuel = 600
+	bomber_stats[slot]["ship_id"] = ship_id
+	var facing: int = clampi(b.get_mount_dir(), 0, 3)
+	b.start_mount_hop(12)
+	b.play_action_state(GOBomber.STATE_JUMP_BASE + facing, 10)
+	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark" if is_upgrade else "Item/BlueSpark", 18)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_SHIP00)
+	return true
+
+
+func dismount_ship(slot: int) -> bool:
+	if slot < 0 or slot >= bombers.size():
+		return false
+	var b: GOBomber = bombers[slot]
+	if not b.is_mounted_ship:
+		return false
+	b.is_mounted_ship = false
+	b.ship_turbo_override = false
+	if b.ship != null:
+		b.ship.set_valid(false)
+	bomber_stats[slot]["ship_id"] = 0
+	b.invuln_timer = maxi(b.invuln_timer, 45)
+	b.start_mount_hop(14)
+	b.play_action_state(GOBomber.STATE_RELEASE, 16) # Jump off mount animation
+	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 16)
+	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 16)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_SHIP01)
+	return true
+
+
+func _has_active_remote_bombs(slot: int) -> bool:
+	for bm: GOBomb in bombs:
+		if bm.is_valid and bm.owner_slot == slot and (bm.bomb_flags & GOBomb.FLAG_REMOTE) != 0:
+			return true
+	return false
+
+
+func detonate_remote_bombs(slot: int) -> bool:
+	var count: int = 0
+	for bm: GOBomb in bombs:
+		if bm.is_valid and bm.owner_slot == slot and (bm.bomb_flags & GOBomb.FLAG_REMOTE) != 0:
+			bm.detonation_pending = true
+			count += 1
+	return count > 0
+
+
+func _award_coin_lucci(slot: int, amount: int) -> void:
+	if slot == 0 and ctx != null and ctx.item_inventory != null and amount > 0:
+		ctx.item_inventory.lucci_balance += amount
+		if ctx.lucci_display != null:
+			ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_SPIT_OUT_LUCCI)
+
+
+func _apply_item_effect(slot: int, item_code: int) -> void:
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	var ginseng_on: bool = int(st.get("ginseng_ticks", 0)) > 0
+
+	# Group 2: Rideable Mounts (Airship, AirshipBroken, Turtle0/1, Owl, Octopus0/1, RailCar, Tank, Shark...)
+	if ActiveItemMan.is_mount_item(item_code):
+		var mspec: Dictionary = ActiveItemMan.get_item_spec(item_code)
+		mount_ship(slot, int(mspec.get("p3", AssetEnums.EShipId.SHIP_OWL)))
+		return
+
+	# All 27 Active Usable Item Groups -> place into bomber's 6-slot active item belt.
+	if ActiveItemMan.is_active_usable_item(item_code):
+		give_active_item(slot, item_code)
+		return
+
+	# Coin / Lucci drops (Group 97 & 99)
+	match item_code:
+		AssetEnums.EItemCode.ITEM_COIN_BRONZE, AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze:
+			_award_coin_lucci(slot, 10)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_SILVER, AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver:
+			_award_coin_lucci(slot, 20)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_GOLD, AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold:
+			_award_coin_lucci(slot, 50)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE, AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE_TreasurePocketBronze:
+			_award_coin_lucci(slot, 100)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER_TreasurePocketSilver:
+			_award_coin_lucci(slot, 200)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold:
+			_award_coin_lucci(slot, 500)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial, AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM, AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM:
+			_award_coin_lucci(slot, 1000)
+			return
+
+	# Group 1: Passive stats, curses, and instant buffs (respecting each character's own bomber_attr.json caps)
+	var bomb_cap: int = int(st.get("max_bombs_cap", MAX_BOMB_LIMIT))
+	var power_cap: int = int(st.get("max_power_cap", MAX_POWER_LIMIT))
+	match item_code:
+		AssetEnums.EItemCode.ITEM_BOMB:
+			if ginseng_on:
+				st["ginseng_saved_bombs"] = mini(int(st["ginseng_saved_bombs"]) + 1, bomb_cap)
+			else:
+				st["max_bombs"] = mini(int(st["max_bombs"]) + 1, bomb_cap)
+		AssetEnums.EItemCode.ITEM_FIRE:
+			if ginseng_on:
+				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 1, power_cap)
+			else:
+				st["bomb_power"] = mini(int(st["bomb_power"]) + 1, power_cap)
+		AssetEnums.EItemCode.ITEM_MAX_POWER:
+			if ginseng_on:
+				st["ginseng_saved_power"] = power_cap
+			else:
+				st["bomb_power"] = power_cap
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+		AssetEnums.EItemCode.ITEM_ROLLER:
+			if ginseng_on:
+				st["ginseng_saved_speed"] = mini(int(st["ginseng_saved_speed"]) + 1, b.speed_cap)
+			else:
+				b.base_speed = mini(b.base_speed + 1, b.speed_cap)
+		AssetEnums.EItemCode.ITEM_SKATE:
+			if ginseng_on:
+				st["ginseng_saved_speed"] = mini(int(st["ginseng_saved_speed"]) + 2, b.speed_cap)
+			else:
+				b.base_speed = mini(b.base_speed + 2, b.speed_cap)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 18)
+		AssetEnums.EItemCode.ITEM_SHOE:
+			st["can_kick"] = true
+			if ginseng_on:
+				st["ginseng_saved_speed"] = mini(int(st["ginseng_saved_speed"]) + 1, b.speed_cap)
+			else:
+				b.base_speed = mini(b.base_speed + 1, b.speed_cap)
+		AssetEnums.EItemCode.ITEM_PUNCH:
+			st["can_punch"] = true
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 18)
+		AssetEnums.EItemCode.ITEM_RED_DEVIL:
+			# Mặt quỷ đỏ (RedDevil): grants bomb kick + maximizes speed up to THIS character's own speed_max cap (never exceeding speed_cap).
+			st["can_kick"] = true
+			if ginseng_on:
+				st["ginseng_saved_speed"] = b.speed_cap
+			else:
+				b.base_speed = b.speed_cap
+			b.buff_timers["red_devil"] = 300
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 22)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+		AssetEnums.EItemCode.ITEM_SUPER_MAN:
+			if ginseng_on:
+				st["ginseng_saved_bombs"] = bomb_cap
+				st["ginseng_saved_power"] = power_cap
+				st["ginseng_saved_speed"] = b.speed_cap
+			else:
+				st["max_bombs"] = bomb_cap
+				st["bomb_power"] = power_cap
+				b.base_speed = b.speed_cap
+			b.buff_timers["superman"] = 240
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+		AssetEnums.EItemCode.ITEM_GREEN_DEVIL:
+			# Mặt quỷ xanh (GreenDevil): scatters collected upgrade items out onto surrounding free tiles and reduces each corresponding stat 1-to-1.
+			_scatter_items_for_green_devil(slot)
+		AssetEnums.EItemCode.ITEM_BLACK_DEVIL:
+			# Mặt quỷ tím (BlackDevil): reverses movement controls ONLY on the bomber who picked it up (no contact contagion).
+			b.buff_timers["reverse_curse"] = 210
+			b.buff_timers["devil"] = 210
+			b.black_devil_ticks = 210
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+		AssetEnums.EItemCode.ITEM_MOON_WALK:
+			b.buff_timers["moonwalk"] = 240
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 20)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+		AssetEnums.EItemCode.ITEM_SKELETON0:
+			b.buff_timers["slow_curse"] = 210
+			b.slow_curse_active = true
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+		AssetEnums.EItemCode.ITEM_SKELETON1:
+			b.buff_timers["min_power_curse"] = 210
+			b.buff_timers["no_bomb_curse"] = 90
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+		AssetEnums.EItemCode.ITEM_HOLLOW:
+			b.buff_timers["ghost_cloak"] = 300
+			b.ghost_flag = true
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+		AssetEnums.EItemCode.ITEM_MASK:
+			b.buff_timers["ghost_cloak"] = 240
+			b.ghost_flag = true
+			b.invuln_timer = maxi(b.invuln_timer, 90)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
+		AssetEnums.EItemCode.ITEM_ITEM_SNOW:
+			if ginseng_on:
+				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 1, power_cap)
+			else:
+				st["bomb_power"] = mini(int(st["bomb_power"]) + 1, power_cap)
+			b.buff_timers["snow_bomb"] = 240
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18)
+		AssetEnums.EItemCode.ITEM_SWIMMING:
+			st["trap_oxygen_bonus"] = true
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
+		AssetEnums.EItemCode.ITEM_LIQUID_MEDICINE:
+			b.clear_all_curses()
+			b.invuln_timer = maxi(b.invuln_timer, 60)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/LiquidMedicine", 22)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+		AssetEnums.EItemCode.ITEM_ITEM_CLOVER:
+			b.clear_all_curses()
+			_award_coin_lucci(slot, 100)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/EatCloverEffect", 22)
+		AssetEnums.EItemCode.ITEM_SUPER_STAR:
+			if ginseng_on:
+				st["ginseng_saved_bombs"] = mini(int(st["ginseng_saved_bombs"]) + 1, bomb_cap)
+				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 1, power_cap)
+				st["ginseng_saved_speed"] = mini(int(st["ginseng_saved_speed"]) + 1, b.speed_cap)
+			else:
+				st["max_bombs"] = mini(int(st["max_bombs"]) + 1, bomb_cap)
+				st["bomb_power"] = mini(int(st["bomb_power"]) + 1, power_cap)
+				b.base_speed = mini(b.base_speed + 1, b.speed_cap)
+			b.buff_timers["shield"] = maxi(int(b.buff_timers.get("shield", 0)), 120)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+		AssetEnums.EItemCode.ITEM_LIFE_ITEM:
+			b.buff_timers["shield"] = maxi(int(b.buff_timers.get("shield", 0)), 150)
+			b.invuln_timer = maxi(b.invuln_timer, 90)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+		AssetEnums.EItemCode.ITEM_RANDOM_BOX, AssetEnums.EItemCode.ITEM_QUESTION_MARK:
+			var roll_pool: Array[int] = [
+				AssetEnums.EItemCode.ITEM_BOMB,
+				AssetEnums.EItemCode.ITEM_FIRE,
+				AssetEnums.EItemCode.ITEM_MAX_POWER,
+				AssetEnums.EItemCode.ITEM_ROLLER,
+				AssetEnums.EItemCode.ITEM_SHOE,
+				AssetEnums.EItemCode.ITEM_PUNCH,
+				AssetEnums.EItemCode.ITEM_RED_DEVIL,
+				AssetEnums.EItemCode.ITEM_GREEN_DEVIL,
+				AssetEnums.EItemCode.ITEM_BLACK_DEVIL,
+				AssetEnums.EItemCode.ITEM_HOLLOW,
+				AssetEnums.EItemCode.ITEM_SUPER_MAN,
+				AssetEnums.EItemCode.ITEM_SHIELD,
+				AssetEnums.EItemCode.ITEM_NIDDLE,
+			]
+			var picked: int = roll_pool[_next_rand(roll_pool.size())]
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20)
+			_apply_item_effect(slot, picked)
+		_:
+			if ginseng_on:
+				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 1, power_cap)
+			else:
+				st["bomb_power"] = mini(int(st["bomb_power"]) + 1, power_cap)
+
+
+func _has_field_item_at_cell(col: int, row: int) -> bool:
+	for it: Dictionary in field_items:
+		if int(it["col"]) == col and int(it["row"]) == row:
+			return true
+	return false
+
+
+func _scatter_items_for_green_devil(slot: int) -> int:
+	if slot < 0 or slot >= bombers.size():
+		return 0
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	var ginseng_on: bool = int(st.get("ginseng_ticks", 0)) > 0
+
+	var init_bombs: int = int(st.get("init_bombs", DEFAULT_MAX_BOMBS))
+	var init_power: int = int(st.get("init_power", DEFAULT_BOMB_POWER))
+	var init_speed: int = int(st.get("init_speed", 4))
+
+	var cur_bombs: int = int(st["ginseng_saved_bombs"]) if ginseng_on else int(st["max_bombs"])
+	var cur_power: int = int(st["ginseng_saved_power"]) if ginseng_on else int(st["bomb_power"])
+	var cur_speed: int = int(st["ginseng_saved_speed"]) if ginseng_on else b.base_speed
+
+	var rem_bombs: int = maxi(cur_bombs - init_bombs, 0)
+	var rem_power: int = maxi(cur_power - init_power, 0)
+	var rem_speed: int = maxi(cur_speed - init_speed, 0)
+	var rem_kick: int = 1 if bool(st.get("can_kick", false)) else 0
+	var rem_punch: int = 1 if bool(st.get("can_punch", false)) else 0
+
+	# Interleave collected upgrade items so every category scatters evenly around the bomber.
+	var drop_queue: Array[Dictionary] = []
+	while rem_bombs > 0 or rem_power > 0 or rem_speed > 0 or rem_kick > 0 or rem_punch > 0:
+		if rem_bombs > 0:
+			drop_queue.append({"code": AssetEnums.EItemCode.ITEM_BOMB, "name": "Item/Bomb", "stat": "bombs"})
+			rem_bombs -= 1
+		if rem_power > 0:
+			drop_queue.append({"code": AssetEnums.EItemCode.ITEM_FIRE, "name": "Item/Fire", "stat": "power"})
+			rem_power -= 1
+		if rem_speed > 0:
+			drop_queue.append({"code": AssetEnums.EItemCode.ITEM_ROLLER, "name": "Item/Roller", "stat": "speed"})
+			rem_speed -= 1
+		if rem_kick > 0:
+			drop_queue.append({"code": AssetEnums.EItemCode.ITEM_SHOE, "name": "Item/Shoe", "stat": "kick"})
+			rem_kick -= 1
+		if rem_punch > 0:
+			drop_queue.append({"code": AssetEnums.EItemCode.ITEM_PUNCH, "name": "Item/Punch", "stat": "punch"})
+			rem_punch -= 1
+
+	# Collect open ground cells expanding outward in rings (Chebyshev radius 1..6), skipping bomber cell, walls, boxes, bombs, and existing items.
+	var bc: Vector2i = b.get_grid_cell()
+	var free_cells: Array[Vector2i] = []
+	for rad in range(1, 7):
+		var ring_cells: Array[Vector2i] = []
+		for r in range(bc.y - rad, bc.y + rad + 1):
+			for c in range(bc.x - rad, bc.x + rad + 1):
+				if maxi(absi(c - bc.x), absi(r - bc.y)) != rad:
+					continue
+				if not tile_grid.is_in_bounds(c, r):
+					continue
+				if tile_grid.get_tile_type(c, r) != MapEnums.ETileType.TILE_GROUND:
+					continue
+				if find_bomb_at_cell(c, r) >= 0 or _has_field_item_at_cell(c, r):
+					continue
+				ring_cells.append(Vector2i(c, r))
+		# Deterministic shuffle inside each distance ring using match RNG.
+		for k in range(ring_cells.size() - 1, 0, -1):
+			var swap_idx: int = _next_rand(k + 1)
+			var tmp: Vector2i = ring_cells[k]
+			ring_cells[k] = ring_cells[swap_idx]
+			ring_cells[swap_idx] = tmp
+		for rc: Vector2i in ring_cells:
+			free_cells.append(rc)
+		if free_cells.size() >= drop_queue.size():
+			break
+
+	var scattered_count: int = mini(drop_queue.size(), free_cells.size())
+	for idx in range(scattered_count):
+		var entry: Dictionary = drop_queue[idx]
+		var dest: Vector2i = free_cells[idx]
+		var code: int = int(entry["code"])
+		var tpl_name: String = str(entry["name"])
+		var item_obj: GOItem = _create_field_item_obj_arc(dest.x, dest.y, code, tpl_name, b.pos_x, b.pos_y)
+		field_items.append({
+			"col": dest.x,
+			"row": dest.y,
+			"item_code": code,
+			"name": tpl_name,
+			"obj": item_obj,
+		})
+		# Reduce the bomber's corresponding stat 1-to-1 for every scattered item.
+		match str(entry["stat"]):
+			"bombs":
+				if ginseng_on:
+					st["ginseng_saved_bombs"] = maxi(int(st["ginseng_saved_bombs"]) - 1, init_bombs)
+				else:
+					st["max_bombs"] = maxi(int(st["max_bombs"]) - 1, init_bombs)
+			"power":
+				if ginseng_on:
+					st["ginseng_saved_power"] = maxi(int(st["ginseng_saved_power"]) - 1, init_power)
+				else:
+					st["bomb_power"] = maxi(int(st["bomb_power"]) - 1, init_power)
+			"speed":
+				if ginseng_on:
+					st["ginseng_saved_speed"] = maxi(int(st["ginseng_saved_speed"]) - 1, init_speed)
+				else:
+					b.base_speed = maxi(b.base_speed - 1, init_speed)
+			"kick":
+				st["can_kick"] = false
+			"punch":
+				st["can_punch"] = false
+
+	b.play_action_state(GOBomber.STATE_FAINT, 16)
+	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 16)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+	return scattered_count
+
+
+func use_belt_slot(slot: int, belt_idx: int) -> bool:
+	if slot < 0 or slot >= bombers.size() or slot >= item_belts.size():
+		return false
+	var belt: ActiveItemMan = item_belts[slot]
+	var entry: Dictionary = belt.get_slot(belt_idx)
+	if entry.is_empty():
+		return false
+	belt.selected_slot = belt_idx
+
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	var grp: int = int(entry["group"])
+	var p3: int = int(entry.get("p3", 0))
+	var p4: int = int(entry.get("p4", 0))
+	var p5: int = int(entry.get("p5", 0))
+	var p6: int = int(entry.get("p6", 0))
+
+	# Resurrection (Group 49) works when dead or trapped; Needles/Oxygen/RescueCoin work when trapped.
+	if grp == ActiveItemMan.GRP_RESURRECTION:
+		if not b.is_dead and not b.is_trapped:
+			return false
+		b.is_dead = false
+		b.is_popped = false
+		b.trap_bubble_state = -1
+		st["trap_timer"] = 0
+		b.invuln_timer = 60
+		b.play_action_state(GOBomber.STATE_RELEASE, 18)
+		if bubbles.has(slot):
+			(bubbles[slot] as GOBubble).rescue()
+			bubbles.erase(slot)
+		belt.consume_slot(belt_idx, 1)
+		_sync_belt_to_bomber(slot)
+		_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ResurrectionCardEffect", 24)
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RESURRECTION)
+		return true
+
+	if b.is_dead:
+		return false
+
+	# Needles (Groups 23, 45, 46): escape water bubble when trapped.
+	if ActiveItemMan.is_needle_group(grp):
+		if not b.is_trapped:
+			return false
+		belt.consume_slot(belt_idx, 1)
+		_sync_belt_to_bomber(slot)
+		_escape_bubble_for_bomber(slot)
+		return true
+
+	# Oxygen (Group 22): extends trap bubble timer if trapped, or buffers +120s bubble time.
+	if grp == ActiveItemMan.GRP_OXYGEN:
+		if b.is_trapped:
+			st["trap_timer"] = int(st["trap_timer"]) + 120
+		else:
+			st["oxygen_ticks"] = 300
+		belt.consume_slot(belt_idx, 1)
+		_sync_belt_to_bomber(slot)
+		_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 14)
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+		return true
+
+	# Rescue Coin (Group 47): rescues all trapped teammates (or self).
+	if grp == ActiveItemMan.GRP_RESCUE_COIN:
+		var rescued_any: bool = false
+		for i in range(bombers.size()):
+			var ally: GOBomber = bombers[i]
+			if not ally.is_dead and ally.is_trapped and ally.team_color == b.team_color:
+				_escape_bubble_for_bomber(i)
+				_spawn_simple_fx(ally.pos_x, ally.pos_y, "Item/RescueCoinEffect", 22)
+				rescued_any = true
+		if not rescued_any:
+			return false
+		belt.consume_slot(belt_idx, 1)
+		_sync_belt_to_bomber(slot)
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RESCUE_COIN_USE)
+		return true
+
+	if b.is_trapped:
+		return false
+
+	var cell: Vector2i = b.get_grid_cell()
+	var facing: int = clampi(b.get_mount_dir(), 0, 3)
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[facing]
+
+	match grp:
+		ActiveItemMan.GRP_MONSTER_STOP:
+			monster_stop_ticks = maxi(monster_stop_ticks, 150)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/MonsterStopEffect", 24)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			return true
+
+		ActiveItemMan.GRP_TRAP:
+			var trap_obj: GOObstacleTrap = GOObstacleTrap.new()
+			var tpl: String = "Item/TrapGround"
+			if p3 == ActiveItemMan.TRAP_BOND_SLOW:
+				tpl = "Item/BondGround"
+			elif p3 == ActiveItemMan.TRAP_BANANA_SLIP:
+				tpl = "Item/Banana00"
+			elif p3 == ActiveItemMan.TRAP_PUSHPIN_POP:
+				tpl = "Item/Pushpin"
+			trap_obj.bind_template(tpl, -1, [])
+			trap_obj.place_at(cell.x, cell.y)
+			active_traps.append({
+				"obj": trap_obj,
+				"owner": slot,
+				"subtype": p3,
+				"col": cell.x,
+				"row": cell.y,
+				"grace_ticks": 20,
+				"ttl_ticks": 900,
+			})
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_MINE_SET)
+			return true
+
+		ActiveItemMan.GRP_SHIP_UPGRADE:
+			if not b.is_mounted_ship or b.ship == null or not b.ship.is_valid:
+				return false
+			var cur_sid: int = b.ship.ship_id
+			var target_sid: int = -1
+			if p4 > 0 and cur_sid == p4:
+				target_sid = p3
+			elif p6 > 0 and cur_sid == p6:
+				target_sid = p5
+			if target_sid <= 0:
+				return false
+			mount_ship(slot, target_sid, true)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_REFUEL)
+			return true
+
+		ActiveItemMan.GRP_SHIP_MOTOR:
+			if not b.is_mounted_ship or b.ship == null or not b.ship.is_valid:
+				return false
+			if p3 > 0 and b.ship.ship_id != p3:
+				return false
+			var turbo_spd: int = maxi(p4, 9)
+			b.ship.attr_speed = [turbo_spd, maxi(turbo_spd - 1, 2)]
+			b.ship_turbo_override = true
+			b.ship_fuel = 900
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 18)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_USE_MOTOR)
+			return true
+
+		ActiveItemMan.GRP_DART, ActiveItemMan.GRP_JAVELIN:
+			var dart: GODart = GODart.new()
+			var is_jav: bool = (grp == ActiveItemMan.GRP_JAVELIN)
+			dart.bind_template("Item/ItemJavelin" if is_jav else "Item/ThrownDart", -1, [])
+			dart.launch(slot, cell.x, cell.y, facing, 12 if is_jav else 8)
+			active_darts.append({
+				"obj": dart,
+				"owner": slot,
+				"pierce": is_jav,
+				"hit_cells": {},
+			})
+			b.play_action_state(GOBomber.STATE_THROW_BASE + facing, 10) # 16..19 = Throw
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+			return true
+
+		ActiveItemMan.GRP_SCANNER, ActiveItemMan.GRP_HC_HINT:
+			scanner_ticks = maxi(scanner_ticks, 300)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 16)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			return true
+
+		ActiveItemMan.GRP_POTION:
+			b.clear_all_curses()
+			b.buff_timers["speed_boost"] = maxi(int(b.buff_timers.get("speed_boost", 0)), 90)
+			b.speed_boost_active = true
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+			return true
+
+		ActiveItemMan.GRP_SPRING:
+			var land_cell: Vector2i = Vector2i(-1, -1)
+			var hops: int = 2
+			for try_hops in [2, 3, 1]:
+				var tc: Vector2i = cell + delta * try_hops
+				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_static_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
+					land_cell = tc
+					hops = try_hops
+					break
+			if land_cell.x < 0:
+				return false
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 14)
+			b.start_spring_jump(land_cell.x, land_cell.y, hops, facing)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SPRING)
+			return true
+
+		ActiveItemMan.GRP_DRILL:
+			var target_c: Vector2i = cell + delta
+			if not tile_grid.is_in_bounds(target_c.x, target_c.y) or not tile_grid.is_box_blocked(target_c.x, target_c.y):
+				return false
+			tile_grid.destroy_box(target_c.x, target_c.y)
+			_maybe_spawn_item_at(target_c.x, target_c.y)
+			var d_anc: Vector2i = TileGrid.grid_to_pixel_anchor(target_c.x, target_c.y)
+			b.play_action_state(GOBomber.STATE_DRILL_BASE + facing, 14) # 35..38 = Drill
+			_spawn_simple_fx(d_anc.x, d_anc.y, "Effect/SnowDust", 16)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_DRILL)
+			return true
+
+		ActiveItemMan.GRP_RADIO_BOMB:
+			if _has_active_remote_bombs(slot):
+				return detonate_remote_bombs(slot)
+			if not try_place_bomb(slot, GOBomb.FLAG_REMOTE, 0, -1, REMOTE_BOMB_FUSE_TICKS, true):
+				return false
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			return true
+
+		ActiveItemMan.GRP_SHIELD, ActiveItemMan.GRP_AUTO_SHIELD, ActiveItemMan.GRP_COUPLE_AUTO_SHIELD:
+			var sh_ticks: int = maxi(int(p3 / 30), 60)
+			b.buff_timers["shield"] = maxi(int(b.buff_timers.get("shield", 0)), sh_ticks)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ShieldOn", 18)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+			return true
+
+		ActiveItemMan.GRP_TEAM_SHIELD:
+			var tsh_ticks: int = maxi(int(p3 / 30), 120)
+			for i in range(bombers.size()):
+				var ally: GOBomber = bombers[i]
+				if not ally.is_dead and ally.team_color == b.team_color:
+					ally.buff_timers["team_shield"] = maxi(int(ally.buff_timers.get("team_shield", 0)), tsh_ticks)
+					_spawn_simple_fx(ally.pos_x, ally.pos_y, "Item/TeamShieldOn", 18)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+			return true
+
+		ActiveItemMan.GRP_SENSOR_MINE, ActiveItemMan.GRP_SNOW_SENSOR:
+			var mine_fuse: int = maxi(int(p3 / 30), REMOTE_BOMB_FUSE_TICKS)
+			if not try_place_bomb(slot, GOBomb.FLAG_EXTRA_32, 0, -1, mine_fuse, true):
+				return false
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_MINE_SET)
+			return true
+
+		ActiveItemMan.GRP_NITRO, ActiveItemMan.GRP_COOKIE_ROLLER:
+			b.buff_timers["speed_boost"] = maxi(int(b.buff_timers.get("speed_boost", 0)), 150)
+			b.speed_boost_active = true
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_KART_NITRO)
+			return true
+
+		ActiveItemMan.GRP_ENERGY:
+			if slot == 0:
+				local_skill_char.sp_current = local_skill_char.sp_max
+			b.buff_timers["speed_boost"] = maxi(int(b.buff_timers.get("speed_boost", 0)), 90)
+			b.speed_boost_active = true
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			return true
+
+		ActiveItemMan.GRP_HOLLOW_BOMB:
+			if not try_place_bomb(slot, GOBomb.FLAG_STEALTH | GOBomb.FLAG_OWNER_VISIBLE, 0, -1, DEFAULT_FUSE_TICKS, true):
+				return false
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			return true
+
+		ActiveItemMan.GRP_FAKE_HEDGEHOG:
+			if not try_place_bomb(slot, 0, 0, 2, 60, true):
+				return false
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			return true
+
+		ActiveItemMan.GRP_SUPER_HEDGEHOG:
+			if not try_place_bomb(slot, 0, 0, MAX_POWER_LIMIT, 60, true):
+				return false
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			return true
+
+		ActiveItemMan.GRP_GINSENG:
+			# WildGinseng (p5=0, ~10s) & MyriadGinseng (p5=1, ~18s): temporarily maxes bomb count, bomb power, and speed to character caps, then restores original stats on expiry.
+			var dur: int = MYRIAD_GINSENG_TICKS if p5 >= 1 else WILD_GINSENG_TICKS
+			if int(st.get("ginseng_ticks", 0)) <= 0:
+				st["ginseng_saved_bombs"] = int(st["max_bombs"])
+				st["ginseng_saved_power"] = int(st["bomb_power"])
+				st["ginseng_saved_speed"] = b.base_speed
+			st["ginseng_ticks"] = maxi(int(st.get("ginseng_ticks", 0)), dur)
+			st["max_bombs"] = int(st.get("max_bombs_cap", MAX_BOMB_LIMIT))
+			st["bomb_power"] = int(st.get("max_power_cap", MAX_POWER_LIMIT))
+			b.base_speed = b.speed_cap
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffect", 24)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			return true
+
+		ActiveItemMan.GRP_RPG_STRENGTH:
+			var p_cap: int = int(st.get("max_power_cap", MAX_POWER_LIMIT))
+			if int(st.get("ginseng_ticks", 0)) > 0:
+				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 2, p_cap)
+			else:
+				st["bomb_power"] = mini(int(st["bomb_power"]) + 2, p_cap)
+			if slot == 0:
+				local_skill_char.regen_sp(40)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			return true
+
+		ActiveItemMan.GRP_SKILL_BOMB:
+			var is_nuke: bool = (p3 == 1 or p3 == 4)
+			var btype: int = 9 if is_nuke else 0
+			var spow: int = MAX_POWER_LIMIT if (is_nuke or p3 == 2) else maxi(int(st["bomb_power"]) + 2, 4)
+			if not try_place_bomb(slot, 0, btype, spow, 60, true):
+				return false
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			return true
+
+		ActiveItemMan.GRP_FAST_CAST:
+			st["fast_cast_ticks"] = maxi(int(st.get("fast_cast_ticks", 0)), 300)
+			belt.consume_slot(belt_idx, 1)
+			_sync_belt_to_bomber(slot)
+			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			return true
+
+		_:
+			return false
+
+
+func _step_active_items() -> void:
+	if monster_stop_ticks > 0:
+		monster_stop_ticks -= 1
+	if scanner_ticks > 0:
+		scanner_ticks -= 1
+
+	for i in range(bombers.size()):
+		var b: GOBomber = bombers[i]
+		var st: Dictionary = bomber_stats[i]
+		# Sync slow_curse / speed_boost booleans from buff_timers.
+		b.slow_curse_active = int(b.buff_timers.get("slow_curse", 0)) > 0
+		b.speed_boost_active = int(b.buff_timers.get("speed_boost", 0)) > 0
+		if int(st.get("fast_cast_ticks", 0)) > 0:
+			st["fast_cast_ticks"] = int(st["fast_cast_ticks"]) - 1
+		if int(st.get("oxygen_ticks", 0)) > 0:
+			st["oxygen_ticks"] = int(st["oxygen_ticks"]) - 1
+		# Step temporary Ginseng buff and restore original stats when expired.
+		var g_rem: int = int(st.get("ginseng_ticks", 0))
+		if g_rem > 0:
+			g_rem -= 1
+			st["ginseng_ticks"] = g_rem
+			if g_rem <= 0:
+				var b_init: int = int(st.get("init_bombs", DEFAULT_MAX_BOMBS))
+				var b_cap: int = int(st.get("max_bombs_cap", MAX_BOMB_LIMIT))
+				var p_init: int = int(st.get("init_power", DEFAULT_BOMB_POWER))
+				var p_cap: int = int(st.get("max_power_cap", MAX_POWER_LIMIT))
+				var s_init: int = int(st.get("init_speed", 4))
+				st["max_bombs"] = clampi(int(st.get("ginseng_saved_bombs", b_init)), b_init, b_cap)
+				st["bomb_power"] = clampi(int(st.get("ginseng_saved_power", p_init)), p_init, p_cap)
+				b.base_speed = clampi(int(st.get("ginseng_saved_speed", s_init)), s_init, b.speed_cap)
+
+	# Step flying Darts & Javelins (Groups 21, 55).
+	var next_darts: Array[Dictionary] = []
+	for d_rec: Dictionary in active_darts:
+		var dobj: GODart = d_rec.get("obj", null) as GODart
+		if dobj == null or not dobj.is_valid:
+			continue
+		var owner_s: int = int(d_rec.get("owner", -1))
+		var pierce: bool = bool(d_rec.get("pierce", false))
+		var cell: Vector2i = dobj.step_dart(tile_grid)
+		if cell.x < 0 or cell.y < 0:
+			continue
+		var hit: bool = false
+		# 1. Hit bombs -> instant detonation.
+		var b_idx: int = find_bomb_at_cell(cell.x, cell.y)
+		if b_idx >= 0 and bombs[b_idx].is_valid:
+			bombs[b_idx].detonation_pending = true
+			hit = true
+		# 2. Hit trapped enemy bombers -> instant pop; Javelin can also pop normal shields/mounts.
+		for j in range(bombers.size()):
+			if j == owner_s:
+				continue
+			var tgt: GOBomber = bombers[j]
+			if tgt.is_dead:
+				continue
+			var tc: Vector2i = tgt.get_grid_cell()
+			if tc.x == cell.x and tc.y == cell.y:
+				if tgt.is_trapped:
+					_kill_bomber(j)
+					hit = true
+				elif pierce and tgt.is_mounted_ship:
+					dismount_ship(j)
+					hit = true
+		# 3. Hit PvE monsters -> deal 1 damage.
+		if monster_component.enabled:
+			var mk: int = monster_component.apply_blast_at_cell(cell.x, cell.y, 1)
+			if mk > 0:
+				hit = true
+		if hit and not pierce:
+			dobj.set_valid(false)
+			continue
+		if dobj.is_valid:
+			next_darts.append(d_rec)
+	active_darts = next_darts
+
+	# Step deployable traps (Group 11: Bond/Slow Web, Clamp Trap, Banana Slip, Pushpin Pop).
+	var next_traps: Array[Dictionary] = []
+	for t_rec: Dictionary in active_traps:
+		var tobj: GOObstacleTrap = t_rec.get("obj", null) as GOObstacleTrap
+		if tobj == null or not tobj.is_valid:
+			continue
+		tobj.step_trap()
+		var ttl: int = int(t_rec.get("ttl_ticks", 0)) - 1
+		if ttl <= 0:
+			tobj.set_valid(false)
+			continue
+		t_rec["ttl_ticks"] = ttl
+		var grace: int = int(t_rec.get("grace_ticks", 0))
+		if grace > 0:
+			t_rec["grace_ticks"] = grace - 1
+		var owner_s: int = int(t_rec.get("owner", -1))
+		var subtype: int = int(t_rec.get("subtype", ActiveItemMan.TRAP_CLAMP_LOCK))
+		var t_col: int = int(t_rec.get("col", 0))
+		var t_row: int = int(t_rec.get("row", 0))
+		var consumed: bool = false
+		for j in range(bombers.size()):
+			if j == owner_s and grace > 0:
+				continue
+			var tgt: GOBomber = bombers[j]
+			if tgt.is_dead:
+				continue
+			var tc: Vector2i = tgt.get_grid_cell()
+			if tc.x != t_col or tc.y != t_row:
+				continue
+			if subtype == ActiveItemMan.TRAP_PUSHPIN_POP:
+				if tgt.is_trapped:
+					_kill_bomber(j)
+					consumed = true
+					break
+				elif tgt.invuln_timer <= 0:
+					_spawn_simple_fx(tgt.pos_x, tgt.pos_y, "Game/RPG_SkillHitStun", 16)
+					_trap_bomber_in_bubble(j)
+					consumed = true
+					break
+			elif tgt.is_trapped:
+				continue
+			elif subtype == ActiveItemMan.TRAP_BOND_SLOW:
+				tgt.buff_timers["slow_curse"] = 180
+				tgt.slow_curse_active = true
+				tgt.play_action_state(GOBomber.STATE_FAINT, 18) # Stumble/dizzy reaction when stepping into web
+				_spawn_simple_fx(tgt.pos_x, tgt.pos_y, "Item/BlackDevilEffect", 24)
+				ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+				consumed = true
+				break
+			elif subtype == ActiveItemMan.TRAP_CLAMP_LOCK:
+				_spawn_simple_fx(tgt.pos_x, tgt.pos_y, "Game/RPG_SkillHitStun", 18)
+				if int(tgt.buff_timers.get("shield", 0)) <= 0 and int(tgt.buff_timers.get("team_shield", 0)) <= 0 and tgt.invuln_timer <= 0:
+					if tgt.is_mounted_ship:
+						dismount_ship(j)
+					else:
+						_trap_bomber_in_bubble(j)
+				consumed = true
+				break
+			elif subtype == ActiveItemMan.TRAP_BANANA_SLIP:
+				var sdir: int = clampi(tgt.get_mount_dir(), 0, 3)
+				var sdelta: Vector2i = GOBomb.BOMB_DIR_DELTAS[sdir]
+				var dest: Vector2i = tc
+				for step in range(1, 3):
+					var cand: Vector2i = tc + sdelta * step
+					if tile_grid.is_in_bounds(cand.x, cand.y) and not tile_grid.is_blocked(cand.x, cand.y, true):
+						dest = cand
+					else:
+						break
+				if dest != tc:
+					var anc: Vector2i = TileGrid.grid_to_pixel_anchor(dest.x, dest.y)
+					tgt.clamp_pos_and_set_bound(anc.x, anc.y, tile_grid.rows)
+				var slip_state: int = (GOBomber.STATE_SLIDE_RIDE_BASE + sdir) if tgt.is_mounted_ship else (GOBomber.STATE_SLIDE_BASE + sdir)
+				tgt.play_action_state(slip_state, 18) # 27..30 Slide or 39..42 Slide Ride
+				_spawn_simple_fx(tgt.pos_x, tgt.pos_y, "Effect/SnowDust", 16)
+				ctx.emit_sound(AssetEnums.ESoundId.SOUND_BANANA)
+				consumed = true
+				break
+		if consumed:
+			tobj.set_valid(false)
+			continue
+		next_traps.append(t_rec)
+	active_traps = next_traps
+
+
+func _init_local_pet_and_cosmetics() -> void:
+	if bombers.is_empty():
+		return
+	var player: GOBomber = bombers[0]
+	var pet_items: Array[UserItem] = ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_PET)
+	for pit: UserItem in pet_items:
+		if pit.equipped:
+			local_pet = GOPet.new()
+			local_pet.pet_id = pit.item_id
+			local_pet.owner = player
+			local_pet.owner_slot = 0
+			local_pet.bind_template("Pet/Pet_002" if pit.item_id == 4002 else "Pet/Pet_001", -1, [])
+			local_pet.bind_map(tile_grid)
+			var cell: Vector2i = player.get_grid_cell()
+			local_pet.teleport_to_grid(cell.x, cell.y)
+			local_pet.sync_last_update_pos()
+			local_pet.set_valid(true)
+			local_pet.set_state_and_reset(8) # 08 StopDown
+			local_pet_ai = PetAIFollowOwner.new(PetOwnerPlayer.new(player), 4)
+			local_pet.behavior_proxy = local_pet_ai
+			break
+	var p1_loadout: Dictionary = ctx.get_active_cosmetic_loadout(player.char_id)
+	player.cosmetic_loadout = p1_loadout
+	player.bomb_deco_id = int(p1_loadout.get("bomb_deco_id", 0))
+	for deco_key in ["accessory", "effect"]:
+		var dspec: Dictionary = p1_loadout.get(deco_key, {}) as Dictionary
+		if not dspec.is_empty():
+			var dtpl: String = str(dspec.get("resolved_template", dspec.get("template", "")))
+			var is_dir: bool = (deco_key == "accessory")
+			var follower := GOCharDecoratorFollower.new(int(dspec.get("item_id", -1)), 2, dtpl, is_dir)
+			follower.set_draw_z_bias(-2)
+			local_avatar_decos.add_decorator(follower)
+
+	if is_two_player_match() and bombers.size() > 1:
+		var p2: GOBomber = bombers[1]
+		var p2_loadout: Dictionary = ctx.get_p2_cosmetic_loadout()
+		if int(p2_loadout.get("char_id", -1)) == p2.char_id:
+			p2.cosmetic_loadout = p2_loadout
+			p2.bomb_deco_id = int(p2_loadout.get("bomb_deco_id", 0))
+
+
+func _step_local_pet_and_cosmetics() -> void:
+	if bombers.is_empty():
+		return
+	var player: GOBomber = bombers[0]
+	local_avatar_decos.update_for_bomber(player)
+	local_pet_save_fx.step_effect()
+	if local_pet == null:
+		return
+	local_pet_helper.step_timers()
+	local_pet.step_anim()
+	if player.is_trapped and not player.is_dead and local_pet_helper.can_trigger_rescue():
+		local_pet_helper.consume_rescue(300)
+		player.trap_bubble_state = -1
+		bomber_stats[0]["trap_timer"] = 0
+		player.invuln_timer = 20
+		player.set_state_and_reset(26)
+		local_pet_save_fx.trigger_on_owner(0, player.pos_x, player.pos_y, 24)
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+
+
+func _init_special_mode() -> void:
+	var mid_c: int = int(tile_grid.cols / 2)
+	var mid_r: int = int(tile_grid.rows / 2)
+	match ctx.selected_game_mode:
+		GameplayEnums.EGameMode.MODE_ZOMBIE:
+			zombie_component.init_mode(bombers, 1 if bombers.size() > 1 else 0)
+		GameplayEnums.EGameMode.MODE_IAM_BOSS:
+			iam_boss_component.init_mode(bombers, 1 if bombers.size() > 1 else 0, 10)
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+			snowball_component.enabled = true
+		GameplayEnums.EGameMode.MODE_CAPTAIN:
+			captain_component.assign_captains(0, 1 if bombers.size() > 1 else 0)
+		GameplayEnums.EGameMode.MODE_GOLD_FLAG:
+			gold_flag_component.init_flag(Vector2i(mid_c, mid_r))
+		GameplayEnums.EGameMode.MODE_SURVIVAL:
+			survival_component.enabled = true
+		GameplayEnums.EGameMode.MODE_HEDGEHOG:
+			hedgehog_component.init_mode(bomber_stats)
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			confused_fight_component.enabled = true
+		GameplayEnums.EGameMode.MODE_MONSTER:
+			monster_component.init_stage(1)
+			_clear_cell_for_spawn(mid_c, mid_r)
+			_clear_cell_for_spawn(maxi(mid_c - 2, 1), mid_r)
+			_clear_cell_for_spawn(mini(mid_c + 2, tile_grid.cols - 2), mid_r)
+			spawn_monster_encounter(GONpcBasicMon.new(1), maxi(mid_c - 2, 1), mid_r)
+			spawn_monster_encounter(GONpcBasicMon.new(2), mini(mid_c + 2, tile_grid.cols - 2), mid_r)
+			spawn_monster_encounter(GONpcGolemMon.new(10), mid_c, mid_r)
+		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			mon_s2_component.start_wave(1)
+			monster_component.init_stage(2)
+			_clear_cell_for_spawn(mid_c, mid_r)
+			_clear_cell_for_spawn(maxi(mid_c - 2, 1), mid_r)
+			spawn_monster_encounter(GONpcMonSeason2BasicMon.new(20), maxi(mid_c - 2, 1), mid_r)
+			spawn_monster_encounter(GONpcMonSeason2SandKing.new(30), mid_c, mid_r)
+		GameplayEnums.EGameMode.MODE_RPG:
+			monster_component.init_stage(3)
+			_clear_cell_for_spawn(mid_c, mid_r)
+			_clear_cell_for_spawn(maxi(mid_c - 2, 1), mid_r)
+			_clear_cell_for_spawn(mini(mid_c + 2, tile_grid.cols - 2), mid_r)
+			spawn_monster_encounter(GONpcAttackMon.new(40), maxi(mid_c - 2, 1), mid_r)
+			spawn_monster_encounter(GONpcBlueMon.new(41), mini(mid_c + 2, tile_grid.cols - 2), mid_r)
+			spawn_monster_encounter(GONpcGolemMon.new(42), mid_c, mid_r)
+		GameplayEnums.EGameMode.MODE_PRACTICE:
+			var practice_humans: int = 2 if is_two_player_match() else 1
+			for hslot in range(mini(practice_humans, bomber_stats.size())):
+				bomber_stats[hslot]["max_bombs"] = 3
+				bomber_stats[hslot]["bomb_power"] = 3
+				give_active_item(hslot, AssetEnums.EItemCode.ITEM_NIDDLE, 3)
+				give_active_item(hslot, AssetEnums.EItemCode.ITEM_ITEM_WILD_GINSENG, 2)
+				give_active_item(hslot, AssetEnums.EItemCode.ITEM_SPRING, 3)
+				give_active_item(hslot, AssetEnums.EItemCode.ITEM_DART, 3)
+				give_active_item(hslot, AssetEnums.EItemCode.ITEM_BOND, 3)
+				give_active_item(hslot, AssetEnums.EItemCode.ITEM_RADIO_BOMB, 3)
+
+	if ctx.selected_game_mode != GameplayEnums.EGameMode.MODE_PRACTICE:
+		if not ctx.active_starter_belt.is_empty() and not item_belts.is_empty():
+			for entry: Dictionary in ctx.active_starter_belt:
+				var ic: int = int(entry.get("item_code", 0))
+				var cnt: int = maxi(int(entry.get("count", 1)), 1)
+				if ic > 0:
+					give_active_item(0, ic, cnt)
+		if is_two_player_match() and not ctx.active_starter_belt_p2.is_empty() and item_belts.size() > 1:
+			for entry2: Dictionary in ctx.active_starter_belt_p2:
+				var ic2: int = int(entry2.get("item_code", 0))
+				var cnt2: int = maxi(int(entry2.get("count", 1)), 1)
+				if ic2 > 0:
+					give_active_item(1, ic2, cnt2)
+
+
+func _clear_cell_for_spawn(col: int, row: int) -> void:
+	if tile_grid.is_in_bounds(col, row) and tile_grid.is_box_blocked(col, row):
+		tile_grid.destroy_box(col, row)
+
+
+func _step_special_modes() -> void:
+	var mode_result: int = -1
+	if zombie_component.enabled:
+		mode_result = zombie_component.step_mode(bombers)
+	elif gold_flag_component.enabled:
+		mode_result = gold_flag_component.step_flag(bombers)
+	elif captain_component.enabled:
+		mode_result = captain_component.evaluate_captains(bombers)
+	elif survival_component.enabled and bombers.size() > 1:
+		mode_result = survival_component.update_survival(bombers)
+	elif confused_fight_component.enabled:
+		confused_fight_component.step_effects()
+		mode_result = confused_fight_component.evaluate_outcome(game_context.get_remaining_ms())
+	elif snowball_component.enabled:
+		snowball_component.step_effects()
+
+	if mode_result >= 0:
+		_finish_special_mode_match(mode_result)
+
+
+func _finish_special_mode_match(result: int, reason: String = "mode_rule") -> void:
+	_finalize_match(result, reason)
+
+
+func _count_team_survivors() -> Dictionary:
+	if bombers.is_empty():
+		return {"allies": 0, "enemies": 0}
+	var player: GOBomber = bombers[0]
+	var has_distinct_teams: bool = false
+	for i in range(1, bombers.size()):
+		if bombers[i].team_color != player.team_color:
+			has_distinct_teams = true
+			break
+	var allies_alive: int = 0
+	var enemies_alive: int = 0
+	if has_distinct_teams:
+		for b: GOBomber in bombers:
+			if b.is_dead:
+				continue
+			if b.team_color == player.team_color:
+				allies_alive += 1
+			else:
+				enemies_alive += 1
+	else:
+		allies_alive = 0 if player.is_dead else 1
+		for i in range(1, bombers.size()):
+			if not bombers[i].is_dead:
+				enemies_alive += 1
+	return {"allies": allies_alive, "enemies": enemies_alive}
+
+
+func _get_alive_distinct_teams() -> Array[int]:
+	var teams: Array[int] = []
+	for b: GOBomber in bombers:
+		if b.is_dead:
+			continue
+		if not teams.has(b.team_color):
+			teams.append(b.team_color)
+	return teams
+
+
+func _resolve_winner_metadata(result: int) -> void:
+	if not is_two_player_match():
+		if result == GameplayEnums.EGameResult.RESULT_WIN:
+			match_winner_slot = 0
+			match_winner_label = ctx.player_name
+		elif result == GameplayEnums.EGameResult.RESULT_DRAW:
+			match_winner_slot = -1
+			match_winner_label = "HÒA NHAU"
+		else:
+			match_winner_slot = -1
+			match_winner_label = "ĐỐI THỦ"
+		return
+
+	var p1: GOBomber = bombers[0]
+	var p2: GOBomber = bombers[1]
+	var coop: bool = monster_component.enabled or (p1.team_color == p2.team_color)
+	if coop:
+		if result == GameplayEnums.EGameResult.RESULT_WIN:
+			match_winner_slot = 0
+			match_winner_label = "TỔ ĐỘI 2P (%s & %s)" % [ctx.player_name, ctx.player2_name]
+		elif result == GameplayEnums.EGameResult.RESULT_DRAW:
+			match_winner_slot = -1
+			match_winner_label = "HÒA NHAU"
+		else:
+			match_winner_slot = -1
+			match_winner_label = "ĐỐI THỦ"
+		return
+
+	if result == GameplayEnums.EGameResult.RESULT_DRAW:
+		match_winner_slot = -1
+		match_winner_label = "HÒA NHAU"
+		return
+	var alive_teams: Array[int] = _get_alive_distinct_teams()
+	if alive_teams.size() == 1:
+		if alive_teams[0] == p1.team_color:
+			match_winner_slot = 0
+			match_winner_label = "P1 (%s)" % ctx.player_name
+		elif alive_teams[0] == p2.team_color:
+			match_winner_slot = 1
+			match_winner_label = "P2 (%s)" % ctx.player2_name
+		else:
+			match_winner_slot = -1
+			match_winner_label = "PHE MÁY AI"
+	elif not p1.is_dead and p2.is_dead:
+		match_winner_slot = 0
+		match_winner_label = "P1 (%s)" % ctx.player_name
+	elif p1.is_dead and not p2.is_dead:
+		match_winner_slot = 1
+		match_winner_label = "P2 (%s)" % ctx.player2_name
+	elif result == GameplayEnums.EGameResult.RESULT_WIN:
+		match_winner_slot = 0
+		match_winner_label = "P1 (%s)" % ctx.player_name
+	else:
+		match_winner_slot = -1
+		match_winner_label = "ĐỐI THỦ"
+
+
+func _on_stage_timeout() -> void:
+	if game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT and game_stage.game_result >= 0:
+		return
+	var timeout_res: int = GameplayEnums.EGameResult.RESULT_DRAW
+	if monster_component.enabled:
+		timeout_res = GameplayEnums.EGameResult.RESULT_WIN if monster_component.get_alive_monster_count() == 0 else GameplayEnums.EGameResult.RESULT_LOSE
+	elif confused_fight_component.enabled:
+		timeout_res = confused_fight_component.evaluate_outcome(0)
+	elif snowball_component.enabled:
+		if snowball_component.red_score > snowball_component.blue_score:
+			timeout_res = GameplayEnums.EGameResult.RESULT_WIN
+		elif snowball_component.blue_score > snowball_component.red_score:
+			timeout_res = GameplayEnums.EGameResult.RESULT_LOSE
+		else:
+			timeout_res = GameplayEnums.EGameResult.RESULT_DRAW
+	elif bombers.size() <= 1:
+		timeout_res = GameplayEnums.EGameResult.RESULT_DRAW
+	elif is_two_player_match() and bombers[0].team_color != bombers[1].team_color:
+		var alive_teams: Array[int] = _get_alive_distinct_teams()
+		if alive_teams.size() == 1:
+			timeout_res = GameplayEnums.EGameResult.RESULT_WIN if alive_teams[0] == bombers[0].team_color else GameplayEnums.EGameResult.RESULT_LOSE
+		else:
+			timeout_res = GameplayEnums.EGameResult.RESULT_DRAW
+	else:
+		var surv: Dictionary = _count_team_survivors()
+		timeout_res = game_strategy.evaluate_outcome(int(surv["allies"]) > 0, int(surv["enemies"]), 0)
+		if timeout_res < 0:
+			timeout_res = GameplayEnums.EGameResult.RESULT_DRAW
+	_finalize_match(timeout_res, "timeout")
+
+
+func _finalize_match(result: int, reason: String = "eliminate") -> void:
+	if game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT and game_stage.game_result >= 0:
+		return
+	match_end_reason = reason
+	_resolve_winner_metadata(result)
+	var player: GOBomber = bombers[0] if not bombers.is_empty() else null
+	if is_two_player_match():
+		var p1: GOBomber = bombers[0]
+		var p2: GOBomber = bombers[1]
+		var winning_team: int = -1
+		if match_winner_slot == 0:
+			winning_team = p1.team_color
+		elif match_winner_slot == 1:
+			winning_team = p2.team_color
+		for b: GOBomber in bombers:
+			if b.is_dead:
+				continue
+			if winning_team >= 0 and b.team_color == winning_team:
+				b.play_action_state(GOBomber.STATE_HURRAH, 204)
+			elif result != GameplayEnums.EGameResult.RESULT_DRAW:
+				b.play_action_state(GOBomber.STATE_FAINT, 85)
+	elif player != null and not player.is_dead:
+		if result == GameplayEnums.EGameResult.RESULT_WIN:
+			player.play_action_state(GOBomber.STATE_HURRAH, 204) # 03 = Hurrah
+		elif result == GameplayEnums.EGameResult.RESULT_LOSE:
+			player.play_action_state(GOBomber.STATE_FAINT, 85) # 02 = Faint
+
+	var pslot: GameSessionSlot = game_context.get_slot(0)
+	var kills: int = pslot.kills if pslot != null else 0
+	var rescues: int = pslot.rescues if pslot != null else 0
+	var flawless: bool = result == GameplayEnums.EGameResult.RESULT_WIN and player != null and not player.is_dead and not player.is_trapped
+
+	game_stage.finish_match(result)
+	game_wnd.on_match_result(result, flawless)
+	game_context.push_event(GameEvent.new(
+		GameEvent.EV_MATCH_END,
+		match_winner_slot,
+		-1,
+		{"result": result, "reason": reason, "kills": kills, "rescues": rescues, "winner_slot": match_winner_slot, "winner_label": match_winner_label},
+		sim_tick_index
+	))
+
+	var bonus_mult: float = ctx.event_mgr.get_total_lucci_multiplier() if ctx.event_mgr != null else 1.0
+	result_reward_dlg = GameResultRewardDlg.new()
+	var reward_totals: Dictionary = result_reward_dlg.show_rewards(result, kills, rescues, bonus_mult)
+	var total_exp: int = int(reward_totals.get("total_exp", 0))
+	var total_lucci: int = int(reward_totals.get("total_lucci", 0))
+
+	if AIBattleClientUtil.is_ai_battle_mode(game_stage.game_mode):
+		var prev_tier: int = ai_battle_component.stage_level
+		var next_tier: int = ai_battle_component.on_round_finished(result == GameplayEnums.EGameResult.RESULT_WIN)
+		ctx.ai_battle_tier = next_tier
+		ai_battle_result_dlg = DlgAIBattleResult.new()
+		ai_battle_result_dlg.show_result(result, prev_tier, kills, next_tier > prev_tier)
+		total_lucci = ai_battle_result_dlg.reward_lucci
+		last_reward_summary = ai_battle_result_dlg.get_summary()
+		last_reward_summary["total_exp"] = total_exp
+		last_reward_summary["total_lucci"] = total_lucci
+		last_reward_summary["next_tier"] = next_tier
+		last_reward_summary["reason"] = reason
+		last_reward_summary["dialog_class"] = "CDlgAIBattleResult"
+	else:
+		ai_battle_result_dlg = null
+		last_reward_summary = reward_totals.duplicate()
+		last_reward_summary["base_exp"] = result_reward_dlg.base_exp
+		last_reward_summary["bonus_exp"] = result_reward_dlg.bonus_exp
+		last_reward_summary["base_lucci"] = result_reward_dlg.base_lucci
+		last_reward_summary["bonus_lucci"] = result_reward_dlg.bonus_lucci
+		last_reward_summary["reason"] = reason
+		last_reward_summary["dialog_class"] = "CGameResultRewardDlg"
+
+	if game_stage.game_mode == GameplayEnums.EGameMode.MODE_LADDER and ctx.ladder_man != null:
+		ctx.ladder_man.record_player_result(ctx.player_name, result)
+
+	ctx.on_match_completed(result, total_exp, total_lucci)
+	if result == GameplayEnums.EGameResult.RESULT_WIN or (is_two_player_match() and match_winner_slot == 1):
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_WIN)
+	elif result == GameplayEnums.EGameResult.RESULT_LOSE:
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_LOSE)
+	else:
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_DRAW)
+
+
+func _check_match_result() -> void:
+	if game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT:
+		return
+	if bombers.is_empty():
+		return
+	var player: GOBomber = bombers[0]
+	if monster_component.enabled:
+		var all_humans_dead: bool = player.is_dead and (not is_two_player_match() or bombers[1].is_dead)
+		if all_humans_dead:
+			_finalize_match(GameplayEnums.EGameResult.RESULT_LOSE, "boss_fail")
+		elif monster_component.get_alive_monster_count() == 0:
+			_finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "boss_clear")
+		return
+	if bombers.size() <= 1:
+		return
+	# In 2P Versus mode (P1 and P2 on different teams), keep playing until <= 1 team remains alive.
+	if is_two_player_match() and bombers[0].team_color != bombers[1].team_color:
+		var alive_teams: Array[int] = _get_alive_distinct_teams()
+		if alive_teams.is_empty():
+			_finalize_match(GameplayEnums.EGameResult.RESULT_DRAW, "eliminate")
+		elif alive_teams.size() == 1:
+			var win_res: int = GameplayEnums.EGameResult.RESULT_WIN if alive_teams[0] == bombers[0].team_color else GameplayEnums.EGameResult.RESULT_LOSE
+			_finalize_match(win_res, "eliminate")
+		return
+	var surv: Dictionary = _count_team_survivors()
+	var allies_alive: int = int(surv["allies"])
+	var enemies_alive: int = int(surv["enemies"])
+	var rem_ms: int = maxi(game_context.get_remaining_ms(), 1)
+	var outcome: int = game_strategy.evaluate_outcome(allies_alive > 0, enemies_alive, rem_ms)
+	if outcome >= 0:
+		_finalize_match(outcome, "eliminate")
+
+
+static func _item_name_to_code(item_name: String) -> int:
+	var lower: String = item_name.to_lower()
+	if "myriad" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_MYRIAD_GINSENG
+	if "ginseng" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_WILD_GINSENG
+	if "spring" in lower:
+		return AssetEnums.EItemCode.ITEM_SPRING
+	if "javelin" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_JAVELIN
+	if "dart" in lower:
+		return AssetEnums.EItemCode.ITEM_DART
+	if "bond" in lower or "web" in lower:
+		return AssetEnums.EItemCode.ITEM_BOND
+	if "banana" in lower:
+		return AssetEnums.EItemCode.ITEM_BANANA00
+	if "pushpin" in lower:
+		return AssetEnums.EItemCode.ITEM_PUSHPIN
+	if "trap" in lower:
+		return AssetEnums.EItemCode.ITEM_TRAP
+	if "radio" in lower or "remote" in lower:
+		return AssetEnums.EItemCode.ITEM_RADIO_BOMB
+	if "sensor" in lower:
+		return AssetEnums.EItemCode.ITEM_SENSOR
+	if "spanner" in lower:
+		return AssetEnums.EItemCode.ITEM_SPANNER
+	if "can" in lower and not "scanner" in lower:
+		return AssetEnums.EItemCode.ITEM_CAN
+	if "motor" in lower:
+		return AssetEnums.EItemCode.ITEM_MOTOR
+	if "drill" in lower:
+		return AssetEnums.EItemCode.ITEM_DRILL
+	if "scanner" in lower:
+		return AssetEnums.EItemCode.ITEM_SCANNER
+	if "nitro" in lower:
+		return AssetEnums.EItemCode.ITEM_NITRO
+	if "hollow" in lower:
+		return AssetEnums.EItemCode.ITEM_HOLLOW_BOMB
+	if "oxygen" in lower:
+		return AssetEnums.EItemCode.ITEM_OXYGEN
+	if "airshipbroken" in lower or "airship_broken" in lower:
+		return AssetEnums.EItemCode.ITEM_AIRSHIP_BROKEN
+	if "airship" in lower:
+		return AssetEnums.EItemCode.ITEM_AIRSHIP
+	if "turtle1" in lower:
+		return AssetEnums.EItemCode.ITEM_TURTLE1
+	if "turtle" in lower:
+		return AssetEnums.EItemCode.ITEM_TURTLE0
+	if "owl" in lower:
+		return AssetEnums.EItemCode.ITEM_OWL
+	if "octopus1" in lower:
+		return AssetEnums.EItemCode.ITEM_OCTOPUS1
+	if "octopus" in lower:
+		return AssetEnums.EItemCode.ITEM_OCTOPUS0
+	if "railcar" in lower or "rail_car" in lower:
+		return AssetEnums.EItemCode.ITEM_RAIL_CAR
+	if "shark" in lower:
+		return AssetEnums.EItemCode.ITEM_SHARK
+	if "teamshield" in lower or "team_shield" in lower:
+		return AssetEnums.EItemCode.ITEM_TEAM_SHIELD
+	if "autoshield" in lower or "auto_shield" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_AUTO_SHIELD
+	if "shield" in lower:
+		return AssetEnums.EItemCode.ITEM_SHIELD
+	if "niddle" in lower or "needle" in lower:
+		return AssetEnums.EItemCode.ITEM_NIDDLE
+	if "nuclear" in lower:
+		return AssetEnums.EItemCode.ITEM_SKILL_NUCLEAR
+	if "resurrect" in lower:
+		return AssetEnums.EItemCode.ITEM_RESURRECTION_ITEM
+	if "rescue" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_RESCUE_COIN
+	if "monsterstop" in lower or "monster_stop" in lower:
+		return AssetEnums.EItemCode.ITEM_MONSTER_STOP
+	if "potion" in lower and not "fluid" in lower and not "fire" in lower:
+		return AssetEnums.EItemCode.ITEM_POTION
+	if "superstar" in lower or "super_star" in lower:
+		return AssetEnums.EItemCode.ITEM_SUPER_STAR
+	if "super" in lower:
+		return AssetEnums.EItemCode.ITEM_SUPER_MAN
+	if "ultra" in lower or "max" in lower:
+		return AssetEnums.EItemCode.ITEM_MAX_POWER
+	if "fire" in lower or "fluid" in lower or "water" in lower:
+		return AssetEnums.EItemCode.ITEM_FIRE
+	if "skate" in lower:
+		return AssetEnums.EItemCode.ITEM_SKATE
+	if "roller" in lower or "speed" in lower:
+		return AssetEnums.EItemCode.ITEM_ROLLER
+	if "shoe" in lower or "kick" in lower:
+		return AssetEnums.EItemCode.ITEM_SHOE
+	if "punch" in lower or "glove" in lower:
+		return AssetEnums.EItemCode.ITEM_PUNCH
+	if "reddevil" in lower or "red_devil" in lower:
+		return AssetEnums.EItemCode.ITEM_RED_DEVIL
+	if "blackdevil" in lower or "black_devil" in lower or "purpledevil" in lower:
+		return AssetEnums.EItemCode.ITEM_BLACK_DEVIL
+	if "greendevil" in lower or "green_devil" in lower or "devil" in lower:
+		return AssetEnums.EItemCode.ITEM_GREEN_DEVIL
+	if "skeleton1" in lower:
+		return AssetEnums.EItemCode.ITEM_SKELETON1
+	if "skeleton" in lower:
+		return AssetEnums.EItemCode.ITEM_SKELETON0
+	if "moonwalk" in lower or "moon_walk" in lower:
+		return AssetEnums.EItemCode.ITEM_MOON_WALK
+	if "hollow" in lower:
+		return AssetEnums.EItemCode.ITEM_HOLLOW
+	if "mask" in lower or "camouflage" in lower:
+		return AssetEnums.EItemCode.ITEM_MASK
+	if "swimming" in lower or "goggle" in lower:
+		return AssetEnums.EItemCode.ITEM_SWIMMING
+	if "liquidmedicine" in lower or "medicine" in lower:
+		return AssetEnums.EItemCode.ITEM_LIQUID_MEDICINE
+	if "clover" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_CLOVER
+	if "randombox" in lower or "random_box" in lower:
+		return AssetEnums.EItemCode.ITEM_RANDOM_BOX
+	if "questionmark" in lower or "question_mark" in lower:
+		return AssetEnums.EItemCode.ITEM_QUESTION_MARK
+	if "itemsnow" in lower or "item_snow" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_SNOW
+	if "lifeitem" in lower or "life_item" in lower:
+		return AssetEnums.EItemCode.ITEM_LIFE_ITEM
+	if "bomb" in lower or "ball" in lower:
+		return AssetEnums.EItemCode.ITEM_BOMB
+	if "coin" in lower or "lucci" in lower:
+		return AssetEnums.EItemCode.ITEM_COIN_GOLD
+	return AssetEnums.EItemCode.ITEM_BOMB
+
+
+static func _make_delay_frames(count: int, delay: int) -> Array:
+	var arr: Array = []
+	for i in range(count):
+		arr.append({"index": i, "delay": delay})
+	return arr
+
+
+static func _fallback_pin_pillar_mask(tile_name: String) -> PackedByteArray:
+	var lower: String = tile_name.to_lower()
+	if "pinpillar02" in lower:
+		return PackedByteArray([0, 1, 0, 0])
+	if "pinpillar03" in lower:
+		return PackedByteArray([0, 0, 1, 0])
+	if "pinpillar04" in lower:
+		return PackedByteArray([1, 0, 0, 0])
+	if "pinpillar05" in lower:
+		return PackedByteArray([0, 0, 0, 1])
+	return PackedByteArray([1, 1, 1, 1])
+
+
+func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
+	var portal_candidates: Array[Vector2i] = []
+	for r in range(tile_grid.rows):
+		for c in range(tile_grid.cols):
+			var gname: String = tile_grid.get_ground_name(c, r)
+			var oname: String = tile_grid.get_object_name(c, r)
+			var oinfo: Dictionary = tile_grid.get_object_info(c, r)
+			var ttype: int = tile_grid.get_tile_type(c, r)
+			var cp := Vector2i(c, r)
+
+			if ttype == MapEnums.ETileType.TILE_PASSABLE:
+				var pt := GOTilePassable.new()
+				var lower_o: String = oname.to_lower()
+				var default_states: Array = [
+					{"frames": _make_delay_frames(1, 1)},
+					{"frames": _make_delay_frames(3, 2)},
+					{"frames": _make_delay_frames(3, 2)},
+					{"frames": _make_delay_frames(1, 2)},
+				]
+				if "pass_left" in lower_o or "pass_right" in lower_o or "pass_up" in lower_o or "pass_down" in lower_o:
+					default_states = [{"frames": _make_delay_frames(6, 3)}]
+				elif "gasright" in lower_o:
+					default_states = [
+						{"frames": _make_delay_frames(1, 1)},
+						{"frames": _make_delay_frames(8, 4)},
+						{"frames": _make_delay_frames(1, 1)},
+						{"frames": _make_delay_frames(1, 1)},
+					]
+				pt.init_passable(ctx, oname, r, c, 0, 0, default_states, oinfo)
+				pt.set_overlap_check_callback(Callable(self, "_has_any_bomber_in_cell_rc"))
+				passable_tiles[cp] = pt
+				if pt.is_spike_tile:
+					spike_hazards.append({
+						"col": c,
+						"row": r,
+						"kind": "pin_tile",
+						"tile_name": oname,
+						"pin_dir_mask": PackedByteArray([0, 0, 0, 0]),
+						"cycle_tick": 0,
+						"cycle_len": 1,
+						"active_start": 0,
+						"frame_durations": [1],
+						"frame_idx": 0,
+						"was_active": true,
+					})
+			elif ttype == MapEnums.ETileType.TILE_STATIC and "pinpillar" in oname.to_lower():
+				var raw_mask: Variant = oinfo.get("pin_dir_mask", null)
+				var mask: PackedByteArray = _fallback_pin_pillar_mask(oname)
+				if raw_mask is PackedByteArray and (raw_mask as PackedByteArray).size() >= 4:
+					var pm: PackedByteArray = raw_mask as PackedByteArray
+					if pm[0] != 0 or pm[1] != 0 or pm[2] != 0 or pm[3] != 0:
+						mask = pm.duplicate()
+				spike_hazards.append({
+					"col": c,
+					"row": r,
+					"kind": "pin_pillar",
+					"tile_name": oname,
+					"pin_dir_mask": mask,
+					"cycle_tick": 0,
+					"cycle_len": 58,
+					"active_start": 33,
+					"frame_durations": [33, 5, 5, 5, 5, 5],
+					"frame_idx": 0,
+					"was_active": false,
+				})
+
+			var lower_g: String = gname.to_lower()
+			if "pinground" in lower_g:
+				spike_hazards.append({
+					"col": c,
+					"row": r,
+					"kind": "pin_ground",
+					"tile_name": gname,
+					"pin_dir_mask": PackedByteArray([0, 0, 0, 0]),
+					"cycle_tick": 0,
+					"cycle_len": 71,
+					"active_start": 50,
+					"frame_durations": [50, 3, 5, 5, 5, 3],
+					"frame_idx": 0,
+					"was_active": false,
+				})
+			elif "hole" in lower_g:
+				hole_cells.append(cp)
+				if not hole_group_cells.has(gname):
+					hole_group_cells[gname] = []
+				(hole_group_cells[gname] as Array).append(cp)
+			elif "teleport" in lower_g or "portal" in lower_g:
+				portal_candidates.append(cp)
+
+	var raw_teleports: Variant = map_data.get("teleports", [])
+	if raw_teleports is Array:
+		for pair_v in (raw_teleports as Array):
+			if pair_v is Dictionary:
+				var pd: Dictionary = pair_v as Dictionary
+				var src_v: Variant = pd.get("from", [])
+				var dst_v: Variant = pd.get("to", [])
+				if src_v is Array and dst_v is Array and (src_v as Array).size() >= 2 and (dst_v as Array).size() >= 2:
+					var sp_from := Vector2i(int(src_v[0]), int(src_v[1]))
+					var sp_to := Vector2i(int(dst_v[0]), int(dst_v[1]))
+					teleport_links[sp_from] = sp_to
+					if bool(pd.get("bidirectional", true)):
+						teleport_links[sp_to] = sp_from
+	if teleport_links.is_empty() and portal_candidates.size() >= 2:
+		for pi in range(portal_candidates.size()):
+			teleport_links[portal_candidates[pi]] = portal_candidates[(pi + 1) % portal_candidates.size()]
+
+
+func _has_any_bomber_in_cell_rc(row: int, col: int) -> bool:
+	for b: GOBomber in bombers:
+		if b.is_dead:
+			continue
+		var c: Vector2i = b.get_grid_cell()
+		if c.x == col and c.y == row:
+			return true
+	return false
+
+
+func _can_bomber_cross_tile(from_col: int, from_row: int, to_col: int, to_row: int, eff_dir: int, _slot: int) -> bool:
+	var src_pt: GOTilePassable = passable_tiles.get(Vector2i(from_col, from_row), null) as GOTilePassable
+	if src_pt != null and not src_pt.can_pass_out_raw(eff_dir):
+		return false
+	var dst_pt: GOTilePassable = passable_tiles.get(Vector2i(to_col, to_row), null) as GOTilePassable
+	if dst_pt != null and not dst_pt.can_enter_dir(eff_dir):
+		return false
+	return true
+
+
+func _on_bomber_crossed_cell(new_col: int, new_row: int, eff_dir: int, old_col: int, old_row: int, _slot: int) -> void:
+	var shake_state: int = 1 if (eff_dir == GOBomberBase.DIR_LEFT or eff_dir == GOBomberBase.DIR_RIGHT) else 2
+	var new_pt: GOTilePassable = passable_tiles.get(Vector2i(new_col, new_row), null) as GOTilePassable
+	if new_pt != null:
+		new_pt.has_overlapping_bomber = true
+		new_pt.set_pass_state(shake_state, true)
+		for sid: int in new_pt.emitted_sounds:
+			ctx.emit_sound(sid)
+		new_pt.emitted_sounds.clear()
+	if old_col != new_col or old_row != new_row:
+		var old_pt: GOTilePassable = passable_tiles.get(Vector2i(old_col, old_row), null) as GOTilePassable
+		if old_pt != null:
+			old_pt.has_overlapping_bomber = _has_any_bomber_in_cell_rc(old_row, old_col)
+			old_pt.set_pass_state(shake_state, false)
+
+
+func is_cell_opaque_cover(col: int, row: int) -> bool:
+	var pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+	return pt != null and pt.has_opaque_cover
+
+
+func is_local_viewer_in_cell(col: int, row: int) -> bool:
+	if not bombers.is_empty():
+		var p1: GOBomber = bombers[0]
+		if not p1.is_dead:
+			var c0: Vector2i = p1.get_grid_cell()
+			if c0.x == col and c0.y == row:
+				return true
+	if is_two_player_match() and bombers.size() >= 2:
+		var p2: GOBomber = bombers[1]
+		if not p2.is_dead:
+			var c1: Vector2i = p2.get_grid_cell()
+			if c1.x == col and c1.y == row:
+				return true
+	return false
+
+
+func is_cell_hidden_from_local_viewer(col: int, row: int) -> bool:
+	return is_cell_opaque_cover(col, row) and not is_local_viewer_in_cell(col, row)
+
+
+func should_fade_passable_at(col: int, row: int) -> bool:
+	return is_cell_opaque_cover(col, row) and is_local_viewer_in_cell(col, row)
+
+
+func _update_bomber_cover_visibility() -> void:
+	for b: GOBomber in bombers:
+		if b.is_dead:
+			b.overlay_hidden = false
+			continue
+		var c: Vector2i = b.get_grid_cell()
+		b.overlay_hidden = is_cell_hidden_from_local_viewer(c.x, c.y)
+
+
+func _step_passable_tiles() -> void:
+	for cp in passable_tiles.keys():
+		var pos: Vector2i = cp as Vector2i
+		var pt: GOTilePassable = passable_tiles[pos] as GOTilePassable
+		if pt == null:
+			continue
+		pt.has_overlapping_bomber = _has_any_bomber_in_cell_rc(pos.y, pos.x)
+		pt.step_anim()
+		if not pt.emitted_sounds.is_empty():
+			for sid: int in pt.emitted_sounds:
+				ctx.emit_sound(sid)
+			pt.emitted_sounds.clear()
+
+
+func _prepare_special_floor_movement(slot: int) -> void:
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	if b.is_dead or not b.is_normal_alive() or b.is_flying_mount() or b.jump_duration > 0:
+		b.is_ice_sliding = false
+		st["ice_last_dir"] = -1
+		return
+	var cell: Vector2i = b.get_grid_cell()
+	var pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
+	if pt != null and pt.is_conveyor_pass and pt.conveyor_dir >= 0:
+		b.is_ice_sliding = false
+		st["ice_last_dir"] = pt.conveyor_dir
+		b.move_in_direction(pt.conveyor_dir, 2)
+		return
+	if tile_grid.is_ice_ground_tile(cell.x, cell.y):
+		if b.move_input_dir >= 0 and b.move_input_dir <= 3:
+			st["ice_last_dir"] = b.move_input_dir
+			b.is_ice_sliding = false
+		else:
+			var slide_dir: int = int(st.get("ice_last_dir", -1))
+			if slide_dir >= 0 and slide_dir <= 3:
+				var moved_px: int = b.move_in_direction(slide_dir, maxi(b.get_base_speed(false) - 1, 3))
+				if moved_px > 0:
+					b.is_ice_sliding = true
+				else:
+					b.is_ice_sliding = false
+					st["ice_last_dir"] = -1
+			else:
+				b.is_ice_sliding = false
+	else:
+		b.is_ice_sliding = false
+		st["ice_last_dir"] = -1
+
+
+func _check_teleport_for_bomber(slot: int) -> void:
+	if teleport_links.is_empty():
+		return
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	if b.is_dead or not b.is_normal_alive() or int(st.get("teleport_cooldown", 0)) > 0:
+		return
+	var cell: Vector2i = b.get_grid_cell()
+	if not teleport_links.has(cell):
+		return
+	var dst: Vector2i = teleport_links[cell] as Vector2i
+	if not tile_grid.is_in_bounds(dst.x, dst.y):
+		return
+	var src_anchor := Vector2i(b.pos_x, b.pos_y)
+	var dst_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(dst.x, dst.y)
+	b.set_pos(dst_anchor.x, dst_anchor.y)
+	b.sync_last_update_pos()
+	st["teleport_cooldown"] = 25
+	_spawn_simple_fx(src_anchor.x, src_anchor.y, "Item/BlueSpark", 14)
+	_spawn_simple_fx(dst_anchor.x, dst_anchor.y, "Item/BlueSpark", 16)
+	ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+
+
+func _get_linked_holes(col: int, row: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var src := Vector2i(col, row)
+	var gname: String = tile_grid.get_ground_name(col, row)
+	var pool: Array = hole_group_cells.get(gname, hole_cells) as Array
+	if pool.size() <= 1:
+		pool = hole_cells
+	if pool.size() <= 1:
+		return out
+	# Prefer symmetric mirror partner first if another Hole exists at mirrored coordinate, else pair neighbors.
+	var mirror := Vector2i(tile_grid.cols - 1 - col, tile_grid.rows - 1 - row)
+	if mirror != src and hole_cells.has(mirror):
+		out.append(mirror)
+	var idx: int = pool.find(src)
+	if idx >= 0:
+		var next_hole: Vector2i = pool[(idx + 1) % pool.size()] as Vector2i
+		if next_hole != src and not out.has(next_hole):
+			out.append(next_hole)
+	return out
+
+
+func get_spike_hazard_cells(hz: Dictionary) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var col: int = int(hz["col"])
+	var row: int = int(hz["row"])
+	var kind: String = str(hz["kind"])
+	if kind == "pin_ground":
+		if tile_grid.get_tile_type(col, row) == MapEnums.ETileType.TILE_GROUND:
+			cells.append(Vector2i(col, row))
+	elif kind == "pin_tile":
+		cells.append(Vector2i(col, row))
+	elif kind == "pin_pillar":
+		var mask: PackedByteArray = hz["pin_dir_mask"] as PackedByteArray
+		# b20[0]=RIGHT(+1,0), b20[1]=DOWN(0,+1), b20[2]=LEFT(-1,0), b20[3]=UP(0,-1)
+		var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+		for d in range(4):
+			if d < mask.size() and mask[d] != 0:
+				var tc := Vector2i(col + dirs[d].x, row + dirs[d].y)
+				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_static_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
+					cells.append(tc)
+	return cells
+
+
+func is_spike_hazard_active(hz: Dictionary) -> bool:
+	var kind: String = str(hz["kind"])
+	if kind == "pin_tile":
+		return true
+	if kind == "pin_ground":
+		if tile_grid.get_tile_type(int(hz["col"]), int(hz["row"])) != MapEnums.ETileType.TILE_GROUND:
+			return false
+	return int(hz["cycle_tick"]) >= int(hz["active_start"])
+
+
+func get_spike_visual_info(col: int, row: int, kind: String = "") -> Dictionary:
+	for hz: Dictionary in spike_hazards:
+		if int(hz["col"]) == col and int(hz["row"]) == row:
+			if kind.is_empty() or str(hz["kind"]) == kind:
+				return hz
+	return {}
+
+
+func _step_spike_hazards() -> void:
+	for hz: Dictionary in spike_hazards:
+		var cycle_len: int = maxi(int(hz["cycle_len"]), 1)
+		if cycle_len > 1:
+			hz["cycle_tick"] = (int(hz["cycle_tick"]) + 1) % cycle_len
+		var ct: int = int(hz["cycle_tick"])
+		var durs: Array = hz["frame_durations"] as Array
+		var acc: int = 0
+		var f_idx: int = 0
+		for fi in range(durs.size()):
+			acc += int(durs[fi])
+			if ct < acc:
+				f_idx = fi
+				break
+		hz["frame_idx"] = f_idx
+		var active_now: bool = is_spike_hazard_active(hz)
+		var just_activated: bool = active_now and not bool(hz["was_active"])
+		hz["was_active"] = active_now
+		if not active_now:
+			continue
+
+		var target_cells: Array[Vector2i] = get_spike_hazard_cells(hz)
+		for tc: Vector2i in target_cells:
+			if just_activated and monster_component.enabled:
+				monster_component.apply_blast_at_cell(tc.x, tc.y, 1)
+			for i in range(bombers.size()):
+				var b: GOBomber = bombers[i]
+				if b.is_dead or b.invuln_timer > 0 or b.is_flying_mount() or b.get_jump_z_offset() > 8:
+					continue
+				if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
+					continue
+				var bc: Vector2i = b.get_grid_cell()
+				if bc.x != tc.x or bc.y != tc.y:
+					continue
+				if b.is_trapped:
+					_kill_bomber(i)
+				elif b.is_mounted_ship:
+					dismount_ship(i)
+				else:
+					_trap_bomber_in_bubble(i)
+					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 16)
+					ctx.emit_sound(AssetEnums.ESoundId.SOUND_SJNEEDLE1)
+

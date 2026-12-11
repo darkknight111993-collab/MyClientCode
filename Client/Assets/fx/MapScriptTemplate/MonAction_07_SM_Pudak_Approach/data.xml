@@ -1,0 +1,48 @@
+<MonAction>
+
+	<TriggerTable>
+	<Time until="120000">
+		<Trigger type="Default"		ActionList="0"/>
+		<Trigger type="Approach"	ActionList="2"/>
+		<Trigger type="SelfDamaged" 	ActionList="107"/>
+		<Trigger type="SelfLocked" 	ActionList="101"/> 
+		<Trigger type="SelfReleased"	ActionList="111"/> 
+	</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setState" speed="2"/>
+		<Action name=setTriggerOption trigger="approach" option="type=rectangle,dist=3"/>
+		<Action duration="10000" name="pattern" event="defense" func="free" defenseRange="left=3,top=3"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name=setTriggerOption trigger="approach" option="type=straight,dist=0"/>
+		<Action name="Say" say01="!"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="4"/>
+		<Action name="pattern" duration="2000" event="chase" userDist="7" func="free"/>
+		<Action name="pattern" duration="2000" event="chase" userDist="7" func="free"/>
+		<Action name="pattern" duration="2000" event="chase" userDist="7" func="free"/>
+		<Action name="pattern" duration="2000" event="chase" userDist="7" func="free"/>
+		<Action name="pattern" duration="2000" event="chase" userDist="7" func="free"/>
+		<Action name="Say" say01="?"/>
+	</ActionList>
+
+	<ActionList name="107" next="-1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="4"/>
+		<Action duration="3000" event="chase" func="free" name="pattern" userDist="5"/>
+	</ActionList>
+	
+	<ActionList name="101" next="101" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="2"/>
+		<Action duration="6000" name="pattern" event="defense" func="free" defenseRange="left=2,top=2"/>
+	</ActionList>
+
+	<ActionList name="111" next="0" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="7000" speed="5"/>
+		<action name="pattern" func="free" event="chase" userdist="7" duration="4000~6000"/>
+	</ActionList>
+
+</MonAction>

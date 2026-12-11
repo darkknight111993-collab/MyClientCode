@@ -1,0 +1,709 @@
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+            <ScriptObject>
+			<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/MonSealSmall" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,2" 
+			type="BossMon2"
+			/>
+
+
+                <TriggerTable>
+                    <Time until="12000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                    <Action name="say" say00="NPpen08GeneraA1" say01="NPpen08GeneraA1" say02="NPpen08GeneraA1" say03="NPpen08GeneraA1" say04="NPpen08GeneraA1" say05="NPpen08GeneraA1" say06="NPpen08GeneraA1" say07="NPpen08GeneraA1" say08="NPpen08GeneraA1"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen08GeneraA2" say01="NPpen08GeneraA2" say02="NPpen08GeneraA2" say03="NPpen08GeneraA2" say04="NPpen08GeneraA2" say05="NPpen08GeneraA2" say06="NPpen08GeneraA2" say07="NPpen08GeneraA2" say08="NPpen08GeneraA2"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen08GeneraA3" say01="NPpen08GeneraA3" say02="NPpen08GeneraA3" say03="NPpen08GeneraA3" say04="NPpen08GeneraA3" say05="NPpen08GeneraA3" say06="NPpen08GeneraA3" say07="NPpen08GeneraA3" say08="NPpen08GeneraA3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="101" name="createObj" pos="script"/>
+                    <Action class="102" name="createObj" pos="script"/>
+                    <Action class="103" name="createObj" pos="script"/>
+                    <Action class="104" name="createObj" pos="script"/>
+
+                    <Action name="say" say00="NPpenHidden17GeneralA2"/>
+                    <Action name="wait" time="1000"/>
+			<action name="Attack" func="NuclearBomb" dest="pos" pos01="7,11" power="1"/>
+
+                    <Action name="say" say00="NPpen08GeneraA4" say01="NPpen08GeneraA4" say02="NPpen08GeneraA4" say03="NPpen08GeneraA4" say04="NPpen08GeneraA4" say05="NPpen08GeneraA4" say06="NPpen08GeneraA4" say07="NPpen08GeneraA4" say08="NPpen08GeneraA4"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen08GeneraA6" say01="NPpen08GeneraA6" say02="NPpen08GeneraA6" say03="NPpen08GeneraA6" say04="NPpen08GeneraA6" say05="NPpen08GeneraA6" say06="NPpen08GeneraA6" say07="NPpen08GeneraA6" say08="NPpen08GeneraA6"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen08GeneraA3" say01="NPpen08GeneraA3" say02="NPpen08GeneraA3" say03="NPpen08GeneraA3" say04="NPpen08GeneraA3" say05="NPpen08GeneraA3" say06="NPpen08GeneraA3" say07="NPpen08GeneraA3" say08="NPpen08GeneraA3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="105" name="createObj" pos="script"/>
+                    <Action class="106" name="createObj" pos="script"/>
+                    <Action class="107" name="createObj" pos="script"/>
+                    <Action class="108" name="createObj" pos="script"/>
+                    <Action class="109" name="createObj" pos="script"/>
+                    <Action class="110" name="createObj" pos="script"/>
+                    <Action name="wait" time="3000"/>
+
+			<Action name="say" say00="NPpenHidden17GeneralA1"/>
+			<Action name="wait" time="2000"/>
+			<Action name="attack" func="directiondest" pos="0,0" direction="down" power="10"/>
+			<Action name="attack" func="directiondest" pos="14,0" direction="down" power="10"/>
+
+                    <Action name="say" say00="NPpen08GeneraA6" say01="NPpen08GeneraA6" say02="NPpen08GeneraA6" say03="NPpen08GeneraA6" say04="NPpen08GeneraA6" say05="NPpen08GeneraA6" say06="NPpen08GeneraA6" say07="NPpen08GeneraA6" say08="NPpen08GeneraA6"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen08GeneraA3" say01="NPpen08GeneraA3" say02="NPpen08GeneraA3" say03="NPpen08GeneraA3" say04="NPpen08GeneraA3" say05="NPpen08GeneraA3" say06="NPpen08GeneraA3" say07="NPpen08GeneraA3" say08="NPpen08GeneraA3"/>
+                    <Action name="wait" time="1000"/>
+                    <Action class="101" name="createObj" pos="script"/>
+                    <Action class="102" name="createObj" pos="script"/>
+                    <Action class="103" name="createObj" pos="script"/>
+                    <Action class="104" name="createObj" pos="script"/>
+                    <Action class="111" name="createObj" pos="script"/>
+                    <Action class="113" name="createObj" pos="script"/>
+                    <Action class="115" name="createObj" pos="script"/>
+                    <Action name="wait" time="2000"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action name="say" say00="NPpen08GeneraA7" say01="NPpen08GeneraA7" say02="NPpen08GeneraA7" say03="NPpen08GeneraA7" say04="NPpen08GeneraA7" say05="NPpen08GeneraA7" say06="NPpen08GeneraA7" say07="NPpen08GeneraA7" say08="NPpen08GeneraA7"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen08GeneraA8" say01="NPpen08GeneraA8" say02="NPpen08GeneraA8" say03="NPpen08GeneraA8" say04="NPpen08GeneraA8" say05="NPpen08GeneraA8" say06="NPpen08GeneraA8" say07="NPpen08GeneraA8" say08="NPpen08GeneraA8"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpen08GeneraA9" say01="NPpen08GeneraA9" say02="NPpen08GeneraA9" say03="NPpen08GeneraA9" say04="NPpen08GeneraA9" say05="NPpen08GeneraA9" say06="NPpen08GeneraA9" say07="NPpen08GeneraA9" say08="NPpen08GeneraA9"/>
+                    <Action name="wait" time="2000"/>
+                    <Action name="say" say00="NPpenHidden17GeneralA3"/>
+                    <Action name="wait" time="1000"/>
+			<action name="Attack" func="NuclearBomb" dest="pos" pos01="7,2" power="1"/>
+                    <Action name="say" say00="NPpenHidden17GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPpenHidden17GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPpenHidden17GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="say" say00="NPpenHidden17GeneralA4"/>
+                    <Action name="wait" time="1000"/>
+                    <Action name="setState" selfDamage="1"/>
+                    <Action name="wait" time="3000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="101" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster4" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="0,0" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="105">
+                    <Action name="say" say00="NPpen08MonDeadB1" say01="NPpen08MonDeadB1" say02="NPpen08MonDeadB1" say03="NPpen08MonDeadB1" say04="NPpen08MonDeadB1" say05="NPpen08MonDeadB1" say06="NPpen08MonDeadB1" say07="NPpen08MonDeadB1" say08="NPpen08MonDeadB1"/>
+                    <Action name="setState" speed="5"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadB1" say01="NPpen08UserDeadB1" say02="NPpen08UserDeadB1" say03="NPpen08UserDeadB1" say04="NPpen08UserDeadB1" say05="NPpen08UserDeadB1" say06="NPpen08UserDeadB1" say07="NPpen08UserDeadB1" say08="NPpen08UserDeadB1"/>
+                </ActionList>
+                <ActionList name="111" next="-1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="102" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster4" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="0,6" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="105">
+                    <Action name="say" say00="NPpen08MonDeadB1" say01="NPpen08MonDeadB1" say02="NPpen08MonDeadB1" say03="NPpen08MonDeadB1" say04="NPpen08MonDeadB1" say05="NPpen08MonDeadB1" say06="NPpen08MonDeadB1" say07="NPpen08MonDeadB1" say08="NPpen08MonDeadB1"/>
+                    <Action name="setState" speed="5"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadB1" say01="NPpen08UserDeadB1" say02="NPpen08UserDeadB1" say03="NPpen08UserDeadB1" say04="NPpen08UserDeadB1" say05="NPpen08UserDeadB1" say06="NPpen08UserDeadB1" say07="NPpen08UserDeadB1" say08="NPpen08UserDeadB1"/>
+                </ActionList>
+                <ActionList name="111" next="-1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="103" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster4" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="14,6" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="105">
+                    <Action name="say" say00="NPpen08MonDeadB1" say01="NPpen08MonDeadB1" say02="NPpen08MonDeadB1" say03="NPpen08MonDeadB1" say04="NPpen08MonDeadB1" say05="NPpen08MonDeadB1" say06="NPpen08MonDeadB1" say07="NPpen08MonDeadB1" say08="NPpen08MonDeadB1"/>
+                    <Action name="setState" speed="5"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadB1" say01="NPpen08UserDeadB1" say02="NPpen08UserDeadB1" say03="NPpen08UserDeadB1" say04="NPpen08UserDeadB1" say05="NPpen08UserDeadB1" say06="NPpen08UserDeadB1" say07="NPpen08UserDeadB1" say08="NPpen08UserDeadB1"/>
+                </ActionList>
+                <ActionList name="111" next="-1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="104" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster4" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="14,0" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="105">
+                    <Action name="say" say00="NPpen08MonDeadB1" say01="NPpen08MonDeadB1" say02="NPpen08MonDeadB1" say03="NPpen08MonDeadB1" say04="NPpen08MonDeadB1" say05="NPpen08MonDeadB1" say06="NPpen08MonDeadB1" say07="NPpen08MonDeadB1" say08="NPpen08MonDeadB1"/>
+                    <Action name="setState" speed="5"/>
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="106" next="-1">
+                    <Action name="say" say00="NPpen08UserDeadB1" say01="NPpen08UserDeadB1" say02="NPpen08UserDeadB1" say03="NPpen08UserDeadB1" say04="NPpen08UserDeadB1" say05="NPpen08UserDeadB1" say06="NPpen08UserDeadB1" say07="NPpen08UserDeadB1" say08="NPpen08UserDeadB1"/>
+                </ActionList>
+                <ActionList name="111" next="-1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="6"/>
+                    <Action duration="10000" event="chase" func="free" name="pattern" userDist="2"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="105" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="2,0" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC1" say01="NPpen08UserDeadC1" say02="NPpen08UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC2" say01="NPpen08UserDeadC2" say02="NPpen08UserDeadC2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="106" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="2,6" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC1" say01="NPpen08UserDeadC1" say02="NPpen08UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC2" say01="NPpen08UserDeadC2" say02="NPpen08UserDeadC2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="107" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="3,7" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC1" say01="NPpen08UserDeadC1" say02="NPpen08UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC2" say01="NPpen08UserDeadC2" say02="NPpen08UserDeadC2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="108" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="11,7" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC1" say01="NPpen08UserDeadC1" say02="NPpen08UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC2" say01="NPpen08UserDeadC2" say02="NPpen08UserDeadC2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="109" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="12,6" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC1" say01="NPpen08UserDeadC1" say02="NPpen08UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC2" say01="NPpen08UserDeadC2" say02="NPpen08UserDeadC2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="110" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="12,0" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC1" say01="NPpen08UserDeadC1" say02="NPpen08UserDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadC2" say01="NPpen08UserDeadC2" say02="NPpen08UserDeadC2" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="4"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="111" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="4,0" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD2" say01="NPpen08UserDeadD2" say02="NPpen08UserDeadD2" say03="NPpen08UserDeadD2" say04="NPpen08UserDeadD2" say05="NPpen08UserDeadD2" say06="NPpen08UserDeadD2" say07="NPpen08UserDeadD2" say08="NPpen08UserDeadD2"/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="112" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="4,4" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD2" say01="NPpen08UserDeadD2" say02="NPpen08UserDeadD2" say03="NPpen08UserDeadD2" say04="NPpen08UserDeadD2" say05="NPpen08UserDeadD2" say06="NPpen08UserDeadD2" say07="NPpen08UserDeadD2" say08="NPpen08UserDeadD2"/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="113" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="5,5" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD2" say01="NPpen08UserDeadD2" say02="NPpen08UserDeadD2" say03="NPpen08UserDeadD2" say04="NPpen08UserDeadD2" say05="NPpen08UserDeadD2" say06="NPpen08UserDeadD2" say07="NPpen08UserDeadD2" say08="NPpen08UserDeadD2"/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="114" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="9,5" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD2" say01="NPpen08UserDeadD2" say02="NPpen08UserDeadD2" say03="NPpen08UserDeadD2" say04="NPpen08UserDeadD2" say05="NPpen08UserDeadD2" say06="NPpen08UserDeadD2" say07="NPpen08UserDeadD2" say08="NPpen08UserDeadD2"/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="115" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="10,4" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD2" say01="NPpen08UserDeadD2" say02="NPpen08UserDeadD2" say03="NPpen08UserDeadD2" say04="NPpen08UserDeadD2" say05="NPpen08UserDeadD2" say06="NPpen08UserDeadD2" say07="NPpen08UserDeadD2" say08="NPpen08UserDeadD2"/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+            </ScriptObject>
+
+
+
+
+
+
+            <ScriptObject>
+                <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="116" collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" firePos="left=-3,top=-2,right=3,bottom=2" fromStart="false" gagebarpos="0,0" image="Game/SmallMonster3" life="Max=1,Anger=0,gageBar=false" lockedAttr="LockDie=true,WaitTime=4000,HurryupTime=1000" lucci="one" passType="box=1,static=1,bomb=1" pos="10,0" type="iceMon"/>
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="103" Type="bomberLocked"/>
+                        <Trigger ActionList="105" Type="die"/>
+                        <Trigger ActionList="106" Type="bomberDie"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+                <ActionList name="1" next="1">
+                    <Action duration="120000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+                <ActionList name="103" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD1" say01="NPpen08UserDeadD1" say02="NPpen08UserDeadD1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="105" next="1">
+                    <Action name="say" say00="NPpen08MonDeadC1" say01="NPpen08MonDeadC1" say02="NPpen08MonDeadC1" say03="" say04="" say05="" say06="" say07="" say08=""/>
+                </ActionList>
+                <ActionList name="106" next="1">
+                    <Action name="say" say00="NPpen08UserDeadD2" say01="NPpen08UserDeadD2" say02="NPpen08UserDeadD2" say03="NPpen08UserDeadD2" say04="NPpen08UserDeadD2" say05="NPpen08UserDeadD2" say06="NPpen08UserDeadD2" say07="NPpen08UserDeadD2" say08="NPpen08UserDeadD2"/>
+                </ActionList>
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="5"/>
+                </ActionList>
+            </ScriptObject>
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+ 

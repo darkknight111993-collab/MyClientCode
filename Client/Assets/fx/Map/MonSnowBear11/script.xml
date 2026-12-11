@@ -1,0 +1,2770 @@
+<mapscript>
+
+<mapscriptoption 
+	skilltablename="rpg/SnowBallSkillTable"
+	playTime="180000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_Snow_BossStage"
+	bgmExt01="Mp3/M_Snow_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_Snow_BossStage_Warning"  	
+	clearbonus01="200x2"
+	clearbonus02="100x10"
+	clearbonus03="20x30"
+	clearbonus04="10x40"
+ />
+
+<MapItemConfig>
+	<ItemSkillAttrTable>
+		<Item name="SnowBigBall" SkillName="BigSnowBall" SkillLevel=1 image="Item/ItemBigSnowBall"/>
+	</ItemSkillAttrTable>
+
+	<GameMapItemAttrTable>
+		<Item name="Item/ItemRoller" image="Item/FigureSkate"/>
+	</GameMapItemAttrTable>
+
+</MapItemConfig>
+
+<StageClearScript>
+<ScriptObjects>
+
+# mapscript 부터 ScriptObjects까지는 고정!
+
+
+#사과멀 쫄쫄이 1-좌
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="1"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="2,6" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="move" func="absolute2" pos="2,6" timeout="5000"  event="none" duration="5000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 2-상
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="2"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,2" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,4" timeout="5000"  event="none" duration="5000"/>
+		<Action name="move" func="absolute2" pos="7,2" timeout="5000"  event="none" duration="5000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 3 - 우
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="3"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="12,6" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="move" func="absolute2" pos="12,6" timeout="5000"  event="none" duration="5000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 4 - 하
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="4"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,10" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="move" func="absolute2" pos="7,10" timeout="5000"  event="none" duration="5000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 100 - 좌1
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="100"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,5" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 100 - 좌2
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="100"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,6" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 100 - 좌3
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="100"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,7" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+#사과멀 쫄쫄이 100 - 좌4
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="100"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="2,5" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+#사과멀 쫄쫄이 100 - 좌5
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="100"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="2,7" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 100 - 좌1 
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="100" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="1,5"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 100 - 좌2
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="100" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="1,7"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#투명몬10
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="10" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="100"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<action name="CreateObj" class="1000" pos00="11,9"/>
+		<action name="CreateObj" class="1000" pos00="12,9"/>
+		<action name="CreateObj" class="1000" pos00="13,9"/>
+		<action name="CreateObj" class="1000" pos00="11,11"/>
+		<action name="CreateObj" class="1000" pos00="12,11"/>
+		<action name="CreateObj" class="1000" pos00="13,11"/>
+		<action name="CreateObj" class="1001" pos00="11,10"/>
+		<action name="CreateObj" class="1001" pos00="13,10"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+#사과멀 쫄쫄이 1000 - 우하
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="1000"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="11,9" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default22" say02="MonSnowBear11default20" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default29" say02="MonSnowBear11default04" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default12" say02="MonSnowBear11default15" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default25" say02="MonSnowBear11default07" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked05" say02="MonSnowBear11locked04" say03="MonSnowBear11locked03" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+
+#샤이가이 악어 1001 - 우하
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="1001" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="11,10"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11default33" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default16" say02="MonSnowBear11default23" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default17" say02="MonSnowBear11default09" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default31" say02="MonSnowBear11default08" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#사과멀 쫄쫄이 200 - 상1
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="200"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="6,0" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,4" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 200 - 상2
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="200"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,0" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,4" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 200 - 상3
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="200"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="8,0" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,4" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+#사과멀 쫄쫄이 200 - 상4
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="200"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="6,2" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,4" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+#사과멀 쫄쫄이 200 - 상5
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="200"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="8,2" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,4" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 200 - 상1 
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="200" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="6,1"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="7,4" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 200 - 상2
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="200" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="8,1"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="5,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#투명몬20
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="20" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="200"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<action name="CreateObj" class="2000" pos00="1,9"/>
+		<action name="CreateObj" class="2000" pos00="2,9"/>
+		<action name="CreateObj" class="2000" pos00="3,9"/>
+		<action name="CreateObj" class="2000" pos00="1,11"/>
+		<action name="CreateObj" class="2000" pos00="2,11"/>
+		<action name="CreateObj" class="2000" pos00="3,11"/>
+		<action name="CreateObj" class="2001" pos00="1,10"/>
+		<action name="CreateObj" class="2001" pos00="3,10"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+#사과멀 쫄쫄이 2000 - 우하
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="2000"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="1,9" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default22" say02="MonSnowBear11default20" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default29" say02="MonSnowBear11default04" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default12" say02="MonSnowBear11default15" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default25" say02="MonSnowBear11default07" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked05" say02="MonSnowBear11locked04" say03="MonSnowBear11locked03" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+
+#샤이가이 악어 2001 - 우하
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="2001" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="1,10"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11default33" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default16" say02="MonSnowBear11default23" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default17" say02="MonSnowBear11default09" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default31" say02="MonSnowBear11default08" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+
+#사과멀 쫄쫄이 300 - 우1
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="300"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="14,5" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 300 - 우2
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="300"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="14,6" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 300 - 우3
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="300"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="14,7" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+#사과멀 쫄쫄이 300 - 우4
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="300"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="12,5" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 300 - 우5
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="300"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="12,7" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 300 - 우1 
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="300" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="13,5"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 301 - 우2
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="300" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="13,7"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="9,6" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#투명몬30
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="30" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="300"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<action name="CreateObj" class="3000" pos00="1,1"/>
+		<action name="CreateObj" class="3000" pos00="2,1"/>
+		<action name="CreateObj" class="3000" pos00="3,1"/>
+		<action name="CreateObj" class="3000" pos00="1,3"/>
+		<action name="CreateObj" class="3000" pos00="2,3"/>
+		<action name="CreateObj" class="3000" pos00="3,3"/>
+		<action name="CreateObj" class="3001" pos00="1,2"/>
+		<action name="CreateObj" class="3001" pos00="3,2"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+#사과멀 쫄쫄이 3000 - 우하
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="3000"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="1,1" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default22" say02="MonSnowBear11default20" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default29" say02="MonSnowBear11default04" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default12" say02="MonSnowBear11default15" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default25" say02="MonSnowBear11default07" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked05" say02="MonSnowBear11locked04" say03="MonSnowBear11locked03" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+
+#샤이가이 악어 3001 - 우하
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="3001" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="1,2"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11default33" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default16" say02="MonSnowBear11default23" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default17" say02="MonSnowBear11default09" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default31" say02="MonSnowBear11default08" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#사과멀 쫄쫄이 400 - 하1
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="400"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="6,12" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 400 - 하2
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="400"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="7,12" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+            
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 400 - 하3
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="400"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="8,12" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+#사과멀 쫄쫄이 400 - 하4
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="400"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="6,10" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#사과멀 쫄쫄이 400 - 하5
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="400"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="8,10" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default07" say02="MonSnowBear11default05" say03="MonSnowBear11default18" say04="MonSnowBear11default24"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default21" say02="MonSnowBear11default30" say03="MonSnowBear11default27" say04="MonSnowBear11default19"/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default26" say02="MonSnowBear11default31" say03="MonSnowBear11default02" say04="MonSnowBear11default28"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11locked02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 400 - 하1 
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="400" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="6,11"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#샤이가이 악어 400 - 하2
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="400" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="true" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="8,11"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default11" say02="MonSnowBear11default32" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default10" say02="MonSnowBear11default14" say03="" say04=""/>
+		<Action name="wait" time="7000"/>
+		<Action name="Say" say01="MonSnowBear11default06" say02="MonSnowBear11default03" say03="MonSnowBear11default13" say04="MonSnowBear11default01"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="move" func="absolute2" pos="7,8" timeout="5000"  event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#투명몬40
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="40" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="0,0" listenClass ="400"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<action name="CreateObj" class="4000" pos00="11,1"/>
+		<action name="CreateObj" class="4000" pos00="12,1"/>
+		<action name="CreateObj" class="4000" pos00="13,1"/>
+		<action name="CreateObj" class="4000" pos00="11,3"/>
+		<action name="CreateObj" class="4000" pos00="12,3"/>
+		<action name="CreateObj" class="4000" pos00="13,3"/>
+		<action name="CreateObj" class="4001" pos00="11,2"/>
+		<action name="CreateObj" class="4001" pos00="13,2"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+#사과멀 쫄쫄이 4000 - 우하
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="4000"
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="8,10" 
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="false" 
+		lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+		gagebarpos="-2,59"
+		image="Game/SmallMonster5" 
+		lucci="None" 
+		passType="box=1,static=1,bomb=1" 
+		pos="11,1" 
+		type="pebblesnow"
+		life="max=3,Anger=0,gageBar=0" 
+	/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default22" say02="MonSnowBear11default20" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default29" say02="MonSnowBear11default04" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default12" say02="MonSnowBear11default15" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default25" say02="MonSnowBear11default07" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="1"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonSnowBear11locked05" say02="MonSnowBear11locked04" say03="MonSnowBear11locked03" say04=""/>
+        </ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="Say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie02" say03="" say04="MonSnowBear11SelfDie01"/>
+        </ActionList>
+
+</ScriptObject>
+
+
+
+#샤이가이 악어 4001 - 우하
+<ScriptObject>
+
+		 <InitInfo boss="false"
+                      centerBase="20,19" 
+                      chatPos="21,48" 
+                      class="4001" 
+			 collisionAttr="user=1,bomb=0,flames=1" 
+                      collisionBase="2,3" 
+                      collisionSize="35x33" 
+			 firePos="left=-3,top=-2,right=3,bottom=2" 
+                      fromStart="false" 
+			 gagebarpos="0,0" 
+                      image="Game/MonCrocodile" 
+                      life="max=3,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=5000,HurryupTime=2000" 
+                     lucci="None"
+			passType="box=1,static=1,bomb=1"  
+                     type="pebblesnow1"
+			pos="11,2"/>
+                
+	<TriggerTable>
+		<Time until="180000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger type="locked"		ActionList="100"/>
+			<Trigger type="SelfDie" 		ActionList="200"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11locked01" say02="MonSnowBear11default33" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default16" say02="MonSnowBear11default23" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default17" say02="MonSnowBear11default09" say03="" say04=""/>
+		<Action name="wait" time="5000"/>
+		<Action name="Say" say01="MonSnowBear11default31" say02="MonSnowBear11default08" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" func="free" event="none" duration="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say01="MonSnowBear11locked06" say02="MonSnowBear11locked02" say03="" say04=""/>
+	</ActionList>
+
+	<ActionList name="200" next="-1">
+		<Action name="say" say01="MonSnowBear11SelfDie06" say02="MonSnowBear11SelfDie05" say03="MonSnowBear11SelfDie03" say04="MonSnowBear11SelfDie04"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+
+
+ 

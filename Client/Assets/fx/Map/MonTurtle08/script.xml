@@ -1,0 +1,1081 @@
+<mapscript>
+    <StageClearScript>
+        <ScriptObjects>
+
+
+
+<!-- 1번째 : 히든보스님 -->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="6,3"
+		fromStart="1"
+		class="1"
+		boss="0"
+		hide ="true"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=15,anger=5,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=0,bomb=0,flames=0,npc=0"
+		passType="Box=0,static=1,bomb=0,npc=0"
+		lucci="many"
+		NoInfluenceGameEnd='1'
+	/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="6000"/>
+	</ActionList>
+
+	<ActionList name="1" next="2" >
+		<Action name="attack" func="directionDest" direction="up" pos="2,6" power="0"/>
+		<Action name="attack" func="directionDest" direction="up" pos="12,6" power="0"/>
+		<action name="Wait" time="4000"/>
+		<Action name="attack" func="directionDest" direction="up" pos="1,6" power="0"/>
+		<Action name="attack" func="directionDest" direction="up" pos="13,6" power="0"/>
+		<action name="Wait" time="4000"/>
+		<Action name="attack" func="directionDest" direction="up" pos="0,6" power="0"/>
+		<Action name="attack" func="directionDest" direction="up" pos="14,6" power="0"/>
+		<action name="Wait" time="4000"/>
+	</ActionList>
+
+	<ActionList name="2" next="2" >
+		<Action name="attack" func="directionDest" direction="left" pos="13,6" power="4"/>
+		<Action name="attack" func="directionDest" direction="right" pos="1,6" power="4"/>
+		<action name="Wait" time="2500"/>
+	</ActionList>
+
+
+</ScriptObject>
+
+# 스노우몬 해파리테스트 1-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,6" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>
+
+		<ActionList name="1" next="2">
+					<Action name="say" say00="monturtle08mon01normal02"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal10"/>
+					<action name="Wait" time="2000"/>
+					<Action name="move" func="absolute2" pos="2,6" timeout="10000"/>
+					<Action name="say" say00="monturtle08mon01normal04"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal03"/>
+					<action name="Wait" time="2000"/>
+					<Action name="move" func="absolute2" pos="1,6" timeout="10000"/>
+					<Action name="say" say00="monturtle08mon01normal07"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal05"/>
+					<action name="Wait" time="2000"/>
+					<Action name="move" func="absolute2" pos="0,6" timeout="10000"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+					<Action name="say" say00="monturtle08mon01normal08"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal06"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal01"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal12"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal09"/>
+					<action name="Wait" time="2000"/>
+		</ActionList>
+
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon01normal11"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+# 스노우몬 해파리테스트 1-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="11,6" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="1"/>
+			<action name="Wait" time="2000"/>
+                </ActionList>
+
+		<ActionList name="1" next="2">
+					<Action name="say" say00="monturtle08mon01normal02"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal10"/>
+					<action name="Wait" time="2000"/>
+					<Action name="move" func="absolute2" pos="12,6" timeout="10000"/>
+					<Action name="say" say00="monturtle08mon01normal04"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal03"/>
+					<action name="Wait" time="2000"/>
+					<Action name="move" func="absolute2" pos="13,6" timeout="10000"/>
+					<Action name="say" say00="monturtle08mon01normal07"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal05"/>
+					<action name="Wait" time="2000"/>
+					<Action name="move" func="absolute2" pos="14,6" timeout="10000"/>
+		</ActionList>
+
+		<ActionList name="2" next="2">
+					<Action name="say" say00="monturtle08mon01normal08"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal06"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal01"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal12"/>
+					<action name="Wait" time="2000"/>
+					<Action name="say" say00="monturtle08mon01normal09"/>
+					<action name="Wait" time="2000"/>
+		</ActionList>
+
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon01normal11"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+			
+			
+			
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,2" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+
+
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,2" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,4" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,4" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,8" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,8" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="13,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+
+# 스노우몬 해파리테스트 2-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish1" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="1,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+			
+
+
+# 스노우몬 해파리테스트 3-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,2" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+# 스노우몬 해파리테스트 3-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,4" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+# 스노우몬 해파리테스트 3-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,8" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+# 스노우몬 해파리테스트 3-01
+            <ScriptObject>
+		<InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="2,3" 
+			collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallStarFish2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,10" 
+			type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="102" Type="Selflocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="3"/>
+                </ActionList>
+
+		<ActionList name="1" next="1">
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+			<Action duration="10000~15000" event="none" func="line" name="pattern" think="0" wait="1"/>
+			<Action name="say" say00="monturtle08mon2normal01" say01="monturtle08mon2normal02" say02="monturtle08mon2normal03" say03="" say04="" say05="" say06="" say07="" say08=""/>
+		</ActionList>
+
+                <ActionList name="102" next="-1">
+			<Action name="setState" trigger="false"/>
+			<Action name="say" say00="monturtle08mon2die01"/>
+			<action name="Wait" time="8000"/>
+			<Action name="setState" trigger="true"/>
+                </ActionList>
+
+            </ScriptObject>
+
+
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+
+
+
+ 

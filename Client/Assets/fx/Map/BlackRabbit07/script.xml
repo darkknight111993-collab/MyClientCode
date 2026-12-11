@@ -1,0 +1,472 @@
+<mapscript>
+<RabbitCatchScript>
+
+<SmallBird start="10000" delay="20000~40000"/>
+<MissionGoal RabbitCatch="20" hurryup="18"/>
+
+<ScriptObjects>
+
+<!-- 01 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="2,2" size="78,30"
+			objclass="100" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>			
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">  
+			<action name="disappear"/>		 
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>
+
+
+
+
+<!-- 02 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="12,2" size="78,30"
+			objclass="101" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>			
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">   
+			<action name="disappear"/>		
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>
+	
+
+<!-- 03 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="2,10" size="78,30"
+			objclass="102" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>			
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">   
+			<action name="disappear"/>		
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>	
+	
+	
+	
+<!-- 04 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="12,10" size="78,30"
+			objclass="103" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>			
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">  
+			<action name="disappear"/>		 
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>		
+	
+
+	
+	
+<!-- 04-1 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="1,6" size="78,30"
+			objclass="200" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>			
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">  
+			<action name="disappear"/>		 
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>		
+	
+
+<!-- 04-2 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="13,6" size="78,30"
+			objclass="201" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>			
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">  
+			<action name="disappear"/>		 
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>				
+		
+	
+	
+	
+	
+	
+	
+<!-- 05 중앙 황금토끼를 부르는 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="5,7" size="78,30"
+			objclass="104" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>	
+			<action name="transfer" pos0="5,7" pos1="7,7" pos2="9,7" allowDelay="2000"/>					
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create" objclass="110"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">
+		   	<action name="disappear"/>
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>		
+		
+	
+	
+	
+<!-- 06 중앙 황금토끼를 부르는 일반토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit00"  pos="9,7" size="78,30"
+			objclass="105" fromStart="true" catchpoint="1"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="BomberDie" actionList="유저죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+		</TriggerTable>
+		
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>	
+			<action name="transfer" pos0="5,7" pos1="7,7" pos2="9,7" allowDelay="2000"/>					
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+		</ActionList>
+				   	
+		<ActionList name="자기죽음" next="기본">
+			<action name="create" objclass="111"/>
+		</ActionList>                         
+      
+		<ActionList name="유저죽음" next="기본">   
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "1000"/>
+			<action name="disappear"/>
+		</ActionList>
+ 
+		<ActionList name="실패시" next="-1">
+		   	<action name="disappear"/>
+			<action name="wait" time= "500"/>
+		</ActionList>
+	</ScriptObject>		
+	
+	
+
+<!-- 07 중앙 황금 토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit02"  pos="7,7" size="78,30"
+			objclass="110" fromStart="false" catchpoint="5"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+	      		
+		</TriggerTable>
+				
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>	
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+			<action name="create" objclass="104"/>
+			<action name="suicide"/>
+		</ActionList>
+
+		<ActionList name="자기죽음" next="기본">
+			<action name="create" objclass="104"/>
+		</ActionList>                         
+ 
+		<ActionList name="실패시" next="-1">
+			<action name="disappear"/>		   
+			<action name="wait" time= "500"/>
+		</ActionList>
+		
+	</ScriptObject>
+
+	
+	
+<!-- 08 중앙 황금 토끼 --> 
+	<ScriptObject>
+		<InitInfo
+			type="Mole" image="Game/Rabbit02"  pos="7,7" size="78,30"
+			objclass="111" fromStart="false" catchpoint="5"
+		/>
+
+		<TriggerTable>
+      		<time until="180000">
+         		<trigger type="default" actionList="기본"/>
+         		<trigger type="selfdie" actionList="자기죽음"/>
+         		<trigger type="FailAction" actionList="실패시"/>
+      		</time>
+	      		
+		</TriggerTable>
+				
+		<ActionList name="기본" next="기본">
+			<action name="wait" time= "2000~5000"/>	
+			<action name="appear" allowDelay="2000" />
+			<action name="wait" time= "2500~4000"/>
+			<action name="disappear"/>
+			<action name="create" objclass="105"/>
+			<action name="suicide"/>
+		</ActionList>
+
+		<ActionList name="자기죽음" next="기본">
+			<action name="create" objclass="105"/>
+		</ActionList>                         
+ 
+		<ActionList name="실패시" next="-1">
+			<action name="disappear"/>		   
+			<action name="wait" time= "500"/>
+		</ActionList>
+		
+	</ScriptObject>
+		
+				
+</ScriptObjects>
+
+</RabbitCatchScript>
+</mapscript>
+
+ 
