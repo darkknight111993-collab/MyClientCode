@@ -1372,10 +1372,13 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 				stage.occupy_slot(s_idx, 100 + s_idx, st_team)
 				stage.set_slot_ready(s_idx, true)
 
+	var priv_sum: Dictionary = ctx.get_privilege_summary()
+	stage.apply_context_privileges(priv_sum)
 	var rtitle: String = stage.room_title if not stage.room_title.is_empty() else "Phòng Boom Cổ Điển"
 	var rid: int = stage.room_id if stage.room_id > 0 else 101
 	var mode_tag: String = "2P CÙNG MÁY" if is_2p else "1P"
-	_prepare_header_lbl.text = "PHÒNG #%d — %s  [%s • %s]" % [rid, rtitle, CAOrigUI.get_mode_vn_name(ctx.selected_game_mode), mode_tag]
+	var vip_tag: String = "  ★VIP" if bool(priv_sum.get("super_chief", false)) or bool(priv_sum.get("premium", false)) else ""
+	_prepare_header_lbl.text = "PHÒNG #%d — %s  [%s • %s%s]" % [rid, rtitle, CAOrigUI.get_mode_vn_name(ctx.selected_game_mode), mode_tag, vip_tag]
 
 	# Dynamically rebuild Left Room Area according to the active mode group!
 	_clear_children(_prepare_layout_host)
@@ -1467,7 +1470,9 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			mode_summary = "2P: P1(%s) vs P2(%s)  |  Bot: %d" % [str(h_td["short"]), str(p2_td["short"]), ctx.room_bot_count]
 		else:
 			mode_summary = "Đội của bạn: %s  |  Bot: %d" % [str(h_td["name"]), ctx.room_bot_count]
-	_prepare_info_lbl.text = "Pet: %s  |  Lucci: %d  |  %s" % [pet_name, ctx.item_inventory.lucci_balance, mode_summary]
+	var priv_tags: Array = priv_sum.get("tags", []) as Array
+	var priv_txt: String = ("  |  Đặc quyền: %s" % ", ".join(priv_tags)) if not priv_tags.is_empty() else ""
+	_prepare_info_lbl.text = "Pet: %s  |  Lucci: %d  |  %s%s" % [pet_name, ctx.item_inventory.lucci_balance, mode_summary, priv_txt]
 
 
 func _build_prepare_layout_pvp(stage: PrepareStage) -> void:

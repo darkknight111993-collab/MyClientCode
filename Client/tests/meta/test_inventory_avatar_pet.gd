@@ -228,7 +228,7 @@ func _test_pet_ai_effects_and_runtime(failures: Array[String]) -> void:
 func _test_shop_master_catalog_loading(failures: Array[String]) -> void:
 	var ctx := AppContext.new()
 	var count: int = ctx.ensure_shop_catalog_loaded()
-	_check(count == 1692, "AppContext should load all 1692 in_shop_catalog items from item_master_table.json (got %d)" % count, failures)
+	_check(count == 1715, "AppContext should load all 1715 in_shop_catalog items including 23 MotionBlur styles (got %d)" % count, failures)
 	_check(ctx.shop_groups.size() == 5, "shop_group_item.json should provide 5 main tabs", failures)
 	for mt: Dictionary in ctx.shop_groups:
 		var subs: Array = mt.get("sub_tabs", []) as Array
@@ -238,7 +238,7 @@ func _test_shop_master_catalog_loading(failures: Array[String]) -> void:
 	var char_subs: Array = char_tab.get("sub_tabs", []) as Array
 	var char_all_sub: Dictionary = char_subs[0] as Dictionary
 	var char_all: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "", -1, false)
-	_check(char_all.size() == 476, "char_all sub-tab should match 476 char items (got %d)" % char_all.size(), failures)
+	_check(char_all.size() == 499, "char_all sub-tab should match 499 char items (got %d)" % char_all.size(), failures)
 
 	var c00_strict: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "", 0, true)
 	var c03_strict: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "", 3, true)
@@ -248,6 +248,59 @@ func _test_shop_master_catalog_loading(failures: Array[String]) -> void:
 	var bomb_search: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "Pha Lê", -1, false)
 	_check(bomb_search.size() >= 1, "Search query 'Pha Lê' should match crystal items", failures)
 
+	var blur_search: Array[ShopItem] = ctx.filter_shop_items("char", char_all_sub, "Vệt Cầu Vồng", -1, false)
+	_check(blur_search.size() >= 1, "Search query 'Vệt Cầu Vồng' should match RainbowBlur shop item", failures)
+	if not blur_search.is_empty():
+		var ui_blur: UserItem = ctx.item_inventory.purchase_shop_item(blur_search[0])
+		_check(ui_blur != null and ui_blur.equip_slot == CosmeticRegistry.SLOT_MOTION_BLUR, "MotionBlur item should equip in SLOT_MOTION_BLUR", failures)
+		if ui_blur != null:
+			ctx.item_inventory.equip_by_sn(ui_blur.item_sn)
+	var adv_search: Array[ShopItem] = ctx.filter_shop_items("item", ctx.shop_groups[1]["sub_tabs"][0], "AdvMotionBlur", -1, false)
+	_check(adv_search.size() >= 1, "AdvMotionBlur should appear in item shop", failures)
+	if not adv_search.is_empty():
+		ctx.item_inventory.purchase_shop_item(adv_search[0])
+	var lo_mb: Dictionary = ctx.get_active_cosmetic_loadout(0)
+	_check(int(lo_mb.get("blur_type", 255)) == GOMotionBlur.BLUR_RAINBOW and bool(lo_mb.get("adv_motion_blur", false)), "Loadout should carry blur_type=2 and adv_motion_blur=true", failures)
+
+
+func _test_privileges_and_shop_consumables_in_match(failures: Array[String]) -> void:
+	var ctx := AppContext.new()
+	ctx.ensure_shop_catalog_loaded()
+	ctx.item_inventory.lucci_balance = 50000
+	ctx.item_inventory.cash_balance = 50000
+	var item_tab: Dictionary = ctx.shop_groups[1]
+	var item_all_sub: Dictionary = item_tab["sub_tabs"][0] as Dictionary
+
+	for query_code in ["DoubleLucci01", "DoubleExp01", "PremiumTicketDay", "NiddlePlus", "ResurrectionTicket", "RescueCoinPlus", "BanReflex", "SuperChief", "RoomTicket", "Mìn Ngầm"]:
+		var found: Array[ShopItem] = ctx.filter_shop_items("item", item_all_sub, query_code, -1, false)
+		if not found.is_empty():
+			ctx.item_inventory.purchase_shop_item(found[0])
+
+	var privs: Dictionary = ctx.get_privilege_summary()
+	_check(bool(privs.get("double_lucci", false)) and bool(privs.get("double_exp", false)) and bool(privs.get("premium", false)), "PermissionMan should detect DoubleLucci, DoubleExp, and Premium privileges", failures)
+	_check(absf(float(privs.get("lucci_mult", 1.0)) - 3.0) < 0.01 and absf(float(privs.get("exp_mult", 1.0)) - 3.0) < 0.01, "DoubleLucci/Exp + Premium should stack to 3.0x multiplier", failures)
+	_check(ctx.permission_man.has_flag(PermissionMan.PERM_BAN_REFLEX) and ctx.permission_man.has_flag(PermissionMan.PERM_SUPER_CHIEF), "PermissionMan should grant BanReflex and SuperChief flags", failures)
+
+	var prep := PrepareStage.new()
+	prep.apply_context_privileges(privs)
+	_check(prep.super_chief_active and prep.room_ticket_active and not prep.can_kick_slot(0), "BanReflex should block kicking local slot 0", failures)
+
+	var mc := MatchController.new(ctx)
+	mc.load_map({"cols": 11, "rows": 9, "tiles": [], "spawns": [[1, 1], [9, 7]]}, {}, "test_priv_map", 1, 88)
+	var belt0: ActiveItemMan = mc.get_belt(0)
+	_check(belt0 != null and belt0.find_needle_slot() >= 0, "NiddlePlus privilege should auto-populate needles into match belt", failures)
+	_check(belt0 != null and belt0.find_slot_by_group(ActiveItemMan.GRP_RESURRECTION) >= 0, "ResurrectionTicket privilege should auto-populate resurrection into match belt", failures)
+	_check(belt0 != null and belt0.find_slot_by_group(ActiveItemMan.GRP_RESCUE_COIN) >= 0, "RescueCoinPlus privilege should auto-populate rescue coin into match belt", failures)
+	_check(belt0 != null and belt0.find_slot_by_group(ActiveItemMan.GRP_SHIELD) >= 0, "Premium privilege should auto-populate starter shield into match belt", failures)
+	_check(belt0 != null and belt0.find_slot_by_group(ActiveItemMan.GRP_TRAP) >= 0, "Purchased shop Trap consumable (ID 10000+) should auto-populate match belt", failures)
+
+	var lucci_before: int = ctx.item_inventory.lucci_balance
+	var exp_before: int = ctx.profile_mgr.exp
+	mc._finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "test_priv")
+	_check(int(mc.last_reward_summary.get("total_lucci", 0)) == 360, "Win reward with 3.0x Lucci privilege should grant 360 Lucci (got %s)" % str(mc.last_reward_summary.get("total_lucci", 0)), failures)
+	_check(int(mc.last_reward_summary.get("total_exp", 0)) == 300, "Win reward with 3.0x EXP privilege should grant 300 EXP (got %s)" % str(mc.last_reward_summary.get("total_exp", 0)), failures)
+	_check(ctx.item_inventory.lucci_balance == lucci_before + 360 and ctx.profile_mgr.exp == exp_before + 300, "Privileged match completion should credit multiplied Lucci and EXP", failures)
+
 
 func run() -> Array[String]:
 	var failures: Array[String] = []
@@ -255,4 +308,5 @@ func run() -> Array[String]:
 	_test_avatar_and_decorators(failures)
 	_test_pet_ai_effects_and_runtime(failures)
 	_test_shop_master_catalog_loading(failures)
+	_test_privileges_and_shop_consumables_in_match(failures)
 	return failures

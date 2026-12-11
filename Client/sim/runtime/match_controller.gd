@@ -102,6 +102,7 @@ var local_pet_ai: PetAIFollowOwner = null
 var local_pet_helper: PetHelper = PetHelper.new(1)
 var local_pet_save_fx: PetSaveEffectOnOwner = PetSaveEffectOnOwner.new()
 var local_avatar_decos: GOCharDecoratorSet = GOCharDecoratorSet.new()
+var avatar_decos_by_slot: Dictionary = {} # slot -> GOCharDecoratorSet
 var game_context: GameContext = GameContext.new()
 var play_map: GamePlayMap = GamePlayMap.new()
 var game_wnd: GameWnd = GameWnd.new()
@@ -212,6 +213,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	local_pet_helper = PetHelper.new(1)
 	local_pet_save_fx = PetSaveEffectOnOwner.new()
 	local_avatar_decos = GOCharDecoratorSet.new()
+	avatar_decos_by_slot = {0: local_avatar_decos}
 	game_context.reset(ctx.selected_game_mode, map_name, 180000)
 	game_strategy = GameStrategy.new(ctx.selected_game_mode)
 	result_reward_dlg = null
@@ -2744,30 +2746,48 @@ func _init_local_pet_and_cosmetics() -> void:
 			local_pet.behavior_proxy = local_pet_ai
 			break
 	var p1_loadout: Dictionary = ctx.get_active_cosmetic_loadout(player.char_id)
-	player.cosmetic_loadout = p1_loadout
-	player.bomb_deco_id = int(p1_loadout.get("bomb_deco_id", 0))
-	for deco_key in ["accessory", "effect"]:
-		var dspec: Dictionary = p1_loadout.get(deco_key, {}) as Dictionary
-		if not dspec.is_empty():
-			var dtpl: String = str(dspec.get("resolved_template", dspec.get("template", "")))
-			var is_dir: bool = (deco_key == "accessory")
-			var follower := GOCharDecoratorFollower.new(int(dspec.get("item_id", -1)), 2, dtpl, is_dir)
-			follower.set_draw_z_bias(-2)
-			local_avatar_decos.add_decorator(follower)
+	player.apply_cosmetic_loadout(p1_loadout)
+	_populate_deco_set_for_bomber(local_avatar_decos, player, p1_loadout)
+	avatar_decos_by_slot[0] = local_avatar_decos
 
 	if is_two_player_match() and bombers.size() > 1:
 		var p2: GOBomber = bombers[1]
 		var p2_loadout: Dictionary = ctx.get_p2_cosmetic_loadout()
 		if int(p2_loadout.get("char_id", -1)) == p2.char_id:
-			p2.cosmetic_loadout = p2_loadout
-			p2.bomb_deco_id = int(p2_loadout.get("bomb_deco_id", 0))
+			p2.apply_cosmetic_loadout(p2_loadout)
+			var p2_set := GOCharDecoratorSet.new()
+			_populate_deco_set_for_bomber(p2_set, p2, p2_loadout)
+			avatar_decos_by_slot[1] = p2_set
+
+
+func _populate_deco_set_for_bomber(dset: GOCharDecoratorSet, b: GOBomber, loadout: Dictionary) -> void:
+	if dset == null or b == null or loadout.is_empty():
+		return
+	for deco_key in ["accessory", "effect"]:
+		var dspec: Dictionary = loadout.get(deco_key, {}) as Dictionary
+		if not dspec.is_empty():
+			var dtpl: String = str(dspec.get("resolved_template", dspec.get("template", "")))
+			var is_dir: bool = (deco_key == "accessory")
+			var follower := GOCharDecoratorFollower.new(int(dspec.get("item_id", -1)), 2, dtpl, is_dir)
+			follower.set_draw_z_bias(-2)
+			dset.add_decorator(follower)
+	var eff_d: Dictionary = loadout.get("effect", {}) as Dictionary
+	if not eff_d.is_empty():
+		var ftpl: String = str(eff_d.get("resolved_template", eff_d.get("template", "")))
+		if not ftpl.is_empty():
+			b.attach_bomber_effect(ftpl, true)
 
 
 func _step_local_pet_and_cosmetics() -> void:
 	if bombers.is_empty():
 		return
 	var player: GOBomber = bombers[0]
-	local_avatar_decos.update_for_bomber(player)
+	for slot_key in avatar_decos_by_slot.keys():
+		var s_idx: int = int(slot_key)
+		if s_idx >= 0 and s_idx < bombers.size():
+			var dset: GOCharDecoratorSet = avatar_decos_by_slot[slot_key] as GOCharDecoratorSet
+			if dset != null:
+				dset.update_for_bomber(bombers[s_idx])
 	local_pet_save_fx.step_effect()
 	if local_pet == null:
 		return
@@ -2839,14 +2859,16 @@ func _init_special_mode() -> void:
 				give_active_item(hslot, AssetEnums.EItemCode.ITEM_RADIO_BOMB, 3)
 
 	if ctx.selected_game_mode != GameplayEnums.EGameMode.MODE_PRACTICE:
-		if not ctx.active_starter_belt.is_empty() and not item_belts.is_empty():
-			for entry: Dictionary in ctx.active_starter_belt:
+		var eff_belt_p1: Array[Dictionary] = ctx.build_effective_starter_belt_for_slot(0)
+		if not eff_belt_p1.is_empty() and not item_belts.is_empty():
+			for entry: Dictionary in eff_belt_p1:
 				var ic: int = int(entry.get("item_code", 0))
 				var cnt: int = maxi(int(entry.get("count", 1)), 1)
 				if ic > 0:
 					give_active_item(0, ic, cnt)
-		if is_two_player_match() and not ctx.active_starter_belt_p2.is_empty() and item_belts.size() > 1:
-			for entry2: Dictionary in ctx.active_starter_belt_p2:
+		if is_two_player_match() and item_belts.size() > 1:
+			var eff_belt_p2: Array[Dictionary] = ctx.build_effective_starter_belt_for_slot(1)
+			for entry2: Dictionary in eff_belt_p2:
 				var ic2: int = int(entry2.get("item_code", 0))
 				var cnt2: int = maxi(int(entry2.get("count", 1)), 1)
 				if ic2 > 0:
@@ -3049,9 +3071,12 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		sim_tick_index
 	))
 
-	var bonus_mult: float = ctx.event_mgr.get_total_lucci_multiplier() if ctx.event_mgr != null else 1.0
+	var priv_sum: Dictionary = ctx.get_privilege_summary()
+	var event_mult: float = ctx.event_mgr.get_total_lucci_multiplier() if ctx.event_mgr != null else 1.0
+	var lucci_mult: float = event_mult * float(priv_sum.get("lucci_mult", 1.0))
+	var exp_mult: float = float(priv_sum.get("exp_mult", 1.0))
 	result_reward_dlg = GameResultRewardDlg.new()
-	var reward_totals: Dictionary = result_reward_dlg.show_rewards(result, kills, rescues, bonus_mult)
+	var reward_totals: Dictionary = result_reward_dlg.show_rewards(result, kills, rescues, lucci_mult, exp_mult)
 	var total_exp: int = int(reward_totals.get("total_exp", 0))
 	var total_lucci: int = int(reward_totals.get("total_lucci", 0))
 
@@ -3061,6 +3086,8 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		ctx.ai_battle_tier = next_tier
 		ai_battle_result_dlg = DlgAIBattleResult.new()
 		ai_battle_result_dlg.show_result(result, prev_tier, kills, next_tier > prev_tier)
+		if lucci_mult > 1.0:
+			ai_battle_result_dlg.reward_lucci = int(round(float(ai_battle_result_dlg.reward_lucci) * lucci_mult))
 		total_lucci = ai_battle_result_dlg.reward_lucci
 		last_reward_summary = ai_battle_result_dlg.get_summary()
 		last_reward_summary["total_exp"] = total_exp
@@ -3077,6 +3104,9 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		last_reward_summary["bonus_lucci"] = result_reward_dlg.bonus_lucci
 		last_reward_summary["reason"] = reason
 		last_reward_summary["dialog_class"] = "CGameResultRewardDlg"
+	last_reward_summary["lucci_mult"] = lucci_mult
+	last_reward_summary["exp_mult"] = exp_mult
+	last_reward_summary["privilege_tags"] = priv_sum.get("tags", [])
 
 	if game_stage.game_mode == GameplayEnums.EGameMode.MODE_LADDER and ctx.ladder_man != null:
 		ctx.ladder_man.record_player_result(ctx.player_name, result)
@@ -3442,6 +3472,27 @@ func is_cell_hidden_from_local_viewer(col: int, row: int) -> bool:
 
 func should_fade_passable_at(col: int, row: int) -> bool:
 	return is_cell_opaque_cover(col, row) and is_local_viewer_in_cell(col, row)
+
+
+func is_slot_ally_of_local_viewer(slot: int) -> bool:
+	if slot < 0 or slot >= bombers.size():
+		return false
+	if slot == 0:
+		return true
+	if is_two_player_match() and slot == 1:
+		return true
+	return bombers[slot].team_color == bombers[0].team_color
+
+
+func is_bomber_hidden_from_local_viewer(slot: int) -> bool:
+	if slot < 0 or slot >= bombers.size():
+		return false
+	var b: GOBomber = bombers[slot]
+	if b.overlay_hidden:
+		return true
+	if b.ghost_flag and not is_slot_ally_of_local_viewer(slot):
+		return true
+	return false
 
 
 func _update_bomber_cover_visibility() -> void:

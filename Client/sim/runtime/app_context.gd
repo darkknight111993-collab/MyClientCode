@@ -38,6 +38,9 @@ var tile_info_by_name: Dictionary = {}
 var shop_catalog: Array[ShopItem] = []
 var shop_groups: Array[Dictionary] = []
 var shop_catalog_loaded_from_json: bool = false
+var _shop_item_by_item_id: Dictionary = {}
+var _item_id_by_code: Dictionary = {}
+var _item_id_by_master_id: Dictionary = {}
 var selected_map_name: String = "Patrit01"
 var selected_game_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
 var selected_character_id: int = GameplayEnums.ECharacterId.CHAR_C00
@@ -210,6 +213,9 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		return shop_catalog.size()
 
 	var loaded: Array[ShopItem] = []
+	var by_iid: Dictionary = {}
+	var by_code: Dictionary = {}
+	var by_mid: Dictionary = {}
 	var next_shop_id: int = 1001
 	var next_item_id: int = 10000
 
@@ -265,6 +271,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 
 		if eq_slot >= 0:
 			var bomb_deco_id: int = _parse_bomb_deco_id(item_code_str) if eq_slot == CosmeticRegistry.SLOT_BOMB else 0
+			var blur_id: int = int(entry.get("blur_type", GOMotionBlur.get_blur_id_from_code(item_code_str))) if eq_slot == CosmeticRegistry.SLOT_MOTION_BLUR else GOMotionBlur.BLUR_NONE
 			CosmeticRegistry.register_dynamic_spec(
 				resolved_id,
 				name_vn_str,
@@ -272,14 +279,24 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 				eq_slot,
 				si.get_required_body_group(),
 				si.sprite_path,
-				bomb_deco_id
+				bomb_deco_id,
+				blur_id
 			)
 
+		by_iid[resolved_id] = si
+		if not item_code_str.is_empty():
+			by_code[item_code_str.to_lower()] = resolved_id
+		if not si.master_id.is_empty():
+			by_mid[si.master_id.to_lower()] = resolved_id
 		loaded.append(si)
 
 	if not loaded.is_empty():
 		shop_catalog = loaded
+		_shop_item_by_item_id = by_iid
+		_item_id_by_code = by_code
+		_item_id_by_master_id = by_mid
 		shop_catalog_loaded_from_json = true
+	sync_privileges_from_inventory()
 	return shop_catalog.size()
 
 
@@ -311,6 +328,8 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String) 
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FRAME]
 		"slot_flag", "flag":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FLAG]
+		"motion_blur":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_MOTION_BLUR]
 		"pet":
 			return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
 		_:
@@ -377,14 +396,213 @@ static func _matches_shop_tab(
 			return si.tab_key == main_tab_key and (source_subs.is_empty() or source_subs.has(si.sub_tab_key))
 
 
+func get_shop_item_for_inventory_id(item_id: int) -> ShopItem:
+	return _shop_item_by_item_id.get(item_id, null) as ShopItem
+
+
+func get_item_code_for_inventory_id(item_id: int) -> String:
+	var si: ShopItem = get_shop_item_for_inventory_id(item_id)
+	return si.item_code if si != null else ""
+
+
+func has_inventory_item_prefix(code_or_master_prefix: String) -> bool:
+	if item_inventory == null or code_or_master_prefix.is_empty():
+		return false
+	var low_pref: String = code_or_master_prefix.to_lower()
+	for it: UserItem in item_inventory.items:
+		if it == null or it.is_expired() or it.quantity <= 0:
+			continue
+		var si: ShopItem = get_shop_item_for_inventory_id(it.item_id)
+		if si != null:
+			if si.item_code.to_lower().begins_with(low_pref) or si.sprite_path.to_lower().begins_with(low_pref) or si.master_id.to_lower().begins_with(low_pref):
+				return true
+		if low_pref in it.item_name.to_lower():
+			return true
+	return false
+
+
+func has_privilege(item_code_or_prefix: String) -> bool:
+	return has_inventory_item_prefix(item_code_or_prefix)
+
+
+func sync_privileges_from_inventory() -> int:
+	if permission_man == null:
+		return 0
+	permission_man.clear_permissions()
+	if has_privilege("Item/RoomTicket") or has_privilege("Item/HordeTicket") or has_privilege("Item/ImperialTicketIcon"):
+		permission_man.grant_flag(PermissionMan.PERM_ROOM_TICKET)
+	if has_privilege("Item/SuperChief"):
+		permission_man.grant_flag(PermissionMan.PERM_SUPER_CHIEF)
+	if has_privilege("Item/BanReflex"):
+		permission_man.grant_flag(PermissionMan.PERM_BAN_REFLEX)
+	if has_privilege("Item/DoubleLucci"):
+		permission_man.grant_flag(PermissionMan.PERM_DOUBLE_LUCCI)
+	if has_privilege("Item/DoubleExp"):
+		permission_man.grant_flag(PermissionMan.PERM_DOUBLE_EXP)
+	if has_privilege("Item/Premium") or has_privilege("Item/Premiun_item"):
+		permission_man.grant_flag(PermissionMan.PERM_PREMIUM)
+	if has_privilege("Item/AdvMotionBlur"):
+		permission_man.grant_flag(PermissionMan.PERM_ADV_MOTION_BLUR)
+	if has_privilege("Item/NiddlePlus") or has_privilege("Item/ItemNiddleplus"):
+		permission_man.grant_flag(PermissionMan.PERM_NIDDLE_PLUS)
+	if has_privilege("Item/ResurrectionTicket"):
+		permission_man.grant_flag(PermissionMan.PERM_RESURRECTION_TICKET)
+	if has_privilege("Item/RescueCoinPlus"):
+		permission_man.grant_flag(PermissionMan.PERM_RESCUE_COIN_PLUS)
+	if has_privilege("Item/UserTitle"):
+		permission_man.grant_flag(PermissionMan.PERM_USER_TITLE)
+	return permission_man.permission_mask
+
+
+func get_privilege_summary() -> Dictionary:
+	sync_privileges_from_inventory()
+	var dbl_lucci: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_DOUBLE_LUCCI)
+	var dbl_exp: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_DOUBLE_EXP)
+	var prem: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_PREMIUM)
+	var clover_lucci: bool = has_privilege("Item/CloverLucci") or has_privilege("Item/ItemClover")
+	var adv_mb: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_ADV_MOTION_BLUR)
+	var niddle_plus: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_NIDDLE_PLUS)
+	var res_ticket: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_RESURRECTION_TICKET)
+	var rescue_plus: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_RESCUE_COIN_PLUS)
+	var room_tkt: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_ROOM_TICKET)
+	var sup_chief: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_SUPER_CHIEF)
+	var ban_ref: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_BAN_REFLEX)
+	var u_title: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_USER_TITLE)
+
+	var lucci_mult: float = 1.0
+	if dbl_lucci:
+		lucci_mult *= 2.0
+	if prem:
+		lucci_mult *= 1.5
+	if clover_lucci:
+		lucci_mult *= 1.2
+
+	var exp_mult: float = 1.0
+	if dbl_exp:
+		exp_mult *= 2.0
+	if prem:
+		exp_mult *= 1.5
+
+	var tags: Array[String] = permission_man.get_active_labels() if permission_man != null else []
+	if clover_lucci and not tags.has("Cỏ may mắn +20%"):
+		tags.append("Cỏ may mắn +20%")
+
+	return {
+		"double_lucci": dbl_lucci,
+		"double_exp": dbl_exp,
+		"premium": prem,
+		"clover_lucci": clover_lucci,
+		"adv_motion_blur": adv_mb,
+		"niddle_plus": niddle_plus,
+		"resurrection_ticket": res_ticket,
+		"rescue_coin_plus": rescue_plus,
+		"room_ticket": room_tkt,
+		"super_chief": sup_chief,
+		"ban_reflex": ban_ref,
+		"user_title": u_title,
+		"lucci_mult": lucci_mult,
+		"exp_mult": exp_mult,
+		"tags": tags,
+	}
+
+
+func resolve_inventory_consumable_code(ui: UserItem) -> int:
+	if ui == null or ui.is_expired() or ui.quantity <= 0:
+		return -1
+	if ui.item_id == 1001:
+		return AssetEnums.EItemCode.ITEM_NIDDLE
+	if ui.item_id == 1002:
+		return AssetEnums.EItemCode.ITEM_SHIELD
+	if ui.category != UserItem.CATEGORY_CONSUME:
+		return -1
+	var si: ShopItem = get_shop_item_for_inventory_id(ui.item_id)
+	var candidates: Array[String] = []
+	if si != null:
+		if si.slot_type == "privilege" or si.slot_type == "misc" or si.slot_type == "couple_ring":
+			return -1
+		if not si.item_code.is_empty():
+			candidates.append(si.item_code)
+		if not si.sprite_path.is_empty():
+			candidates.append(si.sprite_path)
+	if not ui.item_name.is_empty():
+		candidates.append(ui.item_name)
+	for cand: String in candidates:
+		var resolved: int = ActiveItemMan.resolve_code_from_string(cand)
+		if resolved > 0 and ActiveItemMan.is_active_usable_item(resolved):
+			return resolved
+	return -1
+
+
+func build_effective_starter_belt_for_slot(slot: int = 0) -> Array[Dictionary]:
+	if slot == 1:
+		return active_starter_belt_p2.duplicate(true)
+	if slot != 0:
+		return []
+	var merged: Array[Dictionary] = []
+	var code_index: Dictionary = {}
+	for entry: Dictionary in active_starter_belt:
+		var ec: int = int(entry.get("item_code", 0))
+		var cnt: int = maxi(int(entry.get("count", 1)), 1)
+		if ec > 0:
+			code_index[ec] = merged.size()
+			merged.append({"item_code": ec, "count": cnt, "source": "starter"})
+
+	var privs: Dictionary = get_privilege_summary()
+	if bool(privs.get("niddle_plus", false)):
+		var nc: int = AssetEnums.EItemCode.ITEM_ITEM_NIDDLEPLUS
+		if code_index.has(nc):
+			var idx: int = int(code_index[nc])
+			merged[idx]["count"] = mini(int(merged[idx]["count"]) + 2, 99)
+		else:
+			code_index[nc] = merged.size()
+			merged.append({"item_code": nc, "count": 2, "source": "privilege"})
+	if bool(privs.get("resurrection_ticket", false)):
+		var rc: int = AssetEnums.EItemCode.ITEM_RESURRECTION_ITEM
+		if not code_index.has(rc):
+			code_index[rc] = merged.size()
+			merged.append({"item_code": rc, "count": 1, "source": "privilege"})
+	if bool(privs.get("rescue_coin_plus", false)):
+		var rcc: int = AssetEnums.EItemCode.ITEM_ITEM_RESCUE_COIN
+		if not code_index.has(rcc):
+			code_index[rcc] = merged.size()
+			merged.append({"item_code": rcc, "count": 1, "source": "privilege"})
+	if bool(privs.get("premium", false)):
+		var sc: int = AssetEnums.EItemCode.ITEM_SHIELD
+		if not code_index.has(sc):
+			code_index[sc] = merged.size()
+			merged.append({"item_code": sc, "count": 1, "source": "privilege"})
+
+	if item_inventory != null:
+		for ui: UserItem in item_inventory.items:
+			if ui == null or ui.is_expired() or ui.quantity <= 0 or ui.category != UserItem.CATEGORY_CONSUME:
+				continue
+			var ec2: int = resolve_inventory_consumable_code(ui)
+			if ec2 <= 0:
+				continue
+			var grant_cnt: int = clampi(ui.quantity, 1, 5)
+			if code_index.has(ec2):
+				var idx2: int = int(code_index[ec2])
+				if str(merged[idx2].get("source", "")) != "inventory":
+					merged[idx2]["count"] = mini(int(merged[idx2]["count"]) + grant_cnt, 99)
+			elif merged.size() < ActiveItemMan.MAX_BELT_SLOTS:
+				code_index[ec2] = merged.size()
+				merged.append({"item_code": ec2, "count": grant_cnt, "source": "inventory"})
+	return merged
+
+
 func get_active_cosmetic_loadout(char_id_override: int = -1) -> Dictionary:
 	var cid: int = char_id_override if char_id_override >= 0 else selected_character_id
+	var out: Dictionary
 	if avatar_context != null:
 		if avatar_context.avatar_data != null:
 			avatar_context.avatar_data.char_id = cid
 		avatar_context.apply_from_inventory(item_inventory)
-		return avatar_context.active_loadout
-	return CosmeticRegistry.build_bomber_loadout(item_inventory, cid)
+		out = avatar_context.active_loadout
+	else:
+		out = CosmeticRegistry.build_bomber_loadout(item_inventory, cid)
+	if has_privilege("Item/AdvMotionBlur"):
+		out["adv_motion_blur"] = true
+	return out
 
 
 func get_p2_cosmetic_loadout() -> Dictionary:
@@ -423,12 +641,14 @@ func is_two_player_mode() -> bool:
 
 
 func on_match_completed(result: int, exp_override: int = -1, lucci_override: int = -1) -> void:
+	var privs: Dictionary = get_privilege_summary()
 	if profile_mgr != null:
 		profile_mgr.record_match_result(result)
-		var exp_gain: int = exp_override if exp_override >= 0 else (120 if result == GameplayEnums.EGameResult.RESULT_WIN else (45 if result == GameplayEnums.EGameResult.RESULT_DRAW else 40))
+		var raw_exp: int = 120 if result == GameplayEnums.EGameResult.RESULT_WIN else (45 if result == GameplayEnums.EGameResult.RESULT_DRAW else 40)
+		var exp_gain: int = exp_override if exp_override >= 0 else int(round(float(raw_exp) * float(privs.get("exp_mult", 1.0))))
 		profile_mgr.add_exp(exp_gain)
-	var mult: float = event_mgr.get_total_lucci_multiplier() if event_mgr != null else 1.0
-	var lucci_gain: int = lucci_override if lucci_override >= 0 else int(float(100 if result == GameplayEnums.EGameResult.RESULT_WIN else (50 if result == GameplayEnums.EGameResult.RESULT_DRAW else 30)) * mult)
+	var mult: float = (event_mgr.get_total_lucci_multiplier() if event_mgr != null else 1.0) * float(privs.get("lucci_mult", 1.0))
+	var lucci_gain: int = lucci_override if lucci_override >= 0 else int(round(float(100 if result == GameplayEnums.EGameResult.RESULT_WIN else (50 if result == GameplayEnums.EGameResult.RESULT_DRAW else 30)) * mult))
 	if item_inventory != null:
 		item_inventory.lucci_balance += maxi(lucci_gain, 0)
 		if lucci_display != null:
@@ -456,11 +676,13 @@ func login_mock_account(id_or_nick: String, password: String = "", allow_empty_p
 		var res: Dictionary = mock_accounts.authenticate(clean, password, allow_empty_password)
 		if bool(res.get("ok", false)):
 			mock_accounts.apply_account_to_context(self, res.get("account", {}) as Dictionary, false)
+			sync_privileges_from_inventory()
 		return res
 	active_account_id = ""
 	active_account_role = "GUEST"
 	active_starter_belt.clear()
 	set_player_name(clean)
+	sync_privileges_from_inventory()
 	return {"ok": true, "code": "guest", "error": "", "account": {}}
 
 

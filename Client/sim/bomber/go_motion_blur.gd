@@ -3,6 +3,33 @@
 class_name GOMotionBlur
 extends GameObject
 
+const BLUR_OFF: int = 0
+const BLUR_RAINBOW: int = 2
+const BLUR_STRIPE: int = 3
+const BLUR_FLOOR_FOOTPRINT: int = 101
+const BLUR_FLOOR_SHINING_STAR: int = 102
+const BLUR_NONE: int = 255
+
+const RAINBOW_COLORS: Array[Color] = [
+	Color(1.0, 0.22, 0.22, 0.72),
+	Color(1.0, 0.56, 0.14, 0.72),
+	Color(1.0, 0.92, 0.18, 0.72),
+	Color(0.24, 0.88, 0.34, 0.72),
+	Color(0.18, 0.82, 0.96, 0.72),
+	Color(0.26, 0.44, 1.0, 0.72),
+	Color(0.68, 0.30, 0.96, 0.72),
+	Color(1.0, 0.44, 0.80, 0.72),
+]
+
+const STRIPE_COLORS: Array[Color] = [
+	Color(0.95, 0.97, 1.0, 0.65),
+	Color(0.75, 0.82, 0.92, 0.55),
+	Color(0.55, 0.64, 0.78, 0.45),
+	Color(0.38, 0.48, 0.64, 0.35),
+	Color(0.26, 0.36, 0.52, 0.26),
+	Color(0.18, 0.26, 0.40, 0.18),
+]
+
 const MOTION_BLUR_PATTERNS: Dictionary = {
 	4: "MotionBlur/ShinyBlur%02d",
 	5: "MotionBlur/HeartBlur%02d",
@@ -23,6 +50,32 @@ const MOTION_BLUR_PATTERNS: Dictionary = {
 	20: "MotionBlur/BazziBubbleBlur%02d",
 	21: "MotionBlur/UniBubbleBlur%02d",
 	22: "MotionBlur/GalagaBlur%02d",
+}
+
+const MOTION_BLUR_PALETTES: Dictionary = {
+	2: {"shape": "silhouette", "c1": Color(1.0, 0.38, 0.62), "c2": Color(0.24, 0.88, 1.0)},
+	3: {"shape": "stripe", "c1": Color(0.86, 0.92, 1.0), "c2": Color(0.45, 0.60, 0.82)},
+	4: {"shape": "spark", "c1": Color(1.0, 0.94, 0.48), "c2": Color(1.0, 1.0, 0.92)},
+	5: {"shape": "heart", "c1": Color(1.0, 0.30, 0.58), "c2": Color(1.0, 0.76, 0.88)},
+	6: {"shape": "clover", "c1": Color(0.24, 0.86, 0.36), "c2": Color(0.76, 1.0, 0.68)},
+	7: {"shape": "star", "c1": Color(1.0, 0.84, 0.16), "c2": Color(1.0, 0.98, 0.74)},
+	8: {"shape": "bigstar", "c1": Color(1.0, 0.76, 0.14), "c2": Color(0.56, 0.94, 1.0)},
+	9: {"shape": "flower", "c1": Color(0.94, 0.18, 0.36), "c2": Color(1.0, 0.72, 0.78)},
+	10: {"shape": "flame", "c1": Color(1.0, 0.38, 0.10), "c2": Color(1.0, 0.88, 0.22)},
+	11: {"shape": "snow", "c1": Color(0.68, 0.92, 1.0), "c2": Color(0.96, 1.0, 1.0)},
+	12: {"shape": "star", "c1": Color(0.98, 0.72, 0.16), "c2": Color(0.98, 0.34, 0.62)},
+	13: {"shape": "flame", "c1": Color(1.0, 0.20, 0.10), "c2": Color(1.0, 0.92, 0.32)},
+	14: {"shape": "bubble", "c1": Color(0.22, 0.78, 1.0), "c2": Color(1.0, 0.82, 0.28)},
+	15: {"shape": "bigstar", "c1": Color(0.74, 0.34, 1.0), "c2": Color(1.0, 0.90, 0.30)},
+	16: {"shape": "dust", "c1": Color(0.26, 0.18, 0.42), "c2": Color(0.68, 0.34, 0.96)},
+	17: {"shape": "bubble", "c1": Color(0.32, 0.78, 1.0), "c2": Color(0.88, 0.98, 1.0)},
+	18: {"shape": "ring", "c1": Color(0.30, 0.92, 0.78), "c2": Color(1.0, 0.88, 0.28)},
+	19: {"shape": "bubble", "c1": Color(0.98, 0.42, 0.78), "c2": Color(1.0, 0.88, 0.96)},
+	20: {"shape": "bubble", "c1": Color(0.96, 0.26, 0.22), "c2": Color(1.0, 0.86, 0.56)},
+	21: {"shape": "bubble", "c1": Color(0.38, 0.90, 0.44), "c2": Color(0.92, 1.0, 0.76)},
+	22: {"shape": "pixel", "c1": Color(0.20, 0.96, 0.96), "c2": Color(1.0, 0.28, 0.76)},
+	101: {"shape": "footprint", "c1": Color(0.32, 0.76, 0.98), "c2": Color(0.86, 0.96, 1.0)},
+	102: {"shape": "floorstar", "c1": Color(1.0, 0.86, 0.22), "c2": Color(1.0, 0.98, 0.78)},
 }
 
 var fade_finished: bool = true
@@ -72,6 +125,47 @@ static func get_motion_blur_pattern(blur_id: int) -> String:
 	return str(MOTION_BLUR_PATTERNS.get(blur_id, ""))
 
 
+static func is_floor_effect_type(blur_id: int) -> bool:
+	return blur_id == BLUR_FLOOR_FOOTPRINT or blur_id == BLUR_FLOOR_SHINING_STAR
+
+
+static func get_blur_id_from_code(code_or_tpl: String) -> int:
+	var low: String = code_or_tpl.strip_edges().to_lower()
+	if low.is_empty():
+		return BLUR_NONE
+	if "rainbowblur" in low:
+		return BLUR_RAINBOW
+	if "stripeblur" in low:
+		return BLUR_STRIPE
+	if "flooreffect101" in low or "footprint" in low:
+		return BLUR_FLOOR_FOOTPRINT
+	if "flooreffect102" in low or "shiningstar" in low:
+		return BLUR_FLOOR_SHINING_STAR
+	for bid in MOTION_BLUR_PATTERNS.keys():
+		var pat: String = str(MOTION_BLUR_PATTERNS[bid]).replace("%02d", "").to_lower()
+		if pat in low:
+			return int(bid)
+	return BLUR_NONE
+
+
+static func get_particle_template(blur_id: int, facing_dir: int, adv_flag: bool, eff_speed: int) -> String:
+	if is_floor_effect_type(blur_id):
+		return format_floor_effect_name(blur_id, clampi(facing_dir, 0, 3))
+	if blur_id == BLUR_RAINBOW:
+		return "MotionBlur/RainbowBlur"
+	if blur_id == BLUR_STRIPE:
+		return "MotionBlur/StripeBlur"
+	var pat: String = get_motion_blur_pattern(blur_id)
+	if pat.is_empty():
+		return ""
+	var tier_idx: int = clampi(facing_dir, 0, 3) + (4 if adv_flag else 0) + (4 if eff_speed >= 8 else 0)
+	return pat % tier_idx
+
+
+static func get_blur_style_info(blur_id: int) -> Dictionary:
+	return (MOTION_BLUR_PALETTES.get(blur_id, {"shape": "spark", "c1": Color(0.42, 0.86, 1.0), "c2": Color(0.95, 0.98, 1.0)}) as Dictionary).duplicate()
+
+
 # @orig_method: 0x004C6AD1 CMotionBlurFloorEffect::Trigger
 func trigger(
 	p_x: int,
@@ -107,3 +201,4 @@ func step_anim() -> int:
 # @orig_method: 0x004C6913 CMotionBlurFloorEffect::Draw
 func get_alpha_normalized() -> float:
 	return clampf(float(alpha) / 255.0, 0.0, 1.0)
+

@@ -228,4 +228,14 @@ func run() -> Array[String]:
 	_check(dust.step_dust() and fp.step_footprint() and fp.get_alpha() < 1.0, "GODust and GOFootprint step & fade", failures)
 	_check(kick.step_effect() and sfx.step_effect(), "GOKickedObjectEffect and GOSimpleShowEffect animate", failures)
 
+	var rew_mult: GameResultRewardDlg = GameResultRewardDlg.new()
+	var m_totals: Dictionary = rew_mult.show_rewards(GameplayEnums.EGameResult.RESULT_WIN, 2, 1, 2.0, 2.0)
+	_check(int(m_totals["total_exp"]) == 330 and int(m_totals["total_lucci"]) == 400, "GameResultRewardDlg applies 2x multipliers to both base and bonus rewards", failures)
+
+	p1.buff_timers["shield"] = 10
+	p1.attach_overhead_icon("Item/ItemClover")
+	p1.step_anim()
+	var prs: Dictionary = p1.get_render_state(0)
+	_check(bool(prs.get("shield_flash", false)) and bool((prs.get("overhead_icon", {}) as Dictionary).get("visible", false)), "GOBomber exposes shield_flash and overhead_icon in render state", failures)
+
 	return failures

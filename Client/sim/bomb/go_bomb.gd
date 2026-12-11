@@ -278,7 +278,7 @@ func compute_throw_render_y() -> int:
 
 func get_draw_alpha(is_local_or_ally: bool = false) -> int:
 	if is_stealth():
-		return 128 if (is_owner_visible() or is_local_or_ally) else 8
+		return 128 if (is_local_or_ally and is_owner_visible()) else 8
 	return 255
 
 

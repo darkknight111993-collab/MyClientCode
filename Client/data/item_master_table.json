@@ -121428,6 +121428,1340 @@
       "trap_type": null,
       "in_shop_catalog": false,
       "source": "assets_fx_item"
+    },
+    {
+      "id": "mb_rainbow",
+      "item_code": "MotionBlur/RainbowBlur",
+      "name_vn": "Vệt Cầu Vồng",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 2,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1200,
+      "charges": 1,
+      "badge": "hot",
+      "sprite": "MotionBlur/RainbowBlur",
+      "icon": "MotionBlur/RainbowBlur",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_stripe",
+      "item_code": "MotionBlur/StripeBlur",
+      "name_vn": "Vệt Sọc Tốc Độ",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 3,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 900,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/StripeBlur",
+      "icon": "MotionBlur/StripeBlur",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_shiny",
+      "item_code": "MotionBlur/ShinyBlur",
+      "name_vn": "Vệt Lấp Lánh",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 4,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1100,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/ShinyBlur00",
+      "icon": "MotionBlur/ShinyBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_heart",
+      "item_code": "MotionBlur/HeartBlur",
+      "name_vn": "Vệt Trái Tim",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 5,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1300,
+      "charges": 1,
+      "badge": "hot",
+      "sprite": "MotionBlur/HeartBlur00",
+      "icon": "MotionBlur/HeartBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_clover",
+      "item_code": "MotionBlur/CloverBlur",
+      "name_vn": "Vệt Cỏ 4 Lá",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 6,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1200,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/CloverBlur00",
+      "icon": "MotionBlur/CloverBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_star",
+      "item_code": "MotionBlur/StarBlur",
+      "name_vn": "Vệt Ngôi Sao",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 7,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1200,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/StarBlur00",
+      "icon": "MotionBlur/StarBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_bigstar",
+      "item_code": "MotionBlur/BigStarBlur",
+      "name_vn": "Vệt Sao Lớn",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 8,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "cash",
+      "price": 280,
+      "charges": 1,
+      "badge": "new",
+      "sprite": "MotionBlur/BigStarBlur00",
+      "icon": "MotionBlur/BigStarBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_rose",
+      "item_code": "MotionBlur/RoseBlur",
+      "name_vn": "Vệt Hoa Hồng",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 9,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1400,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/RoseBlur00",
+      "icon": "MotionBlur/RoseBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_fire",
+      "item_code": "MotionBlur/FireBlur",
+      "name_vn": "Vệt Lửa Cháy",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 10,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1500,
+      "charges": 1,
+      "badge": "hot",
+      "sprite": "MotionBlur/FireBlur00",
+      "icon": "MotionBlur/FireBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_snow",
+      "item_code": "MotionBlur/SnowBlur",
+      "name_vn": "Vệt Bông Tuyết",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 11,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1300,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/SnowBlur00",
+      "icon": "MotionBlur/SnowBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_fortunestar",
+      "item_code": "MotionBlur/FortuneStarBlur",
+      "name_vn": "Vệt Sao May Mắn",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 12,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "cash",
+      "price": 300,
+      "charges": 1,
+      "badge": "new",
+      "sprite": "MotionBlur/FortuneStarBlur00",
+      "icon": "MotionBlur/FortuneStarBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_fireking",
+      "item_code": "MotionBlur/FireKingBlur",
+      "name_vn": "Vệt Hỏa Vương",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 13,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "cash",
+      "price": 350,
+      "charges": 1,
+      "badge": "hot",
+      "sprite": "MotionBlur/FireKingBlur00",
+      "icon": "MotionBlur/FireKingBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_bublefish",
+      "item_code": "MotionBlur/BublefishBlur",
+      "name_vn": "Vệt Cá Bong Bóng",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 14,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1350,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/BublefishBlur00",
+      "icon": "MotionBlur/BublefishBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_legendary",
+      "item_code": "MotionBlur/LegendaryBlur",
+      "name_vn": "Vệt Huyền Thoại",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 15,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "cash",
+      "price": 420,
+      "charges": 1,
+      "badge": "hot",
+      "sprite": "MotionBlur/LegendaryBlur00",
+      "icon": "MotionBlur/LegendaryBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_darkdust",
+      "item_code": "MotionBlur/DarkDustBlur",
+      "name_vn": "Vệt Bụi Bóng Đêm",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 16,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1450,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/DarkDustBlur00",
+      "icon": "MotionBlur/DarkDustBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_bubble",
+      "item_code": "MotionBlur/BubbleBlur",
+      "name_vn": "Vệt Bóng Nước",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 17,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1150,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/BubbleBlur00",
+      "icon": "MotionBlur/BubbleBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_binggle",
+      "item_code": "MotionBlur/BinggleBlur",
+      "name_vn": "Vệt Xoáy Tròn",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 18,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1250,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/BinggleBlur00",
+      "icon": "MotionBlur/BinggleBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_maridbubble",
+      "item_code": "MotionBlur/MaridBubbleBlur",
+      "name_vn": "Vệt Bóng Marid",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 19,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1400,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/MaridBubbleBlur00",
+      "icon": "MotionBlur/MaridBubbleBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_bazzibubble",
+      "item_code": "MotionBlur/BazziBubbleBlur",
+      "name_vn": "Vệt Bóng Bazzi",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 20,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1400,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/BazziBubbleBlur00",
+      "icon": "MotionBlur/BazziBubbleBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_unibubble",
+      "item_code": "MotionBlur/UniBubbleBlur",
+      "name_vn": "Vệt Bóng Uni",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 21,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1400,
+      "charges": 1,
+      "badge": "",
+      "sprite": "MotionBlur/UniBubbleBlur00",
+      "icon": "MotionBlur/UniBubbleBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_galaga",
+      "item_code": "MotionBlur/GalagaBlur",
+      "name_vn": "Vệt Galaga Cổ Điển",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 22,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "cash",
+      "price": 320,
+      "charges": 1,
+      "badge": "new",
+      "sprite": "MotionBlur/GalagaBlur00",
+      "icon": "MotionBlur/GalagaBlur00",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_floor_footprint",
+      "item_code": "MotionBlur/FloorEffect101",
+      "name_vn": "Dấu Chân Bóng Mờ",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 101,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "lucci",
+      "price": 1600,
+      "charges": 1,
+      "badge": "new",
+      "sprite": "MotionBlur/FloorEffect101_0",
+      "icon": "MotionBlur/FloorEffect101_0",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
+    },
+    {
+      "id": "mb_floor_shiningstar",
+      "item_code": "MotionBlur/FloorEffect102",
+      "name_vn": "Dấu Sao Lấp Lánh",
+      "ItemTypeID": 12,
+      "GroupID": 10,
+      "GroupName": "CharDecoAndFlag",
+      "GroupSlot": 8,
+      "blur_type": 102,
+      "shop_group": {
+        "main_tab_id": 5003,
+        "main_tab_key": "char",
+        "main_tab_name_vng": "N.VẬT",
+        "sub_tab_id": 5160,
+        "shop_group_id": "char_effect",
+        "sub_tab_name_vng": "H.Ứng"
+      },
+      "item_group": {
+        "ItemTypeID": 12,
+        "GroupID": 10,
+        "GroupName": "CharDecoAndFlag",
+        "GroupSlot": 8,
+        "equip_slot": "motion_blur (SLOT_MOTION_BLUR = 11)"
+      },
+      "attach_target": {
+        "target": "character",
+        "target_vn": "Nhân vật (CGOBomber)",
+        "position": "Vệt bóng mờ sau lưng khi chạy tốc độ >= 6",
+        "offset_px": [
+          0,
+          0
+        ],
+        "shop_group_id": "char_effect",
+        "shop_group_name": "N.VẬT -> H.Ứng"
+      },
+      "character_compatible": {
+        "is_restricted": false,
+        "required_char_id": null,
+        "required_char_code": null,
+        "compatible_chars": "ALL",
+        "rule": "unrestricted_all_chars",
+        "ida": "0x5a7c19"
+      },
+      "tab": "char",
+      "sub_tab": "char_effect",
+      "slot_type": "motion_blur",
+      "currency": "cash",
+      "price": 380,
+      "charges": 1,
+      "badge": "hot",
+      "sprite": "MotionBlur/FloorEffect102_0",
+      "icon": "MotionBlur/FloorEffect102_0",
+      "icon_png_path": "",
+      "match_item_type": null,
+      "trap_type": null,
+      "in_shop_catalog": true,
+      "source": "shop_catalog"
     }
   ]
 }

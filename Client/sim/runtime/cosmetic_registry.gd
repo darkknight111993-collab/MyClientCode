@@ -11,6 +11,7 @@ const SLOT_FRAME: int = 7      # Khung nhan vat / Cap bac (GradeDeco)
 const SLOT_BOMB: int = 8       # Trang tri bong nuoc (BombDeco)
 const SLOT_FLAG: int = 9       # Co hieu / Huy hieu Dau Hang (LadderDeco)
 const SLOT_PET: int = 10       # Thu cung (Pet)
+const SLOT_MOTION_BLUR: int = 11 # Vet bong mo khi chay (MotionBlur/*)
 
 # Character body groups matching CharTEObjectTable AvatarDeco prefixes
 const GROUP_SHARED: String = ""
@@ -28,6 +29,7 @@ const KIND_FRAME: String = "frame"
 const KIND_FLAG: String = "flag"
 const KIND_BOMB: String = "bomb"
 const KIND_PET: String = "pet"
+const KIND_MOTION_BLUR: String = "motion_blur"
 
 static var _catalog: Dictionary = {}
 
@@ -139,7 +141,8 @@ static func register_dynamic_spec(
 	equip_slot: int,
 	body_group: String,
 	template: String,
-	bomb_deco_id: int = 0
+	bomb_deco_id: int = 0,
+	blur_type: int = GOMotionBlur.BLUR_NONE
 ) -> void:
 	_ensure_catalog()
 	if _catalog.has(item_id):
@@ -194,6 +197,16 @@ static func register_dynamic_spec(
 			style = "pet_puppy"
 			c1 = Color(0.95, 0.76, 0.44)
 			c2 = Color(1.0, 0.95, 0.85)
+		SLOT_MOTION_BLUR:
+			kind = KIND_MOTION_BLUR
+			var bid: int = blur_type if blur_type != GOMotionBlur.BLUR_NONE else GOMotionBlur.get_blur_id_from_code(template)
+			var binfo: Dictionary = GOMotionBlur.get_blur_style_info(bid)
+			style = str(binfo.get("shape", "spark"))
+			c1 = binfo.get("c1", Color(0.42, 0.86, 1.0)) as Color
+			c2 = binfo.get("c2", Color(0.95, 0.98, 1.0)) as Color
+			_reg(item_id, name_vn, category, equip_slot, kind, body_group, template, style, c1, c2, bomb_deco_id)
+			(_catalog[item_id] as Dictionary)["blur_type"] = bid
+			return
 	_reg(item_id, name_vn, category, equip_slot, kind, body_group, template, style, c1, c2, bomb_deco_id)
 
 
@@ -270,6 +283,8 @@ static func get_slot_vn_label(equip_slot: int) -> String:
 			return "Cờ hiệu"
 		SLOT_PET:
 			return "Pet"
+		SLOT_MOTION_BLUR:
+			return "Vệt chạy"
 		_:
 			return "Tiêu hao"
 
@@ -322,12 +337,20 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 		"effect": {},
 		"frame": {},
 		"flag": {},
+		"motion_blur": {},
+		"blur_type": GOMotionBlur.BLUR_NONE,
+		"adv_motion_blur": false,
 		"bomb_deco_id": 0,
 		"bomb_spec": {},
 		"pet_id": 0,
 	}
 	if inventory == null:
 		return out
+	for it_all: UserItem in inventory.items:
+		if it_all != null and not it_all.is_expired() and it_all.quantity > 0:
+			var nm_low: String = it_all.item_name.to_lower()
+			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
+				out["adv_motion_blur"] = true
 	for slot_key in inventory.equipped_sn_by_slot.keys():
 		var it: UserItem = inventory.find_by_sn(int(inventory.equipped_sn_by_slot[slot_key]))
 		if it == null or it.is_expired():
@@ -350,6 +373,9 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 		"effect": {},
 		"frame": {},
 		"flag": {},
+		"motion_blur": {},
+		"blur_type": GOMotionBlur.BLUR_NONE,
+		"adv_motion_blur": false,
 		"bomb_deco_id": 0,
 		"bomb_spec": {},
 		"pet_id": 0,
@@ -360,9 +386,12 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 			if not (raw_it is Dictionary):
 				continue
 			var d: Dictionary = raw_it as Dictionary
-			if not bool(d.get("equipped", false)):
-				continue
 			if int(d.get("remaining_days", -1)) == 0:
+				continue
+			var nm_low: String = str(d.get("item_name", "")).to_lower()
+			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
+				out["adv_motion_blur"] = true
+			if not bool(d.get("equipped", false)):
 				continue
 			var iid: int = int(d.get("item_id", 0))
 			var compat: Dictionary = can_char_equip_item(iid, char_id)
@@ -393,6 +422,12 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["frame"] = spec
 		KIND_FLAG:
 			out["flag"] = spec
+		KIND_MOTION_BLUR:
+			out["motion_blur"] = spec
+			var bid: int = int(spec.get("blur_type", GOMotionBlur.BLUR_NONE))
+			if bid == GOMotionBlur.BLUR_NONE:
+				bid = GOMotionBlur.get_blur_id_from_code(str(spec.get("template", "")))
+			out["blur_type"] = bid
 		KIND_BOMB:
 			out["bomb_deco_id"] = int(spec.get("bomb_deco_id", 0))
 			out["bomb_spec"] = spec
@@ -402,7 +437,7 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 
 static func count_active_cosmetics(loadout: Dictionary) -> int:
 	var n: int = 0
-	for k in ["head", "face", "cloth", "accessory", "effect", "frame", "flag"]:
+	for k in ["head", "face", "cloth", "accessory", "effect", "frame", "flag", "motion_blur"]:
 		if not (loadout.get(k, {}) as Dictionary).is_empty():
 			n += 1
 	if int(loadout.get("bomb_deco_id", 0)) > 0:

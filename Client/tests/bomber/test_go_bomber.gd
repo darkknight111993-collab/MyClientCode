@@ -239,3 +239,30 @@ func _test_bomber_view_headless() -> void:
 	view.sync_from_sim(0)
 	_expect_eq(view.visible, false, "view.overlay_hidden_false")
 	view.free()
+
+	# MotionBlur trail counts, AdvMotionBlur +1 speed tier, and FloorEffect101 trigger
+	var mb_b := GOBomber.new()
+	mb_b.set_valid(true)
+	mb_b.char_id = 0
+	mb_b.set_pos(80, 119)
+	mb_b.blur_type = GOMotionBlur.BLUR_RAINBOW
+	mb_b.base_speed = 5
+	_expect_eq(mb_b.get_motion_blur_trail_count(5), 0, "blur.speed5_0")
+	_expect_eq(mb_b.get_motion_blur_trail_count(6), 3, "blur.speed6_normal_3")
+	_expect_eq(mb_b.get_motion_blur_trail_count(8), 4, "blur.speed8_normal_4")
+	mb_b.adv_motion_blur = true
+	mb_b.base_speed = 6
+	mb_b.anim_tick = 1
+	_expect_eq(mb_b.get_effective_speed(false), 7, "blur.adv_speed6_tick1_7")
+	_expect_eq(mb_b.get_motion_blur_trail_count(6), 10, "blur.speed6_adv_10")
+	_expect_eq(mb_b.get_motion_blur_trail_count(8), 12, "blur.speed8_adv_12")
+	mb_b.blur_type = GOMotionBlur.BLUR_FLOOR_FOOTPRINT
+	mb_b.move_input_dir = GOBomberBase.DIR_RIGHT
+	mb_b.step_anim()
+	var any_floor: bool = false
+	for fl in mb_b.floor_blur_effects:
+		if fl.is_valid:
+			any_floor = true
+			break
+	_expect_eq(any_floor, true, "blur.floor101_triggered_on_move")
+

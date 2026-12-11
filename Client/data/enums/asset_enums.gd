@@ -455,3 +455,33 @@ enum ESoundId {
 	SOUND_RESCUE_COIN_USE = 141, # Wave/RescueCoinUse
 	SOUND_RESURRECTION = 142, # Wave/Resurrection
 }
+
+# MotionBlur trail styles (CGOBomber::InitMotionBlurTrails / ObjectTable MotionBlur/*).
+enum EMotionBlurType {
+	BLUR_OFF = 0,
+	BLUR_RAINBOW = 2,             # MotionBlur/RainbowBlur
+	BLUR_STRIPE = 3,              # MotionBlur/StripeBlur
+	BLUR_SHINY = 4,               # MotionBlur/ShinyBlur00..11
+	BLUR_HEART = 5,               # MotionBlur/HeartBlur00..11
+	BLUR_CLOVER = 6,              # MotionBlur/CloverBlur00..11
+	BLUR_STAR = 7,                # MotionBlur/StarBlur00..11
+	BLUR_BIG_STAR = 8,            # MotionBlur/BigStarBlur00..11
+	BLUR_ROSE = 9,                # MotionBlur/RoseBlur00..11
+	BLUR_FIRE = 10,               # MotionBlur/FireBlur00..11
+	BLUR_SNOW = 11,               # MotionBlur/SnowBlur00..11
+	BLUR_FORTUNE_STAR = 12,       # MotionBlur/FortuneStarBlur00..11
+	BLUR_FIRE_KING = 13,          # MotionBlur/FireKingBlur00..11
+	BLUR_BUBLEFISH = 14,          # MotionBlur/BublefishBlur00..11
+	BLUR_LEGENDARY = 15,          # MotionBlur/LegendaryBlur00..11
+	BLUR_DARK_DUST = 16,          # MotionBlur/DarkDustBlur00..11
+	BLUR_BUBBLE = 17,             # MotionBlur/BubbleBlur00..11
+	BLUR_BINGGLE = 18,            # MotionBlur/BinggleBlur00..11
+	BLUR_MARID_BUBBLE = 19,       # MotionBlur/MaridBubbleBlur00..11
+	BLUR_BAZZI_BUBBLE = 20,       # MotionBlur/BazziBubbleBlur00..11
+	BLUR_UNI_BUBBLE = 21,         # MotionBlur/UniBubbleBlur00..11
+	BLUR_GALAGA = 22,             # MotionBlur/GalagaBlur00..11
+	BLUR_FLOOR_FOOTPRINT = 101,   # MotionBlur/FloorEffect101_0..3
+	BLUR_FLOOR_SHINING_STAR = 102,# MotionBlur/FloorEffect102_0..3
+	BLUR_NONE = 255,
+}
+

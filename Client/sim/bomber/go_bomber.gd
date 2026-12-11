@@ -66,6 +66,8 @@ var is_snapping: bool = false
 var ship: GOShip = null
 var ship_turbo_override: bool = false
 var shield_fx: Array[GameObject] = []
+var bomber_effects: Array[GOBomberEffect] = []
+var overhead_icon_fx: GOBomberIconEffect = null
 var motion_blur_fx: Array[GameObject] = []
 var shiny_blur_fx: Array[GameObject] = []
 var floor_blur_effects: Array[GOMotionBlur] = []
@@ -99,6 +101,13 @@ var pos_history_idx: int = 0
 var char_id: int = 255
 var cosmetic_loadout: Dictionary = {}
 var bomb_deco_id: int = 0
+var blur_type: int = GOMotionBlur.BLUR_NONE
+var adv_motion_blur: bool = false
+var last_eff_speed: int = 5
+var _floor_blur_pool_cursor: int = 0
+var _floor_blur_step_cd: int = 0
+var _last_trail_pos: Vector2i = Vector2i(-1, -1)
+var pos_history_count: int = 0
 var char_speed_bonus: bool = false
 var ghost_flag: bool = false
 var anim_tick: int = 0
@@ -212,7 +221,14 @@ func reset_attrs() -> void:
 	prev_cell_x = -1
 	prev_cell_y = -1
 	pos_history_idx = 0
+	pos_history_count = 0
 	pos_history.fill(Vector2i.ZERO)
+	_last_trail_pos = Vector2i(-1, -1)
+	_floor_blur_pool_cursor = 0
+	_floor_blur_step_cd = 0
+	blur_type = GOMotionBlur.BLUR_NONE
+	adv_motion_blur = false
+	last_eff_speed = base_speed
 
 	char_id = 255
 	char_speed_bonus = false
@@ -233,6 +249,8 @@ func reset_attrs() -> void:
 	for i in range(mini(shield_fx.size(), SHIELD_FX_TEMPLATES.size())):
 		shield_fx[i].bind_template(SHIELD_FX_TEMPLATES[i], -1, [])
 		shield_fx[i].set_valid(false)
+	bomber_effects.clear()
+	overhead_icon_fx = null
 
 	for mb in floor_blur_effects:
 		mb.reset_blur()
@@ -335,10 +353,70 @@ func get_base_speed(on_water_or_slow_tile: bool = false) -> int:
 	return base_speed
 
 
+func apply_cosmetic_loadout(loadout: Dictionary) -> void:
+	cosmetic_loadout = loadout
+	bomb_deco_id = int(loadout.get("bomb_deco_id", 0))
+	blur_type = int(loadout.get("blur_type", GOMotionBlur.BLUR_NONE))
+	adv_motion_blur = bool(loadout.get("adv_motion_blur", false))
+
+
+func attach_bomber_effect(tpl: String, persist: bool = true) -> GOBomberEffect:
+	if tpl.is_empty():
+		return null
+	var fx := GOBomberEffect.new(self, tpl, persist)
+	fx.init_bomber_effect(self, tpl, [{"frames": [{"delay": 4}]}])
+	bomber_effects.append(fx)
+	return fx
+
+
+func attach_overhead_icon(path: String) -> void:
+	if path.is_empty():
+		overhead_icon_fx = null
+		return
+	overhead_icon_fx = GOBomberIconEffect.new(self, path)
+	overhead_icon_fx.init_icon(true)
+
+
+func _step_attached_effects() -> void:
+	var sh_ticks: int = int(buff_timers.get("shield", 0))
+	var tsh_ticks: int = int(buff_timers.get("team_shield", 0))
+	if shield_fx.size() >= 4:
+		var use_flash: bool = sh_ticks > 0 and sh_ticks <= 15
+		var use_team_flash: bool = tsh_ticks > 0 and tsh_ticks <= 15
+		shield_fx[0].set_valid(sh_ticks > 0 and not use_flash)
+		shield_fx[1].set_valid(use_flash)
+		shield_fx[2].set_valid(tsh_ticks > 0 and not use_team_flash)
+		shield_fx[3].set_valid(use_team_flash)
+		for sfx: GameObject in shield_fx:
+			if sfx.is_valid:
+				sfx.set_pos(pos_x, pos_y)
+				sfx.step_anim()
+	var kept: Array[GOBomberEffect] = []
+	for bfx: GOBomberEffect in bomber_effects:
+		if bfx == null:
+			continue
+		bfx.step_anim()
+		if bfx.is_valid:
+			kept.append(bfx)
+	bomber_effects = kept
+
+
+# @orig_method: 0x005A2960 CGOBomber::GetMotionBlurTrailCount
+func get_motion_blur_trail_count(eff_speed: int) -> int:
+	if blur_type == GOMotionBlur.BLUR_NONE or blur_type == GOMotionBlur.BLUR_OFF:
+		return 0
+	if eff_speed < 6:
+		return 0
+	if eff_speed >= 8:
+		return 12 if adv_motion_blur else 4
+	return 10 if adv_motion_blur else 3
+
+
 # @orig_method: 0x00595CB6 CGOBomber::GetEffectiveSpeed
 func get_effective_speed(on_water_or_slow_tile: bool = false) -> int:
 	var spd: int = get_base_speed(on_water_or_slow_tile)
-	if char_id != 255 and char_speed_bonus and spd >= 6:
+	var has_adv_blur_bonus: bool = adv_motion_blur and blur_type != GOMotionBlur.BLUR_NONE and blur_type != GOMotionBlur.BLUR_OFF
+	if char_id != 255 and (char_speed_bonus or has_adv_blur_bonus) and spd >= 6:
 		spd += 1 if (anim_tick % 3) != 0 else 0
 	return s32(spd)
 
@@ -643,6 +721,29 @@ func clamp_pos_and_set_bound(x: int, y: int, map_rows: int = -1) -> void:
 func _record_pos_history() -> void:
 	pos_history[pos_history_idx] = Vector2i(pos_x, pos_y)
 	pos_history_idx = (pos_history_idx + 1) % POS_HISTORY_SIZE
+	if pos_history_count < POS_HISTORY_SIZE:
+		pos_history_count += 1
+
+
+func _step_motion_blur_trail(eff_speed: int, moved_this_tick: bool) -> void:
+	if _floor_blur_step_cd > 0:
+		_floor_blur_step_cd -= 1
+	if not moved_this_tick or is_dead or not is_normal_alive():
+		return
+	if not GOMotionBlur.is_floor_effect_type(blur_type):
+		return
+	if eff_speed < 6 or _floor_blur_step_cd > 0:
+		return
+	if floor_blur_effects.is_empty():
+		return
+	var mb: GOMotionBlur = floor_blur_effects[_floor_blur_pool_cursor]
+	_floor_blur_pool_cursor = (_floor_blur_pool_cursor + 1) % floor_blur_effects.size()
+	var fdir: int = get_facing_dir()
+	var tpl: String = GOMotionBlur.format_floor_effect_name(blur_type, clampi(fdir, 0, 3))
+	mb.fade_speed = 12 if adv_motion_blur else 18
+	mb.trigger(pos_x, pos_y, tpl, [], true)
+	mb.state = clampi(fdir, 0, 3)
+	_floor_blur_step_cd = 2 if eff_speed >= 8 else 3
 
 
 func _tick_buff_timers() -> void:
@@ -679,6 +780,7 @@ func step_anim() -> int:
 		action_state_ticks = s32(action_state_ticks - 1)
 	if mount_hop_ticks > 0:
 		mount_hop_ticks = s32(mount_hop_ticks - 1)
+	var before_pos := Vector2i(pos_x, pos_y)
 	_record_pos_history()
 
 	if _slow_tile_cb.is_valid():
@@ -692,6 +794,7 @@ func step_anim() -> int:
 			in_slow_tile = now_slow
 
 	var spd: int = apply_ship_speed_modifiers(get_effective_speed(in_slow_tile))
+	last_eff_speed = spd
 	if is_snapping:
 		spd = maxi(0, spd - snap_to_tile_center(spd))
 
@@ -711,7 +814,12 @@ func step_anim() -> int:
 	elif move_input_dir >= 0 and move_input_dir <= 3 and not is_dead and is_normal_alive():
 		move_in_direction(move_input_dir, spd)
 
+	var moved_now: bool = (pos_x != before_pos.x or pos_y != before_pos.y)
+	_last_trail_pos = Vector2i(pos_x, pos_y)
+	_step_motion_blur_trail(spd, moved_now)
+
 	_tick_buff_timers()
+	_step_attached_effects()
 	for mb in floor_blur_effects:
 		if mb.is_valid:
 			mb.step_anim()
@@ -731,21 +839,48 @@ func get_facing_dir() -> int:
 	return 3 # Down default
 
 
+func get_recent_trail_positions(max_count: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var avail: int = mini(pos_history_count, POS_HISTORY_SIZE)
+	var limit: int = mini(max_count, avail)
+	if limit <= 0:
+		return out
+	var cur := Vector2i(pos_x, pos_y)
+	var last_seen: Vector2i = cur
+	for offset in range(1, avail + 1):
+		var idx: int = posmod(pos_history_idx - offset, POS_HISTORY_SIZE)
+		var pt: Vector2i = pos_history[idx]
+		if pt == last_seen:
+			continue
+		out.append(pt)
+		last_seen = pt
+		if out.size() >= limit:
+			break
+	return out
+
+
 # @orig_method: 0x005A700B CGOBomber::Draw
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
+	var trail_count: int = get_motion_blur_trail_count(last_eff_speed)
+	var sh_ticks: int = int(buff_timers.get("shield", 0))
+	var tsh_ticks: int = int(buff_timers.get("team_shield", 0))
 	return {
 		"visible": is_valid and not overlay_hidden,
 		"pos": get_interpolated_pos(elapsed_ms),
 		"jump_z_offset": get_jump_z_offset(),
 		"invuln_blink": invuln_timer > 0 and (invuln_timer & 1) == 1,
-		"shield_active": int(buff_timers.get("shield", 0)) > 0,
-		"team_shield_active": int(buff_timers.get("team_shield", 0)) > 0,
+		"shield_active": sh_ticks > 0,
+		"team_shield_active": tsh_ticks > 0,
+		"shield_flash": (sh_ticks > 0 and sh_ticks <= 15) or (tsh_ticks > 0 and tsh_ticks <= 15),
 		"slow_curse_active": slow_curse_active,
 		"reverse_curse_active": is_reverse_control_curse(),
 		"black_devil_active": black_devil_ticks > 0,
 		"red_devil_active": int(buff_timers.get("red_devil", 0)) > 0,
 		"superman_active": int(buff_timers.get("superman", 0)) > 0,
 		"moonwalk_active": int(buff_timers.get("moonwalk", 0)) > 0,
+		"speed_boost_active": speed_boost_active or int(buff_timers.get("speed_boost", 0)) > 0,
+		"no_bomb_curse_active": int(buff_timers.get("no_bomb_curse", 0)) > 0,
+		"min_power_curse_active": int(buff_timers.get("min_power_curse", 0)) > 0,
 		"ghost_flag": ghost_flag,
 		"is_mounted_ship": is_mounted_ship,
 		"is_trapped": is_trapped,
@@ -758,4 +893,9 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"anim_tick": anim_tick,
 		"bomb_deco_id": bomb_deco_id,
 		"cosmetic_loadout": cosmetic_loadout,
+		"blur_type": blur_type,
+		"adv_motion_blur": adv_motion_blur,
+		"effective_speed": last_eff_speed,
+		"blur_trail_count": trail_count,
+		"overhead_icon": overhead_icon_fx.get_icon_draw_pos(elapsed_ms) if overhead_icon_fx != null else {},
 	}

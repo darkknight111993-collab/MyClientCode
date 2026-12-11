@@ -446,6 +446,157 @@ static func is_auto_shield_group(grp: int) -> bool:
 	return grp == GRP_AUTO_SHIELD or grp == GRP_COUPLE_AUTO_SHIELD
 
 
+static func resolve_code_from_string(item_name: String) -> int:
+	var lower: String = item_name.strip_edges().to_lower()
+	if lower.is_empty():
+		return -1
+	if "niddleplus" in lower or "needleplus" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_NIDDLEPLUS
+	if "cokeneedle" in lower or "coke_needle" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_COKE_NEEDLE
+	if "cpniddle" in lower or "cp_niddle" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_CP_NIDDLE
+	if "shieldplus" in lower:
+		return AssetEnums.EItemCode.ITEM_SHIELDPLUS
+	if "coupleautoshield" in lower or "couple_auto_shield" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_COUPLE_AUTO_SHIELD
+	if "autoshield" in lower or "auto_shield" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_AUTO_SHIELD
+	if "teamshield" in lower or "team_shield" in lower:
+		return AssetEnums.EItemCode.ITEM_TEAM_SHIELD
+	if "shield" in lower or "itemarmor" in lower or "armor" in lower:
+		return AssetEnums.EItemCode.ITEM_SHIELD
+	if "myriad" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_MYRIAD_GINSENG
+	if "ginseng" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_WILD_GINSENG
+	if "spring" in lower:
+		return AssetEnums.EItemCode.ITEM_SPRING
+	if "javelin" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_JAVELIN
+	if "dart" in lower:
+		return AssetEnums.EItemCode.ITEM_DART
+	if "bond" in lower or "web" in lower:
+		return AssetEnums.EItemCode.ITEM_BOND
+	if "banana" in lower:
+		return AssetEnums.EItemCode.ITEM_BANANA00
+	if "pushpin" in lower:
+		return AssetEnums.EItemCode.ITEM_PUSHPIN
+	if "trap" in lower:
+		return AssetEnums.EItemCode.ITEM_TRAP
+	if "radio" in lower or "remote" in lower:
+		return AssetEnums.EItemCode.ITEM_RADIO_BOMB
+	if "snowsensor" in lower or "snow_sensor" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_SNOW_SENSOR
+	if "sensor" in lower:
+		return AssetEnums.EItemCode.ITEM_SENSOR
+	if "spanner" in lower:
+		return AssetEnums.EItemCode.ITEM_SPANNER
+	if "can" in lower and not "scanner" in lower:
+		return AssetEnums.EItemCode.ITEM_CAN
+	if "motor" in lower:
+		return AssetEnums.EItemCode.ITEM_MOTOR
+	if "drill" in lower:
+		return AssetEnums.EItemCode.ITEM_DRILL
+	if "scanner" in lower:
+		return AssetEnums.EItemCode.ITEM_SCANNER
+	if "nitro" in lower:
+		return AssetEnums.EItemCode.ITEM_NITRO
+	if "cookieroller" in lower or "cookie_roller" in lower:
+		return AssetEnums.EItemCode.ITEM_COOKIE_ROLLER
+	if "itemenergy" in lower or "energy" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_ENERGY
+	if "fastcast" in lower or "fast_cast" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_FAST_CAST
+	if "hollowbomb" in lower or "hollow_bomb" in lower:
+		return AssetEnums.EItemCode.ITEM_HOLLOW_BOMB
+	if "oxygen" in lower:
+		return AssetEnums.EItemCode.ITEM_OXYGEN
+	if "airshipbroken" in lower or "airship_broken" in lower:
+		return AssetEnums.EItemCode.ITEM_AIRSHIP_BROKEN
+	if "airship" in lower:
+		return AssetEnums.EItemCode.ITEM_AIRSHIP
+	if "turtle1" in lower:
+		return AssetEnums.EItemCode.ITEM_TURTLE1
+	if "turtle" in lower:
+		return AssetEnums.EItemCode.ITEM_TURTLE0
+	if "owl" in lower:
+		return AssetEnums.EItemCode.ITEM_OWL
+	if "octopus1" in lower:
+		return AssetEnums.EItemCode.ITEM_OCTOPUS1
+	if "octopus" in lower:
+		return AssetEnums.EItemCode.ITEM_OCTOPUS0
+	if "railcar" in lower or "rail_car" in lower:
+		return AssetEnums.EItemCode.ITEM_RAIL_CAR
+	if "shark" in lower:
+		return AssetEnums.EItemCode.ITEM_SHARK
+	if "niddle" in lower or "needle" in lower:
+		return AssetEnums.EItemCode.ITEM_NIDDLE
+	if "nuclear" in lower:
+		return AssetEnums.EItemCode.ITEM_SKILL_NUCLEAR
+	if "crossbomb" in lower or "cross_bomb" in lower:
+		return AssetEnums.EItemCode.ITEM_SKILL_CROSS_BOMB
+	if "dirbomb" in lower or "dir_bomb" in lower:
+		return AssetEnums.EItemCode.ITEM_SKILL_DIR_BOMB
+	if "bigsnowball" in lower or "big_snow_ball" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_BIG_SNOW_BALL
+	if "superhedgehog" in lower or "super_hedgehog" in lower:
+		return AssetEnums.EItemCode.ITEM_SUPER_HEDGEHOG
+	if "fakehedgehog" in lower or "fake_hedgehog" in lower:
+		return AssetEnums.EItemCode.ITEM_FAKE_HEDGEHOG
+	if "resurrect" in lower:
+		return AssetEnums.EItemCode.ITEM_RESURRECTION_ITEM
+	if "rescue" in lower or "winningheart" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_RESCUE_COIN
+	if "monsterstop" in lower or "monster_stop" in lower:
+		return AssetEnums.EItemCode.ITEM_MONSTER_STOP
+	if "potion" in lower and not "fluid" in lower and not "fire" in lower:
+		return AssetEnums.EItemCode.ITEM_POTION
+	if "superstar" in lower or "super_star" in lower:
+		return AssetEnums.EItemCode.ITEM_SUPER_STAR
+	if "super" in lower:
+		return AssetEnums.EItemCode.ITEM_SUPER_MAN
+	if "ultra" in lower or "max" in lower:
+		return AssetEnums.EItemCode.ITEM_MAX_POWER
+	if "fire" in lower or "fluid" in lower or "water" in lower:
+		return AssetEnums.EItemCode.ITEM_FIRE
+	if "skate" in lower:
+		return AssetEnums.EItemCode.ITEM_SKATE
+	if "roller" in lower or "speed" in lower:
+		return AssetEnums.EItemCode.ITEM_ROLLER
+	if "shoe" in lower or "kick" in lower:
+		return AssetEnums.EItemCode.ITEM_SHOE
+	if "punch" in lower or "glove" in lower:
+		return AssetEnums.EItemCode.ITEM_PUNCH
+	if "reddevil" in lower or "red_devil" in lower:
+		return AssetEnums.EItemCode.ITEM_RED_DEVIL
+	if "blackdevil" in lower or "black_devil" in lower or "purpledevil" in lower:
+		return AssetEnums.EItemCode.ITEM_BLACK_DEVIL
+	if "greendevil" in lower or "green_devil" in lower or "devil" in lower:
+		return AssetEnums.EItemCode.ITEM_GREEN_DEVIL
+	if "skeleton1" in lower:
+		return AssetEnums.EItemCode.ITEM_SKELETON1
+	if "skeleton" in lower:
+		return AssetEnums.EItemCode.ITEM_SKELETON0
+	if "moonwalk" in lower or "moon_walk" in lower:
+		return AssetEnums.EItemCode.ITEM_MOON_WALK
+	if "hollow" in lower:
+		return AssetEnums.EItemCode.ITEM_HOLLOW
+	if "mask" in lower or "camouflage" in lower:
+		return AssetEnums.EItemCode.ITEM_MASK
+	if "swimming" in lower or "goggle" in lower:
+		return AssetEnums.EItemCode.ITEM_SWIMMING
+	if "liquidmedicine" in lower or "medicine" in lower:
+		return AssetEnums.EItemCode.ITEM_LIQUID_MEDICINE
+	if "clover" in lower:
+		return AssetEnums.EItemCode.ITEM_ITEM_CLOVER
+	if "randombox" in lower or "random_box" in lower:
+		return AssetEnums.EItemCode.ITEM_RANDOM_BOX
+	if "bomb" in lower or "ball" in lower or "bubble" in lower:
+		return AssetEnums.EItemCode.ITEM_BOMB
+	return -1
+
+
 func add_item(item_code: int, charges_override: int = -1) -> int:
 	var spec: Dictionary = get_item_spec(item_code)
 	if spec.is_empty() or not is_active_usable_item(item_code):

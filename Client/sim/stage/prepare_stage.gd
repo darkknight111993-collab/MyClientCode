@@ -19,6 +19,9 @@ var max_player_slots: int = DEFAULT_SLOT_COUNT
 var all_ready: bool = false
 var event_widget: RefCounted = null
 var map_select_dialog: MapSelectDialog = null
+var room_ticket_active: bool = false
+var super_chief_active: bool = false
+var ban_reflex_protected: bool = false
 
 
 # @orig_method: 0x006CF82B CPrepareStage::CPrepareStage
@@ -98,6 +101,18 @@ func apply_map_selection(map_name: String) -> bool:
 		selected_map_name = map_select_dialog.selected_map_name
 		return true
 	return false
+
+
+func apply_context_privileges(priv_summary: Dictionary) -> void:
+	room_ticket_active = bool(priv_summary.get("room_ticket", false))
+	super_chief_active = bool(priv_summary.get("super_chief", false))
+	ban_reflex_protected = bool(priv_summary.get("ban_reflex", false))
+
+
+func can_kick_slot(slot_idx: int) -> bool:
+	if slot_idx == 0 and ban_reflex_protected:
+		return false
+	return slot_idx >= 0 and slot_idx < slots.size() and slot_idx != host_slot_index
 
 
 func start_room_match() -> bool:

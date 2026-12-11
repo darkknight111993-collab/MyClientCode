@@ -649,6 +649,7 @@ func _on_buy_pressed() -> void:
 	if bought != null:
 		ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
 		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		ctx.sync_privileges_from_inventory()
 		ctx.sync_active_account_snapshot()
 		_status_label.text = "Đã mua thành công: %s! (Còn lại: %d Lucci | %d Cash)" % [
 			bought.item_name,
@@ -671,6 +672,7 @@ func _on_gacha_pressed() -> void:
 	var won: UserItem = ctx.gachapon.roll(ctx.item_inventory)
 	if won != null:
 		ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
+		ctx.sync_privileges_from_inventory()
 		ctx.sync_active_account_snapshot()
 		_status_label.text = "Chúc mừng! Quay Gachapon trúng: %s!" % won.item_name
 		inventory_changed.emit()
@@ -699,6 +701,7 @@ func _refresh_inventory_preview() -> void:
 	var cloth_d: Dictionary = loadout.get("cloth", {}) as Dictionary
 	var acc_d: Dictionary = loadout.get("accessory", {}) as Dictionary
 	var eff_d: Dictionary = loadout.get("effect", {}) as Dictionary
+	var mb_d: Dictionary = loadout.get("motion_blur", {}) as Dictionary
 	var bomb_d: Dictionary = loadout.get("bomb_spec", {}) as Dictionary
 	var parts: Array[String] = []
 	if not frame_d.is_empty():
@@ -713,14 +716,23 @@ func _refresh_inventory_preview() -> void:
 		parts.append("Cánh: %s" % str(acc_d.get("name_vn", "")))
 	if not eff_d.is_empty():
 		parts.append("Hiệu ứng: %s" % str(eff_d.get("name_vn", "")))
+	if not mb_d.is_empty():
+		var adv_tag: String = " + Adv" if bool(loadout.get("adv_motion_blur", false)) else ""
+		parts.append("Vệt chạy: %s%s" % [str(mb_d.get("name_vn", "")), adv_tag])
+	elif bool(loadout.get("adv_motion_blur", false)):
+		parts.append("AdvMotionBlur: Bật")
 	var bomb_txt: String = str(bomb_d.get("name_vn", "Bóng Nước Cơ Bản")) if not bomb_d.is_empty() else "Bóng Nước Cơ Bản"
 	var eq_summary: String = ", ".join(parts) if not parts.is_empty() else "Chưa đeo trang trí"
-	_inv_preview_info.text = "%s (%s) • %d món đang hiển thị\nTrang trí: %s\nBóng nước: %s" % [
+	var privs: Dictionary = ctx.get_privilege_summary()
+	var priv_tags: Array = privs.get("tags", []) as Array
+	var priv_line: String = ("\nĐặc quyền: %s" % ", ".join(priv_tags)) if not priv_tags.is_empty() else ""
+	_inv_preview_info.text = "%s (%s) • %d món đang hiển thị\nTrang trí: %s\nBóng nước: %s%s" % [
 		CAOrigUI.get_char_vn_name(ctx.selected_character_id),
 		grp_label,
 		CosmeticRegistry.count_active_cosmetics(loadout),
 		eq_summary,
 		bomb_txt,
+		priv_line,
 	]
 
 
