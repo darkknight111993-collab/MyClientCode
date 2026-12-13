@@ -1082,7 +1082,7 @@ func open_sub_dialog(key: String) -> void:
 					if not sel.is_empty() and sel[0] >= 0 and sel[0] < _filtered_shop_items.size():
 						sel_item = _filtered_shop_items[sel[0]]
 				if sel_item != null:
-					_buy_present_dlg.open_for_item(sel_item, ShopBuyPresentDlgView.EShopDlgMode.MODE_GIFT)
+					_buy_present_dlg.open_for_item(sel_item, ShopBuyPresentDlgView.EShopDlgMode.MODE_PRESENT)
 				else:
 					_buy_present_dlg.open_lucci_exchange()
 		"special_market":

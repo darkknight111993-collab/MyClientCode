@@ -296,11 +296,15 @@ func _test_privileges_and_shop_consumables_in_match(failures: Array[String]) -> 
 	_check(belt0 != null and belt0.find_slot_by_group(ActiveItemMan.GRP_TRAP) >= 0, "Purchased shop Trap consumable (ID 10000+) should auto-populate match belt", failures)
 
 	var lucci_before: int = ctx.item_inventory.lucci_balance
+	var level_before: int = ctx.profile_mgr.level
 	var exp_before: int = ctx.profile_mgr.exp
 	mc._finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "test_priv")
 	_check(int(mc.last_reward_summary.get("total_lucci", 0)) == 360, "Win reward with 3.0x Lucci privilege should grant 360 Lucci (got %s)" % str(mc.last_reward_summary.get("total_lucci", 0)), failures)
 	_check(int(mc.last_reward_summary.get("total_exp", 0)) == 300, "Win reward with 3.0x EXP privilege should grant 300 EXP (got %s)" % str(mc.last_reward_summary.get("total_exp", 0)), failures)
-	_check(ctx.item_inventory.lucci_balance == lucci_before + 360 and ctx.profile_mgr.exp == exp_before + 300, "Privileged match completion should credit multiplied Lucci and EXP", failures)
+	var gained_exp: int = ctx.profile_mgr.exp - exp_before
+	for lv in range(level_before, ctx.profile_mgr.level):
+		gained_exp += lv * 200
+	_check(ctx.item_inventory.lucci_balance == lucci_before + 360 and gained_exp == 300, "Privileged match completion should credit multiplied Lucci and EXP (level=%d exp=%d gained=%d)" % [ctx.profile_mgr.level, ctx.profile_mgr.exp, gained_exp], failures)
 
 
 func run() -> Array[String]:

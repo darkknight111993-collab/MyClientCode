@@ -424,8 +424,8 @@ func _rebuild_scene_nodes() -> void:
 				catalog.bind_game_object(pt, pt.tile_name)
 		for lt_key in match_ctrl.lucci_tiles.keys():
 			var lt: GOTileStaticLucci = match_ctrl.lucci_tiles[lt_key] as GOTileStaticLucci
-			if lt != null and not lt.tile_name.is_empty():
-				catalog.bind_game_object(lt, lt.tile_name)
+			if lt != null and not lt.template_name.is_empty():
+				catalog.bind_game_object(lt, lt.template_name)
 
 	var grid: TileGrid = match_ctrl.tile_grid
 	for r in range(grid.rows):
@@ -605,8 +605,8 @@ func sync_from_sim(elapsed_ms: int) -> void:
 							(node as Sprite2D).offset = pvis.get("offset", Vector2.ZERO) as Vector2
 				elif ttype == MapEnums.ETileType.TILE_STATIC and node is Sprite2D and catalog != null:
 					var lt_tile: GOTileStaticLucci = match_ctrl.lucci_tiles.get(cp, null) as GOTileStaticLucci
-					if lt_tile != null and not lt_tile.tile_name.is_empty():
-						var lvis: Dictionary = catalog.get_frame_visual(lt_tile.tile_name, lt_tile.state, lt_tile.anim_index)
+					if lt_tile != null and not lt_tile.template_name.is_empty():
+						var lvis: Dictionary = catalog.get_frame_visual(lt_tile.template_name, lt_tile.state, lt_tile.anim_index)
 						if not lvis.is_empty() and lvis.get("texture", null) != null:
 							(node as Sprite2D).texture = lvis.get("texture", null) as Texture2D
 							(node as Sprite2D).offset = lvis.get("offset", Vector2.ZERO) as Vector2

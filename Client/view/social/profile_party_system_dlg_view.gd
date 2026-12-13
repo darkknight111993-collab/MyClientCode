@@ -273,7 +273,7 @@ func _refresh_profile() -> void:
 	var lad_record: String = "0T-0B"
 	if ctx != null and ctx.ladder_man != null:
 		if ctx.ladder_man.current_season != null:
-			lad_season = ctx.ladder_man.current_season.season_name
+			lad_season = ctx.ladder_man.current_season.season_title
 		var linfo: LadderInfo = ctx.ladder_man.my_ladder_info
 		if linfo != null:
 			lad_rating = linfo.rating

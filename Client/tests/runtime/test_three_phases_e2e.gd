@@ -435,6 +435,7 @@ func test_active_item_groups_and_mounts() -> void:
 	var rad_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_RADIO_BOMB, 2)
 	_expect(mc.use_belt_slot(0, rad_slot) and mc.bombs.size() == 1 and (mc.bombs[0].bomb_flags & GOBomb.FLAG_REMOTE) != 0, "RadioBomb places FLAG_REMOTE bomb")
 	_expect(int(mc.get_belt(0).get_slot(rad_slot)["charges"]) == 1, "RadioBomb consumes 1 charge on placement")
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 4).x, TileGrid.grid_to_pixel_anchor(2, 4).y, mc.tile_grid.rows)
 	_expect(mc.use_belt_slot(0, rad_slot) and mc.bombs[0].detonation_pending, "Second RadioBomb trigger detonates planted remote bomb")
 	_expect(int(mc.get_belt(0).get_slot(rad_slot)["charges"]) == 1, "Remote detonation does not consume an extra charge")
 	mc.step_tick()

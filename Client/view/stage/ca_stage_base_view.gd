@@ -23,6 +23,7 @@ var canvas: CACanvasView = null
 var glyph_banner: CAGlyphBannerView = null
 var tooltip: CACtrlTooltip = null
 var has_stage_bg: bool = false
+var has_bg_sprite: bool = false
 var _bg_res: CAImageResource = null
 
 
@@ -57,10 +58,12 @@ func bind_stage_services(
 
 func load_stage_background(candidates: Array) -> bool:
 	has_stage_bg = false
+	has_bg_sprite = false
 	_bg_res = null
 	if img_lib != null:
 		_bg_res = img_lib.load_static_bitmap_candidates(candidates)
 	has_stage_bg = _bg_res != null and _bg_res.is_valid()
+	has_bg_sprite = has_stage_bg
 	if canvas != null:
 		canvas.set_background(_bg_res if has_stage_bg else null, true)
 	return has_stage_bg
