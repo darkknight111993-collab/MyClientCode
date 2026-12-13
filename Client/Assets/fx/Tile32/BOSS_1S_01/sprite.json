@@ -1,0 +1,41 @@
+{
+ "format": "bnb-sprite-v2",
+ "header_x": 0,
+ "images": [
+  {
+   "index": 0,
+   "width": 80,
+   "height": 151,
+   "file": "images/image_0000.png",
+   "bpp": 24
+  }
+ ],
+ "frames": [
+  {
+   "index": 0,
+   "image": 0,
+   "offset": [
+    0,
+    150
+   ],
+   "flag": -1,
+   "rect": [
+    0,
+    0,
+    80,
+    151
+   ],
+   "extra": [
+    80,
+    151,
+    0,
+    150
+   ],
+   "file": "frames/frame_0000.png",
+   "size": [
+    80,
+    151
+   ]
+  }
+ ]
+}

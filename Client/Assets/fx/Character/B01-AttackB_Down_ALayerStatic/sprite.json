@@ -1,0 +1,173 @@
+{
+ "format": "bnb-sprite-v2",
+ "header_x": 9,
+ "images": [
+  {
+   "index": 0,
+   "width": 136,
+   "height": 156,
+   "file": "images/image_0000.png",
+   "bpp": 24
+  },
+  {
+   "index": 1,
+   "width": 136,
+   "height": 141,
+   "file": "images/image_0001.png",
+   "bpp": 24
+  },
+  {
+   "index": 2,
+   "width": 136,
+   "height": 164,
+   "file": "images/image_0002.png",
+   "bpp": 24
+  },
+  {
+   "index": 3,
+   "width": 142,
+   "height": 156,
+   "file": "images/image_0003.png",
+   "bpp": 24
+  },
+  {
+   "index": 4,
+   "width": 136,
+   "height": 148,
+   "file": "images/image_0004.png",
+   "bpp": 24
+  }
+ ],
+ "frames": [
+  {
+   "index": 0,
+   "image": 0,
+   "offset": [
+    7,
+    153
+   ],
+   "flag": 20,
+   "rect": [
+    0,
+    0,
+    136,
+    156
+   ],
+   "extra": [
+    210,
+    200,
+    45,
+    174
+   ],
+   "file": "frames/frame_0000.png",
+   "size": [
+    136,
+    156
+   ]
+  },
+  {
+   "index": 1,
+   "image": 1,
+   "offset": [
+    7,
+    142
+   ],
+   "flag": 20,
+   "rect": [
+    0,
+    0,
+    136,
+    141
+   ],
+   "extra": [
+    210,
+    200,
+    45,
+    174
+   ],
+   "file": "frames/frame_0001.png",
+   "size": [
+    136,
+    141
+   ]
+  },
+  {
+   "index": 2,
+   "image": 2,
+   "offset": [
+    7,
+    152
+   ],
+   "flag": 20,
+   "rect": [
+    0,
+    0,
+    136,
+    164
+   ],
+   "extra": [
+    210,
+    200,
+    45,
+    174
+   ],
+   "file": "frames/frame_0002.png",
+   "size": [
+    136,
+    164
+   ]
+  },
+  {
+   "index": 3,
+   "image": 3,
+   "offset": [
+    11,
+    145
+   ],
+   "flag": 20,
+   "rect": [
+    0,
+    0,
+    142,
+    156
+   ],
+   "extra": [
+    210,
+    200,
+    45,
+    174
+   ],
+   "file": "frames/frame_0003.png",
+   "size": [
+    142,
+    156
+   ]
+  },
+  {
+   "index": 4,
+   "image": 4,
+   "offset": [
+    8,
+    145
+   ],
+   "flag": 20,
+   "rect": [
+    0,
+    0,
+    136,
+    148
+   ],
+   "extra": [
+    210,
+    200,
+    45,
+    174
+   ],
+   "file": "frames/frame_0004.png",
+   "size": [
+    136,
+    148
+   ]
+  }
+ ]
+}

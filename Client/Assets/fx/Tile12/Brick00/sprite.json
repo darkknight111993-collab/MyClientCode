@@ -1,0 +1,251 @@
+{
+ "format": "bnb-sprite-v2",
+ "header_x": 0,
+ "images": [
+  {
+   "index": 0,
+   "width": 321,
+   "height": 44,
+   "file": "images/image_0000.png",
+   "bpp": 24
+  },
+  {
+   "index": 1,
+   "width": 0,
+   "height": 0,
+   "file": null
+  }
+ ],
+ "frames": [
+  {
+   "index": 0,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    0,
+    0,
+    40,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0000.png",
+   "size": [
+    40,
+    44
+   ]
+  },
+  {
+   "index": 1,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    40,
+    0,
+    80,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0001.png",
+   "size": [
+    40,
+    44
+   ]
+  },
+  {
+   "index": 2,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    80,
+    0,
+    120,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0002.png",
+   "size": [
+    40,
+    44
+   ]
+  },
+  {
+   "index": 3,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    120,
+    0,
+    160,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0003.png",
+   "size": [
+    40,
+    44
+   ]
+  },
+  {
+   "index": 4,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    160,
+    0,
+    201,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0004.png",
+   "size": [
+    41,
+    44
+   ]
+  },
+  {
+   "index": 5,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    201,
+    0,
+    241,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0005.png",
+   "size": [
+    40,
+    44
+   ]
+  },
+  {
+   "index": 6,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    241,
+    0,
+    281,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0006.png",
+   "size": [
+    40,
+    44
+   ]
+  },
+  {
+   "index": 7,
+   "image": 0,
+   "offset": [
+    0,
+    43
+   ],
+   "flag": 2,
+   "rect": [
+    281,
+    0,
+    321,
+    44
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": "frames/frame_0007.png",
+   "size": [
+    40,
+    44
+   ]
+  },
+  {
+   "index": 8,
+   "image": 1,
+   "offset": [
+    -41,
+    -2
+   ],
+   "flag": 2,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extra": [
+    42,
+    46,
+    1,
+    44
+   ],
+   "file": null
+  }
+ ]
+}

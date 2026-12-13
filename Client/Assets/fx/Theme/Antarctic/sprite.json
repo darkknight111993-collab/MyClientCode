@@ -1,0 +1,107 @@
+{
+ "format": "bnb-sprite-v2",
+ "header_x": 1,
+ "images": [
+  {
+   "index": 0,
+   "width": 148,
+   "height": 128,
+   "file": "images/image_0000.png",
+   "bpp": 24
+  },
+  {
+   "index": 1,
+   "width": 12,
+   "height": 12,
+   "file": "images/image_0001.png",
+   "bpp": 24
+  },
+  {
+   "index": 2,
+   "width": 65,
+   "height": 65,
+   "file": "images/image_0002.png",
+   "bpp": 24
+  }
+ ],
+ "frames": [
+  {
+   "index": 0,
+   "image": 0,
+   "offset": [
+    32,
+    32
+   ],
+   "flag": -1,
+   "rect": [
+    0,
+    0,
+    148,
+    128
+   ],
+   "extra": [
+    148,
+    128,
+    32,
+    32
+   ],
+   "file": "frames/frame_0000.png",
+   "size": [
+    148,
+    128
+   ]
+  },
+  {
+   "index": 1,
+   "image": 1,
+   "offset": [
+    0,
+    0
+   ],
+   "flag": -1,
+   "rect": [
+    0,
+    0,
+    12,
+    12
+   ],
+   "extra": [
+    12,
+    12,
+    0,
+    0
+   ],
+   "file": "frames/frame_0001.png",
+   "size": [
+    12,
+    12
+   ]
+  },
+  {
+   "index": 2,
+   "image": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "flag": -1,
+   "rect": [
+    0,
+    0,
+    65,
+    65
+   ],
+   "extra": [
+    65,
+    65,
+    0,
+    0
+   ],
+   "file": "frames/frame_0002.png",
+   "size": [
+    65,
+    65
+   ]
+  }
+ ]
+}

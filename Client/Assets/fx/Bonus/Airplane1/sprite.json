@@ -1,0 +1,230 @@
+{
+ "format": "bnb-sprite-v2",
+ "header_x": 4,
+ "images": [
+  {
+   "index": 0,
+   "width": 120,
+   "height": 152,
+   "file": "images/image_0000.png",
+   "bpp": 24
+  },
+  {
+   "index": 1,
+   "width": 610,
+   "height": 76,
+   "file": "images/image_0001.png",
+   "bpp": 24
+  }
+ ],
+ "frames": [
+  {
+   "index": 0,
+   "image": 0,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    0,
+    0,
+    120,
+    76
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0000.png",
+   "size": [
+    120,
+    76
+   ]
+  },
+  {
+   "index": 1,
+   "image": 0,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    0,
+    76,
+    120,
+    152
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0001.png",
+   "size": [
+    120,
+    76
+   ]
+  },
+  {
+   "index": 2,
+   "image": 0,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    0,
+    0,
+    120,
+    76
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0002.png",
+   "size": [
+    120,
+    76
+   ]
+  },
+  {
+   "index": 3,
+   "image": 0,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    0,
+    76,
+    120,
+    152
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0003.png",
+   "size": [
+    120,
+    76
+   ]
+  },
+  {
+   "index": 4,
+   "image": 1,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    0,
+    0,
+    149,
+    76
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0004.png",
+   "size": [
+    149,
+    76
+   ]
+  },
+  {
+   "index": 5,
+   "image": 1,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    149,
+    0,
+    301,
+    76
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0005.png",
+   "size": [
+    152,
+    76
+   ]
+  },
+  {
+   "index": 6,
+   "image": 1,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    301,
+    0,
+    454,
+    76
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0006.png",
+   "size": [
+    153,
+    76
+   ]
+  },
+  {
+   "index": 7,
+   "image": 1,
+   "offset": [
+    0,
+    75
+   ],
+   "flag": 18,
+   "rect": [
+    454,
+    0,
+    610,
+    76
+   ],
+   "extra": [
+    170,
+    76,
+    0,
+    75
+   ],
+   "file": "frames/frame_0007.png",
+   "size": [
+    156,
+    76
+   ]
+  }
+ ]
+}
