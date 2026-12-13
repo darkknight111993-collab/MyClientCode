@@ -35,6 +35,54 @@ func _init(p_id: int = 0, p_pos: Vector2 = Vector2.ZERO, p_size: Vector2 = Vecto
 	super._init(p_id, p_pos, p_size)
 
 
+func set_bg_image(img: CAImageResource, resize_to_image: bool = false) -> void:
+	super.set_bg_image(img, resize_to_image)
+	var has_orig_bg: bool = (bg_image != null and bg_image.is_valid())
+	_sync_child_frame_for_orig_bg(has_orig_bg)
+
+
+func apply_dialog_bg_skin(img_lib: CAImageLib, skin_key_or_candidates: Variant) -> bool:
+	if img_lib == null:
+		return false
+	var cands: Array = []
+	if skin_key_or_candidates is String:
+		cands = CAUISkinRegistry.get_dialog_backgrounds(str(skin_key_or_candidates))
+	elif skin_key_or_candidates is Array:
+		cands = skin_key_or_candidates as Array
+	if cands.is_empty():
+		return false
+	var res: CAImageResource = img_lib.load_sprite_candidates(cands)
+	if res == null or not res.is_valid():
+		res = img_lib.load_static_bitmap_candidates(cands)
+	if res != null and res.is_valid():
+		set_bg_image(res)
+		return true
+	return false
+
+
+func _sync_child_frame_for_orig_bg(has_orig_bg: bool) -> void:
+	for child: Node in get_children():
+		if child is PanelContainer:
+			var pc: PanelContainer = child as PanelContainer
+			var is_full_frame: bool = (
+				pc.anchor_left <= 0.01
+				and pc.anchor_top <= 0.01
+				and pc.anchor_right >= 0.99
+				and pc.anchor_bottom >= 0.99
+			)
+			if not is_full_frame:
+				continue
+			if has_orig_bg:
+				var sb := StyleBoxEmpty.new()
+				sb.content_margin_left = 12.0
+				sb.content_margin_right = 12.0
+				sb.content_margin_top = 10.0
+				sb.content_margin_bottom = 10.0
+				pc.add_theme_stylebox_override("panel", sb)
+			else:
+				CAOrigUI.style_dialog_panel(pc)
+
+
 func bind_sim_panel(p_sim: UIPanel, img_lib: CAImageLib = null) -> bool:
 	sim_panel = p_sim
 	if sim_panel == null:

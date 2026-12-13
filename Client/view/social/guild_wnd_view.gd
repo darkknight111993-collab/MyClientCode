@@ -60,6 +60,12 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_POST_NOTICE: "guild_notice",
+			CMD_CREATE_GUILD: "guild_change",
+			CMD_CLEAR_MARK: "common_cancel",
+			CMD_CLOSE: "common_close",
+		})
 	if ctx != null and not ctx.active_guild_name.is_empty():
 		guild_name = ctx.active_guild_name
 	_refresh_guild_ui()

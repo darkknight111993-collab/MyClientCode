@@ -55,6 +55,13 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_ADD_FRIEND: "square_friend",
+			CMD_SEND_WHISPER: "common_messenger",
+			CMD_BLOCK_USER: "common_cancel",
+			CMD_SEND_SPEAKER: "common_ok",
+			CMD_CLOSE: "common_close",
+		})
 	refresh_lists()
 
 

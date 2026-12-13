@@ -27,9 +27,10 @@ if not exist "%GODOT_EXE%" (
 
 cd /d "%CLIENT_DIR%"
 
-if not exist ".godot\global_script_class_cache.cfg" (
-    echo [start_client] Lan dau khoi tao cache class_name ^(.godot^), vui long doi...
-    echo [start_client] Running initial --import... >> "%LOG_FILE%"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$cache='.godot\global_script_class_cache.cfg'; $need=$false; if(-not (Test-Path $cache)){ $need=$true } else { $ct=(Get-Item $cache).LastWriteTimeUtc; $newer=Get-ChildItem -Recurse -Filter '*.gd' | Where-Object { $_.FullName -notlike '*\.godot\*' -and $_.LastWriteTimeUtc -gt $ct } | Select-Object -First 1; if($newer){ $need=$true } }; if($need){ exit 1 } else { exit 0 }"
+if not "%ERRORLEVEL%"=="0" (
+    echo [start_client] Dang cap nhat cache class_name ^(.godot^), vui long doi...
+    echo [start_client] Running --headless --import to refresh .godot cache... >> "%LOG_FILE%"
     "%GODOT_EXE%" --headless --import --path . >> "%LOG_FILE%" 2>&1
     if not exist ".godot\global_script_class_cache.cfg" (
         "%GODOT_EXE%" --headless --editor --quit --path . >> "%LOG_FILE%" 2>&1

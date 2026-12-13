@@ -96,15 +96,22 @@ static func _get_char_base_stats(char_id: int) -> Dictionary:
 						if raw_c is Dictionary:
 							var cd: Dictionary = raw_c as Dictionary
 							var cname: String = str(cd.get("name", ""))
-							if not cname.is_empty():
-								_bomber_attr_by_name[cname] = {
-									"speed_init": int(cd.get("speed_init", 5)),
-									"speed_max": int(cd.get("speed_max", 8)),
-									"bombs_init": int(cd.get("bombs_init", 1)),
-									"bombs_max": int(cd.get("bombs_max", 8)),
-									"power_init": int(cd.get("power_init", 1)),
-									"power_max": int(cd.get("power_max", 7)),
-								}
+							var cid_val: int = int(cd.get("id", -1))
+							var stat_entry: Dictionary = {
+								"speed_init": int(cd.get("speed_init", 5)),
+								"speed_max": int(cd.get("speed_max", 8)),
+								"bombs_init": int(cd.get("bombs_init", 1)),
+								"bombs_max": int(cd.get("bombs_max", 8)),
+								"power_init": int(cd.get("power_init", 1)),
+								"power_max": int(cd.get("power_max", 7)),
+							}
+							if cid_val >= 20:
+								_bomber_attr_by_name["#id:%d" % cid_val] = stat_entry
+							if not cname.is_empty() and not _bomber_attr_by_name.has(cname):
+								_bomber_attr_by_name[cname] = stat_entry
+	var id_key: String = "#id:%d" % char_id
+	if char_id >= 20 and _bomber_attr_by_name.has(id_key):
+		return _bomber_attr_by_name[id_key] as Dictionary
 	var key: String = CharacterCatalog.get_bomber_attr_key(char_id)
 	if _bomber_attr_by_name.has(key):
 		return _bomber_attr_by_name[key] as Dictionary
@@ -454,6 +461,8 @@ func _spawn_bombers(bot_count: int) -> void:
 			b.char_id = (ctx.selected_character_id + slot) % CHAR_TEMPLATES.size()
 		b.bind_template(CharacterCatalog.get_template_name(b.char_id), -1, [])
 		var cstats: Dictionary = _get_char_base_stats(b.char_id)
+		if is_ai_battle_enemy and b.char_id >= CharacterCatalog.CHAR_N01 and b.char_id <= CharacterCatalog.CHAR_C15_EVENT:
+			cstats = AIBattleUtil.apply_ai_battle_stat_override(cstats, b.char_id, clampi(ctx.ai_battle_tier - 1, 0, 6))
 		var init_speed: int = int(cstats["speed_init"])
 		var max_speed: int = int(cstats["speed_max"])
 		var init_bombs: int = int(cstats["bombs_init"])
@@ -467,7 +476,8 @@ func _spawn_bombers(bot_count: int) -> void:
 		b.sync_last_update_pos()
 		b.set_valid(true)
 		b.move_dir = GOBomberBase.DIR_DOWN
-		b.play_action_state(GOBomber.STATE_START, 48) # 24 = Match Start intro animation
+		var intro_ticks: int = 75 if AIBattleUtil.is_special_entrance_event_npc(b.char_id) else 48
+		b.play_action_state(GOBomber.STATE_START, intro_ticks) # 24 = Match Start / Event NPC 75-tick intro
 		_spawn_simple_fx(anchor.x, anchor.y, "Item/BlueSpark", 18)
 		b.set_map_grid(tile_grid)
 		b.set_bomb_blocked_callback(Callable(self, "_is_bomb_blocking_for_bomber").bind(slot))

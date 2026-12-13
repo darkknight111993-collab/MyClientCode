@@ -53,6 +53,12 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	if img_lib != null:
+		apply_dialog_bg_skin(img_lib, "shop_buy")
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_CONFIRM: "shop_buy",
+			CMD_CANCEL: "common_cancel",
+		})
 
 
 func open_for_item(shop_item: ShopItem, mode: int = EShopDlgMode.MODE_BUY) -> void:

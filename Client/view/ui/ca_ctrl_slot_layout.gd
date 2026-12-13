@@ -18,6 +18,7 @@ var bg_sprite: CAImageResource = null
 var item_id: int = -1
 var stack_count: int = 0
 var locked: bool = false
+var equipped: bool = false
 var selected: bool = false
 var hovered: bool = false
 var icon_rel_path: String = ""
@@ -62,6 +63,7 @@ func set_slot_item(p_item_id: int, p_count: int = 1, p_icon_path: String = "") -
 func clear_slot() -> void:
 	item_id = -1
 	stack_count = 0
+	equipped = false
 	selected = false
 	icon_rel_path = ""
 	if sim_slot != null:
@@ -127,6 +129,14 @@ func _draw() -> void:
 				draw_string_outline(font, Vector2(4.0, size.y - 4.0), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0, 11, 2, Color(0.05, 0.08, 0.16))
 				draw_string(font, Vector2(4.0, size.y - 4.0), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0, 11, Color(1.0, 0.96, 0.74))
 
+	if equipped:
+		var eq_badge := Rect2(Vector2(2.0, 2.0), Vector2(16.0, 14.0))
+		draw_rect(eq_badge, Color(0.12, 0.72, 0.30, 0.95), true)
+		draw_rect(eq_badge, Color(0.88, 1.0, 0.86, 0.95), false, 1.0)
+		var font_eq: Font = ThemeDB.fallback_font
+		if font_eq != null:
+			draw_string(font_eq, Vector2(2.0, 12.5), "E", HORIZONTAL_ALIGNMENT_CENTER, 16.0, 10, Color(1.0, 1.0, 1.0))
+
 	if locked:
 		draw_rect(r, Color(0.04, 0.08, 0.16, 0.52), true)
 		var font2: Font = ThemeDB.fallback_font
@@ -135,5 +145,7 @@ func _draw() -> void:
 
 	if selected:
 		draw_rect(r, Color(1.0, 0.86, 0.18, 1.0), false, 2.5)
+	elif equipped:
+		draw_rect(r, Color(0.28, 0.92, 0.46, 0.92), false, 1.8)
 	elif hovered:
 		draw_rect(r, Color(0.84, 0.96, 1.0, 0.95), false, 2.0)

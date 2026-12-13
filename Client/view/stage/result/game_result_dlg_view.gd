@@ -58,6 +58,10 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_CONFIRM: "result_finish",
+			CMD_REPLAY: "result_replay",
+		})
 
 
 func open_result(payload: Dictionary) -> void:

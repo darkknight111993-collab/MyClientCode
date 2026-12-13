@@ -5,9 +5,9 @@ extends RefCounted
 # and fx/manifest.json sprite folders):
 #   - Core playable      : 0..7   (C00..C07)
 #   - Extended playable  : 8..18  (C08..C18)
-#   - AI / NPC / Idol    : 20..38 (N01..N19)
-#   - Zombie mode        : 41     (Z01)
-#   - IamBoss mode       : 42     (B01)
+#   - AI Battle / Event / CAHero : 20..39 (N01..N19, C15 EventNpcSanta)
+#   - Zombie mode                : 41     (Z01)
+#   - IamBoss mode               : 42     (B01)
 
 const CHAR_C00: int = 0
 const CHAR_C07: int = 7
@@ -33,6 +33,7 @@ const CHAR_N16: int = 35
 const CHAR_N17: int = 36
 const CHAR_N18: int = 37
 const CHAR_N19: int = 38
+const CHAR_C15_EVENT: int = 39
 
 const CHAR_Z01: int = 41
 const CHAR_B01: int = 42
@@ -45,9 +46,18 @@ const CORE_CHAR_IDS: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7]
 const EXTENDED_CHAR_IDS: Array[int] = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 const NPC_AI_CHAR_IDS: Array[int] = [
 	20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-	30, 31, 32, 33, 34, 35, 36, 37, 38
+	30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
 ]
 const SPECIAL_MODE_CHAR_IDS: Array[int] = [41, 42]
+
+# Exact ca.exe classifications:
+# - Selectable AI Battle bots (sub_96F4AE / sub_5E86FC): 20..23, 28..31, 32..35
+# - Server-spawned Event NPCs (sub_970EBC / CAIBattleComponent): 24, 25, 26, 27, 36, 37, 39
+# - CAHero Bosses (sub_42083E / sub_420B41 / sub_420E2C): 16 (Lodumani), 21, 22, 26, 27, 29, 34, 36, 37, 38
+const AI_BATTLE_SELECTABLE_IDS: Array[int] = [20, 21, 22, 23, 28, 29, 30, 31, 32, 33, 34, 35]
+const ORIGINAL_EVENT_NPC_IDS: Array[int] = [24, 25]
+const AI_BATTLE_STALKER_EVENT_IDS: Array[int] = [36, 39]
+const CAHERO_BOSS_IDS: Array[int] = [16, 21, 22, 26, 27, 29, 34, 36, 37, 38]
 
 const CHAR_META: Dictionary = {
 	# Core C00..C07
@@ -187,139 +197,167 @@ const CHAR_META: Dictionary = {
 		"color": Color(0.46, 0.90, 0.74, 1.0),
 	},
 
-	# NPC / AI Battle / Thần Tượng / CAHero N01..N19
+	# NPC / AI Battle / Event NPC / CAHero N01..N19 + C15 (id 39)
+	# Mapped 1:1 with ca.exe (sub_96F4AE, sub_96D11F, sub_970EBC, sub_42083E, dword_E34048)
 	20: {
 		"code": "N01",
-		"name": "N01 · AI Tân Binh I",
-		"desc": "Đấu sĩ AI Battle bậc 1 - phong cách đặt bóng cơ bản.",
+		"name": "N01 · AI Battle Mùa 1 #1",
+		"desc": "Bot AI Battle Mùa 1 (mở sẵn từ 0 điểm, SelChara00).",
 		"select": "Prepare/AIBattle_SelChara00",
+		"role": "ai_season1",
 		"color": Color(0.34, 0.66, 0.96, 1.0),
 	},
 	21: {
 		"code": "N02",
-		"name": "N02 · AI Tân Binh II",
-		"desc": "Đấu sĩ AI Battle bậc 1 - nhanh nhẹn và hay di chuyển.",
+		"name": "N02 · Gorill",
+		"desc": "Bot AI Battle Mùa 1 #2 (mở sẵn, SelChara01) kiêm Boss CAHero Gorill.",
 		"select": "Prepare/AIBattle_SelChara01",
+		"role": "ai_season1_cahero",
 		"color": Color(0.42, 0.78, 0.98, 1.0),
 	},
 	22: {
 		"code": "N03",
-		"name": "N03 · AI Chiến Binh I",
-		"desc": "Đấu sĩ AI Battle bậc 1 - sức nổ bóng mạnh ngay đầu trận.",
+		"name": "N03 · KongKong",
+		"desc": "Bot AI Battle Mùa 1 #3 (mở ở 500/1500 điểm, SelChara02) kiêm Boss CAHero KongKong.",
 		"select": "Prepare/AIBattle_SelChara02",
+		"role": "ai_season1_cahero",
 		"color": Color(0.96, 0.56, 0.28, 1.0),
 	},
 	23: {
 		"code": "N04",
-		"name": "N04 · AI Chiến Binh II",
-		"desc": "Đấu sĩ AI Battle bậc 1 - đặt chuỗi bóng dồn ép góc.",
+		"name": "N04 · AI Battle Mùa 1 #4",
+		"desc": "Bot AI Battle Mùa 1 #4 (mở ở 1000/2500 điểm, SelChara03).",
 		"select": "Prepare/AIBattle_SelChara03",
+		"role": "ai_season1",
 		"color": Color(0.92, 0.36, 0.42, 1.0),
 	},
 	24: {
 		"code": "N05",
-		"name": "N05 · Nam Thần Tượng I",
-		"desc": "Nhân vật Thần Tượng AI Battle Mùa 2 - tốc độ linh hoạt.",
-		"select": "Prepare/AIBattleSeason2_SelChara_Boy01",
-		"color": Color(0.28, 0.56, 0.96, 1.0),
+		"name": "N05 · NPC Sự Kiện I",
+		"desc": "NPC Sự Kiện đặc biệt (AIBattleEventNpc / SpecialNPC, sub_970EBC) do server thả vào trận; không chọn được ở phòng chờ AI Battle.",
+		"select": "Character/N05-Portrait_ALayerStatic",
+		"role": "event_npc",
+		"color": Color(0.96, 0.64, 0.24, 1.0),
 	},
 	25: {
 		"code": "N06",
-		"name": "N06 · Nữ Thần Tượng I",
-		"desc": "Nhân vật Thần Tượng AI Battle Mùa 2 - uy lực bóng nước cao.",
-		"select": "Prepare/AIBattleSeason2_SelChara_Girl01",
-		"color": Color(0.96, 0.42, 0.74, 1.0),
+		"name": "N06 · NPC Sự Kiện II",
+		"desc": "NPC Sự Kiện đặc biệt cùng nhóm N05 (AIBattleEventNpc / SpecialNPC, sub_970EBC) do server thả vào trận; không chọn được ở phòng chờ AI Battle.",
+		"select": "Character/N06-Portrait_ALayerStatic",
+		"role": "event_npc",
+		"color": Color(0.92, 0.48, 0.32, 1.0),
 	},
 	26: {
 		"code": "N07",
-		"name": "N07 · Thần Tượng Siêu Cấp",
-		"desc": "Thần Tượng tinh anh với giới hạn tốc độ, bóng và lực nổ cực đại.",
-		"select": "Prepare/AIBattleSeason2_SelChara_Boy02",
-		"color": Color(1.0, 0.78, 0.20, 1.0),
+		"name": "N07 · DarkHero",
+		"desc": "NPC Sự Kiện DarkHeroEventNpc (sub_970EBC) & Boss CAHero chỉ số tối đa 10/10/10.",
+		"select": "Character/N07-Portrait_ALayerStatic",
+		"role": "event_npc_cahero",
+		"color": Color(0.58, 0.28, 0.90, 1.0),
 	},
 	27: {
 		"code": "N08",
-		"name": "N08 · Nữ Thần Tượng II",
-		"desc": "Thần Tượng AI Battle - di chuyển khéo léo, bẫy bóng chuẩn.",
-		"select": "Prepare/AIBattleSeason2_SelChara_Girl02",
-		"color": Color(0.94, 0.52, 0.86, 1.0),
+		"name": "N08 · FortuneStar",
+		"desc": "NPC Sự Kiện FortuneStarEventNpc (sub_970EBC) & Boss CAHero (chỉ số 9/7/9).",
+		"select": "Character/N08-Portrait_ALayerStatic",
+		"role": "event_npc_cahero",
+		"color": Color(1.0, 0.78, 0.20, 1.0),
 	},
 	28: {
 		"code": "N09",
-		"name": "N09 · Nam Thần Tượng II",
-		"desc": "Đội hình Thần Tượng bậc 3 - áp sát tốc độ cao.",
-		"select": "Prepare/AIBattleSeason2_SelChara_Boy03",
-		"color": Color(0.32, 0.76, 0.92, 1.0),
+		"name": "N09 · Nữ Thần Tượng 01",
+		"desc": "Đội Nữ Thần Tượng AI Battle Mùa 2 (mở sẵn từ 0 điểm, SelChara_Girl01).",
+		"select": "Prepare/AIBattleSeason2_SelChara_Girl01",
+		"role": "ai_season2_girl",
+		"color": Color(0.96, 0.42, 0.74, 1.0),
 	},
 	29: {
 		"code": "N10",
-		"name": "N10 · Nữ Thần Tượng III",
-		"desc": "Đội hình Thần Tượng bậc 3 - kiểm soát làn bóng chéo.",
-		"select": "Prepare/AIBattleSeason2_SelChara_Girl03",
-		"color": Color(0.98, 0.48, 0.62, 1.0),
+		"name": "N10 · SexyGirl2 (Nữ TT 02)",
+		"desc": "Đội Nữ Thần Tượng AI Battle Mùa 2 (mở ở 30 điểm, SelChara_Girl02) kiêm Boss CAHero SexyGirl2.",
+		"select": "Prepare/AIBattleSeason2_SelChara_Girl02",
+		"role": "ai_season2_girl_cahero",
+		"color": Color(0.94, 0.52, 0.86, 1.0),
 	},
 	30: {
 		"code": "N11",
-		"name": "N11 · Nam Thần Tượng III",
-		"desc": "Đội hình Thần Tượng bậc 3 - phản xạ né nổ cực nhạy.",
-		"select": "Prepare/AIBattleSeason2_SelChara_Boy04",
-		"color": Color(0.46, 0.62, 0.98, 1.0),
+		"name": "N11 · Nữ Thần Tượng 03",
+		"desc": "Đội Nữ Thần Tượng AI Battle Mùa 2 (mở ở 230 điểm, SelChara_Girl03).",
+		"select": "Prepare/AIBattleSeason2_SelChara_Girl03",
+		"role": "ai_season2_girl",
+		"color": Color(0.98, 0.48, 0.62, 1.0),
 	},
 	31: {
 		"code": "N12",
-		"name": "N12 · Nữ Thần Tượng IV",
-		"desc": "Đội hình Thần Tượng bậc 3 - đặt bóng liên hoàn.",
+		"name": "N12 · Nữ Thần Tượng 04",
+		"desc": "Đội Nữ Thần Tượng AI Battle Mùa 2 (mở ở 730 điểm, SelChara_Girl04).",
 		"select": "Prepare/AIBattleSeason2_SelChara_Girl04",
+		"role": "ai_season2_girl",
 		"color": Color(0.88, 0.44, 0.96, 1.0),
 	},
 	32: {
 		"code": "N13",
-		"name": "N13 · Đặc Vụ Mèo Ú I",
-		"desc": "Đấu sĩ AI Battle bậc 4 - chỉ số tốc độ & tầm nổ vượt trội.",
-		"select": "Character/N13-Portrait_ALayerStatic",
-		"color": Color(0.96, 0.66, 0.26, 1.0),
+		"name": "N13 · Nam Thần Tượng 01",
+		"desc": "Đội Nam Thần Tượng AI Battle Mùa 3 (mở sẵn từ 0 điểm, SelChara_Boy01).",
+		"select": "Prepare/AIBattleSeason2_SelChara_Boy01",
+		"role": "ai_season3_boy",
+		"color": Color(0.28, 0.56, 0.96, 1.0),
 	},
 	33: {
 		"code": "N14",
-		"name": "N14 · Đặc Vụ Mèo Ú II",
-		"desc": "Đấu sĩ AI Battle bậc 4 - chuyên phản công trong không gian hẹp.",
-		"select": "Character/N14-Portrait_ALayerStatic",
-		"color": Color(0.82, 0.56, 0.34, 1.0),
+		"name": "N14 · Nam Thần Tượng 02",
+		"desc": "Đội Nam Thần Tượng AI Battle Mùa 3 (mở ở 400 điểm, SelChara_Boy02).",
+		"select": "Prepare/AIBattleSeason2_SelChara_Boy02",
+		"role": "ai_season3_boy",
+		"color": Color(0.32, 0.76, 0.92, 1.0),
 	},
 	34: {
 		"code": "N15",
-		"name": "N15 · Chiến Binh Hùng Vương",
-		"desc": "Đấu sĩ AI Battle bậc 4 - công thủ toàn diện, khó bị bao vây.",
-		"select": "Character/N15-Portrait_ALayerStatic",
-		"color": Color(0.90, 0.28, 0.28, 1.0),
+		"name": "N15 · BadBoy3 (Nam TT 03)",
+		"desc": "Đội Nam Thần Tượng AI Battle Mùa 3 (mở ở 1000 điểm, SelChara_Boy03) kiêm Boss CAHero BadBoy3.",
+		"select": "Prepare/AIBattleSeason2_SelChara_Boy03",
+		"role": "ai_season3_boy_cahero",
+		"color": Color(0.46, 0.62, 0.98, 1.0),
 	},
 	35: {
 		"code": "N16",
-		"name": "N16 · Siêu Nhân Boom I",
-		"desc": "Đấu sĩ AI Battle bậc 4 - tốc độ và sức công phá cao.",
-		"select": "Character/N16-Portrait_ALayerStatic",
+		"name": "N16 · Nam Thần Tượng 04",
+		"desc": "Đội Nam Thần Tượng AI Battle Mùa 3 (mở ở 2000 điểm, SelChara_Boy04).",
+		"select": "Prepare/AIBattleSeason2_SelChara_Boy04",
+		"role": "ai_season3_boy",
 		"color": Color(0.24, 0.80, 0.56, 1.0),
 	},
 	36: {
 		"code": "N17",
-		"name": "N17 · Siêu Nhân Boom II",
-		"desc": "Đấu sĩ AI Battle bậc 5 - thành viên đội tinh nhuệ cuối bảng.",
+		"name": "N17 · FatStalker (Mèo Ú)",
+		"desc": "NPC Sự Kiện đặc biệt Mèo Ú / Kẻ Bám Đuôi trong AI Battle Mùa 2 (khiến Thần Tượng bỏ chạy) kiêm Boss CAHero FatStalker.",
 		"select": "Character/N17-Portrait_ALayerStatic",
-		"color": Color(0.44, 0.52, 0.98, 1.0),
+		"role": "event_stalker_cahero",
+		"color": Color(0.96, 0.66, 0.26, 1.0),
 	},
 	37: {
 		"code": "N18",
-		"name": "N18 · Thần Tượng Chiến Đấu",
-		"desc": "Đấu sĩ AI Battle bậc 5 sở hữu đòn tấn công đặc biệt riêng.",
+		"name": "N18 · FighterOfLegend",
+		"desc": "NPC Sự Kiện (sub_970EBC) & Boss CAHero FighterOfLegend với đòn tấn công đặc biệt riêng.",
 		"select": "Character/N18-Portrait_ALayerStatic",
+		"role": "event_npc_cahero",
 		"color": Color(0.98, 0.32, 0.56, 1.0),
 	},
 	38: {
 		"code": "N19",
-		"name": "N19 · Huyền Thoại AI",
-		"desc": "Trùm cuối AI Battle bậc 5 với chỉ số tối đa 10/10/10.",
+		"name": "N19 · WhiteAngel",
+		"desc": "Boss CAHero WhiteAngel với chỉ số tối đa 10/10/10.",
 		"select": "Character/N19-Portrait_ALayerStatic",
+		"role": "cahero_boss",
 		"color": Color(1.0, 0.84, 0.16, 1.0),
+	},
+	39: {
+		"code": "C15",
+		"name": "C15 · Santa (Event AI)",
+		"desc": "NPC Sự Kiện Ông Già Noel (EventNpcSanta) trong AI Battle Mùa 2, dùng chung cơ chế xuất hiện với Mèo Ú (N17).",
+		"select": "Shop/S_SelChara15",
+		"role": "event_santa",
+		"color": Color(0.92, 0.18, 0.22, 1.0),
 	},
 
 	# Special Mode Characters Z01 & B01
@@ -390,6 +428,8 @@ static func get_char_code(char_id: int) -> String:
 		return "C%02d" % char_id
 	if char_id >= CHAR_N01 and char_id <= CHAR_N19:
 		return "N%02d" % (char_id - CHAR_N01 + 1)
+	if char_id == CHAR_C15_EVENT:
+		return "C15"
 	if char_id == CHAR_Z01:
 		return "Z01"
 	if char_id == CHAR_B01:
@@ -419,6 +459,13 @@ static func get_char_desc_vn(char_id: int) -> String:
 	return ""
 
 
+static func get_char_role_tag(char_id: int) -> String:
+	var meta: Variant = CHAR_META.get(char_id, null)
+	if meta is Dictionary:
+		return str((meta as Dictionary).get("role", "playable"))
+	return "playable"
+
+
 static func get_char_select_sprite(char_id: int) -> String:
 	var meta: Variant = CHAR_META.get(char_id, null)
 	if meta is Dictionary:
@@ -441,19 +488,64 @@ static func get_char_accent_color(char_id: int) -> Color:
 	return Color(0.28, 0.56, 0.90, 1.0)
 
 
+static func get_ai_battle_season_roster(season: int, score: int = 9999) -> Array[int]:
+	return AIBattleUtil.get_season_unlock_lineup(season, score)
+
+
+static func is_selectable_ai_battle_npc(char_id: int) -> bool:
+	return AIBattleUtil.is_selectable_ai_battle_npc(char_id)
+
+
+static func is_special_entrance_event_npc(char_id: int) -> bool:
+	return AIBattleUtil.is_special_entrance_event_npc(char_id)
+
+
+static func is_ai_battle_stalker_or_santa(char_id: int) -> bool:
+	return AIBattleUtil.is_season2_stalker_or_santa(char_id)
+
+
+static func get_cahero_boss_ids() -> Array[int]:
+	return CAHERO_BOSS_IDS.duplicate()
+
+
+static func is_cahero_boss(char_id: int) -> bool:
+	return CAHERO_BOSS_IDS.has(char_id)
+
+
+static func get_ai_battle_tier_label(tier: int) -> String:
+	match clampi(tier, 1, 5):
+		1:
+			return "Mùa 1 (N01–N04)"
+		2:
+			return "Nữ Thần Tượng (N09–N12)"
+		3:
+			return "Nam Thần Tượng (N13–N16)"
+		4:
+			return "NPC Sự Kiện (Mèo Ú / N05–N06 / Santa)"
+		5:
+			return "Boss CAHero (DarkHero / WhiteAngel)"
+	return "Mùa 1 (N01–N04)"
+
+
+# 5-tier AI Battle preset squads grounded 100% in ca.exe:
+#   Tier 1: AI Battle Season 1 (N01, N02 Gorill, N03 KongKong, N04)
+#   Tier 2: AI Battle Season 2 — Girl Idols (N09..N12)
+#   Tier 3: AI Battle Season 3 — Boy Idols (N13..N16)
+#   Tier 4: Server Event NPCs (N17 FatStalker/Mèo Ú, N05, N06, C15 Santa)
+#   Tier 5: CAHero Special Bosses (N07 DarkHero, N08 FortuneStar, N18 FighterOfLegend, N19 WhiteAngel)
 static func get_ai_battle_tier_roster(tier: int) -> Array[int]:
 	var t: int = clampi(tier, 1, 5)
 	match t:
 		1:
 			return [CHAR_N01, CHAR_N02, CHAR_N03, CHAR_N04]
 		2:
-			return [CHAR_N05, CHAR_N06, CHAR_N07, CHAR_N08]
-		3:
 			return [CHAR_N09, CHAR_N10, CHAR_N11, CHAR_N12]
-		4:
+		3:
 			return [CHAR_N13, CHAR_N14, CHAR_N15, CHAR_N16]
+		4:
+			return [CHAR_N17, CHAR_N05, CHAR_N06, CHAR_C15_EVENT]
 		5:
-			return [CHAR_N17, CHAR_N18, CHAR_N19, CHAR_N07]
+			return [CHAR_N07, CHAR_N08, CHAR_N18, CHAR_N19]
 	return [CHAR_N01, CHAR_N02, CHAR_N03, CHAR_N04]
 
 

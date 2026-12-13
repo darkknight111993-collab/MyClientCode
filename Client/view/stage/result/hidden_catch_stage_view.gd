@@ -61,6 +61,14 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 		"HiddenCatch/HC_Bg",
 		"Prepare_HC/CAStageHiddenCatch",
 	])
+	if img_lib != null:
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_START: "hc_start",
+			CMD_HINT: "common_help",
+			CMD_THEME: "hc_map",
+			CMD_COIN_CONTINUE: "common_ok",
+			CMD_EXIT: "hc_close",
+		})
 
 
 func start_stage(theme_id: int = 1, p_mode: String = "Single") -> void:

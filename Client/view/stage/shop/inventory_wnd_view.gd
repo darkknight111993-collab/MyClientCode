@@ -128,7 +128,9 @@ func _render_grid() -> void:
 				icon_path = si.icon_png_path
 		slot.set_slot_item(ui.item_id, ui.quantity, icon_path)
 		slot.locked = ui.locked
+		slot.equipped = ui.equipped
 		slot.selected = (selected_item != null and selected_item.item_sn == ui.item_sn)
+		slot.tooltip_text = "%s%s" % [ui.item_name, " [Đang trang bị]" if ui.equipped else ""]
 		slot.slot_clicked.connect(func(_idx: int, _iid: int) -> void:
 			selected_item = ui
 			_render_grid()

@@ -67,6 +67,12 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_LAUNCH_STAGE: "rpg_accept",
+			CMD_CLAIM_QUEST: "rpg_reward",
+			CMD_ZOMBIE_BOOST: "common_ok",
+			CMD_CLOSE: "rpg_close",
+		})
 	_refresh_my_info()
 
 

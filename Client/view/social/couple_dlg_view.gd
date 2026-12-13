@@ -49,6 +49,11 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_PROPOSE: "couple_propose",
+			CMD_BREAKUP: "couple_breakup",
+			CMD_CLOSE: "couple_close",
+		})
 	_refresh_ui()
 
 

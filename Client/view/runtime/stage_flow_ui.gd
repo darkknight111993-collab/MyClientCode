@@ -67,6 +67,7 @@ const TEAM_DEFS: Array[Dictionary] = [
 ]
 
 var _create_modal_backdrop: ColorRect = null
+var _create_modal_panel: PanelContainer = null
 var _create_title_edit: LineEdit = null
 var _create_password_edit: LineEdit = null
 var _create_mode_opt: OptionButton = null
@@ -216,11 +217,29 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 		_hidden_catch_view.bind_context(ctx, img_lib, window_man_view)
 	if _prepare_bg_view != null:
 		_prepare_bg_view.bind_stage_services(ctx, img_lib, window_man_view)
-		_prepare_bg_view.load_stage_background([
-			"Prepare/CAStage",
-			"Prepare/CAStage_1",
-			"Prepare/CAStageMonster",
-		])
+		_prepare_bg_view.load_stage_background(CAUISkinRegistry.get_stage_backgrounds("prepare"))
+	if _prepare_root != null:
+		CAUISkinRegistry.bind_tree_buttons(_prepare_root, img_lib, {
+			7001: "rpg_accept",
+			7002: "server_option",
+			7003: "server_guide",
+			7004: "lobby_inven",
+			7005: "common_messenger",
+			7006: "prepare_leave",
+			7007: "common_ok",
+			7008: "nav_prev",
+			7009: "nav_next",
+			7010: "prepare_map",
+			7011: "prepare_roominfo",
+			7012: "prepare_start",
+		})
+	if _create_modal_panel != null:
+		CAOrigUI.style_dialog_panel(_create_modal_panel, catalog, "Lobby/Dlg_LB-NMCreate")
+	if _create_modal_backdrop != null:
+		CAUISkinRegistry.bind_tree_buttons(_create_modal_backdrop, img_lib, {
+			7031: "common_ok",
+			7032: "common_cancel",
+		})
 	if _map_dlg_view != null:
 		_map_dlg_view.set_map_catalog(available_maps)
 		_map_dlg_view.bind_image_lib(img_lib)
@@ -581,39 +600,33 @@ func _build_prepare_screen() -> void:
 	CAOrigUI.style_label_title(_prepare_header_lbl, 14, Color(1.0, 0.96, 0.70))
 	top_row.add_child(_prepare_header_lbl)
 
-	var btn_rpg := Button.new()
-	btn_rpg.text = "RPG"
-	CAOrigUI.style_button(btn_rpg, "purple")
+	var btn_rpg := CACtrlButton.new(7001)
+	btn_rpg.bind_sprite(null, [], Vector2.ZERO, "RPG", Vector2(54.0, 28.0), "purple", false)
 	btn_rpg.pressed.connect(func() -> void: open_feature_dialog("rpg"))
 	top_row.add_child(btn_rpg)
 
-	var btn_opt := Button.new()
-	btn_opt.text = "Cài đặt"
-	CAOrigUI.style_button(btn_opt, "blue")
+	var btn_opt := CACtrlButton.new(7002)
+	btn_opt.bind_sprite(null, [], Vector2.ZERO, "Cài đặt", Vector2(68.0, 28.0), "blue", false)
 	btn_opt.pressed.connect(func() -> void: open_feature_dialog("option"))
 	top_row.add_child(btn_opt)
 
-	var btn_guide := Button.new()
-	btn_guide.text = "HD"
-	CAOrigUI.style_button(btn_guide, "green")
+	var btn_guide := CACtrlButton.new(7003)
+	btn_guide.bind_sprite(null, [], Vector2.ZERO, "HD", Vector2(44.0, 28.0), "green", false)
 	btn_guide.pressed.connect(func() -> void: open_feature_dialog("guide"))
 	top_row.add_child(btn_guide)
 
-	var btn_shop := Button.new()
-	btn_shop.text = "Kho/Pet"
-	CAOrigUI.style_button(btn_shop, "orange")
+	var btn_shop := CACtrlButton.new(7004)
+	btn_shop.bind_sprite(null, [], Vector2.ZERO, "Kho/Pet", Vector2(72.0, 28.0), "orange", false)
 	btn_shop.pressed.connect(func() -> void: open_meta_tab_requested.emit(1))
 	top_row.add_child(btn_shop)
 
-	var btn_lan := Button.new()
-	btn_lan.text = "LAN"
-	CAOrigUI.style_button(btn_lan, "blue")
+	var btn_lan := CACtrlButton.new(7005)
+	btn_lan.bind_sprite(null, [], Vector2.ZERO, "LAN", Vector2(48.0, 28.0), "blue", false)
 	btn_lan.pressed.connect(func() -> void: open_meta_tab_requested.emit(3))
 	top_row.add_child(btn_lan)
 
-	var btn_leave := Button.new()
-	btn_leave.text = "Rời phòng"
-	CAOrigUI.style_button(btn_leave, "red")
+	var btn_leave := CACtrlButton.new(7006)
+	btn_leave.bind_sprite(null, [], Vector2.ZERO, "Rời phòng", Vector2(84.0, 28.0), "red", false)
 	btn_leave.pressed.connect(func() -> void:
 		if router != null:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
@@ -662,16 +675,15 @@ func _build_prepare_screen() -> void:
 	rc_row.add_theme_constant_override("separation", 6)
 	rcvb.add_child(rc_row)
 
-	_prepare_chat_input = LineEdit.new()
+	_prepare_chat_input = CACtrlEdit.new(7020)
 	_prepare_chat_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_prepare_chat_input.placeholder_text = "Nhắn trong phòng chờ..."
 	CAOrigUI.style_line_edit(_prepare_chat_input)
 	_prepare_chat_input.text_submitted.connect(func(_t: String) -> void: _on_send_chat_pressed(_prepare_chat_input, _prepare_chat_log))
 	rc_row.add_child(_prepare_chat_input)
 
-	var btn_rc_send := Button.new()
-	btn_rc_send.text = "Gửi"
-	CAOrigUI.style_button(btn_rc_send, "blue")
+	var btn_rc_send := CACtrlButton.new(7007)
+	btn_rc_send.bind_sprite(null, [], Vector2.ZERO, "Gửi", Vector2(56.0, 28.0), "blue", false)
 	btn_rc_send.pressed.connect(func() -> void: _on_send_chat_pressed(_prepare_chat_input, _prepare_chat_log))
 	rc_row.add_child(btn_rc_send)
 
@@ -755,10 +767,8 @@ func _build_prepare_screen() -> void:
 	_prepare_char_page_row.visible = false
 	ch_ivb.add_child(_prepare_char_page_row)
 
-	var btn_prev_c := Button.new()
-	btn_prev_c.text = "◀ Trước"
-	btn_prev_c.custom_minimum_size = Vector2(64.0, 20.0)
-	CAOrigUI.style_button(btn_prev_c, "card")
+	var btn_prev_c := CACtrlButton.new(7008)
+	btn_prev_c.bind_sprite(null, [], Vector2.ZERO, "◀ Trước", Vector2(64.0, 22.0), "card", false)
 	btn_prev_c.add_theme_font_size_override("font_size", 9)
 	btn_prev_c.pressed.connect(func() -> void:
 		_prepare_char_page = maxi(0, _prepare_char_page - 1)
@@ -773,10 +783,8 @@ func _build_prepare_screen() -> void:
 	CAOrigUI.style_label_body(_prepare_char_page_lbl, 10, CAOrigUI.COL_TEXT_NAVY)
 	_prepare_char_page_row.add_child(_prepare_char_page_lbl)
 
-	var btn_next_c := Button.new()
-	btn_next_c.text = "Sau ▶"
-	btn_next_c.custom_minimum_size = Vector2(64.0, 20.0)
-	CAOrigUI.style_button(btn_next_c, "card")
+	var btn_next_c := CACtrlButton.new(7009)
+	btn_next_c.bind_sprite(null, [], Vector2.ZERO, "Sau ▶", Vector2(64.0, 22.0), "card", false)
 	btn_next_c.add_theme_font_size_override("font_size", 9)
 	btn_next_c.pressed.connect(func() -> void:
 		var total_ids: Array[int] = CharacterCatalog.get_group_char_ids(_prepare_char_group)
@@ -831,24 +839,20 @@ func _build_prepare_screen() -> void:
 	map_btn_row.add_theme_constant_override("separation", 6)
 	mvb.add_child(map_btn_row)
 
-	var btn_pick_map := Button.new()
-	btn_pick_map.text = "CHỌN BẢN ĐỒ"
+	var btn_pick_map := CACtrlButton.new(7010)
 	btn_pick_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_button(btn_pick_map, "blue")
+	btn_pick_map.bind_sprite(null, [], Vector2.ZERO, "CHỌN BẢN ĐỒ", Vector2(120.0, 30.0), "blue", false)
 	btn_pick_map.pressed.connect(_open_map_modal)
 	map_btn_row.add_child(btn_pick_map)
 
-	var btn_rand := Button.new()
-	btn_rand.text = "Ngẫu nhiên"
-	CAOrigUI.style_button(btn_rand, "purple")
+	var btn_rand := CACtrlButton.new(7011)
+	btn_rand.bind_sprite(null, [], Vector2.ZERO, "Ngẫu nhiên", Vector2(92.0, 30.0), "purple", false)
 	btn_rand.pressed.connect(_on_random_map_pressed)
 	map_btn_row.add_child(btn_rand)
 
 	# Huge iconic START button
-	var btn_start := Button.new()
-	btn_start.text = "BẮT ĐẦU TRẬN ĐẤU"
-	btn_start.custom_minimum_size = Vector2(0.0, 48.0)
-	CAOrigUI.style_button(btn_start, "gold")
+	var btn_start := CACtrlButton.new(7012)
+	btn_start.bind_sprite(null, [], Vector2.ZERO, "BẮT ĐẦU TRẬN ĐẤU", Vector2(220.0, 48.0), "gold", false)
 	btn_start.add_theme_font_size_override("font_size", 17)
 	btn_start.pressed.connect(_on_start_match_pressed)
 	rgt_vb.add_child(btn_start)
@@ -906,15 +910,15 @@ func _build_create_room_modal() -> void:
 	_create_modal_backdrop.visible = false
 	add_child(_create_modal_backdrop)
 
-	var dlg := PanelContainer.new()
-	dlg.position = Vector2(180.0, 124.0)
-	dlg.size = Vector2(440.0, 340.0)
-	CAOrigUI.style_dialog_panel(dlg)
-	_create_modal_backdrop.add_child(dlg)
+	_create_modal_panel = PanelContainer.new()
+	_create_modal_panel.position = Vector2(180.0, 124.0)
+	_create_modal_panel.size = Vector2(440.0, 340.0)
+	CAOrigUI.style_dialog_panel(_create_modal_panel)
+	_create_modal_backdrop.add_child(_create_modal_panel)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	dlg.add_child(vb)
+	_create_modal_panel.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("TẠO PHÒNG MỚI (CreateDlgRenew)", Callable(self, "_close_create_modal")))
 
@@ -931,7 +935,7 @@ func _build_create_room_modal() -> void:
 	CAOrigUI.style_label_body(l1, 13)
 	ivb.add_child(l1)
 
-	_create_title_edit = LineEdit.new()
+	_create_title_edit = CACtrlEdit.new(7033)
 	_create_title_edit.text = "Phòng Boom Vui Vẻ!"
 	CAOrigUI.style_line_edit(_create_title_edit)
 	ivb.add_child(_create_title_edit)
@@ -941,7 +945,7 @@ func _build_create_room_modal() -> void:
 	CAOrigUI.style_label_body(l_pw, 12, CAOrigUI.COL_TEXT_SUB)
 	ivb.add_child(l_pw)
 
-	_create_password_edit = LineEdit.new()
+	_create_password_edit = CACtrlEdit.new(7034)
 	_create_password_edit.placeholder_text = "Không có mật khẩu"
 	_create_password_edit.secret = true
 	CAOrigUI.style_line_edit(_create_password_edit)
@@ -969,17 +973,13 @@ func _build_create_room_modal() -> void:
 	brow.add_theme_constant_override("separation", 10)
 	vb.add_child(brow)
 
-	var btn_ok := Button.new()
-	btn_ok.text = "TẠO PHÒNG"
-	btn_ok.custom_minimum_size = Vector2(150.0, 38.0)
-	CAOrigUI.style_button(btn_ok, "gold")
+	var btn_ok := CACtrlButton.new(7031)
+	btn_ok.bind_sprite(null, [], Vector2.ZERO, "TẠO PHÒNG", Vector2(150.0, 38.0), "gold", false)
 	btn_ok.pressed.connect(_confirm_create_room)
 	brow.add_child(btn_ok)
 
-	var btn_no := Button.new()
-	btn_no.text = "HỦY"
-	btn_no.custom_minimum_size = Vector2(100.0, 38.0)
-	CAOrigUI.style_button(btn_no, "red")
+	var btn_no := CACtrlButton.new(7032)
+	btn_no.bind_sprite(null, [], Vector2.ZERO, "HỦY", Vector2(100.0, 38.0), "red", false)
 	btn_no.pressed.connect(_close_create_modal)
 	brow.add_child(btn_no)
 
@@ -1685,7 +1685,7 @@ func _build_prepare_layout_ai_battle(stage: PrepareStage) -> void:
 
 	var b_hdr := Label.new()
 	b_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b_hdr.text = "PHE MÁY AI (XANH • Lv.%d)" % ctx.ai_battle_tier
+	b_hdr.text = "PHE MÁY AI (XANH • Lv.%d — %s)" % [ctx.ai_battle_tier, CharacterCatalog.get_ai_battle_tier_label(ctx.ai_battle_tier)]
 	CAOrigUI.style_label_body(b_hdr, 12, Color(0.08, 0.34, 0.76))
 	b_vb.add_child(b_hdr)
 
@@ -2211,6 +2211,10 @@ func _build_feature_modal_hub() -> void:
 	_register_hub_dialog(_special_market_dlg)
 
 	_inventory_dlg = InventoryWndView.new()
+	_inventory_dlg.item_equipped_changed.connect(func(_sn: int, _eq: bool) -> void:
+		if router != null:
+			refresh_for_stage(router.current_stage)
+	)
 	_inventory_dlg.open_magic_box_requested.connect(func() -> void: open_feature_dialog("magic_box"))
 	_inventory_dlg.open_exchange_requested.connect(func() -> void: open_feature_dialog("exchange"))
 	_inventory_dlg.dialog_closed.connect(_sync_scrim_visibility)
@@ -2305,6 +2309,10 @@ func _build_feature_modal_hub() -> void:
 	_register_hub_dialog(_minigame_dlg)
 
 	_profile_party_dlg = ProfilePartySystemDlgView.new()
+	_profile_party_dlg.item_equipped_changed.connect(func(_sn: int, _eq: bool) -> void:
+		if router != null:
+			refresh_for_stage(router.current_stage)
+	)
 	_profile_party_dlg.auto_match_requested.connect(func(_lbl: String) -> void:
 		_close_hub_dialogs()
 		quick_play_requested.emit()

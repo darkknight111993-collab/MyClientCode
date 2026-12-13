@@ -123,15 +123,13 @@ func _build_hud() -> void:
 	CAOrigUI.style_label_title(_hud_top_label, 14, Color(1.0, 0.97, 0.80))
 	top_row.add_child(_hud_top_label)
 
-	var btn_meta := Button.new()
-	btn_meta.text = "Cửa hàng / Pet"
-	CAOrigUI.style_button(btn_meta, "orange")
+	var btn_meta := CACtrlButton.new(8001)
+	btn_meta.bind_sprite(null, [], Vector2.ZERO, "Cửa hàng / Pet", Vector2(114.0, 28.0), "orange", false)
 	btn_meta.pressed.connect(func() -> void: open_meta_overlay_requested.emit())
 	top_row.add_child(btn_meta)
 
-	var btn_leave := Button.new()
-	btn_leave.text = "Về phòng"
-	CAOrigUI.style_button(btn_leave, "red")
+	var btn_leave := CACtrlButton.new(8002)
+	btn_leave.bind_sprite(null, [], Vector2.ZERO, "Về phòng", Vector2(82.0, 28.0), "red", false)
 	btn_leave.pressed.connect(func() -> void: return_to_prepare_requested.emit())
 	top_row.add_child(btn_leave)
 
@@ -269,27 +267,23 @@ func _build_hud() -> void:
 	btn_row.add_theme_constant_override("separation", 8)
 	res_box.add_child(btn_row)
 
-	var btn_again := Button.new()
-	btn_again.text = "CHƠI LẠI (F5)"
-	CAOrigUI.style_button(btn_again, "gold")
+	var btn_again := CACtrlButton.new(8003)
+	btn_again.bind_sprite(null, [], Vector2.ZERO, "CHƠI LẠI (F5)", Vector2(108.0, 32.0), "gold", false)
 	btn_again.pressed.connect(func() -> void: restart_requested.emit())
 	btn_row.add_child(btn_again)
 
-	var btn_room := Button.new()
-	btn_room.text = "VỀ PHÒNG"
-	CAOrigUI.style_button(btn_room, "blue")
+	var btn_room := CACtrlButton.new(8004)
+	btn_room.bind_sprite(null, [], Vector2.ZERO, "VỀ PHÒNG", Vector2(88.0, 32.0), "blue", false)
 	btn_room.pressed.connect(func() -> void: return_to_prepare_requested.emit())
 	btn_row.add_child(btn_room)
 
-	var btn_detail := Button.new()
-	btn_detail.text = "CHI TIẾT"
-	CAOrigUI.style_button(btn_detail, "green")
+	var btn_detail := CACtrlButton.new(8005)
+	btn_detail.bind_sprite(null, [], Vector2.ZERO, "CHI TIẾT", Vector2(82.0, 32.0), "green", false)
 	btn_detail.pressed.connect(_open_detailed_result_dlg)
 	btn_row.add_child(btn_detail)
 
-	var btn_lobby := Button.new()
-	btn_lobby.text = "SẢNH CHỜ"
-	CAOrigUI.style_button(btn_lobby, "red")
+	var btn_lobby := CACtrlButton.new(8006)
+	btn_lobby.bind_sprite(null, [], Vector2.ZERO, "SẢNH CHỜ", Vector2(88.0, 32.0), "red", false)
 	btn_lobby.pressed.connect(func() -> void: return_to_lobby_requested.emit())
 	btn_row.add_child(btn_lobby)
 
@@ -310,6 +304,17 @@ func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
 	match_ctrl = p_match
 	catalog = p_catalog
 	_img_lib = CAImageLib.new(catalog)
+	if _result_panel != null:
+		CAOrigUI.style_dialog_panel(_result_panel, catalog, "AIBattle/Dlg_Result_Back")
+	if _hud_layer != null:
+		CAUISkinRegistry.bind_tree_buttons(_hud_layer, _img_lib, {
+			8001: "lobby_shop",
+			8002: "game_exit",
+			8003: "result_replay",
+			8004: "prepare_leave",
+			8005: "common_ok",
+			8006: "result_finish",
+		})
 	if _ui_fx_overlay != null:
 		_ui_fx_overlay.bind_image_lib(_img_lib)
 		_ui_fx_overlay.clear_all_fx()

@@ -62,6 +62,11 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			set_bg_image(bg)
 		CAUISkinRegistry.bind_button(_btn_claim, img_lib, "navi_reward", "NHẬN QUÀ NAVI", Vector2(138.0, 30.0), "gold")
 		CAUISkinRegistry.bind_button(_btn_close, img_lib, "navi_close", "ĐÓNG", Vector2(88.0, 30.0), "blue")
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_ENABLE_ALL: "common_yes",
+			CMD_DISABLE_ALL: "common_no",
+			CMD_CHECK_IN: "common_complete",
+		})
 	_refresh_events()
 
 

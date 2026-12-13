@@ -59,6 +59,11 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_LOCK_OFFER: "common_ok",
+			CMD_CONFIRM_TRADE: "exchange_ok",
+			CMD_CANCEL_TRADE: "exchange_cancel",
+		})
 
 
 func open_exchange(p_partner: String = "test02") -> void:

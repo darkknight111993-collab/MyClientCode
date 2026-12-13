@@ -92,9 +92,8 @@ func _ready() -> void:
 	_lucci_label.text = "Lucci: 5000"
 	top_row.add_child(_lucci_label)
 
-	var btn_close := Button.new()
-	btn_close.text = "Đóng (Esc)"
-	CAOrigUI.style_button(btn_close, "red")
+	var btn_close := CACtrlButton.new(9001)
+	btn_close.bind_sprite(null, [], Vector2.ZERO, "Đóng (Esc)", Vector2(92.0, 28.0), "red", false)
 	btn_close.pressed.connect(close_overlay)
 	top_row.add_child(btn_close)
 
@@ -125,6 +124,21 @@ func bind_runtime(p_ctx: AppContext, p_net: LanNetBridge, p_catalog: CatalogDB =
 	net_bridge = p_net
 	catalog = p_catalog
 	img_lib = CAImageLib.new(catalog)
+	if _panel != null:
+		CAOrigUI.style_dialog_panel(_panel, catalog, "MyInfo/Dlg_MI-Dialog")
+	CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+		9001: "common_close",
+		9002: "shop_buy",
+		9003: "shop_special",
+		9004: "shop_gift",
+		9005: "shop_special",
+		9006: "exchange_ok",
+		9007: "inven_equip",
+		9008: "shop_magic_open",
+		9009: "shop_inven",
+		9010: "shop_pet",
+		9011: "shop_magic_open",
+	})
 	if ctx != null:
 		ctx.ensure_shop_catalog_loaded()
 	_bind_sub_dialogs_context()
@@ -179,7 +193,7 @@ func _build_shop_tab() -> void:
 	filter_row.add_theme_constant_override("separation", 6)
 	box.add_child(filter_row)
 
-	_shop_search_edit = LineEdit.new()
+	_shop_search_edit = CACtrlEdit.new(9020)
 	_shop_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_shop_search_edit.custom_minimum_size = Vector2(180.0, 28.0)
 	_shop_search_edit.placeholder_text = "Tìm tên hoặc mã vật phẩm..."
@@ -234,38 +248,28 @@ func _build_shop_tab() -> void:
 	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
 
-	var btn_buy := Button.new()
-	btn_buy.text = "MUA VẬT PHẨM ĐÃ CHỌN"
-	btn_buy.custom_minimum_size = Vector2(168.0, 32.0)
-	CAOrigUI.style_button(btn_buy, "gold")
+	var btn_buy := CACtrlButton.new(9002)
+	btn_buy.bind_sprite(null, [], Vector2.ZERO, "MUA VẬT PHẨM ĐÃ CHỌN", Vector2(168.0, 32.0), "gold", false)
 	btn_buy.pressed.connect(_on_buy_pressed)
 	row.add_child(btn_buy)
 
-	var btn_gacha := Button.new()
-	btn_gacha.text = "GACHAPON (500)"
-	btn_gacha.custom_minimum_size = Vector2(124.0, 32.0)
-	CAOrigUI.style_button(btn_gacha, "purple")
+	var btn_gacha := CACtrlButton.new(9003)
+	btn_gacha.bind_sprite(null, [], Vector2.ZERO, "GACHAPON (500)", Vector2(124.0, 32.0), "purple", false)
 	btn_gacha.pressed.connect(_on_gacha_pressed)
 	row.add_child(btn_gacha)
 
-	var btn_gift_lucci := Button.new()
-	btn_gift_lucci.text = "Tặng / Đổi Lucci"
-	btn_gift_lucci.custom_minimum_size = Vector2(120.0, 32.0)
-	CAOrigUI.style_button(btn_gift_lucci, "blue")
+	var btn_gift_lucci := CACtrlButton.new(9004)
+	btn_gift_lucci.bind_sprite(null, [], Vector2.ZERO, "Tặng / Đổi Lucci", Vector2(120.0, 32.0), "blue", false)
 	btn_gift_lucci.pressed.connect(func() -> void: open_sub_dialog("buy_present"))
 	row.add_child(btn_gift_lucci)
 
-	var btn_special := Button.new()
-	btn_special.text = "Chợ ĐB / Bbokki"
-	btn_special.custom_minimum_size = Vector2(118.0, 32.0)
-	CAOrigUI.style_button(btn_special, "orange")
+	var btn_special := CACtrlButton.new(9005)
+	btn_special.bind_sprite(null, [], Vector2.ZERO, "Chợ ĐB / Bbokki", Vector2(118.0, 32.0), "orange", false)
 	btn_special.pressed.connect(func() -> void: open_sub_dialog("special_market"))
 	row.add_child(btn_special)
 
-	var btn_exchange := Button.new()
-	btn_exchange.text = "Giao dịch"
-	btn_exchange.custom_minimum_size = Vector2(86.0, 32.0)
-	CAOrigUI.style_button(btn_exchange, "green")
+	var btn_exchange := CACtrlButton.new(9006)
+	btn_exchange.bind_sprite(null, [], Vector2.ZERO, "Giao dịch", Vector2(86.0, 32.0), "green", false)
 	btn_exchange.pressed.connect(func() -> void: open_sub_dialog("exchange"))
 	row.add_child(btn_exchange)
 
@@ -308,38 +312,28 @@ func _build_inventory_tab() -> void:
 	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
 
-	var btn_equip := Button.new()
-	btn_equip.text = "TRANG BỊ / THÁO"
-	btn_equip.custom_minimum_size = Vector2(138.0, 34.0)
-	CAOrigUI.style_button(btn_equip, "green")
+	var btn_equip := CACtrlButton.new(9007)
+	btn_equip.bind_sprite(null, [], Vector2.ZERO, "TRANG BỊ / THÁO", Vector2(138.0, 34.0), "green", false)
 	btn_equip.pressed.connect(_on_toggle_equip_pressed)
 	row.add_child(btn_equip)
 
-	var btn_synth := Button.new()
-	btn_synth.text = "GHÉP MAGICBOX"
-	btn_synth.custom_minimum_size = Vector2(130.0, 34.0)
-	CAOrigUI.style_button(btn_synth, "purple")
+	var btn_synth := CACtrlButton.new(9008)
+	btn_synth.bind_sprite(null, [], Vector2.ZERO, "GHÉP MAGICBOX", Vector2(130.0, 34.0), "purple", false)
 	btn_synth.pressed.connect(_on_magic_box_pressed)
 	row.add_child(btn_synth)
 
-	var btn_inv_grid := Button.new()
-	btn_inv_grid.text = "Kho Đồ Lưới"
-	btn_inv_grid.custom_minimum_size = Vector2(106.0, 34.0)
-	CAOrigUI.style_button(btn_inv_grid, "blue")
+	var btn_inv_grid := CACtrlButton.new(9009)
+	btn_inv_grid.bind_sprite(null, [], Vector2.ZERO, "Kho Đồ Lưới", Vector2(106.0, 34.0), "blue", false)
 	btn_inv_grid.pressed.connect(func() -> void: open_sub_dialog("inventory"))
 	row.add_child(btn_inv_grid)
 
-	var btn_pet_wnd := Button.new()
-	btn_pet_wnd.text = "Thú Cưng & AI"
-	btn_pet_wnd.custom_minimum_size = Vector2(114.0, 34.0)
-	CAOrigUI.style_button(btn_pet_wnd, "gold")
+	var btn_pet_wnd := CACtrlButton.new(9010)
+	btn_pet_wnd.bind_sprite(null, [], Vector2.ZERO, "Thú Cưng & AI", Vector2(114.0, 34.0), "gold", false)
 	btn_pet_wnd.pressed.connect(func() -> void: open_sub_dialog("pet"))
 	row.add_child(btn_pet_wnd)
 
-	var btn_mbox_g4 := Button.new()
-	btn_mbox_g4.text = "Hộp Phép Thuật"
-	btn_mbox_g4.custom_minimum_size = Vector2(116.0, 34.0)
-	CAOrigUI.style_button(btn_mbox_g4, "orange")
+	var btn_mbox_g4 := CACtrlButton.new(9011)
+	btn_mbox_g4.bind_sprite(null, [], Vector2.ZERO, "Hộp Phép Thuật", Vector2(116.0, 34.0), "orange", false)
 	btn_mbox_g4.pressed.connect(func() -> void: open_sub_dialog("magic_box"))
 	row.add_child(btn_mbox_g4)
 

@@ -47,32 +47,65 @@ const BUTTON_SKINS: Dictionary = {
 	"lobby_luckbox": ["GlobalUI/BtBigLuckBox", "GlobalUI/BtEvent"],
 	"lobby_quiz": ["GlobalUI/BtCAQuiz", "GlobalUI/BtEvent"],
 	"lobby_marble": ["GlobalUI/BtMarbleCoin", "Shop/MarbleCoin_Bt_Bonus"],
-	# PrepareStage
+	# Common Dialog Buttons (verified verbatim in Client/Assets/fx/manifest.json)
+	"common_ok": ["Etc/BtOk", "Couple/CC_BtOk1", "Shop/MarbleCoin_Bt_Ok"],
+	"common_cancel": ["Etc/BtCancel", "Shop/BtCancel", "Couple/CC_BtCancel"],
+	"common_yes": ["Etc/BtYes", "Dialog/2PW_BtYES", "Etc/BtOk"],
+	"common_no": ["Etc/BtNo", "Dialog/2PW_BtNO", "Etc/BtCancel"],
+	"common_close": ["Etc/BtClose", "Couple/BtClose", "GlobalUI/BtBack"],
+	"common_complete": ["Etc/BtComplete", "Etc/BtOk"],
+	"common_help": ["Etc/BtAdvice", "GlobalUI/Bt_IconHelp"],
+	"common_messenger": ["GlobalUI/BtMessenger", "Game/BtMessenger"],
+	"nav_prev": ["Shop/MarbleCoin_Bt_Left", "HiddenCatch/HC_Bt_Left", "Etc/BtCharacterLeft"],
+	"nav_next": ["Shop/MarbleCoin_Bt_Right", "HiddenCatch/HC_Bt_Right", "Etc/BtCharacterRight"],
+	# Login Dialogs
+	"login_ok": ["LoginStage/LO_BtLogOk", "Etc/BtOk"],
+	"login_cancel": ["LoginStage/LO_BtLogExit", "Etc/BtCancel"],
+	"login_check": ["LoginStage/LO_Bt_IDCheck", "Etc/BtOk"],
+	"security_unlock": ["Dialog/2PW_BtUnlock", "Dialog/2PW_BtYES", "Etc/BtOk"],
+	"security_cancel": ["Dialog/2PW_BtNO", "Etc/BtCancel"],
+	# PrepareStage & Map Select
 	"prepare_start": ["Prepare/PRE_Bt_Start", "Prepare/PRE_Bt_Ready"],
 	"prepare_leave": ["GlobalUI/BtBack", "GlobalUI/BtExit"],
 	"prepare_map": ["Prepare/PRE_Bt_Selectmap", "Prepare/Dlg_PRE-SelMap"],
-	# ShopStage
-	"shop_buy": ["Shop/btApply", "Shop/MarbleCoin_Bt_Ok"],
-	"shop_gift": ["GlobalUI/BtBasket", "Shop/btApply"],
+	"prepare_roominfo": ["Prepare/PRE_Bt_Roominfo", "Etc/BtOk"],
+	# ShopStage & Shop Dialogs
+	"shop_buy": ["Shop/S_BtBuy", "Shop/btApply", "Shop/MarbleCoin_Bt_Ok"],
+	"shop_gift": ["Dialog/Dlg_Btn_HooUDolfPresent", "GlobalUI/BtBasket", "Shop/btApply"],
 	"shop_rent": ["GlobalUI/BtCouponShop", "Shop/btApply"],
 	"shop_reset": ["Shop/btReset", "Shop/BtCancel"],
 	"shop_inven": ["GlobalUI/BtMyInfo", "GlobalUI/BtMyitem"],
 	"shop_special": ["GlobalUI/BtGachapon", "GlobalUI/BtUserMarket"],
 	"shop_pet": ["GlobalUI/BtMixItem", "GlobalUI/BtMagic"],
 	"shop_back": ["GlobalUI/BtBack", "Shop/BtCancel"],
+	"shop_magic_open": ["Dialog/Mix_BtMagicBox_00", "Shop/S_DlgBigLuckBox_BtBuy", "Etc/BtOk"],
+	"pet_feed": ["MyInfo/MP_Pet_feed", "MyInfo/MP_Pet_Feed_Short", "Etc/BtOk"],
+	"pet_upgrade": ["MyInfo/MP_Pet_Bt_Upgrade", "Shop/btApply"],
 	# Inventory / MyInfo
 	"inven_equip": ["Shop/btApply", "RPGMyInfo/RPG_MP_IcoEquip"],
 	"inven_unequip": ["Shop/btReset", "Shop/BtCancel"],
 	"inven_lock": ["Dialog/2PW_BtUnlock", "GlobalUI/BtMyitem"],
-	"inven_close": ["Couple/BtClose", "GlobalUI/BtBack"],
-	"common_close": ["Couple/BtClose", "GlobalUI/BtBack"],
-	# Game HUD
+	"inven_close": ["Etc/BtClose", "Couple/BtClose", "GlobalUI/BtBack"],
+	# Game HUD & Result & HiddenCatch & RPG
 	"game_exit": ["Game/BtExit", "GlobalUI/BtExit"],
 	"game_minimap": ["Game/Minimap_backGround", "Game/Bt_StunClear"],
+	"result_replay": ["Game/BT_RewChallenge", "Game/BT_RewChallenge_1P", "Etc/BtOk"],
+	"result_finish": ["Game/BT_RewFinish_1P", "Etc/BtClose", "GlobalUI/BtBack"],
+	"hc_start": ["HiddenCatch/HC_Bt_start", "HiddenCatch/Bt_Newstart", "Etc/BtOk"],
+	"hc_close": ["HiddenCatch/HC_Bt_Close", "HiddenCatch/Bt_close", "Etc/BtClose"],
+	"hc_map": ["HiddenCatch/Bt_map", "Prepare/PRE_Bt_Selectmap"],
+	"rpg_accept": ["RPG/RPG_BtQuest-Accept", "RPG/RPG_BtQuest-OK", "Etc/BtOk"],
+	"rpg_reward": ["RPG/RPG_BtQuest-Reward", "BnbNavi/SurpriseEvent_Bt_Reward", "Etc/BtComplete"],
+	"rpg_close": ["RPG/RPG_BtClose_Quest", "RPG/RPG_BtBack", "Etc/BtClose"],
 	# Social & Community Dialogs
 	"couple_close": ["Couple/BtClose", "Couple/CC_BtCancel"],
 	"couple_ok": ["Couple/CC_BtOk1", "Couple/CC_BtRequest"],
+	"couple_propose": ["Couple/CC_BtRequest", "Couple/CC_BtRequestCouple", "Couple/CC_BtOk1"],
+	"couple_breakup": ["Couple/CC_BtBreakUp", "Couple/CC_BtCancel"],
+	"couple_chat": ["Couple/CC_BtChat", "GlobalUI/BtMessenger"],
 	"guild_change": ["Guild/G_BtChange", "Guild/G_BtItemSlot"],
+	"guild_notice": ["MyInfo/MP_Btnoticewrit", "Guild/G_BtChange", "Etc/BtOk"],
+	"ranking_tab": ["BnbOlympic/Olympic_Bt_Ranking01", "BnbOlympic/Olympic_Bt_Ranking02"],
 	"exchange_ok": ["Exchange/Ex_BtConfirm", "Exchange/Ex_BtExchange"],
 	"exchange_cancel": ["Exchange/Ex_BtCancel", "Exchange/Ex_BtExchangeReject"],
 	"market_buy": ["UserMarket/UM_BtBuy", "MagicBookMarket/MagicBookMarket_BtPBuy"],
@@ -88,7 +121,7 @@ const DIALOG_BACKGROUNDS: Dictionary = {
 	"inventory": ["RPGMyInfo/RPG_MP_Stage", "MyInfo/Dlg_MI-Dialog", "Shop/Stage"],
 	"couple": ["Couple/CC_DlgPropose", "Couple/CC_DlgCoupleMessage", "MyInfo/Dlg_MI-Dialog"],
 	"guild": ["MyInfo/MP_Back_Guild", "MyInfo/Dlg_MI-Dialog"],
-	"exchange": ["Exchange/CAStage", "MyInfo/Dlg_MI-Dialog"],
+	"exchange": ["Exchange/Ex_DlgExchange", "Exchange/CAStage", "MyInfo/Dlg_MI-Dialog"],
 	"user_market": ["UserMarket/Stage", "Shop/Stage"],
 	"magic_book_market": ["MagicBookMarket/Stage", "Shop/Stage"],
 	"bnb_navi": ["BnbNavi/MainWnd_Img_BG", "BnbNavi/DailyQuest_Img_Bg"],
@@ -98,6 +131,17 @@ const DIALOG_BACKGROUNDS: Dictionary = {
 	"cahero": ["CAHero/Dlg_BG_Back01", "CAHero/Dlg_BG_Sky03"],
 	"olympic": ["BnbOlympic/Olympic_Back_01", "BnbOlympic/bnbOlympicStart"],
 	"notice": ["NoticeImg/Notice2PW", "MyInfo/Event_Back"],
+	"option": ["Etc/Dlg_Option", "MyInfo/Dlg_MI-Dialog"],
+	"pet": ["Dialog/Dlg_Petcarrier", "MyInfo/Dlg_MI-Dialog"],
+	"shop_buy": ["UserMarket/UM_DlgBuy", "MyInfo/Dlg_MI-Dialog"],
+	"result": ["AIBattle/Dlg_Result_Back", "MyInfo/Dlg_MI-Dialog"],
+	"map_select": ["Prepare/Dlg_PRE-SelMap_Renew", "Prepare/Dlg_PRE-SelMap"],
+	"ranking": ["FishingObjects/FishingRankingDlg", "MyInfo/Dlg_MI-Dialog"],
+	"quest": ["MyInfo/MP_Back_Event_Quest", "BnbNavi/DailyQuest_Img_Bg"],
+	"social": ["MyInfo/Dlg_MI-Dialog"],
+	"magic_box": ["MyInfo/Event_Back", "MyInfo/Dlg_MI-Dialog"],
+	"rpg": ["RPG/RPG_DlgPcRoomNew", "RPG/CAStage"],
+	"create_room": ["Lobby/Dlg_LB-NMCreate", "Lobby/Dlg_LB-MMCreate", "MyInfo/Dlg_MI-Dialog"],
 }
 
 
@@ -126,6 +170,26 @@ static func bind_button(
 		return false
 	var cands: Array = get_button_candidates(skin_key)
 	return btn.bind_sprite(img_lib, cands, btn.orig_pos, fallback_text, fallback_size, fallback_variant, apply_pos)
+
+
+static func bind_tree_buttons(root: Node, img_lib: CAImageLib, id_to_skin: Dictionary) -> int:
+	if root == null or img_lib == null:
+		return 0
+	var bound: int = 0
+	for child: Node in root.get_children():
+		if child is CACtrlButton:
+			var btn: CACtrlButton = child as CACtrlButton
+			var sk: String = ""
+			if id_to_skin.has(btn.control_id):
+				sk = str(id_to_skin[btn.control_id])
+			elif btn.control_id == 9999:
+				sk = "common_close"
+			if not sk.is_empty():
+				var lbl: String = btn.fallback_label if not btn.fallback_label.is_empty() else btn.text
+				if bind_button(btn, img_lib, sk, lbl, btn.custom_minimum_size, btn.fallback_variant, false):
+					bound += 1
+		bound += bind_tree_buttons(child, img_lib, id_to_skin)
+	return bound
 
 
 static func resolve_theme_preview(img_lib: CAImageLib, map_name: String) -> CAImageResource:

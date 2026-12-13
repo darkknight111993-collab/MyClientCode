@@ -46,6 +46,10 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 	])
 	if bg != null and bg.is_valid():
 		set_bg_image(bg)
+	CAUISkinRegistry.bind_tree_buttons(self, p_img_lib, {
+		2210: "security_unlock",
+		2211: "security_cancel",
+	})
 
 
 func open_mode(p_mode: int, prompt_text: String = "") -> void:

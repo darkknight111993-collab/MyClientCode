@@ -54,6 +54,11 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_CLAIM_QUEST: "rpg_reward",
+			CMD_EQUIP_TITLE: "inven_equip",
+			CMD_CLOSE: "rpg_close",
+		})
 	_refresh_lists()
 
 
@@ -174,8 +179,11 @@ func _on_command(cid: int) -> void:
 	elif cid == CMD_EQUIP_TITLE and not titles.is_empty():
 		for t: Dictionary in titles:
 			t["equipped"] = false
-		var sel: Dictionary = titles[clampi(selected_title_idx, 0, titles.size() - 1)]
+		var tidx: int = clampi(selected_title_idx, 0, titles.size() - 1)
+		var sel: Dictionary = titles[tidx]
 		sel["equipped"] = true
+		if ctx != null and ctx.profile_mgr != null:
+			ctx.profile_mgr.equipped_title_id = tidx + 1
 		_refresh_lists()
 		_set_status("Đã đeo danh hiệu: %s" % str(sel.get("name", "")))
 		title_equipped.emit(str(sel.get("id", "")), str(sel.get("name", "")))

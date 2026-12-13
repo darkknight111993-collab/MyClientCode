@@ -74,6 +74,10 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 		CAUISkinRegistry.bind_button(_btn_gift, img_lib, "shop_gift", "Tặng quà", Vector2(96.0, 28.0), "blue")
 		CAUISkinRegistry.bind_button(_btn_rent, img_lib, "shop_rent", "Thuê nhanh", Vector2(96.0, 28.0), "green")
 		CAUISkinRegistry.bind_button(_btn_reset, img_lib, "shop_reset", "Đặt lại mặc thử", Vector2(200.0, 26.0), "blue")
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_PREV_PAGE: "nav_prev",
+			CMD_NEXT_PAGE: "nav_next",
+		})
 	if ctx != null:
 		ctx.ensure_manifest_and_events_loaded()
 		ctx.ensure_shop_catalog_loaded()

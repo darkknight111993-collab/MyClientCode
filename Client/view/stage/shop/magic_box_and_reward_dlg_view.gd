@@ -64,6 +64,13 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_COMBINE: "shop_magic_open",
+			CMD_STRENGTHEN: "pet_upgrade",
+			CMD_OPEN_BOX: "shop_magic_open",
+			CMD_CLAIM_GIFT: "navi_reward",
+			CMD_CLOSE: "common_close",
+		})
 
 
 func open_dialog(tab_index: int = 0) -> void:

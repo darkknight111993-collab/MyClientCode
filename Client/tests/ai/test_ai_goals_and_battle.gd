@@ -190,6 +190,18 @@ func run() -> Array[String]:
 	var prep: PrepareStrategyAIBattle = PrepareStrategyAIBattle.new(7)
 	var setup: Dictionary = prep.prepare(0, "Village10", 3, 3)
 	_check(str(setup["map_name"]) == "Village10" and int(setup["bot_count"]) == 3, "PrepareStrategyAIBattle builds valid setup", failures)
+	for npc_v in (setup["npcs"] as Array):
+		var npc_cid: int = int((npc_v as Dictionary).get("char_id", -1))
+		_check(AIBattleUtil.is_selectable_ai_battle_npc(npc_cid), "AIBattleNpcSelector picks authentic selectable NPC IDs", failures)
+	_check(AIBattleUtil.get_season_unlock_lineup(AIBattleUtil.SEASON_GIRL_IDOL, 730) == [28, 29, 30, 31], "Season 2 Girl Idols lineup matches sub_96F4AE", failures)
+	_check(AIBattleUtil.get_season_unlock_lineup(AIBattleUtil.SEASON_BOY_IDOL, 2000) == [32, 33, 34, 35], "Season 3 Boy Idols lineup matches sub_96F4AE", failures)
+	_check(AIBattleUtil.is_special_entrance_event_npc(24) and AIBattleUtil.is_special_entrance_event_npc(25), "N05/N06 match sub_970EBC Event NPC check", failures)
+	_check(not AIBattleUtil.is_selectable_ai_battle_npc(24) and not AIBattleUtil.is_selectable_ai_battle_npc(36), "Event NPCs N05 and FatStalker are not selectable AI Battle bots", failures)
+	_check(AIBattleUtil.is_season2_stalker_or_santa(36) and AIBattleUtil.is_season2_stalker_or_santa(39), "N17 FatStalker and C15 Santa match Season 2 surprise Event NPCs", failures)
+	var n05_stats: Dictionary = AIBattleUtil.get_ai_battle_level_stats(24, 2)
+	_check(int(n05_stats.get("speed_max", 0)) == 9 and int(n05_stats.get("power_max", 0)) == 7 and int(n05_stats.get("bombs_max", 0)) == 9, "N05 stat table matches sub_96D11F (9/7/9)", failures)
+	var n07_stats: Dictionary = AIBattleUtil.get_ai_battle_level_stats(26, 2)
+	_check(int(n07_stats.get("speed_max", 0)) == 10 and int(n07_stats.get("power_max", 0)) == 10 and int(n07_stats.get("bombs_max", 0)) == 10, "N07 DarkHero stat table matches sub_96D11F (10/10/10)", failures)
 
 	grid.set_cell(2, 4, MapEnums.ETileType.TILE_GROUND)
 	var monster_ai: AIMonsterAdapter = AIMonsterAdapter.new(99, 8)

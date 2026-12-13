@@ -63,3 +63,174 @@ static func build_threat_set(bombs: Array[GOBomb], blasts: Array[Dictionary], gr
 				if grid != null and grid.is_box_blocked(nc, nr):
 					break
 	return threatened
+
+
+# ==============================================================================
+# Authentic ca.exe AI Battle Season Rosters (sub_96F4AE), Event NPC Classifiers
+# (sub_970EBC / CGOAIBattleBomber), and 8-Slot Stat Tables (sub_96D11F)
+# ==============================================================================
+
+const SEASON_CLASSIC_0: int = 0
+const SEASON_CLASSIC_1: int = 1
+const SEASON_GIRL_IDOL: int = 2
+const SEASON_BOY_IDOL: int = 3
+
+# Exact selectable AI Battle NPC IDs per season (sub_96F4AE + sub_5E86FC + dword_E34048).
+# NOTE: 24 (N05), 25 (N06), 26 (N07 DarkHero), 27 (N08 FortuneStar),
+#       36 (N17 FatStalker), 37 (N18 FighterOfLegend), 38 (N19 WhiteAngel),
+#       39 (C15 Santa) are NEVER selectable here — they are Event NPCs / CAHero bosses.
+const SEASON_SELECTABLE_NPCS: Dictionary = {
+	SEASON_CLASSIC_0: [20, 21, 22, 23],
+	SEASON_CLASSIC_1: [20, 21, 22, 23],
+	SEASON_GIRL_IDOL: [28, 29, 30, 31],
+	SEASON_BOY_IDOL: [32, 33, 34, 35],
+}
+
+# Exact point-threshold unlock lineups from sub_96F4AE (ca_part2.c:247299..247430).
+const SEASON_UNLOCK_TIERS: Dictionary = {
+	SEASON_CLASSIC_0: [
+		{"min_score": 0, "lineup": [20, 21, 20, 21]},
+		{"min_score": 1500, "lineup": [20, 21, 22, 21]},
+		{"min_score": 2500, "lineup": [20, 21, 22, 23]},
+	],
+	SEASON_CLASSIC_1: [
+		{"min_score": 0, "lineup": [20, 21, 20, 21]},
+		{"min_score": 500, "lineup": [20, 21, 22, 21]},
+		{"min_score": 1000, "lineup": [20, 21, 22, 23]},
+	],
+	SEASON_GIRL_IDOL: [
+		{"min_score": 0, "lineup": [28, 28, 28, 28]},
+		{"min_score": 30, "lineup": [28, 29, 28, 29]},
+		{"min_score": 230, "lineup": [28, 29, 30, 29]},
+		{"min_score": 730, "lineup": [28, 29, 30, 31]},
+	],
+	SEASON_BOY_IDOL: [
+		{"min_score": 0, "lineup": [32, 32, 32, 32]},
+		{"min_score": 400, "lineup": [32, 33, 32, 33]},
+		{"min_score": 1000, "lineup": [32, 33, 34, 33]},
+		{"min_score": 2000, "lineup": [32, 33, 34, 35]},
+	],
+}
+
+# Exact 8-slot stat table from sub_96D11F (ca_part2.c:246061..246868).
+# Each entry is [speed, power, bombs] matching sub_75864B(buf, speed, power, bombs)
+# as read by CGOAIBattleBomber (ca_part1.c:738456..738469):
+#   slot 0   -> init stats override when ai_level == 0
+#   slot 1..7 -> max stats override for ai_level == 0..6
+const AI_BATTLE_STAT_TABLE: Dictionary = {
+	20: [[3, 1, 1], [4, 2, 1], [6, 5, 5], [7, 6, 7], [8, 8, 9], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+	21: [[3, 2, 1], [3, 3, 1], [6, 5, 5], [7, 6, 7], [8, 8, 8], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+	22: [[3, 1, 1], [4, 2, 1], [7, 5, 5], [8, 6, 6], [9, 7, 8], [9, 9, 10], [9, 9, 10], [8, 6, 5]],
+	23: [[3, 2, 1], [3, 3, 1], [6, 5, 6], [7, 6, 8], [8, 7, 9], [9, 8, 10], [9, 8, 10], [7, 6, 7]],
+	24: [[6, 3, 3], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9]],
+	25: [[6, 3, 3], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9]],
+	26: [[7, 3, 3], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10]],
+	27: [[6, 3, 3], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9], [9, 7, 9]],
+	28: [[3, 1, 1], [4, 2, 1], [6, 5, 5], [7, 6, 7], [8, 8, 9], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+	29: [[3, 2, 1], [3, 3, 1], [6, 5, 5], [7, 6, 7], [8, 8, 8], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+	30: [[3, 1, 1], [4, 2, 1], [7, 5, 5], [8, 6, 6], [9, 7, 8], [9, 9, 10], [9, 9, 10], [8, 6, 5]],
+	31: [[3, 2, 1], [3, 3, 1], [6, 5, 6], [7, 6, 8], [8, 7, 9], [9, 8, 10], [9, 8, 10], [7, 6, 7]],
+	32: [[3, 1, 1], [4, 2, 1], [6, 5, 5], [7, 6, 7], [8, 8, 9], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+	33: [[3, 2, 1], [3, 3, 1], [6, 5, 5], [7, 6, 7], [8, 8, 8], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+	34: [[3, 1, 1], [4, 2, 1], [7, 5, 5], [8, 6, 6], [9, 7, 8], [9, 9, 10], [9, 9, 10], [8, 6, 5]],
+	35: [[3, 2, 1], [3, 3, 1], [6, 5, 6], [7, 6, 8], [8, 7, 9], [9, 8, 10], [9, 8, 10], [7, 6, 7]],
+	36: [[3, 2, 1], [3, 3, 1], [6, 5, 5], [7, 6, 7], [8, 8, 8], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+	37: [[5, 2, 2], [9, 8, 9], [9, 8, 9], [9, 8, 9], [9, 8, 9], [9, 8, 9], [9, 8, 9], [9, 8, 9]],
+	38: [[7, 3, 3], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10], [10, 10, 10]],
+	39: [[3, 2, 1], [3, 3, 1], [6, 5, 5], [7, 6, 7], [8, 8, 8], [9, 9, 10], [9, 9, 10], [7, 6, 6]],
+}
+
+
+# @orig_method: 0x0096F4AE CAIBattleUtil::InitSeasonConfig
+static func get_season_selectable_npcs(season: int) -> Array[int]:
+	var s: int = clampi(season, SEASON_CLASSIC_0, SEASON_BOY_IDOL)
+	var raw: Array = SEASON_SELECTABLE_NPCS.get(s, [20, 21, 22, 23])
+	var out: Array[int] = []
+	for cid in raw:
+		out.append(int(cid))
+	return out
+
+
+# @orig_method: 0x0096F4AE CAIBattleUtil::GetSeasonLineupForScore
+static func get_season_unlock_lineup(season: int, score: int = 9999) -> Array[int]:
+	var s: int = clampi(season, SEASON_CLASSIC_0, SEASON_BOY_IDOL)
+	var tiers: Array = SEASON_UNLOCK_TIERS.get(s, [])
+	var chosen: Array = [20, 21, 22, 23]
+	for entry in tiers:
+		if score >= int((entry as Dictionary).get("min_score", 0)):
+			chosen = (entry as Dictionary).get("lineup", chosen)
+	var out: Array[int] = []
+	for cid in chosen:
+		out.append(int(cid))
+	return out
+
+
+# @orig_method: 0x00970EBC IsEventNpcSpecialEntrance
+# Original check: (id >= 24 && id <= 25) || ((id == 26 || id == 27 || id == 37) && !is_special_region)
+# Triggers 75-tick STATE_START entrance (ca_part1.c:738319) and Event-NPC AI timer sub_788816 (ca_part1.c:750056).
+static func is_special_entrance_event_npc(char_id: int) -> bool:
+	return char_id == 24 or char_id == 25 or char_id == 26 or char_id == 27 or char_id == 37
+
+
+# Original AI Battle Season 2 surprise Event NPCs (ca_part1.c:735378..735384, 738406, 750056):
+#   36 = N17 FatStalker (Mèo Ú / Stalker, triggers AIGoalAvoidStalker & CGOAIBattleStartStalker)
+#   39 = C15 Santa (EventNpcSanta, triggers aGameSantaimg & CGOAIBattleStartStalker)
+static func is_season2_stalker_or_santa(char_id: int) -> bool:
+	return char_id == 36 or char_id == 39
+
+
+# Original core non-selectable Event NPCs with exclusive Hurrah state 15 (ca_part1.c:241530, 617823)
+# and state-0 reset override (ca_part1.c:738654).
+static func is_original_event_npc(char_id: int) -> bool:
+	return char_id == 24 or char_id == 25
+
+
+static func is_ai_battle_girl_idol(char_id: int) -> bool:
+	return char_id >= 28 and char_id <= 31
+
+
+static func is_ai_battle_boy_idol(char_id: int) -> bool:
+	return char_id >= 32 and char_id <= 35
+
+
+static func is_selectable_ai_battle_npc(char_id: int) -> bool:
+	return (char_id >= 20 and char_id <= 23) or (char_id >= 28 and char_id <= 35)
+
+
+# @orig_method: 0x0096D11F GetAIBattleNpcStatsTable
+static func get_ai_battle_level_stats(char_id: int, ai_level: int) -> Dictionary:
+	if not AI_BATTLE_STAT_TABLE.has(char_id):
+		return {}
+	var table: Array = AI_BATTLE_STAT_TABLE[char_id]
+	var lv: int = clampi(ai_level, 0, 6)
+	var init_slot: Array = table[0]
+	var max_slot: Array = table[lv + 1]
+	return {
+		"speed_init": int(init_slot[0]),
+		"power_init": int(init_slot[1]),
+		"bombs_init": int(init_slot[2]),
+		"speed_max": int(max_slot[0]),
+		"power_max": int(max_slot[1]),
+		"bombs_max": int(max_slot[2]),
+	}
+
+
+# @orig_method: 0x00786A14 CGOAIBattleBomber::ApplyAIBattleStats
+static func apply_ai_battle_stat_override(base_stats: Dictionary, char_id: int, ai_level: int) -> Dictionary:
+	var out: Dictionary = base_stats.duplicate()
+	var table_stats: Dictionary = get_ai_battle_level_stats(char_id, ai_level)
+	if table_stats.is_empty():
+		return out
+	var lv: int = clampi(ai_level, 0, 6)
+	if lv == 0:
+		out["speed_init"] = int(table_stats["speed_init"])
+		out["bombs_init"] = int(table_stats["bombs_init"])
+		out["power_init"] = int(table_stats["power_init"])
+	out["speed_max"] = int(table_stats["speed_max"])
+	out["bombs_max"] = int(table_stats["bombs_max"])
+	out["power_max"] = int(table_stats["power_max"])
+	out["speed_init"] = mini(int(out.get("speed_init", 5)), int(out["speed_max"]))
+	out["bombs_init"] = mini(int(out.get("bombs_init", 1)), int(out["bombs_max"]))
+	out["power_init"] = mini(int(out.get("power_init", 1)), int(out["power_max"]))
+	return out
+

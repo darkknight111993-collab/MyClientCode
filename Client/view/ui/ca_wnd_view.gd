@@ -40,9 +40,9 @@ func show_wnd(show: bool) -> void:
 	visible = show
 
 
-func set_bg_image(img: CAImageResource) -> void:
+func set_bg_image(img: CAImageResource, resize_to_image: bool = false) -> void:
 	bg_image = img
-	if img != null and img.is_valid():
+	if resize_to_image and img != null and img.is_valid():
 		var sz: Vector2 = img.get_frame_size(0)
 		if sz.x > 0.0 and sz.y > 0.0:
 			orig_size = sz
@@ -75,4 +75,5 @@ func _draw() -> void:
 	if bg_image != null and bg_image.is_valid():
 		var tex: Texture2D = bg_image.get_frame_texture(0)
 		if tex != null:
-			draw_texture_rect(tex, Rect2(Vector2.ZERO, tex.get_size()), false)
+			var draw_size: Vector2 = size if (size.x > 0.0 and size.y > 0.0) else tex.get_size()
+			draw_texture_rect(tex, Rect2(Vector2.ZERO, draw_size), false)

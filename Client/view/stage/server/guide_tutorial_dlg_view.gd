@@ -51,6 +51,10 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 	])
 	if bg != null and bg.is_valid():
 		set_bg_image(bg)
+	CAUISkinRegistry.bind_tree_buttons(self, p_img_lib, {
+		3281: "nav_prev",
+		3282: "nav_next",
+	})
 
 
 func open_dialog(start_page: int = 0) -> void:

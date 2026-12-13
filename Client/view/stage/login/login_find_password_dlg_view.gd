@@ -46,6 +46,10 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_FIND_OK: "login_ok",
+			CMD_FIND_CANCEL: "login_cancel",
+		})
 
 
 func open_dialog(prefill_id: String = "") -> void:

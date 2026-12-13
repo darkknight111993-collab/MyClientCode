@@ -49,6 +49,12 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_RESET_CARDS: "shop_reset",
+			CMD_CARE_CAT: "pet_feed",
+			CMD_CARE_DOG: "pet_feed",
+			CMD_CLOSE: "common_close",
+		})
 
 
 func open_minigame(tab_idx: int = 0) -> void:

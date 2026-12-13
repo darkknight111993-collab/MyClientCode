@@ -44,6 +44,12 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	_refresh_sprites()
+	if img_lib != null:
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			CMD_CHECK_ID: "login_check",
+			CMD_REGISTER_OK: "login_ok",
+			CMD_REGISTER_CANCEL: "login_cancel",
+		})
 
 
 func open_dialog() -> void:

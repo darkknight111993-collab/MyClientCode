@@ -414,10 +414,8 @@ static func make_dialog_header(title_text: String, on_close: Callable = Callable
 	style_label_title(lbl, 16, Color(1.0, 0.98, 0.85))
 	row.add_child(lbl)
 	if on_close.is_valid():
-		var btn_x := Button.new()
-		btn_x.text = "X"
-		btn_x.custom_minimum_size = Vector2(30.0, 26.0)
-		style_button(btn_x, "red")
+		var btn_x := CACtrlButton.new(9999)
+		btn_x.bind_sprite(null, [], Vector2.ZERO, "X", Vector2(30.0, 26.0), "red", false)
 		btn_x.pressed.connect(on_close)
 		row.add_child(btn_x)
 	return hdr

@@ -14,6 +14,8 @@ var sprite_res: CAImageResource = null
 var has_orig_sprite: bool = false
 var _frame0_offset: Vector2 = Vector2.ZERO
 var click_sound_wave: String = "Bt_p_Default"
+var fallback_variant: String = "blue"
+var fallback_label: String = ""
 
 
 func _init(p_id: int = 0, p_pos: Vector2 = Vector2.ZERO) -> void:
@@ -46,10 +48,13 @@ func bind_sprite(
 	p_orig_pos: Vector2,
 	fallback_text: String,
 	fallback_size: Vector2 = Vector2(98.0, 30.0),
-	fallback_variant: String = "blue",
+	p_fallback_variant: String = "blue",
 	apply_pos: bool = true
 ) -> bool:
 	orig_pos = p_orig_pos
+	fallback_variant = p_fallback_variant
+	if not fallback_text.is_empty():
+		fallback_label = fallback_text
 	sprite_res = img_lib.load_sprite_candidates(candidates) if img_lib != null else null
 	if sprite_res != null and sprite_res.is_valid():
 		has_orig_sprite = true
@@ -60,6 +65,8 @@ func bind_sprite(
 		_frame0_offset = sprite_res.get_frame_offset(0)
 
 		text = ""
+		if tooltip_text.is_empty() and not fallback_label.is_empty():
+			tooltip_text = fallback_label
 		flat = false
 		add_theme_stylebox_override("normal", _make_tex_sb(tex0))
 		add_theme_stylebox_override("hover", _make_tex_sb(tex1))
@@ -77,10 +84,10 @@ func bind_sprite(
 
 	has_orig_sprite = false
 	_frame0_offset = Vector2.ZERO
-	text = fallback_text
+	text = fallback_label if fallback_text.is_empty() else fallback_text
 	custom_minimum_size = fallback_size
 	size = fallback_size
-	CAOrigUI.style_button(self, fallback_variant)
+	CAOrigUI.style_button(self, p_fallback_variant)
 	if apply_pos:
 		position = orig_pos
 	return false
