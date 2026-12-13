@@ -3,57 +3,84 @@
 class_name LoginRegisterDlgView
 extends CAUIPanel
 
-# Authentic Crazy Arcade New Account Registration Dialog mirroring CNewUserDlg (ca_part1.c:469113-470136):
-#   - Account ID + Duplicate Check button
-#   - Password + Confirm Password
-#   - Display Nickname + Email / Recovery Hint
-#   - Agreement checkbox + Confirm / Cancel buttons (registers live local account into ctx.mock_accounts)
+# Authentic Crazy Arcade New Account Registration Dialog mirroring CNewUserDlg (ca_part1.c:468967-469966):
+#   - Background: LoginStage/Dlg_LO-NewID (auto-sized to sprite & centered in 800x600)
+#   - OnDraw Labels: ID, Password, Confirm PW, Name, Gender (Male/Female), Email
+#   - CUIEdit 6000 @ (139, 75, 100, 12) max=12 (ID)
+#   - CUIButton 6001 @ (309, 71) -> LoginStage/LO_Bt_IDCheck (Duplicate Check)
+#   - CUIEdit 6002 @ (139, 102, 100, 12) max=8 secret=true (Password)
+#   - CUIEdit 6003 @ (139, 129, 100, 12) max=8 secret=true (Confirm PW)
+#   - CUIEdit 6004 @ (139, 156, 100, 12) max=12 (Display Name)
+#   - CUICheckBox 6008 @ (136, 182) & 6009 @ (262, 182) -> Etc/BtCheckBox (Gender Male / Female)
+#   - CUIEdit 6005 @ (139, 210, 100, 12) max=24 (Email)
+#   - CUICheckBox 6006 @ (265, 209) & 6007 @ (326, 209) -> Etc/BtCheckBox (Has Email / No Email)
+#   - CUIButton 6010 @ (98, 249) -> Etc/BtOk
+#   - CUIButton 2    @ (214, 249) -> Etc/BtCancel
 
 signal account_registered(account_id: String, password: String)
 signal dialog_closed
 
-const CMD_CHECK_ID: int = 2101
-const CMD_REGISTER_OK: int = 2102
-const CMD_REGISTER_CANCEL: int = 2103
+const CMD_CHECK_ID: int = 6001
+const CMD_REGISTER_OK: int = 6010
+const CMD_REGISTER_CANCEL: int = 2
+const FALLBACK_SIZE: Vector2 = Vector2(400.0, 296.0)
 
 var ctx: AppContext = null
 var img_lib: CAImageLib = null
+var has_bg_sprite: bool = false
+
+var _fallback_frame: PanelContainer = null
+var _lbl_id: CACtrlLabel = null
+var _lbl_pw: CACtrlLabel = null
+var _lbl_pw2: CACtrlLabel = null
+var _lbl_name: CACtrlLabel = null
+var _lbl_gender: CACtrlLabel = null
+var _lbl_male: CACtrlLabel = null
+var _lbl_female: CACtrlLabel = null
+var _lbl_email: CACtrlLabel = null
 
 var edit_id: CACtrlEdit = null
 var edit_pw: CACtrlEdit = null
 var edit_pw_confirm: CACtrlEdit = null
 var edit_nickname: CACtrlEdit = null
 var edit_email: CACtrlEdit = null
-var chk_agree: CACtrlToggle = null
+
+var chk_male: CACtrlToggle = null
+var chk_female: CACtrlToggle = null
+var chk_email_yes: CACtrlToggle = null
+var chk_email_no: CACtrlToggle = null
+
 var btn_check_id: CACtrlButton = null
 var btn_ok: CACtrlButton = null
 var btn_cancel: CACtrlButton = null
+
+var _status_panel: PanelContainer = null
 var _status_lbl: Label = null
 var _id_checked_ok: bool = false
+var _checked_id_value: String = ""
 
 
 func _init() -> void:
-	super._init(2100, Vector2(180.0, 96.0), Vector2(440.0, 392.0))
+	super._init(2100, _centered_pos(FALLBACK_SIZE), FALLBACK_SIZE)
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
 	command_received.connect(_on_command)
 
 
+static func _centered_pos(sz: Vector2) -> Vector2:
+	return ((Vector2(800.0, 600.0) - sz) * 0.5).round()
+
+
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	_refresh_sprites()
-	if img_lib != null:
-		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
-			CMD_CHECK_ID: "login_check",
-			CMD_REGISTER_OK: "login_ok",
-			CMD_REGISTER_CANCEL: "login_cancel",
-		})
 
 
 func open_dialog() -> void:
 	_id_checked_ok = false
+	_checked_id_value = ""
 	if edit_id != null:
 		edit_id.text = ""
 	if edit_pw != null:
@@ -64,11 +91,22 @@ func open_dialog() -> void:
 		edit_nickname.text = ""
 	if edit_email != null:
 		edit_email.text = ""
-	if chk_agree != null:
-		chk_agree.set_checked(true, false)
-	_set_status("Nhập thông tin để tạo tài khoản chơi cục bộ mới.", Color(0.14, 0.36, 0.68))
+		edit_email.editable = true
+	if chk_male != null:
+		chk_male.set_checked(false, false)
+	if chk_female != null:
+		chk_female.set_checked(false, false)
+	if chk_email_yes != null:
+		chk_email_yes.set_checked(false, false)
+	if chk_email_no != null:
+		chk_email_no.set_checked(true, false)
+	if edit_email != null:
+		edit_email.editable = false
+	_sync_button_states()
+	_set_status("Nhập ID (4-12 ký tự) rồi bấm Kiểm tra ID để bắt đầu.", Color(0.86, 0.96, 1.0))
 	visible = true
-	move_spring_to(Vector2(180.0, 96.0), Vector2(180.0, 68.0))
+	var target: Vector2 = _centered_pos(size)
+	move_spring_to(target, target + Vector2(0.0, -24.0))
 	if edit_id != null:
 		edit_id.grab_focus()
 
@@ -79,115 +117,382 @@ func close_dialog() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	# Fallback Boom-styled frame (ONLY visible when LoginStage/Dlg_LO-NewID is absent)
+	_fallback_frame = PanelContainer.new()
+	_fallback_frame.position = Vector2.ZERO
+	_fallback_frame.size = FALLBACK_SIZE
+	_fallback_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	CAOrigUI.style_dialog_panel(_fallback_frame)
+	add_child(_fallback_frame)
 
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	var fb_title := Label.new()
+	fb_title.text = "ĐĂNG KÝ TÀI KHOẢN"
+	fb_title.position = Vector2(18.0, 14.0)
+	fb_title.size = Vector2(FALLBACK_SIZE.x - 36.0, 26.0)
+	fb_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	CAOrigUI.style_label_title(fb_title, 15, Color(1.0, 0.94, 0.56))
+	_fallback_frame.add_child(fb_title)
 
-	vb.add_child(CAOrigUI.make_dialog_header("ĐĂNG KÝ TÀI KHOẢN MỚI (CNewUserDlg)", Callable(self, "close_dialog")))
+	# Original OnDraw Labels (sub_640309 ca_part1.c:469406-469541)
+	_lbl_id = _make_left_label("ID", 77.0)
+	_lbl_pw = _make_left_label("Mật khẩu", 104.0)
+	_lbl_pw2 = _make_left_label("Xác nhận MK", 131.0)
+	_lbl_name = _make_left_label("Tên", 158.0)
+	_lbl_gender = _make_left_label("Giới tính", 185.0)
+	_lbl_email = _make_left_label("Email", 212.0)
+	add_child(_lbl_id)
+	add_child(_lbl_pw)
+	add_child(_lbl_pw2)
+	add_child(_lbl_name)
+	add_child(_lbl_gender)
+	add_child(_lbl_email)
 
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
+	_lbl_male = _make_inline_label("Nam", Vector2(173.0, 185.0))
+	_lbl_female = _make_inline_label("Nữ", Vector2(300.0, 185.0))
+	add_child(_lbl_male)
+	add_child(_lbl_female)
 
-	var ivb := VBoxContainer.new()
-	ivb.add_theme_constant_override("separation", 7)
-	inner.add_child(ivb)
+	# 6000: ID Edit @ (139, 75, 100, 12) max=12
+	edit_id = CACtrlEdit.new(6000, 12, false)
+	edit_id.set_orig_rect(139.0, 75.0, 100.0, 12.0)
+	edit_id.text_changed.connect(_on_id_text_changed)
+	edit_id.text_submitted.connect(func(_t: String) -> void:
+		if not _id_checked_ok:
+			_on_command(CMD_CHECK_ID)
+		else:
+			_submit_register()
+	)
+	edit_id.nav_prev_requested.connect(_on_edit_nav_prev)
+	edit_id.nav_next_requested.connect(_on_edit_nav_next)
+	register_ctrl(6000, edit_id)
 
-	# Row 1: Account ID + Check button
-	var r_id := HBoxContainer.new()
-	r_id.add_theme_constant_override("separation", 6)
-	ivb.add_child(r_id)
-	r_id.add_child(_make_field_label("Tên đăng nhập:"))
-	edit_id = CACtrlEdit.new(2110, 20, false)
-	edit_id.placeholder_text = "vd: player01 (4-20 ký tự)"
-	edit_id.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	edit_id.custom_minimum_size = Vector2(0.0, 28.0)
-	edit_id.apply_orig_style(false, 12)
-	edit_id.text_changed.connect(func(_t: String) -> void: _id_checked_ok = false)
-	r_id.add_child(edit_id)
+	# 6001: Check ID Button @ (309, 71) -> LoginStage/LO_Bt_IDCheck
+	btn_check_id = CACtrlButton.new(CMD_CHECK_ID, Vector2(309.0, 71.0))
+	btn_check_id.bind_sprite(null, [], Vector2(309.0, 71.0), "Kiểm tra", Vector2(74.0, 22.0), "blue", true)
+	btn_check_id.enable_btn(false)
+	register_ctrl(CMD_CHECK_ID, btn_check_id)
 
-	btn_check_id = CACtrlButton.new(CMD_CHECK_ID, Vector2.ZERO)
-	btn_check_id.bind_sprite(null, [], Vector2.ZERO, "Kiểm tra", Vector2(82.0, 28.0), "blue", false)
-	btn_check_id.command_triggered.connect(_on_command)
-	r_id.add_child(btn_check_id)
+	# 6002: Password Edit @ (139, 102, 100, 12) max=8 secret=true
+	edit_pw = CACtrlEdit.new(6002, 8, true)
+	edit_pw.set_orig_rect(139.0, 102.0, 100.0, 12.0)
+	edit_pw.text_changed.connect(func(_t: String) -> void: _sync_button_states())
+	edit_pw.text_submitted.connect(func(_t: String) -> void: _submit_register())
+	edit_pw.nav_prev_requested.connect(_on_edit_nav_prev)
+	edit_pw.nav_next_requested.connect(_on_edit_nav_next)
+	register_ctrl(6002, edit_pw)
 
-	# Row 2: Password
-	edit_pw = _add_form_row(ivb, "Mật khẩu:", 2111, "Tối thiểu 4 ký tự", true)
-	# Row 3: Confirm Password
-	edit_pw_confirm = _add_form_row(ivb, "Nhập lại MK:", 2112, "Nhập lại mật khẩu", true)
-	# Row 4: Nickname
-	edit_nickname = _add_form_row(ivb, "Tên nhân vật:", 2113, "Tên hiển thị trong game", false)
-	# Row 5: Email / Recovery hint
-	edit_email = _add_form_row(ivb, "Email khôi phục:", 2114, "Dùng khi quên mật khẩu", false)
+	# 6003: Confirm Password Edit @ (139, 129, 100, 12) max=8 secret=true
+	edit_pw_confirm = CACtrlEdit.new(6003, 8, true)
+	edit_pw_confirm.set_orig_rect(139.0, 129.0, 100.0, 12.0)
+	edit_pw_confirm.text_changed.connect(func(_t: String) -> void: _sync_button_states())
+	edit_pw_confirm.text_submitted.connect(func(_t: String) -> void: _submit_register())
+	edit_pw_confirm.nav_prev_requested.connect(_on_edit_nav_prev)
+	edit_pw_confirm.nav_next_requested.connect(_on_edit_nav_next)
+	register_ctrl(6003, edit_pw_confirm)
 
-	chk_agree = CACtrlToggle.new(2115, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Tôi đồng ý với điều khoản trò chơi Boom Online", true)
-	ivb.add_child(chk_agree)
+	# 6004: Name Edit @ (139, 156, 100, 12) max=12
+	edit_nickname = CACtrlEdit.new(6004, 12, false)
+	edit_nickname.set_orig_rect(139.0, 156.0, 100.0, 12.0)
+	edit_nickname.text_changed.connect(func(_t: String) -> void: _sync_button_states())
+	edit_nickname.text_submitted.connect(func(_t: String) -> void: _submit_register())
+	edit_nickname.nav_prev_requested.connect(_on_edit_nav_prev)
+	edit_nickname.nav_next_requested.connect(_on_edit_nav_next)
+	register_ctrl(6004, edit_nickname)
+
+	# 6008 / 6009: Gender CheckBoxes @ (136, 182) & (262, 182) -> Etc/BtCheckBox
+	chk_male = CACtrlToggle.new(6008, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	chk_male.set_orig_pos(136.0, 182.0)
+	chk_male.toggled_state.connect(_on_male_toggled)
+	register_ctrl(6008, chk_male)
+
+	chk_female = CACtrlToggle.new(6009, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	chk_female.set_orig_pos(262.0, 182.0)
+	chk_female.toggled_state.connect(_on_female_toggled)
+	register_ctrl(6009, chk_female)
+
+	# 6005: Email Edit @ (139, 210, 100, 12) max=24
+	edit_email = CACtrlEdit.new(6005, 24, false)
+	edit_email.set_orig_rect(139.0, 210.0, 100.0, 12.0)
+	edit_email.text_changed.connect(_on_email_text_changed)
+	edit_email.text_submitted.connect(func(_t: String) -> void: _submit_register())
+	edit_email.nav_prev_requested.connect(_on_edit_nav_prev)
+	edit_email.nav_next_requested.connect(_on_edit_nav_next)
+	register_ctrl(6005, edit_email)
+
+	# 6006 / 6007: Email CheckBoxes @ (265, 209) & (326, 209) -> Etc/BtCheckBox
+	chk_email_yes = CACtrlToggle.new(6006, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Có", false)
+	chk_email_yes.set_orig_pos(265.0, 209.0)
+	chk_email_yes.tooltip_text = "Nhập địa chỉ Email"
+	chk_email_yes.toggled_state.connect(_on_email_yes_toggled)
+	register_ctrl(6006, chk_email_yes)
+
+	chk_email_no = CACtrlToggle.new(6007, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Không", true)
+	chk_email_no.set_orig_pos(326.0, 209.0)
+	chk_email_no.tooltip_text = "Không sử dụng Email"
+	chk_email_no.toggled_state.connect(_on_email_no_toggled)
+	register_ctrl(6007, chk_email_no)
+
+	# 6010: OK Button @ (98, 249) -> Etc/BtOk
+	btn_ok = CACtrlButton.new(CMD_REGISTER_OK, Vector2(98.0, 249.0))
+	btn_ok.bind_sprite(null, [], Vector2(98.0, 249.0), "Đồng ý", Vector2(96.0, 28.0), "gold", true)
+	btn_ok.enable_btn(false)
+	register_ctrl(CMD_REGISTER_OK, btn_ok)
+
+	# 2: Cancel Button @ (214, 249) -> Etc/BtCancel
+	btn_cancel = CACtrlButton.new(CMD_REGISTER_CANCEL, Vector2(214.0, 249.0))
+	btn_cancel.bind_sprite(null, [], Vector2(214.0, 249.0), "Hủy bỏ", Vector2(96.0, 28.0), "blue", true)
+	register_ctrl(CMD_REGISTER_CANCEL, btn_cancel)
+
+	# Compact feedback strip below dialog artwork (never overlaps Dlg_LO-NewID)
+	_status_panel = PanelContainer.new()
+	_status_panel.position = Vector2(0.0, FALLBACK_SIZE.y + 6.0)
+	_status_panel.size = Vector2(FALLBACK_SIZE.x, 38.0)
+	_status_panel.visible = false
+	_status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.16, 0.36, 0.92), Color(0.54, 0.86, 1.0), 8, 2, 10, 4, 3))
+	add_child(_status_panel)
 
 	_status_lbl = Label.new()
+	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.14, 0.36, 0.68))
-	ivb.add_child(_status_lbl)
+	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.86, 0.96, 1.0))
+	_status_panel.add_child(_status_lbl)
 
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 12)
-	vb.add_child(btn_row)
-
-	btn_ok = CACtrlButton.new(CMD_REGISTER_OK, Vector2.ZERO)
-	btn_ok.bind_sprite(null, [], Vector2.ZERO, "TẠO TÀI KHOẢN", Vector2(150.0, 32.0), "gold", false)
-	btn_ok.command_triggered.connect(_on_command)
-	btn_row.add_child(btn_ok)
-
-	btn_cancel = CACtrlButton.new(CMD_REGISTER_CANCEL, Vector2.ZERO)
-	btn_cancel.bind_sprite(null, [], Vector2.ZERO, "HỦY BỎ", Vector2(110.0, 32.0), "red", false)
-	btn_cancel.command_triggered.connect(_on_command)
-	btn_row.add_child(btn_cancel)
+	_apply_edit_styles(false)
 
 
-func _make_field_label(txt: String) -> Label:
-	var l := Label.new()
-	l.text = txt
-	l.custom_minimum_size = Vector2(108.0, 0.0)
-	CAOrigUI.style_label_body(l, 12, CAOrigUI.COL_TEXT_NAVY)
-	return l
+func _make_left_label(txt: String, y: float) -> CACtrlLabel:
+	var lbl := CACtrlLabel.new(0, txt, Vector2(14.0, y - 3.0))
+	lbl.size = Vector2(120.0, 18.0)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color8(119, 236, 255))
+	lbl.add_theme_color_override("font_outline_color", Color8(0, 86, 161))
+	lbl.add_theme_constant_override("outline_size", 3)
+	return lbl
 
 
-func _add_form_row(parent: VBoxContainer, lbl_txt: String, cid: int, ph: String, is_secret: bool) -> CACtrlEdit:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	parent.add_child(row)
-	row.add_child(_make_field_label(lbl_txt))
-	var ed := CACtrlEdit.new(cid, 32, is_secret)
-	ed.placeholder_text = ph
-	ed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ed.custom_minimum_size = Vector2(0.0, 28.0)
-	ed.apply_orig_style(false, 12)
-	row.add_child(ed)
-	return ed
+func _make_inline_label(txt: String, pos: Vector2) -> CACtrlLabel:
+	var lbl := CACtrlLabel.new(0, txt, Vector2(pos.x, pos.y - 3.0))
+	lbl.size = Vector2(56.0, 18.0)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color8(119, 236, 255))
+	lbl.add_theme_color_override("font_outline_color", Color8(0, 86, 161))
+	lbl.add_theme_constant_override("outline_size", 3)
+	return lbl
 
 
 func _refresh_sprites() -> void:
-	if img_lib == null:
+	has_bg_sprite = false
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates([
+			"LoginStage/Dlg_LO-NewID",
+		])
+		if bg != null and bg.is_valid():
+			set_bg_image(bg, true)
+			has_bg_sprite = true
+
+	if not has_bg_sprite:
+		set_bg_image(null, false)
+		orig_size = FALLBACK_SIZE
+		size = FALLBACK_SIZE
+
+	var centered: Vector2 = _centered_pos(size)
+	set_orig_pos(centered.x, centered.y)
+
+	if _fallback_frame != null:
+		_fallback_frame.visible = not has_bg_sprite
+		_fallback_frame.size = size
+	if _status_panel != null:
+		_status_panel.position = Vector2(0.0, size.y + 6.0)
+		_status_panel.size = Vector2(size.x, 38.0)
+
+	_apply_edit_styles(has_bg_sprite)
+
+	# Bind original button & checkbox sprites
+	if btn_check_id != null:
+		CAUISkinRegistry.bind_button(btn_check_id, img_lib, "login_check", "Kiểm tra", Vector2(74.0, 22.0), "blue", true)
+	if btn_ok != null:
+		CAUISkinRegistry.bind_button(btn_ok, img_lib, "common_ok", "Đồng ý", Vector2(96.0, 28.0), "gold", true)
+	if btn_cancel != null:
+		CAUISkinRegistry.bind_button(btn_cancel, img_lib, "common_cancel", "Hủy bỏ", Vector2(96.0, 28.0), "blue", true)
+
+	for chk: CACtrlToggle in [chk_male, chk_female]:
+		if chk != null:
+			chk.caption = ""
+			chk.bind_sprite(img_lib, ["Etc/BtCheckBox"])
+
+	if chk_email_yes != null:
+		chk_email_yes.caption = "" if has_bg_sprite else "Có"
+		chk_email_yes.bind_sprite(img_lib, ["Etc/BtCheckBox"])
+	if chk_email_no != null:
+		chk_email_no.caption = "" if has_bg_sprite else "Không"
+		chk_email_no.bind_sprite(img_lib, ["Etc/BtCheckBox"])
+
+	_sync_button_states()
+
+
+func _apply_edit_styles(transparent_over_sprite: bool) -> void:
+	for ed: CACtrlEdit in [edit_id, edit_pw, edit_pw_confirm, edit_nickname, edit_email]:
+		if ed != null:
+			ed.apply_orig_style(transparent_over_sprite, 11)
+			ed.add_theme_color_override("font_color", Color8(0, 58, 115))
+
+
+func _on_id_text_changed(new_text: String) -> void:
+	var clean: String = new_text.strip_edges()
+	if clean != _checked_id_value:
+		_id_checked_ok = false
+	_sync_button_states()
+
+
+func _on_email_text_changed(new_text: String) -> void:
+	if not new_text.strip_edges().is_empty():
+		if chk_email_yes != null and not chk_email_yes.checked:
+			chk_email_yes.set_checked(true, false)
+		if chk_email_no != null and chk_email_no.checked:
+			chk_email_no.set_checked(false, false)
+	_sync_button_states()
+
+
+func _on_male_toggled(is_on: bool) -> void:
+	if is_on and chk_female != null and chk_female.checked:
+		chk_female.set_checked(false, false)
+	_sync_button_states()
+
+
+func _on_female_toggled(is_on: bool) -> void:
+	if is_on and chk_male != null and chk_male.checked:
+		chk_male.set_checked(false, false)
+	_sync_button_states()
+
+
+func _on_email_yes_toggled(is_on: bool) -> void:
+	if is_on:
+		if chk_email_no != null:
+			chk_email_no.set_checked(false, false)
+		if edit_email != null:
+			edit_email.editable = true
+	else:
+		if chk_email_no != null and not chk_email_no.checked:
+			chk_email_no.set_checked(true, false)
+		if edit_email != null:
+			edit_email.text = ""
+			edit_email.editable = false
+	_sync_button_states()
+
+
+func _on_email_no_toggled(is_on: bool) -> void:
+	if is_on:
+		if chk_email_yes != null:
+			chk_email_yes.set_checked(false, false)
+		if edit_email != null:
+			edit_email.text = ""
+			edit_email.editable = false
+	else:
+		if chk_email_yes != null and not chk_email_yes.checked:
+			chk_email_yes.set_checked(true, false)
+		if edit_email != null:
+			edit_email.editable = true
+	_sync_button_states()
+
+
+func _is_valid_id_format(aid: String) -> bool:
+	if aid.length() < 4 or aid.length() > 12:
+		return false
+	for i in range(aid.length()):
+		var code: int = aid.unicode_at(i)
+		var is_num: bool = code >= 48 and code <= 57
+		var is_upper: bool = code >= 65 and code <= 90
+		var is_lower: bool = code >= 97 and code <= 122
+		var is_extra: bool = code == 95 or code == 45
+		if not (is_num or is_upper or is_lower or is_extra):
+			return false
+	return true
+
+
+func _is_form_valid() -> bool:
+	var aid: String = edit_id.text.strip_edges() if edit_id != null else ""
+	var pw: String = edit_pw.text if edit_pw != null else ""
+	var pw2: String = edit_pw_confirm.text if edit_pw_confirm != null else ""
+	var nick: String = edit_nickname.text.strip_edges() if edit_nickname != null else ""
+	var mail: String = edit_email.text.strip_edges() if edit_email != null else ""
+
+	if not _is_valid_id_format(aid):
+		return false
+	if pw.length() < 4 or pw.length() > 8:
+		return false
+	if pw.to_lower() == aid.to_lower():
+		return false
+	if pw != pw2:
+		return false
+	if nick.length() < 1 or nick.length() > 12:
+		return false
+	var has_gender: bool = (chk_male != null and chk_male.checked) or (chk_female != null and chk_female.checked)
+	if not has_gender:
+		return false
+	var has_yes: bool = chk_email_yes != null and chk_email_yes.checked
+	var has_no: bool = chk_email_no != null and chk_email_no.checked
+	if not (has_yes or has_no):
+		return false
+	if has_yes and mail.is_empty():
+		return false
+	return true
+
+
+func _sync_button_states() -> void:
+	var aid: String = edit_id.text.strip_edges() if edit_id != null else ""
+	if btn_check_id != null:
+		btn_check_id.enable_btn(_is_valid_id_format(aid) and not _id_checked_ok)
+	if btn_ok != null:
+		btn_ok.enable_btn(_id_checked_ok and _is_form_valid())
+
+
+func _get_edit_chain() -> Array[CACtrlEdit]:
+	var chain: Array[CACtrlEdit] = [edit_id, edit_pw, edit_pw_confirm, edit_nickname]
+	if edit_email != null and edit_email.editable:
+		chain.append(edit_email)
+	return chain
+
+
+func _on_edit_nav_next(source: CACtrlEdit) -> void:
+	var chain: Array[CACtrlEdit] = _get_edit_chain()
+	var idx: int = chain.find(source)
+	if idx >= 0:
+		var nxt: CACtrlEdit = chain[(idx + 1) % chain.size()]
+		if nxt != null:
+			nxt.grab_focus()
+
+
+func _on_edit_nav_prev(source: CACtrlEdit) -> void:
+	var chain: Array[CACtrlEdit] = _get_edit_chain()
+	var idx: int = chain.find(source)
+	if idx >= 0:
+		var prv: CACtrlEdit = chain[(idx - 1 + chain.size()) % chain.size()]
+		if prv != null:
+			prv.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
 		return
-	var bg: CAImageResource = img_lib.load_sprite_candidates([
-		"LoginStage/Dlg_LO-NewID",
-		"LoginStage/Dlg_LO-NewIDNxid",
-		"LoginStage/Dlg_LogNewId",
-	])
-	if bg != null and bg.is_valid():
-		set_bg_image(bg)
+	if event is InputEventKey:
+		var kev: InputEventKey = event as InputEventKey
+		if kev.pressed and not kev.echo and kev.keycode == KEY_ESCAPE:
+			close_dialog()
+			get_viewport().set_input_as_handled()
 
 
 func _set_status(msg: String, col: Color) -> void:
 	if _status_lbl != null:
 		_status_lbl.text = msg
 		_status_lbl.add_theme_color_override("font_color", col)
+	if _status_panel != null:
+		_status_panel.visible = not msg.is_empty()
 
 
 func _account_exists(aid: String) -> bool:
@@ -205,15 +510,20 @@ func _on_command(cid: int) -> void:
 		close_dialog()
 	elif cid == CMD_CHECK_ID:
 		var aid: String = edit_id.text.strip_edges() if edit_id != null else ""
-		if aid.length() < 4:
-			_set_status("Tên đăng nhập phải có ít nhất 4 ký tự.", Color(0.82, 0.16, 0.14))
+		if not _is_valid_id_format(aid):
+			_id_checked_ok = false
+			_set_status("ID phải dài 4-12 ký tự (chữ không dấu, số, '_' hoặc '-').", Color(1.0, 0.72, 0.66))
+			_sync_button_states()
 			return
 		if _account_exists(aid):
 			_id_checked_ok = false
-			_set_status("Tài khoản '%s' đã tồn tại. Hãy chọn tên khác." % aid, Color(0.82, 0.16, 0.14))
+			_checked_id_value = ""
+			_set_status("ID '%s' đã tồn tại. Vui lòng chọn ID khác." % aid, Color(1.0, 0.72, 0.66))
 		else:
 			_id_checked_ok = true
-			_set_status("Tên tài khoản '%s' hợp lệ, có thể đăng ký!" % aid, Color(0.10, 0.56, 0.18))
+			_checked_id_value = aid
+			_set_status("ID '%s' hợp lệ! Hãy điền đủ thông tin và nhấn Đồng ý." % aid, Color(0.68, 1.0, 0.74))
+		_sync_button_states()
 	elif cid == CMD_REGISTER_OK:
 		_submit_register()
 
@@ -225,23 +535,37 @@ func _submit_register() -> void:
 	var nick: String = edit_nickname.text.strip_edges() if edit_nickname != null else ""
 	var mail: String = edit_email.text.strip_edges() if edit_email != null else ""
 
-	if aid.length() < 4:
-		_set_status("Tên đăng nhập phải có ít nhất 4 ký tự.", Color(0.82, 0.16, 0.14))
+	if not _is_valid_id_format(aid):
+		_set_status("ID phải dài 4-12 ký tự (chữ, số, '_' hoặc '-').", Color(1.0, 0.72, 0.66))
+		return
+	if not _id_checked_ok or _checked_id_value != aid:
+		_set_status("Vui lòng nhấn Kiểm tra ID trước khi đăng ký.", Color(1.0, 0.88, 0.56))
 		return
 	if _account_exists(aid):
-		_set_status("Tài khoản '%s' đã tồn tại." % aid, Color(0.82, 0.16, 0.14))
+		_id_checked_ok = false
+		_sync_button_states()
+		_set_status("ID '%s' đã tồn tại." % aid, Color(1.0, 0.72, 0.66))
 		return
-	if pw.length() < 4:
-		_set_status("Mật khẩu phải có ít nhất 4 ký tự.", Color(0.82, 0.16, 0.14))
+	if pw.length() < 4 or pw.length() > 8:
+		_set_status("Mật khẩu phải dài từ 4 đến 8 ký tự.", Color(1.0, 0.72, 0.66))
+		return
+	if pw.to_lower() == aid.to_lower():
+		_set_status("Mật khẩu không được trùng với ID.", Color(1.0, 0.72, 0.66))
 		return
 	if pw != pw2:
-		_set_status("Mật khẩu nhập lại không khớp.", Color(0.82, 0.16, 0.14))
+		_set_status("Mật khẩu xác nhận không khớp.", Color(1.0, 0.72, 0.66))
 		return
-	if chk_agree != null and not chk_agree.checked:
-		_set_status("Vui lòng đồng ý với điều khoản trò chơi.", Color(0.82, 0.16, 0.14))
+	if nick.length() < 1 or nick.length() > 12:
+		_set_status("Vui lòng nhập Tên hiển thị (1-12 ký tự).", Color(1.0, 0.72, 0.66))
 		return
-	if nick.is_empty():
-		nick = aid
+	var is_male: bool = chk_male != null and chk_male.checked
+	var is_female: bool = chk_female != null and chk_female.checked
+	if not is_male and not is_female:
+		_set_status("Vui lòng chọn Giới tính (Nam hoặc Nữ).", Color(1.0, 0.72, 0.66))
+		return
+	if chk_email_yes != null and chk_email_yes.checked and mail.is_empty():
+		_set_status("Vui lòng nhập Email hoặc chọn Không dùng Email.", Color(1.0, 0.72, 0.66))
+		return
 
 	if ctx != null and ctx.mock_accounts != null:
 		var new_acc: Dictionary = {
@@ -249,6 +573,7 @@ func _submit_register() -> void:
 			"password": pw,
 			"nickname": nick,
 			"email": mail,
+			"gender": "male" if is_male else "female",
 			"role": "PLAYER",
 			"banned": false,
 			"test_scenario": "Tài khoản vừa đăng ký mới",

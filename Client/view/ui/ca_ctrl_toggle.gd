@@ -19,6 +19,8 @@ var group_id: int = 0
 var checked: bool = false
 var enabled: bool = true
 var caption: String = ""
+var orig_pos: Vector2 = Vector2.ZERO
+var _hovered: bool = false
 
 var sim_checkbox: UICheckBox = null
 var sim_radio: UIRadioButton = null
@@ -31,9 +33,39 @@ func _init(p_id: int = 0, p_mode: int = EToggleMode.MODE_CHECKBOX, p_caption: St
 	toggle_mode = p_mode
 	caption = p_caption
 	checked = p_checked
-	size = Vector2(maxf(24.0, float(p_caption.length()) * 7.5 + 26.0), 22.0)
-	custom_minimum_size = size
+	_sync_min_size()
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	mouse_entered.connect(func() -> void:
+		_hovered = true
+		queue_redraw()
+	)
+	mouse_exited.connect(func() -> void:
+		_hovered = false
+		queue_redraw()
+	)
+
+
+func set_orig_pos(x: float, y: float) -> void:
+	orig_pos = Vector2(x, y)
+	position = orig_pos
+
+
+func set_enabled(flag: bool) -> void:
+	enabled = flag
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if enabled else Control.CURSOR_ARROW
+	queue_redraw()
+
+
+func _sync_min_size() -> void:
+	var base_sz := Vector2(18.0, 18.0)
+	if sprite_res != null and sprite_res.is_valid():
+		var tsz: Vector2 = sprite_res.get_frame_size(0)
+		if tsz.x > 0.0 and tsz.y > 0.0:
+			base_sz = tsz
+	var cap_w: float = (float(caption.length()) * 7.5 + 8.0) if not caption.is_empty() else 0.0
+	var target := Vector2(maxf(base_sz.x, base_sz.x + cap_w), maxf(base_sz.y, 18.0))
+	size = target
+	custom_minimum_size = target
 
 
 func bind_sim_checkbox(p_sim: UICheckBox) -> void:
@@ -43,6 +75,7 @@ func bind_sim_checkbox(p_sim: UICheckBox) -> void:
 		caption = sim_checkbox.caption
 		checked = sim_checkbox.checked
 		enabled = sim_checkbox.enabled
+	_sync_min_size()
 	queue_redraw()
 
 
@@ -54,6 +87,7 @@ func bind_sim_radio(p_sim: UIRadioButton, peers: Array = []) -> void:
 		caption = sim_radio.label_text
 		checked = sim_radio.selected
 	set_radio_peers(peers)
+	_sync_min_size()
 	queue_redraw()
 
 
@@ -66,6 +100,7 @@ func set_radio_peers(peers: Array) -> void:
 
 func bind_sprite(img_lib: CAImageLib, candidates: Array) -> bool:
 	sprite_res = img_lib.load_sprite_candidates(candidates) if img_lib != null else null
+	_sync_min_size()
 	queue_redraw()
 	return sprite_res != null and sprite_res.is_valid()
 
@@ -103,16 +138,37 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func _resolve_sprite_frame() -> int:
+	if sprite_res == null or not sprite_res.is_valid():
+		return 0
+	var count: int = sprite_res.get_frame_count()
+	if count >= 5:
+		# CA CUICheckBox convention (sub_A7A0C5/sub_A7A0CC):
+		#   0..3 = Unchecked (normal, hover, pressed, disabled)
+		#   4..7 = Checked   (normal, hover, pressed, disabled)
+		var base: int = 4 if checked else 0
+		var sub: int = 0
+		if not enabled:
+			sub = 3
+		elif _hovered:
+			sub = 1
+		return mini(base + sub, count - 1)
+	if count >= 2:
+		return 1 if checked else 0
+	return 0
+
+
 func _draw() -> void:
 	var box_sz: float = 16.0
 	var box_y: float = (size.y - box_sz) * 0.5
 	var drawn_sprite: bool = false
 	if sprite_res != null and sprite_res.is_valid():
-		var fidx: int = (1 if checked else 0) if sprite_res.get_frame_count() > 1 else 0
+		var fidx: int = _resolve_sprite_frame()
 		var tex: Texture2D = sprite_res.get_frame_texture(fidx)
 		if tex != null:
 			var tsz: Vector2 = tex.get_size()
-			draw_texture_rect(tex, Rect2(Vector2(0.0, (size.y - tsz.y) * 0.5), tsz), false)
+			var off: Vector2 = sprite_res.get_frame_offset(fidx)
+			draw_texture_rect(tex, Rect2(Vector2(off.x, (size.y - tsz.y) * 0.5 + off.y), tsz), false)
 			box_sz = tsz.x
 			drawn_sprite = true
 
@@ -125,7 +181,7 @@ func _draw() -> void:
 				draw_circle(center, 4.0, Color(1.0, 0.68, 0.10))
 		else:
 			var br := Rect2(Vector2(0.0, box_y), Vector2(box_sz, box_sz))
-			draw_rect(br, Color(0.95, 0.98, 1.0), true)
+			draw_rect(br, Color(0.95, 0.98, 1.0) if enabled else Color(0.86, 0.89, 0.94), true)
 			draw_rect(br, Color(0.18, 0.46, 0.84), false, 2.0)
 			if checked:
 				draw_line(br.position + Vector2(3.0, 8.0), br.position + Vector2(7.0, 12.0), Color(0.08, 0.56, 0.16), 2.4)
