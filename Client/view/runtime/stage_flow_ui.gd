@@ -129,9 +129,15 @@ var _server_defs: Array[Dictionary] = [
 var _prepare_header_lbl: Label = null
 var _prepare_layout_host: VBoxContainer = null
 var _prepare_char_edit_slot: int = 0
+var _prepare_char_group: int = CharacterCatalog.GROUP_CORE
+var _prepare_char_page: int = 0
 var _prepare_char_toggle_row: HBoxContainer = null
 var _prepare_btn_pick_p1: Button = null
 var _prepare_btn_pick_p2: Button = null
+var _prepare_char_group_row: HBoxContainer = null
+var _prepare_char_group_btns: Array[Button] = []
+var _prepare_char_page_row: HBoxContainer = null
+var _prepare_char_page_lbl: Label = null
 var _prepare_char_grid: GridContainer = null
 var _prepare_char_desc_lbl: Label = null
 var _prepare_map_name_lbl: Label = null
@@ -718,11 +724,68 @@ func _build_prepare_screen() -> void:
 	)
 	_prepare_char_toggle_row.add_child(_prepare_btn_pick_p2)
 
+	_prepare_char_group_row = HBoxContainer.new()
+	_prepare_char_group_row.add_theme_constant_override("separation", 3)
+	ch_ivb.add_child(_prepare_char_group_row)
+	_prepare_char_group_btns.clear()
+	var group_labels: Array[String] = ["C00-C07", "C08-C18", "N01-B01"]
+	for gi in range(group_labels.size()):
+		var g_idx: int = gi
+		var gbtn := Button.new()
+		gbtn.text = group_labels[gi]
+		gbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gbtn.custom_minimum_size = Vector2(0.0, 22.0)
+		gbtn.pressed.connect(func() -> void:
+			_prepare_char_group = g_idx
+			_prepare_char_page = 0
+			if router != null and router.current_stage is PrepareStage:
+				_refresh_prepare_screen(router.current_stage as PrepareStage)
+		)
+		_prepare_char_group_row.add_child(gbtn)
+		_prepare_char_group_btns.append(gbtn)
+
 	_prepare_char_grid = GridContainer.new()
 	_prepare_char_grid.columns = 4
 	_prepare_char_grid.add_theme_constant_override("h_separation", 4)
 	_prepare_char_grid.add_theme_constant_override("v_separation", 4)
 	ch_ivb.add_child(_prepare_char_grid)
+
+	_prepare_char_page_row = HBoxContainer.new()
+	_prepare_char_page_row.add_theme_constant_override("separation", 4)
+	_prepare_char_page_row.visible = false
+	ch_ivb.add_child(_prepare_char_page_row)
+
+	var btn_prev_c := Button.new()
+	btn_prev_c.text = "◀ Trước"
+	btn_prev_c.custom_minimum_size = Vector2(64.0, 20.0)
+	CAOrigUI.style_button(btn_prev_c, "card")
+	btn_prev_c.add_theme_font_size_override("font_size", 9)
+	btn_prev_c.pressed.connect(func() -> void:
+		_prepare_char_page = maxi(0, _prepare_char_page - 1)
+		if router != null and router.current_stage is PrepareStage:
+			_refresh_prepare_screen(router.current_stage as PrepareStage)
+	)
+	_prepare_char_page_row.add_child(btn_prev_c)
+
+	_prepare_char_page_lbl = Label.new()
+	_prepare_char_page_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_prepare_char_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	CAOrigUI.style_label_body(_prepare_char_page_lbl, 10, CAOrigUI.COL_TEXT_NAVY)
+	_prepare_char_page_row.add_child(_prepare_char_page_lbl)
+
+	var btn_next_c := Button.new()
+	btn_next_c.text = "Sau ▶"
+	btn_next_c.custom_minimum_size = Vector2(64.0, 20.0)
+	CAOrigUI.style_button(btn_next_c, "card")
+	btn_next_c.add_theme_font_size_override("font_size", 9)
+	btn_next_c.pressed.connect(func() -> void:
+		var total_ids: Array[int] = CharacterCatalog.get_group_char_ids(_prepare_char_group)
+		var max_p: int = maxi(0, int((total_ids.size() - 1) / 8))
+		_prepare_char_page = mini(max_p, _prepare_char_page + 1)
+		if router != null and router.current_stage is PrepareStage:
+			_refresh_prepare_screen(router.current_stage as PrepareStage)
+	)
+	_prepare_char_page_row.add_child(btn_next_c)
 
 	_prepare_char_desc_lbl = Label.new()
 	_prepare_char_desc_lbl.custom_minimum_size = Vector2(0.0, 38.0)
@@ -1108,17 +1171,33 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			CAOrigUI.style_button(_prepare_btn_pick_p2, "gold" if _prepare_char_edit_slot == 1 else "card")
 			_prepare_btn_pick_p2.add_theme_font_size_override("font_size", 10)
 
+	# Style group switcher tabs (C00-C07 / C08-C18 / N01-N19 + Z01 + B01)
+	for gi in range(_prepare_char_group_btns.size()):
+		var gbtn: Button = _prepare_char_group_btns[gi]
+		CAOrigUI.style_button(gbtn, "gold" if gi == _prepare_char_group else "card")
+		gbtn.add_theme_font_size_override("font_size", 9)
+
 	# Rebuild 4x2 Character Selector Grid (edits P1 or P2 depending on toggle)
 	var active_char_id: int = ctx.selected_character_id_p2 if (is_2p and _prepare_char_edit_slot == 1) else ctx.selected_character_id
+	var group_ids: Array[int] = CharacterCatalog.get_group_char_ids(_prepare_char_group)
+	var total_pages: int = maxi(1, int((group_ids.size() + 7) / 8))
+	_prepare_char_page = clampi(_prepare_char_page, 0, total_pages - 1)
+	if _prepare_char_page_row != null:
+		_prepare_char_page_row.visible = (total_pages > 1)
+		if _prepare_char_page_lbl != null:
+			_prepare_char_page_lbl.text = "Trang %d/%d (%d NV)" % [_prepare_char_page + 1, total_pages, group_ids.size()]
+	var page_start: int = _prepare_char_page * 8
+	var page_end: int = mini(page_start + 8, group_ids.size())
 	_clear_children(_prepare_char_grid)
-	for cid: int in CHAR_IDS:
+	for idx in range(page_start, page_end):
+		var cid: int = group_ids[idx]
 		var c_id: int = cid
 		var selected: bool = (cid == active_char_id)
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(54.0, 44.0)
-		var short_name: String = CAOrigUI.get_char_vn_name(cid).split(" ")[0]
+		btn.custom_minimum_size = Vector2(54.0, 42.0)
+		var short_name: String = CAOrigUI.get_char_vn_name(cid).split(" ")[0] if cid <= 7 else CharacterCatalog.get_char_code(cid)
 		btn.text = ("★" if selected else "") + short_name
-		btn.tooltip_text = "%s — %s" % [CAOrigUI.get_char_vn_name(cid), CAOrigUI.get_char_vn_desc(cid)]
+		btn.tooltip_text = "%s (%s) — %s" % [CAOrigUI.get_char_vn_name(cid), CharacterCatalog.get_char_code(cid), CAOrigUI.get_char_vn_desc(cid)]
 		CAOrigUI.style_button(btn, "gold" if selected else "card", catalog, CAOrigUI.get_char_select_sprite(cid))
 		btn.add_theme_font_size_override("font_size", 10)
 		btn.pressed.connect(func() -> void:
@@ -1628,14 +1707,16 @@ func _build_prepare_layout_ai_battle(stage: PrepareStage) -> void:
 		cvb.add_theme_constant_override("separation", 2)
 		card.add_child(cvb)
 		if occ:
-			var cid: int = (ctx.selected_character_id + 4 + i) % CHAR_IDS.size()
+			var cid: int = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, i)
 			var cc := CenterContainer.new()
 			cc.add_child(CAOrigUI.create_char_portrait(cid, catalog, Vector2(40.0, 40.0)))
 			cvb.add_child(cc)
 			var nl := Label.new()
 			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			nl.text = "AI #%d (%s)" % [i + 1, CAOrigUI.get_char_vn_name(cid).split(" ")[0]]
-			CAOrigUI.style_label_body(nl, 10)
+			var name_parts: PackedStringArray = CAOrigUI.get_char_vn_name(cid).split("·")
+			var short_ai_name: String = name_parts[name_parts.size() - 1].strip_edges().left(11) if name_parts.size() > 0 else ""
+			nl.text = "%s (%s)" % [CharacterCatalog.get_char_code(cid), short_ai_name]
+			CAOrigUI.style_label_body(nl, 9)
 			cvb.add_child(nl)
 			if i == 0:
 				var rl := Label.new()

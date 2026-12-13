@@ -310,13 +310,16 @@ func _build_synth_state(state_name: String, sprite_rel: String, single_frame_onl
 
 
 func _try_synthesize_character_states(obj_name: String) -> Dictionary:
-	# Matches Character/C00_A..C40_A when fx/ObjectTable/ObjectTable/objecttable.json is not unpacked yet
-	if not obj_name.begins_with("Character/C"):
+	# Matches Character/C00_A..C18_A, Character/N01_A..N19_A, Character/Z01_A, Character/B01_A
+	if not obj_name.begins_with("Character/"):
 		return {}
 	var tail: String = obj_name.substr("Character/".length())
 	var us_idx: int = tail.find("_")
 	var ccode: String = tail.substr(0, us_idx) if us_idx > 0 else tail
-	if ccode.length() < 2 or not ccode.begins_with("C"):
+	if ccode.length() < 2:
+		return {}
+	var prefix_char: String = ccode.substr(0, 1)
+	if prefix_char != "C" and prefix_char != "N" and prefix_char != "B" and prefix_char != "Z":
 		return {}
 	var layer_suffix: String = "ALayerStatic"
 	if us_idx > 0 and us_idx + 1 < tail.length():
@@ -327,6 +330,8 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 	var probe_candidates: Array[String] = [
 		"Character/%s-WalkDown_%s" % [ccode, layer_suffix],
 		"Character/%s-WalkDown_ALayerStatic" % ccode,
+		"Character/%s-WalkingDown_%s" % [ccode, layer_suffix],
+		"Character/%s-WalkingDown_ALayerStatic" % ccode,
 		"Character/%s-Blink_ALayerStatic" % ccode,
 		"Character/%s-Portrait_ALayerStatic" % ccode,
 	]
@@ -359,36 +364,95 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 	# 4..7: Ride Left/Up/Right/Down
 	for di in range(4):
 		var dname: String = dirs[di]
-		states.append(resolve_state.call("%02d Ride%s" % [4 + di, dname], ["Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Ride%s_ALayerStatic" % [ccode, dname], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], false))
+		states.append(resolve_state.call("%02d Ride%s" % [4 + di, dname], [
+			"Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Ride%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
+		], false))
 	# 8..11: Stop Ride Left/Up/Right/Down (frame 0 hold)
 	for di in range(4):
 		var dname: String = dirs[di]
-		states.append(resolve_state.call("%02d StopRide%s" % [8 + di, dname], ["Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Ride%s_ALayerStatic" % [ccode, dname], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], true))
+		states.append(resolve_state.call("%02d StopRide%s" % [8 + di, dname], [
+			"Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Ride%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
+		], true))
 	# 12..15: Stop Left/Up/Right/Down (frame 0 hold)
 	for di in range(4):
 		var dname: String = dirs[di]
-		states.append(resolve_state.call("%02d Stop%s" % [12 + di, dname], ["Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], true))
-	# 16..19: Throw Left/Up/Right/Down
+		states.append(resolve_state.call("%02d Stop%s" % [12 + di, dname], [
+			"Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
+		], true))
+	# 16..19: Throw / Attack Left/Up/Right/Down (includes B01 AttackB_* and N18 AttackLayerStatic)
 	for di in range(4):
 		var dname: String = dirs[di]
-		states.append(resolve_state.call("%02d Throw%s" % [16 + di, dname], ["Character/%s-Throw_%s" % [ccode, layer_suffix], "Character/%s-Throw_ALayerStatic" % ccode, "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], false))
+		states.append(resolve_state.call("%02d Throw%s" % [16 + di, dname], [
+			"Character/%s-Throw_%s" % [ccode, layer_suffix],
+			"Character/%s-Throw_ALayerStatic" % ccode,
+			"Character/%s-AttackB_%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-AttackB_%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-AttackLayerStatic" % ccode,
+			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
+		], false))
 	# 20..23: Walk Left/Up/Right/Down
 	for di in range(4):
 		var dname: String = dirs[di]
-		states.append(resolve_state.call("%02d Walk%s" % [20 + di, dname], ["Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], false))
+		states.append(resolve_state.call("%02d Walk%s" % [20 + di, dname], [
+			"Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
+		], false))
 	# 24: Start, 25: LockedIn, 26: Release
-	states.append(resolve_state.call("24 Start", ["Character/%s-Start_%s" % [ccode, layer_suffix], "Character/%s-Start_ALayerStatic" % ccode], false))
-	states.append(resolve_state.call("25 LockedIn", ["Character/%s-FaintLayerStatic" % ccode, "Character/%s-Blink_ALayerStatic" % ccode], false))
-	states.append(resolve_state.call("26 Release", ["Character/%s-SlideJump_%s" % [ccode, layer_suffix], "Character/%s-SlideJump_ALayerStatic" % ccode], false))
+	states.append(resolve_state.call("24 Start", [
+		"Character/%s-Start_%s" % [ccode, layer_suffix],
+		"Character/%s-Start_ALayerStatic" % ccode,
+		"Character/%s-BeforeAttackB_ALayerStatic" % ccode,
+	], false))
+	states.append(resolve_state.call("25 LockedIn", [
+		"Character/%s-Locking_%s" % [ccode, layer_suffix],
+		"Character/%s-Locking_ALayerStatic" % ccode,
+		"Character/%s-FaintLayerStatic" % ccode,
+		"Character/%s-Blink_ALayerStatic" % ccode,
+	], false))
+	states.append(resolve_state.call("26 Release", [
+		"Character/%s-SlideJump_%s" % [ccode, layer_suffix],
+		"Character/%s-SlideJump_ALayerStatic" % ccode,
+		"Character/%s-Jump_Down_ALayerStatic" % ccode,
+	], false))
 	# 27..30: Slide, 31..34: Jump, 35..38: Drill, 39..42: SlideRide
 	for di in range(4):
-		states.append(resolve_state.call("%02d Slide%s" % [27 + di, dirs[di]], ["Character/%s-SlideJump_%s" % [ccode, layer_suffix], "Character/%s-SlideJump_ALayerStatic" % ccode], false))
+		var dname: String = dirs[di]
+		states.append(resolve_state.call("%02d Slide%s" % [27 + di, dname], [
+			"Character/%s-SlideJump_%s" % [ccode, layer_suffix],
+			"Character/%s-SlideJump_ALayerStatic" % ccode,
+			"Character/%s-Jump_%s_ALayerStatic" % [ccode, dname],
+		], false))
 	for di in range(4):
-		states.append(resolve_state.call("%02d Jump%s" % [31 + di, dirs[di]], ["Character/%s-SlideJump_%s" % [ccode, layer_suffix], "Character/%s-SlideJump_ALayerStatic" % ccode], false))
+		var dname: String = dirs[di]
+		states.append(resolve_state.call("%02d Jump%s" % [31 + di, dname], [
+			"Character/%s-Jump_%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Jump_%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-SlideJump_%s" % [ccode, layer_suffix],
+			"Character/%s-SlideJump_ALayerStatic" % ccode,
+		], false))
 	for di in range(4):
-		states.append(resolve_state.call("%02d Drill%s" % [35 + di, dirs[di]], ["Character/%s-Dril_%s" % [ccode, layer_suffix], "Character/%s-Dril_ALayerStatic" % ccode], false))
+		states.append(resolve_state.call("%02d Drill%s" % [35 + di, dirs[di]], [
+			"Character/%s-Dril_%s" % [ccode, layer_suffix],
+			"Character/%s-Dril_ALayerStatic" % ccode,
+			"Character/%s-AttackLayerStatic" % ccode,
+		], false))
 	for di in range(4):
-		states.append(resolve_state.call("%02d SlideRide%s" % [39 + di, dirs[di]], ["Character/%s-SlideRide_%s" % [ccode, layer_suffix], "Character/%s-SlideRide_ALayerStatic" % ccode], false))
+		states.append(resolve_state.call("%02d SlideRide%s" % [39 + di, dirs[di]], [
+			"Character/%s-SlideRide_%s" % [ccode, layer_suffix],
+			"Character/%s-SlideRide_ALayerStatic" % ccode,
+		], false))
 
 	return {
 		"table": "character_synth",

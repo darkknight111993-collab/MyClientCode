@@ -166,7 +166,7 @@ func rebuild_layers() -> void:
 		queue_redraw()
 		return
 
-	var ccode: String = "C%02d" % clampi(char_id, 0, 40)
+	var ccode: String = CharacterCatalog.get_char_code(char_id)
 	var face_key: String = facing_state if not facing_state.is_empty() else "Down"
 
 	# 1. Slot Background (emote/Slot/Slot01..07_*)
@@ -212,18 +212,21 @@ func rebuild_layers() -> void:
 		if b_res != null and b_res.is_valid():
 			_layers.append(_make_layer(back_slot, b_res, false))
 
-	# 4. Base character body sprite (real fx/manifest.json Character/C%02d-* & StaticChar/* paths)
+	# 4. Base character body sprite (real fx/manifest.json Character/C*, N*, Z*, B* & StaticChar/* paths)
 	var body_cands: Array[String] = []
 	if context_mode == EContextMode.MODE_MY_INFO:
 		body_cands.append("Character/%s-Portrait_ALayerStatic" % ccode)
 		body_cands.append("Character/%s-Blink_ALayerStatic" % ccode)
 		body_cands.append("Character/%s-WalkDown_ALayerStatic" % ccode)
+		body_cands.append("Character/%s-WalkingDown_ALayerStatic" % ccode)
 		body_cands.append("Character/%s-Hurrah_ALayerStatic" % ccode)
 		body_cands.append("StaticChar/%s_Normal" % ccode)
 		body_cands.append("StaticChar/%s" % ccode)
 	else:
 		body_cands.append("Character/%s-Walk%s_ALayerStatic" % [ccode, face_key])
+		body_cands.append("Character/%s-Walking%s_ALayerStatic" % [ccode, face_key])
 		body_cands.append("Character/%s-WalkDown_ALayerStatic" % ccode)
+		body_cands.append("Character/%s-WalkingDown_ALayerStatic" % ccode)
 		body_cands.append("Character/%s-Blink_ALayerStatic" % ccode)
 		body_cands.append("Character/%s-Portrait_ALayerStatic" % ccode)
 		body_cands.append("StaticChar/%s_Normal" % ccode)
@@ -237,7 +240,9 @@ func rebuild_layers() -> void:
 		"Character/%s-Portrait_ALayerAdjust" % ccode,
 		"Character/%s-Portrait_CLayerAdjust" % ccode,
 		"Character/%s-Walk%s_ALayerAdjust" % [ccode, face_key],
+		"Character/%s-Walking%s_ALayerAdjust" % [ccode, face_key],
 		"Character/%s-WalkDown_ALayerAdjust" % ccode,
+		"Character/%s-WalkingDown_ALayerAdjust" % ccode,
 	]
 	var adj_res: CAImageResource = img_lib.load_sprite_candidates(adj_cands)
 	if adj_res != null and adj_res.is_valid():
@@ -358,8 +363,8 @@ func _draw() -> void:
 		draw_arc(Vector2(cx, cy), rad, 0.0, TAU, 24, team_color, 2.5)
 		var font: Font = ThemeDB.fallback_font
 		if font != null:
-			var cname: String = CHAR_SPRITE_PREFIXES[clampi(char_id, 0, CHAR_SPRITE_PREFIXES.size() - 1)]
-			draw_string(font, Vector2(6.0, size.y - 10.0), cname, HORIZONTAL_ALIGNMENT_CENTER, size.x - 12.0, 12, Color(1.0, 0.98, 0.88))
+			var cname: String = CharacterCatalog.get_char_name_vn(char_id)
+			draw_string(font, Vector2(6.0, size.y - 10.0), cname, HORIZONTAL_ALIGNMENT_CENTER, size.x - 12.0, 11, Color(1.0, 0.98, 0.88))
 
 	# Fallback visual accents for equipped frame / id_deco / flag when PNGs are not unpacked yet
 	if not has_frame_tex:

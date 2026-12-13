@@ -57,32 +57,35 @@ static func ensure_locale_loaded() -> void:
 
 static func get_char_vn_name(char_id: int) -> String:
 	ensure_locale_loaded()
-	var code: String = "Character/C%02d" % char_id
+	var code: String = CharacterCatalog.get_bomber_attr_key(char_id)
 	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
 	if chars.has(code):
-		return str((chars[code] as Dictionary).get("name_vn", "C%02d" % char_id))
-	var fallback: Array[String] = ["Nhanh Nhẩu", "Mật Ngọt", "Bé Bỏng", "Đầu Đinh", "Mắt Xanh", "Mọt Sách", "Khò Khò", "Thịt Mỡ"]
-	if char_id >= 0 and char_id < fallback.size():
-		return fallback[char_id]
-	return "C%02d" % char_id
+		var loc_name: String = str((chars[code] as Dictionary).get("name_vn", ""))
+		if not loc_name.is_empty():
+			return loc_name
+	return CharacterCatalog.get_char_name_vn(char_id)
 
 
 static func get_char_vn_desc(char_id: int) -> String:
 	ensure_locale_loaded()
-	var code: String = "Character/C%02d" % char_id
+	var code: String = CharacterCatalog.get_bomber_attr_key(char_id)
 	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
 	if chars.has(code):
-		return str((chars[code] as Dictionary).get("desc_vn", ""))
-	return ""
+		var loc_desc: String = str((chars[code] as Dictionary).get("desc_vn", ""))
+		if not loc_desc.is_empty():
+			return loc_desc
+	return CharacterCatalog.get_char_desc_vn(char_id)
 
 
 static func get_char_select_sprite(char_id: int) -> String:
 	ensure_locale_loaded()
-	var code: String = "Character/C%02d" % char_id
+	var code: String = CharacterCatalog.get_bomber_attr_key(char_id)
 	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
 	if chars.has(code):
-		return str((chars[code] as Dictionary).get("select_sprite", ""))
-	return "Shop/S_SelChara%02d" % char_id
+		var loc_sel: String = str((chars[code] as Dictionary).get("select_sprite", ""))
+		if not loc_sel.is_empty():
+			return loc_sel
+	return CharacterCatalog.get_char_select_sprite(char_id)
 
 
 static func get_map_theme_key(map_name: String) -> String:
@@ -421,7 +424,9 @@ static func make_dialog_header(title_text: String, on_close: Callable = Callable
 
 
 static func get_char_accent_color(char_id: int) -> Color:
-	return CHAR_COLORS[clampi(char_id, 0, CHAR_COLORS.size() - 1)]
+	if char_id >= 0 and char_id < CHAR_COLORS.size():
+		return CHAR_COLORS[char_id]
+	return CharacterCatalog.get_char_accent_color(char_id)
 
 
 static func create_aquatic_backdrop(size_px: Vector2 = Vector2(800.0, 600.0)) -> Control:
@@ -457,12 +462,14 @@ static func create_aquatic_backdrop(size_px: Vector2 = Vector2(800.0, 600.0)) ->
 
 
 static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vector2 = Vector2(56.0, 56.0), loadout: Dictionary = {}) -> Control:
+	var ccode: String = CharacterCatalog.get_char_code(char_id)
 	var tex: Texture2D = null
 	for portrait_path: String in [
-		"Character/C%02d-Portrait_ALayerStatic" % char_id,
-		"Character/C%02d-Blink_ALayerStatic" % char_id,
-		"Character/C%02d-WalkDown_ALayerStatic" % char_id,
-		"Character/C%02d_Portrait_A" % char_id,
+		"Character/%s-Portrait_ALayerStatic" % ccode,
+		"Character/%s-Blink_ALayerStatic" % ccode,
+		"Character/%s-WalkDown_ALayerStatic" % ccode,
+		"Character/%s-WalkingDown_ALayerStatic" % ccode,
+		"Character/%s_Portrait_A" % ccode,
 		get_char_select_sprite(char_id),
 	]:
 		tex = try_load_orig_texture(catalog, portrait_path)

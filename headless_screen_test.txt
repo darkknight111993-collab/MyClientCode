@@ -1,4 +1,4 @@
-Timestamp: Fri 12/11/2026 20:38:40.65 
+Timestamp: Sun 12/13/2026 17:02:45.27 
 Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
 Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
  
@@ -12,160 +12,70 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 [SMOKE] === HEADLESS SCREEN WALK START ===
 [SMOKE][STEP 0] Boot & STAGE_LOGIN
-[SMOKE][PASS] MainRuntime nodes & controllers initialized
-[SMOKE][PASS] Initial screen is STAGE_LOGIN and visible
+[SMOKE][FAIL] MainRuntime missing core child/controller (ctx=<null> router=<null> ui=<null> meta=<null> gv=<null>)
 [SMOKE][STEP 1] Login -> STAGE_SELECT_SERVER
-[SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
 [SMOKE][STEP 2] Select Server -> STAGE_LOBBY & CreateRoom Modal
-[SMOKE][PASS] Transitioned to STAGE_LOBBY
-[SMOKE][PASS] CreateRoom modal opens
-[SMOKE][PASS] CreateRoom modal closes
 [SMOKE][STEP 3] Lobby -> STAGE_PREPARE & Modes + Map Modal
-[SMOKE][PASS] Transitioned to STAGE_PREPARE
-[SMOKE][PASS] MapSelect modal opens
-[SMOKE][PASS] MapSelect modal confirms & closes
-[SMOKE][PASS] PrepareStage layouts refreshed across Normal/Monster/AIBattle/Practice
 [SMOKE][STEP 4] MetaOverlayUI (5 Shop Tabs, Search, Buy, Inventory, Social, LAN)
-[SMOKE][PASS] MetaOverlayUI opened
-[SMOKE][INFO] Shop main tab 0 item count=46
-[SMOKE][INFO] Shop main tab 1 item count=150
-[SMOKE][INFO] Shop main tab 2 item count=63
-[SMOKE][INFO] Shop main tab 3 item count=326
-[SMOKE][INFO] Shop main tab 4 item count=845
-[SMOKE][FAIL] Shop search 'Vệt Cầu Vồng' returned 0 items
-[SMOKE][PASS] MetaOverlayUI cycled 4 tabs
-[SMOKE][PASS] MetaOverlayUI closed cleanly
 [SMOKE][STEP 5] STAGE_HIDDEN_CATCH_GAME
-[SMOKE][PASS] Entered STAGE_HIDDEN_CATCH_GAME
 [SMOKE][STEP 6] STAGE_GAME & GameStageView 30-tick Simulation
-[SMOKE][PASS] Match started (STAGE_GAME + active_match + GameStageView visible)
 [SMOKE][STEP 7] Back to Lobby + Additional StageRouter Stages
-[SMOKE][PASS] All secondary stages + ShopStageNew entered cleanly
-[SMOKE] === SUMMARY: passed=15 failed=2 elapsed_ms=3693 ===
+[SMOKE] === SUMMARY: passed=0 failed=1 elapsed_ms=339 ===
 
 --- STDERR ---
-SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[String]".
-   at: StageFlowUI._sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:108)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:447)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:449)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:451)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:455)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:480)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:3172)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:3199)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:3203)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/smoke_screen_walk.gd:0)
+ERROR: Failed to load script "res://tests/smoke_screen_walk.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not find type "CAFlagAudioPlayer" in the current scope.
+   at: GDScript::reload (res://view/runtime/main.gd:18)
    GDScript backtrace (most recent call first):
-       [0] _sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
-       [1] _build_login_screen (res://view/runtime/stage_flow_ui.gd:472)
-       [2] _ready (res://view/runtime/stage_flow_ui.gd:169)
-       [3] _ready (res://view/runtime/main.gd:63)
-WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_LogTable00/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_LogTable00/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
-   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Identifier "CAFlagAudioPlayer" not declared in the current scope.
+   at: GDScript::reload (res://view/runtime/main.gd:51)
    GDScript backtrace (most recent call first):
-       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
-       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
-       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
-       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
-       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
-       [5] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:659)
-       [6] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
-       [7] _ready (res://view/runtime/main.gd:64)
-WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogPw/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogPW/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
-   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "manifest_indexer".
+   at: GDScript::reload (res://view/runtime/main.gd:106)
    GDScript backtrace (most recent call first):
-       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
-       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
-       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
-       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
-       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
-       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
-       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
-       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:693)
-       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
-       [9] _ready (res://view/runtime/main.gd:64)
-WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogNewId/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogNewId/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
-   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "bind_manifest_indexer".
+   at: GDScript::reload (res://view/runtime/main.gd:107)
    GDScript backtrace (most recent call first):
-       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
-       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
-       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
-       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
-       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
-       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
-       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
-       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:701)
-       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
-       [9] _ready (res://view/runtime/main.gd:64)
-WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogOk/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogOk/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
-   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "event_config".
+   at: GDScript::reload (res://view/runtime/main.gd:108)
    GDScript backtrace (most recent call first):
-       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
-       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
-       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
-       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
-       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
-       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
-       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
-       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:708)
-       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
-       [9] _ready (res://view/runtime/main.gd:64)
-WARNING: Case mismatch opening requested file 'res://Assets/fx/LoginStage/Lo_BtLogExit/sprite.json', stored as 'res://Assets/fx/LoginStage/LO_BtLogExit/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
-   at: open_internal (drivers/windows/file_access_windows.cpp:192)
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+ERROR: Failed to load script "res://view/runtime/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
    GDScript backtrace (most recent call first):
-       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
-       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
-       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
-       [3] get_sprite_frame_direct (res://view/catalog_db.gd:199)
-       [4] try_load_orig_visual (res://view/runtime/ca_orig_ui.gd:151)
-       [5] try_load_orig_visual_candidates (res://view/runtime/ca_orig_ui.gd:167)
-       [6] apply_orig_sprite_button (res://view/runtime/ca_orig_ui.gd:200)
-       [7] _refresh_login_assets (res://view/runtime/stage_flow_ui.gd:715)
-       [8] bind_runtime (res://view/runtime/stage_flow_ui.gd:198)
-       [9] _ready (res://view/runtime/main.gd:64)
-SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[String]".
-   at: StageFlowUI._sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
-   GDScript backtrace (most recent call first):
-       [0] _sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
-       [1] bind_runtime (res://view/runtime/stage_flow_ui.gd:200)
-       [2] _ready (res://view/runtime/main.gd:64)
-SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[String]".
-   at: StageFlowUI._sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
-   GDScript backtrace (most recent call first):
-       [0] _sync_login_mode_ui (res://view/runtime/stage_flow_ui.gd:796)
-       [1] refresh_for_stage (res://view/runtime/stage_flow_ui.gd:241)
-       [2] _on_stage_changed (res://view/runtime/main.gd:156)
-       [3] enter_stage (res://sim/runtime/stage_router.gd:98)
-       [4] _ready (res://view/runtime/main.gd:76)
-ERROR: [SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+ERROR: [SMOKE][FAIL] MainRuntime missing core child/controller (ctx=<null> router=<null> ui=<null> meta=<null> gv=<null>)
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _fail (res://tests/smoke_screen_walk.gd:62)
        [1] _check (res://tests/smoke_screen_walk.gd:70)
-       [2] _run_step (res://tests/smoke_screen_walk.gd:99)
+       [2] _run_step (res://tests/smoke_screen_walk.gd:83)
        [3] _process (res://tests/smoke_screen_walk.gd:49)
-ERROR: [SMOKE][FAIL] Shop search 'Vệt Cầu Vồng' returned 0 items
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] _fail (res://tests/smoke_screen_walk.gd:62)
-       [1] _check (res://tests/smoke_screen_walk.gd:70)
-       [2] _run_step (res://tests/smoke_screen_walk.gd:158)
-       [3] _process (res://tests/smoke_screen_walk.gd:49)
-WARNING: Case mismatch opening requested file 'res://Assets/fx/Tile04/chest03/sprite.json', stored as 'res://Assets/fx/Tile04/Chest03/sprite.json' in the filesystem. This file will not open when exported to other case-sensitive platforms.
-   at: open_internal (drivers/windows/file_access_windows.cpp:192)
-   GDScript backtrace (most recent call first):
-       [0] _try_load_sprite_dir (res://view/catalog_db.gd:282)
-       [1] _get_sprite_meta (res://view/catalog_db.gd:255)
-       [2] _load_sprite_frame (res://view/catalog_db.gd:221)
-       [3] get_frame_visual (res://view/catalog_db.gd:193)
-       [4] get_default_visual (res://view/catalog_db.gd:175)
-       [5] _create_tile_visual (res://view/runtime/game_stage_view.gd:413)
-       [6] _rebuild_scene_nodes (res://view/runtime/game_stage_view.gd:386)
-       [7] bind_match (res://view/runtime/game_stage_view.gd:262)
-       [8] _start_selected_match (res://view/runtime/main.gd:193)
-       [9] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2750)
-       [10] _run_step (res://tests/smoke_screen_walk.gd:187)
-       [11] _process (res://tests/smoke_screen_walk.gd:49)
-SCRIPT ERROR: Invalid access to property or key 'tick_count' on a base object of type 'RefCounted (MatchController)'.
-   at: _run_step (res://tests/smoke_screen_walk.gd:205)
-   GDScript backtrace (most recent call first):
-       [0] _run_step (res://tests/smoke_screen_walk.gd:205)
-       [1] _process (res://tests/smoke_screen_walk.gd:49)
-WARNING: 118 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 26 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)
 
 [EXIT_CODE] 2. Smoke Screen Walk (res://tests/smoke_screen_walk.gd) => 
 
@@ -189,23 +99,12 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [PASS] TestHudAndBattleFx
 [PASS] TestMonstersBossesAndSkills
 [PASS] TestSpecialGameModes
-[FAIL] Privileged match completion should credit multiplied Lucci and EXP
+[FAIL] AvatarContextGame should detect 3-piece set aura
+[FAIL] GOAvatar should build 3 layer templates
+[FAIL] Slot decorator and viewer strategy should report set aura
 [PASS] TestLobbyLadderSquare
 [PASS] TestGuildQuestSocial
-[FAIL] Picking up AirshipBroken mounts broken airship
-[FAIL] Spanner repairs AirshipBroken into full-speed Airship
-[FAIL] Can upgrades Turtle0 into fast Turtle1
-[FAIL] Motor upgrades RailCar with turbo boost
-[FAIL] Water blast dismounts ship safely instead of trapping bomber
-[FAIL] Spring launches bomber 2 tiles right
-[FAIL] Bomber lands cleanly at spring target cell (6,5)
-[FAIL] Drill destroys box directly ahead
-[FAIL] Dart launches GODart projectile
-[FAIL] Dart hits and detonates bomb along its trajectory
-[FAIL] AutoShield automatically consumes charge and blocks water blast
-[FAIL] MonsterStop freezes monsters
-[FAIL] Scanner activates radar reveal
-[FAIL] FastCast activates quick fuse buff
+[PASS] TestThreePhasesE2E
 [PASS] TestSpecialTiles
 [PASS] TestGOTile
 [PASS] TestGOTileFixed
@@ -259,69 +158,291 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [PASS] TestUIFramework
 
 --- STDERR ---
-ERROR: [FAIL] Privileged match completion should credit multiplied Lucci and EXP
+SCRIPT ERROR: Parse Error: Could not find type "ManifestAssetIndexer" in the current scope.
+   at: GDScript::reload (res://sim/runtime/app_context.gd:38)
+SCRIPT ERROR: Parse Error: Could not find type "EventConfigManager" in the current scope.
+   at: GDScript::reload (res://sim/runtime/app_context.gd:39)
+SCRIPT ERROR: Parse Error: Identifier "ManifestAssetIndexer" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/app_context.gd:323)
+SCRIPT ERROR: Parse Error: Identifier "EventConfigManager" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/app_context.gd:327)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "hydrate_from_manifest".
+   at: GDScript::reload (res://sim/runtime/app_context.gd:347)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:108)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:447)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:449)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:451)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:455)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:480)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:3172)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:3199)
+SCRIPT ERROR: Parse Error: Identifier "CharacterCatalog" not declared in the current scope.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:3203)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/runtime/stage_router.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/runtime/test_runtime_vertical_slice.gd:0)
+SCRIPT ERROR: Parse Error: Could not find type "ManifestAssetIndexer" in the current scope.
+   at: GDScript::reload (res://sim/runtime/cosmetic_registry.gd:308)
+SCRIPT ERROR: Parse Error: Could not find type "ManifestAssetIndexer" in the current scope.
+   at: GDScript::reload (res://sim/runtime/cosmetic_registry.gd:415)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/meta/inventory/shop_item.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/meta/inventory/item_inventory_new.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/hud/test_hud_and_battle_fx.gd:0)
+SCRIPT ERROR: Parse Error: Could not find type "ManifestAssetIndexer" in the current scope.
+   at: GDScript::reload (res://view/catalog_db.gd:14)
+SCRIPT ERROR: Parse Error: Could not find type "ManifestAssetIndexer" in the current scope.
+   at: GDScript::reload (res://view/catalog_db.gd:17)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/tile/go_tile_static_button_view.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/tile/test_go_tile_static_button.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/run_tests.gd:0)
+ERROR: Failed to load script "res://tests/run_tests.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestRuntimeVerticalSlice.run (res://tests/runtime/test_runtime_vertical_slice.gd:35)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/runtime/test_runtime_vertical_slice.gd:35)
+       [1] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function '_item_name_to_code' in base 'GDScript'.
+   at: TestHudAndBattleFx._test_coins_lucci_tiles_and_moving_fx (res://tests/hud/test_hud_and_battle_fx.gd:248)
+   GDScript backtrace (most recent call first):
+       [0] _test_coins_lucci_tiles_and_moving_fx (res://tests/hud/test_hud_and_battle_fx.gd:248)
+       [1] run (res://tests/hud/test_hud_and_battle_fx.gd:241)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestHudAndBattleFx._test_bomb_trap_interactions (res://tests/hud/test_hud_and_battle_fx.gd:328)
+   GDScript backtrace (most recent call first):
+       [0] _test_bomb_trap_interactions (res://tests/hud/test_hud_and_battle_fx.gd:328)
+       [1] run (res://tests/hud/test_hud_and_battle_fx.gd:242)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._test_confused_fight_and_match_controller (res://tests/modes/test_special_game_modes.gd:254)
+   GDScript backtrace (most recent call first):
+       [0] _test_confused_fight_and_match_controller (res://tests/modes/test_special_game_modes.gd:254)
+       [1] run (res://tests/modes/test_special_game_modes.gd:274)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'can_char_equip_item' in base 'GDScript'.
+   at: AvatarContextGame.apply_from_inventory (res://sim/meta/avatar/avatar_context_game.gd:42)
+   GDScript backtrace (most recent call first):
+       [0] apply_from_inventory (res://sim/meta/avatar/avatar_context_game.gd:42)
+       [1] _test_avatar_and_decorators (res://tests/meta/test_inventory_avatar_pet.gd:146)
+       [2] run (res://tests/meta/test_inventory_avatar_pet.gd:309)
+       [3] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestInventoryAvatarPet._test_pet_ai_effects_and_runtime (res://tests/meta/test_inventory_avatar_pet.gd:183)
+   GDScript backtrace (most recent call first):
+       [0] _test_pet_ai_effects_and_runtime (res://tests/meta/test_inventory_avatar_pet.gd:183)
+       [1] run (res://tests/meta/test_inventory_avatar_pet.gd:310)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestInventoryAvatarPet._test_shop_master_catalog_loading (res://tests/meta/test_inventory_avatar_pet.gd:230)
+   GDScript backtrace (most recent call first):
+       [0] _test_shop_master_catalog_loading (res://tests/meta/test_inventory_avatar_pet.gd:230)
+       [1] run (res://tests/meta/test_inventory_avatar_pet.gd:311)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestInventoryAvatarPet._test_privileges_and_shop_consumables_in_match (res://tests/meta/test_inventory_avatar_pet.gd:268)
+   GDScript backtrace (most recent call first):
+       [0] _test_privileges_and_shop_consumables_in_match (res://tests/meta/test_inventory_avatar_pet.gd:268)
+       [1] run (res://tests/meta/test_inventory_avatar_pet.gd:312)
+       [2] _init (res://tests/run_tests.gd:125)
+ERROR: [FAIL] AvatarContextGame should detect 3-piece set aura
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Picking up AirshipBroken mounts broken airship
+ERROR: [FAIL] GOAvatar should build 3 layer templates
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Spanner repairs AirshipBroken into full-speed Airship
+ERROR: [FAIL] Slot decorator and viewer strategy should report set aura
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Can upgrades Turtle0 into fast Turtle1
-   at: push_error (core/variant/variant_utility.cpp:1023)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestLobbyLadderSquare._test_ladder_square_and_runtime (res://tests/meta/test_lobby_ladder_square.gd:154)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Motor upgrades RailCar with turbo boost
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] _test_ladder_square_and_runtime (res://tests/meta/test_lobby_ladder_square.gd:154)
+       [1] run (res://tests/meta/test_lobby_ladder_square.gd:197)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestGuildQuestSocial._test_social_chat_progression_and_runtime (res://tests/meta/test_guild_quest_social.gd:196)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Water blast dismounts ship safely instead of trapping bomber
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] _test_social_chat_progression_and_runtime (res://tests/meta/test_guild_quest_social.gd:196)
+       [1] run (res://tests/meta/test_guild_quest_social.gd:212)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_phase1_vertical_slice_and_skill (res://tests/runtime/test_three_phases_e2e.gd:42)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Spring launches bomber 2 tiles right
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_phase1_vertical_slice_and_skill (res://tests/runtime/test_three_phases_e2e.gd:42)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:991)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:69)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Bomber lands cleanly at spring target cell (6,5)
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:69)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:992)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:109)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Drill destroys box directly ahead
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:109)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:993)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:159)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Dart launches GODart projectile
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:159)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:214)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Dart hits and detonates bomb along its trajectory
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:214)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:995)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:301)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] AutoShield automatically consumes charge and blocks water blast
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:301)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:996)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_bomb_kick_and_movable_box_push (res://tests/runtime/test_three_phases_e2e.gd:368)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] MonsterStop freezes monsters
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_bomb_kick_and_movable_box_push (res://tests/runtime/test_three_phases_e2e.gd:368)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_active_item_groups_and_mounts (res://tests/runtime/test_three_phases_e2e.gd:403)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] Scanner activates radar reveal
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_active_item_groups_and_mounts (res://tests/runtime/test_three_phases_e2e.gd:403)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:998)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_character_state_animations_and_effects (res://tests/runtime/test_three_phases_e2e.gd:505)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-ERROR: [FAIL] FastCast activates quick fuse buff
-   at: push_error (core/variant/variant_utility.cpp:1023)
+       [0] test_character_state_animations_and_effects (res://tests/runtime/test_three_phases_e2e.gd:505)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:999)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_field_items_devils_and_glove_throw (res://tests/runtime/test_three_phases_e2e.gd:614)
    GDScript backtrace (most recent call first):
-       [0] _init (res://tests/run_tests.gd:130)
-WARNING: 3278 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       [0] test_field_items_devils_and_glove_throw (res://tests/runtime/test_three_phases_e2e.gd:614)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1000)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:746)
+   GDScript backtrace (most recent call first):
+       [0] test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:746)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1001)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_mock_accounts_json_offline_flows (res://tests/runtime/test_three_phases_e2e.gd:852)
+   GDScript backtrace (most recent call first):
+       [0] test_mock_accounts_json_offline_flows (res://tests/runtime/test_three_phases_e2e.gd:852)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1002)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get_char_body_group' in base 'GDScript'.
+   at: TestThreePhasesE2E.test_cosmetics_frames_groups_shared_and_bomb_deco (res://tests/runtime/test_three_phases_e2e.gd:919)
+   GDScript backtrace (most recent call first):
+       [0] test_cosmetics_frames_groups_shared_and_bomb_deco (res://tests/runtime/test_three_phases_e2e.gd:919)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1003)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] _setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+       [1] _test_tile_info_52_byte_decoding (res://tests/runtime/test_special_tiles.gd:70)
+       [2] run (res://tests/runtime/test_special_tiles.gd:60)
+       [3] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid access to property or key 'tile_info_by_name' on a base object of type 'Nil'.
+   at: TestSpecialTiles._test_tile_info_52_byte_decoding (res://tests/runtime/test_special_tiles.gd:71)
+   GDScript backtrace (most recent call first):
+       [0] _test_tile_info_52_byte_decoding (res://tests/runtime/test_special_tiles.gd:71)
+       [1] run (res://tests/runtime/test_special_tiles.gd:60)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] _setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+       [1] _test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:88)
+       [2] run (res://tests/runtime/test_special_tiles.gd:61)
+       [3] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:98)
+   GDScript backtrace (most recent call first):
+       [0] _test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:98)
+       [1] run (res://tests/runtime/test_special_tiles.gd:61)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] _setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+       [1] _test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:136)
+       [2] run (res://tests/runtime/test_special_tiles.gd:62)
+       [3] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:146)
+   GDScript backtrace (most recent call first):
+       [0] _test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:146)
+       [1] run (res://tests/runtime/test_special_tiles.gd:62)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] _setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+       [1] _test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:180)
+       [2] run (res://tests/runtime/test_special_tiles.gd:63)
+       [3] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:193)
+   GDScript backtrace (most recent call first):
+       [0] _test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:193)
+       [1] run (res://tests/runtime/test_special_tiles.gd:63)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] _setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+       [1] _test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:228)
+       [2] run (res://tests/runtime/test_special_tiles.gd:64)
+       [3] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:239)
+   GDScript backtrace (most recent call first):
+       [0] _test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:239)
+       [1] run (res://tests/runtime/test_special_tiles.gd:64)
+       [2] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] _setup_ctx_with_xml (res://tests/runtime/test_special_tiles.gd:21)
+       [1] _test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:257)
+       [2] run (res://tests/runtime/test_special_tiles.gd:65)
+       [3] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialTiles._test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:274)
+   GDScript backtrace (most recent call first):
+       [0] _test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:274)
+       [1] run (res://tests/runtime/test_special_tiles.gd:65)
+       [2] _init (res://tests/run_tests.gd:125)
+WARNING: 289 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 127 resources still in use at exit (run with --verbose for details).
+ERROR: 69 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
 
 [EXIT_CODE] 3. Unit & Runtime Test Suite (res://tests/run_tests.gd) => 

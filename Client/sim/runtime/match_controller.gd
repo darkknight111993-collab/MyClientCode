@@ -105,7 +105,7 @@ static func _get_char_base_stats(char_id: int) -> Dictionary:
 									"power_init": int(cd.get("power_init", 1)),
 									"power_max": int(cd.get("power_max", 7)),
 								}
-	var key: String = "Character/C%02d" % maxi(0, char_id)
+	var key: String = CharacterCatalog.get_bomber_attr_key(char_id)
 	if _bomber_attr_by_name.has(key):
 		return _bomber_attr_by_name[key] as Dictionary
 	var fallback_idx: int = clampi(char_id, 0, CHAR_BASE_STATS.size() - 1)
@@ -417,6 +417,7 @@ func _spawn_bombers(bot_count: int) -> void:
 			if spawn_list.size() >= requested_players:
 				break
 	var total_players: int = mini(requested_players, spawn_list.size())
+	var ai_battle_enemy_idx: int = 0
 	for slot in range(total_players):
 		var sp: Vector2i = spawn_list[slot]
 		# Ensure spawn tile itself is clear so the bomber never spawns inside a wall/box.
@@ -437,14 +438,21 @@ func _spawn_bombers(bot_count: int) -> void:
 			b.team_color = ctx.room_slot_teams[slot]
 		else:
 			b.team_color = GameplayEnums.ETeamColor.TEAM_RED if slot == 0 else (GameplayEnums.ETeamColor.TEAM_BLUE + slot - 1)
+		var is_ai_battle_enemy: bool = (
+			is_ai_slot
+			and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE
+			and b.team_color == GameplayEnums.ETeamColor.TEAM_BLUE
+		)
 		if slot == 0:
-			b.char_id = ctx.selected_character_id
+			b.char_id = CharacterCatalog.normalize_char_id(ctx.selected_character_id)
 		elif is_local_p2:
-			b.char_id = ctx.selected_character_id_p2
+			b.char_id = CharacterCatalog.normalize_char_id(ctx.selected_character_id_p2)
+		elif is_ai_battle_enemy:
+			b.char_id = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, ai_battle_enemy_idx)
+			ai_battle_enemy_idx += 1
 		else:
 			b.char_id = (ctx.selected_character_id + slot) % CHAR_TEMPLATES.size()
-		var tpl_idx: int = clampi(b.char_id, 0, CHAR_TEMPLATES.size() - 1)
-		b.bind_template(CHAR_TEMPLATES[tpl_idx], -1, [])
+		b.bind_template(CharacterCatalog.get_template_name(b.char_id), -1, [])
 		var cstats: Dictionary = _get_char_base_stats(b.char_id)
 		var init_speed: int = int(cstats["speed_init"])
 		var max_speed: int = int(cstats["speed_max"])
@@ -467,7 +475,11 @@ func _spawn_bombers(bot_count: int) -> void:
 		b.set_tile_move_check_callback(Callable(self, "_can_bomber_cross_tile").bind(slot))
 		bombers.append(b)
 		item_belts.append(ActiveItemMan.new())
-		var label_name: String = ctx.player_name if slot == 0 else (ctx.player2_name if is_local_p2 else ("BOT%d" % (slot - 1 if is_2p else slot)))
+		var label_name: String = ctx.player_name if slot == 0 else (
+			ctx.player2_name if is_local_p2 else (
+				CharacterCatalog.get_char_name_vn(b.char_id) if is_ai_battle_enemy else ("BOT%d" % (slot - 1 if is_2p else slot))
+			)
+		)
 		bomber_stats.append({
 			"is_ai": is_ai_slot,
 			"is_human": not is_ai_slot,
@@ -3078,8 +3090,10 @@ func _init_special_mode() -> void:
 	match ctx.selected_game_mode:
 		GameplayEnums.EGameMode.MODE_ZOMBIE:
 			zombie_component.init_mode(bombers, 1 if bombers.size() > 1 else 0)
+			_sync_special_mode_character_forms()
 		GameplayEnums.EGameMode.MODE_IAM_BOSS:
 			iam_boss_component.init_mode(bombers, 1 if bombers.size() > 1 else 0, 10)
+			_sync_special_mode_character_forms()
 		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
 			snowball_component.enabled = true
 		GameplayEnums.EGameMode.MODE_CAPTAIN:
@@ -3149,10 +3163,51 @@ func _clear_cell_for_spawn(col: int, row: int) -> void:
 		tile_grid.destroy_box(col, row)
 
 
+func _apply_bomber_character_transform(slot: int, new_char_id: int) -> void:
+	if slot < 0 or slot >= bombers.size():
+		return
+	var b: GOBomber = bombers[slot]
+	if b == null:
+		return
+	var target_tpl: String = CharacterCatalog.get_template_name(new_char_id)
+	if b.char_id == new_char_id and b.template_name == target_tpl:
+		return
+	b.char_id = new_char_id
+	b.bind_template(target_tpl, -1, [])
+	var cstats: Dictionary = _get_char_base_stats(new_char_id)
+	var s_init: int = int(cstats.get("speed_init", b.base_speed))
+	var s_max: int = int(cstats.get("speed_max", b.speed_cap))
+	var b_init: int = int(cstats.get("bombs_init", 1))
+	var b_max: int = int(cstats.get("bombs_max", 8))
+	var p_init: int = int(cstats.get("power_init", 1))
+	var p_max: int = int(cstats.get("power_max", 7))
+	b.speed_cap = maxi(b.speed_cap, s_max)
+	b.base_speed = clampi(maxi(b.base_speed, s_init), 1, b.speed_cap)
+	if slot < bomber_stats.size():
+		var st: Dictionary = bomber_stats[slot]
+		st["max_bombs_cap"] = maxi(int(st.get("max_bombs_cap", b_max)), b_max)
+		st["max_bombs"] = clampi(maxi(int(st.get("max_bombs", b_init)), b_init), 1, int(st["max_bombs_cap"]))
+		st["max_power_cap"] = maxi(int(st.get("max_power_cap", p_max)), p_max)
+		st["bomb_power"] = clampi(maxi(int(st.get("bomb_power", p_init)), p_init), 1, int(st["max_power_cap"]))
+	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
+
+
+func _sync_special_mode_character_forms() -> void:
+	if zombie_component.enabled:
+		for i in range(bombers.size()):
+			if zombie_component.is_zombie(i):
+				_apply_bomber_character_transform(i, CharacterCatalog.CHAR_Z01)
+	elif iam_boss_component.enabled:
+		var bslot: int = iam_boss_component.boss_slot
+		if bslot >= 0 and bslot < bombers.size():
+			_apply_bomber_character_transform(bslot, CharacterCatalog.CHAR_B01)
+
+
 func _step_special_modes() -> void:
 	var mode_result: int = -1
 	if zombie_component.enabled:
 		mode_result = zombie_component.step_mode(bombers)
+		_sync_special_mode_character_forms()
 	elif gold_flag_component.enabled:
 		mode_result = gold_flag_component.step_flag(bombers)
 		for fslot_k in gold_flag_component.hold_ticks_by_slot.keys():

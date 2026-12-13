@@ -48,6 +48,7 @@ var _object_tile_names: Dictionary = {} # Vector2i -> String
 var _ground_nodes: Dictionary = {} # Vector2i -> Node2D
 var _ground_tile_names: Dictionary = {} # Vector2i -> String
 var _bomber_views: Array[GOBomberView] = []
+var _bomber_bound_templates: Dictionary = {} # slot -> String
 var _bomb_views: Dictionary = {} # instance_id -> GOBombView
 var _flame_views: Dictionary = {} # instance_id -> GameObjectView
 var _item_views: Dictionary = {} # instance_id -> GameObjectView
@@ -394,6 +395,7 @@ func _rebuild_scene_nodes() -> void:
 	_ground_nodes.clear()
 	_ground_tile_names.clear()
 	_bomber_views.clear()
+	_bomber_bound_templates.clear()
 	_bomb_views.clear()
 	_flame_views.clear()
 	_item_views.clear()
@@ -472,9 +474,11 @@ func _rebuild_scene_nodes() -> void:
 				_object_sprites[cp] = o_node
 				_object_tile_names[cp] = oname
 
-	for b: GOBomber in match_ctrl.bombers:
+	for bi in range(match_ctrl.bombers.size()):
+		var b: GOBomber = match_ctrl.bombers[bi]
 		if catalog != null and not b.template_name.is_empty():
 			catalog.bind_game_object(b, b.template_name)
+		_bomber_bound_templates[bi] = b.template_name
 		var bv := GOBomberView.new()
 		_entity_layer.add_child(bv)
 		bv.bind_bomber(b, catalog)
@@ -641,8 +645,13 @@ func sync_from_sim(elapsed_ms: int) -> void:
 					(gnode as Sprite2D).texture = gvis.get("texture", null) as Texture2D
 					(gnode as Sprite2D).offset = gvis.get("offset", Vector2.ZERO) as Vector2
 
-	# Sync bombers.
+	# Sync bombers (including live template rebinding for Zombie Z01 / IamBoss B01 transforms).
 	for i in range(mini(match_ctrl.bombers.size(), _bomber_views.size())):
+		var b_sim: GOBomber = match_ctrl.bombers[i]
+		if catalog != null and not b_sim.template_name.is_empty():
+			if str(_bomber_bound_templates.get(i, "")) != b_sim.template_name:
+				catalog.bind_game_object(b_sim, b_sim.template_name)
+				_bomber_bound_templates[i] = b_sim.template_name
 		var b_view: GOBomberView = _bomber_views[i]
 		b_view.is_ally_of_local_viewer = match_ctrl.is_slot_ally_of_local_viewer(i)
 		b_view.sync_from_sim(elapsed_ms)
