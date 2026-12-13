@@ -1,33 +1,49 @@
 === CLIENT RUNTIME LOG === 
-Timestamp: Sun 12/13/2026 20:27:19.65 
+Timestamp: Sun 12/13/2026 21:40:53.91 
 Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
 Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
  
+[start_client] Running --headless --import to refresh .godot cache... 
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (5 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | StageFlowUI[39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | LoginFindPasswordDlgView[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | LoginRegisterDlgView[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | SelectServerStageView[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | CACtrlToggle[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (8 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | cxuni.png[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | cxunibold.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | cxunibold_outline.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | cxunigulim.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | cxunigulimbold.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | cxunigulimbold_outline.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | cxunigulim_outline.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | cxuni_outline.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 610.91 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
 
 [LoginStageView] Assets/fx/LoginStage entries (26): CAStage, CAStage_LGU, Dlg_LO-NewID, Dlg_LO-NewIDNxid, Dlg_LO-PW, Dlg_LO-Wait, Dlg_LO-WaitingNumber, LO_Bt1P, LO_Bt2P, LO_BtLogExit, LO_BtLogNewId, LO_BtLogOk, LO_BtLogPW, LO_Bt_IDCheck, LO_LogTable00, LO_LogTable01, LO_SerDre, LO_SerDre2P, LO_SerHa, LO_SerHa2P, OneClick_Back, OneClick_Back_LGU, OneClick_Bt_1P, OneClick_Bt_1P_LGU, OneClick_Bt_2P, OneClick_Bt_2P_LGU
 [LoginStageView] BG loaded: path=LoginStage/CAStage disk=res://Assets/fx/LoginStage/CAStage size=(800.0, 600.0)
 [LoginStageView] Layout=Standard Table1P=res://Assets/fx/LoginStage/LO_LogTable00/sprite.json(size=(424.0, 137.0) off=(0.0, 0.0)) Table2P=res://Assets/fx/LoginStage/LO_LogTable01/sprite.json(size=(514.0, 137.0) off=(0.0, 0.0)) Guide2P=res://Assets/fx/OneClick/OneClick_Dlg_2PGuide/sprite.json
-WARNING: Invalid comment in Ogg Vorbis file "", should contain '=': "Sony Ogg Vorbis 1.0 Final".
-   at: maybe_update_info (modules/vorbis/audio_stream_ogg_vorbis.cpp:473)
-   GDScript backtrace (most recent call first):
-       [0] _load_audio_file_direct (res://view/runtime/audio_bridge.gd:141)
-       [1] _resolve_stream (res://view/runtime/audio_bridge.gd:175)
-       [2] _play_bgm_path (res://view/runtime/audio_bridge.gd:69)
-       [3] sync_audio (res://view/runtime/audio_bridge.gd:41)
-       [4] _process (res://view/runtime/main.gd:343)
-WARNING: Invalid comment in Ogg Vorbis file "", should contain '=': "Sony Ogg Vorbis 1.0 Final".
-   at: maybe_update_info (modules/vorbis/audio_stream_ogg_vorbis.cpp:473)
-   GDScript backtrace (most recent call first):
-       [0] _load_audio_file (res://view/runtime/ca_flag_audio_player.gd:264)
-       [1] _resolve_stream (res://view/runtime/ca_flag_audio_player.gd:253)
-       [2] play_sound_path (res://view/runtime/ca_flag_audio_player.gd:116)
-       [3] sync_audio (res://view/runtime/ca_flag_audio_player.gd:65)
-       [4] _process (res://view/runtime/main.gd:345)
-WARNING: 123 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 28 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)
  
 [EXIT_CODE] 0 
