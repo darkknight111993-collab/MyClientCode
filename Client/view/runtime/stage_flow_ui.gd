@@ -116,14 +116,40 @@ var _nick2_edit: LineEdit = null
 var _pass2_edit: LineEdit = null
 var _save_id_check: CheckBox = null
 
-# Select Server definitions
+# Select Server definitions (mirrors CSelectServerStage 5 tabs: Novice, Free, Ladder, Special, Event)
 var _server_selected_idx: int = 0
 var _server_defs: Array[Dictionary] = [
-	{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Kênh Tân Thủ 01", "sub": "Dành cho người mới bắt đầu - Tốc độ chuẩn", "users": 28, "max_users": 200},
-	{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Kênh Tự Do 01 (Cổ Điển)", "sub": "Tất cả chế độ PvP, Cướp Cờ, Zombie, Đội Trưởng", "users": 96, "max_users": 200},
-	{"id": 3, "channel_id": 3, "type": StageEnums.EChannelType.CHANNEL_LADDER, "sprite": "SelectServerStage/CH_ChBar_Ladder", "variant": "gold", "name": "Kênh Đấu Hạng (Ladder)", "sub": "Thi đấu tính điểm xếp hạng mùa giải", "users": 42, "max_users": 200},
-	{"id": 4, "channel_id": 4, "type": StageEnums.EChannelType.CHANNEL_SPECIAL, "sprite": "SelectServerStage/CH_ChBar_Special", "variant": "purple", "name": "Kênh Săn Boss / RPG Raid", "sub": "Săn Quái vật Mùa 1, Mùa 2 (Sand King), Đột kích RPG", "users": 64, "max_users": 200},
-	{"id": 5, "channel_id": 5, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Kênh Sự Kiện & Mạng LAN (UDP)", "sub": "Tổ chức phòng chơi mạng nội bộ UDP :27015", "users": 15, "max_users": 200},
+	# Tab 0: Novice (Tân Thủ)
+	{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 01", "sub": "Dành cho người mới bắt đầu - Tốc độ chuẩn", "users": 34, "max_users": 200, "has_square": true},
+	{"id": 102, "channel_id": 102, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 02", "sub": "Luyện tập cơ bản", "users": 18, "max_users": 200},
+	{"id": 103, "channel_id": 103, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 03", "sub": "Tốc độ chuẩn cho người mới", "users": 52, "max_users": 200},
+	{"id": 104, "channel_id": 104, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 04", "sub": "Tân thủ tự do", "users": 12, "max_users": 200},
+	# Tab 1: Free (Tự Do — 10 channels to exercise 2-page CH_Bt_ChNum pagination)
+	{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 01", "sub": "Tất cả chế độ PvP, Cướp Cờ, Zombie, Đội Trưởng", "users": 146, "max_users": 200, "has_square": true},
+	{"id": 202, "channel_id": 202, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 02", "sub": "Đấu tự do cổ điển", "users": 112, "max_users": 200, "has_square": true},
+	{"id": 203, "channel_id": 203, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 03", "sub": "Đấu tự do mọi cấp độ", "users": 84, "max_users": 200},
+	{"id": 204, "channel_id": 204, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 04", "sub": "Đấu tự do tốc độ cao", "users": 67, "max_users": 200},
+	{"id": 205, "channel_id": 205, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 05", "sub": "Đấu đội & Cướp cờ", "users": 91, "max_users": 200},
+	{"id": 206, "channel_id": 206, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 06", "sub": "Chế độ Zombie & Đội Trưởng", "users": 54, "max_users": 200},
+	{"id": 207, "channel_id": 207, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 07", "sub": "Phòng đấu cộng đồng", "users": 29, "max_users": 200},
+	{"id": 208, "channel_id": 208, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 08", "sub": "Phòng đấu cộng đồng", "users": 41, "max_users": 200},
+	{"id": 209, "channel_id": 209, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 09", "sub": "Phòng đấu cộng đồng", "users": 19, "max_users": 200},
+	{"id": 210, "channel_id": 210, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 10", "sub": "Phòng đấu cộng đồng", "users": 8, "max_users": 200},
+	# Tab 2: Ladder (Đấu Hạng)
+	{"id": 3, "channel_id": 3, "type": StageEnums.EChannelType.CHANNEL_LADDER, "sprite": "SelectServerStage/CH_ChBar_Ladder", "variant": "gold", "name": "Đấu Hạng 01", "sub": "Thi đấu tính điểm xếp hạng mùa giải", "users": 88, "max_users": 200},
+	{"id": 302, "channel_id": 302, "type": StageEnums.EChannelType.CHANNEL_LADDER, "sprite": "SelectServerStage/CH_ChBar_Ladder", "variant": "gold", "name": "Đấu Hạng 02", "sub": "Thi đấu xếp hạng đội", "users": 56, "max_users": 200},
+	{"id": 303, "channel_id": 303, "type": StageEnums.EChannelType.CHANNEL_LADDER, "sprite": "SelectServerStage/CH_ChBar_Ladder", "variant": "gold", "name": "Đấu Hạng Cao Thủ", "sub": "Dành cho cao thủ xếp hạng", "users": 124, "max_users": 200},
+	{"id": 304, "channel_id": 304, "type": StageEnums.EChannelType.CHANNEL_LADDER, "sprite": "SelectServerStage/CH_ChBar_Ladder", "variant": "gold", "name": "Đấu Hạng Tự Do", "sub": "Thi đấu giao hữu xếp hạng", "users": 32, "max_users": 200},
+	# Tab 3: Special (Săn Boss / RPG Raid)
+	{"id": 4, "channel_id": 4, "type": StageEnums.EChannelType.CHANNEL_SPECIAL, "sprite": "SelectServerStage/CH_ChBar_Special", "variant": "purple", "name": "Săn Boss 01", "sub": "Săn Quái vật Mùa 1, Mùa 2 (Sand King)", "users": 108, "max_users": 200},
+	{"id": 402, "channel_id": 402, "type": StageEnums.EChannelType.CHANNEL_SPECIAL, "sprite": "SelectServerStage/CH_ChBar_Special", "variant": "purple", "name": "Săn Boss 02", "sub": "Săn Boss & Đột kích nhóm", "users": 74, "max_users": 200},
+	{"id": 403, "channel_id": 403, "type": StageEnums.EChannelType.CHANNEL_SPECIAL, "sprite": "SelectServerStage/CH_ChBar_Special", "variant": "purple", "name": "RPG Đột Kích 01", "sub": "Kênh chuyên biệt chế độ RPG", "users": 132, "max_users": 200, "is_rpg": true},
+	{"id": 404, "channel_id": 404, "type": StageEnums.EChannelType.CHANNEL_SPECIAL, "sprite": "SelectServerStage/CH_ChBar_Special", "variant": "purple", "name": "RPG Đột Kích 02", "sub": "Kênh chuyên biệt chế độ RPG", "users": 63, "max_users": 200, "is_rpg": true},
+	# Tab 4: Event & LAN
+	{"id": 5, "channel_id": 5, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Sự Kiện 01", "sub": "Kênh sự kiện đặc biệt & giải đấu", "users": 95, "max_users": 200, "has_square": true},
+	{"id": 502, "channel_id": 502, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Sự Kiện 02", "sub": "Giải đấu cộng đồng", "users": 47, "max_users": 200},
+	{"id": 503, "channel_id": 503, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Mạng LAN UDP 01", "sub": "Tổ chức phòng chơi mạng nội bộ UDP :27015", "users": 15, "max_users": 200},
+	{"id": 504, "channel_id": 504, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Mạng LAN UDP 02", "sub": "Phòng chơi nội bộ tốc độ cao", "users": 6, "max_users": 200},
 ]
 
 # Prepare Room controls
