@@ -1,0 +1,916 @@
+{
+ "version": 1000,
+ "h1": 8,
+ "h2": 1,
+ "cols": 15,
+ "rows": 13,
+ "header_raw": [
+  1000,
+  8,
+  1,
+  15,
+  13,
+  8,
+  1,
+  1,
+  0,
+  0,
+  0,
+  30000,
+  20000,
+  1,
+  4,
+  3,
+  0,
+  0,
+  0
+ ],
+ "spawns": [
+  [
+   1,
+   2
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   1,
+   10
+  ],
+  [
+   6,
+   10
+  ],
+  [
+   8,
+   1
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   10,
+   7
+  ],
+  [
+   12,
+   1
+  ]
+ ],
+ "extra_list": [],
+ "grid": [
+  [
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1727
+   },
+   {
+    "ground": 1711,
+    "object": 1726
+   },
+   {
+    "ground": 1712,
+    "object": 1679
+   },
+   {
+    "ground": 1711,
+    "object": 1679
+   },
+   {
+    "ground": 1712,
+    "object": 1727
+   },
+   {
+    "ground": 1711,
+    "object": 1726
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1727
+   },
+   {
+    "ground": 1711,
+    "object": 1726
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1734
+   }
+  ],
+  [
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1697,
+    "object": 1680
+   },
+   {
+    "ground": 1689,
+    "object": -1
+   },
+   {
+    "ground": 1705,
+    "object": 1680
+   },
+   {
+    "ground": 1698,
+    "object": 1679
+   },
+   {
+    "ground": 1698,
+    "object": 1680
+   },
+   {
+    "ground": 1705,
+    "object": 1679
+   },
+   {
+    "ground": 1691,
+    "object": 1680
+   },
+   {
+    "ground": 1705,
+    "object": -1
+   },
+   {
+    "ground": 1698,
+    "object": 1680
+   },
+   {
+    "ground": 1698,
+    "object": -1
+   },
+   {
+    "ground": 1705,
+    "object": 1680
+   },
+   {
+    "ground": 1698,
+    "object": -1
+   },
+   {
+    "ground": 1693,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1733
+   }
+  ],
+  [
+   {
+    "ground": 1712,
+    "object": 1721
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1729
+   },
+   {
+    "ground": 1712,
+    "object": 1679
+   },
+   {
+    "ground": 1711,
+    "object": 1738
+   },
+   {
+    "ground": 1700,
+    "object": 1679
+   },
+   {
+    "ground": 1711,
+    "object": 1733
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   }
+  ],
+  [
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1679
+   },
+   {
+    "ground": 1700,
+    "object": 1679
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1735
+   }
+  ],
+  [
+   {
+    "ground": 1712,
+    "object": 1722
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1724
+   },
+   {
+    "ground": 1712,
+    "object": 1719
+   },
+   {
+    "ground": 1711,
+    "object": 1679
+   },
+   {
+    "ground": 1700,
+    "object": 1679
+   },
+   {
+    "ground": 1711,
+    "object": 1732
+   },
+   {
+    "ground": 1700,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1723
+   },
+   {
+    "ground": 1712,
+    "object": 1718
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   }
+  ],
+  [
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1729
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1680
+   },
+   {
+    "ground": 1700,
+    "object": 1679
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1737
+   }
+  ],
+  [
+   {
+    "ground": 1712,
+    "object": 1721
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1731
+   },
+   {
+    "ground": 1700,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   }
+  ],
+  [
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1680
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1735
+   }
+  ],
+  [
+   {
+    "ground": 1712,
+    "object": 1722
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1734
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   }
+  ],
+  [
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1715,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1737
+   },
+   {
+    "ground": 1712,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1680
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1723
+   },
+   {
+    "ground": 1711,
+    "object": 1718
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1738
+   }
+  ],
+  [
+   {
+    "ground": 1712,
+    "object": 1721
+   },
+   {
+    "ground": 1716,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": -1
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1711,
+    "object": 1733
+   },
+   {
+    "ground": 1700,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1700,
+    "object": -1
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   }
+  ],
+  [
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1702,
+    "object": 1680
+   },
+   {
+    "ground": 1698,
+    "object": -1
+   },
+   {
+    "ground": 1698,
+    "object": 1680
+   },
+   {
+    "ground": 1695,
+    "object": -1
+   },
+   {
+    "ground": 1698,
+    "object": 1680
+   },
+   {
+    "ground": 1708,
+    "object": -1
+   },
+   {
+    "ground": 1698,
+    "object": -1
+   },
+   {
+    "ground": 1708,
+    "object": 1678
+   },
+   {
+    "ground": 1698,
+    "object": 1680
+   },
+   {
+    "ground": 1698,
+    "object": -1
+   },
+   {
+    "ground": 1708,
+    "object": 1680
+   },
+   {
+    "ground": 1694,
+    "object": -1
+   },
+   {
+    "ground": 1704,
+    "object": 1680
+   },
+   {
+    "ground": 1711,
+    "object": 1734
+   }
+  ],
+  [
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1727
+   },
+   {
+    "ground": 1711,
+    "object": 1726
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1727
+   },
+   {
+    "ground": 1711,
+    "object": 1726
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1678
+   },
+   {
+    "ground": 1712,
+    "object": 1727
+   },
+   {
+    "ground": 1711,
+    "object": 1726
+   },
+   {
+    "ground": 1712,
+    "object": 1678
+   },
+   {
+    "ground": 1711,
+    "object": 1734
+   },
+   {
+    "ground": 1712,
+    "object": 1733
+   }
+  ]
+ ],
+ "after_grid_index": 426,
+ "items": [
+  {
+   "name": "Item/ItemKart0",
+   "weight": 2000
+  },
+  {
+   "name": "Item/Fuel",
+   "weight": 1000
+  },
+  {
+   "name": "LucciBronze",
+   "weight": 50
+  },
+  {
+   "name": "LucciSilver",
+   "weight": 50
+  },
+  {
+   "name": "LucciGold",
+   "weight": 100
+  },
+  {
+   "name": "LucciPocketBronze",
+   "weight": 200
+  },
+  {
+   "name": "LucciPocketSilver",
+   "weight": 100
+  },
+  {
+   "name": "LucciPocketGold",
+   "weight": 30
+  }
+ ],
+ "item_drop_rate": 100,
+ "cell_items": [],
+ "patrol_paths": [],
+ "placed_monsters": [],
+ "bgm": "fx/MP3/Kart/sound.ogg",
+ "bgm_info": {
+  "bgm": "fx/MP3/Kart/sound.ogg",
+  "bgm_hurry": "fx/MP3/KartFast/sound.ogg"
+ },
+ "mask": 1005386030
+}

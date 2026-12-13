@@ -54,21 +54,9 @@ func _init() -> void:
 
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowManagerView = null) -> void:
 	bind_stage_services(p_ctx, p_img_lib, p_win_man)
-	load_stage_background([
-		"GameStage/CAStage",
-		"GameStage/GameFrame",
-		"GameStage/BgFrame",
-	])
-	if _btn_exit != null:
-		_btn_exit.bind_sprite(
-			img_lib, ["GameStage/BtExit", "GameStage/GA_BtExit"],
-			Vector2.ZERO, "Thoát trận", Vector2(150.0, 28.0), "red", false
-		)
-	if _btn_minimap != null:
-		_btn_minimap.bind_sprite(
-			img_lib, ["GameStage/BtMiniMap", "GameStage/GA_BtMiniMap"],
-			Vector2.ZERO, "Bản đồ nhỏ", Vector2(150.0, 24.0), "blue", false
-		)
+	load_stage_background(CAUISkinRegistry.get_stage_backgrounds("game"))
+	CAUISkinRegistry.bind_button(_btn_exit, img_lib, "game_exit", "Thoát trận", Vector2(150.0, 28.0), "red", false)
+	CAUISkinRegistry.bind_button(_btn_minimap, img_lib, "game_minimap", "Bản đồ nhỏ", Vector2(150.0, 24.0), "blue", false)
 	for slot: CACtrlSlotLayout in _item_slots:
 		slot.icon_renderer = icon_renderer
 

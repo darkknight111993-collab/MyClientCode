@@ -42,6 +42,17 @@ func _init() -> void:
 	_build_ui()
 
 
+func bind_image_lib(p_img_lib: CAImageLib) -> void:
+	if p_img_lib == null:
+		return
+	var bg: CAImageResource = p_img_lib.load_sprite_candidates([
+		"Help/Help",
+		"LobbySquare/GuideDlg_Img_BG",
+	])
+	if bg != null and bg.is_valid():
+		set_bg_image(bg)
+
+
 func open_dialog(start_page: int = 0) -> void:
 	current_page = clampi(start_page, 0, PAGES.size() - 1)
 	_sync_page()

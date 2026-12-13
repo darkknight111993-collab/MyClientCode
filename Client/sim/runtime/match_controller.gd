@@ -78,6 +78,39 @@ const CHAR_BASE_STATS: Array[Dictionary] = [
 	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 9, "power_init": 2, "power_max": 8},  # 7: C07 (Mos)
 ]
 
+const BOMBER_ATTR_PATH: String = "res://Assets/fx/Attr/BomberAttr/bomber_attr.json"
+static var _bomber_attr_by_name: Dictionary = {}
+static var _bomber_attr_loaded: bool = false
+
+
+static func _get_char_base_stats(char_id: int) -> Dictionary:
+	if not _bomber_attr_loaded:
+		_bomber_attr_loaded = true
+		if FileAccess.file_exists(BOMBER_ATTR_PATH):
+			var raw_txt: String = FileAccess.get_file_as_string(BOMBER_ATTR_PATH)
+			var parsed: Variant = JSON.parse_string(raw_txt)
+			if parsed is Dictionary:
+				var chars_v: Variant = (parsed as Dictionary).get("characters", [])
+				if chars_v is Array:
+					for raw_c in (chars_v as Array):
+						if raw_c is Dictionary:
+							var cd: Dictionary = raw_c as Dictionary
+							var cname: String = str(cd.get("name", ""))
+							if not cname.is_empty():
+								_bomber_attr_by_name[cname] = {
+									"speed_init": int(cd.get("speed_init", 5)),
+									"speed_max": int(cd.get("speed_max", 8)),
+									"bombs_init": int(cd.get("bombs_init", 1)),
+									"bombs_max": int(cd.get("bombs_max", 8)),
+									"power_init": int(cd.get("power_init", 1)),
+									"power_max": int(cd.get("power_max", 7)),
+								}
+	var key: String = "Character/C%02d" % maxi(0, char_id)
+	if _bomber_attr_by_name.has(key):
+		return _bomber_attr_by_name[key] as Dictionary
+	var fallback_idx: int = clampi(char_id, 0, CHAR_BASE_STATS.size() - 1)
+	return CHAR_BASE_STATS[fallback_idx]
+
 var ctx: AppContext = null
 var game_stage: GameStage = null
 var tile_grid: TileGrid = null
@@ -93,6 +126,7 @@ var iam_boss_component: IamBossComponent = IamBossComponent.new()
 var snowball_component: SnowBallFightComponent = SnowBallFightComponent.new()
 var captain_component: CaptainComponent = CaptainComponent.new()
 var gold_flag_component: GoldFlagComponent = GoldFlagComponent.new()
+var _last_gold_flag_holder_slots: Dictionary = {}
 var survival_component: SurvivalComponent = SurvivalComponent.new()
 var hedgehog_component: HedgehogComponent = HedgehogComponent.new()
 var confused_fight_component: ConfusedFightComponent = ConfusedFightComponent.new()
@@ -205,6 +239,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	snowball_component = SnowBallFightComponent.new()
 	captain_component = CaptainComponent.new()
 	gold_flag_component = GoldFlagComponent.new()
+	_last_gold_flag_holder_slots.clear()
 	survival_component = SurvivalComponent.new()
 	hedgehog_component = HedgehogComponent.new()
 	confused_fight_component = ConfusedFightComponent.new()
@@ -319,7 +354,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	var match_bgm: String = _resolve_match_bgm()
 	if not match_bgm.is_empty():
 		game_stage.active_bgm = match_bgm
-		ctx.sound_man.play_bgm(match_bgm)
+		ctx.request_stage_bgm(match_bgm)
 
 
 func _resolve_match_bgm() -> String:
@@ -410,7 +445,7 @@ func _spawn_bombers(bot_count: int) -> void:
 			b.char_id = (ctx.selected_character_id + slot) % CHAR_TEMPLATES.size()
 		var tpl_idx: int = clampi(b.char_id, 0, CHAR_TEMPLATES.size() - 1)
 		b.bind_template(CHAR_TEMPLATES[tpl_idx], -1, [])
-		var cstats: Dictionary = CHAR_BASE_STATS[tpl_idx]
+		var cstats: Dictionary = _get_char_base_stats(b.char_id)
 		var init_speed: int = int(cstats["speed_init"])
 		var max_speed: int = int(cstats["speed_max"])
 		var init_bombs: int = int(cstats["bombs_init"])
@@ -1140,7 +1175,10 @@ func try_place_bomb(
 	bomb.sync_last_update_pos()
 	bombs.append(bomb)
 	bomb_fuses.append(eff_fuse)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_IGNITE)
+	if snowball_component.enabled or bomb.snow_flag != 0:
+		ctx.emit_ui_sound("Cha_BombIgnite_SnowBall")
+	else:
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_IGNITE)
 	return true
 
 
@@ -1264,13 +1302,17 @@ func _step_bombs() -> void:
 	if not to_detonate.is_empty():
 		_active_blast_hole_visited.clear()
 		var queue: Array[int] = to_detonate.duplicate()
+		var initial_count: int = to_detonate.size()
 		var exploded: Dictionary = {}
+		var det_order: int = 0
 		while not queue.is_empty():
 			var idx: int = queue.pop_front()
 			if exploded.has(idx) or idx < 0 or idx >= bombs.size() or not bombs[idx].is_valid:
 				continue
 			exploded[idx] = true
-			_detonate_bomb(idx, queue)
+			var is_chain: bool = det_order >= initial_count or initial_count > 1
+			_detonate_bomb(idx, queue, is_chain)
+			det_order += 1
 
 		var next_bombs: Array[GOBomb] = []
 		var next_fuses: Array[int] = []
@@ -1282,19 +1324,33 @@ func _step_bombs() -> void:
 		bomb_fuses = next_fuses
 
 
-func _detonate_bomb(idx: int, chain_queue: Array[int]) -> void:
+func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -> void:
 	var bomb: GOBomb = bombs[idx]
 	bomb.set_valid(false)
 	var col: int = bomb.grid_col
 	var row: int = bomb.grid_row
 	var reach: int = maxi(bomb.power, 1)
 
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_EXPLODE)
 	game_stage.shake_ticks = 10 if bomb.bomb_type == 9 else 6
 	game_stage.shake_amplitude = 4 if bomb.bomb_type == 9 else 2
 
 	var is_snow: bool = snowball_component.enabled or bomb.snow_flag != 0
 	var b_deco: int = bomb.deco_id
+	var exp_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+	var exp_tpl: String = "Bomb/BombExplosion001"
+	if b_deco > 0:
+		var bspec: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(b_deco)
+		exp_tpl = str(bspec.get("explosion_tpl", "Bomb/BombExplosion001"))
+		if exp_tpl.is_empty():
+			exp_tpl = "Bomb/BombExplosion001"
+		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, exp_tpl, BLAST_DURATION_TICKS, b_deco)
+	elif is_snow:
+		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, "Bomb/SnowBallEx1", BLAST_DURATION_TICKS, 0)
+	elif bomb.bomb_type == 9:
+		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, "Bomb/BombExplosion004", BLAST_DURATION_TICKS + 4, 18)
+	else:
+		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, "Bomb/BombExplosion001", BLAST_DURATION_TICKS, 0)
+	_emit_bomb_explosion_sound(bomb, is_snow, b_deco, exp_tpl, is_chain)
 	_spawn_blast_cell(col, row, -1, false, true, chain_queue, is_snow, b_deco)
 	# Nuclear Skill Bomb (bomb_type == 9): blasts 3x3 core area in addition to 4 rays.
 	if bomb.bomb_type == 9:
@@ -1338,6 +1394,24 @@ func _detonate_bomb(idx: int, chain_queue: Array[int]) -> void:
 				break
 
 
+func _emit_bomb_explosion_sound(bomb: GOBomb, is_snow: bool, b_deco: int, exp_tpl: String, is_chain: bool) -> void:
+	if bomb.bomb_type == 9:
+		ctx.emit_ui_sound("IamBossNuclearBomb")
+	elif is_snow:
+		ctx.emit_ui_sound("Cha_BombExplode_SnowBall")
+	elif b_deco > 0:
+		if exp_tpl.find("BombExplosion004") >= 0:
+			ctx.emit_ui_sound("BombExplosion004")
+		elif exp_tpl.find("BombExplosion002") >= 0:
+			ctx.emit_ui_sound("BombExplosion002")
+		else:
+			ctx.emit_ui_sound("BombExplosion001")
+	elif is_chain:
+		ctx.emit_ui_sound("Cha_BombExplodeMulti")
+	else:
+		ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_EXPLODE)
+
+
 func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bool, chain_queue: Array[int], is_snow: bool = false, bomb_deco_id: int = 0) -> void:
 	blasts.append({
 		"col": col,
@@ -1345,6 +1419,7 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 		"dir": dir,
 		"is_end": is_end,
 		"is_center": is_center,
+		"is_snow": is_snow,
 		"remaining_ticks": BLAST_DURATION_TICKS,
 		"bomb_deco_id": bomb_deco_id,
 	})
@@ -3080,6 +3155,12 @@ func _step_special_modes() -> void:
 		mode_result = zombie_component.step_mode(bombers)
 	elif gold_flag_component.enabled:
 		mode_result = gold_flag_component.step_flag(bombers)
+		for fslot_k in gold_flag_component.hold_ticks_by_slot.keys():
+			var cur_hold: int = int(gold_flag_component.hold_ticks_by_slot[fslot_k])
+			var prev_hold: int = int(_last_gold_flag_holder_slots.get(fslot_k, 0))
+			if prev_hold == 0 and cur_hold > 0:
+				ctx.emit_flag_fanfare({}, -1, true)
+			_last_gold_flag_holder_slots[fslot_k] = cur_hold
 	elif captain_component.enabled:
 		mode_result = captain_component.evaluate_captains(bombers)
 	elif survival_component.enabled and bombers.size() > 1:
@@ -3308,6 +3389,7 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 	ctx.on_match_completed(result, total_exp, total_lucci)
 	if result == GameplayEnums.EGameResult.RESULT_WIN or (is_two_player_match() and match_winner_slot == 1):
 		ctx.emit_sound(AssetEnums.ESoundId.SOUND_WIN)
+		ctx.emit_flag_fanfare()
 	elif result == GameplayEnums.EGameResult.RESULT_LOSE:
 		ctx.emit_sound(AssetEnums.ESoundId.SOUND_LOSE)
 	else:

@@ -3,18 +3,41 @@ extends RefCounted
 
 const ASSETS_ROOT: String = "res://Assets"
 const TABLE_GROUPS: Array[String] = ["fx", "charte", "fxasset", "emote"]
+const SIM_TICK_MS: int = 30
 
 var _by_table_id: Dictionary = {}
 var _by_name: Dictionary = {}
 var _item_code_to_sprite: Dictionary = {}
+var _sprite_delays_by_rel: Dictionary = {} # lower sprite_rel -> Array[int] tick delays
 var _sprite_cache: Dictionary = {}
 var _texture_cache: Dictionary = {}
+var _manifest_indexer: ManifestAssetIndexer = null
+
+
+func bind_manifest_indexer(indexer: ManifestAssetIndexer) -> void:
+	_manifest_indexer = indexer
+
+
+func get_manifest_folder_sprites(archive: String, folder_name: String) -> Array:
+	if _manifest_indexer == null:
+		return []
+	return _manifest_indexer.get_folder_entries(archive, folder_name)
+
+
+func resolve_manifest_prefix_sprite(prefix: String, archive: String = "fx") -> String:
+	if _manifest_indexer == null or prefix.is_empty():
+		return ""
+	var hits: Array[String] = _manifest_indexer.get_entries_matching_prefix(archive, prefix)
+	if hits.is_empty():
+		return ""
+	return hits[0]
 
 
 func load_all() -> void:
 	_by_table_id.clear()
 	_by_name.clear()
 	_item_code_to_sprite.clear()
+	_sprite_delays_by_rel.clear()
 
 	# Priority order: fx (main) -> charte -> fxasset -> emote/*
 	_load_table_file("main", ASSETS_ROOT + "/fx/ObjectTable/ObjectTable/objecttable.json")
@@ -70,6 +93,42 @@ func _load_table_file(table_name: String, path: String) -> void:
 		_by_table_id[_table_key(table_name, oid)] = norm
 		if not obj_name.is_empty() and not _by_name.has(obj_name):
 			_by_name[obj_name] = norm
+		_index_state_delays(norm)
+
+
+func _index_state_delays(norm_entry: Dictionary) -> void:
+	var states: Variant = norm_entry.get("states", [])
+	if not (states is Array):
+		return
+	for raw_st in (states as Array):
+		if not (raw_st is Dictionary):
+			continue
+		var st: Dictionary = raw_st as Dictionary
+		var spr: String = str(st.get("sprite", "")).replace("\\", "/").strip_edges().to_lower()
+		if spr.is_empty() or _sprite_delays_by_rel.has(spr):
+			continue
+		var frs: Variant = st.get("frames", [])
+		if not (frs is Array) or (frs as Array).is_empty():
+			continue
+		var by_idx: Dictionary = {}
+		var max_idx: int = -1
+		for raw_f in (frs as Array):
+			if not (raw_f is Dictionary):
+				continue
+			var fd: Dictionary = raw_f as Dictionary
+			var fi: int = int(fd.get("index", 0))
+			var d_ticks: int = maxi(1, int(fd.get("delay", 3)))
+			if fi >= 0:
+				if not by_idx.has(fi):
+					by_idx[fi] = d_ticks
+				if fi > max_idx:
+					max_idx = fi
+		if max_idx >= 0:
+			var arr: Array[int] = []
+			arr.resize(max_idx + 1)
+			for i in range(max_idx + 1):
+				arr[i] = int(by_idx.get(i, 3))
+			_sprite_delays_by_rel[spr] = arr
 
 
 static func _table_key(table_name: String, oid: int) -> String:
@@ -118,20 +177,254 @@ func get_main_id_to_name() -> Dictionary:
 	return out
 
 
+const DIRECT_SPRITE_ALIASES: Dictionary = {
+	"Bomb/BasicBomb": "Bomb/Bomb00",
+	"Bomb/RemoteBomb": "Bomb/BombRadio",
+	"Bomb/SprinklerBomb": "Bomb/Pang_Bomb00",
+	"Bomb/RPGMonBomb01": "Bomb/Pang_Bomb01",
+	"Flame/Flame": "Bomb/Fire00",
+	"Flame/FlameSnow": "Bomb/SnowFire",
+	"Flame/FlameBlind": "Bomb/FireBlind",
+	"Bubble/Bubble": "Bomb/Bubble00",
+	"BombExplosion/BombExplosion001": "Bomb/BombExplosion001",
+	"BombExplosion/BombExplosion002": "Bomb/BombExplosion002",
+	"BombExplosion/BombExplosion003": "Bomb/BombExplosion003",
+	"BombExplosion/BombExplosion004": "Bomb/BombExplosion004",
+}
+
+
+static func compute_default_delays_ticks(sprite_rel: String, frame_count: int) -> Array[int]:
+	var count: int = maxi(0, frame_count)
+	var out: Array[int] = []
+	if count == 0:
+		return out
+	var low: String = sprite_rel.replace("\\", "/").strip_edges().to_lower()
+	# Fast burst effects (water jets, bomb explosions, snow bursts)
+	if (
+		low.find("fire") >= 0
+		or low.find("flame") >= 0
+		or low.find("explosion") >= 0
+		or low.find("snowballex") >= 0
+		or low.find("snowhit") >= 0
+	):
+		for _i in range(count):
+			out.append(2)
+		return out
+	# Bomb throb cycle matching BombDeco/Bomb001 (6 ticks = 180ms/frame)
+	if (
+		low.begins_with("bomb/bomb")
+		or low.begins_with("bomb/pang_bomb")
+		or low.begins_with("bomb/basicbomb")
+		or low.begins_with("bomb/remotebomb")
+		or low.begins_with("bomb/sprinklerbomb")
+		or low.begins_with("bombdeco/")
+	):
+		for _i in range(count):
+			out.append(6)
+		return out
+	# Water bubble wobble
+	if low.find("bubble") >= 0:
+		for _i in range(count):
+			out.append(5)
+		return out
+	# GradeDeco portrait frames (5 ticks, brief pause on final frame)
+	if low.begins_with("gradedeco/"):
+		for i in range(count):
+			out.append(10 if (count > 1 and i == count - 1) else 5)
+		return out
+	# Character portrait / blink (hold open eyes 25 ticks, blink 5 ticks)
+	if low.begins_with("character/") and (low.find("-blink") >= 0 or low.find("-portrait") >= 0):
+		for i in range(count):
+			out.append(25 if (count > 1 and i == 0) else 5)
+		return out
+	# Character walk / ride / drill (3 ticks = 90ms/frame matching _ForITE/C00)
+	if low.begins_with("character/") and (low.find("-walk") >= 0 or low.find("-ride") >= 0 or low.find("-dril") >= 0):
+		for _i in range(count):
+			out.append(3)
+		return out
+	# Character expressive / action states
+	if low.begins_with("character/"):
+		for _i in range(count):
+			out.append(4)
+		return out
+	# Field items & collectibles
+	if low.begins_with("item/") or low.begins_with("itemicon/"):
+		for _i in range(count):
+			out.append(4)
+		return out
+	# Default fallback (3 ticks = 90ms/frame)
+	for _i in range(count):
+		out.append(3)
+	return out
+
+
+static func compute_default_delays_ms(sprite_rel: String, frame_count: int) -> Array[int]:
+	var ticks: Array[int] = compute_default_delays_ticks(sprite_rel, frame_count)
+	var out: Array[int] = []
+	for t: int in ticks:
+		out.append(maxi(30, t * SIM_TICK_MS))
+	return out
+
+
+func get_sprite_frame_delays_ticks(sprite_rel: String, frame_count: int) -> Array[int]:
+	var count: int = maxi(0, frame_count)
+	if count == 0:
+		return []
+	var low: String = sprite_rel.replace("\\", "/").strip_edges().to_lower()
+	if _sprite_delays_by_rel.has(low):
+		var src: Array = _sprite_delays_by_rel[low] as Array
+		if not src.is_empty():
+			var out: Array[int] = []
+			for i in range(count):
+				out.append(maxi(1, int(src[mini(i, src.size() - 1)])))
+			return out
+	return compute_default_delays_ticks(sprite_rel, count)
+
+
+func get_sprite_frame_delays_ms(sprite_rel: String, frame_count: int) -> Array[int]:
+	var ticks: Array[int] = get_sprite_frame_delays_ticks(sprite_rel, frame_count)
+	var out: Array[int] = []
+	for t: int in ticks:
+		out.append(maxi(30, t * SIM_TICK_MS))
+	return out
+
+
+func _build_synth_state(state_name: String, sprite_rel: String, single_frame_only: bool = false) -> Dictionary:
+	var spr_meta: Dictionary = _get_sprite_meta(sprite_rel)
+	if spr_meta.is_empty():
+		return {}
+	var raw_frames: Variant = spr_meta.get("frames", [])
+	if not (raw_frames is Array) or (raw_frames as Array).is_empty():
+		return {}
+	var fcount: int = 1 if single_frame_only else (raw_frames as Array).size()
+	var delays: Array[int] = get_sprite_frame_delays_ticks(sprite_rel, fcount)
+	var norm_frames: Array = []
+	for fi in range(fcount):
+		var d_ticks: int = delays[fi] if fi < delays.size() else 3
+		norm_frames.append({"index": fi, "delay": d_ticks})
+	return {
+		"state": state_name,
+		"sprite": sprite_rel,
+		"frames": norm_frames,
+	}
+
+
+func _try_synthesize_character_states(obj_name: String) -> Dictionary:
+	# Matches Character/C00_A..C40_A when fx/ObjectTable/ObjectTable/objecttable.json is not unpacked yet
+	if not obj_name.begins_with("Character/C"):
+		return {}
+	var tail: String = obj_name.substr("Character/".length())
+	var us_idx: int = tail.find("_")
+	var ccode: String = tail.substr(0, us_idx) if us_idx > 0 else tail
+	if ccode.length() < 2 or not ccode.begins_with("C"):
+		return {}
+	var layer_suffix: String = "ALayerStatic"
+	if us_idx > 0 and us_idx + 1 < tail.length():
+		var variant_tag: String = tail.substr(us_idx + 1, 1).to_upper()
+		if variant_tag == "B" or variant_tag == "C":
+			layer_suffix = "%sLayerStatic" % variant_tag
+
+	var probe_candidates: Array[String] = [
+		"Character/%s-WalkDown_%s" % [ccode, layer_suffix],
+		"Character/%s-WalkDown_ALayerStatic" % ccode,
+		"Character/%s-Blink_ALayerStatic" % ccode,
+		"Character/%s-Portrait_ALayerStatic" % ccode,
+	]
+	var fallback_state: Dictionary = {}
+	for cand in probe_candidates:
+		fallback_state = _build_synth_state("Default", cand, false)
+		if not fallback_state.is_empty():
+			break
+	if fallback_state.is_empty():
+		return {}
+
+	var resolve_state := func(st_name: String, cands: Array[String], single_only: bool) -> Dictionary:
+		for cand in cands:
+			var built: Dictionary = _build_synth_state(st_name, cand, single_only)
+			if not built.is_empty():
+				return built
+		return {
+			"state": st_name,
+			"sprite": str(fallback_state.get("sprite", "")),
+			"frames": (fallback_state.get("frames", []) as Array).duplicate(true),
+		}
+
+	var dirs: Array[String] = ["Left", "Up", "Right", "Down"]
+	var states: Array = []
+	# 0: Blink, 1: Die, 2: Faint, 3: Hurrah
+	states.append(resolve_state.call("00 Blink", ["Character/%s-Blink_%s" % [ccode, layer_suffix], "Character/%s-Blink_ALayerStatic" % ccode, "Character/%s-Portrait_ALayerStatic" % ccode], false))
+	states.append(resolve_state.call("01 Die", ["Character/%s-DieLayerStatic" % ccode, "Character/%s-PortraitDie_ALayerStatic" % ccode], false))
+	states.append(resolve_state.call("02 Faint", ["Character/%s-FaintLayerStatic" % ccode, "Character/%s-DieLayerStatic" % ccode], false))
+	states.append(resolve_state.call("03 Hurrah", ["Character/%s-Hurrah_%s" % [ccode, layer_suffix], "Character/%s-Hurrah_ALayerStatic" % ccode], false))
+	# 4..7: Ride Left/Up/Right/Down
+	for di in range(4):
+		var dname: String = dirs[di]
+		states.append(resolve_state.call("%02d Ride%s" % [4 + di, dname], ["Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Ride%s_ALayerStatic" % [ccode, dname], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], false))
+	# 8..11: Stop Ride Left/Up/Right/Down (frame 0 hold)
+	for di in range(4):
+		var dname: String = dirs[di]
+		states.append(resolve_state.call("%02d StopRide%s" % [8 + di, dname], ["Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Ride%s_ALayerStatic" % [ccode, dname], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], true))
+	# 12..15: Stop Left/Up/Right/Down (frame 0 hold)
+	for di in range(4):
+		var dname: String = dirs[di]
+		states.append(resolve_state.call("%02d Stop%s" % [12 + di, dname], ["Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], true))
+	# 16..19: Throw Left/Up/Right/Down
+	for di in range(4):
+		var dname: String = dirs[di]
+		states.append(resolve_state.call("%02d Throw%s" % [16 + di, dname], ["Character/%s-Throw_%s" % [ccode, layer_suffix], "Character/%s-Throw_ALayerStatic" % ccode, "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], false))
+	# 20..23: Walk Left/Up/Right/Down
+	for di in range(4):
+		var dname: String = dirs[di]
+		states.append(resolve_state.call("%02d Walk%s" % [20 + di, dname], ["Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix], "Character/%s-Walk%s_ALayerStatic" % [ccode, dname]], false))
+	# 24: Start, 25: LockedIn, 26: Release
+	states.append(resolve_state.call("24 Start", ["Character/%s-Start_%s" % [ccode, layer_suffix], "Character/%s-Start_ALayerStatic" % ccode], false))
+	states.append(resolve_state.call("25 LockedIn", ["Character/%s-FaintLayerStatic" % ccode, "Character/%s-Blink_ALayerStatic" % ccode], false))
+	states.append(resolve_state.call("26 Release", ["Character/%s-SlideJump_%s" % [ccode, layer_suffix], "Character/%s-SlideJump_ALayerStatic" % ccode], false))
+	# 27..30: Slide, 31..34: Jump, 35..38: Drill, 39..42: SlideRide
+	for di in range(4):
+		states.append(resolve_state.call("%02d Slide%s" % [27 + di, dirs[di]], ["Character/%s-SlideJump_%s" % [ccode, layer_suffix], "Character/%s-SlideJump_ALayerStatic" % ccode], false))
+	for di in range(4):
+		states.append(resolve_state.call("%02d Jump%s" % [31 + di, dirs[di]], ["Character/%s-SlideJump_%s" % [ccode, layer_suffix], "Character/%s-SlideJump_ALayerStatic" % ccode], false))
+	for di in range(4):
+		states.append(resolve_state.call("%02d Drill%s" % [35 + di, dirs[di]], ["Character/%s-Dril_%s" % [ccode, layer_suffix], "Character/%s-Dril_ALayerStatic" % ccode], false))
+	for di in range(4):
+		states.append(resolve_state.call("%02d SlideRide%s" % [39 + di, dirs[di]], ["Character/%s-SlideRide_%s" % [ccode, layer_suffix], "Character/%s-SlideRide_ALayerStatic" % ccode], false))
+
+	return {
+		"table": "character_synth",
+		"id": -1,
+		"name": obj_name,
+		"states": states,
+	}
+
+
 func get_by_name(obj_name: String) -> Dictionary:
 	if _by_name.has(obj_name):
 		return _by_name[obj_name]
-	var spr_rel: String = str(_item_code_to_sprite.get(obj_name, obj_name))
+	var char_synth: Dictionary = _try_synthesize_character_states(obj_name)
+	if not char_synth.is_empty():
+		_by_name[obj_name] = char_synth
+		return char_synth
+	var alias_rel: String = str(DIRECT_SPRITE_ALIASES.get(obj_name, ""))
+	var spr_rel: String = alias_rel if not alias_rel.is_empty() else str(_item_code_to_sprite.get(obj_name, obj_name))
 	if not spr_rel.is_empty():
 		if _by_name.has(spr_rel):
 			return _by_name[spr_rel]
 		var spr_meta: Dictionary = _get_sprite_meta(spr_rel)
+		if spr_meta.is_empty() and _manifest_indexer != null:
+			var pref_hit: String = resolve_manifest_prefix_sprite(spr_rel, "fx")
+			if not pref_hit.is_empty():
+				spr_rel = pref_hit
+				spr_meta = _get_sprite_meta(spr_rel)
 		if not spr_meta.is_empty():
 			var raw_frames: Variant = spr_meta.get("frames", [])
 			var norm_frames: Array = []
 			if raw_frames is Array:
-				for fi in range((raw_frames as Array).size()):
-					norm_frames.append({"index": fi, "delay": 3})
+				var fcount: int = (raw_frames as Array).size()
+				var delays: Array[int] = get_sprite_frame_delays_ticks(spr_rel, fcount)
+				for fi in range(fcount):
+					var d_ticks: int = delays[fi] if fi < delays.size() else 3
+					norm_frames.append({"index": fi, "delay": d_ticks})
 			if not norm_frames.is_empty():
 				var synth: Dictionary = {
 					"table": "sprite_direct",
@@ -238,7 +531,15 @@ func _load_sprite_frame(sprite_rel: String, frame_idx: int) -> Dictionary:
 	var off: Array = fmeta.get("offset", [0, 0])
 	var ox: float = -float(off[0]) if off.size() >= 1 else 0.0
 	var oy: float = -float(off[1]) if off.size() >= 2 else 0.0
-	var result: Dictionary = {"texture": tex, "offset": Vector2(ox, oy)}
+	var flag_val: int = int(fmeta.get("flag", -1))
+	var extra_v: Variant = fmeta.get("extra", [])
+	var extra_arr: Array = extra_v as Array if extra_v is Array else []
+	var result: Dictionary = {
+		"texture": tex,
+		"offset": Vector2(ox, oy),
+		"flag": flag_val,
+		"extra": extra_arr,
+	}
 	_texture_cache[cache_key] = result
 	return result
 

@@ -52,6 +52,13 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates([
+			"Exchange/Ex_DlgExchange",
+			"Exchange/CAStage",
+		])
+		if bg != null and bg.is_valid():
+			set_bg_image(bg)
 
 
 func open_exchange(p_partner: String = "test02") -> void:

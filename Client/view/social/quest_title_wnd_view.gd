@@ -47,6 +47,13 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates([
+			"BnbNavi/DailyQuest_Img_Bg",
+			"Quest/Dlg_ItemSelect",
+		])
+		if bg != null and bg.is_valid():
+			set_bg_image(bg)
 	_refresh_lists()
 
 

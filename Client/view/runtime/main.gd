@@ -15,6 +15,7 @@ var ctx: AppContext = null
 var router: StageRouter = null
 var input_bridge: InputBridge = null
 var audio_bridge: AudioBridge = null
+var flag_audio_player: CAFlagAudioPlayer = null
 var net_bridge: LanNetBridge = null
 var game_view: GameStageView = null
 var stage_flow_ui: StageFlowUI = null
@@ -46,6 +47,11 @@ func _ready() -> void:
 	audio_bridge = AudioBridge.new()
 	audio_bridge.bind_context(ctx)
 	add_child(audio_bridge)
+
+	flag_audio_player = CAFlagAudioPlayer.new()
+	flag_audio_player.bind_context(ctx)
+	flag_audio_player.bind_audio_bridge(audio_bridge)
+	add_child(flag_audio_player)
 
 	net_bridge = LanNetBridge.new()
 	net_bridge.bind_context(ctx)
@@ -81,6 +87,7 @@ func _load_asset_tables() -> void:
 	if FileAccess.file_exists(tile_xml_path):
 		ctx.load_tile_info_xml(FileAccess.get_file_as_string(tile_xml_path))
 
+	ctx.register_default_sound_table()
 	var sound_json_path: String = "res://Assets/fx/SoundTable/sound_table.json"
 	if FileAccess.file_exists(sound_json_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(sound_json_path))
@@ -94,6 +101,12 @@ func _load_asset_tables() -> void:
 			ctx.load_mock_accounts_dict(parsed_mock as Dictionary)
 
 	ctx.ensure_shop_catalog_loaded()
+	ctx.ensure_manifest_and_events_loaded()
+	ctx.hydrate_manifest_catalog()
+	if catalog != null and ctx.manifest_indexer != null:
+		catalog.bind_manifest_indexer(ctx.manifest_indexer)
+	if ctx.event_config != null and not ctx.event_config.events_changed.is_connected(_on_events_config_changed):
+		ctx.event_config.events_changed.connect(_on_events_config_changed)
 
 
 func _discover_maps() -> void:
@@ -154,6 +167,73 @@ func _on_stage_changed(new_stage: Stage) -> void:
 		game_view.set_view_active(in_game)
 	if stage_flow_ui != null:
 		stage_flow_ui.refresh_for_stage(new_stage)
+	if new_stage != null and ctx != null:
+		_sync_bgm_for_stage(new_stage)
+		if new_stage.stage_id == StageEnums.EStageId.STAGE_PREPARE:
+			ctx.emit_flag_fanfare()
+
+
+func _sync_bgm_for_stage(stage: Stage) -> void:
+	if stage == null or ctx == null:
+		return
+	var sid: int = stage.stage_id
+	if sid == StageEnums.EStageId.STAGE_GAME:
+		return
+	var stage_key: String = _stage_key_for_event_override(stage)
+	if ctx.event_config != null and not stage_key.is_empty():
+		var ev_bgm: String = ctx.event_config.get_active_bgm_override(stage_key)
+		if not ev_bgm.is_empty():
+			ctx.request_stage_bgm(ev_bgm)
+			return
+	if stage is ShopStageNew:
+		ctx.request_stage_bgm("MP3/LobbySquare")
+		return
+	match sid:
+		StageEnums.EStageId.STAGE_LOGIN:
+			ctx.request_stage_bgm("Mp3/StageLogin")
+		StageEnums.EStageId.STAGE_SELECT_SERVER:
+			ctx.request_stage_bgm("Mp3/StageChannel")
+		StageEnums.EStageId.STAGE_LOBBY:
+			ctx.request_stage_bgm("MP3/LobbySquare")
+		StageEnums.EStageId.STAGE_LOBBY_SQUARE, StageEnums.EStageId.STAGE_SQUARE:
+			ctx.request_stage_bgm("MP3/StageSquare")
+		StageEnums.EStageId.STAGE_PREPARE:
+			ctx.request_stage_bgm("Mp3/Prepare")
+		StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME:
+			ctx.request_stage_bgm("MP3/hiddencatch_Normalmode")
+		StageEnums.EStageId.STAGE_EXCHANGE, StageEnums.EStageId.STAGE_MAGIC_BOOK_MARKET, StageEnums.EStageId.STAGE_USER_MARKET:
+			ctx.request_stage_bgm("MP3/LobbySquare")
+		StageEnums.EStageId.STAGE_CREDIT, StageEnums.EStageId.STAGE_SLOT:
+			ctx.request_stage_bgm("MP3/BreakTime")
+		_:
+			ctx.request_stage_bgm("MP3/LobbySquare")
+
+
+static func _stage_key_for_event_override(stage: Stage) -> String:
+	if stage == null:
+		return ""
+	if stage is ShopStageNew:
+		return "shop"
+	match stage.stage_id:
+		StageEnums.EStageId.STAGE_LOGIN:
+			return "login"
+		StageEnums.EStageId.STAGE_SELECT_SERVER:
+			return "server"
+		StageEnums.EStageId.STAGE_LOBBY:
+			return "lobby"
+		StageEnums.EStageId.STAGE_LOBBY_SQUARE, StageEnums.EStageId.STAGE_SQUARE:
+			return "lobby_square"
+		StageEnums.EStageId.STAGE_PREPARE:
+			return "prepare"
+		_:
+			return ""
+
+
+func _on_events_config_changed() -> void:
+	if router != null and router.current_stage != null:
+		_sync_bgm_for_stage(router.current_stage)
+	if stage_flow_ui != null and router != null:
+		stage_flow_ui.refresh_event_visuals()
 
 
 func _on_meta_changed() -> void:
@@ -200,6 +280,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var kev: InputEventKey = event as InputEventKey
 	if not kev.pressed or kev.echo:
+		return
+
+	if kev.keycode == KEY_F10:
+		if stage_flow_ui != null:
+			stage_flow_ui.open_feature_dialog("option")
 		return
 
 	if kev.keycode == KEY_ESCAPE:
@@ -256,3 +341,5 @@ func _process(delta: float) -> void:
 		game_view.sync_from_sim(int(_accum_ms))
 	if audio_bridge != null:
 		audio_bridge.sync_audio()
+	if flag_audio_player != null:
+		flag_audio_player.sync_audio()

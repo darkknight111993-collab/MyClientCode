@@ -31,7 +31,7 @@ enum EGlyphKind {
 const GLYPH_PRESETS: Dictionary = {
 	EGlyphKind.GLYPH_START: {
 		"text": "START!",
-		"sprite_cands": ["Game/StartGlyph", "Game/Glyph_Start", "Game/Start"],
+		"sprite_cands": ["Game/Start", "Game/StartIndicator", "Game/StartGlyph"],
 		"color": Color(1.0, 0.88, 0.18),
 		"y": 249.0,
 		"letter_xs": [140.0, 185.0, 231.0, 277.0, 323.0, 369.0],
@@ -39,7 +39,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_DRAW: {
 		"text": "DRAW",
-		"sprite_cands": ["Game/DrawGlyph", "Game/Glyph_Draw", "Game/Draw"],
+		"sprite_cands": ["Game/Draw", "Game/DrawGlyph"],
 		"color": Color(0.60, 0.90, 1.0),
 		"y": 240.0,
 		"letter_xs": [178.0, 244.0, 309.0, 374.0],
@@ -47,7 +47,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_LOSE: {
 		"text": "LOSE",
-		"sprite_cands": ["Game/LoseGlyph", "Game/Glyph_Lose", "Game/Lose"],
+		"sprite_cands": ["Game/Lose", "RPG/RPG_Result_Lose", "Game/WriggleEffect_Lose"],
 		"color": Color(0.95, 0.36, 0.34),
 		"y": 240.0,
 		"letter_xs": [178.0, 244.0, 309.0, 374.0],
@@ -55,7 +55,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_PERFECT: {
 		"text": "PERFECT!",
-		"sprite_cands": ["Game/PerfectGlyph", "Game/Glyph_Perfect", "Game/Perfect"],
+		"sprite_cands": ["Game/Perfect", "Game/PerfectGlyph"],
 		"color": Color(1.0, 0.92, 0.24),
 		"y": 236.0,
 		"letter_xs": [],
@@ -63,7 +63,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_BONUS: {
 		"text": "BONUS!",
-		"sprite_cands": ["Game/BonusGlyph", "Game/Glyph_Bonus", "Game/Bonus"],
+		"sprite_cands": ["Bonus/BonusStage", "Bonus/BONUSSTAGE!!", "Game/BonusLife"],
 		"color": Color(0.42, 0.96, 0.44),
 		"y": 236.0,
 		"letter_xs": [],
@@ -71,7 +71,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_HURRY_UP: {
 		"text": "HURRY UP!",
-		"sprite_cands": ["Game/HurryUpGlyph", "Game/Glyph_HurryUp", "Game/HurryUp"],
+		"sprite_cands": ["Game/HurryUp", "Game/Zzol_HurryUp"],
 		"color": Color(1.0, 0.34, 0.20),
 		"y": 220.0,
 		"letter_xs": [202.0, 241.0, 281.0, 321.0, 371.0, 403.0, 443.0, 483.0, 523.0],
@@ -79,7 +79,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_MISSION: {
 		"text": "MISSION!",
-		"sprite_cands": ["Game/MissionGlyph", "Game/Glyph_Mission", "Game/Mission"],
+		"sprite_cands": ["Game/Mission", "Game/Game_SurpriseMission"],
 		"color": Color(1.0, 0.80, 0.26),
 		"y": 236.0,
 		"letter_xs": [],
@@ -87,7 +87,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_RPG_READY: {
 		"text": "READY",
-		"sprite_cands": ["Game/RPGReadyGlyph", "Game/ReadyGlyph", "Game/Ready"],
+		"sprite_cands": ["RPG/RPGReady", "Game/GolemRun_ready"],
 		"color": Color(0.45, 0.92, 1.0),
 		"y": 244.0,
 		"letter_xs": [],
@@ -95,7 +95,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_WIN: {
 		"text": "WIN!",
-		"sprite_cands": ["Game/WinGlyph", "Game/Glyph_Win", "Game/Win"],
+		"sprite_cands": ["Game/Win", "Game/WriggleEffect_Win"],
 		"color": Color(1.0, 0.90, 0.22),
 		"y": 236.0,
 		"letter_xs": [],
@@ -103,7 +103,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_COMBO: {
 		"text": "COMBO!",
-		"sprite_cands": ["Game/ComboGlyph", "Game/Glyph_Combo"],
+		"sprite_cands": ["Game/Wriggle_ImageCombo2", "Game/ComboGlyph"],
 		"color": Color(1.0, 0.64, 0.16),
 		"y": 192.0,
 		"letter_xs": [],
@@ -111,7 +111,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_KILL: {
 		"text": "KO!",
-		"sprite_cands": ["Game/KillGlyph", "Game/Glyph_Kill"],
+		"sprite_cands": ["Game/Kill_Image", "Game/Wriggle_ImageKill", "Game/Kill_Crown"],
 		"color": Color(1.0, 0.28, 0.24),
 		"y": 192.0,
 		"letter_xs": [],

@@ -51,9 +51,10 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 	img_lib = p_img_lib
 	if img_lib != null:
 		var bg: CAImageResource = img_lib.load_sprite_candidates([
-			"GameStage/DlgResult",
-			"GameStage/ResultDlg",
-			"Common/DlgResult",
+			"Game/RewResultDlg01_1p",
+			"AIBattle/Dlg_Result_Back",
+			"ConfusedFight/ResultBG",
+			"Antarctic/Result_back",
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)

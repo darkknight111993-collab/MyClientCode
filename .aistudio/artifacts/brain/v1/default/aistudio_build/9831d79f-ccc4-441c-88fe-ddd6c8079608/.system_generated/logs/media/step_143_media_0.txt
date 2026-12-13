@@ -1,0 +1,193 @@
+Timestamp: Fri 12/11/2026 19:33:29.39 
+Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
+Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
+ 
+[SKIP] .godot/global_script_class_cache.cfg already exists.
+
+========================================
+[STEP] 2. Smoke Screen Walk (res://tests/smoke_screen_walk.gd) (timeout=45s)
+Args: --headless --path . --script res://tests/smoke_screen_walk.gd
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[SMOKE] === HEADLESS SCREEN WALK START ===
+[SMOKE][STEP 0] Boot & STAGE_LOGIN
+[SMOKE][FAIL] MainRuntime missing core child/controller (ctx=<null> router=<null> ui=<null> meta=<null> gv=<null>)
+[SMOKE][STEP 1] Login -> STAGE_SELECT_SERVER
+[SMOKE][STEP 2] Select Server -> STAGE_LOBBY & CreateRoom Modal
+[SMOKE][STEP 3] Lobby -> STAGE_PREPARE & Modes + Map Modal
+[SMOKE][STEP 4] MetaOverlayUI (5 Shop Tabs, Search, Buy, Inventory, Social, LAN)
+[SMOKE][STEP 5] STAGE_HIDDEN_CATCH_GAME
+[SMOKE][STEP 6] STAGE_GAME & GameStageView 30-tick Simulation
+[SMOKE][STEP 7] Back to Lobby + Additional StageRouter Stages
+[SMOKE] === SUMMARY: passed=0 failed=1 elapsed_ms=213 ===
+
+--- STDERR ---
+SCRIPT ERROR: Parse Error: Identifier "MapSelectRpgStrategy" not declared in the current scope.
+   at: GDScript::reload (res://sim/stage/prepare_stage.gd:72)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/smoke_screen_walk.gd:0)
+ERROR: Failed to load script "res://tests/smoke_screen_walk.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not parse global class "StageFlowUI" from "res://view/runtime/stage_flow_ui.gd".
+   at: GDScript::reload (res://view/runtime/main.gd:20)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Could not resolve class "StageFlowUI", because of a parser error.
+   at: GDScript::reload (res://view/runtime/main.gd:62)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+ERROR: Failed to load script "res://view/runtime/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+ERROR: [SMOKE][FAIL] MainRuntime missing core child/controller (ctx=<null> router=<null> ui=<null> meta=<null> gv=<null>)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/smoke_screen_walk.gd:62)
+       [1] _check (res://tests/smoke_screen_walk.gd:70)
+       [2] _run_step (res://tests/smoke_screen_walk.gd:83)
+       [3] _process (res://tests/smoke_screen_walk.gd:49)
+
+[EXIT_CODE] 2. Smoke Screen Walk (res://tests/smoke_screen_walk.gd) => 
+
+========================================
+[STEP] 3. Unit & Runtime Test Suite (res://tests/run_tests.gd) (timeout=60s)
+Args: --headless --path . --script res://tests/run_tests.gd
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[PASS] TestGameObject
+[PASS] TestGameClock
+[PASS] TestServerSyncTimer
+[PASS] TestSensorTrigger
+[PASS] TestStage
+[PASS] TestGameStage
+[PASS] TestTileGrid
+[PASS] TestGOTile
+[PASS] TestGOTileFixed
+[PASS] TestGOTileGround
+[PASS] TestGOTileLap
+[PASS] TestGOTileDecorator
+[PASS] TestGOTilePassable
+[PASS] TestGOTileStatic
+[PASS] TestGOTileStaticLucci
+[PASS] TestGOTileStaticReactive
+[PASS] TestGOTileStaticButton
+[PASS] TestGOTileStaticFishing
+[PASS] TestGOTileBox
+[PASS] TestGOTileBoxFixed
+[PASS] TestGOTileBoxMovable
+[PASS] TestGOTileMoveAbleBox
+[PASS] TestGOTileEntrance
+[PASS] TestGOTileGBB
+[PASS] TestComponentAddOnSpecialTile
+[PASS] TestMapActionTileControl
+[PASS] TestGOItem
+[PASS] TestGOItemEffect
+[PASS] TestGOPet
+[PASS] TestGOShip
+[PASS] TestGOShipEffect
+[PASS] TestGOMonster
+[PASS] TestGOMonsterStopEffect
+[PASS] TestGOEffect
+[PASS] TestGOEffectShooting
+[PASS] TestGOEffectEatItem
+[PASS] TestGOEffectHPRecover
+[PASS] TestGOEffectPowerUp
+[PASS] TestIBomberExternalContext
+[PASS] TestBomberAttr
+[PASS] TestBomberAttrEvent
+[PASS] TestBomberExternalContextFC
+[PASS] TestBomberExternalContextPreview
+[PASS] TestGOBomberEffect
+[PASS] TestGOBomberIconEffect
+[PASS] TestGOMotionBlur
+[PASS] TestGOBomberBase
+[PASS] TestGOCharacter
+[PASS] TestGOBomber
+[PASS] TestGOGameBomber
+[PASS] TestGOAIBomber
+[PASS] TestGOCloneBomber
+[PASS] TestGOSquareBomber
+[PASS] TestBombCoreAndSkills
+[PASS] TestBombModesAndBombers
+[PASS] TestStageScreens
+[PASS] TestUIFramework
+
+--- STDERR ---
+SCRIPT ERROR: Parse Error: Cannot call the parent class' virtual function "_init()" because it hasn't been defined.
+   at: GDScript::reload (res://sim/system/go_colliding_map_object.gd:13)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/system/test_system_managers.gd:0)
+SCRIPT ERROR: Parse Error: Identifier "MapSelectRpgStrategy" not declared in the current scope.
+   at: GDScript::reload (res://sim/stage/prepare_stage.gd:72)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/meta/lobby/create_dlg_renew.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/meta/lobby/lobby_strategy.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/runtime/app_context.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/runtime/test_runtime_vertical_slice.gd:0)
+SCRIPT ERROR: Parse Error: Cannot find member "TILE_STATIC" in base "TileGrid".
+   at: GDScript::reload (res://tests/ai/test_ai_goals_and_battle.gd:57)
+SCRIPT ERROR: Parse Error: Cannot find member "TILE_BOX" in base "TileGrid".
+   at: GDScript::reload (res://tests/ai/test_ai_goals_and_battle.gd:79)
+SCRIPT ERROR: Parse Error: Cannot find member "TILE_BOX" in base "TileGrid".
+   at: GDScript::reload (res://tests/ai/test_ai_goals_and_battle.gd:80)
+SCRIPT ERROR: Parse Error: Cannot find member "TILE_STATIC" in base "TileGrid".
+   at: GDScript::reload (res://tests/hud/test_hud_and_battle_fx.gd:63)
+SCRIPT ERROR: Parse Error: Cannot find member "TILE_BOX" in base "TileGrid".
+   at: GDScript::reload (res://tests/hud/test_hud_and_battle_fx.gd:64)
+SCRIPT ERROR: Parse Error: Cannot find member "TILE_STATIC" in base "TileGrid".
+   at: GDScript::reload (res://tests/monster/test_monsters_bosses_and_skills.gd:65)
+SCRIPT ERROR: Parse Error: Cannot find member "TILE_BOX" in base "TileGrid".
+   at: GDScript::reload (res://tests/monster/test_monsters_bosses_and_skills.gd:66)
+SCRIPT ERROR: Parse Error: Could not find type "MapSelectRpgStrategy" in the current scope.
+   at: GDScript::reload (res://tests/runtime/test_three_phases_e2e.gd:229)
+SCRIPT ERROR: Parse Error: Too few arguments for "_detonate_bomb()" call. Expected at least 2 but received 1.
+   at: GDScript::reload (res://tests/runtime/test_three_phases_e2e.gd:924)
+SCRIPT ERROR: Parse Error: Invalid argument for "_detonate_bomb()" function: argument 1 should be "int" but is "GOBomb".
+   at: GDScript::reload (res://tests/runtime/test_three_phases_e2e.gd:924)
+SCRIPT ERROR: Parse Error: The member "TILE_SIZE" already exists in parent class GOBomberBase.
+   at: GDScript::reload (res://sim/bomb/go_iam_boss_bomber.gd:11)
+SCRIPT ERROR: Parse Error: Cannot call the parent class' virtual function "_init()" because it hasn't been defined.
+   at: GDScript::reload (res://sim/bomb/go_display_bomber.gd:18)
+SCRIPT ERROR: Parse Error: Cannot call the parent class' virtual function "_init()" because it hasn't been defined.
+   at: GDScript::reload (res://sim/bomb/goca_hero_dlg_bomber.gd:19)
+SCRIPT ERROR: Parse Error: Cannot call the parent class' virtual function "_init()" because it hasn't been defined.
+   at: GDScript::reload (res://sim/bomb/go_navi_bomber.gd:15)
+SCRIPT ERROR: Parse Error: Cannot call the parent class' virtual function "_init()" because it hasn't been defined.
+   at: GDScript::reload (res://sim/bomb/gorpg_damage_effect_bomber.gd:20)
+SCRIPT ERROR: Parse Error: Cannot call the parent class' virtual function "_init()" because it hasn't been defined.
+   at: GDScript::reload (res://sim/bomb/go_snow_bomber_hp_effect.gd:14)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/bomb/test_bomb_modes_and_bombers.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/run_tests.gd:0)
+ERROR: Failed to load script "res://tests/run_tests.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: _system_suites (res://tests/run_tests.gd:17)
+   GDScript backtrace (most recent call first):
+       [0] _system_suites (res://tests/run_tests.gd:17)
+       [1] _init (res://tests/run_tests.gd:116)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestBombModesAndBombers.run (res://tests/bomb/test_bomb_modes_and_bombers.gd:77)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/bomb/test_bomb_modes_and_bombers.gd:77)
+       [1] _init (res://tests/run_tests.gd:125)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestStageScreens.run (res://tests/stage/test_stage_screens.gd:44)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/stage/test_stage_screens.gd:44)
+       [1] _init (res://tests/run_tests.gd:125)
+WARNING: 107 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 104 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+
+[EXIT_CODE] 3. Unit & Runtime Test Suite (res://tests/run_tests.gd) => 
+
+=== FINAL EXIT SUMMARY: smoke= suite= ===

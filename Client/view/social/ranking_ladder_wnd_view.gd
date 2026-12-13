@@ -45,6 +45,13 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates([
+			"ConfusedFight/RankingBG",
+			"Ladder/Ladder_loadingStage",
+		])
+		if bg != null and bg.is_valid():
+			set_bg_image(bg)
 
 
 func open_ranking(tab_idx: int = 0) -> void:

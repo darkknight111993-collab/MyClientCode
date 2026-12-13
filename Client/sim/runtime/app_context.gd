@@ -1,6 +1,8 @@
 class_name AppContext
 extends RefCounted
 
+static var active_instance: AppContext = null
+
 var input_man: InputMan = null
 var sound_man: SoundManRenew = null
 var window_man: WindowMan = null
@@ -33,11 +35,17 @@ var profile_mgr: ClientProfileMgr = null
 var event_mgr: EventManager = null
 var chat_cmd: ChatCommand = null
 var mock_accounts: MockAccountStore = null
+var manifest_indexer: ManifestAssetIndexer = null
+var event_config: EventConfigManager = null
 
 var tile_info_by_name: Dictionary = {}
 var shop_catalog: Array[ShopItem] = []
 var shop_groups: Array[Dictionary] = []
 var shop_catalog_loaded_from_json: bool = false
+var manifest_catalog_hydrated: bool = false
+var manifest_audio_registered: bool = false
+var manifest_waves_by_name: Dictionary = {}
+var manifest_mp3s_by_name: Dictionary = {}
 var _shop_item_by_item_id: Dictionary = {}
 var _item_id_by_code: Dictionary = {}
 var _item_id_by_master_id: Dictionary = {}
@@ -74,9 +82,13 @@ var active_starter_belt_p2: Array[Dictionary] = []
 var active_p2_loadout: Dictionary = {}
 
 var _pending_sounds: Array[int] = []
+var _pending_sound_paths: Array[String] = []
+var _active_bgm_path: String = ""
+var _pending_bgm_path: String = ""
 
 
 func _init() -> void:
+	active_instance = self
 	input_man = InputMan.new()
 	sound_man = SoundManRenew.new()
 	window_man = WindowMan.new()
@@ -169,6 +181,12 @@ func _register_default_shop_catalog() -> void:
 		ShopItem.new(118, 6002, "Khung Ngọc Bích Hải Dương", 1000, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_FRAME, -1, 1),
 		ShopItem.new(119, 6003, "Khung Huyền Thoại Rực Lửa", 1400, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_FRAME, -1, 1),
 		ShopItem.new(120, 6101, "Cờ Đấu Hạng Cao Thủ", 650, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_FLAG, -1, 1),
+		ShopItem.new(130, 6103, "Cờ Kèn Chào Mừng", 700, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_FLAG, -1, 1),
+		# Slot Backgrounds (emote/Slot/*) & ID Frame Decorations (emote/IDDeco/*)
+		ShopItem.new(126, 6201, "Hình Nền Bầu Trời Xanh", 900, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_SLOT_BG, -1, 1),
+		ShopItem.new(127, 6202, "Hình Nền Lâu Đài Phép Thuật", 1150, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_SLOT_BG, -1, 1),
+		ShopItem.new(128, 6301, "Trang Trí Tên Sao Xanh", 750, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_ID_DECO, -1, 1),
+		ShopItem.new(129, 6302, "Trang Trí Tên Kim Cương", 950, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_ID_DECO, -1, 1),
 		# BombDeco: Water Balloon Skins (slot 8)
 		ShopItem.new(121, 7001, "Bóng Nước Sao Vàng", 850, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_BOMB, -1, 1),
 		ShopItem.new(122, 7002, "Bóng Nước Trái Tim Hồng", 900, UserItem.CATEGORY_DECO, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_BOMB, -1, 1),
@@ -300,6 +318,122 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 	return shop_catalog.size()
 
 
+func ensure_manifest_and_events_loaded() -> Dictionary:
+	if manifest_indexer == null:
+		manifest_indexer = ManifestAssetIndexer.new()
+	if not manifest_indexer.loaded:
+		manifest_indexer.load_all_manifests()
+	if event_config == null:
+		event_config = EventConfigManager.new()
+	if not event_config.loaded:
+		event_config.load_config()
+	if not manifest_audio_registered:
+		register_manifest_audio_catalog()
+	return manifest_indexer.get_coverage_summary()
+
+
+func get_manifest_coverage_summary() -> Dictionary:
+	if manifest_indexer == null:
+		return {}
+	return manifest_indexer.get_coverage_summary()
+
+
+func hydrate_manifest_catalog() -> int:
+	if manifest_catalog_hydrated:
+		return shop_catalog.size()
+	ensure_manifest_and_events_loaded()
+	if manifest_indexer == null or not manifest_indexer.loaded:
+		return shop_catalog.size()
+	var hydrated: Array[Dictionary] = CosmeticRegistry.hydrate_from_manifest(manifest_indexer)
+	var next_shop_id: int = 50000
+	for si_existing: ShopItem in shop_catalog:
+		if si_existing != null and si_existing.shop_id >= next_shop_id:
+			next_shop_id = si_existing.shop_id + 1
+	var added: int = 0
+	for rec: Dictionary in hydrated:
+		var code_s: String = str(rec.get("item_code", ""))
+		var code_low: String = code_s.to_lower()
+		if not code_low.is_empty() and _item_id_by_code.has(code_low):
+			continue
+		var iid: int = int(rec.get("item_id", 0))
+		if iid <= 0 or _shop_item_by_item_id.has(iid):
+			continue
+		var cat: int = int(rec.get("category", UserItem.CATEGORY_DECO))
+		var eq_slot: int = int(rec.get("equip_slot", UserItem.SLOT_NONE))
+		var name_vn: String = str(rec.get("name", code_s))
+		var price_val: int = maxi(100, int(rec.get("price", 400)))
+		var si := ShopItem.new(next_shop_id, iid, name_vn, price_val, cat, ShopItem.CURRENCY_LUCCI, eq_slot, -1, 1)
+		next_shop_id += 1
+		si.master_id = "manifest_%d" % iid
+		si.item_code = code_s
+		si.tab_key = str(rec.get("tab_key", "deco"))
+		si.sub_tab_key = str(rec.get("sub_tab_key", "manifest"))
+		si.slot_type = str(rec.get("slot_type", "deco"))
+		si.sprite_path = str(rec.get("sprite_path", ""))
+		si.icon_png_path = str(rec.get("icon_png_path", ""))
+		shop_catalog.append(si)
+		_shop_item_by_item_id[iid] = si
+		if not code_low.is_empty():
+			_item_id_by_code[code_low] = iid
+		added += 1
+	manifest_catalog_hydrated = true
+	return added
+
+
+func register_manifest_audio_catalog() -> int:
+	if manifest_audio_registered or manifest_indexer == null or not manifest_indexer.loaded:
+		return manifest_waves_by_name.size() + manifest_mp3s_by_name.size()
+	var count: int = 0
+	var next_wave_id: int = 2000
+	for w_path: String in manifest_indexer.audio_wave_entries:
+		var stem: String = w_path.get_file().get_basename().to_lower()
+		if not stem.is_empty() and not manifest_waves_by_name.has(stem):
+			manifest_waves_by_name[stem] = w_path
+		if sound_man != null:
+			var reg_path: String = w_path.substr(3) if w_path.begins_with("fx/") else w_path
+			sound_man.register_wave(next_wave_id, reg_path)
+			next_wave_id += 1
+		count += 1
+	var next_mp3_id: int = 200
+	for m_path: String in manifest_indexer.audio_mp3_entries:
+		var m_stem: String = m_path.get_file().get_basename().to_lower()
+		if not m_stem.is_empty() and not manifest_mp3s_by_name.has(m_stem):
+			manifest_mp3s_by_name[m_stem] = m_path
+		if sound_man != null:
+			var reg_m: String = m_path.substr(3) if m_path.begins_with("fx/") else m_path
+			sound_man.register_mp3(next_mp3_id, reg_m)
+			next_mp3_id += 1
+		count += 1
+	manifest_audio_registered = true
+	return count
+
+
+func play_manifest_wave(name_or_path: String) -> bool:
+	var clean: String = name_or_path.replace("\\", "/").strip_edges()
+	if clean.is_empty():
+		return false
+	var stem: String = clean.get_file().get_basename().to_lower()
+	if manifest_waves_by_name.has(stem):
+		emit_sound_path(str(manifest_waves_by_name[stem]))
+		return true
+	emit_ui_sound(clean)
+	return true
+
+
+func play_manifest_bgm(name_or_path: String) -> bool:
+	var clean: String = name_or_path.replace("\\", "/").strip_edges()
+	if clean.is_empty():
+		return false
+	var stem: String = clean.get_file().get_basename().to_lower()
+	if manifest_mp3s_by_name.has(stem):
+		var resolved: String = str(manifest_mp3s_by_name[stem])
+		var reg_m: String = resolved.substr(3) if resolved.begins_with("fx/") else resolved
+		request_stage_bgm(reg_m)
+		return true
+	request_stage_bgm(clean)
+	return true
+
+
 static func _parse_bomb_deco_id(item_code_str: String) -> int:
 	if item_code_str.begins_with("BombDeco/Bomb"):
 		var num_str: String = item_code_str.substr(13)
@@ -324,9 +458,13 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String) 
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ACCESSORY]
 		"char_deco":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EFFECT]
-		"id_deco", "slot_bg", "slot_frame":
+		"slot_bg":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_SLOT_BG]
+		"slot_frame", "grade_deco":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FRAME]
-		"slot_flag", "flag":
+		"id_deco":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ID_DECO]
+		"slot_flag", "flag", "ladder_deco":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FLAG]
 		"motion_blur":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_MOTION_BLUR]
@@ -647,7 +785,8 @@ func on_match_completed(result: int, exp_override: int = -1, lucci_override: int
 		var raw_exp: int = 120 if result == GameplayEnums.EGameResult.RESULT_WIN else (45 if result == GameplayEnums.EGameResult.RESULT_DRAW else 40)
 		var exp_gain: int = exp_override if exp_override >= 0 else int(round(float(raw_exp) * float(privs.get("exp_mult", 1.0))))
 		profile_mgr.add_exp(exp_gain)
-	var mult: float = (event_mgr.get_total_lucci_multiplier() if event_mgr != null else 1.0) * float(privs.get("lucci_mult", 1.0))
+	var ev_cfg_mult: float = event_config.get_combined_lucci_multiplier() if event_config != null else 1.0
+	var mult: float = (event_mgr.get_total_lucci_multiplier() if event_mgr != null else 1.0) * float(privs.get("lucci_mult", 1.0)) * ev_cfg_mult
 	var lucci_gain: int = lucci_override if lucci_override >= 0 else int(round(float(100 if result == GameplayEnums.EGameResult.RESULT_WIN else (50 if result == GameplayEnums.EGameResult.RESULT_DRAW else 30)) * mult))
 	if item_inventory != null:
 		item_inventory.lucci_balance += maxi(lucci_gain, 0)
@@ -713,6 +852,142 @@ func emit_sound(sound_id: int) -> void:
 func drain_sounds() -> Array[int]:
 	var out: Array[int] = _pending_sounds.duplicate()
 	_pending_sounds.clear()
+	return out
+
+
+func emit_sound_path(rel_or_res_path: String) -> void:
+	var clean: String = rel_or_res_path.strip_edges()
+	if clean.is_empty():
+		return
+	_pending_sound_paths.append(clean)
+
+
+func emit_flag_fanfare(flag_spec: Dictionary = {}, char_id_override: int = -1, force_default: bool = false) -> void:
+	var spec: Dictionary = flag_spec
+	if spec.is_empty():
+		var ld: Dictionary = get_active_cosmetic_loadout(char_id_override)
+		spec = ld.get("flag", {}) as Dictionary
+	if spec.is_empty() and not force_default:
+		return
+	var cands: Array[String] = CosmeticRegistry.resolve_flag_sound_candidates(spec)
+	if not cands.is_empty():
+		emit_sound_path(cands[0])
+
+
+func emit_ui_sound(wave_name: String) -> void:
+	var clean: String = wave_name.replace("\\", "/").strip_edges()
+	if clean.is_empty():
+		return
+	if clean.begins_with("fx/") or clean.begins_with("emote/") or clean.begins_with("res://"):
+		emit_sound_path(clean)
+	elif clean.begins_with("Wave/"):
+		emit_sound_path("fx/" + clean)
+	else:
+		emit_sound_path("fx/Wave/" + clean)
+
+
+func request_stage_bgm(bgm_name: String) -> void:
+	var clean: String = bgm_name.replace("\\", "/").strip_edges()
+	if clean.is_empty():
+		return
+	var norm: String = clean
+	var low: String = norm.to_lower()
+	if not low.begins_with("fx/") and not low.begins_with("mp3/") and not low.begins_with("res://"):
+		norm = "MP3/" + norm
+	if norm == _active_bgm_path:
+		return
+	_active_bgm_path = norm
+	_pending_bgm_path = norm
+	if sound_man != null:
+		sound_man.play_bgm(norm)
+
+
+func consume_pending_bgm() -> String:
+	var out: String = _pending_bgm_path
+	_pending_bgm_path = ""
+	return out
+
+
+func register_default_sound_table() -> int:
+	if sound_man == null:
+		return 0
+	var default_waves: Dictionary = {
+		AssetEnums.ESoundId.SOUND_BANANA: "Wave/Itm_UseBanana",
+		AssetEnums.ESoundId.SOUND_BLOCK_DOWN: "Wave/Obj_BulaTookHouse",
+		AssetEnums.ESoundId.SOUND_BOMB_EXPLODE: "Wave/Cha_BombExplode",
+		AssetEnums.ESoundId.SOUND_BOMB_IGNITE: "Wave/Cha_BombIgnite",
+		AssetEnums.ESoundId.SOUND_DIE: "Wave/Cha_Die",
+		AssetEnums.ESoundId.SOUND_DRAW: "Wave/Ntc_Draw",
+		AssetEnums.ESoundId.SOUND_DRILL: "Wave/Itm_Drill",
+		AssetEnums.ESoundId.SOUND_FLASH: "Wave/Itm_ShieldFlash",
+		AssetEnums.ESoundId.SOUND_GAME_START_0: "Wave/Ntc_GameStart",
+		AssetEnums.ESoundId.SOUND_GREEN_DEVIL: "Wave/Itm_GreenDevil",
+		AssetEnums.ESoundId.SOUND_HEDGEHOG_STRUGGLE: "Wave/Cha_HedgehogStruggle",
+		AssetEnums.ESoundId.SOUND_ITEM_EATEN: "Wave/Itm_ItemEaten",
+		AssetEnums.ESoundId.SOUND_ITEM_POP: "Wave/Itm_ItemPop",
+		AssetEnums.ESoundId.SOUND_ITEM_SHIP00: "Wave/Obj_ItemShip00",
+		AssetEnums.ESoundId.SOUND_ITEM_SHIP01: "Wave/Obj_ItemShip01",
+		AssetEnums.ESoundId.SOUND_KART_NITRO: "Wave/Itm_KartNitro",
+		AssetEnums.ESoundId.SOUND_LOCKED_IN: "Wave/Cha_LockedIn",
+		AssetEnums.ESoundId.SOUND_LOSE: "Wave/Ntc_Lose",
+		AssetEnums.ESoundId.SOUND_MINE_SET: "Wave/Itm_PutTrap",
+		AssetEnums.ESoundId.SOUND_REFUEL: "Wave/Ntc_KartRefuel",
+		AssetEnums.ESoundId.SOUND_RELEASE: "Wave/Cha_Release",
+		AssetEnums.ESoundId.SOUND_RESCUE_COIN_USE: "Wave/Itm_RescueCoinUse",
+		AssetEnums.ESoundId.SOUND_RESURRECTION: "Wave/Itm_Resurrection",
+		AssetEnums.ESoundId.SOUND_SHIELD_FLASH: "Wave/Itm_ShieldFlash",
+		AssetEnums.ESoundId.SOUND_SHIELD_ON: "Wave/Itm_ShieldOn",
+		AssetEnums.ESoundId.SOUND_SJNEEDLE1: "Wave/Itm_SJNeedle1",
+		AssetEnums.ESoundId.SOUND_SPIT_OUT_LUCCI: "Wave/Obj_SpitOutLucci",
+		AssetEnums.ESoundId.SOUND_SPRING: "Wave/Itm_Spring",
+		AssetEnums.ESoundId.SOUND_SUPER_MAN: "Wave/Itm_Superman_Start",
+		AssetEnums.ESoundId.SOUND_USE_MOTOR: "Wave/Itm_UseMotor",
+		AssetEnums.ESoundId.SOUND_WIN: "Wave/Ntc_Win",
+	}
+	var count: int = 0
+	for sid_k in default_waves.keys():
+		sound_man.register_wave(int(sid_k), str(default_waves[sid_k]))
+		count += 1
+	var extra_numeric_waves: Dictionary = {
+		48: "Wave/Obj_FlowStart",
+		49: "Wave/Obj_FlowStart",
+		69: "Wave/Itm_ItemPop",
+		158: "Wave/Obj_Tent",
+	}
+	for extra_id in extra_numeric_waves.keys():
+		if not default_waves.has(extra_id):
+			sound_man.register_wave(int(extra_id), str(extra_numeric_waves[extra_id]))
+			count += 1
+	var default_mp3s: Array[String] = [
+		"MP3/StageLogin",
+		"MP3/StageChannel",
+		"MP3/LobbySquare",
+		"MP3/StageSquare",
+		"MP3/Prepare",
+		"MP3/BreakTime",
+		"MP3/Village",
+		"MP3/Patrit",
+		"MP3/Aqua",
+		"MP3/Camp",
+		"MP3/Forest",
+		"MP3/Boss",
+		"MP3/IamBoss",
+		"MP3/Zombie",
+		"MP3/SnowBallFight",
+		"MP3/M2_Sand_Normal",
+		"MP3/ConfusedFight_Normal",
+		"MP3/hiddencatch_prepare",
+		"MP3/hiddencatch_Normalmode",
+	]
+	for mi in range(default_mp3s.size()):
+		sound_man.register_mp3(mi, default_mp3s[mi])
+		count += 1
+	return count
+
+
+func drain_sound_paths() -> Array[String]:
+	var out: Array[String] = _pending_sound_paths.duplicate()
+	_pending_sound_paths.clear()
 	return out
 
 

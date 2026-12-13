@@ -1,0 +1,1019 @@
+<mapscript>
+
+
+
+	<mapscriptoption 
+		playTime="120000" 
+		gameEndWaitTime="0" 
+		bgm="Mp3/boss" 
+		bgmExt01="Mp3/boss_Bridge,3000" 
+		bgmExt02="Mp3/boss_warnig" 
+		clearbonus01="100x1" 
+		clearbonus02="50x10" 
+		clearbonus03="20x20" 
+		clearbonus04="10x40" 
+	/>
+
+
+<StageClearScript>
+<ScriptObjects>
+
+
+
+
+<!--대왕거북-->
+<ScriptObject>
+	<InitInfo
+		type="BossTurtle"
+		image="Game/MonTurtle"
+		pos="3,5"
+		fromStart="1"
+		class="1"
+		boss="0"
+		chatPos="60,165"
+		gagebarPos="19,143"
+		CenterBase="60,43"
+		CollisionSize="118x60"
+		CollisionBase="1,10"
+		life="max=25,anger=7,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=1,flames=1"
+		passType="Box=0,static=1,bomb=0"
+		lucci="many"
+	/>
+
+<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="1"/> 
+			<Trigger type="SelfLocked" 	ActionList="101"/> 
+			<Trigger type="BossAnger" 	ActionList="109"/> 
+		</Time>
+	</TriggerTable>
+
+<ActionList name="1" next="1" >
+<Action name="wait" time="2000"/>
+		<action name="SetState" speed="4"/>
+
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="CreateObj" class="101" pos="currentPos" />
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="CreateObj" class="101" pos="currentpos" />
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="CreateObj" class="101" pos="currentpos" />
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="CreateObj" class="101" pos="currentpos" />
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="CreateObj" class="101" pos="currentpos" />
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="CreateObj" class="101" pos="currentpos" />
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="CreateObj" class="101" pos="currentpos" />
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+		<action name="pattern" func="free" event="none" duration="3000"/>
+
+
+</ActionList>
+    
+<ActionList name="101" next="101" >
+					<Action name="wait" time="1000"/>
+</ActionList>
+
+<ActionList name="109" next="110" >
+		<action name="SetState" speed="5"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="angry" />
+		<action name="pattern" func="free" event="chase" userdist="3" duration="3000"/>
+</ActionList>
+
+<ActionList name="110" next="110" >
+
+		##공격 준비 동작
+		<action name="SetState" speed="7"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	
+		##공격 시간(이동 패턴 사용)
+		<Action name="pattern" func="free" event="chase" UserDist="5" duration="4000"/>
+
+		<action name="CreateObj" class="101" pos="currentpos" />
+
+		<Action name="pattern" func="free" event="chase" UserDist="5" duration="4000"/>
+
+		<action name="CreateObj" class="101" pos="currentpos" />
+	
+		##공격 종료 동작
+		<action name="SetState" speed="5"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="AfterAttack"/>
+
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="SetState" speed="4"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="SetState" speed="4"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="SetState" speed="4"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+
+</ActionList>
+
+</ScriptObject>
+
+
+
+<!--알몬-->
+            <ScriptObject>
+			<InitInfo
+				boss="false" 
+				centerBase="20,19" 
+				chatPos="21,48" 
+				class="101" 
+				collisionAttr="user=1,bomb=0,flames=1" 
+				collisionBase="2,3"
+				collisionSize="35x33" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="false" 
+				gagebarpos="0,0" 
+				image="Game/SmallStarFish1"
+				life="Max=1,Anger=0,gageBar=false" 
+				lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+				lucci="none" 
+				passType="box=1,static=1,bomb=1" 
+				pos="2,2" 
+				NoInfluenceGameEnd="1"
+				type="StarFishMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+					<Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+					<action name="SetState" speed="2"/>
+
+					<action name="pattern" func="free" event="none" duration="6000"/>
+					<action name="pattern" func="free" event="none" duration="6000"/>
+					<action name="pattern" func="free" event="none" duration="6000"/>
+					<action name="pattern" func="free" event="none" duration="6000"/>		
+					<action name="pattern" func="free" event="none" duration="6000"/>
+								
+                </ActionList>
+            </ScriptObject>
+
+
+<!--황제펭귄-->
+            <ScriptObject>
+		<InitInfo 
+			boss="0" 
+			centerBase="60,36" 
+			chatPos="60,195" 
+			class="2" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="6,10" 
+			collisionSize="107x55" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="17,167" 
+			image="Game/PenguinMon" 
+			life="Max=25,Anger=10,gageBar=true" 
+			lockedAttr="" 
+			lucci="many" 
+			passType="box=0,static=1,bomb=0" 
+			pos="16,5" 
+			type="bossMon1"
+		/>                
+		
+				<TriggerTable>
+                    <Time until="1000000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="104" next="2">
+                    <Action name="wait" time="5000"/>
+                </ActionList>
+
+                <ActionList name="109" next="2">
+			<action name="SetState" speed="5"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action dist="4" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                    <Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action name="wait" time="300"/>
+                    <Action class="201" name="createObj" pos="currentpos"/>
+                    <Action class="201" name="createObj" pos="currentpos"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+<Action name="wait" time="2000"/>
+					<action name="SetState" speed="4"/>
+					<action name="pattern" func="free" event="none" duration="2000"/>
+					<action name="pattern" func="free" event="none" duration="2000"/>
+					<action name="pattern" func="free" event="none" duration="2000"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+					<action name="pattern" func="free" event="none" duration="2000"/>
+					<action name="pattern" func="free" event="none" duration="2000"/>
+					<action name="pattern" func="free" event="none" duration="2000"/>
+                </ActionList>
+            </ScriptObject>
+
+
+<!--알몬-->
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="201" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/MonsterEgg" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="3,7" 
+			NoInfluenceGameEnd="1"
+			type="eggMon"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="111" next="1">
+                    <Action anger="true" name="setState"/>
+                    <Action name="setState" speed="7"/>
+                </ActionList>
+
+                <ActionList name="0" next="1">
+                    <Action name="setState" speed="2"/>
+                </ActionList>
+
+                <ActionList name="1" next="1">
+                    <Action duration="7000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+                    <Action class="202" name="createObj" pos="currentPos"/>
+                </ActionList>
+            </ScriptObject>
+
+
+<!--붉은두건-->
+            <ScriptObject>
+                <InitInfo boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="202" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/SmallMonster3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=2000,HurryupTime=3000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="10,2" 
+			NoInfluenceGameEnd="1"
+			type="iceMon"/>
+
+                <TriggerTable>
+                    <Time until="100000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="111" Type="selfReleased"/>
+                        <Trigger ActionList="114" Type="selfDamaged"/>
+                        <Trigger ActionList="101" Type="selfLocked"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="101" next="0">
+                    <Action name="wait" time="5000"/>
+                </ActionList>
+
+                <ActionList name="0" next="0">
+                    <Action name="setState" speed="4"/>
+                    <Action duration="30000" event="chase" func="line" name="pattern" userDist="2"/>
+                </ActionList>
+
+                <ActionList name="111" next="0">
+                    <Action anger="true" name="setState"/>
+                    <Action duration="8000" event="chase" func="free" name="pattern" userDist="5"/>
+                </ActionList>
+
+                <ActionList name="114" next="-1">
+					<Action name="wait" time="1000"/>
+                </ActionList>
+            </ScriptObject>
+			
+			
+			
+			
+<!-- 진짜 황제물개님 -->
+  
+<ScriptObject>
+	<InitInfo
+		type="BossMon2"
+		image="Game/Monseal"
+		pos="3,18"
+		fromStart="1"
+		class="103"
+		boss="0"
+		chatPos="60,175"
+		gagebarPos="19,148"
+		CenterBase="60,43"
+		CollisionSize="111x60"
+		CollisionBase="4,15"
+		life="max=25,anger=7,gagebar=1"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=1,flames=1"
+		passType="Box=0,static=1,bomb=0"
+		lucci="many"
+	/>
+
+	<TriggerTable>
+
+		<Time until="120000">
+			
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="BossAnger" 		ActionList="109"/> 
+			<Trigger type="SelfDamaged" 	ActionList="114"/> 
+
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="setstate" speed="4"/>
+	</ActionList>
+	
+	
+	<ActionList name="1" next="1" >
+<Action name="wait" time="2000"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		
+		<action name="PlayAnim" func="Playandwait"  count="3" anitype="BeforeAttack"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack" />
+
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		<action name="pattern" func="free" event="none" duration="6000"/>
+		
+		<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"/>
+		<action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="4"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="-8"/>
+		<action name="Attack" func="roll" speed="7" destType="relative"  dest="4"/>
+		<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"/>
+		<action name="PlayAnim" func="WaitOnly"  count="1" anitype="Attack2" />
+
+	</ActionList>
+
+	<ActionList name="109" next="1" >
+		<action name="setstate" speed="5"/>
+	</ActionList>
+
+
+	<ActionList name="101" next="101" >
+					<Action name="wait" time="1000"/>
+	</ActionList>
+
+<ActionList name="114" next="-1" >
+		<action name="Attack" func="NuclearBomb" dest="random" power="1"/>
+</ActionList>
+
+
+</ScriptObject>
+			
+			
+			
+			
+# 문어보스몬스터
+            <ScriptObject>
+			<InitInfo boss="0" 
+			centerBase="60,47" 
+			chatPos="60,195" 
+			class="1" 
+			collisionAttr="user=1,bomb=1,flames=1" 
+			collisionBase="16,18" 
+			collisionSize="111x60" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="19,181" 
+			image="Game/BigMonster" 
+			life="Max=25,Anger=7,gageBar=1" 
+			lucci="None" 
+			passType="box=1,static=0,bomb=1" 
+			pos="15,17" 
+			type="bossMon1"/>
+
+
+                <TriggerTable>
+                    <Time until="20000">
+                        <Trigger ActionList="0" Type="default"/>
+                    </Time>
+                    <Time until="120000">
+                        <Trigger ActionList="1" Type="default"/>
+                        <Trigger ActionList="104" Type="selfDie"/>
+                        <Trigger ActionList="108" Type="SelfDamaged"/>
+                        <Trigger ActionList="109" Type="bossAnger"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="1">
+			<Action name="wait" time="3000"/>
+                </ActionList>
+
+                <ActionList name="1" next="2">
+                    <Action name="setState" speed="4"/>
+			<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>
+			<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>
+			<action name="pattern" func="free" event="chase" userdist="2" duration="5000"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                </ActionList>
+
+                <ActionList name="2" next="2">
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+		<action name="pattern" func="free" event="none" duration="4000"/>
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+
+                </ActionList>
+
+
+                <ActionList name="104" next="-1">
+					<Action name="wait" time="1000"/>
+                </ActionList>
+
+                <ActionList name="108" next="-1">
+                    <Action anitype="BeforeAttack" count="1" func="PlayAndWait" name="playAnim"/>
+                    <Action dist="3" func="rectangle" name="attack"/>
+                    <Action anitype="Attack" count="1" func="PlayOnly" name="playAnim"/>
+                </ActionList>
+
+                <ActionList name="109" next="-1">
+                    <Action name="setState" speed="6"/>
+                </ActionList>
+            </ScriptObject>
+
+# 라이트닝 킹
+
+	<ScriptObject>
+		<InitInfo boss="0" 
+		combined="true"
+		centerBase="60,47" 
+		chatPos="60,195" 
+		class="3" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="6,10" 
+		collisionSize="111x68" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="19,181" 
+		image="Game/MonRobot" 
+		life="Max=25,Anger=7,gageBar=1" 
+		lucci="None" 
+		passType="box=0,static=0,bomb=1" 
+		pos="10,3" 
+		type="bossRobot" />
+	
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger Type="default" ActionList="2" />
+				<Trigger Type="bossAnger" ActionList="1"/>
+				<Trigger Type="transform" ActionList="3"/>
+			</Time>
+		</TriggerTable>
+
+		<ActionList name="3" next="2">
+			<Action name="setState" speed="4" collisionuser="1" collisionbomb="1" collisionflames="1" />
+		</ActionList>
+
+		<ActionList name="2" next="20">
+			<Action name="setState" speed="3" collisionuser="1" valid="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+			<action name="Wait" time="1000"/>
+			<Action name="playAnim" anitype="BeforeAttack3" count="2" func="PlayAndWait"/>
+			<Action name="playAnim" anitype="Attack3" count="1" func="WaitOnly"/>
+		</ActionList>
+
+		<ActionList name="20" next="20">
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			
+		</ActionList>
+
+		<ActionList name="1" next="1">
+
+
+			<Action name="playAnim" anitype="Angry" count="3" func="PlayAndWait"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="playAnim" anitype="BeforeAttack" count="2" func="PlayAndWait"/>
+			<Action name="attack" func="laser" type="1" dir="3" col="1" width="3" length="3" time="1000"/>
+			<Action name="playAnim" anitype="Attack" count="1" func="WaitOnly"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+		</ActionList>
+	</ScriptObject>
+
+
+#골렘 보스
+		<ScriptObject>
+
+			<InitInfo boss="0" 
+				centerBase="60,39" 
+				chatPos="60,195" 
+				class="6" 
+				 collisionAttr="user=1,bomb=1,flames=1" 
+				collisionBase="6,10" 
+				collisionSize="111x68" 
+				firePos="left=-3,top=-2,right=3,bottom=2" 
+				fromStart="true" 
+				gagebarpos="19,181" 
+				image="Game/MonGolem" 
+				life="Max=25,Anger=7,gageBar=1" 
+				defence="25"
+				lucci="None" 
+				passType="box=0,static=0,bomb=0" 
+				pos="10,18" 
+				type="bossgolem2"
+				damage="100"
+				exp = "100"
+				damageshow="false" 
+				/>
+
+
+		<TriggerTable>
+			<Time until="120000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="bossAnger"		ActionList="100"/>
+			<Trigger Type="SelfDamaged"	ActionList="101"/>
+			<Trigger Type="selfDie"		ActionList="102"/>
+			</Time>
+		</TriggerTable>
+
+
+
+
+		<ActionList name="0" next="1">
+			<Action name="setState" speed="3"/>
+			<Action name="wait" time="2000"/>
+
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="CreateObj" pos00="9,16" class="1002"/>
+		</ActionList>
+
+
+		<ActionList name="1" next="2">
+			<Action name="setState" speed="4"/>
+			<Action name="wait" time="500"/>
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="CreateObj" pos="12,16" class="1003"/>
+		</ActionList>
+
+
+		<ActionList name="2" next="2">
+			<Action name="setState" speed="5"/>
+			<Action name="wait" time="1000"/>
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="3" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+
+		</ActionList>
+
+
+
+		<ActionList name="100" next="200">
+			<Action name="setState" speed="7"/>
+		<Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="3" stuntime="5000"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+		</ActionList>
+
+
+		<ActionList name="200" next="200">
+			<Action name="setState" speed="7"/>
+			<Action name="wait" time="1000"/>
+			<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="3" stuntime="5000"/>
+			<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="2" stuntime="5000"/>
+			<Action name="pattern" duration="1000~3000" event="chase" func="free" userDist="5" wait="1"/>
+		</ActionList>
+
+
+		<ActionList name="101" next="-1">
+			<Action func="FallingRock" name="attack" forwarddistance="0" power="3" stuntime="5000"/>
+		</ActionList>
+
+
+		<ActionList name="102" next="-1">
+			<Action name="wait" time="1000"/>
+		</ActionList>
+
+</ScriptObject>
+
+
+#중간골렘 부활 1002
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="1002" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="9,16" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" pos00="9,16" class="1002"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#중간골렘 부활 1003
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="1003" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="12,16" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="CreateObj" pos00="12,16" class="1003"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+<!--#꼬마 골렘1001
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="1001"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+     image="Game/SmallGolem" 
+    lucci="none" 
+    passType="box=1,static=1,bomb=1" 
+    pos="10,16" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="3000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="none" userDist="3" duration="5000"/>
+	</ActionList>
+
+	 <ActionList name="101" next="-1">  			
+		<Action name="wait" time="1000"/>	
+	  </ActionList>
+
+</ScriptObject>
+-->
+
+
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+
+
+
+ 

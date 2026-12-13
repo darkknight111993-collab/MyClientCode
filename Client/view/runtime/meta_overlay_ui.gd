@@ -40,6 +40,22 @@ var _lan_status_label: Label = null
 var _lan_ip_edit: LineEdit = null
 var _lan_port_edit: LineEdit = null
 
+var img_lib: CAImageLib = null
+var _sub_scrim: ColorRect = null
+var _sub_dialogs: Array[Control] = []
+var _buy_present_dlg: ShopBuyPresentDlgView = null
+var _special_market_dlg: ShopSpecialMarketDlgView = null
+var _inventory_dlg: InventoryWndView = null
+var _pet_dlg: PetAndCompanionWndView = null
+var _magic_box_dlg: MagicBoxAndRewardDlgView = null
+var _exchange_dlg: ExchangeAndScrollViews = null
+var _social_dlg: SocialChatFriendDlgView = null
+var _couple_dlg: CoupleDlgView = null
+var _guild_dlg: GuildWndView = null
+var _ranking_dlg: RankingLadderWndView = null
+var _quest_dlg: QuestTitleWndView = null
+var _event_dlg: EventNaviWndView = null
+
 
 func _ready() -> void:
 	layer = 15
@@ -101,19 +117,24 @@ func _ready() -> void:
 	_status_label.text = "Sẵn sàng mua sắm và trang bị!"
 	st_box.add_child(_status_label)
 
+	_build_sub_dialogs()
+
 
 func bind_runtime(p_ctx: AppContext, p_net: LanNetBridge, p_catalog: CatalogDB = null) -> void:
 	ctx = p_ctx
 	net_bridge = p_net
 	catalog = p_catalog
+	img_lib = CAImageLib.new(catalog)
 	if ctx != null:
 		ctx.ensure_shop_catalog_loaded()
+	_bind_sub_dialogs_context()
 	_rebuild_shop_tabs()
 	refresh_all()
 
 
 func open_tab(tab_index: int = 0) -> void:
 	visible = true
+	_close_sub_dialogs()
 	if ctx != null:
 		ctx.ensure_shop_catalog_loaded()
 		if _shop_main_tab_row != null and _shop_main_tab_row.get_child_count() == 0:
@@ -128,6 +149,7 @@ func open_tab(tab_index: int = 0) -> void:
 
 
 func close_overlay() -> void:
+	_close_sub_dialogs()
 	visible = false
 	if ctx != null and ctx.window_man != null and _popup_uidialog != null:
 		ctx.window_man.pop_dialog(_popup_uidialog)
@@ -209,22 +231,43 @@ func _build_shop_tab() -> void:
 	detail_box.add_child(_shop_detail_label)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
 
 	var btn_buy := Button.new()
 	btn_buy.text = "MUA VẬT PHẨM ĐÃ CHỌN"
-	btn_buy.custom_minimum_size = Vector2(210.0, 34.0)
+	btn_buy.custom_minimum_size = Vector2(168.0, 32.0)
 	CAOrigUI.style_button(btn_buy, "gold")
 	btn_buy.pressed.connect(_on_buy_pressed)
 	row.add_child(btn_buy)
 
 	var btn_gacha := Button.new()
-	btn_gacha.text = "QUAY GACHAPON (500 Lucci)"
-	btn_gacha.custom_minimum_size = Vector2(210.0, 34.0)
+	btn_gacha.text = "GACHAPON (500)"
+	btn_gacha.custom_minimum_size = Vector2(124.0, 32.0)
 	CAOrigUI.style_button(btn_gacha, "purple")
 	btn_gacha.pressed.connect(_on_gacha_pressed)
 	row.add_child(btn_gacha)
+
+	var btn_gift_lucci := Button.new()
+	btn_gift_lucci.text = "Tặng / Đổi Lucci"
+	btn_gift_lucci.custom_minimum_size = Vector2(120.0, 32.0)
+	CAOrigUI.style_button(btn_gift_lucci, "blue")
+	btn_gift_lucci.pressed.connect(func() -> void: open_sub_dialog("buy_present"))
+	row.add_child(btn_gift_lucci)
+
+	var btn_special := Button.new()
+	btn_special.text = "Chợ ĐB / Bbokki"
+	btn_special.custom_minimum_size = Vector2(118.0, 32.0)
+	CAOrigUI.style_button(btn_special, "orange")
+	btn_special.pressed.connect(func() -> void: open_sub_dialog("special_market"))
+	row.add_child(btn_special)
+
+	var btn_exchange := Button.new()
+	btn_exchange.text = "Giao dịch"
+	btn_exchange.custom_minimum_size = Vector2(86.0, 32.0)
+	CAOrigUI.style_button(btn_exchange, "green")
+	btn_exchange.pressed.connect(func() -> void: open_sub_dialog("exchange"))
+	row.add_child(btn_exchange)
 
 
 func _build_inventory_tab() -> void:
@@ -262,22 +305,43 @@ func _build_inventory_tab() -> void:
 	box.add_child(_inv_list)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
 
 	var btn_equip := Button.new()
 	btn_equip.text = "TRANG BỊ / THÁO"
-	btn_equip.custom_minimum_size = Vector2(180.0, 36.0)
+	btn_equip.custom_minimum_size = Vector2(138.0, 34.0)
 	CAOrigUI.style_button(btn_equip, "green")
 	btn_equip.pressed.connect(_on_toggle_equip_pressed)
 	row.add_child(btn_equip)
 
 	var btn_synth := Button.new()
-	btn_synth.text = "GHÉP ĐỒ MAGICBOX (2 MÓN)"
-	btn_synth.custom_minimum_size = Vector2(220.0, 36.0)
+	btn_synth.text = "GHÉP MAGICBOX"
+	btn_synth.custom_minimum_size = Vector2(130.0, 34.0)
 	CAOrigUI.style_button(btn_synth, "purple")
 	btn_synth.pressed.connect(_on_magic_box_pressed)
 	row.add_child(btn_synth)
+
+	var btn_inv_grid := Button.new()
+	btn_inv_grid.text = "Kho Đồ Lưới"
+	btn_inv_grid.custom_minimum_size = Vector2(106.0, 34.0)
+	CAOrigUI.style_button(btn_inv_grid, "blue")
+	btn_inv_grid.pressed.connect(func() -> void: open_sub_dialog("inventory"))
+	row.add_child(btn_inv_grid)
+
+	var btn_pet_wnd := Button.new()
+	btn_pet_wnd.text = "Thú Cưng & AI"
+	btn_pet_wnd.custom_minimum_size = Vector2(114.0, 34.0)
+	CAOrigUI.style_button(btn_pet_wnd, "gold")
+	btn_pet_wnd.pressed.connect(func() -> void: open_sub_dialog("pet"))
+	row.add_child(btn_pet_wnd)
+
+	var btn_mbox_g4 := Button.new()
+	btn_mbox_g4.text = "Hộp Phép Thuật"
+	btn_mbox_g4.custom_minimum_size = Vector2(116.0, 34.0)
+	CAOrigUI.style_button(btn_mbox_g4, "orange")
+	btn_mbox_g4.pressed.connect(func() -> void: open_sub_dialog("magic_box"))
+	row.add_child(btn_mbox_g4)
 
 
 func _build_social_tab() -> void:
@@ -285,6 +349,29 @@ func _build_social_tab() -> void:
 	box.name = "Nhiệm Vụ / Bang"
 	box.add_theme_constant_override("separation", 6)
 	_tabs.add_child(box)
+
+	var g5_bar := HBoxContainer.new()
+	g5_bar.add_theme_constant_override("separation", 4)
+	box.add_child(g5_bar)
+	var social_launchers: Array = [
+		["Bạn bè / Chat", "social", "blue"],
+		["Cặp đôi", "couple", "purple"],
+		["Bang hội", "guild", "gold"],
+		["Xếp hạng", "ranking", "orange"],
+		["Nhiệm vụ / Title", "quest", "green"],
+		["Sự kiện", "event", "blue"],
+	]
+	for sl_raw in social_launchers:
+		var sl: Array = sl_raw as Array
+		var sbtn := Button.new()
+		sbtn.text = str(sl[0])
+		sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sbtn.custom_minimum_size = Vector2(0.0, 26.0)
+		sbtn.add_theme_font_size_override("font_size", 11)
+		CAOrigUI.style_button(sbtn, str(sl[2]))
+		var cap_k: String = str(sl[1])
+		sbtn.pressed.connect(func() -> void: open_sub_dialog(cap_k))
+		g5_bar.add_child(sbtn)
 
 	_quest_label = Label.new()
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -651,6 +738,7 @@ func _on_buy_pressed() -> void:
 		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
 		ctx.sync_privileges_from_inventory()
 		ctx.sync_active_account_snapshot()
+		ctx.emit_ui_sound("Bt_c_Buy")
 		_status_label.text = "Đã mua thành công: %s! (Còn lại: %d Lucci | %d Cash)" % [
 			bought.item_name,
 			ctx.item_inventory.lucci_balance,
@@ -658,6 +746,7 @@ func _on_buy_pressed() -> void:
 		]
 		inventory_changed.emit()
 	else:
+		ctx.emit_ui_sound("Bt_c_Cancle")
 		_status_label.text = "Mua thất bại: Không đủ %s (%d %s)." % [
 			si.get_currency_label(),
 			si.get_final_price(),
@@ -674,6 +763,7 @@ func _on_gacha_pressed() -> void:
 		ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
 		ctx.sync_privileges_from_inventory()
 		ctx.sync_active_account_snapshot()
+		ctx.emit_ui_sound("Bt_c_Success")
 		_status_label.text = "Chúc mừng! Quay Gachapon trúng: %s!" % won.item_name
 		inventory_changed.emit()
 	else:
@@ -836,3 +926,234 @@ func _on_disconnect_lan_pressed() -> void:
 	net_bridge.stop_network()
 	_status_label.text = net_bridge.status_text
 	refresh_all()
+
+
+# ==============================================================================
+# PORTED G4 & G5 SUB-DIALOG HUB
+# ==============================================================================
+func _build_sub_dialogs() -> void:
+	_sub_scrim = ColorRect.new()
+	_sub_scrim.color = Color(0.02, 0.06, 0.16, 0.62)
+	_sub_scrim.position = Vector2.ZERO
+	_sub_scrim.size = Vector2(800.0, 600.0)
+	_sub_scrim.visible = false
+	add_child(_sub_scrim)
+
+	_buy_present_dlg = ShopBuyPresentDlgView.new()
+	_buy_present_dlg.purchase_completed.connect(func(_si: ShopItem, ui: UserItem) -> void:
+		_on_sub_dialog_inventory_mutated("Đã mua thành công: %s!" % (ui.item_name if ui != null else "Vật phẩm"))
+	)
+	_buy_present_dlg.gift_sent.connect(func(si: ShopItem, rec: String, _msg: String) -> void:
+		_on_sub_dialog_inventory_mutated("Đã tặng %s tới %s!" % [si.item_name if si != null else "quà", rec])
+	)
+	_buy_present_dlg.lucci_exchanged.connect(func(_cash: int, lucci: int) -> void:
+		_on_sub_dialog_inventory_mutated("Đổi thành công +%d Lucci!" % lucci)
+	)
+	_buy_present_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_buy_present_dlg)
+
+	_special_market_dlg = ShopSpecialMarketDlgView.new()
+	_special_market_dlg.special_purchase_made.connect(func(_mkt: String, iname: String, _cost: int) -> void:
+		_on_sub_dialog_inventory_mutated("Giao dịch chợ đặc biệt: %s!" % iname)
+	)
+	_special_market_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_special_market_dlg)
+
+	_inventory_dlg = InventoryWndView.new()
+	_inventory_dlg.item_equipped_changed.connect(func(_sn: int, _eq: bool) -> void:
+		_on_sub_dialog_inventory_mutated("Đã cập nhật trang bị nhân vật.")
+	)
+	_inventory_dlg.open_magic_box_requested.connect(func() -> void: open_sub_dialog("magic_box"))
+	_inventory_dlg.open_exchange_requested.connect(func() -> void: open_sub_dialog("exchange"))
+	_inventory_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_inventory_dlg)
+
+	_pet_dlg = PetAndCompanionWndView.new()
+	_pet_dlg.pet_equipped.connect(func(pid: String, _ai: int) -> void:
+		_on_sub_dialog_inventory_mutated("Đã trang bị thú cưng: %s!" % pid)
+	)
+	_pet_dlg.pet_fed.connect(func(pid: String, intim: int) -> void:
+		_on_sub_dialog_inventory_mutated("Thú cưng %s đạt thân mật %d!" % [pid, intim])
+	)
+	_pet_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_pet_dlg)
+
+	_magic_box_dlg = MagicBoxAndRewardDlgView.new()
+	_magic_box_dlg.synthesis_completed.connect(func(rname: String, _iid: int) -> void:
+		_on_sub_dialog_inventory_mutated("Ghép MagicBox thành công: %s!" % rname)
+	)
+	_magic_box_dlg.box_opened.connect(func(_btype: String, rtxt: String) -> void:
+		_on_sub_dialog_inventory_mutated("Mở hộp nhận được: %s!" % rtxt)
+	)
+	_magic_box_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_magic_box_dlg)
+
+	_exchange_dlg = ExchangeAndScrollViews.new()
+	_exchange_dlg.trade_confirmed.connect(func(partner: String, lucci: int, _items: Array) -> void:
+		_on_sub_dialog_inventory_mutated("Đã hoàn tất giao dịch với %s (%d Lucci)!" % [partner, lucci])
+	)
+	_exchange_dlg.trade_cancelled.connect(_sync_sub_scrim)
+	_register_sub_dialog(_exchange_dlg)
+
+	_social_dlg = SocialChatFriendDlgView.new()
+	_social_dlg.friend_added.connect(func(fname: String) -> void:
+		_status_label.text = "Đã thêm bạn: %s" % fname
+		refresh_all()
+	)
+	_social_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_social_dlg)
+
+	_couple_dlg = CoupleDlgView.new()
+	_couple_dlg.couple_proposed.connect(func(partner: String, ring: String, _msg: String) -> void:
+		_status_label.text = "Đã kết đôi với %s (%s)!" % [partner, ring]
+		refresh_all()
+	)
+	_couple_dlg.couple_broken.connect(func() -> void:
+		_status_label.text = "Đã chia tay cặp đôi."
+		refresh_all()
+	)
+	_couple_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_couple_dlg)
+
+	_guild_dlg = GuildWndView.new()
+	_guild_dlg.guild_notice_posted.connect(func(_n: String) -> void:
+		_status_label.text = "Đã cập nhật thông báo Bang hội."
+		refresh_all()
+	)
+	_guild_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_guild_dlg)
+
+	_ranking_dlg = RankingLadderWndView.new()
+	_ranking_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_ranking_dlg)
+
+	_quest_dlg = QuestTitleWndView.new()
+	_quest_dlg.quest_reward_claimed.connect(func(_qid: String, lucci: int) -> void:
+		_on_sub_dialog_inventory_mutated("Nhận thưởng nhiệm vụ +%d Lucci!" % lucci)
+	)
+	_quest_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_quest_dlg)
+
+	_event_dlg = EventNaviWndView.new()
+	_event_dlg.event_reward_claimed.connect(func(_eid: String, bonus: int) -> void:
+		_on_sub_dialog_inventory_mutated("Nhận quà sự kiện +%d Lucci!" % bonus)
+	)
+	_event_dlg.dialog_closed.connect(_sync_sub_scrim)
+	_register_sub_dialog(_event_dlg)
+
+
+func _register_sub_dialog(dlg: Control) -> void:
+	dlg.visible = false
+	add_child(dlg)
+	_sub_dialogs.append(dlg)
+
+
+func _bind_sub_dialogs_context() -> void:
+	if _buy_present_dlg != null:
+		_buy_present_dlg.bind_context(ctx, img_lib)
+	if _special_market_dlg != null:
+		_special_market_dlg.bind_context(ctx, img_lib)
+	if _inventory_dlg != null:
+		_inventory_dlg.bind_context(ctx, img_lib)
+	if _pet_dlg != null:
+		_pet_dlg.bind_context(ctx, img_lib)
+	if _magic_box_dlg != null:
+		_magic_box_dlg.bind_context(ctx, img_lib)
+	if _exchange_dlg != null:
+		_exchange_dlg.bind_context(ctx, img_lib)
+	if _social_dlg != null:
+		_social_dlg.bind_context(ctx, img_lib)
+	if _couple_dlg != null:
+		_couple_dlg.bind_context(ctx, img_lib)
+	if _guild_dlg != null:
+		_guild_dlg.bind_context(ctx, img_lib)
+	if _ranking_dlg != null:
+		_ranking_dlg.bind_context(ctx, img_lib)
+	if _quest_dlg != null:
+		_quest_dlg.bind_context(ctx, img_lib)
+	if _event_dlg != null:
+		_event_dlg.bind_context(ctx, img_lib)
+
+
+func open_sub_dialog(key: String) -> void:
+	_close_sub_dialogs()
+	if _sub_scrim != null:
+		_sub_scrim.visible = true
+	match key:
+		"buy_present":
+			if _buy_present_dlg != null:
+				var sel_item: ShopItem = null
+				if _shop_list != null:
+					var sel: PackedInt32Array = _shop_list.get_selected_items()
+					if not sel.is_empty() and sel[0] >= 0 and sel[0] < _filtered_shop_items.size():
+						sel_item = _filtered_shop_items[sel[0]]
+				if sel_item != null:
+					_buy_present_dlg.open_for_item(sel_item, ShopBuyPresentDlgView.EShopDlgMode.MODE_GIFT)
+				else:
+					_buy_present_dlg.open_lucci_exchange()
+		"special_market":
+			if _special_market_dlg != null:
+				_special_market_dlg.open_market(0)
+		"inventory":
+			if _inventory_dlg != null:
+				_inventory_dlg.open_inventory()
+		"pet":
+			if _pet_dlg != null:
+				_pet_dlg.open_pet_window()
+		"magic_box":
+			if _magic_box_dlg != null:
+				_magic_box_dlg.open_dialog(0)
+		"exchange":
+			if _exchange_dlg != null:
+				_exchange_dlg.open_exchange("test02")
+		"social":
+			if _social_dlg != null:
+				_social_dlg.open_social(0)
+		"couple":
+			if _couple_dlg != null:
+				_couple_dlg.open_couple()
+		"guild":
+			if _guild_dlg != null:
+				_guild_dlg.open_guild(0)
+		"ranking":
+			if _ranking_dlg != null:
+				_ranking_dlg.open_ranking(0)
+		"quest":
+			if _quest_dlg != null:
+				_quest_dlg.open_quests(0)
+		"event":
+			if _event_dlg != null:
+				_event_dlg.open_navi()
+		_:
+			if _sub_scrim != null:
+				_sub_scrim.visible = false
+
+
+func _close_sub_dialogs() -> void:
+	for dlg: Control in _sub_dialogs:
+		if dlg != null:
+			dlg.visible = false
+	if _sub_scrim != null:
+		_sub_scrim.visible = false
+
+
+func _sync_sub_scrim() -> void:
+	if _sub_scrim == null:
+		return
+	var any_vis: bool = false
+	for dlg: Control in _sub_dialogs:
+		if dlg != null and dlg.visible:
+			any_vis = true
+			break
+	_sub_scrim.visible = any_vis
+
+
+func _on_sub_dialog_inventory_mutated(msg: String) -> void:
+	if ctx != null:
+		ctx.sync_privileges_from_inventory()
+		ctx.sync_active_account_snapshot()
+	if _status_label != null:
+		_status_label.text = msg
+	inventory_changed.emit()
+	refresh_all()
+	_sync_sub_scrim()

@@ -1,9 +1,23 @@
 {
   "name": "godot-client",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "python3 -c \"from http.server import HTTPServer, BaseHTTPRequestHandler; H=type('H',(BaseHTTPRequestHandler,),{'do_GET':lambda s:(s.send_response(200),s.send_header('Content-Type','text/plain; charset=utf-8'),s.end_headers(),s.wfile.write(b'Godot Engine Project')),'do_HEAD':lambda s:(s.send_response(200),s.end_headers()),'log_message':lambda *a:None}); HTTPServer(('0.0.0.0',3000),H).serve_forever()\"",
-    "build": "echo 'Native Godot project'",
-    "lint": "echo 'Native Godot project'"
+    "dev": "vite --port 3000 --host 0.0.0.0",
+    "build": "vite build",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "firebase": "^13.5.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   }
 }

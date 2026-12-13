@@ -24,6 +24,17 @@ func _init() -> void:
 	_build_ui()
 
 
+func bind_image_lib(p_img_lib: CAImageLib) -> void:
+	if p_img_lib == null:
+		return
+	var bg: CAImageResource = p_img_lib.load_sprite_candidates([
+		"Prepare/Dlg_PRE-SelMap_Renew",
+		"Prepare/Dlg_PRE-SelMap",
+	])
+	if bg != null and bg.is_valid():
+		set_bg_image(bg)
+
+
 func set_map_catalog(maps: Array) -> void:
 	all_maps.clear()
 	for m in maps:

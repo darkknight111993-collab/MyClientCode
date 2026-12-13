@@ -1,0 +1,1177 @@
+<mapscript>
+
+<mapscriptoption 
+	playTime="120000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_G_BossStage"
+	bgmExt01="Mp3/M_G_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_G_BossStage_Warning"  	
+	clearbonus01="200x3" 
+	clearbonus02="100x4" 
+	clearbonus03="20x10" 
+	clearbonus04="10x20" />
+
+  <StageClearScript>
+	<ScriptObjects>
+
+
+
+#중간 골렘 1
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="1" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="1,8"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">		
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="1,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="1,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="자신이죽었을때">
+			<Action name="CreateObj" class="10" pos="script"/>
+			<Action name="Wait" time="3000" />
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+
+#중간 골렘 10
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="10" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="false" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="1,6" />
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">	
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="1,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="1,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="-1">
+			<Action name="CreateObj" class="10" pos="script"/>
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+#중간 골렘 2
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="2" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="6,8"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">		
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="6,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="6,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="자신이죽었을때">
+			<Action name="CreateObj" class="20" pos="script"/>
+			<Action name="Wait" time="3000" />
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+
+#중간 골렘 20
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="20" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="false" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="6,8"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">		
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="6,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="6,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="-1">
+			<Action name="CreateObj" class="20" pos="script"/>
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+
+#중간 골렘 3
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="3" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="8,8"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">		
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="8,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="8,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="자신이죽었을때">
+			<Action name="CreateObj" class="30" pos="script"/>
+			<Action name="Wait" time="3000" />
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+
+#중간 골렘 30
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="30" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="false" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="8,6"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">		
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="8,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="8,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="-1">
+			<Action name="CreateObj" class="30" pos="script"/>
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+
+#중간 골렘 4
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="4" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="13,8"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">		
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="13,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="13,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="자신이죽었을때">
+			<Action name="CreateObj" class="40" pos="script"/>
+			<Action name="Wait" time="3000" />
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+#중간 골렘 40
+       <ScriptObject>
+	 	  <InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="40" 
+			collisionAttr="user=1,bomb=0,flames=1" collisionBase="2,3" collisionSize="35x33" 
+			firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="false" 
+			gagebarpos="0,0" image="Game/MonPebbleGolem1" life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" lucci="None"
+			passType="box=1,static=1,bomb=1"  type="PebbleGolem"
+			pos="13,8"/>
+
+                <TriggerTable>
+                    <Time until="120000">
+                        <Trigger ActionList="0" Type="default"/>
+                        <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+			<Trigger ActionList="작아졌을때" Type="Selflocked"/>
+			<Trigger ActionList="첫번째몬스터죽었을때" Type="FirstMonDie"/>
+                    </Time>
+                </TriggerTable>
+
+                <ActionList name="0" next="메인루프">		
+		<Action name="say" say00=""/>	
+		  </ActionList>
+
+		  <ActionList name="메인루프" next="메인루프">
+			<Action name="say" say00="mongolem16default01" say01="mongolem16default02" say02=""  say03=""/>
+			<Action name="setstate" speed="1"/>
+			<Action name="wait" time="1000"/>
+			<Action name="move" func="absolute2" pos="13,6" timeout="3000"/>
+			<Action name="wait" time="3000"/>
+			<Action name="move" func="absolute2" pos="13,8" timeout="3000"/>		
+		  </ActionList>
+
+                <ActionList name="자신이죽었을때" next="-1">
+			<Action name="CreateObj" class="40" pos="script"/>
+		  </ActionList>
+
+		<ActionList name="작아졌을때" next="-1">
+			<Action name="say" say00="mongolem16selflocked02"/>
+			<Action name="wait" time="2000"/>
+			<Action name="say" say00="mongolem16selflocked01"/>
+			<Action name="wait" time="2000"/>
+		</ActionList>
+
+		<ActionList name="첫번째몬스터죽었을때" next="-1">
+			<Action name="say" say00="mongolem16firstmondie01"/>
+		</ActionList>
+
+       </ScriptObject>
+
+
+
+#이동몬1-1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="911" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,7"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,7" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,7" timeout="500" />
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬1-2(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,7" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,7" timeout="500" />
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬1-3(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,5"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,7" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,7" timeout="500" />
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬2-1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="912" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="6,7"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,7" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,7" timeout="500" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬2-2(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="6,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,7" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,7" timeout="500" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬2-3(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="6,5"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="1,7" timeout="500" />
+		<Action func="absolute" name="move" pos="1,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,3" timeout="500" />
+		<Action func="absolute" name="move" pos="6,7" timeout="500" />
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬3-1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="913" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="8,7"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,7" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,7" timeout="500" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬3-2(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="8,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,7" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,7" timeout="500" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬3-3(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="8,5"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,7" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,7" timeout="500" />
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬4-1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="914" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,7"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,7" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,7" timeout="500" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬4-2(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,7" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,7" timeout="500" />
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#이동몬4-3(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,5"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="액션실패" Type="failAction" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="say" say00="mongolem16default03" say01=""/>	
+		<Action name="setState" speed="2" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="8,7" timeout="500" />
+		<Action func="absolute" name="move" pos="8,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,3" timeout="500" />
+		<Action func="absolute" name="move" pos="13,7" timeout="500" />
+        </ActionList>
+
+        <ActionList name="액션실패" next="0">
+          <Action name="setState" speed="2" />
+          <Action duration="1000" event="chase" func="line" name="pattern" userDist="2" />
+        </ActionList>
+
+      </ScriptObject>
+
+#대기몬1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="1,1"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+				<Action name="say" say00=""/>	
+        </ActionList>
+
+        <ActionList name="자신이죽었을때" next="999">
+		<Action name="say" say00=""/>	
+	  </ActionList>
+
+	<ActionList name="999" next="999">
+		<Action name="Wait" time="3000" />
+	  </ActionList>
+
+      </ScriptObject>
+
+#생성몬1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="901" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="3,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="say" say00=""/>	
+		<Action name="setstate" speed="3"/>
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />		
+		<Action func="absolute" name="move" pos="4,6" timeout="500" />
+        </ActionList>
+
+      </ScriptObject>
+
+
+#대기몬2(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="6,1"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+<Action name="say" say00="" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08="" say09=""/>	
+        </ActionList>
+
+        <ActionList name="자신이죽었을때" next="999">
+		<Action name="say" say00=""/>	
+	  </ActionList>
+
+	<ActionList name="999" next="999">
+		<Action name="Wait" time="3000" />
+	  </ActionList>
+
+      </ScriptObject>
+
+#생성몬2(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="902" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="4,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="say" say00=""/>	
+		<Action name="setstate" speed="3"/>
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />		
+		<Action func="absolute" name="move" pos="4,6" timeout="500" />
+        </ActionList>
+
+      </ScriptObject>
+
+
+#대기몬3(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="8,1"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+<Action name="say" say00="" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08="" say09=""/>	
+        </ActionList>
+
+        <ActionList name="자신이죽었을때" next="999">
+		<Action name="say" say00=""/>	
+	  </ActionList>
+
+	<ActionList name="999" next="999">
+		<Action name="Wait" time="3000" />
+	  </ActionList>
+
+      </ScriptObject>
+
+#생성몬3(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="903" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="10,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="say" say00=""/>	
+		<Action name="setstate" speed="3"/>
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />		
+		<Action func="absolute" name="move" pos="11,6" timeout="500" />
+        </ActionList>
+
+      </ScriptObject>
+
+#대기몬4(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="-1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="13,1"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="자신이죽었을때" Type="selfdie"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+<Action name="say" say00="" say01="" say02="" say03="" say04="" say05="" say06="" say07="" say08="" say09=""/>	
+        </ActionList>
+
+        <ActionList name="자신이죽었을때" next="999">
+		<Action name="say" say00=""/>	
+	  </ActionList>
+
+	<ActionList name="999" next="999">
+		<Action name="Wait" time="3000" />
+	  </ActionList>
+
+      </ScriptObject>
+
+
+#생성몬4(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="904" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="11,6"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00=""/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="say" say00=""/>	
+		<Action name="setstate" speed="3"/>
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />
+		<action name="pattern" func="free" event="defense" defenseRange="left=2,top=2,baseX=5,baseY=4" duration="3000" />		
+		<Action func="absolute" name="move" pos="11,6" timeout="500" />
+        </ActionList>
+
+      </ScriptObject>
+
+
+#구르는 돌
+
+<ScriptObject>
+
+	<InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="999"
+		collisionAttr="user=1,bomb=1,flames=0" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" fromStart="true" 
+		gagebarpos="-2,59"image="Game/MiniGolem_RollingOnly" lucci="None" 
+		passType="box=1,static=1,bomb=0" type="minigolem" noinfluencegameend="true"
+		defaultspeed="0" life="Max=1,Anger=0,gageBar=0" 
+		pos="0,2" />
+
+                
+	<TriggerTable timeRelative="true">
+		<Time until="120000">
+			<Trigger type="Default" 	ActionList="0"/> 
+		</Time>
+	</TriggerTable>
+
+	
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="14,2" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="0,2" timeout="3000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+     </ScriptObjects>
+  </StageClearScript>
+</mapscript>
+
+
+ 

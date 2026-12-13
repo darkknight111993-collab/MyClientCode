@@ -58,8 +58,8 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowManagerView = null) -> void:
 	bind_stage_services(p_ctx, p_img_lib, p_win_man)
 	load_stage_background([
-		"HiddenCatch/CAStage",
-		"HiddenCatch/BgStage",
+		"HiddenCatch/HC_Bg",
+		"Prepare_HC/CAStageHiddenCatch",
 	])
 
 

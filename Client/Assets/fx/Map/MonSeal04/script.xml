@@ -1,0 +1,735 @@
+<mapscript>
+
+	<mapscriptoption
+		bgm="Mp3/M_S_NormalStage"
+	/>
+
+<StageClearScript>
+<ScriptObjects>
+
+
+<!-- 1번째 : 푸드득01 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="4,4"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+<!-- 2번째 : 푸드득02 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="4,8"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+<!-- 3번째 : 푸드득03 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="6,4"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+<!-- 4번째 : 푸드득04 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="6,8"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+<!-- 5번째 : 푸드득05 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="8,4"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+
+<!-- 6번째 : 푸드득06 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="8,8"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+
+<!-- 7번째 : 푸드득07 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="10,4"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+
+<!-- 8번째 : 푸드득8 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="10,8"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+	
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+			<Trigger type="SelfReleased"    ActionList="44"/>
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="SetState" collisionsize="30x30" ShrinkTime="8000" speed="3"/>
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>		
+	</ActionList>		
+
+	<ActionList name="1" next="1" >
+		<action name="pattern" func="free" event="chase" userdist="2" duration="3000"/>
+		<action name="Say" say01="Monseal04GeneralA6" say02="Monseal04GeneralA2" say03="Monseal04GeneralA5" say04="" say05=""/>				
+	</ActionList>		
+	
+	<ActionList name="44" next="1" >
+		<action name="SetState" collisionSize="30x30" ShrinkTime="8000" speed="4"/>
+		<action name="Wait" time="1000"/>		
+		<action name="Say" say01="Monseal04MondamageA1"/>		
+	</ActionList>
+
+	<ActionList name="101" next="102" >
+		<action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="1"/>
+		<action name="Say" say01="Monseal04smallA2"/>
+	</ActionList>
+
+	<ActionList name="102" next="102" >
+		<action name="Pattern" func="free" event="avoid" userdist="4" duration="5000"/>
+		<action name="Say" say01="Monseal04smallA3" say02="Monseal04smallA1" say03="Monseal04smallA2"/>		
+	</ActionList>
+		
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA2"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA1"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA2"/>
+	</ActionList>
+	
+</ScriptObject>
+
+
+
+
+
+
+
+<!-- 1번째 : 꼬마우드01 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="0,3"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="Monseal04GeneralA1" say02=""/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA1" say02="" say03=""/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA2" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA1" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+<!-- 2번째 : 꼬마우드02 -->
+<ScriptObject>
+	<InitInfo
+		type="BasicMon"
+		image="Game/monwood"
+		pos="14,9"
+		fromStart="true"
+		class="201"
+		boss="false"
+		chatPos="21,48"
+		gagebarPos="0,60"
+		CenterBase="20,19"
+		CollisionSize="22x19"
+		CollisionBase="8,10"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger type="Default" 		ActionList="0"/> 
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			<Trigger type="Die" 			ActionList="105"/> 
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1" >
+		<action name="Wait" time="1000"/>
+		<action name="Say" say01="Monseal04GeneralA3"/>
+	</ActionList>
+	
+	<ActionList name="1" next="1" >
+		<action name="SetState" speed="3"/>
+		<action name="Say" say01="Monseal04GeneralA1" say02=""/>
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+	<ActionList name="103" next="-1" >
+		<action name="Say" say01="Monseal04UserbeLockedA1" say02="" say03=""/>
+	</ActionList>
+
+	<ActionList name="105" next="-1" >
+		<action name="Say" say01="Monseal04MonDeadA2" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		<action name="Say" say01="Monseal04UserDeadA1" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+ 

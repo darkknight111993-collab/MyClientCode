@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "description": "Bang kich hoat su kien & noi dung dac biet Boom Online (chinh sua JSON hoac bat/tat truc tiep trong game)",
+  "events": [
+    {
+      "id": "ev_xmas_winter",
+      "name": "Giang Sinh & Mua Dong (Xmas / Winter)",
+      "description": "Bat nhac nen Giang Sinh, chu de mua dong va ban do Nem Bong Tuyet.",
+      "enabled": false,
+      "priority": 100,
+      "lucci_multiplier": 1.5,
+      "bgm_override": {
+        "login": "MP3/WinterMainTheme",
+        "lobby": "MP3/Xmas",
+        "prepare": "MP3/SnowBallFight"
+      },
+      "stage_overlays": {
+        "lobby": ["MyInfo/Event_Back"],
+        "prepare": ["MyInfo/MP_Back_Event_Event"]
+      },
+      "global_buttons": ["GlobalUI/BtEvent"],
+      "asset_prefixes": ["MP3/Xmas", "MP3/WinterMainTheme", "MP3/SnowBallFight", "MP3/M_Snow_NormalStage", "MP3/M_Snow_BossStage"]
+    },
+    {
+      "id": "ev_bnb_olympic",
+      "name": "The Van Hoi Boom Olympic",
+      "description": "Kich hoat giao dien tranh tai Olympic Bazzi & Dao va bang xep hang Olympic.",
+      "enabled": false,
+      "priority": 90,
+      "lucci_multiplier": 1.3,
+      "bgm_override": {
+        "lobby": "MP3/EventBgm"
+      },
+      "stage_overlays": {
+        "lobby": ["BnbOlympic/Olympic_Back_01", "BnbOlympic/bnbOlympicStart"]
+      },
+      "global_buttons": ["GlobalUI/BtTournament"],
+      "asset_prefixes": ["BnbOlympic/"]
+    },
+    {
+      "id": "ev_take_care_plant",
+      "name": "Cham Soc Thu Cung & Trong Cay Su Kien",
+      "description": "Mo su kien TakeCareOfEvent va nut trong cay GlobalUI/BtPlantTree.",
+      "enabled": true,
+      "priority": 80,
+      "lucci_multiplier": 1.2,
+      "bgm_override": {},
+      "stage_overlays": {
+        "lobby": ["TakeCareOfEvent/TakeCareOf_RewardPopup_LobbyBg_Cat"],
+        "prepare": ["TakeCareOfEvent/TakeCareOf_RewardPopup_PrepareBg_Cat"]
+      },
+      "global_buttons": ["GlobalUI/BtPlantTree"],
+      "asset_prefixes": ["TakeCareOfEvent/", "GlobalUI/BtPlantTree"]
+    },
+    {
+      "id": "ev_fishing_festival",
+      "name": "Le Hoi Cau Ca Quang Truong",
+      "description": "Kich hoat bo can cau, phao cau va quay trao doi ca tai Quang Truong.",
+      "enabled": true,
+      "priority": 75,
+      "lucci_multiplier": 1.2,
+      "bgm_override": {
+        "lobby_square": "MP3/StageSquare"
+      },
+      "stage_overlays": {
+        "lobby_square": ["FishingObjects/FishinCatchBoxDlg", "FishTrade/Dlg_FishDonation"]
+      },
+      "global_buttons": ["GlobalUI/BtSquare"],
+      "asset_prefixes": ["FishingObjects/", "FishTrade/"]
+    },
+    {
+      "id": "ev_cahero_saga",
+      "name": "Anh Hung Boom (CAHero Saga)",
+      "description": "Kich hoat chuoi su kien sieu anh hung CAHero va nhac nen CAHero_LobbyPopup.",
+      "enabled": false,
+      "priority": 70,
+      "lucci_multiplier": 1.4,
+      "bgm_override": {
+        "lobby": "MP3/CAHero_LobbyPopup"
+      },
+      "stage_overlays": {
+        "lobby": ["CAHero/Dlg_BG_Back01", "CAHero/Dlg_BG_Sky03"]
+      },
+      "global_buttons": ["Lobby/BigEventGlobalBar_bt"],
+      "asset_prefixes": ["CAHero/", "MP3/CAHero_"]
+    },
+    {
+      "id": "ev_antarctic_golem",
+      "name": "Chinh Phuc Nam Cuc & Boss Bang",
+      "description": "Kich hoat khu vuc Antarctic, ban do nho Nam Cuc va nhac nen M_Antarctic.",
+      "enabled": false,
+      "priority": 65,
+      "lucci_multiplier": 1.3,
+      "bgm_override": {
+        "prepare": "MP3/M_Antarctic_NM"
+      },
+      "stage_overlays": {
+        "lobby": ["Antarctic/Antarctic_LB_bg"],
+        "prepare": ["Antarctic/Antarctic_Prepare_Dlg_01"]
+      },
+      "global_buttons": ["Antarctic/Antarctic_LB_Bt"],
+      "asset_prefixes": ["Antarctic/", "MP3/M_Antarctic_"]
+    },
+    {
+      "id": "ev_marble_bingo_quiz",
+      "name": "Vong Quay Bi, Bingo, Hop May Man & Do Vui",
+      "description": "Hien thi thanh su kien MarbleCoin, Bingo, BigLuckBox, CAQuiz va Alsong trong Shop/Sanh.",
+      "enabled": true,
+      "priority": 60,
+      "lucci_multiplier": 1.15,
+      "bgm_override": {},
+      "stage_overlays": {
+        "shop": ["Shop/Alsong_S_DlgBasketBgEvent00"]
+      },
+      "global_buttons": [
+        "GlobalUI/BtMarbleCoin",
+        "GlobalUI/BingGoGlobalBar",
+        "GlobalUI/BtBigLuckBox",
+        "GlobalUI/BtCAQuiz"
+      ],
+      "asset_prefixes": [
+        "GlobalUI/BtMarbleCoin",
+        "GlobalUI/BingGoGlobalBar",
+        "GlobalUI/BtBigLuckBox",
+        "GlobalUI/BtCAQuiz",
+        "Shop/Alsong_",
+        "Shop/MarbleCoin"
+      ]
+    },
+    {
+      "id": "ev_white_angel",
+      "name": "Thien Than Trang & Dang Nhap Dac Biet",
+      "description": "Kich hoat hop thoai WhiteAngel, SpecialLogin va thong bao NoticeImg.",
+      "enabled": false,
+      "priority": 55,
+      "lucci_multiplier": 1.25,
+      "bgm_override": {
+        "lobby": "MP3/CAHero_WhiteAngel"
+      },
+      "stage_overlays": {
+        "lobby": ["WhiteAngel/WhiteAngelStart", "NoticeImg/Notice2PW"]
+      },
+      "global_buttons": ["SpecialLogin/GlobalBar_bt"],
+      "asset_prefixes": ["WhiteAngel/", "SpecialLogin/", "NoticeImg/"]
+    },
+    {
+      "id": "ev_bonus_practice",
+      "name": "Ban Do Thuong Bonus & Phong Tap Dac Biet",
+      "description": "Kich hoat man choi Bonus (may bay qua, ngoi sao) va phong chuan bi Bonus/Practice.",
+      "enabled": true,
+      "priority": 50,
+      "lucci_multiplier": 1.25,
+      "bgm_override": {},
+      "stage_overlays": {
+        "prepare": ["Bonus/BonusStage", "Bonus/Airplane1"]
+      },
+      "global_buttons": ["GlobalUI/BtGachapon"],
+      "asset_prefixes": ["Bonus/", "BonusPrepare/", "PraticePrepare/", "MP3/Bonus"]
+    },
+    {
+      "id": "ev_monster_season2",
+      "name": "Quai Vat Mua 2 & San Co Vang",
+      "description": "Kich hoat su kien Boss Mua 2 (Sand King), x2 Lucci va hieu ung chao mung Co Hieu.",
+      "enabled": true,
+      "priority": 45,
+      "lucci_multiplier": 1.5,
+      "bgm_override": {},
+      "stage_overlays": {
+        "prepare": ["Prepare/CAStageMonster"]
+      },
+      "global_buttons": ["GlobalUI/BtEvent"],
+      "asset_prefixes": ["MonsterSeason2/", "MP3/M2_", "MP3/M_M2_"]
+    }
+  ]
+}

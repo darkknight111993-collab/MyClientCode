@@ -13,6 +13,7 @@ var orig_pos: Vector2 = Vector2.ZERO
 var sprite_res: CAImageResource = null
 var has_orig_sprite: bool = false
 var _frame0_offset: Vector2 = Vector2.ZERO
+var click_sound_wave: String = "Bt_p_Default"
 
 
 func _init(p_id: int = 0, p_pos: Vector2 = Vector2.ZERO) -> void:
@@ -24,6 +25,8 @@ func _init(p_id: int = 0, p_pos: Vector2 = Vector2.ZERO) -> void:
 
 
 func _on_self_pressed() -> void:
+	if AppContext.active_instance != null and not click_sound_wave.is_empty():
+		AppContext.active_instance.emit_ui_sound(click_sound_wave)
 	if control_id != 0:
 		command_triggered.emit(control_id)
 

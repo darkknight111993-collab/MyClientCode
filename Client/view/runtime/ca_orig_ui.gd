@@ -457,18 +457,45 @@ static func create_aquatic_backdrop(size_px: Vector2 = Vector2(800.0, 600.0)) ->
 
 
 static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vector2 = Vector2(56.0, 56.0), loadout: Dictionary = {}) -> Control:
-	var tex: Texture2D = try_load_orig_texture(catalog, "Character/C%02d_Portrait_A" % char_id)
-	if tex == null:
-		tex = try_load_orig_texture(catalog, get_char_select_sprite(char_id))
+	var tex: Texture2D = null
+	for portrait_path: String in [
+		"Character/C%02d-Portrait_ALayerStatic" % char_id,
+		"Character/C%02d-Blink_ALayerStatic" % char_id,
+		"Character/C%02d-WalkDown_ALayerStatic" % char_id,
+		"Character/C%02d_Portrait_A" % char_id,
+		get_char_select_sprite(char_id),
+	]:
+		tex = try_load_orig_texture(catalog, portrait_path)
+		if tex != null:
+			break
+	var load_cosmetic_tex := func(spec: Dictionary) -> Texture2D:
+		if spec.is_empty():
+			return null
+		var tpl: String = str(spec.get("resolved_template", spec.get("template", "")))
+		for cand: String in CosmeticRegistry.expand_sprite_candidates(tpl, "Down"):
+			var t: Texture2D = try_load_orig_texture(catalog, cand)
+			if t != null:
+				return t
+		return null
+
+	var bg_d: Dictionary = loadout.get("slot_bg", {}) as Dictionary
 	var frame_d: Dictionary = loadout.get("frame", {}) as Dictionary
+	var id_d: Dictionary = loadout.get("id_deco", {}) as Dictionary
 	var flag_d: Dictionary = loadout.get("flag", {}) as Dictionary
 	var eff_d: Dictionary = loadout.get("effect", {}) as Dictionary
 	var wing_d: Dictionary = loadout.get("accessory", {}) as Dictionary
 	var cloth_d: Dictionary = loadout.get("cloth", {}) as Dictionary
 	var face_d: Dictionary = loadout.get("face", {}) as Dictionary
 	var head_d: Dictionary = loadout.get("head", {}) as Dictionary
-	var frame_tex: Texture2D = try_load_orig_texture(catalog, str(frame_d.get("resolved_template", frame_d.get("template", "")))) if not frame_d.is_empty() else null
-	var flag_tex: Texture2D = try_load_orig_texture(catalog, str(flag_d.get("resolved_template", flag_d.get("template", "")))) if not flag_d.is_empty() else null
+	var bg_tex: Texture2D = load_cosmetic_tex.call(bg_d) as Texture2D
+	var frame_tex: Texture2D = load_cosmetic_tex.call(frame_d) as Texture2D
+	var id_tex: Texture2D = load_cosmetic_tex.call(id_d) as Texture2D
+	var flag_tex: Texture2D = load_cosmetic_tex.call(flag_d) as Texture2D
+	var eff_tex: Texture2D = load_cosmetic_tex.call(eff_d) as Texture2D
+	var wing_tex: Texture2D = load_cosmetic_tex.call(wing_d) as Texture2D
+	var cloth_tex: Texture2D = load_cosmetic_tex.call(cloth_d) as Texture2D
+	var face_tex: Texture2D = load_cosmetic_tex.call(face_d) as Texture2D
+	var head_tex: Texture2D = load_cosmetic_tex.call(head_d) as Texture2D
 
 	var holder := Control.new()
 	holder.custom_minimum_size = box_size
@@ -482,32 +509,42 @@ static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vec
 		var rad: float = minf(w, h) * 0.34
 		var accent: Color = get_char_accent_color(cid)
 
-		# 1. Background & Character Frame (GradeDeco)
+		# 1. Slot Background (emote/Slot/*) & Character Frame (GradeDeco)
 		var bg_col: Color = Color(0.84, 0.95, 1.0, 1.0)
 		var border_col: Color = accent
 		var border_w: float = 2.0
+		var bg_spec: Dictionary = ld.get("slot_bg", {}) as Dictionary
+		if not bg_spec.is_empty():
+			var bc1: Color = bg_spec.get("primary_color", accent) as Color
+			bg_col = Color(bc1.r * 0.35 + 0.65, bc1.g * 0.35 + 0.65, bc1.b * 0.35 + 0.65, 1.0)
 		var f_spec: Dictionary = ld.get("frame", {}) as Dictionary
 		if not f_spec.is_empty():
 			var fc1: Color = f_spec.get("primary_color", accent) as Color
 			var fc2: Color = f_spec.get("secondary_color", accent) as Color
-			bg_col = Color(fc1.r * 0.25 + 0.74, fc1.g * 0.25 + 0.74, fc1.b * 0.25 + 0.74, 1.0)
+			if bg_spec.is_empty():
+				bg_col = Color(fc1.r * 0.25 + 0.74, fc1.g * 0.25 + 0.74, fc1.b * 0.25 + 0.74, 1.0)
 			border_col = fc1
 			border_w = 3.2
 			holder.draw_rect(Rect2(Vector2.ZERO, Vector2(w, h)), bg_col, true)
+			if bg_tex != null:
+				holder.draw_texture_rect(bg_tex, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 			holder.draw_rect(Rect2(Vector2(2.0, 2.0), Vector2(w - 4.0, h - 4.0)), fc2, false, 4.0)
 			holder.draw_rect(Rect2(Vector2(1.0, 1.0), Vector2(w - 2.0, h - 2.0)), fc1, false, border_w)
-			# Corner jewel accents for GradeDeco frame
 			for corner in [Vector2(4.0, 4.0), Vector2(w - 4.0, 4.0), Vector2(4.0, h - 4.0), Vector2(w - 4.0, h - 4.0)]:
 				holder.draw_circle(corner, 3.0, fc1)
 		else:
 			holder.draw_rect(Rect2(Vector2.ZERO, Vector2(w, h)), bg_col, true)
+			if bg_tex != null:
+				holder.draw_texture_rect(bg_tex, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 			holder.draw_rect(Rect2(Vector2(1.0, 1.0), Vector2(w - 2.0, h - 2.0)), border_col, false, border_w)
 		if frame_tex != null:
 			holder.draw_texture_rect(frame_tex, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 
 		# 2. Shared CharDeco Aura & Wings behind character
 		var e_spec: Dictionary = ld.get("effect", {}) as Dictionary
-		if not e_spec.is_empty():
+		if eff_tex != null:
+			holder.draw_texture_rect(eff_tex, Rect2(Vector2(2.0, 2.0), Vector2(w - 4.0, h - 4.0)), false)
+		elif not e_spec.is_empty():
 			var ec1: Color = e_spec.get("primary_color", Color(1.0, 0.88, 0.24)) as Color
 			var ec2: Color = e_spec.get("secondary_color", Color(0.46, 0.90, 1.0)) as Color
 			holder.draw_arc(Vector2(cx, cy), rad * 1.18, 0.0, TAU, 24, Color(ec1.r, ec1.g, ec1.b, 0.80), 2.2)
@@ -516,7 +553,9 @@ static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vec
 				holder.draw_circle(Vector2(cx + cos(ang) * rad * 1.15, cy + sin(ang) * rad * 1.02), 2.3, ec2)
 
 		var w_spec: Dictionary = ld.get("accessory", {}) as Dictionary
-		if not w_spec.is_empty():
+		if wing_tex != null:
+			holder.draw_texture_rect(wing_tex, Rect2(Vector2(2.0, 2.0), Vector2(w - 4.0, h - 4.0)), false)
+		elif not w_spec.is_empty():
 			var wc1: Color = w_spec.get("primary_color", Color(0.98, 0.99, 1.0)) as Color
 			var wc2: Color = w_spec.get("secondary_color", Color(0.68, 0.90, 1.0)) as Color
 			var lw := PackedVector2Array([Vector2(cx - rad * 0.4, cy + rad * 0.2), Vector2(cx - rad * 1.35, cy - rad * 0.35), Vector2(cx - rad * 1.15, cy + rad * 0.55)])
@@ -529,8 +568,9 @@ static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vec
 		# 3. Character base (original portrait texture if unpacked, otherwise stylized mascot)
 		if tex != null:
 			holder.draw_texture_rect(tex, Rect2(Vector2(3.0, 3.0), Vector2(w - 6.0, h - 6.0)), false)
+			if cloth_tex != null:
+				holder.draw_texture_rect(cloth_tex, Rect2(Vector2(3.0, 3.0), Vector2(w - 6.0, h - 6.0)), false)
 		else:
-			# Outfit torso (AvatarDeco cloth)
 			var cl_spec: Dictionary = ld.get("cloth", {}) as Dictionary
 			var cl_col: Color = cl_spec.get("primary_color", accent) as Color if not cl_spec.is_empty() else accent
 			var cl_trim: Color = cl_spec.get("secondary_color", Color(1.0, 1.0, 1.0)) as Color if not cl_spec.is_empty() else Color(1.0, 1.0, 1.0, 0.5)
@@ -538,20 +578,20 @@ static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vec
 			if not cl_spec.is_empty():
 				holder.draw_rect(Rect2(Vector2(cx - rad * 0.65, cy + rad * 0.52), Vector2(rad * 1.3, rad * 0.65)), cl_trim, false, 1.6)
 				holder.draw_line(Vector2(cx, cy + rad * 0.52), Vector2(cx, cy + rad * 1.15), cl_trim, 1.6)
-			# Head / Cap
 			holder.draw_circle(Vector2(cx, cy - rad * 0.22), rad * 0.88, accent)
-			# Face
 			holder.draw_circle(Vector2(cx, cy + rad * 0.08), rad * 0.68, Color(1.0, 0.89, 0.76))
-			# Eyes
 			holder.draw_circle(Vector2(cx - rad * 0.24, cy + rad * 0.04), maxf(rad * 0.12, 2.0), Color(0.10, 0.14, 0.22))
 			holder.draw_circle(Vector2(cx + rad * 0.24, cy + rad * 0.04), maxf(rad * 0.12, 2.0), Color(0.10, 0.14, 0.22))
-			# Cheeks
 			holder.draw_circle(Vector2(cx - rad * 0.40, cy + rad * 0.22), maxf(rad * 0.11, 1.5), Color(1.0, 0.56, 0.62, 0.65))
 			holder.draw_circle(Vector2(cx + rad * 0.40, cy + rad * 0.22), maxf(rad * 0.11, 1.5), Color(1.0, 0.56, 0.62, 0.65))
+			if cloth_tex != null:
+				holder.draw_texture_rect(cloth_tex, Rect2(Vector2(3.0, 3.0), Vector2(w - 6.0, h - 6.0)), false)
 
 		# 4. AvatarDeco Glasses / Face
 		var fa_spec: Dictionary = ld.get("face", {}) as Dictionary
-		if not fa_spec.is_empty():
+		if face_tex != null:
+			holder.draw_texture_rect(face_tex, Rect2(Vector2(3.0, 3.0), Vector2(w - 6.0, h - 6.0)), false)
+		elif not fa_spec.is_empty():
 			var fac1: Color = fa_spec.get("primary_color", Color(0.12, 0.14, 0.20)) as Color
 			var fac2: Color = fa_spec.get("secondary_color", Color(1.0, 0.88, 0.22)) as Color
 			var gw: float = rad * 0.48
@@ -565,7 +605,9 @@ static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vec
 
 		# 5. AvatarDeco Hat / Crown
 		var h_spec: Dictionary = ld.get("head", {}) as Dictionary
-		if not h_spec.is_empty():
+		if head_tex != null:
+			holder.draw_texture_rect(head_tex, Rect2(Vector2(3.0, 3.0), Vector2(w - 6.0, h - 6.0)), false)
+		elif not h_spec.is_empty():
 			var hstyle: String = str(h_spec.get("visual_style", "hat_pirate"))
 			var hc1: Color = h_spec.get("primary_color", Color(0.16, 0.14, 0.22)) as Color
 			var hc2: Color = h_spec.get("secondary_color", Color(1.0, 0.82, 0.18)) as Color
@@ -600,7 +642,19 @@ static func create_char_portrait(char_id: int, catalog: CatalogDB, box_size: Vec
 				holder.draw_polyline(brim, hc2, 1.5)
 				holder.draw_circle(Vector2(cx, hy - rad * 0.22), 2.4, hc2)
 
-		# 6. LadderDeco Rank Flag at top-right corner
+		# 6. IDDeco Nameplate Banner at bottom (emote/IDDeco/*)
+		var id_spec: Dictionary = ld.get("id_deco", {}) as Dictionary
+		if id_tex != null:
+			var ih: float = clampf(h * 0.22, 12.0, 20.0)
+			holder.draw_texture_rect(id_tex, Rect2(Vector2(3.0, h - ih - 2.0), Vector2(w - 6.0, ih)), false)
+		elif not id_spec.is_empty():
+			var ic1: Color = id_spec.get("primary_color", Color(0.24, 0.72, 1.0)) as Color
+			var ic2: Color = id_spec.get("secondary_color", Color(1.0, 0.94, 0.36)) as Color
+			var srect := Rect2(Vector2(3.0, h - 13.0), Vector2(w - 6.0, 10.0))
+			holder.draw_rect(srect, Color(ic1.r, ic1.g, ic1.b, 0.84), true)
+			holder.draw_rect(srect, ic2, false, 1.2)
+
+		# 7. LadderDeco Rank Flag at top-right corner
 		var fl_spec: Dictionary = ld.get("flag", {}) as Dictionary
 		if not fl_spec.is_empty():
 			if flag_tex != null:

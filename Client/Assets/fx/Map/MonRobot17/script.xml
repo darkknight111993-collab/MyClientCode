@@ -1,0 +1,404 @@
+<mapscript>
+    <StageClearScript>
+	<ScriptObjects>
+
+
+#000000000
+	<ScriptObject>
+		<InitInfo boss="false" 
+		hide ="true"
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="-1" 
+		collisionAttr="user=0,bomb=0,flames=0" 
+		collisionBase="8,10"
+		collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/SmallRobot1" 
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="Locked=false" 
+		lucci="none" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,2" 
+		type="SmallRobot"/>
+
+		<TriggerTable>
+
+			<Time until="120000">
+				<Trigger Type="default"		ActionList="0"/>
+				<Trigger type="LastMonLeft" 	ActionList="1"/> 
+			</Time>
+
+		</TriggerTable>
+
+		<ActionList name="0" next="0">
+			<action name="Wait" time="4200"/>
+			<action name="CreateObj" class="301" pos00="7,12"/>
+		</ActionList>
+
+		<ActionList name="1" next="11">
+			<Action name="setState" selfDamage="1"/>
+			<Action name="setState" selfDamage="1"/>
+		</ActionList>
+
+		<ActionList name="11" next="11">
+			<action name="Wait" time="20000"/>
+		</ActionList>
+
+	</ScriptObject>
+
+
+
+#Missile 01
+	<ScriptObject>
+		<InitInfo 
+			class="301" 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48"  
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="false" 
+			gagebarpos="0,0" 
+			image="Game/BombMissile3" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="" 
+			lucci="None" 
+			passType="box=1,static=1,bomb=1" 
+			pos="7,5" 
+			missiletime="max=3900,flash=1000"
+			type="bombmissile2"/>
+		<TriggerTable>
+			<Time until="120000">
+				<Trigger ActionList="0" Type="default"/>
+			</Time>
+		</TriggerTable>
+		<ActionList name="0" next="0">
+			<Action name="setState" speed="9"/>
+			<Action duration="4000" event="none" func="line" name="pattern" wait="1"/>
+		</ActionList>
+	</ScriptObject>
+
+
+#02-01
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallRobot2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="Locked=true,WaitTime=6000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,5" 
+			type="SmallRobot"
+		/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal01"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal03" say01="monrobot17normal02" say02=""/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line"/>
+		<Action name="say" say00="monrobot17normal04"/>
+		<action name="Wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="10000~15000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="4"/>
+		<Action name="pattern" duration="5000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+#02-02
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallRobot2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="Locked=true,WaitTime=6000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="5,9" 
+			type="SmallRobot"
+		/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal01"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal03" say01="monrobot17normal02" say02=""/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line"/>
+		<Action name="say" say00="monrobot17normal04"/>
+		<action name="Wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="10000~15000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="4"/>
+		<Action name="pattern" duration="5000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#03
+
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallRobot2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="Locked=true,WaitTime=6000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,5" 
+			type="SmallRobot"
+		/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal01"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal03" say01="monrobot17normal02" say02=""/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line"/>
+		<Action name="say" say00="monrobot17normal04"/>
+		<action name="Wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="10000~15000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="4"/>
+		<Action name="pattern" duration="5000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+#04
+
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallRobot2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="Locked=true,WaitTime=6000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="9,9" 
+			type="SmallRobot"
+		/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="105" Type="die"/>
+			<Trigger ActionList="106" Type="bomberDie"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="1000~5000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal01"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line" wait="1"/>
+		<Action name="say" say00="monrobot17normal03" say01="monrobot17normal02" say02=""/>
+		<Action name="pattern" duration="8000~10000" event="none" func="line"/>
+		<Action name="say" say00="monrobot17normal04"/>
+		<action name="Wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="105" next="-1">
+		<Action name="setState" speed="3"/>
+		<Action name="pattern" duration="10000~15000" event="chase" func="free" userdist="10"/>
+	</ActionList>
+
+	<ActionList name="106" next="-1">
+		<Action name="setState" speed="2"/>
+		<Action name="pattern" duration="5000" event="none" func="line"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="setState" speed="4"/>
+		<Action name="pattern" duration="5000" event="chase" func="line" userDist="1" wait="1"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+#0000000000000000
+
+	<ScriptObject>
+		<InitInfo 
+			boss="false" 
+			centerBase="20,19" 
+			chatPos="21,48" 
+			class="-1" 
+			collisionAttr="user=1,bomb=0,flames=1" 
+			collisionBase="8,10" 
+			collisionSize="22x19" 
+			firePos="left=-3,top=-2,right=3,bottom=2" 
+			fromStart="true" 
+			gagebarpos="0,0" 
+			image="Game/SmallRobot2" 
+			life="Max=1,Anger=0,gageBar=false" 
+			lockedAttr="Locked=true,WaitTime=20000,HurryupTime=1000" 
+			lucci="One" 
+			passType="box=1,static=1,bomb=1" 
+			pos="6,0" 
+			type="SmallRobot"
+		/>
+
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger ActionList="0" Type="default"/>
+			<Trigger ActionList="111" Type="selfReleased"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action func="absolute" name="move" pos="6,0" timeout="0"/>
+		<Action func="absolute" name="move" pos="8,0" timeout="0"/>
+	</ActionList>
+
+	<ActionList name="111" next="0">
+		<Action name="setState" anger="true" trigger="false"/>
+		<Action name="say" say00="monrobot17monlock01"/>
+		<action name="Wait" time="2000"/>
+		<Action name="say" say00="monrobot17monlock02"/>
+		<action name="Wait" time="2000"/>
+		<Action name="setState" anger="false" trigger="true"/>
+	</ActionList>
+
+	</ScriptObject>
+
+
+
+            
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+ 

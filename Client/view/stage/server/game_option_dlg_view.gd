@@ -29,6 +29,17 @@ func _init() -> void:
 	_build_ui()
 
 
+func bind_image_lib(p_img_lib: CAImageLib) -> void:
+	if p_img_lib == null:
+		return
+	var bg: CAImageResource = p_img_lib.load_sprite_candidates([
+		"Etc/Dlg_Option",
+		"Etc/Dlg_Option_Back_Game",
+	])
+	if bg != null and bg.is_valid():
+		set_bg_image(bg)
+
+
 func open_dialog() -> void:
 	visible = true
 	move_spring_to(Vector2(150.0, 88.0), Vector2(150.0, 62.0))

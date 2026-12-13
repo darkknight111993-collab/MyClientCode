@@ -6,14 +6,26 @@ extends RefCounted
 # Mirrors CIconMan (ca_part2.c:13942) at View layer.
 # Bridges Client/sim/system/icon_man.gd + CAImageLib for item/grade/channel/guild icons.
 
+const MAX_ICON_CACHE: int = 512
+
 var sim_icon_man: IconMan = null
 var img_lib: CAImageLib = null
-var _icon_cache: Dictionary = {} # icon_id -> CAImageResource
+var _icon_cache: Dictionary = {} # String/int key -> CAImageResource
+var _icon_order: Array = []
 
 
 func _init(p_img_lib: CAImageLib = null, p_sim_icon_man: IconMan = null) -> void:
 	img_lib = p_img_lib
 	sim_icon_man = p_sim_icon_man
+
+
+func _put_icon_cache(cache_key: Variant, res: CAImageResource) -> void:
+	if not _icon_cache.has(cache_key):
+		_icon_order.append(cache_key)
+		while _icon_order.size() > MAX_ICON_CACHE:
+			var old_k: Variant = _icon_order.pop_front()
+			_icon_cache.erase(old_k)
+	_icon_cache[cache_key] = res
 
 
 func register_icon(icon_id: int, rel_path: String) -> void:
@@ -24,24 +36,26 @@ func register_icon(icon_id: int, rel_path: String) -> void:
 		if res == null or not res.is_valid():
 			res = img_lib.load_static_bitmap(rel_path)
 		if res != null and res.is_valid():
-			_icon_cache[icon_id] = res
+			_put_icon_cache(icon_id, res)
 
 
 func get_icon_resource(icon_id: int, fallback_rel_path: String = "") -> CAImageResource:
-	if _icon_cache.has(icon_id):
-		return _icon_cache[icon_id] as CAImageResource
 	var rel: String = ""
 	if sim_icon_man != null:
 		rel = sim_icon_man.get_icon_path(icon_id)
 	if rel.is_empty():
 		rel = fallback_rel_path
+	var cache_key: Variant = rel if not rel.is_empty() else icon_id
+	if _icon_cache.has(cache_key):
+		return _icon_cache[cache_key] as CAImageResource
 	if rel.is_empty() or img_lib == null:
 		return null
-	var res: CAImageResource = img_lib.load_sprite(rel)
+	var clean_rel: String = rel.replace("res://Assets/", "").replace("\\", "/").strip_edges()
+	var res: CAImageResource = img_lib.load_sprite(clean_rel)
 	if res == null or not res.is_valid():
-		res = img_lib.load_static_bitmap(rel)
+		res = img_lib.load_static_bitmap(clean_rel)
 	if res != null and res.is_valid():
-		_icon_cache[icon_id] = res
+		_put_icon_cache(cache_key, res)
 		return res
 	return null
 
@@ -74,3 +88,4 @@ func draw_icon(
 
 func clear_cache() -> void:
 	_icon_cache.clear()
+	_icon_order.clear()

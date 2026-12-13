@@ -170,9 +170,9 @@ func _refresh_sprites() -> void:
 	if img_lib == null:
 		return
 	var bg: CAImageResource = img_lib.load_sprite_candidates([
+		"LoginStage/Dlg_LO-NewID",
+		"LoginStage/Dlg_LO-NewIDNxid",
 		"LoginStage/Dlg_LogNewId",
-		"LoginStage/Dlg_LogNewUser",
-		"LoginStage/DlgNewUser",
 	])
 	if bg != null and bg.is_valid():
 		set_bg_image(bg)

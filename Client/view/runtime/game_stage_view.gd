@@ -31,6 +31,18 @@ var _result_badge_label: Label = null
 var _result_sub_label: Label = null
 var _result_uidialog: UIDialog = null
 
+var _img_lib: CAImageLib = null
+var _battle_fx_view: CABattleParticleFxView = null
+var _ui_fx_overlay: CAUiFxOverlayView = null
+var _rpg_skill_bar: RpgSkillBarView = null
+var _result_dlg_view: GameResultDlgView = null
+var _fx_seen_lucci_ids: Dictionary = {}
+var _fx_pet_save_was_active: bool = false
+var _fx_pet_trail_tick: int = 0
+var _fx_hurry_30_shown: bool = false
+var _fx_hurry_10_shown: bool = false
+var _fx_result_banner_shown: bool = false
+
 var _object_sprites: Dictionary = {} # Vector2i -> Node2D
 var _object_tile_names: Dictionary = {} # Vector2i -> String
 var _ground_nodes: Dictionary = {} # Vector2i -> Node2D
@@ -82,6 +94,12 @@ func set_view_active(active: bool) -> void:
 		_hud_layer.visible = active
 	if not active:
 		_close_result_uidialog()
+		if _result_dlg_view != null:
+			_result_dlg_view.close_result()
+		if _battle_fx_view != null:
+			_battle_fx_view.clear_all()
+		if _ui_fx_overlay != null:
+			_ui_fx_overlay.clear_all_fx()
 
 
 func _build_hud() -> void:
@@ -181,6 +199,20 @@ func _build_hud() -> void:
 	CAOrigUI.style_label_body(_hud_stats_label, 12)
 	stats_box.add_child(_hud_stats_label)
 
+	# Ported G5 Battle Particle FX & UI FX Overlay (non-blocking, over playfield & HUD)
+	_battle_fx_view = CABattleParticleFxView.new()
+	_hud_layer.add_child(_battle_fx_view)
+
+	_ui_fx_overlay = CAUiFxOverlayView.new()
+	_hud_layer.add_child(_ui_fx_overlay)
+
+	# Ported G3.4 RPG / Monster / SnowFight Skill Bar (shown dynamically for skill modes)
+	_rpg_skill_bar = RpgSkillBarView.new()
+	_rpg_skill_bar.position = Vector2(24.0, 494.0)
+	_rpg_skill_bar.visible = false
+	_rpg_skill_bar.skill_cast_requested.connect(_on_rpg_skill_cast)
+	_hud_layer.add_child(_rpg_skill_bar)
+
 	# Authentic Boom Online Result Dialog Overlay
 	_result_backdrop = ColorRect.new()
 	_result_backdrop.color = Color(0.02, 0.08, 0.20, 0.56)
@@ -248,17 +280,65 @@ func _build_hud() -> void:
 	btn_room.pressed.connect(func() -> void: return_to_prepare_requested.emit())
 	btn_row.add_child(btn_room)
 
+	var btn_detail := Button.new()
+	btn_detail.text = "CHI TIẾT"
+	CAOrigUI.style_button(btn_detail, "green")
+	btn_detail.pressed.connect(_open_detailed_result_dlg)
+	btn_row.add_child(btn_detail)
+
 	var btn_lobby := Button.new()
 	btn_lobby.text = "SẢNH CHỜ"
 	CAOrigUI.style_button(btn_lobby, "red")
 	btn_lobby.pressed.connect(func() -> void: return_to_lobby_requested.emit())
 	btn_row.add_child(btn_lobby)
 
+	# Ported G3.5 Detailed Match Result, EXP & Bonus Reward Dialog
+	_result_dlg_view = GameResultDlgView.new()
+	_result_dlg_view.result_confirmed.connect(func() -> void: return_to_prepare_requested.emit())
+	_result_dlg_view.replay_requested.connect(func() -> void:
+		if _ui_fx_overlay != null:
+			_ui_fx_overlay.spawn_banner("Đã lưu Replay trận đấu!", Color(0.62, 0.94, 1.0), 1.5)
+	)
+	_hud_layer.add_child(_result_dlg_view)
+
 
 func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
 	_close_result_uidialog()
+	if _result_dlg_view != null:
+		_result_dlg_view.close_result()
 	match_ctrl = p_match
 	catalog = p_catalog
+	_img_lib = CAImageLib.new(catalog)
+	if _ui_fx_overlay != null:
+		_ui_fx_overlay.bind_image_lib(_img_lib)
+		_ui_fx_overlay.clear_all_fx()
+	if _rpg_skill_bar != null:
+		_rpg_skill_bar.bind_image_lib(_img_lib)
+	if _result_dlg_view != null:
+		_result_dlg_view.bind_image_lib(_img_lib)
+	_fx_seen_lucci_ids.clear()
+	_fx_pet_save_was_active = false
+	_fx_pet_trail_tick = 0
+	_fx_hurry_30_shown = false
+	_fx_hurry_10_shown = false
+	_fx_result_banner_shown = false
+	if _battle_fx_view != null:
+		_battle_fx_view.clear_all()
+		var map_low: String = match_ctrl.map_name.to_lower() if match_ctrl != null else ""
+		var mode_id: int = match_ctrl.ctx.selected_game_mode if (match_ctrl != null and match_ctrl.ctx != null) else 0
+		var use_snow: bool = ("ice" in map_low) or ("snow" in map_low) or mode_id == GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT
+		_battle_fx_view.set_ambient_snow(use_snow, 32)
+	if _rpg_skill_bar != null:
+		var mode_id2: int = match_ctrl.ctx.selected_game_mode if (match_ctrl != null and match_ctrl.ctx != null) else 0
+		var show_skill_bar: bool = (
+			mode_id2 == GameplayEnums.EGameMode.MODE_RPG
+			or mode_id2 == GameplayEnums.EGameMode.MODE_MONSTER
+			or mode_id2 == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
+			or mode_id2 == GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT
+		)
+		_rpg_skill_bar.visible = show_skill_bar
+	if _ui_fx_overlay != null and match_ctrl != null:
+		_ui_fx_overlay.spawn_banner("BẮT ĐẦU TRẬN ĐẤU!", Color(1.0, 0.92, 0.28), 1.35)
 	_rebuild_scene_nodes()
 	sync_from_sim(0)
 
@@ -724,6 +804,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 
 	if _dynamic_overlay_drawer != null:
 		_dynamic_overlay_drawer.queue_redraw()
+	_sync_fx_layers()
 	_sync_hud()
 
 
@@ -820,28 +901,87 @@ func _draw_dynamic_overlays() -> void:
 		_dynamic_overlay_drawer.draw_rect(rect, f_col, true)
 		_dynamic_overlay_drawer.draw_rect(rect, Color(1.0, 1.0, 1.0, 0.92 * alpha_norm), false, 2.0)
 
-	# Fallback water blast rectangles (skipped automatically once Flame/Flame PNGs are loaded).
+	# Fallback directional water streams (skipped automatically once Bomb/Fire00 or Bomb/SnowFire PNGs are loaded).
+	var textured_flame_cells: Dictionary = {}
 	for fl: GOFlame in match_ctrl.flames:
 		if not fl.is_valid:
 			continue
 		var fv: GameObjectView = _flame_views.get(fl.get_instance_id(), null) as GameObjectView
 		if fv != null and fv.texture != null:
+			textured_flame_cells[Vector2i(fl.grid_col, fl.grid_row)] = true
+
+	for bl: Dictionary in match_ctrl.blasts:
+		var c: int = int(bl.get("col", 0))
+		var r: int = int(bl.get("row", 0))
+		if textured_flame_cells.has(Vector2i(c, r)):
 			continue
-		var c: int = fl.grid_col
-		var r: int = fl.grid_row
-		var ratio: float = clampf(float(fl.remaining_ticks) / float(MatchController.BLAST_DURATION_TICKS), 0.15, 1.0)
-		var outer_col: Color = Color(0.18, 0.72, 1.0, 0.85 * ratio)
-		var inner_col: Color = Color(0.85, 0.97, 1.0, 0.95 * ratio)
-		if fl.bomb_deco_id > 0:
-			var bspec: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(fl.bomb_deco_id)
+		var dir: int = int(bl.get("dir", -1))
+		var is_end: bool = bool(bl.get("is_end", false))
+		var is_center: bool = bool(bl.get("is_center", false))
+		var is_snow_bl: bool = bool(bl.get("is_snow", false))
+		var deco_id: int = int(bl.get("bomb_deco_id", 0))
+		var rem_t: int = int(bl.get("remaining_ticks", 1))
+		var ratio: float = clampf(float(rem_t) / float(MatchController.BLAST_DURATION_TICKS), 0.15, 1.0)
+		var pulse: float = 0.86 + 0.14 * sin(float(match_ctrl.sim_tick_index) * 1.15)
+		var rim_col: Color = Color(0.06, 0.36, 0.86, 0.90 * ratio)
+		var outer_col: Color = Color(0.18, 0.72, 1.0, 0.90 * ratio)
+		var inner_col: Color = Color(0.88, 0.98, 1.0, 0.96 * ratio)
+		if is_snow_bl:
+			rim_col = Color(0.32, 0.68, 0.96, 0.92 * ratio)
+			outer_col = Color(0.66, 0.92, 1.0, 0.92 * ratio)
+			inner_col = Color(0.96, 0.99, 1.0, 0.98 * ratio)
+		elif deco_id > 0:
+			var bspec: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(deco_id)
 			var bc1: Color = bspec.get("primary_color", outer_col) as Color
 			var bc2: Color = bspec.get("secondary_color", inner_col) as Color
-			outer_col = Color(bc1.r, bc1.g, bc1.b, 0.85 * ratio)
-			inner_col = Color(bc2.r, bc2.g, bc2.b, 0.95 * ratio)
-		var rect := Rect2(Vector2(c * TILE_PX + 2, r * TILE_PX + 2), Vector2(TILE_PX - 4, TILE_PX - 4))
-		_dynamic_overlay_drawer.draw_rect(rect, outer_col, true)
-		var inner := Rect2(Vector2(c * TILE_PX + 8, r * TILE_PX + 8), Vector2(TILE_PX - 16, TILE_PX - 16))
-		_dynamic_overlay_drawer.draw_rect(inner, inner_col, true)
+			rim_col = Color(bc1.r * 0.55, bc1.g * 0.55, bc1.b * 0.55, 0.92 * ratio)
+			outer_col = Color(bc1.r, bc1.g, bc1.b, 0.90 * ratio)
+			inner_col = Color(bc2.r, bc2.g, bc2.b, 0.96 * ratio)
+		var ox: float = float(c * TILE_PX)
+		var oy: float = float(r * TILE_PX)
+		var cx: float = ox + 20.0
+		var cy: float = oy + 20.0
+		var beam_half: float = (13.0 * pulse) * (0.65 + 0.35 * ratio)
+		var core_half: float = beam_half * 0.46
+		if is_center or dir < 0:
+			var rad_out: float = (18.5 * pulse) * (0.72 + 0.28 * ratio)
+			_dynamic_overlay_drawer.draw_circle(Vector2(cx, cy), rad_out + 2.0, rim_col)
+			_dynamic_overlay_drawer.draw_circle(Vector2(cx, cy), rad_out, outer_col)
+			_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(ox + 2.0, cy - beam_half), Vector2(TILE_PX - 4.0, beam_half * 2.0)), outer_col, true)
+			_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(cx - beam_half, oy + 2.0), Vector2(beam_half * 2.0, TILE_PX - 4.0)), outer_col, true)
+			_dynamic_overlay_drawer.draw_circle(Vector2(cx, cy), rad_out * 0.54, inner_col)
+		elif dir == GOBomb.DIR_LEFT or dir == GOBomb.DIR_RIGHT:
+			if is_end:
+				var tip_x: float = (ox + 10.0) if dir == GOBomb.DIR_LEFT else (ox + TILE_PX - 10.0)
+				var base_x: float = (ox + TILE_PX) if dir == GOBomb.DIR_LEFT else ox
+				var rx0: float = minf(tip_x, base_x)
+				var rw: float = absf(base_x - tip_x)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(rx0, cy - beam_half - 1.5), Vector2(rw, (beam_half + 1.5) * 2.0)), rim_col, true)
+				_dynamic_overlay_drawer.draw_circle(Vector2(tip_x, cy), beam_half + 1.5, rim_col)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(rx0, cy - beam_half), Vector2(rw, beam_half * 2.0)), outer_col, true)
+				_dynamic_overlay_drawer.draw_circle(Vector2(tip_x, cy), beam_half, outer_col)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(rx0, cy - core_half), Vector2(rw, core_half * 2.0)), inner_col, true)
+				_dynamic_overlay_drawer.draw_circle(Vector2(tip_x, cy), core_half, inner_col)
+			else:
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(ox, cy - beam_half - 1.5), Vector2(TILE_PX, (beam_half + 1.5) * 2.0)), rim_col, true)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(ox, cy - beam_half), Vector2(TILE_PX, beam_half * 2.0)), outer_col, true)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(ox, cy - core_half), Vector2(TILE_PX, core_half * 2.0)), inner_col, true)
+		else:
+			if is_end:
+				var tip_y: float = (oy + 10.0) if dir == GOBomb.DIR_UP else (oy + TILE_PX - 10.0)
+				var base_y: float = (oy + TILE_PX) if dir == GOBomb.DIR_UP else oy
+				var ry0: float = minf(tip_y, base_y)
+				var rh: float = absf(base_y - tip_y)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(cx - beam_half - 1.5, ry0), Vector2((beam_half + 1.5) * 2.0, rh)), rim_col, true)
+				_dynamic_overlay_drawer.draw_circle(Vector2(cx, tip_y), beam_half + 1.5, rim_col)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(cx - beam_half, ry0), Vector2(beam_half * 2.0, rh)), outer_col, true)
+				_dynamic_overlay_drawer.draw_circle(Vector2(cx, tip_y), beam_half, outer_col)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(cx - core_half, ry0), Vector2(core_half * 2.0, rh)), inner_col, true)
+				_dynamic_overlay_drawer.draw_circle(Vector2(cx, tip_y), core_half, inner_col)
+			else:
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(cx - beam_half - 1.5, oy), Vector2((beam_half + 1.5) * 2.0, TILE_PX)), rim_col, true)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(cx - beam_half, oy), Vector2(beam_half * 2.0, TILE_PX)), outer_col, true)
+				_dynamic_overlay_drawer.draw_rect(Rect2(Vector2(cx - core_half, oy), Vector2(core_half * 2.0, TILE_PX)), inner_col, true)
 
 	# Scanner Radar overlay: highlight boxes hiding cell_item_map rewards when scanner_ticks > 0.
 	if match_ctrl.scanner_ticks > 0:
@@ -1486,6 +1626,28 @@ func _draw_simple_fx_fallback(fx: GOSimpleShowEffect) -> void:
 		"Monster2nd/Effect_MonExplosion00":
 			_dynamic_overlay_drawer.draw_circle(center, rad * 0.85, Color(1.0, 0.42, 0.12, 0.45 * life))
 			_dynamic_overlay_drawer.draw_arc(center, rad * 1.05, 0.0, TAU, 24, Color(1.0, 0.22, 0.12, 0.95 * life), 3.0)
+		"Bomb/BombExplosion001", "Bomb/BombExplosion002", "Bomb/BombExplosion003", "Bomb/BombExplosion004", "Bomb/SnowBallEx1":
+			var ec1 := Color(0.24, 0.80, 1.0, 0.92 * life)
+			var ec2 := Color(0.92, 0.99, 1.0, 0.95 * life)
+			if ename == "Bomb/SnowBallEx1":
+				ec1 = Color(0.62, 0.92, 1.0, 0.94 * life)
+				ec2 = Color(1.0, 1.0, 1.0, 0.98 * life)
+			elif fx.state > 0:
+				var bspec_fx: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(fx.state)
+				var pc: Color = bspec_fx.get("primary_color", ec1) as Color
+				var sc2: Color = bspec_fx.get("secondary_color", ec2) as Color
+				ec1 = Color(pc.r, pc.g, pc.b, 0.92 * life)
+				ec2 = Color(sc2.r, sc2.g, sc2.b, 0.95 * life)
+			elif ename == "Bomb/BombExplosion004":
+				ec1 = Color(1.0, 0.42, 0.16, 0.94 * life)
+				ec2 = Color(1.0, 0.92, 0.45, 0.96 * life)
+			_dynamic_overlay_drawer.draw_arc(center, rad * 1.25, 0.0, TAU, 24, ec1, 2.8 * life)
+			_dynamic_overlay_drawer.draw_circle(center, rad * 0.45, Color(ec2.r, ec2.g, ec2.b, 0.45 * life))
+			for si in range(6):
+				var sang: float = float(si) * (TAU / 6.0) + prog * 1.4
+				var sp_pos: Vector2 = center + Vector2(cos(sang), sin(sang)) * (rad * 1.1)
+				_dynamic_overlay_drawer.draw_circle(sp_pos, 3.6 * life, ec2)
+				_dynamic_overlay_drawer.draw_arc(sp_pos, 4.0 * life, 0.0, TAU, 10, ec1, 1.2)
 		_:
 			_dynamic_overlay_drawer.draw_arc(center, rad * 0.85, 0.0, TAU, 18, Color(1.0, 0.96, 0.65, 0.85 * life), 2.0)
 
@@ -1774,6 +1936,126 @@ func _sync_hud() -> void:
 			_result_header_label.text = "TỔNG KẾT TRẬN ĐẤU"
 			_result_badge_label.text = reason_vn
 			_result_sub_label.text = "%sTổng Lucci hiện có: %d Lucci%s" % [p2_kills_line, cur_lucci, priv_line]
+		if not _fx_result_banner_shown and _ui_fx_overlay != null:
+			_fx_result_banner_shown = true
+			if res_code == GameplayEnums.EGameResult.RESULT_WIN:
+				_ui_fx_overlay.spawn_banner("CHIẾN THẮNG!", Color(1.0, 0.90, 0.22), 1.8)
+			elif res_code == GameplayEnums.EGameResult.RESULT_DRAW:
+				_ui_fx_overlay.spawn_banner("HÒA NHAU!", Color(0.74, 0.94, 1.0), 1.6)
+			else:
+				_ui_fx_overlay.spawn_banner("THẤT BẠI!", Color(1.0, 0.44, 0.38), 1.6)
 	else:
 		_result_backdrop.visible = false
 		_close_result_uidialog()
+		if _result_dlg_view != null and _result_dlg_view.visible:
+			_result_dlg_view.close_result()
+
+
+func _sync_fx_layers() -> void:
+	if match_ctrl == null:
+		return
+	if _battle_fx_view != null:
+		# Spawn golden bursts for newly collected Lucci coins
+		for mlfx: GOMovingLucciEffect in match_ctrl.moving_lucci_effects:
+			if mlfx == null:
+				continue
+			var fid: int = mlfx.get_instance_id()
+			if not _fx_seen_lucci_ids.has(fid):
+				_fx_seen_lucci_ids[fid] = true
+				var p_screen := BOARD_OFFSET + Vector2(mlfx.pos_x + 20, mlfx.pos_y - 19)
+				_battle_fx_view.spawn_lucci_burst(p_screen, 8)
+				if _ui_fx_overlay != null:
+					_ui_fx_overlay.spawn_lucci_or_exp(p_screen + Vector2(0.0, -10.0), "+Lucci")
+		# Pet shield & trail particles
+		if match_ctrl.local_pet_save_fx != null and match_ctrl.local_pet_save_fx.is_valid:
+			if not _fx_pet_save_was_active:
+				_fx_pet_save_was_active = true
+				var s_pos := BOARD_OFFSET + Vector2(match_ctrl.local_pet_save_fx.pos_x + 20, match_ctrl.local_pet_save_fx.pos_y - 19)
+				_battle_fx_view.spawn_pet_shield(s_pos, 1.4)
+				if _ui_fx_overlay != null:
+					_ui_fx_overlay.spawn_banner("PET CỨU CHỦ!", Color(0.45, 0.94, 1.0), 1.2)
+		else:
+			_fx_pet_save_was_active = false
+		if match_ctrl.local_pet != null and match_ctrl.local_pet.is_valid:
+			_fx_pet_trail_tick += 1
+			if _fx_pet_trail_tick % 14 == 0:
+				var pt_pos := BOARD_OFFSET + Vector2(match_ctrl.local_pet.pos_x + 20, match_ctrl.local_pet.pos_y - 12)
+				_battle_fx_view.spawn_pet_trail(pt_pos)
+	if _ui_fx_overlay != null and match_ctrl.game_stage.round_state == StageEnums.EGameRoundState.ROUND_PLAYING:
+		var rem_sec: int = match_ctrl.game_wnd.remaining_seconds
+		if rem_sec <= 30 and rem_sec > 10 and not _fx_hurry_30_shown:
+			_fx_hurry_30_shown = true
+			_ui_fx_overlay.spawn_banner("HURRY UP! CÒN 30 GIÂY!", Color(1.0, 0.78, 0.22), 1.6)
+		elif rem_sec <= 10 and rem_sec > 0 and not _fx_hurry_10_shown:
+			_fx_hurry_10_shown = true
+			_ui_fx_overlay.spawn_banner("10 GIÂY CUỐI!", Color(1.0, 0.32, 0.22), 1.5)
+
+
+func _on_rpg_skill_cast(skill_id: String, level: int) -> void:
+	if match_ctrl == null:
+		return
+	var player: GOBomber = match_ctrl.get_local_bomber()
+	if player != null and not player.is_dead and match_ctrl.local_skill_char != null:
+		var skill_idx: int = 0 if skill_id in ["power_up", "dodge", "big_snowball"] else 1
+		match_ctrl.local_skill_char.use_skill_with_sp(skill_idx, 20, player)
+	if _ui_fx_overlay != null:
+		var center: Vector2 = BOARD_OFFSET + (Vector2(player.pos_x + 20, player.pos_y - 19) if player != null else Vector2(300.0, 260.0))
+		_ui_fx_overlay.spawn_burst(center, Color(1.0, 0.84, 0.22), 54.0)
+		_ui_fx_overlay.spawn_banner("SKILL: %s (Lv.%d)!" % [skill_id.to_upper(), level], Color(1.0, 0.90, 0.28), 1.15)
+
+
+func _open_detailed_result_dlg() -> void:
+	if _result_dlg_view == null or match_ctrl == null:
+		return
+	var res_code: int = match_ctrl.game_stage.game_result
+	var outcome: String = "DRAW"
+	if res_code == GameplayEnums.EGameResult.RESULT_WIN:
+		outcome = "WIN"
+	elif res_code == GameplayEnums.EGameResult.RESULT_LOSE:
+		outcome = "LOSE"
+	var summary: Dictionary = match_ctrl.last_reward_summary
+	var exp_gain: int = int(summary.get("total_exp", 0))
+	var lucci_gain: int = int(summary.get("total_lucci", 0))
+	var leveled_up: bool = false
+	var mode_enum: int = GameResultDlgView.EResultMode.MODE_NORMAL
+	if match_ctrl.ai_battle_result_dlg != null:
+		mode_enum = GameResultDlgView.EResultMode.MODE_AI_BATTLE
+		lucci_gain = match_ctrl.ai_battle_result_dlg.reward_lucci
+		leveled_up = match_ctrl.ai_battle_result_dlg.leveled_up
+	elif match_ctrl.ctx != null:
+		match match_ctrl.ctx.selected_game_mode:
+			GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+				mode_enum = GameResultDlgView.EResultMode.MODE_ANTARCTIC
+			GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+				mode_enum = GameResultDlgView.EResultMode.MODE_MONSTER2
+			_:
+				mode_enum = GameResultDlgView.EResultMode.MODE_NORMAL
+	if match_ctrl.result_reward_dlg != null:
+		var rtot: Dictionary = match_ctrl.result_reward_dlg.get_totals()
+		exp_gain = maxi(exp_gain, int(rtot.get("total_exp", 0)))
+		lucci_gain = maxi(lucci_gain, int(rtot.get("total_lucci", 0)))
+	var rows: Array = []
+	for i in range(match_ctrl.bombers.size()):
+		var sl: GameSessionSlot = match_ctrl.game_context.get_slot(i)
+		var pname: String = match_ctrl.get_slot_display_name(i)
+		rows.append({
+			"name": pname,
+			"is_self": (i == 0),
+			"kills": sl.kills if sl != null else 0,
+			"exp": exp_gain if i == 0 else maxi(20, int(exp_gain / 2)),
+			"lucci": lucci_gain if i == 0 else maxi(30, int(lucci_gain / 2)),
+		})
+	var cur_lv: int = match_ctrl.ctx.profile_mgr.level if (match_ctrl.ctx != null and match_ctrl.ctx.profile_mgr != null) else 1
+	var mode_title: String = CAOrigUI.get_mode_vn_name(match_ctrl.ctx.selected_game_mode) if match_ctrl.ctx != null else "Classic Battle"
+	_result_dlg_view.open_result({
+		"mode": mode_enum,
+		"outcome": outcome,
+		"mode_title": mode_title,
+		"exp_gain": exp_gain,
+		"lucci_gain": lucci_gain,
+		"exp_ratio": clampf(float(exp_gain % 100) / 100.0, 0.15, 0.95),
+		"leveled_up": leveled_up,
+		"new_level": cur_lv,
+		"bonus_reward_tier": 1 if outcome == "WIN" else 0,
+		"rows": rows,
+	})

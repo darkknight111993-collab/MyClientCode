@@ -1,0 +1,750 @@
+<!-- 주석
+			<Action func="CreateBoxMon" name="attack" pos00="2,9" class="101"/>
+-->
+
+<mapscript>
+
+<mapscriptoption 
+	playTime="120000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_G_BossStage"
+	bgmExt01="Mp3/M_G_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_G_BossStage_Warning"  	
+	clearbonus01="100x1" 
+	clearbonus02="50x10" 
+	clearbonus03="20x20" 
+	clearbonus04="10x40"
+ />
+
+  <StageClearScript>
+	<ScriptObjects>
+
+
+
+#보스 골렘
+<ScriptObject>
+
+#인잇인포는 그대로 사용
+	<InitInfo boss="true" 
+		centerBase="60,39" 
+		chatPos="60,195" 
+		class="1001" 
+		collisionAttr="user=1,bomb=1,flames=1" 
+		collisionBase="6,10" 
+		collisionSize="111x68" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		fromStart="true" 
+		gagebarpos="19,181" 
+		image="Game/MonGolem" 
+		life="Max=25,Anger=10,gageBar=1" 
+		lucci="None" 
+		passType="box=0,static=0,bomb=0" 
+		pos="6,7" 
+		type="bossgolem2"
+	/>
+                
+
+	<TriggerTable>
+		<Time until="20000">
+			<Trigger Type="default"		ActionList="0"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="31000">
+			<Trigger Type="default"		ActionList="1"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="32000">
+			<Trigger Type="default"		ActionList="2"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="38000">
+			<Trigger Type="default"		ActionList="3"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="44000">
+			<Trigger Type="default"		ActionList="4"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="50000">
+			<Trigger Type="default"		ActionList="5"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="56000">
+			<Trigger Type="default"		ActionList="6"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="62000">
+			<Trigger Type="default"		ActionList="7"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="68000">
+			<Trigger Type="default"		ActionList="8"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="74000">
+			<Trigger Type="default"		ActionList="9"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="80000">
+			<Trigger Type="default"		ActionList="10"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="86000">
+			<Trigger Type="default"		ActionList="11"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="92000">
+			<Trigger Type="default"		ActionList="12"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="98000">
+			<Trigger Type="default"		ActionList="13"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="104000">
+			<Trigger Type="default"		ActionList="14"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="110000">
+			<Trigger Type="default"		ActionList="15"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="116000">
+			<Trigger Type="default"		ActionList="16"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+		<Time until="122000">
+			<Trigger Type="default"		ActionList="17"/>
+			<Trigger Type="SelfDamaged"	ActionList="100"/>
+			<Trigger Type="bossAnger"		ActionList="110"/>
+			<Trigger Type="locked"		ActionList="120"/>
+			<Trigger Type="bomberDie" 	ActionList="130"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="TempAction" next="TempAction">
+		<action name="Say" say01=""/>	
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+
+	<ActionList name="0" next="TempAction">
+		<Action name="setState" speed="3"/>
+		<Action name="wait" time="2000"/>
+		<action name="Say" say01="mongolem24default11"/>	
+		<Action name="wait" time="2000"/>
+		<action name="Say" say01="mongolem24default10"/>	
+		<Action name="wait" time="4000"/>
+		<action name="Say" say01="mongolem24default11"/>	
+	</ActionList>
+
+	<ActionList name="1" next="TempAction">
+		<action name="Say" say01="mongolem24default04"/>	
+		<Action func="CreateBoxMon" name="attack" randomradius="14" class="101"/>
+		<Action func="CreateBoxMon" name="attack" randomradius="14" class="101"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="2" next="TempAction">
+		<action name="Say" say01="mongolem24default05"/>	
+		<Action func="CreateBoxMon" name="attack" randomradius="14" class="101"/>
+		<Action func="CreateBoxMon" name="attack" randomradius="14" class="101"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="3" next="TempAction">
+		<action name="Say" say01="mongolem24default04"/>	
+		<Action func="CreateBoxMon" name="attack" randomradius="14" class="101"/>
+		<Action func="CreateBoxMon" name="attack" randomradius="14" class="101"/>
+		<Action name="wait" time="500"/>
+	</ActionList>
+
+	<ActionList name="4" next="TempAction">
+		<action name="Say" say01="mongolem24default08"/>	
+		<Action name="wait" time="1000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="5" next="TempAction">
+		<action name="Say" say01="mongolem24default03"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="7,1" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="7,11" power="2" stuntime="5000"/>
+		<Action name="wait" time="5000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="6" next="TempAction">
+		<action name="Say" say01="mongolem24default08"/>	
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="7" next="TempAction">
+		<action name="Say" say01="mongolem24default03"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="1,6" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="13,6" power="2" stuntime="5000"/>
+		<Action name="wait" time="5000"/>
+	</ActionList>
+
+	<ActionList name="8" next="TempAction">
+		<action name="Say" say01="mongolem24default01"/>	
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="9" next="TempAction">
+		<action name="Say" say01="mongolem24default06"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="7,1" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="7,11" power="2" stuntime="5000"/>
+		<Action name="wait" time="5000"/>
+	</ActionList>
+
+	<ActionList name="10" next="TempAction">
+		<action name="Say" say01="mongolem24default08"/>	
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="11" next="TempAction">
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="1,6" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="13,6" power="2" stuntime="5000"/>
+		<Action name="wait" time="5000"/>
+	</ActionList>
+
+	<ActionList name="12" next="TempAction">
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="13" next="TempAction">
+		<action name="Say" say01="mongolem24default03"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="7,1" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="7,11" power="2" stuntime="5000"/>
+		<Action name="wait" time="5000"/>
+	</ActionList>
+
+	<ActionList name="14" next="TempAction">
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="15" next="TempAction">
+		<action name="Say" say01="mongolem24default03"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="1,6" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="13,6" power="2" stuntime="5000"/>
+		<Action name="wait" time="5000"/>
+	</ActionList>
+
+	<ActionList name="16" next="TempAction">
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<action name="pattern" func="free" event="none" duration="2000"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="17" next="TempAction">
+		<action name="Say" say01="mongolem24default09"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="7,1" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="7,11" power="2" stuntime="5000"/>
+		<Action name="wait" time="5000"/>
+	</ActionList>
+
+
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem24SelfDamaged01" say01=""/>
+		<Action name="wait" time="500"/>
+	</ActionList>
+
+
+	<ActionList name="110" next="3">
+          <Action anitype="Angry" count="1" func="PlayAndWait" name="playAnim" />
+		<Action name="setState" speed="5"/>
+		<action name="Say" say01="mongolem24bossAnger02"/>	
+		<Action name="setState" speed="9"/>
+		<Action name="move" func="absolute" pos="7,2" timeout="1000"/>
+		<Action name="move" func="absolute" pos="7,5" timeout="1000"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setState" speed="5"/>
+		<action name="Say" say01="mongolem24bossAnger01"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="5,7" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="9,7" power="2" stuntime="5000"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		<Action name="CreateObj" class="991" pos="5,6"/>
+		<Action name="CreateObj" class="993" pos="9,6"/>
+		<Action name="wait" time="500"/>
+		<action name="Say" say01="mongolem24SelfDamaged01!"/>	
+		<Action anitype="BeforeAttack" count="2" func="PlayAndWait" name="playAnim"/>
+		<Action func="FallingRock" name="attack" pos00="5,7" power="2" stuntime="5000"/>
+		<Action func="FallingRock" name="attack" pos00="9,7" power="2" stuntime="5000"/>
+		<Action anitype="Attack" count="1" func="WaitOnly" name="playAnim"/>
+		<Action name="CreateObj" class="994" pos="7,8"/>
+		<Action name="CreateObj" class="992" pos="7,4"/>
+	</ActionList>
+
+	<ActionList name="120" next="-1">
+		<Action name="say" say00="mongolem24locked01" say01="" say02="" say03="" say04="" say05="" say06=""/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+
+	<ActionList name="130" next="-1">
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#구르는 돌a-1
+
+<ScriptObject>
+
+	<InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="991"
+		collisionAttr="user=1,bomb=1,flames=0" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" fromStart="true" 
+		gagebarpos="-2,59"image="Game/MiniGolem_RollingOnly" lucci="None" 
+		passType="box=1,static=1,bomb=0" type="minigolem" noinfluencegameend="true"
+		defaultspeed="0" life="Max=1,Anger=0,gageBar=0" 
+		pos="5,6" />
+
+	<TriggerTable timeRelative="true">
+		<Time until="120000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+
+	</TriggerTable>
+	
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="3" />
+		<Action func="absolute2" name="move" pos="5,5" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,5" timeout="500" />
+		<Action func="absolute2" name="move" pos="1,7" timeout="500" />
+		<Action func="absolute2" name="move" pos="5,7" timeout="500" />
+	</ActionList>
+
+	<ActionList name="액션실패" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#구르는 돌a-2
+
+<ScriptObject>
+
+	<InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="992"
+		collisionAttr="user=1,bomb=1,flames=0" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" fromStart="true" 
+		gagebarpos="-2,59"image="Game/MiniGolem_RollingOnly" lucci="None" 
+		passType="box=1,static=1,bomb=0" type="minigolem" noinfluencegameend="true"
+		defaultspeed="0" life="Max=1,Anger=0,gageBar=0" 
+		pos="7,8" />
+
+	<TriggerTable timeRelative="true">
+		<Time until="120000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+
+	</TriggerTable>
+	
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="3" />
+		<Action func="absolute2" name="move" pos="6,8" timeout="500" />
+		<Action func="absolute2" name="move" pos="6,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="8,11" timeout="500" />
+		<Action func="absolute2" name="move" pos="8,8" timeout="500" />
+	</ActionList>
+
+	<ActionList name="액션실패" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#구르는 돌a-3
+
+<ScriptObject>
+
+	<InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="993"
+		collisionAttr="user=1,bomb=1,flames=0" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" fromStart="true" 
+		gagebarpos="-2,59"image="Game/MiniGolem_RollingOnly" lucci="None" 
+		passType="box=1,static=1,bomb=0" type="minigolem" noinfluencegameend="true"
+		defaultspeed="0" life="Max=1,Anger=0,gageBar=0" 
+		pos="9,6" />
+
+	<TriggerTable timeRelative="true">
+		<Time until="120000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+
+	</TriggerTable>
+	
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="3" />
+		<Action func="absolute2" name="move" pos="9,7" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,7" timeout="500" />
+		<Action func="absolute2" name="move" pos="13,5" timeout="500" />
+		<Action func="absolute2" name="move" pos="9,5" timeout="500" />
+	</ActionList>
+
+	<ActionList name="액션실패" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#구르는 돌a-2
+
+<ScriptObject>
+
+	<InitInfo boss="false" centerBase="20,19" chatPos="21,48" class="994"
+		collisionAttr="user=1,bomb=1,flames=0" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" fromStart="true" 
+		gagebarpos="-2,59"image="Game/MiniGolem_RollingOnly" lucci="None" 
+		passType="box=1,static=1,bomb=0" type="minigolem" noinfluencegameend="true"
+		defaultspeed="0" life="Max=1,Anger=0,gageBar=0" 
+		pos="7,4" />
+
+	<TriggerTable timeRelative="true">
+		<Time until="120000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+
+	</TriggerTable>
+	
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack"/>
+	</ActionList>
+
+
+	<ActionList name="1" next="1">
+		<Action name="setState" speed="3" />
+		<Action func="absolute2" name="move" pos="8,4" timeout="500" />
+		<Action func="absolute2" name="move" pos="8,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="6,1" timeout="500" />
+		<Action func="absolute2" name="move" pos="6,4" timeout="500" />
+	</ActionList>
+
+	<ActionList name="액션실패" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#타이머(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="11" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="0,0" hide ="true"/>
+
+        <TriggerTable>
+		<Time until="20000">
+			<Trigger type="Default" 	ActionList="1"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="150000">
+			<Trigger type="Default" 	ActionList="2"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="26000">
+			<Trigger type="Default" 	ActionList="4"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="32000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="38000">
+			<Trigger type="Default" 	ActionList="2"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="44000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="50000">
+			<Trigger type="Default" 	ActionList="3"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="56000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="62000">
+			<Trigger type="Default" 	ActionList="2"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="68000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="74000">
+			<Trigger type="Default" 	ActionList="3"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="80000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="86000">
+			<Trigger type="Default" 	ActionList="2"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="92000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="98000">
+			<Trigger type="Default" 	ActionList="3"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="104000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="116000">
+			<Trigger type="Default" 	ActionList="2"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+		<Time until="122000">
+			<Trigger type="Default" 	ActionList="0"/> 
+			<Trigger ActionList="액션실패" Type="failAction" />
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="0">
+		<action name="CreateObj" class="201" pos00="3,2"/>
+		<action name="CreateObj" class="201" pos00="3,10"/>
+		<action name="CreateObj" class="201" pos00="11,10"/>
+		<action name="CreateObj" class="201" pos00="11,2"/>
+		<Action name="wait" time="500"/>
+	</ActionList>
+
+	<ActionList name="2" next="0">
+		<action name="CreateObj" class="201" pos00="3,6"/>
+		<action name="CreateObj" class="201" pos00="7,9"/>
+		<action name="CreateObj" class="201" pos00="11,6"/>
+		<action name="CreateObj" class="201" pos00="7,3"/>
+		<Action name="wait" time="500"/>
+	</ActionList>
+
+
+	<ActionList name="3" next="0">
+		<action name="CreateObj" class="101" pos00="7,6"/>
+		<action name="CreateObj" class="101" pos00="7,6"/>
+		<action name="CreateObj" class="101" pos00="7,6"/>
+		<action name="CreateObj" class="101" pos00="7,6"/>
+		<Action name="wait" time="500"/>
+	</ActionList>
+
+	<ActionList name="4" next="0">
+		<Action name="wait" time="500"/>
+	</ActionList>
+
+
+
+	<ActionList name="액션실패" next="1">
+		<Action name="wait" time="100000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+
+ 
+#생성몬1(쫄쫄이)
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="101" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="false" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon"
+		pos="7,1"/>
+
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger ActionList="0" Type="default" />
+			<Trigger ActionList="첫몬스터잡았을때" Type="FirstMonDie"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="say" say00="mongolem24default02"/>	
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="say" say00="mongolem24default12" say01=""/>	
+		<Action name="setstate" speed="2"/>
+		<action name="pattern" func="free" event="chase" userDist="4" duration="2000" />
+		<action name="pattern" func="free" event="chase" userDist="4" duration="2000" />
+		<action name="pattern" func="free" event="chase" userDist="4" duration="2000" />
+        </ActionList>
+
+	<ActionList name="첫몬스터잡았을때" next="-1">
+		<Action name="say" say00="mongolem24default07"/>
+	</ActionList>
+
+      </ScriptObject>
+
+#바둑돌 01
+
+<ScriptObject>
+
+	 <InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="201" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="false" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="0,10" 
+		type="PebbleGolem"
+	/>
+
+	<TriggerTable timeRelative="true">
+		<Time until="120000">
+			<Trigger type="Default" 	ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="1">
+		<Action name="setState" selflock="1"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+     </ScriptObjects>
+  </StageClearScript>
+</mapscript>
+
+
+
+
+
+ 

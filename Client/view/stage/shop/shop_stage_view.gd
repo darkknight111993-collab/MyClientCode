@@ -49,6 +49,11 @@ var _status_lbl: Label = null
 var _btn_buy: CACtrlButton = null
 var _btn_gift: CACtrlButton = null
 var _btn_rent: CACtrlButton = null
+var _btn_inven: CACtrlButton = null
+var _btn_sp: CACtrlButton = null
+var _btn_pet: CACtrlButton = null
+var _btn_back: CACtrlButton = null
+var _btn_reset: CACtrlButton = null
 
 
 func _init() -> void:
@@ -59,15 +64,22 @@ func _init() -> void:
 
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowManagerView = null) -> void:
 	bind_stage_services(p_ctx, p_img_lib, p_win_man)
-	load_stage_background([
-		"ShopStage/CAStage",
-		"ShopStage/ShopBg",
-		"Shop/CAStage",
-	])
+	load_stage_background(CAUISkinRegistry.get_stage_backgrounds("shop"))
+	if img_lib != null:
+		CAUISkinRegistry.bind_button(_btn_inven, img_lib, "shop_inven", "Kho đồ", Vector2(78.0, 28.0), "green")
+		CAUISkinRegistry.bind_button(_btn_sp, img_lib, "shop_special", "Chợ ĐB", Vector2(76.0, 28.0), "blue")
+		CAUISkinRegistry.bind_button(_btn_pet, img_lib, "shop_pet", "Thú cưng", Vector2(78.0, 28.0), "blue")
+		CAUISkinRegistry.bind_button(_btn_back, img_lib, "shop_back", "Quay lại", Vector2(78.0, 28.0), "red")
+		CAUISkinRegistry.bind_button(_btn_buy, img_lib, "shop_buy", "MUA VẬT PHẨM", Vector2(200.0, 32.0), "gold")
+		CAUISkinRegistry.bind_button(_btn_gift, img_lib, "shop_gift", "Tặng quà", Vector2(96.0, 28.0), "blue")
+		CAUISkinRegistry.bind_button(_btn_rent, img_lib, "shop_rent", "Thuê nhanh", Vector2(96.0, 28.0), "green")
+		CAUISkinRegistry.bind_button(_btn_reset, img_lib, "shop_reset", "Đặt lại mặc thử", Vector2(200.0, 26.0), "blue")
 	if ctx != null:
+		ctx.ensure_manifest_and_events_loaded()
 		ctx.ensure_shop_catalog_loaded()
+		ctx.hydrate_manifest_catalog()
 		if _preview_avatar != null:
-			_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id)
+			_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
 	refresh_balances()
 	rebuild_catalog_view()
 
@@ -202,6 +214,15 @@ func _select_shop_item(si: ShopItem) -> void:
 			maxi(1, si.stack_count),
 			si.get_compat_label(),
 		]
+	if _preview_avatar != null and ctx != null:
+		var preview_ld: Dictionary = CosmeticRegistry.apply_preview_item_to_loadout(
+			ctx.get_active_cosmetic_loadout(),
+			si.item_id,
+			ctx.selected_character_id
+		)
+		_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, preview_ld)
+	if ctx != null and si.equip_slot == CosmeticRegistry.SLOT_FLAG:
+		ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(si.item_id), ctx.selected_character_id, true)
 	if _status_lbl != null:
 		_status_lbl.text = "Đang xem thử: %s" % si.item_name
 	_render_grid_page()
@@ -235,25 +256,29 @@ func _build_ui() -> void:
 	CAOrigUI.style_label_title(_cash_lbl, 12, Color(0.84, 0.96, 1.0))
 	thb.add_child(_cash_lbl)
 
-	var btn_inven := CACtrlButton.new(CMD_OPEN_INVEN, Vector2.ZERO)
-	btn_inven.bind_sprite(null, [], Vector2.ZERO, "Kho đồ", Vector2(78.0, 28.0), "green", false)
-	btn_inven.command_triggered.connect(_on_command)
-	thb.add_child(btn_inven)
+	_btn_inven = CACtrlButton.new(CMD_OPEN_INVEN, Vector2.ZERO)
+	_btn_inven.click_sound_wave = "Bt_c_Pop"
+	_btn_inven.bind_sprite(null, [], Vector2.ZERO, "Kho đồ", Vector2(78.0, 28.0), "green", false)
+	_btn_inven.command_triggered.connect(_on_command)
+	thb.add_child(_btn_inven)
 
-	var btn_sp := CACtrlButton.new(CMD_OPEN_SPECIAL, Vector2.ZERO)
-	btn_sp.bind_sprite(null, [], Vector2.ZERO, "Chợ ĐB", Vector2(76.0, 28.0), "blue", false)
-	btn_sp.command_triggered.connect(_on_command)
-	thb.add_child(btn_sp)
+	_btn_sp = CACtrlButton.new(CMD_OPEN_SPECIAL, Vector2.ZERO)
+	_btn_sp.click_sound_wave = "Bt_c_Pop"
+	_btn_sp.bind_sprite(null, [], Vector2.ZERO, "Chợ ĐB", Vector2(76.0, 28.0), "blue", false)
+	_btn_sp.command_triggered.connect(_on_command)
+	thb.add_child(_btn_sp)
 
-	var btn_pet := CACtrlButton.new(CMD_OPEN_PET, Vector2.ZERO)
-	btn_pet.bind_sprite(null, [], Vector2.ZERO, "Thú cưng", Vector2(78.0, 28.0), "blue", false)
-	btn_pet.command_triggered.connect(_on_command)
-	thb.add_child(btn_pet)
+	_btn_pet = CACtrlButton.new(CMD_OPEN_PET, Vector2.ZERO)
+	_btn_pet.click_sound_wave = "Bt_c_Pop"
+	_btn_pet.bind_sprite(null, [], Vector2.ZERO, "Thú cưng", Vector2(78.0, 28.0), "blue", false)
+	_btn_pet.command_triggered.connect(_on_command)
+	thb.add_child(_btn_pet)
 
-	var btn_back := CACtrlButton.new(CMD_BACK, Vector2.ZERO)
-	btn_back.bind_sprite(null, [], Vector2.ZERO, "Quay lại", Vector2(78.0, 28.0), "red", false)
-	btn_back.command_triggered.connect(_on_command)
-	thb.add_child(btn_back)
+	_btn_back = CACtrlButton.new(CMD_BACK, Vector2.ZERO)
+	_btn_back.click_sound_wave = "Bt_c_Out"
+	_btn_back.bind_sprite(null, [], Vector2.ZERO, "Quay lại", Vector2(78.0, 28.0), "red", false)
+	_btn_back.command_triggered.connect(_on_command)
+	thb.add_child(_btn_back)
 
 	# Left Panel: Character Try-On Preview (CPreviewAssist / CPortraitWnd)
 	var left := PanelContainer.new()
@@ -280,7 +305,7 @@ func _build_ui() -> void:
 	var av_center := CenterContainer.new()
 	av_frame.add_child(av_center)
 
-	_preview_avatar = CAAvatarRenderer.new(Vector2(140.0, 176.0))
+	_preview_avatar = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(140.0, 176.0))
 	av_center.add_child(_preview_avatar)
 
 	var info_box := PanelContainer.new()
@@ -295,6 +320,7 @@ func _build_ui() -> void:
 	info_box.add_child(_preview_info_lbl)
 
 	_btn_buy = CACtrlButton.new(CMD_BUY_SELECTED, Vector2.ZERO)
+	_btn_buy.click_sound_wave = "Bt_c_Buy"
 	_btn_buy.bind_sprite(null, [], Vector2.ZERO, "MUA VẬT PHẨM", Vector2(200.0, 32.0), "gold", false)
 	_btn_buy.command_triggered.connect(_on_command)
 	lvb.add_child(_btn_buy)
@@ -304,19 +330,22 @@ func _build_ui() -> void:
 	lvb.add_child(sub_row)
 
 	_btn_gift = CACtrlButton.new(CMD_GIFT_SELECTED, Vector2.ZERO)
+	_btn_gift.click_sound_wave = "Bt_c_Buy"
 	_btn_gift.bind_sprite(null, [], Vector2.ZERO, "Tặng quà", Vector2(96.0, 28.0), "blue", false)
 	_btn_gift.command_triggered.connect(_on_command)
 	sub_row.add_child(_btn_gift)
 
 	_btn_rent = CACtrlButton.new(CMD_RENT_SELECTED, Vector2.ZERO)
+	_btn_rent.click_sound_wave = "Bt_c_Buy"
 	_btn_rent.bind_sprite(null, [], Vector2.ZERO, "Thuê nhanh", Vector2(96.0, 28.0), "green", false)
 	_btn_rent.command_triggered.connect(_on_command)
 	sub_row.add_child(_btn_rent)
 
-	var btn_reset := CACtrlButton.new(CMD_TRY_RESET, Vector2.ZERO)
-	btn_reset.bind_sprite(null, [], Vector2.ZERO, "Đặt lại mặc thử", Vector2(200.0, 26.0), "blue", false)
-	btn_reset.command_triggered.connect(_on_command)
-	lvb.add_child(btn_reset)
+	_btn_reset = CACtrlButton.new(CMD_TRY_RESET, Vector2.ZERO)
+	_btn_reset.click_sound_wave = "Bt_c_Cancle"
+	_btn_reset.bind_sprite(null, [], Vector2.ZERO, "Đặt lại mặc thử", Vector2(200.0, 26.0), "blue", false)
+	_btn_reset.command_triggered.connect(_on_command)
+	lvb.add_child(_btn_reset)
 
 	# Right Panel: Category Tabs + Search + Paginated 4x2 Catalog Grid
 	var right := PanelContainer.new()
@@ -330,11 +359,12 @@ func _build_ui() -> void:
 	right.add_child(rvb)
 
 	_cat_tabs = CACtrlTab.new(9020, Vector2.ZERO, Vector2(520.0, 28.0))
-	_cat_tabs.default_tab_size = Vector2(98.0, 26.0)
+	_cat_tabs.default_tab_size = Vector2(82.0, 26.0)
 	_cat_tabs.add_tab("Tất cả")
 	_cat_tabs.add_tab("Tiêu hao")
 	_cat_tabs.add_tab("Trang phục")
 	_cat_tabs.add_tab("Thú cưng")
+	_cat_tabs.add_tab("Trang bị")
 	_cat_tabs.add_tab("Trang trí")
 	_cat_tabs.tab_selected.connect(_on_cat_tab_selected)
 	rvb.add_child(_cat_tabs)
@@ -408,6 +438,8 @@ func _on_cat_tab_selected(tab_idx: int) -> void:
 			active_category = UserItem.CATEGORY_AVATAR
 		3:
 			active_category = UserItem.CATEGORY_PET
+		4:
+			active_category = UserItem.CATEGORY_EQUIP
 		_:
 			active_category = UserItem.CATEGORY_DECO
 	current_page = 0
@@ -436,6 +468,8 @@ func _on_command(cid: int) -> void:
 		CMD_TRY_RESET:
 			selected_item = null
 			preview_cosmetic_name = "Mặc định"
+			if _preview_avatar != null and ctx != null:
+				_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
 			if _preview_info_lbl != null:
 				_preview_info_lbl.text = "Đã đặt lại trang phục mặc định."
 			_render_grid_page()

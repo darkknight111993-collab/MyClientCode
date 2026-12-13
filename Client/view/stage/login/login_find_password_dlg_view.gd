@@ -40,9 +40,9 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	img_lib = p_img_lib
 	if img_lib != null:
 		var bg: CAImageResource = img_lib.load_sprite_candidates([
+			"LoginStage/Dlg_LO-PW",
+			"Dialog/Dlg_LO-PwCheck",
 			"LoginStage/Dlg_LogFindPw",
-			"LoginStage/Dlg_LogPw",
-			"LoginStage/FindPassword",
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)

@@ -1,0 +1,632 @@
+<mapscript>
+
+	<mapscriptoption
+		bgm="Mp3/M_S_NormalStage"
+	/>
+
+<StageClearScript>
+<ScriptObjects>
+
+
+================================================================================================
+================================================================================================
+<!-- 1번째 : bm01 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="3,3"
+		fromStart="true"
+		class="101"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		#120초동안 현재의 트리거 테이블 적용
+		<Time until="120000">
+			
+			#기본 트리거
+			<Trigger type="Default" 		ActionList="0"/> 
+			
+			#물풍선에 맞았을 때
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+
+			#흥분에서 풀려날 때
+			<Trigger type="SelfReleased"             ActionList="0"/>
+			
+			#유저가 갇혔을 때
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			
+			#자기팀이 죽었을 때
+			<Trigger type="Die" 		ActionList="105"/> 
+			
+			#유저가 죽었을 때
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="0" next="1" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" ShrinkTime="7000" speed="2"/>
+	</ActionList>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="1" next="1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala1" say02="Monseal02generala2" say03=""/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+
+	<ActionList name="101" next="102" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="22x19"/>
+	</ActionList>
+	
+
+	<ActionList name="102" next="102" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala3"/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="avoid" userdist="2" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="103" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala4" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="105" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala6" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala5" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+
+================================================================================================
+<!-- 1번째 : bm02 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak2"
+		pos="11,9"
+		fromStart="true"
+		class="102"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+
+	<TriggerTable>
+		#120초동안 현재의 트리거 테이블 적용
+		<Time until="120000">
+			
+			#기본 트리거
+			<Trigger type="Default" 		ActionList="0"/> 
+			
+			#물풍선에 맞았을 때
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+
+			#흥분에서 풀려날 때
+			<Trigger type="SelfReleased"             ActionList="0"/>
+			
+			#유저가 갇혔을 때
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			
+			#자기팀이 죽었을 때
+			<Trigger type="Die" 		ActionList="105"/> 
+			
+			#유저가 죽었을 때
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="0" next="1" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" ShrinkTime="7000" speed="2"/>
+	</ActionList>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="1" next="1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala1" say02="Monseal02generala2" say03=""/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+
+	<ActionList name="101" next="102" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="22x19"/>
+	</ActionList>
+	
+
+	<ActionList name="102" next="102" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala3"/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="avoid" userdist="2" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="103" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala4" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="105" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala6" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala5" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+================================================================================================
+<!-- 2번째 : bm01 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="6,11"
+		fromStart="true"
+		class="103"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		#120초동안 현재의 트리거 테이블 적용
+		<Time until="120000">
+			
+			#기본 트리거
+			<Trigger type="Default" 		ActionList="0"/> 
+			
+			#물풍선에 맞았을 때
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+
+			#흥분에서 풀려날 때
+			<Trigger type="SelfReleased"             ActionList="0"/>
+			
+			#유저가 갇혔을 때
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			
+			#자기팀이 죽었을 때
+			<Trigger type="Die" 		ActionList="105"/> 
+			
+			#유저가 죽었을 때
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="0" next="1" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" ShrinkTime="6000" speed="2"/>
+	</ActionList>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="1" next="1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala1" say02="Monseal02generala2" say03=""/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+
+	<ActionList name="101" next="102" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="22x19"/>
+	</ActionList>
+	
+
+	<ActionList name="102" next="102" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala3"/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="avoid" userdist="2" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="103" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala4" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="105" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala6" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala5" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<!-- 2번째 : bm02 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="8,0"
+		fromStart="true"
+		class="104"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		#120초동안 현재의 트리거 테이블 적용
+		<Time until="120000">
+			
+			#기본 트리거
+			<Trigger type="Default" 		ActionList="0"/> 
+			
+			#물풍선에 맞았을 때
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+
+			#흥분에서 풀려날 때
+			<Trigger type="SelfReleased"             ActionList="0"/>
+			
+			#유저가 갇혔을 때
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			
+			#자기팀이 죽었을 때
+			<Trigger type="Die" 		ActionList="105"/> 
+			
+			#유저가 죽었을 때
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+		</Time>
+	</TriggerTable>
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="0" next="1" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" ShrinkTime="6000" speed="2"/>
+	</ActionList>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="1" next="1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala1" say02="Monseal02generala2" say03=""/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+
+	<ActionList name="101" next="102" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="22x19"/>
+	</ActionList>
+	
+
+	<ActionList name="102" next="102" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala3"/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="avoid" userdist="2" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="103" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala4" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="105" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala6" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="106" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala5" say02=""/>
+	</ActionList>
+
+</ScriptObject>
+
+================================================================================================
+<!-- 3번째 : bm01 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="0,3"
+		fromStart="true"
+		class="105"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		#120초동안 현재의 트리거 테이블 적용
+		<Time until="120000">
+			
+			#기본 트리거
+			<Trigger type="Default" 		ActionList="0"/> 
+			
+			#물풍선에 맞았을 때
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+
+			#흥분에서 풀려날 때
+			<Trigger type="SelfReleased"             ActionList="0"/>
+			
+			#유저가 갇혔을 때
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			
+			#자기팀이 죽었을 때
+			<Trigger type="Die" 		ActionList="105"/> 
+			
+			#유저가 죽었을 때
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+
+			#마지막 몬스터 남을 때
+			<Trigger type="LastMonLeft" 	ActionList="201"/>
+		</Time>
+	</TriggerTable>
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="0" next="1" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" ShrinkTime="5000" speed="3"/>
+	</ActionList>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="1" next="1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb1" say02="Monseal02generalb2" say03=""/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+
+	<ActionList name="101" next="102" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="22x19" speed="3"/>
+	</ActionList>
+	
+
+	<ActionList name="102" next="102" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb3"/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="103" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala4" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="105" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala6" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb4" say02=""/>
+	</ActionList>
+
+	<ActionList name="201" next="202" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" speed="5"/>
+	</ActionList>
+
+	<ActionList name="202" next="0" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb5"/>
+
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb6"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+================================================================================================
+<!-- 3번째 : bm02 -->
+<ScriptObject>
+	<InitInfo
+		type="PudadakMon"
+		image="Game/MonPudadak1"
+		pos="14,9"
+		fromStart="true"
+		class="106"
+		boss="false"
+		chatPos="20,80"
+		gagebarPos="0,60"
+		CenterBase="20,20"
+		CollisionSize="22x19"
+		CollisionBase="5,5"
+		life="max=1,anger=0,gagebar=false"
+		firePos="left=-3,top=-2,right=3,bottom=2"
+		CollisionAttr="user=1,bomb=0,flames=1"
+		passType="Box=1,static=1,bomb=1"
+		lucci="one"
+	/>
+
+	<TriggerTable>
+		#120초동안 현재의 트리거 테이블 적용
+		<Time until="120000">
+			
+			#기본 트리거
+			<Trigger type="Default" 		ActionList="0"/> 
+			
+			#물풍선에 맞았을 때
+			<Trigger type="SelfLocked" 		ActionList="101"/> 
+
+			#흥분에서 풀려날 때
+			<Trigger type="SelfReleased"             ActionList="0"/>
+			
+			#유저가 갇혔을 때
+			<Trigger type="BomberLocked" 	ActionList="103"/> 
+			
+			#자기팀이 죽었을 때
+			<Trigger type="Die" 		ActionList="105"/> 
+			
+			#유저가 죽었을 때
+			<Trigger type="BomberDie" 		ActionList="106"/> 
+
+			#마지막 몬스터 남을 때
+			<Trigger type="LastMonLeft" 	ActionList="201"/>
+		</Time>
+	</TriggerTable>
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="0" next="1" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" ShrinkTime="5000" speed="3"/>
+	</ActionList>
+
+
+	#현재 Actionlist와 다음 Actionlist설정
+	<ActionList name="1" next="1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb1" say02="Monseal02generalb2" say03=""/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+	</ActionList>
+
+
+	<ActionList name="101" next="102" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="22x19" speed="3"/>
+	</ActionList>
+	
+
+	<ActionList name="102" next="102" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb3"/>
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="6000"/>
+	</ActionList>
+
+
+	<ActionList name="103" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala4" say02=""/>
+	</ActionList>
+
+
+	<ActionList name="105" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generala6" say02=""/>
+	</ActionList>
+
+	<ActionList name="106" next="-1" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb4" say02=""/>
+	</ActionList>
+
+	<ActionList name="201" next="202" >
+		#상태 설정 변경(collisionsize=충돌영역크기설정 Shrinktime=줄어든 시간설정 speed=속도설정)
+		<action name="SetState" collisionsize="30x30" speed="5"/>
+	</ActionList>
+
+	<ActionList name="202" next="0" >
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb5"/>
+
+		#지능적이동방식 설정(func=라인이동 자유이동 설정 event=유저체이스, 유저회피설정 userdist=유저인식거리설정 duration=이동시간설정)
+		<action name="pattern" func="line" event="chase" userdist="2" duration="10000"/>
+
+		#대사 설정
+		<action name="Say" say01="Monseal02generalb6"/>
+	</ActionList>
+
+</ScriptObject>
+
+=========================================================================================
+=========================================================================================
+
+</ScriptObjects>
+</StageClearScript>
+</mapscript>
+ 

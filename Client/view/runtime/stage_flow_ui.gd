@@ -76,6 +76,37 @@ var _create_uidialog: UIDialog = null
 var img_lib: CAImageLib = null
 var window_man_view: CAWindowManagerView = null
 var _login_view: LoginStageView = null
+var _server_view: SelectServerStageView = null
+var _lobby_view: LobbyStageView = null
+var _lobby_square_view: LobbySquareView = null
+var _shop_stage_view: ShopStageView = null
+var _hidden_catch_view: HiddenCatchStageView = null
+var _prepare_bg_view: CAStageBaseView = null
+var _map_dlg_view: MapSelectDlgView = null
+
+# Ported G3-G5 Interactive Modal Hub & FX Overlay
+var _modal_scrim: ColorRect = null
+var _option_dlg: GameOptionDlgView = null
+var _guide_dlg: GuideTutorialDlgView = null
+var _security_dlg: LoginSecurityDlgView = null
+var _rpg_mode_dlg: RpgModeViews = null
+var _shop_buy_dlg: ShopBuyPresentDlgView = null
+var _special_market_dlg: ShopSpecialMarketDlgView = null
+var _inventory_dlg: InventoryWndView = null
+var _pet_dlg: PetAndCompanionWndView = null
+var _magic_box_dlg: MagicBoxAndRewardDlgView = null
+var _exchange_dlg: ExchangeAndScrollViews = null
+var _social_dlg: SocialChatFriendDlgView = null
+var _couple_dlg: CoupleDlgView = null
+var _guild_dlg: GuildWndView = null
+var _ranking_dlg: RankingLadderWndView = null
+var _quest_title_dlg: QuestTitleWndView = null
+var _event_navi_dlg: EventNaviWndView = null
+var _minigame_dlg: MinigameCareDlgView = null
+var _profile_party_dlg: ProfilePartySystemDlgView = null
+var _utility_dlg: UtilityAdminMinigameDlgView = null
+var _fx_overlay: CAUiFxOverlayView = null
+var _hub_dialogs: Array[Control] = []
 
 # Aliases into LoginStageView (for auth & smoke test compatibility)
 var _nick_edit: LineEdit = null
@@ -84,24 +115,15 @@ var _nick2_edit: LineEdit = null
 var _pass2_edit: LineEdit = null
 var _save_id_check: CheckBox = null
 
-# Select Server controls
+# Select Server definitions
 var _server_selected_idx: int = 0
-var _server_cards_box: VBoxContainer = null
 var _server_defs: Array[Dictionary] = [
-	{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServer/ChannelBalloonNovice", "variant": "green", "name": "Kênh Tân Thủ 01", "sub": "Dành cho người mới bắt đầu - Tốc độ chuẩn", "users": "28/200"},
-	{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServer/ChannelBalloonFree", "variant": "blue", "name": "Kênh Tự Do 01 (Cổ Điển)", "sub": "Tất cả chế độ PvP, Cướp Cờ, Zombie, Đội Trưởng", "users": "96/200"},
-	{"id": 3, "channel_id": 3, "type": StageEnums.EChannelType.CHANNEL_LADDER, "sprite": "SelectServer/ChannelBalloonLadder", "variant": "gold", "name": "Kênh Đấu Hạng (Ladder)", "sub": "Thi đấu tính điểm xếp hạng mùa giải", "users": "42/200"},
-	{"id": 4, "channel_id": 4, "type": StageEnums.EChannelType.CHANNEL_SPECIAL, "sprite": "SelectServer/ChannelBalloonSpecial", "variant": "purple", "name": "Kênh Săn Boss / RPG Raid", "sub": "Săn Quái vật Mùa 1, Mùa 2 (Sand King), Đột kích RPG", "users": "64/200"},
-	{"id": 5, "channel_id": 5, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServer/ChannelBalloonEvent", "variant": "orange", "name": "Kênh Sự Kiện & Mạng LAN (UDP)", "sub": "Tổ chức phòng chơi mạng nội bộ UDP :27015", "users": "15/200"},
+	{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Kênh Tân Thủ 01", "sub": "Dành cho người mới bắt đầu - Tốc độ chuẩn", "users": 28, "max_users": 200},
+	{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Kênh Tự Do 01 (Cổ Điển)", "sub": "Tất cả chế độ PvP, Cướp Cờ, Zombie, Đội Trưởng", "users": 96, "max_users": 200},
+	{"id": 3, "channel_id": 3, "type": StageEnums.EChannelType.CHANNEL_LADDER, "sprite": "SelectServerStage/CH_ChBar_Ladder", "variant": "gold", "name": "Kênh Đấu Hạng (Ladder)", "sub": "Thi đấu tính điểm xếp hạng mùa giải", "users": 42, "max_users": 200},
+	{"id": 4, "channel_id": 4, "type": StageEnums.EChannelType.CHANNEL_SPECIAL, "sprite": "SelectServerStage/CH_ChBar_Special", "variant": "purple", "name": "Kênh Săn Boss / RPG Raid", "sub": "Săn Quái vật Mùa 1, Mùa 2 (Sand King), Đột kích RPG", "users": 64, "max_users": 200},
+	{"id": 5, "channel_id": 5, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Kênh Sự Kiện & Mạng LAN (UDP)", "sub": "Tổ chức phòng chơi mạng nội bộ UDP :27015", "users": 15, "max_users": 200},
 ]
-
-# Lobby controls
-var _lobby_channel_lbl: Label = null
-var _lobby_rooms_grid: GridContainer = null
-var _lobby_profile_portrait_slot: CenterContainer = null
-var _lobby_profile_text: Label = null
-var _chat_log_label: Label = null
-var _chat_input: LineEdit = null
 
 # Prepare Room controls
 var _prepare_header_lbl: Label = null
@@ -119,7 +141,7 @@ var _prepare_info_lbl: Label = null
 var _prepare_chat_log: Label = null
 var _prepare_chat_input: LineEdit = null
 
-# Hidden Catch controls
+# Hidden Catch controls (legacy compatibility + HiddenCatchStageView)
 var _hc_status_label: Label = null
 var _hc_buttons: Array[Button] = []
 var _hc_secret_indices: Dictionary = {}
@@ -144,13 +166,19 @@ func _ready() -> void:
 	_build_login_screen()
 	_build_server_screen()
 	_build_lobby_screen()
+	_build_lobby_square_screen()
+	_build_shop_stage_screen()
 	_build_prepare_screen()
 	_build_hidden_catch_screen()
 	_build_map_select_modal()
 	_build_create_room_modal()
+	_build_feature_modal_hub()
 
 	window_man_view = CAWindowManagerView.new()
 	add_child(window_man_view)
+
+	_fx_overlay = CAUiFxOverlayView.new()
+	add_child(_fx_overlay)
 
 
 func _process(_delta: float) -> void:
@@ -167,11 +195,55 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 		ctx.map_select_dlg.load_catalog(available_maps)
 	if _login_view != null:
 		_login_view.bind_context(ctx, img_lib, window_man_view)
+	if _server_view != null:
+		_server_view.bind_stage_services(ctx, img_lib, window_man_view)
+		_server_view.refresh_assets()
+	if _lobby_view != null:
+		_lobby_view.bind_stage_services(ctx, img_lib, window_man_view)
+		_lobby_view.refresh_assets()
+	if _lobby_square_view != null:
+		_lobby_square_view.bind_stage_services(ctx, img_lib, window_man_view)
+		_lobby_square_view.refresh_assets()
+	if _shop_stage_view != null:
+		_shop_stage_view.bind_context(ctx, img_lib, window_man_view)
+	if _hidden_catch_view != null:
+		_hidden_catch_view.bind_context(ctx, img_lib, window_man_view)
+	if _prepare_bg_view != null:
+		_prepare_bg_view.bind_stage_services(ctx, img_lib, window_man_view)
+		_prepare_bg_view.load_stage_background([
+			"Prepare/CAStage",
+			"Prepare/CAStage_1",
+			"Prepare/CAStageMonster",
+		])
+	if _map_dlg_view != null:
+		_map_dlg_view.set_map_catalog(available_maps)
+		_map_dlg_view.bind_image_lib(img_lib)
+	_bind_feature_modal_hub()
+	if _fx_overlay != null:
+		_fx_overlay.bind_image_lib(img_lib)
+	if ctx != null and ctx.event_config != null and not ctx.event_config.events_changed.is_connected(refresh_event_visuals):
+		ctx.event_config.events_changed.connect(refresh_event_visuals)
 	_populate_map_theme_filter()
 	refresh_for_stage(router.current_stage if router != null else null)
 
 
+func refresh_event_visuals() -> void:
+	if router == null or router.current_stage == null:
+		return
+	var st: Stage = router.current_stage
+	if st.stage_id == StageEnums.EStageId.STAGE_LOBBY and not (st is ShopStageNew):
+		_refresh_lobby_screen(st as LobbyStage)
+	elif st.stage_id == StageEnums.EStageId.STAGE_PREPARE:
+		_refresh_prepare_screen(st as PrepareStage)
+	elif st.stage_id == StageEnums.EStageId.STAGE_LOBBY_SQUARE or st.stage_id == StageEnums.EStageId.STAGE_SQUARE:
+		if _lobby_square_view != null:
+			_lobby_square_view.refresh_assets()
+
+
 func has_open_modal() -> bool:
+	for dlg: Control in _hub_dialogs:
+		if dlg != null and dlg.visible:
+			return true
 	return (
 		(_map_modal_backdrop != null and _map_modal_backdrop.visible)
 		or (_create_modal_backdrop != null and _create_modal_backdrop.visible)
@@ -183,10 +255,93 @@ func has_open_modal() -> bool:
 func close_active_modal() -> void:
 	_close_map_modal()
 	_close_create_modal()
+	_close_hub_dialogs()
 	if _login_view != null:
 		_login_view.close_helper_modal()
 	if window_man_view != null:
 		window_man_view.close_all_modals()
+
+
+func open_feature_dialog(dialog_key: String) -> void:
+	_close_hub_dialogs()
+	var opened: bool = true
+	match dialog_key:
+		"option":
+			if _option_dlg != null:
+				_option_dlg.open_dialog()
+		"guide":
+			if _guide_dlg != null:
+				_guide_dlg.open_dialog(0)
+		"security":
+			if _security_dlg != null:
+				_security_dlg.open_mode(LoginSecurityDlgView.ESecurityMode.MODE_SECOND_PWD)
+		"rpg":
+			if _rpg_mode_dlg != null:
+				_rpg_mode_dlg.open_sheet(0)
+		"special_market":
+			if _special_market_dlg != null:
+				_special_market_dlg.open_market(0)
+		"inventory":
+			if _inventory_dlg != null:
+				_inventory_dlg.open_inventory(InventoryWndView.EInvenStrategy.STRAT_MY_INFO)
+		"pet":
+			if _pet_dlg != null:
+				_pet_dlg.open_pet_window()
+		"magic_box":
+			if _magic_box_dlg != null:
+				_magic_box_dlg.open_dialog(0)
+		"exchange":
+			if _exchange_dlg != null:
+				_exchange_dlg.open_exchange("test02")
+		"social":
+			if _social_dlg != null:
+				_social_dlg.open_social(0)
+		"couple":
+			if _couple_dlg != null:
+				_couple_dlg.open_couple()
+		"guild":
+			if _guild_dlg != null:
+				_guild_dlg.open_guild(0)
+		"ranking":
+			if _ranking_dlg != null:
+				_ranking_dlg.open_ranking(0)
+		"quest":
+			if _quest_title_dlg != null:
+				_quest_title_dlg.open_quests(0)
+		"event":
+			if _event_navi_dlg != null:
+				_event_navi_dlg.open_navi()
+		"minigame":
+			if _minigame_dlg != null:
+				_minigame_dlg.open_minigame(0)
+		"profile":
+			if _profile_party_dlg != null:
+				_profile_party_dlg.open_profile(0)
+		"utility":
+			if _utility_dlg != null:
+				_utility_dlg.open_utility(0)
+		_:
+			opened = false
+	if _modal_scrim != null:
+		_modal_scrim.visible = opened
+
+
+func _close_hub_dialogs() -> void:
+	for dlg: Control in _hub_dialogs:
+		if dlg != null:
+			dlg.visible = false
+	if _modal_scrim != null:
+		_modal_scrim.visible = false
+
+
+func _sync_scrim_visibility() -> void:
+	if _modal_scrim == null:
+		return
+	for dlg: Control in _hub_dialogs:
+		if dlg != null and dlg.visible:
+			_modal_scrim.visible = true
+			return
+	_modal_scrim.visible = false
 
 
 func refresh_for_stage(stage: Stage) -> void:
@@ -195,23 +350,47 @@ func refresh_for_stage(stage: Stage) -> void:
 		visible = false
 		return
 	var sid: int = stage.stage_id
+	var is_shop_stage: bool = (stage is ShopStageNew)
+	var is_square_stage: bool = (sid == StageEnums.EStageId.STAGE_LOBBY_SQUARE or sid == StageEnums.EStageId.STAGE_SQUARE)
 	var show_flow: bool = (sid != StageEnums.EStageId.STAGE_GAME)
 	visible = show_flow
-	var login_has_bg: bool = _login_view != null and _login_view.has_bg_sprite
+
+	var has_stage_bg: bool = false
+	if sid == StageEnums.EStageId.STAGE_LOGIN and _login_view != null:
+		has_stage_bg = _login_view.has_bg_sprite
+	elif sid == StageEnums.EStageId.STAGE_SELECT_SERVER and _server_view != null:
+		has_stage_bg = _server_view.has_bg_sprite
+	elif sid == StageEnums.EStageId.STAGE_LOBBY and _lobby_view != null:
+		has_stage_bg = _lobby_view.has_bg_sprite
+	elif sid == StageEnums.EStageId.STAGE_PREPARE and _prepare_bg_view != null:
+		has_stage_bg = _prepare_bg_view.has_bg_sprite
+	elif is_shop_stage and _shop_stage_view != null:
+		has_stage_bg = _shop_stage_view.has_bg_sprite
+	elif sid == StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME and _hidden_catch_view != null:
+		has_stage_bg = _hidden_catch_view.has_bg_sprite
+
 	if _backdrop != null:
-		_backdrop.visible = show_flow and not (sid == StageEnums.EStageId.STAGE_LOGIN and login_has_bg)
+		_backdrop.visible = show_flow and not has_stage_bg
 	if _login_root != null:
 		_login_root.visible = (sid == StageEnums.EStageId.STAGE_LOGIN)
 	if _server_root != null:
 		_server_root.visible = (sid == StageEnums.EStageId.STAGE_SELECT_SERVER)
 	if _lobby_root != null:
-		_lobby_root.visible = (sid == StageEnums.EStageId.STAGE_LOBBY)
+		_lobby_root.visible = (sid == StageEnums.EStageId.STAGE_LOBBY and not is_shop_stage)
+	if _lobby_square_view != null:
+		_lobby_square_view.visible = is_square_stage
+	if _shop_stage_view != null:
+		_shop_stage_view.visible = is_shop_stage
 	if _prepare_root != null:
 		_prepare_root.visible = (sid == StageEnums.EStageId.STAGE_PREPARE)
 	if _hidden_catch_root != null:
 		_hidden_catch_root.visible = (sid == StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME)
 
-	if sid == StageEnums.EStageId.STAGE_LOGIN:
+	if is_shop_stage:
+		if _shop_stage_view != null:
+			_shop_stage_view.refresh_balances()
+			_shop_stage_view.rebuild_catalog_view()
+	elif sid == StageEnums.EStageId.STAGE_LOGIN:
 		_sync_login_mode_ui()
 	elif sid == StageEnums.EStageId.STAGE_SELECT_SERVER:
 		_refresh_server_screen(stage as SelectServerStage)
@@ -221,6 +400,10 @@ func refresh_for_stage(stage: Stage) -> void:
 		_refresh_prepare_screen(stage as PrepareStage)
 	elif sid == StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME:
 		_refresh_hidden_catch_screen(stage as HiddenCatchGameStage)
+	elif sid == StageEnums.EStageId.STAGE_EXCHANGE:
+		open_feature_dialog("exchange")
+	elif sid == StageEnums.EStageId.STAGE_MAGIC_BOOK_MARKET or sid == StageEnums.EStageId.STAGE_USER_MARKET:
+		open_feature_dialog("special_market")
 
 
 # ==============================================================================
@@ -259,232 +442,108 @@ func _sync_login_mode_ui() -> void:
 
 
 # ==============================================================================
-# 2. SELECT SERVER / CHANNEL SCREEN (800x600)
+# 2. SELECT SERVER / CHANNEL SCREEN (Ported G3.2 SelectServerStageView)
 # ==============================================================================
 func _build_server_screen() -> void:
-	_server_root = Control.new()
-	_server_root.size = Vector2(800.0, 600.0)
-	add_child(_server_root)
-
-	var frame := PanelContainer.new()
-	frame.position = Vector2(48.0, 26.0)
-	frame.size = Vector2(704.0, 548.0)
-	CAOrigUI.style_dialog_panel(frame, catalog, "SelectServer/Bg")
-	_server_root.add_child(frame)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	frame.add_child(vb)
-
-	vb.add_child(CAOrigUI.make_dialog_header("CHỌN MÁY CHỦ & KÊNH THI ĐẤU", Callable(self, "_on_server_back_to_login")))
-
-	# Mode banner row matching SelectServer/ModeSelectImg_Normal_CA & HC
-	var mode_row := HBoxContainer.new()
-	mode_row.add_theme_constant_override("separation", 10)
-	vb.add_child(mode_row)
-
-	var btn_ca := Button.new()
-	btn_ca.text = "BOOM CỔ ĐIỂN (15 Chế độ đấu)"
-	btn_ca.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_ca.custom_minimum_size = Vector2(0.0, 42.0)
-	CAOrigUI.style_button(btn_ca, "blue", catalog, "SelectServer/ModeSelectImg_Normal_CA")
-	btn_ca.pressed.connect(func() -> void: _enter_channel_by_idx(_server_selected_idx))
-	mode_row.add_child(btn_ca)
-
-	var btn_hc := Button.new()
-	btn_hc.text = "TRUY TÌM ẨN SỐ (Hidden Catch)"
-	btn_hc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_hc.custom_minimum_size = Vector2(0.0, 42.0)
-	CAOrigUI.style_button(btn_hc, "purple", catalog, "SelectServer/ModeSelectImg_Normal_HC")
-	btn_hc.pressed.connect(_on_hidden_catch_pressed)
-	mode_row.add_child(btn_hc)
-
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
-
-	_server_cards_box = VBoxContainer.new()
-	_server_cards_box.add_theme_constant_override("separation", 8)
-	inner.add_child(_server_cards_box)
-
-	var bottom_row := HBoxContainer.new()
-	bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	bottom_row.add_theme_constant_override("separation", 12)
-	vb.add_child(bottom_row)
-
-	var btn_enter := Button.new()
-	btn_enter.text = "VÀO SẢNH CHỜ"
-	btn_enter.custom_minimum_size = Vector2(200.0, 40.0)
-	CAOrigUI.style_button(btn_enter, "gold")
-	btn_enter.pressed.connect(func() -> void: _enter_channel_by_idx(_server_selected_idx))
-	bottom_row.add_child(btn_enter)
-
-	var btn_back := Button.new()
-	btn_back.text = "QUAY LẠI ĐĂNG NHẬP"
-	btn_back.custom_minimum_size = Vector2(180.0, 40.0)
-	CAOrigUI.style_button(btn_back, "red")
-	btn_back.pressed.connect(func() -> void:
-		if router != null:
-			router.enter_stage(StageEnums.EStageId.STAGE_LOGIN)
+	_server_view = SelectServerStageView.new()
+	_server_view.channel_defs = _server_defs.duplicate(true)
+	_server_view.channel_entered.connect(func(cd: Dictionary) -> void:
+		var cid: int = int(cd.get("channel_id", 1))
+		for i in range(_server_defs.size()):
+			if int(_server_defs[i].get("channel_id", -1)) == cid:
+				_server_selected_idx = i
+				break
+		_enter_channel_by_idx(_server_selected_idx)
 	)
-	bottom_row.add_child(btn_back)
+	_server_view.back_to_login_requested.connect(_on_server_back_to_login)
+	_server_view.open_option_requested.connect(func() -> void: open_feature_dialog("option"))
+	_server_view.open_guide_requested.connect(func() -> void: open_feature_dialog("guide"))
+	_server_view.hidden_catch_requested.connect(_on_hidden_catch_pressed)
+	add_child(_server_view)
+	_server_root = _server_view
 
 
 # ==============================================================================
-# 3. LOBBY SCREEN (800x600 Classic Boom Online Layout)
+# 3. LOBBY SCREEN (Ported G3.3 LobbyStageView + G5 Community Hub)
 # ==============================================================================
 func _build_lobby_screen() -> void:
-	_lobby_root = Control.new()
-	_lobby_root.size = Vector2(800.0, 600.0)
-	add_child(_lobby_root)
+	_lobby_view = LobbyStageView.new()
+	_lobby_view.create_room_requested.connect(_open_create_modal)
+	_lobby_view.quick_join_requested.connect(_on_quick_play_pressed)
+	_lobby_view.join_room_requested.connect(func(room_def: Dictionary) -> void:
+		var pidx: int = int(room_def.get("preset_index", 0))
+		_join_room_preset(pidx)
+	)
+	_lobby_view.open_shop_requested.connect(func() -> void: open_meta_tab_requested.emit(0))
+	_lobby_view.open_myroom_requested.connect(func() -> void: open_meta_tab_requested.emit(1))
+	_lobby_view.open_shop_stage_requested.connect(func() -> void:
+		if router != null:
+			router.enter_shop_stage()
+	)
+	_lobby_view.open_square_requested.connect(func() -> void:
+		if router != null:
+			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY_SQUARE)
+	)
+	_lobby_view.open_lan_requested.connect(func() -> void: open_meta_tab_requested.emit(3))
+	_lobby_view.practice_requested.connect(_on_practice_pressed)
+	_lobby_view.hidden_catch_requested.connect(_on_hidden_catch_pressed)
+	_lobby_view.feature_dialog_requested.connect(open_feature_dialog)
+	_lobby_view.back_to_server_requested.connect(_on_lobby_change_channel_pressed)
+	_lobby_view.lobby_chat_sent.connect(_on_lobby_view_chat_sent)
+	_lobby_view.append_chat("Hệ thống", "Chào mừng đến Sảnh Chờ Boom Online! Nhấn thanh công cụ để mở Quảng trường, Shop G4, Xã hội, Cài đặt.", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
+	add_child(_lobby_view)
+	_lobby_root = _lobby_view
 
-	# Top Bar (y=6..48)
-	var top_panel := PanelContainer.new()
-	top_panel.position = Vector2(10.0, 6.0)
-	top_panel.size = Vector2(780.0, 44.0)
-	top_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_HEADER_BLUE, CAOrigUI.COL_FRAME_DARK, 10, 2, 8, 4, 3))
-	_lobby_root.add_child(top_panel)
 
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 6)
-	top_panel.add_child(top_row)
+# ==============================================================================
+# 3B. LOBBY SQUARE & FULL-SCREEN SHOP STAGE (Ported G3.3 + G4.1)
+# ==============================================================================
+func _build_lobby_square_screen() -> void:
+	_lobby_square_view = LobbySquareView.new()
+	_lobby_square_view.visible = false
+	_lobby_square_view.square_npc_interacted.connect(func(npc_id: String) -> void:
+		if npc_id == "quest_npc":
+			open_feature_dialog("quest")
+		else:
+			open_feature_dialog("event")
+	)
+	_lobby_square_view.square_quick_join_requested.connect(func() -> void: _join_room_preset(0))
+	_lobby_square_view.back_to_lobby_requested.connect(func() -> void:
+		if router != null:
+			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
+	)
+	add_child(_lobby_square_view)
 
-	_lobby_channel_lbl = Label.new()
-	_lobby_channel_lbl.text = "SẢNH TỰ DO"
-	_lobby_channel_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_label_title(_lobby_channel_lbl, 15, Color(1.0, 0.94, 0.50))
-	top_row.add_child(_lobby_channel_lbl)
 
-	var nav_defs: Array[Dictionary] = [
-		{"text": "Tạo phòng", "var": "gold", "cb": Callable(self, "_open_create_modal")},
-		{"text": "Chơi nhanh", "var": "green", "cb": Callable(self, "_on_quick_play_pressed")},
-		{"text": "Cửa hàng", "var": "orange", "cb": func() -> void: open_meta_tab_requested.emit(0)},
-		{"text": "Kho đồ/Pet", "var": "blue", "cb": func() -> void: open_meta_tab_requested.emit(1)},
-		{"text": "Nhiệm vụ", "var": "purple", "cb": func() -> void: open_meta_tab_requested.emit(2)},
-		{"text": "LAN UDP", "var": "blue", "cb": func() -> void: open_meta_tab_requested.emit(3)},
-		{"text": "Đổi kênh", "var": "red", "cb": Callable(self, "_on_lobby_change_channel_pressed")},
-	]
-	for nd: Dictionary in nav_defs:
-		var b := Button.new()
-		b.text = str(nd["text"])
-		CAOrigUI.style_button(b, str(nd["var"]))
-		b.pressed.connect(nd["cb"] as Callable)
-		top_row.add_child(b)
-
-	# Left 2-column Room List Panel (x=10..548, y=56..398)
-	var rooms_frame := PanelContainer.new()
-	rooms_frame.position = Vector2(10.0, 56.0)
-	rooms_frame.size = Vector2(538.0, 342.0)
-	CAOrigUI.style_dialog_panel(rooms_frame)
-	_lobby_root.add_child(rooms_frame)
-
-	var rvb := VBoxContainer.new()
-	rvb.add_theme_constant_override("separation", 6)
-	rooms_frame.add_child(rvb)
-
-	var r_title := Label.new()
-	r_title.text = "DANH SÁCH PHÒNG ĐẤU (Bấm vào phòng để tham gia)"
-	CAOrigUI.style_label_title(r_title, 13, Color(1.0, 1.0, 1.0))
-	rvb.add_child(r_title)
-
-	var r_inner := PanelContainer.new()
-	r_inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(r_inner)
-	rvb.add_child(r_inner)
-
-	_lobby_rooms_grid = GridContainer.new()
-	_lobby_rooms_grid.columns = 2
-	_lobby_rooms_grid.add_theme_constant_override("h_separation", 8)
-	_lobby_rooms_grid.add_theme_constant_override("v_separation", 8)
-	r_inner.add_child(_lobby_rooms_grid)
-
-	# Right Profile Card (x=556..790, y=56..398)
-	var prof_frame := PanelContainer.new()
-	prof_frame.position = Vector2(556.0, 56.0)
-	prof_frame.size = Vector2(234.0, 342.0)
-	CAOrigUI.style_dialog_panel(prof_frame)
-	_lobby_root.add_child(prof_frame)
-
-	var pvb := VBoxContainer.new()
-	pvb.add_theme_constant_override("separation", 6)
-	prof_frame.add_child(pvb)
-
-	var p_hdr := Label.new()
-	p_hdr.text = "THÔNG TIN NHÂN VẬT"
-	p_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(p_hdr, 13, Color(1.0, 0.96, 0.72))
-	pvb.add_child(p_hdr)
-
-	var p_inner := PanelContainer.new()
-	p_inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(p_inner)
-	pvb.add_child(p_inner)
-
-	var pivb := VBoxContainer.new()
-	pivb.add_theme_constant_override("separation", 6)
-	p_inner.add_child(pivb)
-
-	_lobby_profile_portrait_slot = CenterContainer.new()
-	_lobby_profile_portrait_slot.custom_minimum_size = Vector2(180.0, 82.0)
-	pivb.add_child(_lobby_profile_portrait_slot)
-
-	_lobby_profile_text = Label.new()
-	_lobby_profile_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_lobby_profile_text, 12)
-	pivb.add_child(_lobby_profile_text)
-
-	var btn_prac := Button.new()
-	btn_prac.text = "Phòng Tập Luyện"
-	CAOrigUI.style_button(btn_prac, "green")
-	btn_prac.pressed.connect(_on_practice_pressed)
-	pvb.add_child(btn_prac)
-
-	var btn_hc := Button.new()
-	btn_hc.text = "Truy Tìm Ẩn Số"
-	CAOrigUI.style_button(btn_hc, "purple")
-	btn_hc.pressed.connect(_on_hidden_catch_pressed)
-	pvb.add_child(btn_hc)
-
-	# Bottom Lobby Chat Panel (x=10..790, y=404..592)
-	var chat_frame := PanelContainer.new()
-	chat_frame.position = Vector2(10.0, 404.0)
-	chat_frame.size = Vector2(780.0, 188.0)
-	CAOrigUI.style_dialog_panel(chat_frame)
-	_lobby_root.add_child(chat_frame)
-
-	var cvb := VBoxContainer.new()
-	cvb.add_theme_constant_override("separation", 6)
-	chat_frame.add_child(cvb)
-
-	var c_inner := PanelContainer.new()
-	c_inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(c_inner, Color(0.96, 0.99, 1.0, 0.98))
-	cvb.add_child(c_inner)
-
-	_chat_log_label = Label.new()
-	_chat_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_chat_log_label, 12)
-	_chat_log_label.text = "[Hệ thống] Chào mừng đến với Sảnh Chờ Boom Online! (Gõ /help hoặc trò chuyện cùng Bang hội)"
-	c_inner.add_child(_chat_log_label)
-
-	var crow := HBoxContainer.new()
-	crow.add_theme_constant_override("separation", 6)
-	cvb.add_child(crow)
-
-	_chat_input = LineEdit.new()
-	_chat_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_chat_input.placeholder_text = "Nhập tin nhắn trò chuyện..."
-	CAOrigUI.style_line_edit(_chat_input)
-	_chat_input.text_submitted.connect(func(_t: String) -> void: _on_send_chat_pressed(_chat_input, _chat_log_label))
-	crow.add_child(_chat_input)
-
-	var btn_send := Button.new()
-	btn_send.text = "Gửi"
-	btn_send.custom_minimum_size = Vector2(74.0, 0.0)
-	CAOrigUI.style_button(btn_send, "blue")
-	btn_send.pressed.connect(func() -> void: _on_send_chat_pressed(_chat_input, _chat_log_label))
-	crow.add_child(btn_send)
+func _build_shop_stage_screen() -> void:
+	_shop_stage_view = ShopStageView.new()
+	_shop_stage_view.visible = false
+	_shop_stage_view.buy_item_requested.connect(func(si: ShopItem) -> void:
+		if _shop_buy_dlg != null:
+			_close_hub_dialogs()
+			_shop_buy_dlg.open_for_item(si, ShopBuyPresentDlgView.EShopDlgMode.MODE_BUY)
+			_sync_scrim_visibility()
+	)
+	_shop_stage_view.gift_item_requested.connect(func(si: ShopItem) -> void:
+		if _shop_buy_dlg != null:
+			_close_hub_dialogs()
+			_shop_buy_dlg.open_for_item(si, ShopBuyPresentDlgView.EShopDlgMode.MODE_PRESENT)
+			_sync_scrim_visibility()
+	)
+	_shop_stage_view.rent_item_requested.connect(func(si: ShopItem) -> void:
+		if _shop_buy_dlg != null:
+			_close_hub_dialogs()
+			_shop_buy_dlg.open_for_item(si, ShopBuyPresentDlgView.EShopDlgMode.MODE_RENT)
+			_sync_scrim_visibility()
+	)
+	_shop_stage_view.open_inventory_requested.connect(func() -> void: open_feature_dialog("inventory"))
+	_shop_stage_view.open_special_shop_requested.connect(func() -> void: open_feature_dialog("special_market"))
+	_shop_stage_view.open_pet_window_requested.connect(func() -> void: open_feature_dialog("pet"))
+	_shop_stage_view.back_to_lobby_requested.connect(func() -> void:
+		if router != null:
+			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
+	)
+	add_child(_shop_stage_view)
 
 
 # ==============================================================================
@@ -495,6 +554,10 @@ func _build_prepare_screen() -> void:
 	_prepare_root.size = Vector2(800.0, 600.0)
 	add_child(_prepare_root)
 
+	_prepare_bg_view = CAStageBaseView.new("PrepareStage")
+	_prepare_bg_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prepare_root.add_child(_prepare_bg_view)
+
 	# Room Top Bar (y=6..48)
 	var top_bar := PanelContainer.new()
 	top_bar.position = Vector2(10.0, 6.0)
@@ -503,23 +566,41 @@ func _build_prepare_screen() -> void:
 	_prepare_root.add_child(top_bar)
 
 	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 6)
+	top_row.add_theme_constant_override("separation", 5)
 	top_bar.add_child(top_row)
 
 	_prepare_header_lbl = Label.new()
 	_prepare_header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_prepare_header_lbl.text = "PHÒNG #101 — Hải Tặc Cổ Điển"
-	CAOrigUI.style_label_title(_prepare_header_lbl, 15, Color(1.0, 0.96, 0.70))
+	CAOrigUI.style_label_title(_prepare_header_lbl, 14, Color(1.0, 0.96, 0.70))
 	top_row.add_child(_prepare_header_lbl)
 
+	var btn_rpg := Button.new()
+	btn_rpg.text = "RPG"
+	CAOrigUI.style_button(btn_rpg, "purple")
+	btn_rpg.pressed.connect(func() -> void: open_feature_dialog("rpg"))
+	top_row.add_child(btn_rpg)
+
+	var btn_opt := Button.new()
+	btn_opt.text = "Cài đặt"
+	CAOrigUI.style_button(btn_opt, "blue")
+	btn_opt.pressed.connect(func() -> void: open_feature_dialog("option"))
+	top_row.add_child(btn_opt)
+
+	var btn_guide := Button.new()
+	btn_guide.text = "HD"
+	CAOrigUI.style_button(btn_guide, "green")
+	btn_guide.pressed.connect(func() -> void: open_feature_dialog("guide"))
+	top_row.add_child(btn_guide)
+
 	var btn_shop := Button.new()
-	btn_shop.text = "Cửa hàng / Pet"
+	btn_shop.text = "Kho/Pet"
 	CAOrigUI.style_button(btn_shop, "orange")
 	btn_shop.pressed.connect(func() -> void: open_meta_tab_requested.emit(1))
 	top_row.add_child(btn_shop)
 
 	var btn_lan := Button.new()
-	btn_lan.text = "LAN UDP"
+	btn_lan.text = "LAN"
 	CAOrigUI.style_button(btn_lan, "blue")
 	btn_lan.pressed.connect(func() -> void: open_meta_tab_requested.emit(3))
 	top_row.add_child(btn_lan)
@@ -711,65 +792,28 @@ func _build_prepare_screen() -> void:
 
 
 # ==============================================================================
-# 5. HIDDEN CATCH MINI-GAME SCREEN
+# 5. HIDDEN CATCH MINI-GAME SCREEN (Ported G3.5 HiddenCatchStageView)
 # ==============================================================================
 func _build_hidden_catch_screen() -> void:
-	_hidden_catch_root = Control.new()
-	_hidden_catch_root.size = Vector2(800.0, 600.0)
-	add_child(_hidden_catch_root)
-
-	var dlg := PanelContainer.new()
-	dlg.position = Vector2(96.0, 36.0)
-	dlg.size = Vector2(608.0, 528.0)
-	CAOrigUI.style_dialog_panel(dlg)
-	_hidden_catch_root.add_child(dlg)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	dlg.add_child(vb)
-
-	vb.add_child(CAOrigUI.make_dialog_header("TRUY TÌM ẨN SỐ (HIDDEN CATCH)", Callable(self, "_on_hc_back_to_lobby")))
-
-	_hc_status_label = Label.new()
-	_hc_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_hc_status_label, 14, Color(1.0, 0.96, 0.72))
-	vb.add_child(_hc_status_label)
-
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
-
-	var g := GridContainer.new()
-	g.columns = 4
-	g.add_theme_constant_override("h_separation", 8)
-	g.add_theme_constant_override("v_separation", 8)
-	inner.add_child(g)
-
-	_hc_buttons.clear()
-	for idx in range(16):
-		var btn := Button.new()
-		btn.text = "Điểm %d" % (idx + 1)
-		btn.custom_minimum_size = Vector2(130.0, 76.0)
-		CAOrigUI.style_button(btn, "card")
-		var captured_idx: int = idx
-		btn.pressed.connect(func() -> void: _on_hc_tile_pressed(captured_idx))
-		g.add_child(btn)
-		_hc_buttons.append(btn)
-
-	var btn_back := Button.new()
-	btn_back.text = "QUAY LẠI SẢNH CHỜ"
-	btn_back.custom_minimum_size = Vector2(0.0, 36.0)
-	CAOrigUI.style_button(btn_back, "red")
-	btn_back.pressed.connect(func() -> void:
-		if router != null:
-			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
+	_hidden_catch_view = HiddenCatchStageView.new()
+	_hidden_catch_view.visible = false
+	_hidden_catch_view.spot_found.connect(func(_spot_idx: int, _rem: int) -> void:
+		if router != null and router.current_stage is HiddenCatchGameStage:
+			(router.current_stage as HiddenCatchGameStage).record_find(0, 200)
 	)
-	vb.add_child(btn_back)
+	_hidden_catch_view.stage_cleared.connect(func(theme_id: int, total_score: int) -> void:
+		if ctx != null:
+			ctx.on_match_completed(GameplayEnums.EGameResult.RESULT_WIN)
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("HOÀN THÀNH ẨN SỐ CHỦ ĐỀ %d! (+%d ĐIỂM)" % [theme_id, total_score])
+	)
+	_hidden_catch_view.exit_hidden_catch.connect(_on_hc_back_to_lobby)
+	add_child(_hidden_catch_view)
+	_hidden_catch_root = _hidden_catch_view
 
 
 # ==============================================================================
-# 6. ORIGINAL MODAL DIALOGS (MapSelectDialog & CreateDlgRenew via WindowMan)
+# 6. ORIGINAL MODAL DIALOGS (Ported G3.3 MapSelectDlgView & CreateDlgRenew)
 # ==============================================================================
 func _build_map_select_modal() -> void:
 	_map_modal_backdrop = ColorRect.new()
@@ -778,78 +822,18 @@ func _build_map_select_modal() -> void:
 	_map_modal_backdrop.visible = false
 	add_child(_map_modal_backdrop)
 
-	var dlg := PanelContainer.new()
-	dlg.position = Vector2(110.0, 52.0)
-	dlg.size = Vector2(580.0, 496.0)
-	CAOrigUI.style_dialog_panel(dlg)
-	_map_modal_backdrop.add_child(dlg)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	dlg.add_child(vb)
-
-	vb.add_child(CAOrigUI.make_dialog_header("CHỌN BẢN ĐỒ THI ĐẤU (MapSelectDialog)", Callable(self, "_close_map_modal")))
-
-	var filter_row := HBoxContainer.new()
-	filter_row.add_theme_constant_override("separation", 8)
-	vb.add_child(filter_row)
-
-	var flbl := Label.new()
-	flbl.text = "Chủ đề bản đồ:"
-	CAOrigUI.style_label_title(flbl, 13)
-	filter_row.add_child(flbl)
-
-	_map_modal_theme_opt = OptionButton.new()
-	_map_modal_theme_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_option_button(_map_modal_theme_opt)
-	_map_modal_theme_opt.item_selected.connect(func(_idx: int) -> void: _refresh_map_modal_list())
-	filter_row.add_child(_map_modal_theme_opt)
-
-	_map_modal_list = ItemList.new()
-	_map_modal_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_item_list(_map_modal_list)
-	_map_modal_list.item_selected.connect(_on_map_modal_item_selected)
-	_map_modal_list.item_activated.connect(func(_idx: int) -> void: _confirm_map_modal())
-	vb.add_child(_map_modal_list)
-
-	var desc_box := PanelContainer.new()
-	CAOrigUI.style_inner_panel(desc_box)
-	vb.add_child(desc_box)
-
-	_map_modal_desc = Label.new()
-	_map_modal_desc.custom_minimum_size = Vector2(0.0, 46.0)
-	_map_modal_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_map_modal_desc, 12)
-	desc_box.add_child(_map_modal_desc)
-
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 10)
-	vb.add_child(btn_row)
-
-	var btn_ok := Button.new()
-	btn_ok.text = "CHỌN BẢN ĐỒ NÀY"
-	btn_ok.custom_minimum_size = Vector2(180.0, 38.0)
-	CAOrigUI.style_button(btn_ok, "gold")
-	btn_ok.pressed.connect(_confirm_map_modal)
-	btn_row.add_child(btn_ok)
-
-	var btn_rand := Button.new()
-	btn_rand.text = "NGẪU NHIÊN"
-	btn_rand.custom_minimum_size = Vector2(120.0, 38.0)
-	CAOrigUI.style_button(btn_rand, "purple")
-	btn_rand.pressed.connect(func() -> void:
-		_on_random_map_pressed()
-		_close_map_modal()
+	_map_dlg_view = MapSelectDlgView.new()
+	_map_dlg_view.map_confirmed.connect(func(chosen: String) -> void:
+		if ctx != null and not chosen.is_empty():
+			ctx.selected_map_name = chosen
+			if ctx.map_select_dlg != null:
+				ctx.map_select_dlg.select_map(chosen)
+			if router != null and router.current_stage is PrepareStage:
+				(router.current_stage as PrepareStage).apply_map_selection(chosen)
+				_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
-	btn_row.add_child(btn_rand)
-
-	var btn_cancel := Button.new()
-	btn_cancel.text = "HỦY"
-	btn_cancel.custom_minimum_size = Vector2(100.0, 38.0)
-	CAOrigUI.style_button(btn_cancel, "red")
-	btn_cancel.pressed.connect(_close_map_modal)
-	btn_row.add_child(btn_cancel)
+	_map_dlg_view.dialog_closed.connect(_close_map_modal)
+	_map_modal_backdrop.add_child(_map_dlg_view)
 
 
 func _build_create_room_modal() -> void:
@@ -981,28 +965,16 @@ func _clear_children(node: Node) -> void:
 
 
 func _refresh_server_screen(stage: SelectServerStage) -> void:
-	if stage == null or _server_cards_box == null:
+	if stage == null or _server_view == null:
 		return
 	stage.set_server_list(_server_defs)
-	_clear_children(_server_cards_box)
-	for i in range(_server_defs.size()):
-		var sd: Dictionary = _server_defs[i]
-		var idx: int = i
-		var btn := Button.new()
-		var mark: String = "▶ " if i == _server_selected_idx else "   "
-		btn.text = "%s%s   [%s]\n    %s" % [mark, str(sd["name"]), str(sd["users"]), str(sd["sub"])]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0.0, 58.0)
-		CAOrigUI.style_button(btn, str(sd["variant"]), catalog, str(sd["sprite"]))
-		btn.pressed.connect(func() -> void:
-			_server_selected_idx = idx
-			_enter_channel_by_idx(idx)
-		)
-		_server_cards_box.add_child(btn)
+	_server_view.channel_defs = _server_defs.duplicate(true)
+	_server_view.selected_idx = clampi(_server_selected_idx, 0, _server_defs.size() - 1)
+	_server_view.refresh_assets()
 
 
 func _refresh_lobby_screen(stage: LobbyStage) -> void:
-	if stage == null or ctx == null:
+	if stage == null or ctx == null or _lobby_view == null:
 		return
 	if stage.room_list.is_empty():
 		for p: Dictionary in _lobby_presets:
@@ -1010,33 +982,8 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 
 	var ch_info: ChannelInfo = ctx.channel_cache.get_channel(ctx.channel_cache.selected_channel_id)
 	var ch_name: String = ch_info.channel_name if ch_info != null else "Kênh Tự Do 01"
-	var p_badge: String = "  [2P CÙNG MÁY]" if ctx.is_two_player_mode() else "  [1P]"
-	_lobby_channel_lbl.text = "SẢNH CHỜ — %s%s" % [ch_name, p_badge]
+	var p_badge: String = " [2P CÙNG MÁY]" if ctx.is_two_player_mode() else " [1P]"
 
-	# Rebuild 2-column room cards
-	_clear_children(_lobby_rooms_grid)
-	for i in range(_lobby_presets.size()):
-		var p: Dictionary = _lobby_presets[i]
-		var idx: int = i
-		var m_info: Dictionary = CAOrigUI.get_map_vn_info(str(p["map"]))
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(246.0, 82.0)
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.text = "#%d  %s\nChế độ: %s\nBản đồ: %s (%s)  |  %d/8" % [
-			int(p["id"]),
-			str(p["title"]),
-			CAOrigUI.get_mode_vn_name(int(p["mode"])),
-			str(p["map"]),
-			str(m_info["theme_vn"]),
-			(2 if ctx.is_two_player_mode() else 1) + int(p["bots"]),
-		]
-		CAOrigUI.style_button(btn, "card")
-		btn.pressed.connect(func() -> void: _join_room_preset(idx))
-		_lobby_rooms_grid.add_child(btn)
-
-	# Rebuild character profile card
-	_clear_children(_lobby_profile_portrait_slot)
-	_lobby_profile_portrait_slot.add_child(CAOrigUI.create_char_portrait(ctx.selected_character_id, catalog, Vector2(74.0, 74.0), ctx.get_active_cosmetic_loadout()))
 	var lvl: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
 	var wins: int = ctx.profile_mgr.wins if ctx.profile_mgr != null else 0
 	var losses: int = ctx.profile_mgr.losses if ctx.profile_mgr != null else 0
@@ -1045,7 +992,7 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 	var guild_txt: String = ctx.active_guild_name if not ctx.active_guild_name.is_empty() else "Không"
 	var couple_txt: String = ctx.couple_mgr.partner_name if (ctx.couple_mgr != null and ctx.couple_mgr.is_coupled()) else "Độc thân"
 	var p_mode_line: String = "2P (%s & %s)" % [ctx.player_name, ctx.player2_name] if ctx.is_two_player_mode() else "1P (%s)" % ctx.player_name
-	_lobby_profile_text.text = "%s\nNV: %s • Lv.%d (%dT/%dB)\nLucci: %d | Cash: %d\nBang: %s\nCặp đôi: %s | Bạn: %d" % [
+	var profile_summary: String = "%s\nNV: %s • Lv.%d (%dT/%dB)\nLucci: %d | Cash: %d\nBang: %s\nCặp đôi: %s | Bạn: %d" % [
 		p_mode_line,
 		CAOrigUI.get_char_vn_name(ctx.selected_character_id),
 		lvl,
@@ -1057,6 +1004,12 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 		couple_txt,
 		ctx.active_friends.size(),
 	]
+	var ev_badge: String = ""
+	if ctx.event_config != null:
+		var act_evs: Array[Dictionary] = ctx.event_config.get_active_events()
+		if not act_evs.is_empty():
+			ev_badge = " | ★ %d Sự kiện" % act_evs.size()
+	_lobby_view.set_lobby_data(ch_name + p_badge + ev_badge, profile_summary, _lobby_presets)
 
 
 func _refresh_prepare_screen(stage: PrepareStage) -> void:
@@ -1807,104 +1760,44 @@ func _refresh_hidden_catch_screen(stage: HiddenCatchGameStage) -> void:
 		return
 	if stage.hidden_target_count <= 0:
 		stage.configure_round(5, 3)
-	_hc_secret_indices.clear()
-	var picks: Array[int] = [2, 5, 9, 12, 14]
-	for p: int in picks:
-		_hc_secret_indices[p] = true
-	for i in range(_hc_buttons.size()):
-		_hc_buttons[i].disabled = false
-		_hc_buttons[i].text = "Điểm %d" % (i + 1)
-		CAOrigUI.style_button(_hc_buttons[i], "card")
-	_hc_status_label.text = "Đã tìm thấy: %d / %d điểm khác biệt (Điểm: %d)" % [
-		stage.found_target_count,
-		stage.hidden_target_count,
-		int(stage.team_scores.get(0, 0)),
-	]
+	if _hidden_catch_view != null:
+		_hidden_catch_view.start_stage(_hidden_catch_view.active_theme_id, "Single")
 
 
 # ==============================================================================
-# MAP SELECT & CREATE ROOM MODAL LOGIC (WindowMan + UIDialog)
+# MAP SELECT & CREATE ROOM MODAL LOGIC (WindowMan + MapSelectDlgView + CreateDlgRenew)
 # ==============================================================================
 func _populate_map_theme_filter() -> void:
-	if _map_modal_theme_opt == null:
-		return
-	_map_modal_theme_opt.clear()
-	_map_modal_theme_opt.add_item("Tất cả chủ đề (%d bản đồ)" % available_maps.size(), 0)
-	_map_modal_theme_opt.set_item_metadata(0, "")
-	var seen: Dictionary = {}
-	var idx: int = 1
-	for mname: String in available_maps:
-		var tkey: String = CAOrigUI.get_map_theme_key(mname)
-		if tkey.is_empty() or seen.has(tkey):
-			continue
-		seen[tkey] = true
-		var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname)
-		_map_modal_theme_opt.add_item("%s (%s)" % [str(minfo["theme_vn"]), tkey], idx)
-		_map_modal_theme_opt.set_item_metadata(idx, tkey)
-		idx += 1
+	if _map_dlg_view != null:
+		_map_dlg_view.set_map_catalog(available_maps)
 
 
 func _open_map_modal() -> void:
 	if _map_modal_backdrop == null:
 		return
 	_map_modal_backdrop.visible = true
+	if _map_dlg_view != null:
+		_map_dlg_view.set_map_catalog(available_maps)
+		_map_dlg_view.open_dialog(ctx.selected_map_name if ctx != null else "")
 	if ctx != null and ctx.window_man != null:
 		_map_uidialog = ctx.map_select_dlg if ctx.map_select_dlg != null else UIDialog.new()
 		_map_uidialog.create({"id": 5001}, true)
 		ctx.window_man.push_dialog(_map_uidialog)
-	_refresh_map_modal_list()
 
 
 func _close_map_modal() -> void:
 	if _map_modal_backdrop != null:
 		_map_modal_backdrop.visible = false
+	if _map_dlg_view != null:
+		_map_dlg_view.visible = false
 	if ctx != null and ctx.window_man != null and _map_uidialog != null:
 		ctx.window_man.pop_dialog(_map_uidialog)
 		_map_uidialog = null
 
 
-func _refresh_map_modal_list() -> void:
-	if _map_modal_list == null:
-		return
-	var sel_idx: int = _map_modal_theme_opt.selected if _map_modal_theme_opt != null else 0
-	var wanted_theme: String = str(_map_modal_theme_opt.get_item_metadata(maxi(sel_idx, 0))) if _map_modal_theme_opt != null and _map_modal_theme_opt.item_count > 0 else ""
-	_filtered_maps.clear()
-	_map_modal_list.clear()
-	var current_sel: int = 0
-	for mname: String in available_maps:
-		var tkey: String = CAOrigUI.get_map_theme_key(mname)
-		if not wanted_theme.is_empty() and tkey != wanted_theme:
-			continue
-		var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname)
-		if ctx != null and mname == ctx.selected_map_name:
-			current_sel = _filtered_maps.size()
-		_filtered_maps.append(mname)
-		_map_modal_list.add_item("%s  —  [%s]" % [str(minfo["name_vn"]), str(minfo["theme_vn"])])
-	if _map_modal_list.item_count > 0:
-		_map_modal_list.select(current_sel)
-		_on_map_modal_item_selected(current_sel)
-
-
-func _on_map_modal_item_selected(index: int) -> void:
-	if index < 0 or index >= _filtered_maps.size():
-		return
-	var mname: String = _filtered_maps[index]
-	var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname)
-	_map_modal_desc.text = "%s (%s): %s" % [str(minfo["name_vn"]), str(minfo["theme_vn"]), str(minfo["desc_vn"])]
-
-
 func _confirm_map_modal() -> void:
-	if ctx == null or _map_modal_list == null:
-		return
-	var sel: PackedInt32Array = _map_modal_list.get_selected_items()
-	if not sel.is_empty():
-		var idx: int = sel[0]
-		if idx >= 0 and idx < _filtered_maps.size():
-			var chosen: String = _filtered_maps[idx]
-			ctx.selected_map_name = chosen
-			ctx.map_select_dlg.select_map(chosen)
-			if router != null and router.current_stage is PrepareStage:
-				(router.current_stage as PrepareStage).apply_map_selection(chosen)
+	if _map_dlg_view != null:
+		_map_dlg_view._confirm()
 	_close_map_modal()
 	if router != null and router.current_stage is PrepareStage:
 		_refresh_prepare_screen(router.current_stage as PrepareStage)
@@ -1961,23 +1854,15 @@ func _confirm_create_room() -> void:
 # ==============================================================================
 # ACTIONS
 # ==============================================================================
-func _on_hc_tile_pressed(idx: int) -> void:
+func _on_hc_tile_pressed(_idx: int) -> void:
 	if router == null or not (router.current_stage is HiddenCatchGameStage):
 		return
 	var hc: HiddenCatchGameStage = router.current_stage as HiddenCatchGameStage
-	var btn: Button = _hc_buttons[idx]
-	btn.disabled = true
-	if _hc_secret_indices.has(idx):
-		btn.text = "★ ĐÚNG! +100"
-		CAOrigUI.style_button(btn, "gold")
-		hc.record_find(0, 100)
-		if hc.found_target_count >= hc.hidden_target_count and ctx != null:
-			ctx.on_match_completed(GameplayEnums.EGameResult.RESULT_WIN)
-			_hc_status_label.text = "HOÀN THÀNH %d/%d! Chiến thắng! (+Lucci & EXP)" % [hc.found_target_count, hc.hidden_target_count]
-		else:
-			_hc_status_label.text = "Đã tìm thấy: %d / %d (Điểm: %d)" % [hc.found_target_count, hc.hidden_target_count, int(hc.team_scores.get(0, 0))]
-	else:
-		btn.text = "Trống"
+	hc.record_find(0, 100)
+	if _hidden_catch_view != null:
+		_hidden_catch_view._use_hint()
+	if hc.found_target_count >= hc.hidden_target_count and ctx != null:
+		ctx.on_match_completed(GameplayEnums.EGameResult.RESULT_WIN)
 
 
 func _authenticate_login_inputs() -> bool:
@@ -1987,8 +1872,10 @@ func _authenticate_login_inputs() -> bool:
 	var pw_txt: String = _pass_edit.text if _pass_edit != null else ""
 	var res: Dictionary = ctx.login_mock_account(id_txt, pw_txt, false)
 	if not bool(res.get("ok", false)):
+		ctx.emit_ui_sound("Bt_c_Cancle")
 		_show_login_notice("⚠ " + str(res.get("error", "Đăng nhập thất bại.")))
 		return false
+	ctx.emit_ui_sound("Bt_c_Success")
 	_hide_login_notice()
 	if ctx.is_two_player_mode() and _nick2_edit != null:
 		ctx.select_mock_p2_account(_nick2_edit.text)
@@ -2129,3 +2016,272 @@ func _on_lobby_change_channel_pressed() -> void:
 func _on_hc_back_to_lobby() -> void:
 	if router != null:
 		router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
+
+
+func _on_lobby_view_chat_sent(_ch: int, _target: String, msg: String) -> void:
+	if ctx == null or _lobby_view == null:
+		return
+	var clean: String = msg.strip_edges()
+	if clean.is_empty():
+		return
+	var parsed: Dictionary = ctx.chat_cmd.parse(clean)
+	if int(parsed.get("command", ChatCommand.CMD_NONE)) != ChatCommand.CMD_NONE:
+		_lobby_view.append_chat("Lệnh", str(parsed.get("arg", clean)), CACtrlMsgView.EMsgKind.MSG_SYSTEM)
+	else:
+		_lobby_view.append_chat(ctx.player_name, clean, CACtrlMsgView.EMsgKind.MSG_NORMAL)
+		ctx.guild_msg_mgr.push_message(ctx.player_name, clean, router.total_ticks if router != null else 0)
+
+
+# ==============================================================================
+# 7. PORTED G3-G5 FEATURE MODAL HUB (Options, Guide, RPG, Shop G4, Social G5)
+# ==============================================================================
+func _build_feature_modal_hub() -> void:
+	_modal_scrim = ColorRect.new()
+	_modal_scrim.color = Color(0.02, 0.08, 0.20, 0.62)
+	_modal_scrim.size = Vector2(800.0, 600.0)
+	_modal_scrim.visible = false
+	add_child(_modal_scrim)
+
+	_option_dlg = GameOptionDlgView.new()
+	_option_dlg.options_saved.connect(func(settings: Dictionary) -> void:
+		if ctx != null and ctx.sound_man != null:
+			var muted: bool = bool(settings.get("mute", false))
+			var bgm_v: float = 0.0 if muted else float(settings.get("bgm_volume", 0.8))
+			var sfx_v: float = 0.0 if muted else float(settings.get("sfx_volume", 0.85))
+			ctx.sound_man.bgm_volume = bgm_v
+			if "sfx_volume" in ctx.sound_man:
+				ctx.sound_man.set("sfx_volume", sfx_v)
+			elif "wave_volume" in ctx.sound_man:
+				ctx.sound_man.set("wave_volume", sfx_v)
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Đã lưu cài đặt hệ thống!")
+		_sync_scrim_visibility()
+	)
+	_option_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_option_dlg)
+
+	_guide_dlg = GuideTutorialDlgView.new()
+	_guide_dlg.tutorial_completed.connect(func() -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Hoàn tất hướng dẫn tân thủ!")
+	)
+	_guide_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_guide_dlg)
+
+	_security_dlg = LoginSecurityDlgView.new()
+	_security_dlg.security_confirmed.connect(func(_m: int, _c: String) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Xác thực bảo mật thành công!")
+		_sync_scrim_visibility()
+	)
+	_security_dlg.security_cancelled.connect(func(_m: int) -> void: _sync_scrim_visibility())
+	_register_hub_dialog(_security_dlg)
+
+	_rpg_mode_dlg = RpgModeViews.new()
+	_rpg_mode_dlg.rpg_stage_selected.connect(func(_chap: int, stage_name: String) -> void:
+		if ctx != null:
+			ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_RPG
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Đã chọn RPG: " + stage_name)
+		if router != null and router.current_stage is PrepareStage:
+			_refresh_prepare_screen(router.current_stage as PrepareStage)
+		_sync_scrim_visibility()
+	)
+	_rpg_mode_dlg.rpg_quest_claimed.connect(func(_qid: String) -> void:
+		if ctx != null and ctx.item_inventory != null:
+			ctx.item_inventory.lucci_balance += 500
+		if _fx_overlay != null:
+			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 260.0), "+500 Lucci (RPG Quest)")
+	)
+	_rpg_mode_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_rpg_mode_dlg)
+
+	_shop_buy_dlg = ShopBuyPresentDlgView.new()
+	_shop_buy_dlg.purchase_completed.connect(func(_si: ShopItem, _ui: UserItem) -> void:
+		if _shop_stage_view != null:
+			_shop_stage_view.refresh_balances()
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Mua vật phẩm thành công!")
+	)
+	_shop_buy_dlg.lucci_exchanged.connect(func(_spent: int, gained: int) -> void:
+		if _shop_stage_view != null:
+			_shop_stage_view.refresh_balances()
+		if _fx_overlay != null:
+			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 260.0), "+%d Lucci" % gained)
+	)
+	_shop_buy_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_shop_buy_dlg)
+
+	_special_market_dlg = ShopSpecialMarketDlgView.new()
+	_special_market_dlg.special_purchase_made.connect(func(_mk: String, iname: String, _cost: int) -> void:
+		if _shop_stage_view != null:
+			_shop_stage_view.refresh_balances()
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Nhận: " + iname)
+	)
+	_special_market_dlg.practice_map_launched.connect(func(mname: String) -> void:
+		if ctx != null and available_maps.has(mname):
+			ctx.selected_map_name = mname
+			ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_PRACTICE
+		_close_hub_dialogs()
+		start_match_requested.emit()
+	)
+	_special_market_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_special_market_dlg)
+
+	_inventory_dlg = InventoryWndView.new()
+	_inventory_dlg.open_magic_box_requested.connect(func() -> void: open_feature_dialog("magic_box"))
+	_inventory_dlg.open_exchange_requested.connect(func() -> void: open_feature_dialog("exchange"))
+	_inventory_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_inventory_dlg)
+
+	_pet_dlg = PetAndCompanionWndView.new()
+	_pet_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_pet_dlg)
+
+	_magic_box_dlg = MagicBoxAndRewardDlgView.new()
+	_magic_box_dlg.synthesis_completed.connect(func(rname: String, _iid: int) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Ghép thành công: " + rname)
+	)
+	_magic_box_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_magic_box_dlg)
+
+	_exchange_dlg = ExchangeAndScrollViews.new()
+	_exchange_dlg.trade_confirmed.connect(func(partner: String, _lucci: int, _items: Array) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Giao dịch với %s thành công!" % partner)
+		_sync_scrim_visibility()
+	)
+	_exchange_dlg.trade_cancelled.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_exchange_dlg)
+
+	_social_dlg = SocialChatFriendDlgView.new()
+	_social_dlg.speaker_broadcasted.connect(func(msg: String) -> void:
+		if _lobby_view != null:
+			_lobby_view.append_chat("LOA", msg, CACtrlMsgView.EMsgKind.MSG_SYSTEM)
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("[LOA] " + msg)
+	)
+	_social_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_social_dlg)
+
+	_couple_dlg = CoupleDlgView.new()
+	_couple_dlg.couple_proposed.connect(func(partner: String, _ring: String, _msg: String) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Chúc mừng cặp đôi cùng %s!" % partner)
+		if router != null and router.current_stage is LobbyStage:
+			_refresh_lobby_screen(router.current_stage as LobbyStage)
+	)
+	_couple_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_couple_dlg)
+
+	_guild_dlg = GuildWndView.new()
+	_guild_dlg.guild_created.connect(func(gname: String) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Thành lập Bang: " + gname)
+		if router != null and router.current_stage is LobbyStage:
+			_refresh_lobby_screen(router.current_stage as LobbyStage)
+	)
+	_guild_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_guild_dlg)
+
+	_ranking_dlg = RankingLadderWndView.new()
+	_ranking_dlg.ladder_match_requested.connect(func() -> void:
+		if ctx != null:
+			ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_LADDER
+		_close_hub_dialogs()
+		if router != null:
+			router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
+	)
+	_ranking_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_ranking_dlg)
+
+	_quest_title_dlg = QuestTitleWndView.new()
+	_quest_title_dlg.quest_reward_claimed.connect(func(_qid: String, lucci: int) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 250.0), "+%d Lucci" % lucci)
+		if router != null and router.current_stage is LobbyStage:
+			_refresh_lobby_screen(router.current_stage as LobbyStage)
+	)
+	_quest_title_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_quest_title_dlg)
+
+	_event_navi_dlg = EventNaviWndView.new()
+	_event_navi_dlg.event_reward_claimed.connect(func(_eid: String, bonus: int) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 250.0), "+%d Lucci (Sự kiện)" % bonus)
+	)
+	_event_navi_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_event_navi_dlg)
+
+	_minigame_dlg = MinigameCareDlgView.new()
+	_minigame_dlg.lucky_card_flipped.connect(func(_ci: int, lucci: int) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 260.0), "+%d Lucci (Thẻ May Mắn)" % lucci)
+	)
+	_minigame_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_minigame_dlg)
+
+	_profile_party_dlg = ProfilePartySystemDlgView.new()
+	_profile_party_dlg.auto_match_requested.connect(func(_lbl: String) -> void:
+		_close_hub_dialogs()
+		quick_play_requested.emit()
+	)
+	_profile_party_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_profile_party_dlg)
+
+	_utility_dlg = UtilityAdminMinigameDlgView.new()
+	_utility_dlg.lottery_spun.connect(func(lbl: String, lucci: int) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Quay số: %s (+%d Lucci)" % [lbl, lucci])
+	)
+	_utility_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_register_hub_dialog(_utility_dlg)
+
+
+func _register_hub_dialog(dlg: Control) -> void:
+	dlg.visible = false
+	add_child(dlg)
+	_hub_dialogs.append(dlg)
+
+
+func _bind_feature_modal_hub() -> void:
+	if _option_dlg != null:
+		_option_dlg.bind_image_lib(img_lib)
+	if _guide_dlg != null:
+		_guide_dlg.bind_image_lib(img_lib)
+	if _security_dlg != null:
+		_security_dlg.bind_image_lib(img_lib)
+	if _rpg_mode_dlg != null:
+		_rpg_mode_dlg.bind_context(ctx, img_lib)
+	if _shop_buy_dlg != null:
+		_shop_buy_dlg.bind_context(ctx, img_lib)
+	if _special_market_dlg != null:
+		_special_market_dlg.bind_context(ctx, img_lib)
+	if _inventory_dlg != null:
+		_inventory_dlg.bind_context(ctx, img_lib)
+	if _pet_dlg != null:
+		_pet_dlg.bind_context(ctx, img_lib)
+	if _magic_box_dlg != null:
+		_magic_box_dlg.bind_context(ctx, img_lib)
+	if _exchange_dlg != null:
+		_exchange_dlg.bind_context(ctx, img_lib)
+	if _social_dlg != null:
+		_social_dlg.bind_context(ctx, img_lib)
+	if _couple_dlg != null:
+		_couple_dlg.bind_context(ctx, img_lib)
+	if _guild_dlg != null:
+		_guild_dlg.bind_context(ctx, img_lib)
+	if _ranking_dlg != null:
+		_ranking_dlg.bind_context(ctx, img_lib)
+	if _quest_title_dlg != null:
+		_quest_title_dlg.bind_context(ctx, img_lib)
+	if _event_navi_dlg != null:
+		_event_navi_dlg.bind_context(ctx, img_lib)
+	if _minigame_dlg != null:
+		_minigame_dlg.bind_context(ctx, img_lib)
+	if _profile_party_dlg != null:
+		_profile_party_dlg.bind_context(ctx, img_lib)
+	if _utility_dlg != null:
+		_utility_dlg.bind_context(ctx, img_lib)

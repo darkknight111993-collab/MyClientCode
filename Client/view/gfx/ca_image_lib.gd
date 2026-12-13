@@ -10,11 +10,15 @@ extends RefCounted
 
 const ASSETS_ROOT: String = "res://Assets"
 const TABLE_GROUPS: Array[String] = ["fx", "charte", "fxasset", "emote"]
+const MAX_BITMAP_CACHE: int = 256
+const MAX_SPRITE_CACHE: int = 512
 
 var catalog: CatalogDB = null
 var _dir_listing_cache: Dictionary = {}
 var _bitmap_cache: Dictionary = {}
 var _sprite_cache: Dictionary = {}
+var _bitmap_order: Array[String] = []
+var _sprite_order: Array[String] = []
 
 
 func _init(p_catalog: CatalogDB = null) -> void:
@@ -25,6 +29,26 @@ func clear_cache() -> void:
 	_dir_listing_cache.clear()
 	_bitmap_cache.clear()
 	_sprite_cache.clear()
+	_bitmap_order.clear()
+	_sprite_order.clear()
+
+
+func _put_bitmap_cache(key: String, res: CAImageResource) -> void:
+	if not _bitmap_cache.has(key):
+		_bitmap_order.append(key)
+		while _bitmap_order.size() > MAX_BITMAP_CACHE:
+			var old_k: String = _bitmap_order.pop_front()
+			_bitmap_cache.erase(old_k)
+	_bitmap_cache[key] = res
+
+
+func _put_sprite_cache(key: String, res: CAImageResource) -> void:
+	if not _sprite_cache.has(key):
+		_sprite_order.append(key)
+		while _sprite_order.size() > MAX_SPRITE_CACHE:
+			var old_k: String = _sprite_order.pop_front()
+			_sprite_cache.erase(old_k)
+	_sprite_cache[key] = res
 
 
 func list_entries(rel_dir: String, group: String = "fx") -> Array[String]:
@@ -53,7 +77,7 @@ func load_static_bitmap(rel_path: String) -> CAImageResource:
 		return _bitmap_cache[key] as CAImageResource
 
 	var res: CAImageResource = _load_resource_internal(key, true)
-	_bitmap_cache[key] = res
+	_put_bitmap_cache(key, res)
 	return res
 
 
@@ -77,7 +101,7 @@ func load_sprite(rel_path: String) -> CAImageResource:
 		return _sprite_cache[key] as CAImageResource
 
 	var res: CAImageResource = _load_resource_internal(key, false)
-	_sprite_cache[key] = res
+	_put_sprite_cache(key, res)
 	return res
 
 
@@ -93,6 +117,19 @@ func load_sprite_candidates(candidates: Array) -> CAImageResource:
 
 
 func _load_resource_internal(clean_rel: String, is_static_bmp: bool) -> CAImageResource:
+	# Support archive-qualified paths such as "charte/Icon/...", "emote/Slot/...", "fx/Lobby/..."
+	for explicit_group: String in TABLE_GROUPS:
+		var pfx: String = explicit_group + "/"
+		if clean_rel.to_lower().begins_with(pfx):
+			var sub_rel: String = clean_rel.substr(pfx.length())
+			var ex_root: String = ASSETS_ROOT + "/" + explicit_group
+			var ex_exact: String = resolve_exact_path(ex_root, sub_rel)
+			if not ex_exact.is_empty():
+				var ex_res: CAImageResource = _load_from_exact_path(sub_rel, ex_exact, is_static_bmp)
+				if ex_res != null and ex_res.is_valid():
+					return ex_res
+			break
+
 	for group: String in TABLE_GROUPS:
 		var group_root: String = ASSETS_ROOT + "/" + group
 		var exact: String = resolve_exact_path(group_root, clean_rel)
@@ -114,12 +151,17 @@ func _load_resource_internal(clean_rel: String, is_static_bmp: bool) -> CAImageR
 			out.resolved_disk_path = clean_rel
 			out.is_static_bitmap = is_static_bmp
 			var fcount: int = maxi(1, catalog.get_sprite_frame_count(clean_rel))
+			var delays_ms: Array[int] = catalog.get_sprite_frame_delays_ms(clean_rel, fcount)
 			for fi in range(fcount):
 				var v: Dictionary = catalog.get_sprite_frame_direct(clean_rel, fi)
 				var t: Texture2D = v.get("texture", null) as Texture2D
 				if t != null:
 					var off: Vector2 = v.get("offset", Vector2.ZERO) as Vector2
-					out.append_frame(t, Vector2.ZERO if is_static_bmp else off, 100)
+					var d_ms: int = delays_ms[fi] if fi < delays_ms.size() else 100
+					var f_flag: int = int(v.get("flag", -1))
+					var f_ex_v: Variant = v.get("extra", [])
+					var f_ex: Array = f_ex_v as Array if f_ex_v is Array else []
+					out.append_frame(t, Vector2.ZERO if is_static_bmp else off, d_ms, f_flag, f_ex)
 			if out.is_valid():
 				return out
 	return null
@@ -199,18 +241,29 @@ func _load_from_json_descriptor(rel_path: String, base_dir: String, json_path: S
 
 	var raw_frames: Variant = meta.get("frames", null)
 	if raw_frames is Array and not (raw_frames as Array).is_empty():
-		for rf in (raw_frames as Array):
+		var rf_arr: Array = raw_frames as Array
+		var fallback_delays: Array[int] = (
+			catalog.get_sprite_frame_delays_ms(rel_path, rf_arr.size())
+			if catalog != null
+			else CatalogDB.compute_default_delays_ms(rel_path, rf_arr.size())
+		)
+		var fi: int = 0
+		for rf in rf_arr:
 			if not (rf is Dictionary):
+				fi += 1
 				continue
 			var fd: Dictionary = rf as Dictionary
 			var file_rel: String = str(fd.get("file", fd.get("image", fd.get("path", "")))).strip_edges()
 			if file_rel.is_empty():
+				fi += 1
 				continue
 			var exact_img: String = resolve_exact_path(base_dir, file_rel)
 			if exact_img.is_empty():
+				fi += 1
 				continue
 			var tex: ImageTexture = _load_texture_from_disk(exact_img, not is_static_bmp)
 			if tex == null:
+				fi += 1
 				continue
 			var off_arr: Variant = fd.get("offset", [0, 0])
 			var ox: float = 0.0
@@ -221,8 +274,13 @@ func _load_from_json_descriptor(rel_path: String, base_dir: String, json_path: S
 					ox = -float(oa[0])
 				if oa.size() >= 2:
 					oy = -float(oa[1])
-			var delay_ms: int = int(fd.get("delay", 100))
-			res.append_frame(tex, Vector2(ox, oy), delay_ms)
+			var default_d: int = fallback_delays[fi] if fi < fallback_delays.size() else 100
+			var delay_ms: int = int(fd.get("delay", default_d)) if fd.has("delay") else default_d
+			var flag_val: int = int(fd.get("flag", -1))
+			var extra_v: Variant = fd.get("extra", [])
+			var extra_arr: Array = extra_v as Array if extra_v is Array else []
+			res.append_frame(tex, Vector2(ox, oy), delay_ms, flag_val, extra_arr)
+			fi += 1
 		if res.is_valid():
 			return res
 

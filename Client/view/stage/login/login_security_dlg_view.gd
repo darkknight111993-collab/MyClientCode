@@ -37,6 +37,17 @@ func _init() -> void:
 	_build_ui()
 
 
+func bind_image_lib(p_img_lib: CAImageLib) -> void:
+	if p_img_lib == null:
+		return
+	var bg: CAImageResource = p_img_lib.load_sprite_candidates([
+		"Dialog/2PW_Bgimg01",
+		"Dialog/2PW_BgimgLock",
+	])
+	if bg != null and bg.is_valid():
+		set_bg_image(bg)
+
+
 func open_mode(p_mode: int, prompt_text: String = "") -> void:
 	mode = p_mode
 	if _code_edit != null:

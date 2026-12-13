@@ -1,0 +1,1256 @@
+<mapscript>
+
+<mapscriptoption 
+	playTime="120000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M_G_BossStage"
+	bgmExt01="Mp3/M_G_BossStage_Bridge,3000"
+	bgmExt02="Mp3/M_G_BossStage_Warning"  	
+	clearbonus01="100x1" 
+	clearbonus02="50x10" 
+	clearbonus03="20x20" 
+	clearbonus04="10x40"
+ />
+
+  <StageClearScript>
+	<ScriptObjects>
+
+#구르는 골렘1
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="1"
+    collisionAttr="user=1,bomb=1,flames=0" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/MiniGolem_RollingOnly" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=0" 
+    pos="14,2" 
+    type="minigolem"
+noinfluencegameend = "true"
+  defaultspeed="0"
+
+life="Max=1,Anger=0,gageBar=0" 
+defence="10"
+dierewardidx="1"
+damage="40"
+damageshow="false"
+damageinterval="1500"
+exp="2"
+dierewarditemprob="20"
+ dierewardlucciprob="30"
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default02"/>
+		<Action name="wait" time="500"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="4"/>
+		<Action name="move" func="absolute2" pos="0,2" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="14,2" timeout="3000"/>
+	</ActionList>
+	
+	</ScriptObject>
+
+
+#구르는 골렘2
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="1"
+    collisionAttr="user=1,bomb=1,flames=0" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/MiniGolem_RollingOnly" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=0" 
+    pos="0,4" 
+    type="minigolem"
+noinfluencegameend = "true"
+  defaultspeed="0"
+
+life="Max=1,Anger=0,gageBar=0" 
+defence="10"
+dierewardidx="1"
+damage="40"
+damageshow="false"
+damageinterval="1500"
+exp="2"
+dierewarditemprob="20"
+ dierewardlucciprob="30"
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default02"/>
+		<Action name="wait" time="500"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="4"/>
+		<Action name="move" func="absolute2" pos="14,4" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="0,4" timeout="3000"/>
+	</ActionList>
+	
+	</ScriptObject>
+
+#구르는 골렘3
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="1"
+    collisionAttr="user=1,bomb=1,flames=0" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/MiniGolem_RollingOnly" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=0" 
+    pos="14,8" 
+    type="minigolem"
+noinfluencegameend = "true"
+  defaultspeed="0"
+
+life="Max=1,Anger=0,gageBar=0" 
+defence="10"
+dierewardidx="1"
+damage="40"
+damageshow="false"
+damageinterval="1500"
+exp="2"
+dierewarditemprob="20"
+ dierewardlucciprob="30"
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default02"/>
+		<Action name="wait" time="500"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="4"/>
+		<Action name="move" func="absolute2" pos="0,8" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="14,8" timeout="3000"/>
+	</ActionList>
+	
+	</ScriptObject>
+
+#구르는 골렘4
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="1"
+    collisionAttr="user=1,bomb=1,flames=0" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/MiniGolem_RollingOnly" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=0" 
+    pos="0,10" 
+    type="minigolem"
+noinfluencegameend = "true"
+  defaultspeed="0"
+
+life="Max=1,Anger=0,gageBar=0" 
+defence="10"
+dierewardidx="1"
+damage="40"
+damageshow="false"
+damageinterval="1500"
+exp="2"
+dierewarditemprob="20"
+ dierewardlucciprob="30"
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default02"/>
+		<Action name="wait" time="500"/>
+		<Action name="PlayAnim" func="PlayAndWait"  count="1" anitype="BeforeAttack2"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="4"/>
+		<Action name="move" func="absolute2" pos="14,10" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="0,10" timeout="3000"/>
+	</ActionList>
+	
+	</ScriptObject>
+
+
+
+#꼬마골렘11
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="11"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="1,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="mongolem04default04" say01="mongolem04default03" say02="mongolem04default01" say03="mongolem04default07"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="2,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="CreateObj" class="12" pos00="2,12"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘12
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="11"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="2,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="3000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="1,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="CreateObj" class="12" pos00="3,12"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘13
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="12"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="3,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default05"/>
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="mongolem04default04" say01="mongolem04default03" say02="mongolem04default01" say03="mongolem04default07"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="1,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#꼬마골렘14
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="12"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="4,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default05"/>
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="1,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘21
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="21"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="5,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="mongolem04default04" say01="mongolem04default03" say02="mongolem04default01" say03="mongolem04default07"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="2,0" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="CreateObj" class="22" pos00="2,2"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘22
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="21"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="9,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="3000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="1,0" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="CreateObj" class="22" pos00="1,2"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘23
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="22"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="10,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default05"/>
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="mongolem04default04" say01="mongolem04default03" say02="mongolem04default01" say03="mongolem04default07"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="1,2" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#꼬마골렘24
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="22"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="11,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default05"/>
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="2,2" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘31
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="31"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="12,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="mongolem04default04" say01="mongolem04default03" say02="mongolem04default01" say03="mongolem04default07"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="13,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="CreateObj" class="32" pos00="13,12"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘32
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="31"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="13,6" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="3000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="12,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="CreateObj" class="32" pos00="14,12"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+#꼬마골렘33
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="32"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="3,7" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default05"/>
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="mongolem04default04" say01="mongolem04default03" say02="mongolem04default01" say03="mongolem04default07"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="13,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘34
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="32"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="false" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="3,5" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="say" say00="mongolem04default05"/>
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="12,12" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#꼬마골렘41
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="41"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="11,7" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="2000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="say" say00="mongolem04default04" say01="mongolem04default03" say02="mongolem04default01" say03="mongolem04default07"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="13,0" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="CreateObj" class="42" pos00="13,2"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#꼬마골렘42
+<ScriptObject>
+
+  <InitInfo boss="false" 
+    centerBase="20,19" 
+    chatPos="21,48" 
+    class="42"
+     collisionAttr="user=1,bomb=0,flames=1" 
+    collisionBase="8,10" 
+    collisionSize="22x19" 
+    firePos="left=-3,top=-2,right=3,bottom=2" 
+    fromStart="true" 
+    gagebarpos="-2,59"
+    image="Game/SmallGolem" 
+    lucci="None" 
+    passType="box=1,static=1,bomb=1" 
+    pos="11,5" 
+    type="basicMon"
+    life="Max=1,Anger=0,gageBar=0" 
+	/>
+
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger Type="SelfDie"	ActionList="101"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="3000"/>
+
+	</ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="2"/>
+		<Action name="Pattern" func="free" event="defense" defenseRange="left=2,top=2" duration="5000" think="1"/>
+	</ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="12,0" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="say" say00="mongolem04selfdie02"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#중간골렘101
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="101" 
+		 collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="4,3" 
+		type="PebbleGolem"
+
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="6,3" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,3" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem04firstmondie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem04selflocked02"/>
+		<Action name="wait" time="2000"/>
+		<Action name="say" say00="mongolem04selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="mongolem04selfdie01"/>
+		<Action name="CreateObj" class="101" pos00="4,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#중간골렘201
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="201" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="10,3" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="8,3" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="10,3" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem04firstmondie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem04selflocked02"/>
+		<Action name="wait" time="2000"/>
+		<Action name="say" say00="mongolem04selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="mongolem04selfdie01"/>
+		<Action name="CreateObj" class="201" pos00="10,3"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+#중간골렘301
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="301" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="4,9" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="6,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="4,9" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem04firstmondie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem04selflocked02"/>
+		<Action name="wait" time="2000"/>
+		<Action name="say" say00="mongolem04selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="mongolem04selfdie01"/>
+		<Action name="CreateObj" class="301" pos00="4,9"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+
+
+#중간골렘401
+<ScriptObject>
+
+	<InitInfo boss="false" 
+		centerBase="20,19" 
+		chatPos="21,48" 
+		class="401" 
+		collisionAttr="user=1,bomb=0,flames=1" 
+		collisionBase="2,3" 
+		collisionSize="35x33" 
+		firePos="left=-3,top=-2,right=3,bottom=2" 
+		NoInfluenceGameEnd="1"
+		fromStart="true" 
+		gagebarpos="0,0" 
+		image="Game/MonPebbleGolem1"
+		life="Max=1,Anger=0,gageBar=false" 
+		lockedAttr="LockDie=true,WaitTime=8000,HurryupTime=3000" 
+		lucci="One" 
+		passType="box=1,static=1,bomb=1" 
+		pos="10,9" 
+		type="PebbleGolem"
+		/>
+                
+	<TriggerTable>
+		<Time until="120000">
+			<Trigger Type="default"	ActionList="0"/>
+			<Trigger ActionList="100" Type="FirstMonDie"/>
+                     <Trigger ActionList="102" Type="Selflocked"/>
+                     <Trigger ActionList="104" Type="selfdie"/>
+		</Time>
+	</TriggerTable>
+
+
+	<ActionList name="0" next="1">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="1" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="move" func="absolute2" pos="8,9" timeout="3000"/>
+		<Action name="move" func="absolute2" pos="10,9" timeout="3000"/>
+	</ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="say" say00="mongolem04firstmondie01"/>
+	</ActionList>
+
+	<ActionList name="102" next="-1">
+		<Action name="say" say00="mongolem04selflocked02"/>
+		<Action name="wait" time="2000"/>
+		<Action name="say" say00="mongolem04selflocked01"/>
+		<Action name="wait" time="2000"/>
+	</ActionList>
+
+	<ActionList name="104" next="-1">
+		<Action name="say" say00="mongolem04selfdie01"/>
+		<Action name="CreateObj" class="401" pos00="10,9"/>
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+</ScriptObject>
+
+        </ScriptObjects>
+    </StageClearScript>
+</mapscript>
+
+
+ 

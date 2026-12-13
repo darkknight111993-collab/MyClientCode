@@ -53,6 +53,13 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates([
+			"Guild/G_back00",
+			"Guild/Dlg_GuildMarkEditor",
+		])
+		if bg != null and bg.is_valid():
+			set_bg_image(bg)
 	if ctx != null and not ctx.active_guild_name.is_empty():
 		guild_name = ctx.active_guild_name
 	_refresh_guild_ui()

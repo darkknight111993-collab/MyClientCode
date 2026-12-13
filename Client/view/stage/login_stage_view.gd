@@ -197,16 +197,20 @@ func _build_tree() -> void:
 
 	# 6. Original Bottom Action Buttons (1005, 1001, 1002, 1003)
 	btn_login_pw = CACtrlButton.new(CMD_FIND_PW, Vector2(187.0, 558.0))
+	btn_login_pw.click_sound_wave = "Bt_c_Pop"
 	btn_login_pw.visible = false
 	register_ctrl(CMD_FIND_PW, btn_login_pw)
 
 	btn_login_new_id = CACtrlButton.new(CMD_NEW_ID, Vector2(296.0, 558.0))
+	btn_login_new_id.click_sound_wave = "Bt_c_Pop"
 	register_ctrl(CMD_NEW_ID, btn_login_new_id)
 
 	btn_login_ok = CACtrlButton.new(CMD_LOGIN_OK, Vector2(405.0, 558.0))
+	btn_login_ok.click_sound_wave = "Bt_c_Success"
 	register_ctrl(CMD_LOGIN_OK, btn_login_ok)
 
 	btn_login_exit = CACtrlButton.new(CMD_EXIT, Vector2(514.0, 558.0))
+	btn_login_exit.click_sound_wave = "Bt_c_Out"
 	register_ctrl(CMD_EXIT, btn_login_exit)
 
 	# 7. Compact notice banner above login table (hidden by default)
@@ -366,11 +370,12 @@ func refresh_assets() -> void:
 	has_table_sprite = (_res_table_1p != null and _res_table_1p.is_valid()) or (_res_table_2p != null and _res_table_2p.is_valid())
 
 	if layout_is_china:
-		_res_box_1p = img_lib.load_sprite("LoginStage/Lo_LoginBox1P")
-		_res_box_2p = img_lib.load_sprite("LoginStage/Lo_LoginBox2P")
+		_res_box_1p = img_lib.load_sprite_candidates(["LoginStage/Lo_LoginBox1P", "LoginStage/LO_Bt1P"])
+		_res_box_2p = img_lib.load_sprite_candidates(["LoginStage/Lo_LoginBox2P", "LoginStage/LO_Bt2P"])
 
-	# 3. 2P Guide banner (LoginStage/Dlg2PGuide @ 169, 91)
+	# 3. 2P Guide banner (OneClick/OneClick_Dlg_2PGuide or LoginStage/Dlg2PGuide @ 169, 91)
 	_res_guide_2p = img_lib.load_sprite_candidates([
+		"OneClick/OneClick_Dlg_2PGuide",
 		"LoginStage/Dlg2PGuide",
 		"LoginStage/Dlg_2PGuide",
 	])

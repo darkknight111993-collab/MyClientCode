@@ -66,7 +66,9 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 
 	_name_lbl.text = nick
 	_avatar.visible = true
-	_avatar.bind_context(img_lib, null, cid)
+	var slot_ld_v: Variant = data.get("loadout", {})
+	var slot_ld: Dictionary = slot_ld_v as Dictionary if slot_ld_v is Dictionary else {}
+	_avatar.bind_context(img_lib, null, cid, slot_ld)
 
 
 func set_empty(closed: bool = false) -> void:

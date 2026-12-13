@@ -46,6 +46,12 @@ var _grid: GridContainer = null
 var _avatar_view: CAAvatarRenderer = null
 var _detail_lbl: Label = null
 var _status_lbl: Label = null
+var _btn_eq: CACtrlButton = null
+var _btn_un: CACtrlButton = null
+var _btn_lock: CACtrlButton = null
+var _btn_magic: CACtrlButton = null
+var _btn_trade: CACtrlButton = null
+var _btn_close: CACtrlButton = null
 
 
 func _init() -> void:
@@ -60,8 +66,18 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	icon_renderer = CAIconRenderer.new(img_lib, null)
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("inventory"))
+		if bg != null and bg.is_valid():
+			set_bg_image(bg)
+		CAUISkinRegistry.bind_button(_btn_eq, img_lib, "inven_equip", "Trang bị", Vector2(98.0, 28.0), "gold")
+		CAUISkinRegistry.bind_button(_btn_un, img_lib, "inven_unequip", "Tháo ra", Vector2(98.0, 28.0), "blue")
+		CAUISkinRegistry.bind_button(_btn_lock, img_lib, "inven_lock", "Khóa / Mở khóa đồ", Vector2(204.0, 26.0), "blue")
+		CAUISkinRegistry.bind_button(_btn_magic, img_lib, "shop_special", "Hộp Phép", Vector2(96.0, 28.0), "green")
+		CAUISkinRegistry.bind_button(_btn_trade, img_lib, "exchange_ok", "Giao dịch", Vector2(96.0, 28.0), "blue")
+		CAUISkinRegistry.bind_button(_btn_close, img_lib, "common_close", "Đóng", Vector2(82.0, 28.0), "red")
 	if _avatar_view != null and ctx != null:
-		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id)
+		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
 	refresh_inventory()
 
 
@@ -69,6 +85,8 @@ func open_inventory(p_strategy: int = EInvenStrategy.STRAT_MY_INFO) -> void:
 	strategy_mode = p_strategy
 	refresh_inventory()
 	visible = true
+	if ctx != null:
+		ctx.emit_ui_sound("Bt_c_Pop")
 	move_spring_to(Vector2(60.0, 44.0), Vector2(60.0, 24.0))
 
 
@@ -87,6 +105,8 @@ func refresh_inventory() -> void:
 			if not kw.is_empty() and not ui.item_name.to_lower().contains(kw):
 				continue
 			visible_items.append(ui)
+	if _avatar_view != null and ctx != null:
+		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
 	_render_grid()
 	_refresh_detail()
 
@@ -160,9 +180,14 @@ func _toggle_equip_selected() -> void:
 		var ok: bool = bool(res.get("ok", false))
 		if ok:
 			ctx.sync_privileges_from_inventory()
+			if selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG:
+				ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(selected_item.item_id), ctx.selected_character_id, true)
+			else:
+				ctx.emit_ui_sound("Bt_c_Success")
 			_set_status("Đã trang bị thành công: %s" % selected_item.item_name)
 			item_equipped_changed.emit(selected_item.item_sn, true)
 		else:
+			ctx.emit_ui_sound("Bt_c_Cancle")
 			_set_status(str(res.get("reason", "Vật phẩm này không thể trang bị trực tiếp.")))
 	refresh_inventory()
 
@@ -197,7 +222,7 @@ func _build_ui() -> void:
 
 	var av_c := CenterContainer.new()
 	av_box.add_child(av_c)
-	_avatar_view = CAAvatarRenderer.new(Vector2(132.0, 156.0))
+	_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(132.0, 156.0))
 	av_c.add_child(_avatar_view)
 
 	var det_box := PanelContainer.new()
@@ -214,20 +239,23 @@ func _build_ui() -> void:
 	act_row.add_theme_constant_override("separation", 6)
 	left_vb.add_child(act_row)
 
-	var btn_eq := CACtrlButton.new(CMD_EQUIP, Vector2.ZERO)
-	btn_eq.bind_sprite(null, [], Vector2.ZERO, "Trang bị", Vector2(98.0, 28.0), "gold", false)
-	btn_eq.command_triggered.connect(_on_command)
-	act_row.add_child(btn_eq)
+	_btn_eq = CACtrlButton.new(CMD_EQUIP, Vector2.ZERO)
+	_btn_eq.click_sound_wave = "Bt_c_Success"
+	_btn_eq.bind_sprite(null, [], Vector2.ZERO, "Trang bị", Vector2(98.0, 28.0), "gold", false)
+	_btn_eq.command_triggered.connect(_on_command)
+	act_row.add_child(_btn_eq)
 
-	var btn_un := CACtrlButton.new(CMD_UNEQUIP, Vector2.ZERO)
-	btn_un.bind_sprite(null, [], Vector2.ZERO, "Tháo ra", Vector2(98.0, 28.0), "blue", false)
-	btn_un.command_triggered.connect(_on_command)
-	act_row.add_child(btn_un)
+	_btn_un = CACtrlButton.new(CMD_UNEQUIP, Vector2.ZERO)
+	_btn_un.click_sound_wave = "Bt_c_Cancle"
+	_btn_un.bind_sprite(null, [], Vector2.ZERO, "Tháo ra", Vector2(98.0, 28.0), "blue", false)
+	_btn_un.command_triggered.connect(_on_command)
+	act_row.add_child(_btn_un)
 
-	var btn_lock := CACtrlButton.new(CMD_LOCK_TOGGLE, Vector2.ZERO)
-	btn_lock.bind_sprite(null, [], Vector2.ZERO, "Khóa / Mở khóa đồ", Vector2(204.0, 26.0), "blue", false)
-	btn_lock.command_triggered.connect(_on_command)
-	left_vb.add_child(btn_lock)
+	_btn_lock = CACtrlButton.new(CMD_LOCK_TOGGLE, Vector2.ZERO)
+	_btn_lock.click_sound_wave = "Bt_c_CheckBox"
+	_btn_lock.bind_sprite(null, [], Vector2.ZERO, "Khóa / Mở khóa đồ", Vector2(204.0, 26.0), "blue", false)
+	_btn_lock.command_triggered.connect(_on_command)
+	left_vb.add_child(_btn_lock)
 
 	# Right tabs + search + scrollable grid
 	var right_vb := VBoxContainer.new()
@@ -281,20 +309,23 @@ func _build_ui() -> void:
 	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
 	foot.add_child(_status_lbl)
 
-	var btn_magic := CACtrlButton.new(CMD_OPEN_MAGIC, Vector2.ZERO)
-	btn_magic.bind_sprite(null, [], Vector2.ZERO, "Hộp Phép", Vector2(96.0, 28.0), "green", false)
-	btn_magic.command_triggered.connect(_on_command)
-	foot.add_child(btn_magic)
+	_btn_magic = CACtrlButton.new(CMD_OPEN_MAGIC, Vector2.ZERO)
+	_btn_magic.click_sound_wave = "Bt_c_Pop"
+	_btn_magic.bind_sprite(null, [], Vector2.ZERO, "Hộp Phép", Vector2(96.0, 28.0), "green", false)
+	_btn_magic.command_triggered.connect(_on_command)
+	foot.add_child(_btn_magic)
 
-	var btn_trade := CACtrlButton.new(CMD_OPEN_TRADE, Vector2.ZERO)
-	btn_trade.bind_sprite(null, [], Vector2.ZERO, "Giao dịch", Vector2(96.0, 28.0), "blue", false)
-	btn_trade.command_triggered.connect(_on_command)
-	foot.add_child(btn_trade)
+	_btn_trade = CACtrlButton.new(CMD_OPEN_TRADE, Vector2.ZERO)
+	_btn_trade.click_sound_wave = "Bt_c_Pop"
+	_btn_trade.bind_sprite(null, [], Vector2.ZERO, "Giao dịch", Vector2(96.0, 28.0), "blue", false)
+	_btn_trade.command_triggered.connect(_on_command)
+	foot.add_child(_btn_trade)
 
-	var btn_close := CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)
-	btn_close.bind_sprite(null, [], Vector2.ZERO, "Đóng", Vector2(82.0, 28.0), "red", false)
-	btn_close.command_triggered.connect(_on_command)
-	foot.add_child(btn_close)
+	_btn_close = CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)
+	_btn_close.click_sound_wave = "Bt_c_Out"
+	_btn_close.bind_sprite(null, [], Vector2.ZERO, "Đóng", Vector2(82.0, 28.0), "red", false)
+	_btn_close.command_triggered.connect(_on_command)
+	foot.add_child(_btn_close)
 
 
 func _on_tab_selected(idx: int) -> void:

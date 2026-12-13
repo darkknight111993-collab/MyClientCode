@@ -1,0 +1,318 @@
+<mapscript>
+  <mapscriptoption playTime="120000" gameEndWaitTime="5000" bgm="Mp3/M_S_BossStage" bgmExt01="Mp3/M_S_BossStage_Bridge,3000" bgmExt02="Mp3/M_S_BossStage_Warnig" 
+		clearbonus01="500x2"
+		clearbonus02="200x1"
+		clearbonus03="100x6"
+		clearbonus04="20x10"
+		clearbonus05="10x20"
+/>
+
+  <StageClearScript>
+    <ScriptObjects>
+      <!-- 황제물개300-->
+      <ScriptObject>
+        <InitInfo type="BossMon2" image="Game/Monseal" pos="6,4" fromStart="true" class="300" boss="true" chatPos="60,165" gagebarPos="19,143" CenterBase="60,43" CollisionSize="111x60" CollisionBase="6,10" life="max=15,anger=5,gagebar=1" firePos="left=-3,top=-2,right=3,bottom=2" CollisionAttr="user=1,bomb=1,flames=1" passType="Box=0,static=1,bomb=0" lucci="many" />
+        <TriggerTable>
+          <Time until="18000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="SelfLocked" ActionList="200" />-->
+            <!--<Trigger type="BomberLocked" ActionList="220" />-->
+            <!--<Trigger type="BossAnger" ActionList="400" />-->
+            <!--<Trigger type="SelfDamaged" ActionList="600" />-->
+          </Time>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="101" />
+            <Trigger type="SelfLocked" ActionList="200" />
+            <Trigger type="BomberLocked" ActionList="220" />
+            <Trigger type="BossAnger" ActionList="400" />
+            <Trigger type="SelfDamaged" ActionList="600" />
+          </Time>
+        </TriggerTable>
+        <!--기본: 초기 대사-->
+        <ActionList name="100" next="101">
+          <action name="SetState" speed="3" />
+          <action name="Wait" time="2000" />
+          <action name="Say" say01="monseal21bossstart2" />
+          <action name="Wait" time="1000" />
+          <action name="Say" say01="monseal21bossstart6" />
+          <action name="Wait" time="2000" />
+          <action name="Say" say01="monseal21bossstart8" />
+          <action name="Wait" time="1000" />
+          <action name="Say" say01="monseal21bossstart1" />
+          <action name="Wait" time="1000" />
+          <action name="Say" say01="monseal21bossstart4" />
+          <action name="Wait" time="2000" />
+          <action name="Say" say01="monseal21bossstart3" />
+          <action name="wait" time="1000" />
+          <action name="PlayAnim" func="PlayOnly" count="1" anitype="Angry" />
+          <action name="Say" say01="monseal21bossstart5" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" />
+          <action name="Attack" func="rectangle" dist="4" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />
+          <action name="Wait" time="1000" />
+          <action name="Say" say01="monseal21bossstart7" />
+          <action name="Wait" time="1000" />
+        </ActionList>
+        <!--기본2: 외곽을 순환하며 중앙에 물폭탄-->
+        <ActionList name="101" next="102">
+          <action name="Move" func="absolute" pos="7,5" timeout="5000" />
+          <action name="say" say01="monseal21bossdefault24" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="1,11" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="5,11" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="9,11" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="13,11" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="1,1" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="5,1" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="9,1" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="13,1" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="1,4" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="1,8" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="13,5" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="pos" pos01="13,8" power="1" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />
+          <action name="say" say01="monseal21bossdefault21" />
+          <action name="pattern" func="line" event="chase" userdist="3" duration="5000" />
+          <action name="say" say01="monseal21bossdefault23" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+          <action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" />
+          <action name="Attack" func="roll" speed="6" destType="relative" dest="5" />
+          <action name="Attack" func="roll" speed="6" destType="relative" dest="-10" />
+          <action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />
+          <action name="wait" time="500" />
+          <action name="say" say01="monseal21bossdefault27" />
+          <action name="Move" func="absolute" pos="6,4" timeout="5000" />
+          <action name="say" say01="monseal21bossdefault26" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" />
+          <action name="Attack" func="rectangle" dist="3" />
+          <action name="wait" time="500" />
+          <action name="Attack" func="rectangle" dist="2" />
+          <action name="wait" time="500" />
+          <action name="Attack" func="rectangle" dist="3" />
+          <action name="wait" time="500" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />
+          <action name="wait" time="1000" />
+        </ActionList>
+        <ActionList name="102" next="101">
+          <action name="pattern" func="line" event="chase" userdist="3" duration="5000" />
+          <action name="say" say01="monseal21bossdefault25" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" />
+          <action name="Attack" func="roll" speed="6" destType="relative" dest="-10" />
+          <action name="Attack" func="roll" speed="6" destType="relative" dest="10" />
+          <action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2"></action>
+          <action name="wait" time="500" />
+          <action name="wait" time="1000" />
+        </ActionList>
+        <!--<ActionList name="600" next="-1"><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack"></action><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="Attack"></action><action name="Wait" time="1000" /></ActionList>-->
+        <!--<ActionList name="101" next="101"><action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="0,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="7,1" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+- - -          
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="0,12" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+- - -
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="12,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+ - - -                    
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="6,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /></ActionList>-->
+        <!--Selflocked-->
+        <ActionList name="200" next="200">
+          <action name="Say" say01="monseal21dbslocked1" />
+        </ActionList>
+        <!--Bomberlocked-->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal21bossuserlocked1" />
+        </ActionList>
+        <!--BossAnger: 같은 패턴, 속도 상승-->
+        <ActionList name="400" next="400">
+          <action name="Say" say01="monseal21bossanger2" />
+          <action name="SetState" speed="5" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="angry" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" />
+          <action name="Say" say01="monseal21bossdefault22" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Wait" time="500" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Wait" time="500" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />
+          <action name="Say" say01="monseal21bossanger4" />
+          <action name="SetState" speed="5" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" />
+          <action name="Say" say01="monseal21bossanger1" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Wait" time="500" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Wait" time="500" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />
+          <action name="Say" say01="monseal21bossanger5" />
+          <action name="SetState" speed="5" />
+          <action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" />
+          <action name="Say" say01="monseal21bossanger3" />
+          <action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Wait" time="500" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="Wait" time="500" />
+          <action name="Attack" func="NuclearBomb" dest="random" power="1" />
+          <action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />
+        </ActionList>
+        <!--SelfDamaged: 피해 입을 시 구르기 공격-->
+        <ActionList name="600" next="-1">
+          <!--<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2"></action>-->
+          <!--<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"></action>-->
+          <!--<action name="Attack" func="roll" speed="6" destType="relative" dest="10"></action>-->
+          <!--<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"></action>-->
+          <!--<action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />-->
+          <action name="say" say01="monseal21bossdmgd1" say02="monseal21bossdmgd3" say03="monseal21bossdmgd2" />
+        </ActionList>
+      </ScriptObject>
+      <!--가짜물개200-->
+      <ScriptObject>
+        <InitInfo type="BossMon2" image="Game/Monseal" pos="0,2" fromStart="true" class="200" boss="false" chatPos="60,165" gagebarPos="19,143" CenterBase="60,43" CollisionSize="111x60" CollisionBase="6,10" life="max=8,anger=0,gagebar=false" firePos="left=-3,top=-2,right=3,bottom=2" CollisionAttr="user=1,bomb=1,flames=1" passType="Box=0,static=1,bomb=0" lucci="many" />
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="SelfLocked" ActionList="200" />-->
+            <Trigger type="BomberLocked" ActionList="220" />
+            <!--<Trigger type="BossAnger" ActionList="400" />-->
+            <Trigger type="SelfDamaged" ActionList="600" />
+          </Time>
+        </TriggerTable>
+        <!--기본: 연출 대사-->
+        <ActionList name="100" next="101">
+          <action name="SetState" speed="4" />
+          <action name="Wait" time="2500" />
+          <action name="Say" say01="monseal21dbstart6" />
+          <action name="Wait" time="2000" />
+          <action name="Say" say01="monseal21dbstart4" />
+          <action name="Wait" time="2000" />
+          <action name="Move" func="relative" direction="right" len="1" timeout="1000" />
+          <action name="wait" time="500" />
+          <action name="Move" func="relative" direction="left" len="1" timeout="1000" />
+          <action name="wait" time="500" />
+          <action name="Move" func="relative" direction="right" len="1" timeout="1000" />
+          <action name="wait" time="500" />
+          <action name="Move" func="relative" direction="left" len="1" timeout="1000" />
+          <action name="Say" say01="monseal21dbstart3" />
+          <action name="Wait" time="1000" />
+          <action name="Say" say01="monseal21dbstart1" />
+          <action name="Wait" time="4000" />
+          <action name="Say" say01="monseal21dbstart8" />
+          <action name="Wait" time="1000" />
+        </ActionList>
+        <!--기본2: 유저 체이스-->
+        <ActionList name="101" next="101">
+          <action name="Pattern" func="free" event="chase" userdist="3" duration="5000" />
+          <action name="say" say01="monseal21dbdefault22" say02="monseal21dbdefault21" say03="monseal21dbdefault23" />
+        </ActionList>
+        <!--<ActionList name="102" next="101"><action name="Move" func="absolute" pos="13,11" timeout="5000" /><action name="say" say01="얘들아!! 좀 나와 봐라!!" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,6" power="1" /><action name="wait" time="500" /><action name="createObj" class="100" pos="script" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,6" power="1" /><action name="wait" time="500" /><action name="createObj" class="101" pos="script" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="say" say01="내 수염 멋있지?" /><action name="Move" func="absolute" pos="13,6" timeout="5000" /><action name="say" say01="이쯤에 있나~" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" /><action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" /><action name="Attack" func="roll" speed="6" destType="relative" dest="-10" /><action name="Attack" func="roll" speed="6" destType="relative" dest="10" /><action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2"></action><action name="wait" time="500" /><action name="Move" func="absolute" pos="13,1" timeout="5000" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,1" power="1" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="4,1" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="wait" time="1000" /></ActionList>-->
+        <!--<ActionList name="600" next="-1"><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack"></action><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="Attack"></action><action name="Wait" time="1000" /></ActionList>-->
+        <!--<ActionList name="101" next="101"><action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="0,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="7,1" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+- - -          
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="0,12" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+- - -
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="12,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+ - - -                    
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="6,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /></ActionList>-->
+        <!--Selflocked-->
+        <!--<ActionList name="200" next="200"><action name="Say" say01="monseal21dbslocked1" /></ActionList>-->
+        <!--Bomberlocked-->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal21bossuserlocked1" />
+        </ActionList>
+        <!--BossAnger: 같은 패턴, 속도 상승-->
+        <!--<ActionList name="400" next="400"><action name="Say" say01="monseal21bossanger2" /><action name="SetState" speed="5" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="angry" /><action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" /><action name="Say" say01="monseal21bossdefault22" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="Say" say01="monseal21bossanger4" /><action name="SetState" speed="5" /><action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" /><action name="Say" say01="monseal21bossanger1" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="Say" say01="monseal21bossanger5" /><action name="SetState" speed="5" /><action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" /><action name="Say" say01="monseal21bossanger3" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /></ActionList>-->
+        <!--SelfDamaged: 피해 입을 시 구르기 공격-->
+        <ActionList name="600" next="-1">
+          <!--<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2"></action>-->
+          <!--<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"></action>-->
+          <!--<action name="Attack" func="roll" speed="6" destType="relative" dest="10"></action>-->
+          <!--<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"></action>-->
+          <!--<action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />-->
+          <action name="say" say01="monseal21bossdmgd1" say02="monseal21bossdmgd3" say03="monseal21bossdmgd2" />
+        </ActionList>
+      </ScriptObject>
+      <!--가짜물개201-->
+      <ScriptObject>
+        <InitInfo type="BossMon2" image="Game/Monseal" pos="12,2" fromStart="true" class="201" boss="false" chatPos="60,165" gagebarPos="19,143" CenterBase="60,43" CollisionSize="111x60" CollisionBase="6,10" life="max=8,anger=0,gagebar=false" firePos="left=-3,top=-2,right=3,bottom=2" CollisionAttr="user=1,bomb=1,flames=1" passType="Box=0,static=1,bomb=0" lucci="many" />
+        <TriggerTable>
+          <Time until="120000">
+            <Trigger type="Default" ActionList="100" />
+            <!--<Trigger type="SelfLocked" ActionList="200" />-->
+            <Trigger type="BomberLocked" ActionList="220" />
+            <!--<Trigger type="BossAnger" ActionList="400" />-->
+            <Trigger type="SelfDamaged" ActionList="600" />
+          </Time>
+        </TriggerTable>
+        <!--기본: 연출 대사-->
+        <ActionList name="100" next="101">
+          <action name="SetState" speed="3" />
+          <action name="Wait" time="3000" />
+          <action name="Say" say01="monseal21dbstart5" />
+          <action name="Wait" time="2000" />
+          <action name="Say" say01="monseal21dbstart7"></action>
+          <action name="Wait" time="2000" />
+          <action name="Move" func="relative" direction="left" len="1" timeout="1000" />
+          <action name="wait" time="500"></action>
+          <action name="Move" func="relative" direction="right" len="1" timeout="1000" />
+          <action name="wait" time="500"></action>
+          <action name="Move" func="relative" direction="left" len="1" timeout="1000" />
+          <action name="wait" time="500"></action>
+          <action name="Move" func="relative" direction="right" len="1" timeout="1000" />
+          <action name="Say" say01="monseal21dbstart2" />
+          <action name="Wait" time="1000" />
+          <action name="Say" say01="monseal21dbstart1" />
+          <action name="Wait" time="4000" />
+          <action name="Say" say01="monseal21dbstart8" />
+          <action name="Wait" time="1000" />
+        </ActionList>
+        <!--기본2: 유저 체이스-->
+        <ActionList name="101" next="101">
+          <action name="Pattern" func="free" event="chase" userdist="3" duration="5000" />
+          <action name="say" say01="monseal21dbdefault22" say02="monseal21dbdefault21" say03="monseal21dbdefault23" />
+        </ActionList>
+        <!--<ActionList name="102" next="101"><action name="Move" func="absolute" pos="13,11" timeout="5000" /><action name="say" say01="얘들아!! 좀 나와 봐라!!" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,6" power="1" /><action name="wait" time="500" /><action name="createObj" class="100" pos="script" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,6" power="1" /><action name="wait" time="500" /><action name="createObj" class="101" pos="script" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="say" say01="내 수염 멋있지?" /><action name="Move" func="absolute" pos="13,6" timeout="5000" /><action name="say" say01="이쯤에 있나~" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2" /><action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43" /><action name="Attack" func="roll" speed="6" destType="relative" dest="-10" /><action name="Attack" func="roll" speed="6" destType="relative" dest="10" /><action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2"></action><action name="wait" time="500" /><action name="Move" func="absolute" pos="13,1" timeout="5000" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,1" power="1" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="4,1" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="wait" time="1000" /></ActionList>-->
+        <!--<ActionList name="600" next="-1"><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack"></action><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500"></action><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="Attack"></action><action name="Wait" time="1000" /></ActionList>-->
+        <!--<ActionList name="101" next="101"><action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="0,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="7,1" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+- - -          
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="0,12" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+- - -
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="12,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" />/*
+ - - -                    
+          */<action name="Say" say01="Monseal03boss04" say02="Monseal03boss04" say03="Monseal03boss05" say04="Monseal03boss05" say05="Monseal03boss06" /><action name="pattern" func="free" event="chase" userdist="3" duration="10000" />/*<action name="Move" func="absolute" pos="6,2" timeout="10000" />*/<action name="Say" say01="Monseal03boss19" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,4" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="5,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,7" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="pos" pos01="9,4" power="1" /><action name="Wait" time="500" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /></ActionList>-->
+        <!--Selflocked-->
+        <!--<ActionList name="200" next="200"><action name="Say" say01="monseal21dbslocked1" /></ActionList>-->
+        <!--Bomberlocked-->
+        <ActionList name="220" next="-1">
+          <action name="Say" say01="monseal21bossuserlocked1" />
+        </ActionList>
+        <!--BossAnger: 같은 패턴, 속도 상승-->
+        <!--<ActionList name="400" next="400"><action name="Say" say01="monseal21bossanger2" /><action name="SetState" speed="5" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="angry" /><action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" /><action name="Say" say01="monseal21bossdefault22" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="Say" say01="monseal21bossanger4" /><action name="SetState" speed="5" /><action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" /><action name="Say" say01="monseal21bossanger1" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /><action name="Say" say01="monseal21bossanger5" /><action name="SetState" speed="5" /><action name="pattern" func="free" event="chase" userdist="3" duration="5000~15000" /><action name="Say" say01="monseal21bossanger3" /><action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="Wait" time="500" /><action name="Attack" func="NuclearBomb" dest="random" power="1" /><action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack" /></ActionList>-->
+        <!--SelfDamaged: 피해 입을 시 구르기 공격-->
+        <ActionList name="600" next="-1">
+          <!--<action name="PlayAnim" func="PlayAndWait" count="1" anitype="BeforeAttack2"></action>-->
+          <!--<action name="SetState" collisionSize="58x111" CollisionBase="32,5" CenterBase="60,43"></action>-->
+          <!--<action name="Attack" func="roll" speed="6" destType="relative" dest="10"></action>-->
+          <!--<action name="SetState" collisionSize="111x60" CollisionBase="6,10" CenterBase="60,43"></action>-->
+          <!--<action name="PlayAnim" func="WaitOnly" count="1" anitype="Attack2" />-->
+          <action name="say" say01="monseal21bossdmgd1" say02="monseal21bossdmgd3" say03="monseal21bossdmgd2" />
+        </ActionList>
+      </ScriptObject>
+      <!--악어100-->
+      <!--<ScriptObject><InitInfo type="PudadakMon" image="Game/MonPudadak1" pos="5,6" fromStart="false" class="100" boss="false" chatPos="20,80" gagebarPos="0,60" CenterBase="20,20" CollisionSize="22x19" CollisionBase="5,5" life="max=1,anger=0,gagebar=false" firePos="left=-3,top=-2,right=3,bottom=2" CollisionAttr="user=1,bomb=0,flames=1" passType="Box=1,static=1,bomb=1" lucci="one" /><TriggerTable><Time until="120000"><Trigger type="Default" ActionList="100" /><Trigger type="SelfLocked" ActionList="200" /><Trigger type="SelfReleased" ActionList="500" /><Trigger type="BomberLocked" ActionList="220" /><Trigger type="Die" ActionList="310" /><Trigger type="BomberDie" ActionList="320" /></Time></TriggerTable>/*기본*/<ActionList name="100" next="100"><action name="SetState" collisionsize="30x30" ShrinkTime="6000" speed="5" /><action name="Say" say01="우리 완소 물개님 괴롭히지 말라는" say02="가만두지 않겠다는" say03="물 주면 태어난다는" /><action name="pattern" func="free" event="chase" userdist="2" duration="3000" /></ActionList>/*풀려날때*/<ActionList name="500" next="100"><action name="SetState" collisionSize="30x30" ShrinkTime="6000" speed="5" /><action name="Wait" time="1000" /><action name="Say" say01="늦었다능" /></ActionList>/*갇힐때*/<ActionList name="200" next="200"><action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="3" /><action name="Pattern" func="free" event="chase" userdist="2" duration="5000" /><action name="Say" say01="당했다능" /></ActionList>/*유저가 갇힐때*/<ActionList name="220" next="-1"><action name="Say" say01="우왕" /></ActionList>/*사망*/<ActionList name="310" next="-1"><action name="Say" say01="어이없다능" /></ActionList>/*유저죽음*/<ActionList name="320" next="-1"><action name="Say" say01="한놈 잡았다는" /></ActionList></ScriptObject>-->
+      <!--악어101-->
+      <!--<ScriptObject><InitInfo type="PudadakMon" image="Game/MonPudadak1" pos="9,6" fromStart="false" class="101" boss="false" chatPos="20,80" gagebarPos="0,60" CenterBase="20,20" CollisionSize="22x19" CollisionBase="5,5" life="max=1,anger=0,gagebar=false" firePos="left=-3,top=-2,right=3,bottom=2" CollisionAttr="user=1,bomb=0,flames=1" passType="Box=1,static=1,bomb=1" lucci="one" /><TriggerTable><Time until="120000"><Trigger type="Default" ActionList="100" /><Trigger type="SelfLocked" ActionList="200" /><Trigger type="SelfReleased" ActionList="500" /><Trigger type="BomberLocked" ActionList="220" /><Trigger type="Die" ActionList="310" /><Trigger type="BomberDie" ActionList="320" /></Time></TriggerTable>/*기본*/<ActionList name="100" next="100"><action name="SetState" collisionsize="30x30" ShrinkTime="6000" speed="5" /><action name="pattern" func="free" event="chase" userdist="2" duration="3000" /><action name="Say" say01="우리 완소 물개님 괴롭히지 말라는" say02="가만두지 않겠다는" say03="물 주면 태어난다는" /></ActionList>/*풀려날때*/<ActionList name="500" next="100"><action name="SetState" collisionSize="30x30" ShrinkTime="6000" speed="5" /><action name="Wait" time="1000" /><action name="Say" say01="늦었다능" /></ActionList>/*갇힐때*/<ActionList name="200" next="200"><action name="SetState" collisionSize="22x19" collisionBase="10,10" Speed="3" /><action name="Say" say01="당했다능" /><action name="Pattern" func="free" event="chase" userdist="2" duration="5000" /></ActionList>/*유저가 갇힐때*/<ActionList name="220" next="-1"><action name="Say" say01="우왕" /></ActionList>/*사망*/<ActionList name="310" next="-1"><action name="Say" say01="어이없다능" /></ActionList>/*유저죽음*/<ActionList name="320" next="-1"><action name="Say" say01="한놈 잡았다는" /></ActionList></ScriptObject>-->
+    </ScriptObjects>
+  </StageClearScript>
+</mapscript>
+ 

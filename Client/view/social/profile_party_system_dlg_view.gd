@@ -47,8 +47,15 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates([
+			"RPGMyInfo/RPG_MP_Stage",
+			"Couple/CC_BackMyinfoCouple",
+		])
+		if bg != null and bg.is_valid():
+			set_bg_image(bg)
 	if _avatar_view != null and ctx != null:
-		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id)
+		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
 	_refresh_profile()
 
 
@@ -78,6 +85,8 @@ func _refresh_profile() -> void:
 	var gname: String = ctx.active_guild_name if ctx != null and not ctx.active_guild_name.is_empty() else "Chưa vào Bang"
 	var lucci: int = ctx.item_inventory.lucci_balance if ctx != null and ctx.item_inventory != null else 5000
 	var cash: int = ctx.item_inventory.cash_balance if ctx != null and ctx.item_inventory != null else 0
+	if _avatar_view != null and ctx != null:
+		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
 	if _profile_lbl != null:
 		_profile_lbl.text = "HỒ SƠ NHÂN VẬT (CMyPageWnd):\n• Tên hiển thị: %s\n• Bang hội: %s\n• Số dư: %d Lucci  |  %d Cash\n• Huy hiệu cấp bậc (CGradeIconDrawer): Vàng Bậc III" % [
 			pname, gname, lucci, cash
@@ -114,7 +123,7 @@ func _build_ui() -> void:
 	top_hb.add_theme_constant_override("separation", 10)
 	p_prof.add_child(top_hb)
 
-	_avatar_view = CAAvatarRenderer.new(Vector2(110.0, 128.0))
+	_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(110.0, 128.0))
 	top_hb.add_child(_avatar_view)
 
 	_profile_lbl = Label.new()

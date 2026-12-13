@@ -1,0 +1,1704 @@
+<mapscript>
+
+<mapscriptoption 
+	playTime="360000" 
+	gameEndWaitTime="5000"
+	bgm="Mp3/M2_Sand_Normal"
+	bgmExt01="Mp3/M2_Sand_Boss_Bridge,3000"
+	bgmExt02="Mp3/M2_Sand_Boss_Warning"
+	clearbonus01="500x2"
+	clearbonus02="200x1"
+	clearbonus03="100x8"
+	clearbonus04="20x15"
+	clearbonus05="10x25"
+	radiusclearbonus="8,7"
+	skilltablename="MonsterSeason2/SkillTable"
+ />
+
+<MapItemConfig>
+	<ItemSkillAttrTable>
+		<Item name="SkillThrowNuclearBomb" SkillName="ThrowNuclearBomb" SkillLevel="1" image="Item/MonS2SkillNuclear"/>
+	</ItemSkillAttrTable>
+
+	<GameMapItemAttrTable>
+		<Item name="Item/ItemNiddle" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemCokeNeedle" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleC" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleE" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleG" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedleL" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedle_Bazzi" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedle_Marid" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNeedle_Uni" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle1" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle2" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle3" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle4" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle5" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle6" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemSJNeedle7" image="Item/MonS2Niddle"/>
+		<Item name="Item/ItemNiddleplus" image="Item/MonS2Niddle"/>
+
+		<Item name="Item/ItemBomb" image="Item/MonS2Bomb" />
+		<Item name="Item/ItemFire" image="Item/MonS2Fire" />
+		<Item name="Item/ItemSuperMan" image="Item/MonS2SuperMan" />
+	</GameMapItemAttrTable>
+
+</MapItemConfig>
+<!--
+<GamePlayAreaScript>
+	<AreaList>
+		<Area idx="0" left="0" top="0" right="19" bottom="100"/>				
+		<Area idx="1" left="0" top="0" right="39" bottom="100"/>		
+		<Area idx="2" left="0" top="0" right="59" bottom="100"/>
+		<Area idx="3" left="0" top="0" right="79" bottom="100"/>
+		<Area idx="4" left="0" top="0" right="99" bottom="100"/>
+	</AreaList>
+</GamePlayAreaScript>
+-->
+<MapUIScript>
+	<UIOption MapOrgPos="0,120"/>		<!-- 화면에서 맵이 그려지기 시작하는 위치 -->
+	<UILayer index="0">			<!-- index(0 : background) -->	
+		<UIObject objectid="0" type="scrollimg">			
+			<UIData path="MonsterSeason2/BackGround_NormalStage_Desert01"/>
+			<UIData path="MonsterSeason2/BackGround_NormalStage_Desert02"/>
+		</UIObject>
+	</UILayer>
+
+<!--
+	<UILayer index="1">
+		<UIObject objectid="1" type="backgroundobj" backgroundwidth="1600">
+			<UIData path="RPG/HPRecover" pos="300,100" option="dir=left,speed=1"/>
+			<UIData path="RPG/HPRecover" pos="600,100" option="dir=left,speed=1"/>
+			<UIData path="RPG/HPRecover" pos="900,100" option="dir=left,speed=1"/>
+			<UIData path="RPG/HPRecover" pos="1200,100" option="dir=left,speed=1"/>
+			<UIData path="RPG/HPRecover" pos="1500,100" option="dir=left,speed=1"/>
+		</UIObject>
+	</UILayer>
+ -->
+	
+</MapUIScript>
+
+
+<StageClearScript>
+
+	<ItemTables>
+		<ItemTable tablename="ItemTable00"> <!--마블쿠오, 선인장 산쵸 인포에 80%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="20" eateffect="0"/>
+			<Item name="Item/ItemHPNeedle" weight="10" eateffect="0"/>
+			<Item name="SkillThrowNuclearBomb" weight="5" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable01">  <!--래피드 쿠오, 리구너쿠오, 사막원숭이 인포에 30%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="20" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="5" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable02"> <!--쿠오, 인포에 10%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="3" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable03">  <!--보스가 드롭, dropitemcount="2" 75%확률로 등장-->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="10" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="4" eateffect="0"/>
+			<Item name="Item/ItemHPNeedle" weight="4" eateffect="0"/>
+		</ItemTable>	
+
+		<ItemTable tablename="ItemTable04">  <!--오아시스(투명몬) 드롭 -->
+			<Item name="Item/ItemBomb" weight="20" eateffect="0"/>
+			<Item name="Item/ItemFire" weight="20" eateffect="0"/>
+			<Item name="Item/ItemRoller" weight="20" eateffect="0"/>
+			<Item name="MonS2Tank" weight="10" eateffect="0"/>
+			<Item name="Item/ItemSuperMan" weight="4" eateffect="0"/>
+			<Item name="Item/ItemHPNeedle" weight="4" eateffect="0"/>
+			<Item name="Item/ItemCloneBomber" weight="40" eateffect="0"/>
+		</ItemTable>	
+	</ItemTables>
+
+
+
+
+<ScriptObjectTemplates difficulty="0">
+#스테이지1##################################################################
+
+
+
+#쿠오101
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Kuo_01" monAction="MapScriptTemplate/MonAction_Kuo_01">
+		<OverrideInitInfo pos="7,5" class="101"/>
+	 </ScriptObjectTemplate>
+
+#쿠오102
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Kuo_01" monAction="MapScriptTemplate/MonAction_Kuo_01">
+		<OverrideInitInfo pos="14,5" class="102"/>
+	 </ScriptObjectTemplate>
+
+
+#스테이지2##################################################################
+
+#사막원숭이201
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Monkey_01" monAction="MapScriptTemplate/MonAction_Monkey_01">
+		<OverrideInitInfo pos="27,5" class="201"/>
+	 </ScriptObjectTemplate>
+
+
+#스테이지3##################################################################
+
+#쿠오301
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Kuo_01" monAction="MapScriptTemplate/MonAction_Kuo_01">
+		<OverrideInitInfo pos="59,3" class="301"/>
+	 </ScriptObjectTemplate>
+
+#쿠오302
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Kuo_01" monAction="MapScriptTemplate/MonAction_Kuo_01">
+		<OverrideInitInfo pos="67,4" class="302"/>
+	 </ScriptObjectTemplate>
+
+#래피드쿠오303
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_RKuo_01" monAction="MapScriptTemplate/MonAction_RKuo_01">
+		<OverrideInitInfo pos="74,1" class="303"/>
+	 </ScriptObjectTemplate>
+
+#래피드쿠오303
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_RKuo_01" monAction="MapScriptTemplate/MonAction_RKuo_01">
+		<OverrideInitInfo pos="74,3" class="304"/>
+	 </ScriptObjectTemplate>
+
+
+#스테이지4##################################################################
+
+#사막원숭이401
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Monkey_01" monAction="MapScriptTemplate/MonAction_Monkey_01">
+		<OverrideInitInfo pos="80,3" class="401"/>
+	 </ScriptObjectTemplate>
+
+#쿠오402
+
+
+#래피드쿠오403
+
+
+#사막원숭이404
+
+
+#선인장산쵸405
+
+
+#쿠오406
+
+
+
+#스테이지5##################################################################
+
+#사막원숭이501
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Monkey_01" monAction="MapScriptTemplate/MonAction_Monkey_01">
+		<OverrideInitInfo pos="94,2" class="501"/>
+	 </ScriptObjectTemplate>
+
+
+#부활몬스터##################################################################
+
+#쿠오1001
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Kuo_01" monAction="MapScriptTemplate/MonAction_Kuo_01">
+		<OverrideInitInfo pos="0,0" class="1001"/>
+	 </ScriptObjectTemplate>
+
+#래피드쿠오1002
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_RKuo_01" monAction="MapScriptTemplate/MonAction_RKuo_01">
+		<OverrideInitInfo pos="0,0" class="1002"/>
+	 </ScriptObjectTemplate>
+
+#사막원숭이1003
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Monkey_01" monAction="MapScriptTemplate/MonAction_Monkey_01">
+		<OverrideInitInfo pos="0,0" class="1003"/>
+	 </ScriptObjectTemplate>
+
+#싸이렌플라워1004
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Flower_01" monAction="MapScriptTemplate/MonAction_Flower_01">
+		<OverrideInitInfo pos="0,0" class="1004"/>
+	 </ScriptObjectTemplate>
+
+#선인장산쵸1005
+	<ScriptObjectTemplate monInfo="MapScriptTemplate/MonInfo_Sancho_01" monAction="MapScriptTemplate/MonAction_Sancho_01">
+		<OverrideInitInfo pos="0,0" class="1005"/>
+	 </ScriptObjectTemplate>
+
+#########################################################################
+</ScriptObjectTemplates>
+
+
+
+
+
+#투명몬 소환 스크립트###########################################################
+
+#스테이지1##################################################################
+
+<ScriptObjects>
+
+
+#쿠오1
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Kuo" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndKuo"
+		pos="5,4" diedropitemtable="ItemTable02" diedropitemprob="10" movablearea="left=5,top=-10,right=-5,bottom=10"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="Say" say01="MonS2Sand05default10"/>
+		<Action name="wait" time="2000"/>
+		<Action name="setstate" speed="3"/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="right"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action name="Say" say01="MonS2Sand05Approach06" say02="!" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action name="Say" say01=""/>
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+        </ActionList>
+
+	<ActionList name="100" next="1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02"/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie06" say02="" say03="" say04=""/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+
+#쿠오1
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Kuo" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndKuo"
+		pos="4,5" diedropitemtable="ItemTable02" diedropitemprob="10" movablearea="left=5,top=-10,right=-5,bottom=10"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="1000"/>
+		<Action name="Say" say01="MonS2Sand05default02"/>
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="3"/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="right"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action name="Say" say01="MonS2Sand05Approach06" say02="!" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action name="Say" say01=""/>
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+        </ActionList>
+
+	<ActionList name="100" next="1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02"/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie06" say02="" say03="" say04=""/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+
+#쿠오1
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="1" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Kuo" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndKuo"
+		pos="5,6" diedropitemtable="ItemTable02" diedropitemprob="10" movablearea="left=5,top=-10,right=-5,bottom=10"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="wait" time="2000"/>
+		<Action name="Say" say01="MonS2Sand05default09"/>
+		<Action name="setstate" speed="3"/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="right"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action name="Say" say01="MonS2Sand05Approach06" say02="!" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+		<Action name="Say" say01=""/>
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+        </ActionList>
+
+	<ActionList name="100" next="1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02"/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie06" say02="" say03="" say04=""/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+#투명몬1-0
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1000" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="6,5" listenClass ="1"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="101" pos00="7,4"/>
+		<action name="CreateObj" class="101" pos00="7,5"/>
+		<action name="CreateObj" class="101" pos00="7,6"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+#투명몬1-1
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1101" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="9,4" listenClass ="101"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="102" pos00="14,5"/>
+		<action name="CreateObj" class="102" pos00="15,4"/>
+		<action name="CreateObj" class="102" pos00="15,6"/>
+		<action name="CreateObj" class="102" pos00="13,1"/>
+		<action name="CreateObj" class="102" pos00="12,9"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#투명몬1-2
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1102" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="18,3" listenClass ="102"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<!--<Action name="setgameplayarea" idx="1"/>-->
+		<Action name="DestroyBox" Pos="18,4"/>
+		<Action name="DestroyBox" Pos="18,5"/>
+		<Action name="DestroyBox" Pos="18,6"/>
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="201" pos00="27,5"/>
+
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#스테이지2##################################################################
+
+#투명몬2-1
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1201" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="26,3" listenClass ="201"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="202" pos00="25,9"/>
+		<action name="CreateObj" class="202" pos00="24,9"/>
+		<action name="CreateObj" class="202" pos00="23,9"/>
+		<action name="CreateObj" class="202" pos00="22,9"/>
+		
+		<action name="CreateObj" class="202" pos00="25,1"/>
+		<action name="CreateObj" class="202" pos00="24,1"/>
+		<action name="CreateObj" class="202" pos00="23,1"/>
+		<action name="CreateObj" class="202" pos00="22,1"/>
+
+		<action name="CreateObj" class="202" pos00="32,4"/>
+		<action name="CreateObj" class="202" pos00="35,6"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+#쿠오202
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="202" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Kuo" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndKuo"
+		pos="25,9" diedropitemtable="ItemTable02" diedropitemprob="10" movablearea="left=5,top=-10,right=-5,bottom=10"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=5"/>
+		<Action name="setstate" speed="3"/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="right"/>
+			<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05Approach06" say02="!" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01=""/>
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02"/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie06" say02="" say03="" say04=""/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+
+#투명몬2-2
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1202" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="29,8" listenClass ="202"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="showeffect" code="movegamearea_right"/>
+
+		<action name="CreateObj" class="203" pos00="34,8"/>
+		<action name="CreateObj" class="203" pos00="34,9"/>
+
+		<action name="CreateObj" class="203" pos00="32,1"/>
+		<action name="CreateObj" class="203" pos00="33,1"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#쿠오203
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="203" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Kuo" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndKuo"
+		pos="32,4" diedropitemtable="ItemTable02" diedropitemprob="10" movablearea="left=5,top=-10,right=-5,bottom=10"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=5"/>
+		<Action name="setstate" speed="1"/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="right"/>
+		<Action name="Say" say01="MonS2Sand05Approach06" say02="!" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+			<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02"/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie06" say02="" say03="" say04=""/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+#투명몬2-3
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1203" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="32,8" listenClass ="203"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<!--<Action name="setgameplayarea" idx="2"/>-->
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="204" pos00="39,1"/>
+		<action name="CreateObj" class="204" pos00="40,1"/>
+
+		<action name="CreateObj" class="1005" pos00="41,4"/>
+		<action name="CreateObj" class="1005" pos00="41,5"/>
+		<action name="CreateObj" class="1005" pos00="41,6"/>
+
+		<action name="CreateObj" class="204" pos00="39,9"/>
+		<action name="CreateObj" class="204" pos00="40,9"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+#사막원숭이204
+<ScriptObject>  
+  <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="204" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Monkey" life="Max=7,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndMonkey"
+		pos="39,1" diedropitemtable="ItemTable01" diedropitemprob="30" movablearea="left=-10,top=-10,right=30,bottom=10"/>
+
+	<TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=5"/>
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="right"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="Say" say01="MonS2Sand05default08" say02="MonS2Sand05Approach08" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">		
+			<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged04" say02="MonS2Sand05SelfDamaged03" say03=""/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie05" say02="MonS2Sand05SelfDie04" say03="MonS2Sand05SelfDie02" say04=""/>
+        </ActionList>
+		
+</ScriptObject>
+
+
+
+#투명몬2-4
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1204" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="42,2" listenClass ="204"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<!--<Action name="setgameplayarea" idx="2"/>-->
+		<Action name="DestroyBox" Pos="42,3"/>
+		<Action name="DestroyBox" Pos="42,4"/>
+		<Action name="DestroyBox" Pos="42,6"/>
+		<Action name="DestroyBox" Pos="42,7"/>
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="301" pos00="59,3"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+#스테이지3##################################################################
+
+
+#투명몬3-1
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1301" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="48,3" listenClass ="301"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+
+
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="46,1" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="46,2" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="46,4" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="46,5" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="46,6" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="46,7" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="48,1" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="48,2" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="48,4" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="48,5" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="48,7" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="50,2" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="50,3" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="50,4" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="50,5" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="50,7" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="52,2" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="52,3" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="52,4" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="52,6" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="52,7" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="54,1" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="54,3" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="54,4" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="54,6" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="54,7" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="54,8" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="56,1" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="56,3" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="56,4" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="56,6" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+
+		<Action name="createcollidingobj" type="tornadoday01" postype="absolutepos" option="58,6" damage="1" duration="300000" loopcount="1" loopdelay="1" continuouslyaction="1"/>
+		<Action name="wait" time="360000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="302" pos00="67,2"/>
+		<action name="CreateObj" class="302" pos00="66,3"/>
+		<action name="CreateObj" class="302" pos00="66,5"/>
+		<action name="CreateObj" class="302" pos00="67,6"/>
+
+		<action name="CreateObj" class="302" pos00="67,4"/>
+
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#투명몬3-2
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1302" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="67,0" listenClass ="302"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="303" pos00="60,1"/>
+		<action name="CreateObj" class="303" pos00="60,7"/>
+		<action name="CreateObj" class="303" pos00="74,1"/>
+		<action name="CreateObj" class="303" pos00="74,7"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#투명몬3-4
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1303" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="74,0" listenClass ="303"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<!--<Action name="setgameplayarea" idx="3"/>-->
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="304" pos00="74,3"/>
+		<action name="CreateObj" class="304" pos00="74,4"/>
+		<action name="CreateObj" class="304" pos00="74,5"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+#투명몬3-5
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1304" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="75,3" listenClass ="304"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<!--<Action name="setgameplayarea" idx="3"/>-->
+		<Action name="DestroyBox" Pos="75,4"/>
+		<Action name="DestroyBox" Pos="75,5"/>
+		<Action name="DestroyBox" Pos="75,6"/>
+		<Action name="showeffect" code="movegamearea_right"/>
+		<action name="CreateObj" class="401" pos00="80,3"/>
+		<action name="CreateObj" class="401" pos00="80,4"/>
+		<action name="CreateObj" class="401" pos00="80,5"/>
+		<action name="CreateObj" class="401" pos00="80,6"/>
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+#스테이지4##################################################################
+
+#투명몬4-1
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1401" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="80,1" listenClass ="401"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="showeffect" code="movegamearea_right"/>
+		<Action name="DestroyBox" Pos="87,2"/>
+		<action name="CreateObj" class="402" pos00="87,2"/>
+		<Action name="DestroyBox" Pos="87,3"/>
+		<action name="CreateObj" class="402" pos00="87,3"/>
+		<Action name="DestroyBox" Pos="87,4"/>
+		<action name="CreateObj" class="402" pos00="87,4"/>
+		<Action name="DestroyBox" Pos="87,5"/>
+		<action name="CreateObj" class="402" pos00="87,5"/>
+		<Action name="DestroyBox" Pos="87,6"/>
+		<action name="CreateObj" class="402" pos00="87,6"/>
+		<Action name="DestroyBox" Pos="87,7"/>
+		<action name="CreateObj" class="402" pos00="87,7"/>
+
+		<Action name="say" say00=""/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#쿠오402
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="402" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Kuo" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndKuo"
+		pos="87,2" diedropitemtable="ItemTable02" diedropitemprob="10" movablearea="left=5,top=-10,right=-5,bottom=10"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=5"/>
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="left"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05default12" say02="MonS2Sand05default01" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="left"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05Approach06" say02="!" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01=""/>
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="5"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02"/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie06" say02="" say03="" say04=""/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+
+
+#투명몬4-2
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1402" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="87,1" listenClass ="402"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="DestroyBox" Pos="88,3"/>
+		<action name="CreateObj" class="403" pos00="88,3"/>
+		<Action name="DestroyBox" Pos="88,4"/>
+		<action name="CreateObj" class="403" pos00="88,4"/>
+		<Action name="DestroyBox" Pos="88,5"/>
+		<action name="CreateObj" class="403" pos00="88,5"/>
+		<Action name="DestroyBox" Pos="88,6"/>
+		<action name="CreateObj" class="403" pos00="88,6"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#래피드쿠오403
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,58" class="403" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_RKuo" life="Max=7,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndRKuo"
+		pos="88,3" diedropitemtable="ItemTable01" diedropitemprob="30"movablearea="left=-10,top=-10,right=30,bottom=10"/>
+
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+	      <Trigger type="SelfDie"			ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=20"/>
+		<Action name="Turn" direction="left"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05default06" say02="MonS2Sand05default07" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="setTriggerOption" trigger="approach" option="type=straight,dist=20"/>
+		<Action name="Say" say01="!" say02="" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action duration="2000" event="chase" func="free" name="pattern" userDist="20"/>
+		<Action name="Say" say01="MonS2Sand05Approach04" say02="MonS2Sand05Approach09" say03="" say04=""/>
+		<Action name="setState" speed="3"/>		
+		<Action name="SpecialAttack" type="0"/>	<!-- 머리공격. (specialattack은 몬스터에 따라 다른 행동을 합니다.) -->
+		<Action name="setState" speed="1"/>
+		<Action name="move" func="relative" direction="right" len="3" timeout="1000"/>
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02" say02="MonS2Sand05SelfDamaged01" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie03"/>
+		<Action name="createmonmissile" missiletype="1" angle="45" rotate="0" damage="1" speed="3" maxmovelen="100" finalattack="1" continuouslyaction="1" accel="0.125"/>
+		<Action name="createmonmissile" missiletype="1" angle="135" rotate="0" damage="1" speed="3" maxmovelen="100" finalattack="1" continuouslyaction="1" accel="0.125"/>
+		<Action name="createmonmissile" missiletype="1" angle="210" rotate="0" damage="1" speed="3" maxmovelen="100" finalattack="1" continuouslyaction="1" accel="0.125"/>
+		<Action name="createmonmissile" missiletype="1" angle="330" rotate="0" damage="1" speed="3" maxmovelen="100" finalattack="1" continuouslyaction="1" accel="0.125"/>
+        </ActionList>
+
+      </ScriptObject>
+
+#투명몬4-3
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1403" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="88,1" listenClass ="403"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="DestroyBox" Pos="89,2"/>
+		<action name="CreateObj" class="404" pos00="89,2"/>
+		<Action name="DestroyBox" Pos="89,4"/>
+		<action name="CreateObj" class="404" pos00="89,4"/>
+		<Action name="DestroyBox" Pos="89,5"/>
+		<action name="CreateObj" class="404" pos00="89,5"/>
+		<Action name="DestroyBox" Pos="89,7"/>
+		<action name="CreateObj" class="404" pos00="89,7"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+#사막원숭이404
+<ScriptObject>  
+  <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="404" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Monkey" life="Max=7,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndMonkey"
+		pos="89,2" diedropitemtable="ItemTable01" diedropitemprob="30" movablearea="left=-10,top=-10,right=30,bottom=10"/>
+
+	<TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=5"/>
+		<Action name="Turn" direction="left"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05default08" say02="MonS2Sand05Approach08" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+        </ActionList>
+
+	<ActionList name="2" next="2">		
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged04" say02="MonS2Sand05SelfDamaged03" say03=""/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie05" say02="MonS2Sand05SelfDie04" say03="MonS2Sand05SelfDie02" say04=""/>
+        </ActionList>
+		
+</ScriptObject>
+
+
+
+
+#투명몬4-4
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1404" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="89,1" listenClass ="404"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="DestroyBox" Pos="90,3"/>
+		<action name="CreateObj" class="405" pos00="90,3"/>
+		<Action name="DestroyBox" Pos="90,6"/>
+		<action name="CreateObj" class="405" pos00="90,6"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+  #선인장산쵸 405
+<ScriptObject>
+  <InitInfo boss="false" 	centerBase="20,19" chatPos="21,58" class="405" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Sancho" life="Max=15,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="Mon2ndSancho"
+		pos="90,3" diedropitemtable="ItemTable00" diedropitemprob="80" movablearea="left=-5,top=-10,right=10,bottom=10"/>
+  
+	<TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+	      <Trigger type="Approach"		ActionList="1"/>
+	      <Trigger type="SelfDamaged"	ActionList="100"/>
+             <Trigger Type="Selflocked"		ActionList="101" />
+	      <Trigger type="SelfDie"			ActionList="102"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=10"/>
+		<Action name="Turn" direction="left"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05default05" say02="MonS2Sand05default11" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=0"/>
+		<Action name="Say" say01="MonS2Sand05Approach05" say02="MonS2Sand05Approach07" say03="" say04=""/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+        </ActionList>
+
+	<ActionList name="2" next="1">
+		<Action name="setstate" speed="2"/>
+		<Action name="Say" say01="MonS2Sand05Approach03" say02="MonS2Sand05Approach01" say03="MonS2Sand05Approach10" say04=""/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="wait" time="1000"/>
+		<Action name="Say" say01="MonS2Sand05Approach02"/>
+		<Action name="SpecialAttack" type="0"/>	<!-- 미사일 공격 애니메이션 시작. (specialattack은 몬스터에 따라 다른 행동을 합니다.) -->
+		<Action name="createmonmissile" missiletype="5" angle="0" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="30" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="60" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="120" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="150" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="180" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="210" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="240" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="300" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="createmonmissile" missiletype="5" angle="330" rotate="0" damage="1" speed="5" maxmovelen="300" continuouslyaction="1"/>
+		<Action name="SpecialAttack" type="1"/>	<!-- 미사일 공격 애니메이션 완료. (specialattack은 몬스터에 따라 다른 행동을 합니다.) -->
+		<Action name="wait" time="1000"/>
+		<Action name="move" func="relative" direction="right" len="3" timeout="1000"/>
+		        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged05" say02="MonS2Sand05SelfDamaged02" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05Selflocked01" say02="MonS2Sand05Selflocked02" say03="MonS2Sand05Selflocked03" say04=""/>
+		<Action name="wait" time="5000"/>
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+        </ActionList>		
+
+	<ActionList name="102" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie01" say02="MonS2Sand05SelfDie05" say03="" say04=""/>
+		<Action name="wait" time="1000"/>
+        </ActionList>	
+
+</ScriptObject>
+
+
+
+#쿠오406
+      <ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,53" class="406" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="false" 
+		gagebarpos="0,0" image="Monster2nd/Mon_Kuo" life="Max=5,Anger=0,gageBar=false" 
+		lucci="one" passType="box=1,static=1,bomb=1" type="Mon2ndKuo"
+		pos="91,2" diedropitemtable="ItemTable02" diedropitemprob="10" movablearea="left=5,top=-10,right=-5,bottom=10"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=5"/>
+		<Action name="setstate" speed="3"/>
+		<Action name="Turn" direction="left"/>
+		<Action name="setstate" speed="3"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05default03" say02="MonS2Sand05default04" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="1" next="2">
+		<Action name="setstate" speed="3"/>
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01="MonS2Sand05Approach06" say02="!" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="2" next="2">
+		<Action duration="5000~10000" event="none" func="line" name="pattern" think="0" wait="1"/>
+		<Action name="Say" say01=""/>
+		<Action name="wait" time="1000"/>
+		<Action name="setstate" speed="3"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDamaged02"/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="MonS2Sand05SelfDie06" say02="" say03="" say04=""/>
+        </ActionList>
+
+      </ScriptObject>
+
+
+
+
+#투명몬4-5
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1405" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="90,0" listenClass ="405"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<Action name="DestroyBox" Pos="91,2"/>
+		<action name="CreateObj" class="406" pos00="91,2"/>
+		<Action name="DestroyBox" Pos="91,3"/>
+		<action name="CreateObj" class="406" pos00="91,3"/>
+		<Action name="DestroyBox" Pos="91,4"/>
+		<action name="CreateObj" class="406" pos00="91,4"/>
+		<Action name="DestroyBox" Pos="91,5"/>
+		<action name="CreateObj" class="406" pos00="91,5"/>
+		<Action name="DestroyBox" Pos="91,6"/>
+		<action name="CreateObj" class="406" pos00="91,6"/>
+		<Action name="DestroyBox" Pos="91,7"/>
+		<action name="CreateObj" class="406" pos00="91,7"/>
+
+		<action name="CreateObj" class="501" pos00="97,3"/>
+		<action name="CreateObj" class="501" pos00="98,4"/>
+		<action name="CreateObj" class="501" pos00="98,5"/>
+		<action name="CreateObj" class="501" pos00="97,6"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+#스테이지5##################################################################
+
+#투명몬5-1
+      <ScriptObject>
+        <InitInfo boss="true" 	centerBase="20,19" chatPos="21,48" class="1501" 
+		collisionAttr="user=1,bomb=0,flames=1" collisionBase="8,10" collisionSize="22x19" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="1" fromStart="true" 
+		gagebarpos="0,0" image="Game/SmallGolem" life="Max=1,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="basicMon" hide="true"
+		pos="94,1" listenClass ="501"/>
+
+        <TriggerTable>
+          <Time until="360000">
+            <Trigger ActionList="0" Type="default" />
+            <Trigger ActionList="100" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="메인루프">
+		<Action name="wait" time="1000"/>
+	</ActionList>
+
+	<ActionList name="메인루프" next="메인루프">
+		<Action name="wait" time="1000"/>
+        </ActionList>
+
+	<ActionList name="100" next="자살">
+		<!--<Action name="setgameplayarea" idx="4"/>-->
+		<Action name="DestroyBox" Pos="99,3"/>
+		<Action name="DestroyBox" Pos="99,4"/>
+		<Action name="DestroyBox" Pos="99,5"/>
+		<Action name="DestroyBox" Pos="99,6"/>
+		<Action name="showeffect" code="movegamearea_right"/>
+	</ActionList>
+
+	<ActionList name="자살" next="-1">
+		<action name="SetState" selfdamage="3"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+      </ScriptObject>
+
+
+
+
+#오아시스##################################################################
+
+
+#오아시스투명몬1(아이템 뿌리기)
+<ScriptObject>
+        <InitInfo boss="false" 	centerBase="20,19" chatPos="21,48" class="10000" 
+		collisionAttr="user=0,bomb=0,flames=0" collisionBase="8,10" collisionSize="22x25" 
+		firePos="left=-3,top=-2,right=3,bottom=2" NoInfluenceGameEnd="0" fromStart="true" 
+		gagebarpos="0,0" image="Monster2nd/Mon_SFlower" life="Max=3,Anger=0,gageBar=false" 
+		lucci="None" passType="box=1,static=1,bomb=1" type="Mon2ndSFlower" hide="true"
+		pos="8,5" listenClass ="501"/>
+
+        <TriggerTable>
+          <Time until="360000">
+              <Trigger Type="default" 		ActionList="0"/>
+		<Trigger type="Approach"		ActionList="1"/>
+		<Trigger type="SelfDamaged" 	ActionList="100"/>
+		<Trigger type="SelfDie" 		ActionList="101"/>
+            <Trigger ActionList="999" Type="classAllDie" />
+          </Time>
+	</TriggerTable>
+
+	<ActionList name="0" next="0">
+		<Action name="setTriggerOption" trigger="approach" option="type=rectangle,dist=15"/>
+        </ActionList>
+
+	<ActionList name="1" next="1">		
+		<Action name="wait" time="5000"/>
+		<Action name="tilecontrol" tiletype="static" col="8" row="5" state="1" repeat="0"/>
+		<Action name="wait" time="500"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="100" dropitemcount="2" linkairplaneevent="1"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="50" dropitemcount="2" linkairplaneevent="1"/>
+		<Action name="dropitem" tablename="ItemTable04" radius="2" prob="20" dropitemcount="2" linkairplaneevent="1"/>
+		<Action name="wait" time="500"/>
+		<Action name="tilecontrol" tiletype="static" col="8" row="5" state="0" repeat="1"/>	
+		<Action name="wait" time="25000"/>
+        </ActionList>
+
+	<ActionList name="100" next="-1">
+		<Action name="Say" say01="!" say02="" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="101" next="-1">
+		<Action name="Say" say01="" say02="" say03="" say04=""/>
+        </ActionList>
+
+	<ActionList name="999" next="-1">
+		<action name="SetState" selfdamage="100"/>
+		<action name="Wait" time="360000"/>
+	</ActionList>
+
+</ScriptObject>
+
+
+#######################################################################
+
+
+	</ScriptObjects>
+
+</StageClearScript>
+
+</mapscript>
+
+
+
+
+ 

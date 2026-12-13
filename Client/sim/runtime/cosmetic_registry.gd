@@ -6,12 +6,16 @@ const SLOT_HEAD: int = 1       # Non / Mu / Toc (AvatarDeco *_10_*)
 const SLOT_ACCESSORY: int = 2  # Canh / Duoi dung chung (CharDeco 4-dir)
 const SLOT_CLOTH: int = 3      # Ao / Trang phuc theo nhom nhan vat (AvatarDeco *_41_*)
 const SLOT_FACE: int = 4       # Kinh / Mat / Phu kien mat (AvatarDeco *_21_*)
+const SLOT_SLOT_BG: int = 5    # Hinh nen khung nhan vat (emote/Slot/Slot01..07_*)
 const SLOT_EFFECT: int = 6     # Hao quang / Hieu ung dung chung (CharDeco Default)
 const SLOT_FRAME: int = 7      # Khung nhan vat / Cap bac (GradeDeco)
 const SLOT_BOMB: int = 8       # Trang tri bong nuoc (BombDeco)
 const SLOT_FLAG: int = 9       # Co hieu / Huy hieu Dau Hang (LadderDeco)
 const SLOT_PET: int = 10       # Thu cung (Pet)
 const SLOT_MOTION_BLUR: int = 11 # Vet bong mo khi chay (MotionBlur/*)
+const SLOT_ID_DECO: int = 12   # Trang tri khung ten / ID (emote/IDDeco/IDDeco_C*)
+const SLOT_EMOTE: int = 13     # Bieu cam nhan vat (emote/Character/*)
+const SLOT_SHIP: int = 14      # Phuong tien / Thuyen / Xe (fx/Ship/*)
 
 # Character body groups matching CharTEObjectTable AvatarDeco prefixes
 const GROUP_SHARED: String = ""
@@ -25,13 +29,19 @@ const KIND_AVATAR_FACE: String = "face"
 const KIND_AVATAR_CLOTH: String = "cloth"
 const KIND_CHAR_DECO_WING: String = "accessory"
 const KIND_CHAR_DECO_AURA: String = "effect"
+const KIND_SLOT_BG: String = "slot_bg"
 const KIND_FRAME: String = "frame"
+const KIND_ID_DECO: String = "id_deco"
 const KIND_FLAG: String = "flag"
 const KIND_BOMB: String = "bomb"
 const KIND_PET: String = "pet"
 const KIND_MOTION_BLUR: String = "motion_blur"
+const KIND_EMOTE: String = "emote"
+const KIND_SHIP: String = "ship"
 
 static var _catalog: Dictionary = {}
+static var _manifest_hydrated: bool = false
+static var _manifest_items_cache: Array[Dictionary] = []
 
 
 static func _ensure_catalog() -> void:
@@ -81,21 +91,39 @@ static func _ensure_catalog() -> void:
 	_reg(6004, "Khung Ngân Hà Huyền Bí", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
 		"GradeDeco/GradeDeco_S004_01", "frame_galaxy", Color(0.58, 0.36, 0.98), Color(0.32, 0.90, 1.0))
 	_reg(6101, "Cờ Đấu Hạng Cao Thủ", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
-		"LadderDeco/LadderDeco_A001", "flag_master", Color(1.0, 0.78, 0.16), Color(0.84, 0.18, 0.22))
+		"LadderDeco/LadderDeco_A001", "flag_master", Color(1.0, 0.78, 0.16), Color(0.84, 0.18, 0.22), 0, "", "emote/Wave/Fanfare001")
 	_reg(6102, "Cờ Đấu Hạng Chiến Thần", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
-		"LadderDeco/LadderDeco_A005", "flag_legend", Color(0.68, 0.26, 0.96), Color(1.0, 0.90, 0.28))
+		"LadderDeco/LadderDeco_A005", "flag_legend", Color(0.68, 0.26, 0.96), Color(1.0, 0.90, 0.28), 0, "", "emote/Wave/Fanfare005")
+	_reg(6103, "Cờ Kèn Chào Mừng", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
+		"Fanfare/Fanfare000", "flag_fanfare", Color(1.0, 0.86, 0.22), Color(0.20, 0.72, 1.0), 0, "", "emote/Wave/Fanfare000")
+
+	# --- 5b. Slot Backgrounds (emote/Slot/*) & ID Frame Decorations (emote/IDDeco/*) ---
+	_reg(6201, "Hình Nền Bầu Trời Xanh", UserItem.CATEGORY_DECO, SLOT_SLOT_BG, KIND_SLOT_BG, GROUP_SHARED,
+		"Slot/Slot01_0001", "slot_bg_sky", Color(0.32, 0.76, 1.0), Color(0.92, 0.98, 1.0))
+	_reg(6202, "Hình Nền Lâu Đài Phép Thuật", UserItem.CATEGORY_DECO, SLOT_SLOT_BG, KIND_SLOT_BG, GROUP_SHARED,
+		"Slot/Slot04_0001", "slot_bg_castle", Color(0.66, 0.42, 0.96), Color(1.0, 0.88, 0.46))
+	_reg(6203, "Hình Nền Đấu Trường Rực Lửa", UserItem.CATEGORY_DECO, SLOT_SLOT_BG, KIND_SLOT_BG, GROUP_SHARED,
+		"Slot/Slot06_0001", "slot_bg_arena", Color(0.96, 0.42, 0.20), Color(1.0, 0.88, 0.28))
+	_reg(6204, "Hình Nền Lễ Hội Mùa Đông", UserItem.CATEGORY_DECO, SLOT_SLOT_BG, KIND_SLOT_BG, GROUP_SHARED,
+		"Slot/Slot07_0001", "slot_bg_winter", Color(0.46, 0.86, 0.98), Color(1.0, 1.0, 1.0))
+	_reg(6301, "Trang Trí Tên Sao Xanh", UserItem.CATEGORY_DECO, SLOT_ID_DECO, KIND_ID_DECO, GROUP_SHARED,
+		"IDDeco/IDDeco_C001", "id_deco_star", Color(0.24, 0.72, 1.0), Color(1.0, 0.94, 0.36))
+	_reg(6302, "Trang Trí Tên Kim Cương", UserItem.CATEGORY_DECO, SLOT_ID_DECO, KIND_ID_DECO, GROUP_SHARED,
+		"IDDeco/IDDeco_C002", "id_deco_diamond", Color(0.56, 0.92, 1.0), Color(0.22, 0.56, 0.94))
+	_reg(6303, "Trang Trí Tên Hoàng Gia", UserItem.CATEGORY_DECO, SLOT_ID_DECO, KIND_ID_DECO, GROUP_SHARED,
+		"IDDeco/IDDeco_C005", "id_deco_royal", Color(1.0, 0.78, 0.16), Color(0.86, 0.24, 0.32))
 
 	# --- 6. BombDeco: Trang tri bong nuoc (SLOT_BOMB = 8) ---
 	_reg(7001, "Bóng Nước Sao Vàng", UserItem.CATEGORY_DECO, SLOT_BOMB, KIND_BOMB, GROUP_SHARED,
-		"BombDeco/Bomb001", "bomb_star", Color(1.0, 0.80, 0.14), Color(1.0, 0.98, 0.72), 1, "BombExplosion/BombExplosion001")
+		"BombDeco/Bomb001", "bomb_star", Color(1.0, 0.80, 0.14), Color(1.0, 0.98, 0.72), 1, "Bomb/BombExplosion001")
 	_reg(7002, "Bóng Nước Trái Tim Hồng", UserItem.CATEGORY_DECO, SLOT_BOMB, KIND_BOMB, GROUP_SHARED,
-		"BombDeco/Bomb005", "bomb_heart", Color(1.0, 0.34, 0.62), Color(1.0, 0.82, 0.90), 5, "BombExplosion/BombExplosion002")
+		"BombDeco/Bomb005", "bomb_heart", Color(1.0, 0.34, 0.62), Color(1.0, 0.82, 0.90), 5, "Bomb/BombExplosion002")
 	_reg(7003, "Bóng Nước Đầu Lâu Hải Tặc", UserItem.CATEGORY_DECO, SLOT_BOMB, KIND_BOMB, GROUP_SHARED,
-		"BombDeco/Bomb010", "bomb_skull", Color(0.22, 0.22, 0.30), Color(0.96, 0.94, 0.86), 10, "BombExplosion/BombExplosion003")
+		"BombDeco/Bomb010", "bomb_skull", Color(0.22, 0.22, 0.30), Color(0.96, 0.94, 0.86), 10, "Bomb/BombExplosion003")
 	_reg(7004, "Bóng Nước Rồng Lửa", UserItem.CATEGORY_DECO, SLOT_BOMB, KIND_BOMB, GROUP_SHARED,
-		"BombDeco/Bomb018", "bomb_dragon", Color(0.96, 0.24, 0.12), Color(1.0, 0.84, 0.22), 18, "BombExplosion/BombExplosion004")
+		"BombDeco/Bomb018", "bomb_dragon", Color(0.96, 0.24, 0.12), Color(1.0, 0.84, 0.22), 18, "Bomb/BombExplosion004")
 	_reg(7005, "Bóng Nước Pha Lê Băng", UserItem.CATEGORY_DECO, SLOT_BOMB, KIND_BOMB, GROUP_SHARED,
-		"BombDeco/Bomb025", "bomb_ice", Color(0.24, 0.82, 1.0), Color(0.90, 0.98, 1.0), 25, "BombExplosion/BombExplosion001")
+		"BombDeco/Bomb025", "bomb_ice", Color(0.24, 0.82, 1.0), Color(0.90, 0.98, 1.0), 25, "Bomb/BombExplosion001")
 
 	# --- 7. Pet (SLOT_PET = 10) ---
 	_reg(4001, "Rescue Puppy Pet", UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
@@ -116,8 +144,12 @@ static func _reg(
 	primary_color: Color,
 	secondary_color: Color,
 	bomb_deco_id: int = 0,
-	explosion_tpl: String = ""
+	explosion_tpl: String = "",
+	fanfare_sound: String = ""
 ) -> void:
+	var resolved_fanfare: String = fanfare_sound
+	if resolved_fanfare.is_empty() and equip_slot == SLOT_FLAG:
+		resolved_fanfare = _derive_flag_fanfare_sound(template)
 	_catalog[item_id] = {
 		"item_id": item_id,
 		"name_vn": name_vn,
@@ -131,7 +163,50 @@ static func _reg(
 		"secondary_color": secondary_color,
 		"bomb_deco_id": bomb_deco_id,
 		"explosion_tpl": explosion_tpl,
+		"fanfare_sound": resolved_fanfare,
 	}
+
+
+static func _derive_flag_fanfare_sound(tpl: String) -> String:
+	var clean: String = tpl.replace("\\", "/").strip_edges()
+	var low: String = clean.to_lower()
+	var ff_pos: int = low.find("fanfare")
+	if ff_pos >= 0:
+		var digits: String = ""
+		for i in range(ff_pos + 7, clean.length()):
+			var ch: String = clean.substr(i, 1)
+			if ch.is_valid_int():
+				digits += ch
+			else:
+				break
+		if not digits.is_empty():
+			return "emote/Wave/Fanfare%s" % digits.pad_zeros(3)
+	var ld_pos: int = low.find("ladderdeco_a")
+	if ld_pos >= 0:
+		var digits2: String = ""
+		for i in range(ld_pos + 12, clean.length()):
+			var ch2: String = clean.substr(i, 1)
+			if ch2.is_valid_int():
+				digits2 += ch2
+			else:
+				break
+		if not digits2.is_empty():
+			var n: int = clampi(int(digits2), 0, 28)
+			return "emote/Wave/Fanfare%03d" % n
+	return "emote/Wave/Fanfare000"
+
+
+static func resolve_flag_sound_candidates(spec: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if not spec.is_empty():
+		var fs: String = str(spec.get("fanfare_sound", "")).strip_edges()
+		if fs.is_empty():
+			fs = _derive_flag_fanfare_sound(str(spec.get("resolved_template", spec.get("template", ""))))
+		if not fs.is_empty():
+			out.append(fs)
+	if not out.has("emote/Wave/Fanfare000"):
+		out.append("emote/Wave/Fanfare000")
+	return out
 
 
 static func register_dynamic_spec(
@@ -177,11 +252,21 @@ static func register_dynamic_spec(
 			style = "aura_star"
 			c1 = Color(1.0, 0.86, 0.24)
 			c2 = Color(0.46, 0.90, 1.0)
+		SLOT_SLOT_BG:
+			kind = KIND_SLOT_BG
+			style = "slot_bg_sky"
+			c1 = Color(0.32, 0.76, 1.0)
+			c2 = Color(0.92, 0.98, 1.0)
 		SLOT_FRAME:
 			kind = KIND_FRAME
 			style = "frame_gold"
 			c1 = Color(0.96, 0.76, 0.16)
 			c2 = Color(0.18, 0.60, 0.92)
+		SLOT_ID_DECO:
+			kind = KIND_ID_DECO
+			style = "id_deco_star"
+			c1 = Color(0.24, 0.72, 1.0)
+			c2 = Color(1.0, 0.92, 0.34)
 		SLOT_FLAG:
 			kind = KIND_FLAG
 			style = "flag_master"
@@ -197,6 +282,16 @@ static func register_dynamic_spec(
 			style = "pet_puppy"
 			c1 = Color(0.95, 0.76, 0.44)
 			c2 = Color(1.0, 0.95, 0.85)
+		SLOT_EMOTE:
+			kind = KIND_EMOTE
+			style = "emote_char"
+			c1 = Color(1.0, 0.78, 0.24)
+			c2 = Color(0.28, 0.72, 1.0)
+		SLOT_SHIP:
+			kind = KIND_SHIP
+			style = "ship_ride"
+			c1 = Color(0.18, 0.62, 0.94)
+			c2 = Color(1.0, 0.88, 0.34)
 		SLOT_MOTION_BLUR:
 			kind = KIND_MOTION_BLUR
 			var bid: int = blur_type if blur_type != GOMotionBlur.BLUR_NONE else GOMotionBlur.get_blur_id_from_code(template)
@@ -208,6 +303,257 @@ static func register_dynamic_spec(
 			(_catalog[item_id] as Dictionary)["blur_type"] = bid
 			return
 	_reg(item_id, name_vn, category, equip_slot, kind, body_group, template, style, c1, c2, bomb_deco_id)
+
+
+static func hydrate_from_manifest(indexer: ManifestAssetIndexer) -> Array[Dictionary]:
+	_ensure_catalog()
+	if _manifest_hydrated:
+		return _manifest_items_cache
+	if indexer == null:
+		return []
+	indexer.load_all_manifests()
+	_manifest_items_cache.clear()
+	var seen_bases: Dictionary = {}
+	var next_id: int = 90000
+
+	# Index existing template keys to avoid duplicates with handcrafted showcase entries
+	for existing_v in _catalog.values():
+		var ed: Dictionary = existing_v as Dictionary
+		var etpl: String = str(ed.get("template", "")).to_lower()
+		if not etpl.is_empty():
+			seen_bases[etpl] = true
+
+	var sources: Array = [
+		["charte", "AvatarDeco"],
+		["fxasset", "AvatarDeco"],
+		["charte", "CharDeco"],
+		["charte", "CharDecoAdj"],
+		["charte", "BombDeco"],
+		["charte", "GradeDeco"],
+		["charte", "LadderDeco"],
+		["charte", "IDDX"],
+		["emote", "Slot"],
+		["emote", "IDDeco"],
+		["emote", "Fanfare"],
+		["emote", "Character"],
+		["fx", "Pet"],
+		["fx", "Ship"],
+		["fx", "MotionBlur"],
+		["fx", "Item"],
+		["fx", "SItem"],
+	]
+
+	for src in sources:
+		var arch: String = str(src[0])
+		var folder: String = str(src[1])
+		var list: Array = indexer.get_folder_entries(arch, folder)
+		for raw_rel in list:
+			var rel: String = str(raw_rel)
+			var norm_base: String = _normalize_manifest_base(folder, rel)
+			if norm_base.is_empty():
+				continue
+			var key_low: String = norm_base.to_lower()
+			if seen_bases.has(key_low):
+				continue
+			seen_bases[key_low] = true
+			var meta: Dictionary = _classify_manifest_cosmetic(arch, folder, norm_base, rel, indexer)
+			var iid: int = next_id
+			next_id += 1
+			var eq_slot: int = int(meta.get("equip_slot", UserItem.SLOT_NONE))
+			var cat: int = int(meta.get("category", UserItem.CATEGORY_DECO))
+			var bgroup: String = str(meta.get("body_group", GROUP_SHARED))
+			var bdeco: int = int(meta.get("bomb_deco_id", 0))
+			var nm: String = str(meta.get("name_vn", norm_base.get_file()))
+			if eq_slot >= 0:
+				register_dynamic_spec(iid, nm, cat, eq_slot, bgroup, norm_base, bdeco)
+			meta["item_id"] = iid
+			meta["template"] = norm_base
+			meta["archive"] = arch
+			_manifest_items_cache.append(meta)
+
+	_manifest_hydrated = true
+	return _manifest_items_cache
+
+
+static func _normalize_manifest_base(folder: String, rel: String) -> String:
+	var s: String = rel.replace("\\", "/").strip_edges()
+	if folder == "AvatarDeco":
+		for suf: String in ["_0LayerStatic", "_0LayerAdjust", "_1LayerStatic", "_1LayerAdjust", "LayerStatic", "LayerAdjust"]:
+			if s.ends_with(suf):
+				return s.substr(0, s.length() - suf.length())
+		return s
+	if folder == "CharDeco" or folder == "CharDecoAdj":
+		for suf_d: String in ["Down", "Up", "Left", "Right"]:
+			if s.ends_with(suf_d) and s.length() > suf_d.length() + 4:
+				return s.substr(0, s.length() - suf_d.length())
+		return s
+	if folder == "GradeDeco" or folder == "IDDeco":
+		if s.ends_with("G") and s.length() > 6:
+			return s.substr(0, s.length() - 1)
+		return s
+	if folder == "Pet":
+		# Collapse e.g. Pet/Pet010_WalkDown -> Pet/Pet010
+		var fname: String = s.get_file()
+		var us_i: int = fname.find("_")
+		if us_i > 2:
+			return "Pet/" + fname.substr(0, us_i)
+		return s
+	if folder == "Ship":
+		var sf: String = s.get_file()
+		var us2: int = sf.find("_")
+		if us2 > 2:
+			return "Ship/" + sf.substr(0, us2)
+		return s
+	return s
+
+
+static func _classify_manifest_cosmetic(
+	arch: String,
+	folder: String,
+	norm_base: String,
+	raw_rel: String,
+	indexer: ManifestAssetIndexer
+) -> Dictionary:
+	var stem: String = norm_base.get_file()
+	var cat: int = UserItem.CATEGORY_DECO
+	var eq_slot: int = SLOT_EFFECT
+	var bgroup: String = GROUP_SHARED
+	var bdeco: int = 0
+	var price: int = 650
+	var tab_key: String = "deco"
+	var sub_tab: String = "deco_all"
+	var label_prefix: String = "Trang trí"
+
+	match folder:
+		"AvatarDeco":
+			cat = UserItem.CATEGORY_AVATAR
+			tab_key = "avatar"
+			if stem.begins_with("A02_"):
+				bgroup = GROUP_A02
+			elif stem.begins_with("A06_"):
+				bgroup = GROUP_A06
+			elif stem.begins_with("A10_"):
+				bgroup = GROUP_A10
+			else:
+				bgroup = GROUP_SHARED
+			if stem.find("_10_") >= 0:
+				eq_slot = SLOT_HEAD
+				label_prefix = "Nón/Tóc"
+				sub_tab = "avatar_hat"
+			elif stem.find("_21_") >= 0 or stem.find("_20_") >= 0:
+				eq_slot = SLOT_FACE
+				label_prefix = "Kính/Mặt"
+				sub_tab = "avatar_face"
+			else:
+				eq_slot = SLOT_CLOTH
+				label_prefix = "Trang phục"
+				sub_tab = "avatar_cloth"
+			price = 900
+		"CharDeco", "CharDecoAdj":
+			cat = UserItem.CATEGORY_DECO
+			tab_key = "deco"
+			var low_s: String = raw_rel.to_lower()
+			if low_s.ends_with("down") or low_s.ends_with("up") or low_s.ends_with("left") or low_s.ends_with("right"):
+				eq_slot = SLOT_ACCESSORY
+				label_prefix = "Cánh/Phụ kiện"
+				sub_tab = "deco_wing"
+			else:
+				eq_slot = SLOT_EFFECT
+				label_prefix = "Hào quang"
+				sub_tab = "deco_aura"
+			price = 1200
+		"BombDeco":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_BOMB
+			tab_key = "deco"
+			sub_tab = "deco_bomb"
+			label_prefix = "Bóng nước"
+			var digits: String = ""
+			for i in range(stem.length()):
+				var ch: String = stem.substr(i, 1)
+				if ch.is_valid_int():
+					digits += ch
+			bdeco = maxi(1, int(digits)) if not digits.is_empty() else 1
+			price = 1100
+		"GradeDeco", "IDDX":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_FRAME
+			tab_key = "deco"
+			sub_tab = "deco_frame"
+			label_prefix = "Khung NV"
+			price = 800
+		"LadderDeco", "Fanfare":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_FLAG
+			tab_key = "deco"
+			sub_tab = "deco_flag"
+			label_prefix = "Cờ hiệu"
+			price = 1000
+		"Slot":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_SLOT_BG
+			tab_key = "deco"
+			sub_tab = "deco_slot_bg"
+			label_prefix = "Hình nền"
+			price = 750
+		"IDDeco":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_ID_DECO
+			tab_key = "deco"
+			sub_tab = "deco_id"
+			label_prefix = "Khung tên"
+			price = 700
+		"Character":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_EMOTE
+			tab_key = "deco"
+			sub_tab = "deco_emote"
+			label_prefix = "Biểu cảm"
+			price = 500
+		"Pet":
+			cat = UserItem.CATEGORY_PET
+			eq_slot = SLOT_PET
+			tab_key = "pet"
+			sub_tab = "pet_all"
+			label_prefix = "Thú cưng"
+			price = 1800
+		"Ship":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_SHIP
+			tab_key = "deco"
+			sub_tab = "deco_ship"
+			label_prefix = "Phương tiện"
+			price = 1500
+		"MotionBlur":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_MOTION_BLUR
+			tab_key = "deco"
+			sub_tab = "deco_blur"
+			label_prefix = "Vệt chạy"
+			price = 950
+		"Item", "SItem":
+			cat = UserItem.CATEGORY_CONSUME
+			eq_slot = UserItem.SLOT_NONE
+			tab_key = "consume"
+			sub_tab = "consume_all"
+			label_prefix = "Vật phẩm"
+			price = 350
+
+	var icon_path: String = indexer.find_icon_for_stem(stem)
+	if icon_path.is_empty():
+		icon_path = "%s/%s" % [arch, raw_rel]
+	return {
+		"name_vn": "%s %s" % [label_prefix, stem],
+		"category": cat,
+		"equip_slot": eq_slot,
+		"body_group": bgroup,
+		"bomb_deco_id": bdeco,
+		"price": price,
+		"tab_key": tab_key,
+		"sub_tab_key": sub_tab,
+		"icon_path": icon_path,
+		"item_code": norm_base,
+	}
 
 
 static func get_spec(item_id: int) -> Dictionary:
@@ -233,7 +579,7 @@ static func get_spec_by_bomb_deco_id(deco_id: int) -> Dictionary:
 		"primary_color": Color(0.28, 0.72, 1.0),
 		"secondary_color": Color(0.92, 0.98, 1.0),
 		"bomb_deco_id": deco_id,
-		"explosion_tpl": "",
+		"explosion_tpl": "Bomb/BombExplosion001",
 	}
 
 
@@ -273,10 +619,14 @@ static func get_slot_vn_label(equip_slot: int) -> String:
 			return "Áo/Đồ"
 		SLOT_FACE:
 			return "Kính/Mặt"
+		SLOT_SLOT_BG:
+			return "Hình nền"
 		SLOT_EFFECT:
 			return "Hào quang"
 		SLOT_FRAME:
 			return "Khung NV"
+		SLOT_ID_DECO:
+			return "Khung tên"
 		SLOT_BOMB:
 			return "Bóng nước"
 		SLOT_FLAG:
@@ -285,6 +635,10 @@ static func get_slot_vn_label(equip_slot: int) -> String:
 			return "Pet"
 		SLOT_MOTION_BLUR:
 			return "Vệt chạy"
+		SLOT_EMOTE:
+			return "Biểu cảm"
+		SLOT_SHIP:
+			return "Phương tiện"
 		_:
 			return "Tiêu hao"
 
@@ -315,6 +669,78 @@ static func resolve_template_for_char(spec: Dictionary, char_id: int) -> String:
 	return tpl
 
 
+# Expands logical CharTEObjectTable / CosmeticRegistry templates to real unpacked sprite folder names
+# matching charte/manifest.json & emote/manifest.json (e.g. AvatarDeco/*_0LayerStatic, CharDeco/*Down).
+static func expand_sprite_candidates(tpl: String, facing: String = "Down") -> Array[String]:
+	var clean: String = tpl.replace("\\", "/").strip_edges()
+	var out: Array[String] = []
+	if clean.is_empty():
+		return out
+	var f_dir: String = facing if not facing.is_empty() else "Down"
+	var low: String = clean.to_lower()
+
+	if low.begins_with("avatardeco/"):
+		if low.ends_with("layerstatic") or low.ends_with("layeradjust"):
+			out.append(clean)
+		else:
+			out.append("%s_0LayerStatic" % clean)
+			out.append("%s_0LayerAdjust" % clean)
+			out.append("%s_1LayerStatic" % clean)
+			out.append("%s_1LayerAdjust" % clean)
+			out.append("%sLayerStatic" % clean)
+			out.append("%sLayerAdjust" % clean)
+			out.append(clean)
+		return out
+
+	if low.begins_with("chardeco/"):
+		if low.ends_with("down") or low.ends_with("up") or low.ends_with("left") or low.ends_with("right"):
+			out.append(clean)
+		else:
+			out.append(clean)
+			out.append("%s%s" % [clean, f_dir])
+			for d: String in ["Down", "Left", "Right", "Up"]:
+				var cand: String = "%s%s" % [clean, d]
+				if not out.has(cand):
+					out.append(cand)
+		return out
+
+	if low.begins_with("gradedeco/"):
+		out.append(clean)
+		if not low.ends_with("g"):
+			out.append("%sG" % clean)
+		return out
+
+	if low.begins_with("iddeco/"):
+		out.append(clean)
+		if not low.ends_with("g"):
+			out.append("%sG" % clean)
+		return out
+
+	if low.begins_with("ladderdeco/"):
+		out.append(clean)
+		if low != "ladderdeco/ladderdeco_a":
+			out.append("LadderDeco/LadderDeco_A")
+		return out
+
+	if low.begins_with("fanfare/"):
+		out.append(clean)
+		if low != "fanfare/fanfare000":
+			out.append("Fanfare/Fanfare000")
+		return out
+
+	out.append(clean)
+	return out
+
+
+static func apply_preview_item_to_loadout(base_loadout: Dictionary, item_id: int, char_id: int) -> Dictionary:
+	var preview: Dictionary = base_loadout.duplicate(true)
+	if preview.is_empty():
+		preview = build_bomber_loadout(null, char_id)
+	if item_id > 0:
+		_apply_spec_to_loadout(preview, item_id, char_id)
+	return preview
+
+
 static func format_item_badge(item_id: int, equip_slot: int) -> String:
 	var spec: Dictionary = get_spec(item_id)
 	var slot_txt: String = get_slot_vn_label(equip_slot)
@@ -335,7 +761,9 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 		"cloth": {},
 		"accessory": {},
 		"effect": {},
+		"slot_bg": {},
 		"frame": {},
+		"id_deco": {},
 		"flag": {},
 		"motion_blur": {},
 		"blur_type": GOMotionBlur.BLUR_NONE,
@@ -381,7 +809,9 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 		"cloth": {},
 		"accessory": {},
 		"effect": {},
+		"slot_bg": {},
 		"frame": {},
+		"id_deco": {},
 		"flag": {},
 		"motion_blur": {},
 		"blur_type": GOMotionBlur.BLUR_NONE,
@@ -428,8 +858,12 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["accessory"] = spec
 		KIND_CHAR_DECO_AURA:
 			out["effect"] = spec
+		KIND_SLOT_BG:
+			out["slot_bg"] = spec
 		KIND_FRAME:
 			out["frame"] = spec
+		KIND_ID_DECO:
+			out["id_deco"] = spec
 		KIND_FLAG:
 			out["flag"] = spec
 		KIND_MOTION_BLUR:
@@ -443,11 +877,15 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["bomb_spec"] = spec
 		KIND_PET:
 			out["pet_id"] = item_id
+		KIND_EMOTE:
+			out["emote"] = spec
+		KIND_SHIP:
+			out["ship"] = spec
 
 
 static func count_active_cosmetics(loadout: Dictionary) -> int:
 	var n: int = 0
-	for k in ["head", "face", "cloth", "accessory", "effect", "frame", "flag", "motion_blur"]:
+	for k in ["head", "face", "cloth", "accessory", "effect", "slot_bg", "frame", "id_deco", "flag", "motion_blur", "emote", "ship"]:
 		if not (loadout.get(k, {}) as Dictionary).is_empty():
 			n += 1
 	if int(loadout.get("bomb_deco_id", 0)) > 0:
