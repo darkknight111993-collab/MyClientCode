@@ -1,4 +1,4 @@
-Timestamp: Sun 12/13/2026 20:26:26.10 
+Timestamp: Mon 12/14/2026 19:28:47.89 
 Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
 Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
  
@@ -17,13 +17,87 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
 [92m[ DONE ][39m [1mfirst_scan_filesystem[22m
 [0m
-[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (6 steps)[39m[0m
-[   0% ] [90m[1mupdate_scripts_classes[22m | TestInventoryAvatarPet[39m[0m
-[  14% ] [90m[1mupdate_scripts_classes[22m | TestThreePhasesE2E[39m[0m
-[  28% ] [90m[1mupdate_scripts_classes[22m | GameStageView[39m[0m
-[  42% ] [90m[1mupdate_scripts_classes[22m | MetaOverlayUI[39m[0m
-[  57% ] [90m[1mupdate_scripts_classes[22m | ProfilePartySystemDlgView[39m[0m
-[  71% ] [90m[1mupdate_scripts_classes[22m | CAStageBaseView[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (80 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | GOAIBattleBomber[39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | GOCAHeroGameBomber[39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | GORPGBomber[39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | GOCaptainBomber[39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | GOCloverBomber[39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | GOHedgehogBomber[39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | GOHiddenCatchBomber[39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | GOHiddenCatchBombPointEffect[39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | GOIamBossBomber[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | GOMonGameBomber[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | GOMonSeason2Bomber[39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | GOOlympicShootingBomber[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | GOShopBomber[39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | GOSnowBallBomber[39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | GOSnowBearBomber[39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | GOStageClearBomber[39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | GOSurvivalBomber[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | GOTimebombBomber[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | GOTutorialBomber[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | GOZombieBomber[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | ShopActionBomberUseSpring[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | GOAIBomber[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | GOBomber[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | GOMotionBlur[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | IamBossComponent[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | ZombieComponent[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | CosmeticRegistry[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | MatchController[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | TestBomberManifestWiring[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | TestUIFramework[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | GOBomberView[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | CAOrigUI[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | GameStageView[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | MetaOverlayUI[39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | StageFlowUI[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | CoupleDlgView[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | EventNaviWndView[39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | GuildWndView[39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | MinigameCareDlgView[39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | ProfilePartySystemDlgView[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | QuestTitleWndView[39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | RankingLadderWndView[39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | SocialChatFriendDlgView[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | UtilityAdminMinigameDlgView[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | GameStageHudView[39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | RpgSkillBarView[39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | LobbySquareView[39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | LobbyStageView[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | LoginFindPasswordDlgView[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | LoginRegisterDlgView[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | LoginSecurityDlgView[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | MapSelectDlgView[39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | PrepareStageView[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | CASlotViewerView[39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | GameResultDlgView[39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | HiddenCatchStageView[39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | RpgModeViews[39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | GameOptionDlgView[39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | GuideTutorialDlgView[39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | SelectServerStageView[39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | ExchangeAndScrollViews[39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | InventoryWndView[39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | MagicBoxAndRewardDlgView[39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | PetAndCompanionWndView[39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | ShopBuyPresentDlgView[39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | ShopSpecialMarketDlgView[39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | ShopStageView[39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | LoginStageView[39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | CACtrlChatEdit[39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | CACtrlEdit[39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | CACtrlGlobalBar[39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | CACtrlImage[39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | CACtrlLabel[39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | CACtrlMsgView[39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | CACtrlMultiEdit[39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | CACtrlPaginator[39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | CACtrlScrollBar[39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | CAUISkinRegistry[39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | CatalogDB[39m[0m
 [92m[ DONE ][39m [1mupdate_scripts_classes[22m
 [0m
 [   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (8 steps)[39m[0m
@@ -43,6 +117,40 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [92m[ DONE ][39m [1mloading_editor_layout[22m
 [0m
 
+--- STDERR ---
+SCRIPT ERROR: Parse Error: Identifier "eff_spd" not declared in the current scope.
+   at: GDScript::reload (res://sim/bomber/go_bomber.gd:747)
+SCRIPT ERROR: Parse Error: Could not resolve class "GOGameBomber".
+   at: GDScript::reload (res://sim/bomb/go_zombie_bomber.gd:3)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/modes/zombie_component.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/runtime/stage_router.gd:0)
+SCRIPT ERROR: Parse Error: Expression is of type "String" so it can't be of type "Dictionary".
+   at: GDScript::reload (res://view/stage/lobby/lobby_stage_view.gd:903)
+SCRIPT ERROR: Parse Error: Invalid cast. Cannot convert from "String" to "Dictionary".
+   at: GDScript::reload (res://view/stage/lobby/lobby_stage_view.gd:904)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/guild_wnd_view.gd:78)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/ranking_ladder_wnd_view.gd:75)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/quest_title_wnd_view.gd:70)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/event_navi_wnd_view.gd:77)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/minigame_care_dlg_view.gd:75)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/utility_admin_minigame_dlg_view.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/stage_flow_ui.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/main.gd:0)
+ERROR: Failed to load script "res://view/runtime/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+
 [EXIT_CODE] 1. Headless Import (.godot cache) => 0
 
 ========================================
@@ -61,7 +169,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [SMOKE][STEP 1] Login -> STAGE_SELECT_SERVER
 [SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
 [SMOKE][STEP 2] Select Server -> STAGE_LOBBY & CreateRoom Modal
-[SMOKE][PASS] Transitioned to STAGE_LOBBY
+[SMOKE][FAIL] Failed channel select -> STAGE_LOBBY (stage=2)
 [SMOKE][PASS] CreateRoom modal opens
 [SMOKE][PASS] CreateRoom modal closes
 [SMOKE][STEP 3] Lobby -> STAGE_PREPARE & Modes + Map Modal
@@ -86,15 +194,180 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [SMOKE][PASS] Match stepped 50 ticks without crash
 [SMOKE][STEP 7] Back to Lobby + Additional StageRouter Stages
 [SMOKE][PASS] All secondary stages + ShopStageNew entered cleanly
-[SMOKE] === SUMMARY: passed=16 failed=2 elapsed_ms=5338 ===
+[SMOKE] === SUMMARY: passed=15 failed=3 elapsed_ms=13071 ===
 
 --- STDERR ---
+SCRIPT ERROR: Parse Error: Identifier "eff_spd" not declared in the current scope.
+   at: GDScript::reload (res://sim/bomber/go_bomber.gd:747)
+SCRIPT ERROR: Parse Error: Could not resolve class "GOGameBomber".
+   at: GDScript::reload (res://sim/bomb/go_zombie_bomber.gd:3)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/modes/zombie_component.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/smoke_screen_walk.gd:0)
+ERROR: Failed to load script "res://tests/smoke_screen_walk.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Expression is of type "String" so it can't be of type "Dictionary".
+   at: GDScript::reload (res://view/stage/lobby/lobby_stage_view.gd:903)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Invalid cast. Cannot convert from "String" to "Dictionary".
+   at: GDScript::reload (res://view/stage/lobby/lobby_stage_view.gd:904)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/guild_wnd_view.gd:78)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/ranking_ladder_wnd_view.gd:75)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/quest_title_wnd_view.gd:70)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/event_navi_wnd_view.gd:77)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/minigame_care_dlg_view.gd:75)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
+   at: GDScript::reload (res://view/social/utility_admin_minigame_dlg_view.gd:67)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/stage_flow_ui.gd:0)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/main.gd:0)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+ERROR: Failed to load script "res://view/runtime/main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/smoke_screen_walk.gd:21)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: StageFlowUI._build_lobby_screen (res://view/runtime/stage_flow_ui.gd:539)
+   GDScript backtrace (most recent call first):
+       [0] _build_lobby_screen (res://view/runtime/stage_flow_ui.gd:539)
+       [1] _ready (res://view/runtime/stage_flow_ui.gd:211)
+       [2] _ready (res://view/runtime/main.gd:69)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://view/stage/lobby/lobby_square_view.gd:47)
+       [1] _build_lobby_square_screen (res://view/runtime/stage_flow_ui.gd:571)
+       [2] _ready (res://view/runtime/stage_flow_ui.gd:212)
+       [3] _ready (res://view/runtime/main.gd:69)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://view/stage/lobby/lobby_square_view.gd:47)
+       [1] _build_lobby_square_screen (res://view/runtime/stage_flow_ui.gd:571)
+       [2] _ready (res://view/runtime/stage_flow_ui.gd:212)
+       [3] _ready (res://view/runtime/main.gd:69)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOLobbySquareBomber._init (res://sim/bomber/go_square_bomber.gd:23)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_square_bomber.gd:23)
+       [1] _init (res://sim/bomb/go_lobby_square_bomber.gd:16)
+       [2] _init (res://view/stage/lobby/lobby_square_view.gd:47)
+       [3] _build_lobby_square_screen (res://view/runtime/stage_flow_ui.gd:571)
+       [4] _ready (res://view/runtime/stage_flow_ui.gd:212)
+       [5] _ready (res://view/runtime/main.gd:69)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/ui/shop_play_wnd.gd:15)
+       [1] _init (res://sim/ui/shop_stage_new.gd:19)
+       [2] _init (res://view/stage/shop/shop_stage_view.gd:82)
+       [3] _build_shop_stage_screen (res://view/runtime/stage_flow_ui.gd:594)
+       [4] _ready (res://view/runtime/stage_flow_ui.gd:213)
+       [5] _ready (res://view/runtime/main.gd:69)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/ui/shop_play_wnd.gd:15)
+       [1] _init (res://sim/ui/shop_stage_new.gd:19)
+       [2] _init (res://view/stage/shop/shop_stage_view.gd:82)
+       [3] _build_shop_stage_screen (res://view/runtime/stage_flow_ui.gd:594)
+       [4] _ready (res://view/runtime/stage_flow_ui.gd:213)
+       [5] _ready (res://view/runtime/main.gd:69)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: StageFlowUI._build_feature_modal_hub (res://view/runtime/stage_flow_ui.gd:2374)
+   GDScript backtrace (most recent call first):
+       [0] _build_feature_modal_hub (res://view/runtime/stage_flow_ui.gd:2374)
+       [1] _ready (res://view/runtime/stage_flow_ui.gd:218)
+       [2] _ready (res://view/runtime/main.gd:69)
+SCRIPT ERROR: Invalid access to property or key 'my_player' on a base object of type 'RefCounted (AppContext)'.
+   at: SelectServerStageView._apply_recommended_channel (res://view/stage/server/select_server_stage_view.gd:529)
+   GDScript backtrace (most recent call first):
+       [0] _apply_recommended_channel (res://view/stage/server/select_server_stage_view.gd:529)
+       [1] refresh_assets (res://view/stage/server/select_server_stage_view.gd:519)
+       [2] bind_runtime (res://view/runtime/stage_flow_ui.gd:243)
+       [3] _ready (res://view/runtime/main.gd:70)
+SCRIPT ERROR: Invalid call. Nonexistent function 'apply_cosmetic_loadout' in base 'RefCounted (GOLobbySquareBomber)'.
+   at: LobbySquareView._sync_square_bomber_from_ctx (res://view/stage/lobby/lobby_square_view.gd:108)
+   GDScript backtrace (most recent call first):
+       [0] _sync_square_bomber_from_ctx (res://view/stage/lobby/lobby_square_view.gd:108)
+       [1] refresh_assets (res://view/stage/lobby/lobby_square_view.gd:96)
+       [2] bind_runtime (res://view/runtime/stage_flow_ui.gd:249)
+       [3] _ready (res://view/runtime/main.gd:70)
+SCRIPT ERROR: Invalid call. Nonexistent function 'apply_cosmetic_loadout' in base 'RefCounted (GOShopBomber)'.
+   at: ShopStageView._bind_shop_preview_bomber (res://view/stage/shop/shop_stage_view.gd:135)
+   GDScript backtrace (most recent call first):
+       [0] _bind_shop_preview_bomber (res://view/stage/shop/shop_stage_view.gd:135)
+       [1] bind_context (res://view/stage/shop/shop_stage_view.gd:119)
+       [2] bind_runtime (res://view/runtime/stage_flow_ui.gd:251)
+       [3] _ready (res://view/runtime/main.gd:70)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+   at: _set_size (scene/gui/control.cpp:1519)
+   GDScript backtrace (most recent call first):
+       [0] _sync_geometry (res://view/ui/ca_ctrl_image.gd:105)
+       [1] bind_image (res://view/ui/ca_ctrl_image.gd:47)
+       [2] bind_sprite (res://view/ui/ca_ctrl_image.gd:65)
+       [3] _refresh_board_images (res://view/stage/result/hidden_catch_stage_view.gd:112)
+       [4] bind_context (res://view/stage/result/hidden_catch_stage_view.gd:76)
+       [5] bind_runtime (res://view/runtime/stage_flow_ui.gd:253)
+       [6] _ready (res://view/runtime/main.gd:70)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+   at: _set_size (scene/gui/control.cpp:1519)
+   GDScript backtrace (most recent call first):
+       [0] _sync_geometry (res://view/ui/ca_ctrl_image.gd:105)
+       [1] bind_image (res://view/ui/ca_ctrl_image.gd:47)
+       [2] bind_sprite (res://view/ui/ca_ctrl_image.gd:65)
+       [3] _refresh_board_images (res://view/stage/result/hidden_catch_stage_view.gd:112)
+       [4] bind_context (res://view/stage/result/hidden_catch_stage_view.gd:76)
+       [5] bind_runtime (res://view/runtime/stage_flow_ui.gd:253)
+       [6] _ready (res://view/runtime/main.gd:70)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: MetaOverlayUI._build_sub_dialogs (res://view/runtime/meta_overlay_ui.gd:996)
+   GDScript backtrace (most recent call first):
+       [0] _build_sub_dialogs (res://view/runtime/meta_overlay_ui.gd:996)
+       [1] _ready (res://view/runtime/meta_overlay_ui.gd:117)
+       [2] _ready (res://view/runtime/main.gd:76)
 ERROR: [SMOKE][FAIL] Failed login -> STAGE_SELECT_SERVER (stage=0)
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _fail (res://tests/smoke_screen_walk.gd:62)
        [1] _check (res://tests/smoke_screen_walk.gd:70)
        [2] _run_step (res://tests/smoke_screen_walk.gd:99)
+       [3] _process (res://tests/smoke_screen_walk.gd:49)
+ERROR: [SMOKE][FAIL] Failed channel select -> STAGE_LOBBY (stage=2)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/smoke_screen_walk.gd:62)
+       [1] _check (res://tests/smoke_screen_walk.gd:70)
+       [2] _run_step (res://tests/smoke_screen_walk.gd:109)
        [3] _process (res://tests/smoke_screen_walk.gd:49)
 WARNING: Invalid comment in Ogg Vorbis file "", should contain '=': "Sony Ogg Vorbis 1.0 Final".
    at: maybe_update_info (modules/vorbis/audio_stream_ogg_vorbis.cpp:473)
@@ -111,10 +384,106 @@ ERROR: [SMOKE][FAIL] Shop search 'Vệt Cầu Vồng' returned 0 items
        [1] _check (res://tests/smoke_screen_walk.gd:70)
        [2] _run_step (res://tests/smoke_screen_walk.gd:158)
        [3] _process (res://tests/smoke_screen_walk.gd:49)
-WARNING: 118 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 26 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] _start_selected_match (res://view/runtime/main.gd:266)
+       [6] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2194)
+       [7] _run_step (res://tests/smoke_screen_walk.gd:187)
+       [8] _process (res://tests/smoke_screen_walk.gd:49)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] _start_selected_match (res://view/runtime/main.gd:266)
+       [6] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2194)
+       [7] _run_step (res://tests/smoke_screen_walk.gd:187)
+       [8] _process (res://tests/smoke_screen_walk.gd:49)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] _start_selected_match (res://view/runtime/main.gd:266)
+       [7] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2194)
+       [8] _run_step (res://tests/smoke_screen_walk.gd:187)
+       [9] _process (res://tests/smoke_screen_walk.gd:49)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] _start_selected_match (res://view/runtime/main.gd:266)
+       [5] _on_start_match_pressed (res://view/runtime/stage_flow_ui.gd:2194)
+       [6] _run_step (res://tests/smoke_screen_walk.gd:187)
+       [7] _process (res://tests/smoke_screen_walk.gd:49)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/ui/shop_play_wnd.gd:15)
+       [1] _init (res://sim/ui/shop_stage_new.gd:19)
+       [2] enter_shop_stage (res://sim/runtime/stage_router.gd:106)
+       [3] _run_step (res://tests/smoke_screen_walk.gd:229)
+       [4] _process (res://tests/smoke_screen_walk.gd:49)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/ui/shop_play_wnd.gd:15)
+       [1] _init (res://sim/ui/shop_stage_new.gd:19)
+       [2] enter_shop_stage (res://sim/runtime/stage_router.gd:106)
+       [3] _run_step (res://tests/smoke_screen_walk.gd:229)
+       [4] _process (res://tests/smoke_screen_walk.gd:49)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get' in base 'Nil'.
+   at: GOShopBomber.update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+   GDScript backtrace (most recent call first):
+       [0] update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+       [1] update (res://sim/ui/shop_play_wnd.gd:36)
+       [2] _process (res://view/stage/shop/shop_stage_view.gd:152)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get' in base 'Nil'.
+   at: GOShopBomber.update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+   GDScript backtrace (most recent call first):
+       [0] update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+       [1] update (res://sim/ui/shop_play_wnd.gd:36)
+       [2] _process (res://view/stage/shop/shop_stage_view.gd:152)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get' in base 'Nil'.
+   at: GOShopBomber.update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+   GDScript backtrace (most recent call first):
+       [0] update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+       [1] update (res://sim/ui/shop_play_wnd.gd:36)
+       [2] _process (res://view/stage/shop/shop_stage_view.gd:152)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get' in base 'Nil'.
+   at: GOShopBomber.update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+   GDScript backtrace (most recent call first):
+       [0] update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+       [1] update (res://sim/ui/shop_play_wnd.gd:36)
+       [2] _process (res://view/stage/shop/shop_stage_view.gd:152)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get' in base 'Nil'.
+   at: GOShopBomber.update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+   GDScript backtrace (most recent call first):
+       [0] update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+       [1] update (res://sim/ui/shop_play_wnd.gd:36)
+       [2] _process (res://view/stage/shop/shop_stage_view.gd:152)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get' in base 'Nil'.
+   at: GOShopBomber.update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+   GDScript backtrace (most recent call first):
+       [0] update_actions (res://sim/bomb/go_shop_bomber.gd:113)
+       [1] update (res://sim/ui/shop_play_wnd.gd:36)
+       [2] _process (res://view/stage/shop/shop_stage_view.gd:152)
 
 [EXIT_CODE] 2. Smoke Screen Walk (res://tests/smoke_screen_walk.gd) => 1
 
@@ -136,12 +505,54 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [PASS] TestRuntimeVerticalSlice
 [PASS] TestAIGoalsAndBattle
 [PASS] TestHudAndBattleFx
-[PASS] TestMonstersBossesAndSkills
-[PASS] TestSpecialGameModes
-[PASS] TestInventoryAvatarPet
+[FAIL] AttackMonCollider kills on contact
+[FAIL] IceMonCollider freezes on contact
+[FAIL] NpcTrigger fires once on proximity
+[FAIL] GONpcIceMon creates GOIceBubble
+[FAIL] GOAINpcBasicMon steers toward player via AIMonsterAdapter
+[FAIL] RPGSkillChargeDash activates
+[FAIL] RPGSkillConfuse debuffs target
+[FAIL] RPGSkillDefenseUp grants shield
+[FAIL] RPGSkillDodge grants invulnerability
+[FAIL] RPGSkillPowerUp grants power_up
+[FAIL] RPGSkillBigSnowBall launches missile
+[FAIL] SkillCharacter spends SP and activates GOSkillContinueEffect
+[FAIL] SkillCharacter regenerates SP
+[FAIL] Seed zombie slot should be slot 1 only
+[FAIL] Zombie display counts should be 1 vs 1
+[FAIL] Seed zombie FX should trigger on host
+[FAIL] IamBoss HUD should show 5 HP and 2 survivors
+[FAIL] Converting human to infectee should reduce survivors to 1
+[FAIL] Boss should die after taking remaining 2 damage
+[FAIL] Both captains alive should continue
+[FAIL] Capturing target rabbit should win
+[FAIL] Rabbit HUD should reflect capture
+[FAIL] MatchController should spawn equipped local pet with follow AI
+[FAIL] MatchController should attach equipped deco follower
+[FAIL] NiddlePlus privilege should auto-populate needles into match belt
+[FAIL] ResurrectionTicket privilege should auto-populate resurrection into match belt
+[FAIL] RescueCoinPlus privilege should auto-populate rescue coin into match belt
+[FAIL] Premium privilege should auto-populate starter shield into match belt
+[FAIL] Purchased shop Trap consumable (ID 10000+) should auto-populate match belt
 [PASS] TestLobbyLadderSquare
 [PASS] TestGuildQuestSocial
-[PASS] TestThreePhasesE2E
+[FAIL] Phase 1 spawns P1 + 1 bot
+[FAIL] Phase 1 bomb placed via InputMan
+[FAIL] Phase 1 VK_Q skill consumes SP
+[FAIL] Phase 1 bomb blast destroys box
+[FAIL] Phase 3 equipped pet spawned in match
+[FAIL] Phase 3 Monster PvE finishes when all monsters die
+[FAIL] Phase 3 Monster PvE grants Victory
+[FAIL] Blast flames bind Flame/Flame objecttable template
+[FAIL] Dropped field items spawn GOItem with template_name
+[FAIL] Local pet binds Pet/Pet_001 template
+[FAIL] PvP spawns player + 2 bots
+[FAIL] AI Battle win triggers RESULT_WIN
+[FAIL] AI Battle win opens DlgAIBattleResult
+[FAIL] Movable box vacated source cell (2,2)
+[FAIL] Movable box moved into destination cell (3,2)
+[FAIL] MatchController emits box move event for GameStageView
+[FAIL] 1P mode spawns AI bot in slot 1
 [PASS] TestSpecialTiles
 [PASS] TestGOTile
 [PASS] TestGOTileFixed
@@ -174,32 +585,1376 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [PASS] TestGOEffectEatItem
 [PASS] TestGOEffectHPRecover
 [PASS] TestGOEffectPowerUp
-[PASS] TestIBomberExternalContext
-[PASS] TestBomberAttr
-[PASS] TestBomberAttrEvent
-[PASS] TestBomberExternalContextFC
-[PASS] TestBomberExternalContextPreview
-[PASS] TestGOBomberEffect
-[PASS] TestGOBomberIconEffect
-[PASS] TestGOMotionBlur
-[PASS] TestGOBomberBase
-[PASS] TestGOCharacter
-[PASS] TestGOBomber
-[PASS] TestGOGameBomber
-[PASS] TestGOAIBomber
-[PASS] TestGOCloneBomber
-[PASS] TestGOSquareBomber
 [PASS] TestBombCoreAndSkills
 [PASS] TestBombModesAndBombers
 [PASS] TestStageScreens
 [PASS] TestUIFramework
 
 --- STDERR ---
-WARNING: 3461 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+SCRIPT ERROR: Parse Error: Identifier "eff_spd" not declared in the current scope.
+   at: GDScript::reload (res://sim/bomber/go_bomber.gd:747)
+SCRIPT ERROR: Parse Error: Could not resolve class "GOGameBomber".
+   at: GDScript::reload (res://sim/bomb/go_zombie_bomber.gd:3)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/modes/zombie_component.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/runtime/match_controller.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://sim/runtime/stage_router.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/runtime/test_runtime_vertical_slice.gd:0)
+SCRIPT ERROR: Parse Error: Too few arguments for "square_move()" call. Expected at least 2 but received 1.
+   at: GDScript::reload (res://tests/bomber/test_bomber_manifest_wiring.gd:179)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/run_tests.gd:0)
+ERROR: Failed to load script "res://tests/run_tests.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: _bomber_suites (res://tests/run_tests.gd:94)
+   GDScript backtrace (most recent call first):
+       [0] _bomber_suites (res://tests/run_tests.gd:94)
+       [1] _init (res://tests/run_tests.gd:120)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] run (res://tests/runtime/test_runtime_vertical_slice.gd:54)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] run (res://tests/runtime/test_runtime_vertical_slice.gd:54)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] run (res://tests/runtime/test_runtime_vertical_slice.gd:54)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get_grid_cell' in base 'Nil'.
+   at: TestRuntimeVerticalSlice.run (res://tests/runtime/test_runtime_vertical_slice.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/runtime/test_runtime_vertical_slice.gd:72)
+       [1] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestAIGoalsAndBattle._make_bomber (res://tests/ai/test_ai_goals_and_battle.gd:62)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/ai/test_ai_goals_and_battle.gd:62)
+       [1] run (res://tests/ai/test_ai_goals_and_battle.gd:83)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestAIGoalsAndBattle._make_bomber (res://tests/ai/test_ai_goals_and_battle.gd:62)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/ai/test_ai_goals_and_battle.gd:62)
+       [1] run (res://tests/ai/test_ai_goals_and_battle.gd:84)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestAIGoalsAndBattle._make_bomber (res://tests/ai/test_ai_goals_and_battle.gd:62)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/ai/test_ai_goals_and_battle.gd:62)
+       [1] run (res://tests/ai/test_ai_goals_and_battle.gd:85)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid assignment of property or key 'trap_bubble_state' with value of type 'int' on a base object of type 'Nil'.
+   at: TestAIGoalsAndBattle.run (res://tests/ai/test_ai_goals_and_battle.gd:111)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/ai/test_ai_goals_and_battle.gd:111)
+       [1] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestHudAndBattleFx._make_bomber (res://tests/hud/test_hud_and_battle_fx.gd:69)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/hud/test_hud_and_battle_fx.gd:69)
+       [1] run (res://tests/hud/test_hud_and_battle_fx.gd:85)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestHudAndBattleFx._make_bomber (res://tests/hud/test_hud_and_battle_fx.gd:69)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/hud/test_hud_and_battle_fx.gd:69)
+       [1] run (res://tests/hud/test_hud_and_battle_fx.gd:86)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid access to property or key 'team_color' on a base object of type 'Nil'.
+   at: TestHudAndBattleFx.run (res://tests/hud/test_hud_and_battle_fx.gd:91)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/hud/test_hud_and_battle_fx.gd:91)
+       [1] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestMonstersBossesAndSkills._make_bomber (res://tests/monster/test_monsters_bosses_and_skills.gd:71)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/monster/test_monsters_bosses_and_skills.gd:71)
+       [1] run (res://tests/monster/test_monsters_bosses_and_skills.gd:87)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestMonstersBossesAndSkills._make_bomber (res://tests/monster/test_monsters_bosses_and_skills.gd:71)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/monster/test_monsters_bosses_and_skills.gd:71)
+       [1] run (res://tests/monster/test_monsters_bosses_and_skills.gd:88)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: [FAIL] AttackMonCollider kills on contact
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] IceMonCollider freezes on contact
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] NpcTrigger fires once on proximity
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] GONpcIceMon creates GOIceBubble
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] GOAINpcBasicMon steers toward player via AIMonsterAdapter
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] RPGSkillChargeDash activates
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] RPGSkillConfuse debuffs target
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] RPGSkillDefenseUp grants shield
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] RPGSkillDodge grants invulnerability
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] RPGSkillPowerUp grants power_up
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] RPGSkillBigSnowBall launches missile
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] SkillCharacter spends SP and activates GOSkillContinueEffect
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] SkillCharacter regenerates SP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_zombie_mode (res://tests/modes/test_special_game_modes.gd:87)
+       [2] run (res://tests/modes/test_special_game_modes.gd:269)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_zombie_mode (res://tests/modes/test_special_game_modes.gd:88)
+       [2] run (res://tests/modes/test_special_game_modes.gd:269)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'clamp_pos_and_set_bound' in base 'Nil'.
+   at: TestSpecialGameModes._test_zombie_mode (res://tests/modes/test_special_game_modes.gd:105)
+   GDScript backtrace (most recent call first):
+       [0] _test_zombie_mode (res://tests/modes/test_special_game_modes.gd:105)
+       [1] run (res://tests/modes/test_special_game_modes.gd:269)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_iam_boss_mode (res://tests/modes/test_special_game_modes.gd:118)
+       [2] run (res://tests/modes/test_special_game_modes.gd:270)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_iam_boss_mode (res://tests/modes/test_special_game_modes.gd:119)
+       [2] run (res://tests/modes/test_special_game_modes.gd:270)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_iam_boss_mode (res://tests/modes/test_special_game_modes.gd:120)
+       [2] run (res://tests/modes/test_special_game_modes.gd:270)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_captain_flag_survival_hedgehog (res://tests/modes/test_special_game_modes.gd:161)
+       [2] run (res://tests/modes/test_special_game_modes.gd:272)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_captain_flag_survival_hedgehog (res://tests/modes/test_special_game_modes.gd:162)
+       [2] run (res://tests/modes/test_special_game_modes.gd:272)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid access to property or key 'is_dead' on a base object of type 'Nil'.
+   at: CaptainComponent.evaluate_captains (res://sim/modes/captain_component.gd:31)
+   GDScript backtrace (most recent call first):
+       [0] evaluate_captains (res://sim/modes/captain_component.gd:31)
+       [1] _test_captain_flag_survival_hedgehog (res://tests/modes/test_special_game_modes.gd:168)
+       [2] run (res://tests/modes/test_special_game_modes.gd:272)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid assignment of property or key 'is_dead' with value of type 'bool' on a base object of type 'Nil'.
+   at: TestSpecialGameModes._test_captain_flag_survival_hedgehog (res://tests/modes/test_special_game_modes.gd:169)
+   GDScript backtrace (most recent call first):
+       [0] _test_captain_flag_survival_hedgehog (res://tests/modes/test_special_game_modes.gd:169)
+       [1] run (res://tests/modes/test_special_game_modes.gd:272)
+       [2] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestSpecialGameModes._make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+   GDScript backtrace (most recent call first):
+       [0] _make_bomber (res://tests/modes/test_special_game_modes.gd:72)
+       [1] _test_bula_clover_kart_rabbit_wriggle (res://tests/modes/test_special_game_modes.gd:204)
+       [2] run (res://tests/modes/test_special_game_modes.gd:273)
+       [3] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3308)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_confused_fight_and_match_controller (res://tests/modes/test_special_game_modes.gd:257)
+       [4] run (res://tests/modes/test_special_game_modes.gd:274)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOHedgehogBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_hedgehog_bomber.gd:18)
+       [2] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3308)
+       [3] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [4] load_map (res://sim/runtime/match_controller.gd:355)
+       [5] _test_confused_fight_and_match_controller (res://tests/modes/test_special_game_modes.gd:257)
+       [6] run (res://tests/modes/test_special_game_modes.gd:274)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOHedgehogBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_confused_fight_and_match_controller (res://tests/modes/test_special_game_modes.gd:257)
+       [3] run (res://tests/modes/test_special_game_modes.gd:274)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[Dictionary]')
+   at: TestSpecialGameModes._test_confused_fight_and_match_controller (res://tests/modes/test_special_game_modes.gd:258)
+   GDScript backtrace (most recent call first):
+       [0] _test_confused_fight_and_match_controller (res://tests/modes/test_special_game_modes.gd:258)
+       [1] run (res://tests/modes/test_special_game_modes.gd:274)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: [FAIL] Seed zombie slot should be slot 1 only
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Zombie display counts should be 1 vs 1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Seed zombie FX should trigger on host
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] IamBoss HUD should show 5 HP and 2 survivors
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Converting human to infectee should reduce survivors to 1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Boss should die after taking remaining 2 damage
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Both captains alive should continue
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Capturing target rabbit should win
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Rabbit HUD should reflect capture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestInventoryAvatarPet._test_avatar_and_decorators (res://tests/meta/test_inventory_avatar_pet.gd:158)
+   GDScript backtrace (most recent call first):
+       [0] _test_avatar_and_decorators (res://tests/meta/test_inventory_avatar_pet.gd:158)
+       [1] run (res://tests/meta/test_inventory_avatar_pet.gd:313)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_pet_ai_effects_and_runtime (res://tests/meta/test_inventory_avatar_pet.gd:197)
+       [4] run (res://tests/meta/test_inventory_avatar_pet.gd:314)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_pet_ai_effects_and_runtime (res://tests/meta/test_inventory_avatar_pet.gd:197)
+       [5] run (res://tests/meta/test_inventory_avatar_pet.gd:314)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_pet_ai_effects_and_runtime (res://tests/meta/test_inventory_avatar_pet.gd:197)
+       [3] run (res://tests/meta/test_inventory_avatar_pet.gd:314)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestInventoryAvatarPet._test_pet_ai_effects_and_runtime (res://tests/meta/test_inventory_avatar_pet.gd:203)
+   GDScript backtrace (most recent call first):
+       [0] _test_pet_ai_effects_and_runtime (res://tests/meta/test_inventory_avatar_pet.gd:203)
+       [1] run (res://tests/meta/test_inventory_avatar_pet.gd:314)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_privileges_and_shop_consumables_in_match (res://tests/meta/test_inventory_avatar_pet.gd:290)
+       [4] run (res://tests/meta/test_inventory_avatar_pet.gd:316)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_privileges_and_shop_consumables_in_match (res://tests/meta/test_inventory_avatar_pet.gd:290)
+       [5] run (res://tests/meta/test_inventory_avatar_pet.gd:316)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_privileges_and_shop_consumables_in_match (res://tests/meta/test_inventory_avatar_pet.gd:290)
+       [3] run (res://tests/meta/test_inventory_avatar_pet.gd:316)
+       [4] _init (res://tests/run_tests.gd:126)
+ERROR: [FAIL] MatchController should spawn equipped local pet with follow AI
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] MatchController should attach equipped deco follower
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] NiddlePlus privilege should auto-populate needles into match belt
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] ResurrectionTicket privilege should auto-populate resurrection into match belt
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] RescueCoinPlus privilege should auto-populate rescue coin into match belt
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Premium privilege should auto-populate starter shield into match belt
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Purchased shop Trap consumable (ID 10000+) should auto-populate match belt
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_ladder_square_and_runtime (res://tests/meta/test_lobby_ladder_square.gd:170)
+       [4] run (res://tests/meta/test_lobby_ladder_square.gd:197)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_ladder_square_and_runtime (res://tests/meta/test_lobby_ladder_square.gd:170)
+       [5] run (res://tests/meta/test_lobby_ladder_square.gd:197)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_ladder_square_and_runtime (res://tests/meta/test_lobby_ladder_square.gd:170)
+       [3] run (res://tests/meta/test_lobby_ladder_square.gd:197)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '1' (on base: 'Array[RefCounted]')
+   at: TestLobbyLadderSquare._test_ladder_square_and_runtime (res://tests/meta/test_lobby_ladder_square.gd:171)
+   GDScript backtrace (most recent call first):
+       [0] _test_ladder_square_and_runtime (res://tests/meta/test_lobby_ladder_square.gd:171)
+       [1] run (res://tests/meta/test_lobby_ladder_square.gd:197)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_social_chat_progression_and_runtime (res://tests/meta/test_guild_quest_social.gd:199)
+       [4] run (res://tests/meta/test_guild_quest_social.gd:212)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_social_chat_progression_and_runtime (res://tests/meta/test_guild_quest_social.gd:199)
+       [5] run (res://tests/meta/test_guild_quest_social.gd:212)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_social_chat_progression_and_runtime (res://tests/meta/test_guild_quest_social.gd:199)
+       [3] run (res://tests/meta/test_guild_quest_social.gd:212)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '1' (on base: 'Array[RefCounted]')
+   at: TestGuildQuestSocial._test_social_chat_progression_and_runtime (res://tests/meta/test_guild_quest_social.gd:200)
+   GDScript backtrace (most recent call first):
+       [0] _test_social_chat_progression_and_runtime (res://tests/meta/test_guild_quest_social.gd:200)
+       [1] run (res://tests/meta/test_guild_quest_social.gd:212)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] test_phase1_vertical_slice_and_skill (res://tests/runtime/test_three_phases_e2e.gd:44)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:992)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] test_phase1_vertical_slice_and_skill (res://tests/runtime/test_three_phases_e2e.gd:44)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:992)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] test_phase1_vertical_slice_and_skill (res://tests/runtime/test_three_phases_e2e.gd:44)
+       [4] run (res://tests/runtime/test_three_phases_e2e.gd:992)
+       [5] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:101)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:993)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:101)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:993)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:101)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:993)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:103)
+   GDScript backtrace (most recent call first):
+       [0] test_phase2_full_stage_flow (res://tests/runtime/test_three_phases_e2e.gd:103)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:993)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:124)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOMonGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_mon_game_bomber.gd:16)
+       [2] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [3] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [4] load_map (res://sim/runtime/match_controller.gd:355)
+       [5] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [6] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [7] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:124)
+       [8] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [9] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOMonGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:124)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [6] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:144)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:144)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:144)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '1' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:146)
+   GDScript backtrace (most recent call first):
+       [0] test_phase3_shop_pet_monster_and_lan_sync (res://tests/runtime/test_three_phases_e2e.gd:146)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:994)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:182)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:995)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:182)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:995)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:182)
+       [4] run (res://tests/runtime/test_three_phases_e2e.gd:995)
+       [5] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:207)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:995)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOMonGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_mon_game_bomber.gd:16)
+       [2] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [3] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [4] load_map (res://sim/runtime/match_controller.gd:355)
+       [5] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [6] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [7] test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:207)
+       [8] run (res://tests/runtime/test_three_phases_e2e.gd:995)
+       [9] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOMonGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_templates_and_bgm_management (res://tests/runtime/test_three_phases_e2e.gd:207)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:995)
+       [6] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:257)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:996)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:257)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:996)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:257)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:996)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:259)
+   GDScript backtrace (most recent call first):
+       [0] test_prepare_room_dynamic_layouts (res://tests/runtime/test_three_phases_e2e.gd:259)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:996)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:306)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:306)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:306)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [6] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:319)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOMonGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_mon_game_bomber.gd:16)
+       [2] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [3] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [4] load_map (res://sim/runtime/match_controller.gd:355)
+       [5] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [6] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [7] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:319)
+       [8] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [9] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOMonGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:319)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [6] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3296)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:331)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3296)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:331)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:331)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid access to property or key 'achieved_tier' on a base object of type 'Nil'.
+   at: TestThreePhasesE2E.test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:337)
+   GDScript backtrace (most recent call first):
+       [0] test_match_end_timeout_and_reward_dialogs (res://tests/runtime/test_three_phases_e2e.gd:337)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:997)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3316)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_bomb_kick_and_movable_box_push (res://tests/runtime/test_three_phases_e2e.gd:372)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:998)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOTutorialBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_tutorial_bomber.gd:15)
+       [2] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3316)
+       [3] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [4] load_map (res://sim/runtime/match_controller.gd:355)
+       [5] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [6] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [7] test_bomb_kick_and_movable_box_push (res://tests/runtime/test_three_phases_e2e.gd:372)
+       [8] run (res://tests/runtime/test_three_phases_e2e.gd:998)
+       [9] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOTutorialBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_bomb_kick_and_movable_box_push (res://tests/runtime/test_three_phases_e2e.gd:372)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:998)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_bomb_kick_and_movable_box_push (res://tests/runtime/test_three_phases_e2e.gd:387)
+   GDScript backtrace (most recent call first):
+       [0] test_bomb_kick_and_movable_box_push (res://tests/runtime/test_three_phases_e2e.gd:387)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:998)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_active_item_groups_and_mounts (res://tests/runtime/test_three_phases_e2e.gd:406)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:999)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_active_item_groups_and_mounts (res://tests/runtime/test_three_phases_e2e.gd:406)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:999)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_active_item_groups_and_mounts (res://tests/runtime/test_three_phases_e2e.gd:406)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:999)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_active_item_groups_and_mounts (res://tests/runtime/test_three_phases_e2e.gd:407)
+   GDScript backtrace (most recent call first):
+       [0] test_active_item_groups_and_mounts (res://tests/runtime/test_three_phases_e2e.gd:407)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:999)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_character_state_animations_and_effects (res://tests/runtime/test_three_phases_e2e.gd:510)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:1000)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_character_state_animations_and_effects (res://tests/runtime/test_three_phases_e2e.gd:510)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:1000)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_character_state_animations_and_effects (res://tests/runtime/test_three_phases_e2e.gd:510)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:1000)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_character_state_animations_and_effects (res://tests/runtime/test_three_phases_e2e.gd:511)
+   GDScript backtrace (most recent call first):
+       [0] test_character_state_animations_and_effects (res://tests/runtime/test_three_phases_e2e.gd:511)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1000)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_field_items_devils_and_glove_throw (res://tests/runtime/test_three_phases_e2e.gd:619)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:1001)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_field_items_devils_and_glove_throw (res://tests/runtime/test_three_phases_e2e.gd:619)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:1001)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_field_items_devils_and_glove_throw (res://tests/runtime/test_three_phases_e2e.gd:619)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:1001)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_field_items_devils_and_glove_throw (res://tests/runtime/test_three_phases_e2e.gd:620)
+   GDScript backtrace (most recent call first):
+       [0] test_field_items_devils_and_glove_throw (res://tests/runtime/test_three_phases_e2e.gd:620)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1001)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:750)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:1002)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:750)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:1002)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:750)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:1002)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:753)
+   GDScript backtrace (most recent call first):
+       [0] test_1p_vs_2p_keymaps_and_match_flow (res://tests/runtime/test_three_phases_e2e.gd:753)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1002)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_mock_accounts_json_offline_flows (res://tests/runtime/test_three_phases_e2e.gd:912)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:1003)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOMonGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_mon_game_bomber.gd:16)
+       [2] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3310)
+       [3] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [4] load_map (res://sim/runtime/match_controller.gd:355)
+       [5] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [6] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [7] test_mock_accounts_json_offline_flows (res://tests/runtime/test_three_phases_e2e.gd:912)
+       [8] run (res://tests/runtime/test_three_phases_e2e.gd:1003)
+       [9] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOMonGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_mock_accounts_json_offline_flows (res://tests/runtime/test_three_phases_e2e.gd:912)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:1003)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[ActiveItemMan]')
+   at: TestThreePhasesE2E.test_mock_accounts_json_offline_flows (res://tests/runtime/test_three_phases_e2e.gd:913)
+   GDScript backtrace (most recent call first):
+       [0] test_mock_accounts_json_offline_flows (res://tests/runtime/test_three_phases_e2e.gd:913)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1003)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [4] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [5] test_cosmetics_frames_groups_shared_and_bomb_deco (res://tests/runtime/test_three_phases_e2e.gd:962)
+       [6] run (res://tests/runtime/test_three_phases_e2e.gd:1004)
+       [7] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [5] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [6] test_cosmetics_frames_groups_shared_and_bomb_deco (res://tests/runtime/test_three_phases_e2e.gd:962)
+       [7] run (res://tests/runtime/test_three_phases_e2e.gd:1004)
+       [8] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] start_quick_match (res://sim/runtime/stage_router.gd:123)
+       [3] start_match_from_context (res://sim/runtime/stage_router.gd:128)
+       [4] test_cosmetics_frames_groups_shared_and_bomb_deco (res://tests/runtime/test_three_phases_e2e.gd:962)
+       [5] run (res://tests/runtime/test_three_phases_e2e.gd:1004)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestThreePhasesE2E.test_cosmetics_frames_groups_shared_and_bomb_deco (res://tests/runtime/test_three_phases_e2e.gd:963)
+   GDScript backtrace (most recent call first):
+       [0] test_cosmetics_frames_groups_shared_and_bomb_deco (res://tests/runtime/test_three_phases_e2e.gd:963)
+       [1] run (res://tests/runtime/test_three_phases_e2e.gd:1004)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: [FAIL] Phase 1 spawns P1 + 1 bot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Phase 1 bomb placed via InputMan
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Phase 1 VK_Q skill consumes SP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Phase 1 bomb blast destroys box
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Phase 3 equipped pet spawned in match
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Phase 3 Monster PvE finishes when all monsters die
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Phase 3 Monster PvE grants Victory
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Blast flames bind Flame/Flame objecttable template
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Dropped field items spawn GOItem with template_name
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Local pet binds Pet/Pet_001 template
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] PvP spawns player + 2 bots
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] AI Battle win triggers RESULT_WIN
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] AI Battle win opens DlgAIBattleResult
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Movable box vacated source cell (2,2)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] Movable box moved into destination cell (3,2)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] MatchController emits box move event for GameStageView
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: [FAIL] 1P mode spawns AI bot in slot 1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://tests/run_tests.gd:131)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:99)
+       [4] run (res://tests/runtime/test_special_tiles.gd:61)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:99)
+       [5] run (res://tests/runtime/test_special_tiles.gd:61)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:99)
+       [3] run (res://tests/runtime/test_special_tiles.gd:61)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestSpecialTiles._test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:102)
+   GDScript backtrace (most recent call first):
+       [0] _test_cover_hiding_fading_and_sfx (res://tests/runtime/test_special_tiles.gd:102)
+       [1] run (res://tests/runtime/test_special_tiles.gd:61)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:147)
+       [4] run (res://tests/runtime/test_special_tiles.gd:62)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:147)
+       [5] run (res://tests/runtime/test_special_tiles.gd:62)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:147)
+       [3] run (res://tests/runtime/test_special_tiles.gd:62)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestSpecialTiles._test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:148)
+   GDScript backtrace (most recent call first):
+       [0] _test_bombproof_and_tent_direction_gating (res://tests/runtime/test_special_tiles.gd:148)
+       [1] run (res://tests/runtime/test_special_tiles.gd:62)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:194)
+       [4] run (res://tests/runtime/test_special_tiles.gd:63)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:194)
+       [5] run (res://tests/runtime/test_special_tiles.gd:63)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:194)
+       [3] run (res://tests/runtime/test_special_tiles.gd:63)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestSpecialTiles._test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:206)
+   GDScript backtrace (most recent call first):
+       [0] _test_pin_ground_and_pin_pillar (res://tests/runtime/test_special_tiles.gd:206)
+       [1] run (res://tests/runtime/test_special_tiles.gd:63)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:240)
+       [4] run (res://tests/runtime/test_special_tiles.gd:64)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:240)
+       [5] run (res://tests/runtime/test_special_tiles.gd:64)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:240)
+       [3] run (res://tests/runtime/test_special_tiles.gd:64)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestSpecialTiles._test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:243)
+   GDScript backtrace (most recent call first):
+       [0] _test_hole_chain_explosion (res://tests/runtime/test_special_tiles.gd:243)
+       [1] run (res://tests/runtime/test_special_tiles.gd:64)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [1] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [2] load_map (res://sim/runtime/match_controller.gd:355)
+       [3] _test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:275)
+       [4] run (res://tests/runtime/test_special_tiles.gd:65)
+       [5] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOGameBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] create_bomber_for_mode (res://sim/runtime/match_controller.gd:3320)
+       [2] _spawn_bombers (res://sim/runtime/match_controller.gd:441)
+       [3] load_map (res://sim/runtime/match_controller.gd:355)
+       [4] _test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:275)
+       [5] run (res://tests/runtime/test_special_tiles.gd:65)
+       [6] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset_attrs' in base 'RefCounted (GOGameBomber)'.
+   at: MatchController._spawn_bombers (res://sim/runtime/match_controller.gd:442)
+   GDScript backtrace (most recent call first):
+       [0] _spawn_bombers (res://sim/runtime/match_controller.gd:442)
+       [1] load_map (res://sim/runtime/match_controller.gd:355)
+       [2] _test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:275)
+       [3] run (res://tests/runtime/test_special_tiles.gd:65)
+       [4] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[RefCounted]')
+   at: TestSpecialTiles._test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:278)
+   GDScript backtrace (most recent call first):
+       [0] _test_ice_conveyor_teleport_and_dynamic_map (res://tests/runtime/test_special_tiles.gd:278)
+       [1] run (res://tests/runtime/test_special_tiles.gd:65)
+       [2] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/bomb/test_bomb_modes_and_bombers.gd:69)
+       [1] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOTimebombBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_timebomb_bomber.gd:58)
+       [2] run (res://tests/bomb/test_bomb_modes_and_bombers.gd:69)
+       [3] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/bomb/test_bomb_modes_and_bombers.gd:75)
+       [1] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
+   at: GOHiddenCatchBomber._init (res://sim/bomber/go_game_bomber.gd:15)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/bomber/go_game_bomber.gd:15)
+       [1] _init (res://sim/bomb/go_hidden_catch_bomber.gd:18)
+       [2] run (res://tests/bomb/test_bomb_modes_and_bombers.gd:75)
+       [3] _init (res://tests/run_tests.gd:126)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: TestBombModesAndBombers.run (res://tests/bomb/test_bomb_modes_and_bombers.gd:76)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/bomb/test_bomb_modes_and_bombers.gd:76)
+       [1] _init (res://tests/run_tests.gd:126)
+ERROR: Parameter "p_script->implicit_initializer" is null.
+   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://sim/ui/shop_play_wnd.gd:15)
+       [1] _init (res://sim/ui/shop_stage_new.gd:19)
+       [2] run (res://tests/ui/test_ui_framework.gd:111)
+       [3] _init (res://tests/run_tests.gd:126)
+WARNING: 341 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 237 resources still in use at exit (run with --verbose for details).
+ERROR: 255 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
 
-[EXIT_CODE] 3. Unit & Runtime Test Suite (res://tests/run_tests.gd) => 0
+[EXIT_CODE] 3. Unit & Runtime Test Suite (res://tests/run_tests.gd) => 1
 
-=== FINAL EXIT SUMMARY: smoke=1 suite=0 ===
+=== FINAL EXIT SUMMARY: smoke=1 suite=1 ===
