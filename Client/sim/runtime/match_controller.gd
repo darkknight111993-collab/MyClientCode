@@ -455,15 +455,17 @@ func _spawn_bombers(bot_count: int) -> void:
 			and b.team_color == GameplayEnums.ETeamColor.TEAM_BLUE
 		)
 		if slot == 0:
-			b.char_id = CharacterCatalog.normalize_char_id(ctx.selected_character_id)
+			b.set_char_id_and_avatar(CharacterCatalog.normalize_char_id(ctx.selected_character_id), b.team_color)
 		elif is_local_p2:
-			b.char_id = CharacterCatalog.normalize_char_id(ctx.selected_character_id_p2)
+			b.set_char_id_and_avatar(CharacterCatalog.normalize_char_id(ctx.selected_character_id_p2), b.team_color)
 		elif is_ai_battle_enemy:
-			b.char_id = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, ai_battle_enemy_idx)
+			b.set_char_id_and_avatar(CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, ai_battle_enemy_idx), b.team_color)
 			ai_battle_enemy_idx += 1
 		else:
-			b.char_id = (ctx.selected_character_id + slot) % CHAR_TEMPLATES.size()
+			b.set_char_id_and_avatar((ctx.selected_character_id + slot) % CHAR_TEMPLATES.size(), b.team_color)
 		b.bind_template(CharacterCatalog.get_template_name(b.char_id), -1, [])
+		if is_2p and (slot == 0 or slot == 1) and b is GOGameBomber:
+			(b as GOGameBomber).set_overhead_indicator_state(0 if slot == 0 else 1, false)
 		var cstats: Dictionary = _get_char_base_stats(b.char_id)
 		if is_ai_battle_enemy and b.char_id >= CharacterCatalog.CHAR_N01 and b.char_id <= CharacterCatalog.CHAR_C15_EVENT:
 			cstats = AIBattleUtil.apply_ai_battle_stat_override(cstats, b.char_id, clampi(ctx.ai_battle_tier - 1, 0, 6))
@@ -3222,7 +3224,7 @@ func _apply_bomber_character_transform(slot: int, new_char_id: int) -> void:
 	var target_tpl: String = CharacterCatalog.get_template_name(new_char_id)
 	if b.char_id == new_char_id and b.template_name == target_tpl:
 		return
-	b.char_id = new_char_id
+	b.set_char_id_and_avatar(new_char_id, b.team_color)
 	b.bind_template(target_tpl, -1, [])
 	var cstats: Dictionary = _get_char_base_stats(new_char_id)
 	var s_init: int = int(cstats.get("speed_init", b.base_speed))

@@ -21,6 +21,9 @@ var enabled: bool = true
 var caption: String = ""
 var orig_pos: Vector2 = Vector2.ZERO
 var _hovered: bool = false
+var no_fallback_draw: bool = false
+var click_sound_wave: String = "Bt_c_CheckBox"
+var hover_sound_wave: String = "Bt_r_Default"
 
 var sim_checkbox: UICheckBox = null
 var sim_radio: UIRadioButton = null
@@ -37,6 +40,8 @@ func _init(p_id: int = 0, p_mode: int = EToggleMode.MODE_CHECKBOX, p_caption: St
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_entered.connect(func() -> void:
 		_hovered = true
+		if enabled and AppContext.active_instance != null and not hover_sound_wave.is_empty():
+			AppContext.active_instance.emit_ui_sound(hover_sound_wave)
 		queue_redraw()
 	)
 	mouse_exited.connect(func() -> void:
@@ -131,6 +136,8 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			if AppContext.active_instance != null and not click_sound_wave.is_empty():
+				AppContext.active_instance.emit_ui_sound(click_sound_wave)
 			if toggle_mode == EToggleMode.MODE_RADIO:
 				set_checked(true, true)
 			else:
@@ -172,7 +179,7 @@ func _draw() -> void:
 			box_sz = tsz.x
 			drawn_sprite = true
 
-	if not drawn_sprite:
+	if not drawn_sprite and not no_fallback_draw:
 		if toggle_mode == EToggleMode.MODE_RADIO:
 			var center := Vector2(box_sz * 0.5, size.y * 0.5)
 			draw_circle(center, 7.5, Color(0.95, 0.98, 1.0))
@@ -187,8 +194,19 @@ func _draw() -> void:
 				draw_line(br.position + Vector2(3.0, 8.0), br.position + Vector2(7.0, 12.0), Color(0.08, 0.56, 0.16), 2.4)
 				draw_line(br.position + Vector2(7.0, 12.0), br.position + Vector2(13.0, 4.0), Color(0.08, 0.56, 0.16), 2.4)
 
-	if not caption.is_empty():
-		var font: Font = ThemeDB.fallback_font
-		if font != null:
+	var font: Font = ThemeDB.fallback_font
+	if font != null:
+		if not drawn_sprite and no_fallback_draw:
+			var mark: String = ("(•)" if checked else "( )") if toggle_mode == EToggleMode.MODE_RADIO else ("[x]" if checked else "[ ]")
+			var mark_col: Color = Color(1.0, 0.86, 0.22) if (checked or _hovered) else Color(0.85, 0.94, 1.0)
+			if not enabled:
+				mark_col = Color(0.50, 0.56, 0.65)
+			draw_string_outline(font, Vector2(0.0, size.y * 0.72), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 2, Color(0.02, 0.16, 0.36))
+			draw_string(font, Vector2(0.0, size.y * 0.72), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, mark_col)
+			if not caption.is_empty():
+				var cap_col: Color = Color(0.95, 0.98, 1.0) if enabled else Color(0.52, 0.58, 0.68)
+				draw_string_outline(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 2, Color(0.02, 0.16, 0.36))
+				draw_string(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cap_col)
+		elif not caption.is_empty():
 			var text_col: Color = Color(0.08, 0.20, 0.44) if enabled else Color(0.50, 0.55, 0.62)
 			draw_string(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, text_col)

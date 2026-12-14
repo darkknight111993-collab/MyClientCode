@@ -14,8 +14,10 @@ var sprite_res: CAImageResource = null
 var has_orig_sprite: bool = false
 var _frame0_offset: Vector2 = Vector2.ZERO
 var click_sound_wave: String = "Bt_p_Default"
+var hover_sound_wave: String = "Bt_r_Default"
 var fallback_variant: String = "blue"
 var fallback_label: String = ""
+var no_fallback_draw: bool = false
 
 
 func _init(p_id: int = 0, p_pos: Vector2 = Vector2.ZERO) -> void:
@@ -24,6 +26,12 @@ func _init(p_id: int = 0, p_pos: Vector2 = Vector2.ZERO) -> void:
 	position = p_pos
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	pressed.connect(_on_self_pressed)
+	mouse_entered.connect(_on_self_mouse_entered)
+
+
+func _on_self_mouse_entered() -> void:
+	if not disabled and AppContext.active_instance != null and not hover_sound_wave.is_empty():
+		AppContext.active_instance.emit_ui_sound(hover_sound_wave)
 
 
 func _on_self_pressed() -> void:
@@ -87,7 +95,24 @@ func bind_sprite(
 	text = fallback_label if fallback_text.is_empty() else fallback_text
 	custom_minimum_size = fallback_size
 	size = fallback_size
-	CAOrigUI.style_button(self, p_fallback_variant)
+	if no_fallback_draw:
+		flat = true
+		var empty_sb := StyleBoxEmpty.new()
+		add_theme_stylebox_override("normal", empty_sb)
+		add_theme_stylebox_override("hover", empty_sb)
+		add_theme_stylebox_override("pressed", empty_sb)
+		add_theme_stylebox_override("hover_pressed", empty_sb)
+		add_theme_stylebox_override("disabled", empty_sb)
+		add_theme_stylebox_override("focus", empty_sb)
+		add_theme_color_override("font_color", Color(1.0, 0.98, 0.90))
+		add_theme_color_override("font_hover_color", Color(1.0, 0.86, 0.22))
+		add_theme_color_override("font_pressed_color", Color(0.95, 0.70, 0.14))
+		add_theme_color_override("font_disabled_color", Color(0.55, 0.62, 0.72))
+		add_theme_color_override("font_outline_color", Color(0.02, 0.16, 0.36))
+		add_theme_constant_override("outline_size", 2)
+		add_theme_font_size_override("font_size", 11)
+	else:
+		CAOrigUI.style_button(self, p_fallback_variant)
 	if apply_pos:
 		position = orig_pos
 	return false

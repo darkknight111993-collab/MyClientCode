@@ -7,6 +7,7 @@ var preview_state: int = GameplayEnums.EBomberState.BOMBER_IDLE
 var preview_action_index: int = 0
 var preview_item_id: int = -1
 var preview_effect_id: int = -1
+var preview_dir: int = DIR_DOWN
 var action_queue: Array[ShopAction] = []
 var is_shield_active: bool = false
 var is_scanner_active: bool = false
@@ -23,6 +24,7 @@ func _init() -> void:
 	preview_action_index = 0
 	preview_item_id = -1
 	preview_effect_id = -1
+	preview_dir = DIR_DOWN
 	action_queue = []
 	placed_bombs = []
 
@@ -38,6 +40,33 @@ func dispose() -> void:
 	preview_effect_id = -1
 
 
+func set_preview_dir(p_dir: int) -> void:
+	preview_dir = clampi(p_dir, DIR_LEFT, DIR_DOWN)
+	move_dir = preview_dir
+	facing_dir = preview_dir
+	custom_state_name = ""
+	if preview_state == GameplayEnums.EBomberState.BOMBER_WALK:
+		set_state_and_reset(STATE_WALK_BASE + preview_dir)
+	elif not is_trapped_in_bubble:
+		set_state_and_reset(STATE_STOP_BASE + preview_dir)
+
+
+func play_custom_preview_state(state_name: String, duration_ticks: int = 36) -> void:
+	custom_state_name = state_name
+	action_state_ticks = maxi(duration_ticks, 0)
+	anim_index = 0
+	anim_delay = 0
+
+
+func get_bomb_deco_template() -> String:
+	var tpl: String = str(cosmetic_loadout.get("bomb_tpl", ""))
+	if not tpl.is_empty():
+		return tpl
+	if bomb_deco_id > 0:
+		return "BombDeco/Bomb%03d" % bomb_deco_id
+	return "Bomb/BasicBomb"
+
+
 func enqueue_action(action: ShopAction) -> void:
 	if action != null:
 		action_queue.append(action)
@@ -50,16 +79,18 @@ func reset_preview() -> void:
 	is_shield_active = false
 	is_scanner_active = false
 	is_trapped_in_bubble = false
+	custom_state_name = ""
 	preview_state = GameplayEnums.EBomberState.BOMBER_IDLE
 	trap_bubble_state = -1
 	buff_timers["shield"] = 0
 	bomber_effects.clear()
-	set_state_and_reset(STATE_STOP_BASE + DIR_DOWN)
+	set_state_and_reset(STATE_STOP_BASE + preview_dir)
 
 
 func lock_in_bubble() -> void:
 	is_trapped_in_bubble = true
 	trap_bubble_state = 0
+	custom_state_name = ""
 	preview_state = GameplayEnums.EBomberState.BOMBER_TRAPPED
 	set_state_and_reset(STATE_LOCKED_IN)
 	emitted_sounds.append(AssetEnums.ESoundId.SOUND_LOCKED_IN)
@@ -68,6 +99,7 @@ func lock_in_bubble() -> void:
 func release_from_bubble() -> void:
 	is_trapped_in_bubble = false
 	trap_bubble_state = -1
+	custom_state_name = ""
 	preview_state = GameplayEnums.EBomberState.BOMBER_IDLE
 	play_action_state(STATE_RELEASE, 12)
 	emitted_sounds.append(AssetEnums.ESoundId.SOUND_RELEASE)
@@ -90,7 +122,9 @@ func place_preview_bomb(tile_pos: Vector2i, bomb_length: int, is_remote: bool = 
 		"length": bomb_length,
 		"remote": is_remote,
 		"fuse_ms": 2100,
+		"template": get_bomb_deco_template(),
 	})
+	custom_state_name = ""
 	play_action_state(STATE_THROW_BASE + get_facing_dir(), 10)
 	emitted_sounds.append(AssetEnums.ESoundId.SOUND_BOMB_IGNITE)
 
@@ -112,10 +146,13 @@ func update_actions(delta_ms: int) -> void:
 		placed_bombs = kept_bombs
 	if int(buff_timers.get("shield", 0)) <= 0:
 		is_shield_active = false
+	if action_state_ticks <= 0 and not custom_state_name.is_empty():
+		custom_state_name = ""
 	if not is_trapped_in_bubble and action_state_ticks <= 0 and mount_hop_ticks <= 0:
+		var d: int = clampi(preview_dir, DIR_LEFT, DIR_DOWN)
 		if preview_state == GameplayEnums.EBomberState.BOMBER_WALK:
-			if state < STATE_WALK_BASE or state > STATE_WALK_BASE + 3:
-				set_state_and_reset(STATE_WALK_BASE + DIR_DOWN)
-		elif state != STATE_STOP_BASE + DIR_DOWN and state != STATE_BLINK:
-			set_state_and_reset(STATE_STOP_BASE + DIR_DOWN)
+			if state != STATE_WALK_BASE + d:
+				set_state_and_reset(STATE_WALK_BASE + d)
+		elif state != STATE_STOP_BASE + d and state != STATE_BLINK:
+			set_state_and_reset(STATE_STOP_BASE + d)
 	step_anim()

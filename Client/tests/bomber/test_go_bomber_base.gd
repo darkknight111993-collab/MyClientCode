@@ -19,6 +19,7 @@ func run() -> Array[String]:
 
 func _test_avatar_slots_and_helpers() -> void:
 	var b := GOBomberBase.new()
+	_expect_eq(b is GOAvatar, true, "ctor.extends_go_avatar")
 	_expect_eq(b is GameObject, true, "ctor.extends_game_object")
 	_expect_eq(b.avatar_slot_state, -1, "ctor.slot_state")
 	_expect_eq(b.avatar_mode_state, -1, "ctor.mode_state")

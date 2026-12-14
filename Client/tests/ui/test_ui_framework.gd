@@ -275,9 +275,57 @@ func run() -> Array[String]:
 	lobby_view.free()
 
 	var shop_view: ShopStageView = ShopStageView.new()
-	shop_view._global_bar.bind_assets(mock_lib)
-	shop_view._global_bar.configure_for_stage("shop")
+	var shop_ctx: AppContext = AppContext.new()
+	shop_ctx.ensure_shop_catalog_loaded()
+	shop_view.bind_context(shop_ctx, mock_lib, null)
 	_check_global_bar_layout(shop_view._global_bar, [], "ShopStageView._global_bar", failures)
+
+	# Verify 5 main tabs (5000..5004) from shop_group_item.json & exact C positions
+	_check(shop_view.shop_groups.size() == 5, "ShopStageView loads 5 main tabs from shop_group_item.json", failures)
+	for ti in range(5):
+		var tid: int = 5000 + ti
+		var tbtn: CACtrlButton = shop_view._main_tab_btns.get(tid, null) as CACtrlButton
+		_check(tbtn != null and tbtn.orig_pos == Vector2(36.0 + float(ti) * 82.0, 42.0), "ShopStageView main tab %d pos" % tid, failures)
+
+	# Verify exact CShopStageNew VN coordinates & Control IDs
+	_check(shop_view._btn_search != null and shop_view._btn_search.control_id == 6103 and shop_view._btn_search.orig_pos == Vector2(470.0, 46.0), "Shop 6103 Search pos (470,46)", failures)
+	_check(shop_view._btn_filter_cash != null and shop_view._btn_filter_cash.control_id == 4900 and shop_view._btn_filter_cash.orig_pos == Vector2(408.0, 88.0), "Shop 4900 Cash filter pos", failures)
+	_check(shop_view._btn_filter_lucci != null and shop_view._btn_filter_lucci.control_id == 4901 and shop_view._btn_filter_lucci.orig_pos == Vector2(452.0, 88.0), "Shop 4901 Lucci filter pos", failures)
+	_check(shop_view._btn_char_toggle != null and shop_view._btn_char_toggle.control_id == 6100 and shop_view._btn_char_toggle.orig_pos == Vector2(557.0, 5.0), "Shop 6100 Char toggle collapsed pos (557,5)", failures)
+	shop_view._btn_char_toggle.pressed.emit()
+	_check(shop_view.char_selector_expanded and shop_view._btn_char_toggle.orig_pos == Vector2(557.0, 149.0), "Shop 6100 Char toggle expanded pos (557,149)", failures)
+	shop_view._btn_char_toggle.pressed.emit()
+	_check(shop_view._btn_undo != null and shop_view._btn_undo.control_id == 6102 and shop_view._btn_undo.orig_pos == Vector2(528.0, 287.0), "Shop 6102 Undo pos (528,287)", failures)
+	_check(shop_view._btn_hide != null and shop_view._btn_hide.control_id == 6101 and shop_view._btn_hide.orig_pos == Vector2(528.0, 311.0), "Shop 6101 Hide pos (528,311)", failures)
+	_check(shop_view._btn_charge_cash != null and shop_view._btn_charge_cash.control_id == 6104 and shop_view._btn_charge_cash.orig_pos == Vector2(542.0, 482.0), "Shop 6104 ChargeCash pos (542,482)", failures)
+	_check(shop_view._btn_coupon != null and shop_view._btn_coupon.control_id == 4002 and shop_view._btn_coupon.orig_pos == Vector2(662.0, 485.0), "Shop 4002 Coupon pos (662,485)", failures)
+	_check(shop_view._btn_lucky != null and shop_view._btn_lucky.control_id == 6107 and shop_view._btn_lucky.orig_pos == Vector2(558.0, 526.0), "Shop 6107 Lucky pos (558,526)", failures)
+	_check(shop_view._btn_scr_left != null and shop_view._btn_scr_left.orig_pos == Vector2(130.0, 528.0), "Shop 4000 ScrLeft pos (130,528)", failures)
+	_check(shop_view._btn_scr_right != null and shop_view._btn_scr_right.orig_pos == Vector2(354.0, 528.0), "Shop 4001 ScrRight pos (354,528)", failures)
+	_check(shop_view._page_btns.size() == 5 and shop_view._page_btns[0].orig_pos == Vector2(172.0, 530.0) and shop_view._page_btns[4].orig_pos == Vector2(308.0, 530.0), "Shop 4005..4009 5-button pagination positions", failures)
+	_check(not ("_btn_act_bomb" in shop_view) and not ("_btn_act_shield" in shop_view), "ShopStageView removed 4 invented preview action buttons", failures)
+
+	# Verify Mode A (CSlotListMain on 5050) vs Mode B (CSlotListNormal 10 slots/page on 5001/5100)
+	_check(shop_view.is_main_featured_mode() and shop_view._main_list_root.visible and not shop_view._pagination_root.visible, "Shop starts in CSlotListMain with pagination hidden", failures)
+	shop_view.select_main_tab(5001)
+	_check(not shop_view.is_main_featured_mode() and shop_view._normal_list_root.visible and shop_view._pagination_root.visible and shop_view._normal_slot_entries.size() == 10, "Shop switches to CSlotListNormal (10 slots/page + pagination visible)", failures)
+
+	# Verify code_prefix filtering on 5004 Slot (5200 IDDeco/IDDeco vs 5201 IDDeco/Shop_IDDeco)
+	shop_view.select_main_tab(5004)
+	shop_view.select_sub_tab(5201)
+	var all_shop_iddeco: bool = not shop_view.filtered_items.is_empty()
+	for si_chk: ShopItem in shop_view.filtered_items:
+		if not si_chk.item_code.begins_with("IDDeco/Shop_IDDeco"):
+			all_shop_iddeco = false
+	_check(all_shop_iddeco, "Shop 5201 code_prefix filters IDDeco/Shop_IDDeco accurately", failures)
+
+	# Verify Hide (6101) clears preview_loadout and Coupon (4002) toggles coupon_mode_enabled
+	shop_view.preview_loadout = {0: 12345}
+	shop_view._btn_hide.pressed.emit()
+	_check(shop_view.preview_loadout.is_empty(), "Shop 6101 Hide clears preview_loadout", failures)
+	shop_view._btn_coupon.pressed.emit()
+	_check(shop_view.coupon_mode_enabled and shop_view.shop_stage_sim.slot_wnd.coupon_mode_enabled, "Shop 4002 Coupon toggles state", failures)
+
 	shop_view.free()
 
 	gbar.free()

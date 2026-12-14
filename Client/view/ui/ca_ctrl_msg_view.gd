@@ -30,6 +30,7 @@ var sim_text_box: UITextBox = null
 var max_lines: int = 120
 var _entries: Array[Dictionary] = []
 var _rtl: RichTextLabel = null
+var no_fallback_draw: bool = false
 
 
 func _init(p_id: int = 0, p_size: Vector2 = Vector2(360.0, 120.0)) -> void:
@@ -96,8 +97,13 @@ func get_v_scroll_bar() -> VScrollBar:
 	return _rtl.get_v_scroll_bar()
 
 
+func set_no_fallback_draw(flag: bool, font_size: int = 11) -> void:
+	no_fallback_draw = flag
+	set_transparent_over_sprite(flag, font_size)
+
+
 func set_transparent_over_sprite(transparent: bool, font_size: int = 11) -> void:
-	if transparent:
+	if transparent or no_fallback_draw:
 		var empty := StyleBoxEmpty.new()
 		empty.content_margin_left = 4.0
 		empty.content_margin_right = 4.0
@@ -110,7 +116,7 @@ func set_transparent_over_sprite(transparent: bool, font_size: int = 11) -> void
 		_rtl.add_theme_font_size_override("normal_font_size", font_size)
 		var vsb: VScrollBar = _rtl.get_v_scroll_bar()
 		if vsb != null:
-			vsb.visible = not transparent
+			vsb.visible = not (transparent or no_fallback_draw)
 
 
 func _rebuild_bbcode() -> void:

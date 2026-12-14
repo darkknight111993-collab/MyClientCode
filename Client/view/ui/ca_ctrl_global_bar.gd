@@ -172,6 +172,7 @@ var _menu_popup: PanelContainer = null
 var _menu_buttons: Dictionary = {} # key -> CACtrlButton
 var _disabled_keys: Dictionary = {} # key -> bool
 var _hidden_keys: Dictionary = {} # key -> bool
+var no_fallback_draw: bool = false
 
 
 func _init(p_stage_key: String = "lobby") -> void:
@@ -183,6 +184,41 @@ func _init(p_stage_key: String = "lobby") -> void:
 	_build_buttons()
 	_build_menu_popup()
 	configure_for_stage(stage_key)
+
+
+func set_no_fallback_draw(flag: bool) -> void:
+	no_fallback_draw = flag
+	for spec: Dictionary in BUTTON_SPECS:
+		var key: String = str(spec["key"])
+		var btn: CACtrlButton = _buttons.get(key, null) as CACtrlButton
+		if btn != null:
+			btn.no_fallback_draw = flag
+			if not btn.has_orig_sprite:
+				btn.bind_sprite(
+					img_lib,
+					spec["sprites"] as Array,
+					Vector2(float(spec["x"]), float(spec["y"])),
+					str(spec["label"]),
+					spec["fallback_size"] as Vector2,
+					str(spec["variant"]),
+					true
+				)
+				btn.add_theme_font_size_override("font_size", 10)
+				_clamp_button_rect(btn)
+	for mspec: Dictionary in MENU_ITEM_SPECS:
+		var mkey: String = str(mspec["key"])
+		var mbtn: CACtrlButton = _menu_buttons.get(mkey, null) as CACtrlButton
+		if mbtn != null:
+			mbtn.no_fallback_draw = flag
+			if not mbtn.has_orig_sprite:
+				mbtn.bind_sprite(null, [], Vector2.ZERO, str(mspec["label"]), Vector2(106.0, 21.0), str(mspec["variant"]), false)
+				mbtn.add_theme_font_size_override("font_size", 10)
+	if _menu_popup != null:
+		if flag:
+			_menu_popup.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_menu_popup)
+	queue_redraw()
 
 
 func _build_buttons() -> void:
@@ -497,7 +533,7 @@ func _draw() -> void:
 		if bg_tex != null:
 			draw_texture_rect(bg_tex, Rect2(Vector2.ZERO, BAR_SIZE), false)
 			return
-	if _has_stage_background():
+	if _has_stage_background() or no_fallback_draw:
 		return
 	draw_rect(Rect2(Vector2.ZERO, BAR_SIZE), Color(0.06, 0.22, 0.46, 0.96), true)
 	draw_line(Vector2(0.0, 0.0), Vector2(BAR_SIZE.x, 0.0), Color(0.45, 0.78, 1.0, 0.95), 2.0)

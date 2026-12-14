@@ -65,6 +65,7 @@ var is_snapping: bool = false
 
 var ship: GOShip = null
 var ship_turbo_override: bool = false
+var bubble_fx: GameObject = null
 var shield_fx: Array[GameObject] = []
 var bomber_effects: Array[GOBomberEffect] = []
 var overhead_icon_fx: GOBomberIconEffect = null
@@ -99,8 +100,10 @@ var pos_history: Array[Vector2i] = []
 var pos_history_idx: int = 0
 
 var char_id: int = 255
+var custom_state_name: String = ""
 var cosmetic_loadout: Dictionary = {}
 var bomb_deco_id: int = 0
+var char_deco_type: int = 0
 var blur_type: int = GOMotionBlur.BLUR_NONE
 var adv_motion_blur: bool = false
 var last_eff_speed: int = 5
@@ -146,6 +149,7 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	stage = p_stage
 	external_ctx = p_ctx
 	ship = GOShip.new(self)
+	bubble_fx = GameObject.new()
 
 	shield_fx.clear()
 	for _i in range(SHIELD_FX_COUNT):
@@ -233,6 +237,8 @@ func reset_attrs() -> void:
 	last_eff_speed = base_speed
 
 	char_id = 255
+	custom_state_name = ""
+	char_deco_type = 0
 	char_speed_bonus = false
 	ghost_flag = false
 	anim_tick = 0
@@ -247,6 +253,11 @@ func reset_attrs() -> void:
 	move_input_dir = -1
 	emitted_sounds.clear()
 	emitted_events.clear()
+
+	# @orig_method: 0x005A0F21 CGOBomber::InitBubble
+	if bubble_fx != null:
+		bubble_fx.bind_template("Bomb/Bubble", -1, [])
+		bubble_fx.set_valid(false)
 
 	for i in range(mini(shield_fx.size(), SHIELD_FX_TEMPLATES.size())):
 		shield_fx[i].bind_template(SHIELD_FX_TEMPLATES[i], -1, [])
@@ -357,11 +368,27 @@ func get_base_speed(on_water_or_slow_tile: bool = false) -> int:
 	return base_speed
 
 
+# @orig_method: 0x0058ED4D CGOAvatar::SetCharacter (via CGOBomber)
+func set_char_id_and_avatar(p_char_id: int, p_team_color: int = -1) -> void:
+	char_id = p_char_id
+	if p_team_color >= 0:
+		team_color = p_team_color
+		avatar_color_id = p_team_color
+	var code: String = CharacterCatalog.get_char_code(char_id)
+	set_character_prefix("Character/%s" % code, char_id)
+	if not cosmetic_loadout.is_empty():
+		apply_cosmetic_loadout_to_avatar_slots(cosmetic_loadout, char_id)
+
+
 func apply_cosmetic_loadout(loadout: Dictionary) -> void:
 	cosmetic_loadout = loadout
 	bomb_deco_id = int(loadout.get("bomb_deco_id", 0))
+	char_deco_type = int(loadout.get("char_deco_type", 0))
 	blur_type = int(loadout.get("blur_type", GOMotionBlur.BLUR_NONE))
 	adv_motion_blur = bool(loadout.get("adv_motion_blur", false))
+	if avatar_prefix.is_empty() and char_id != 255:
+		set_character_prefix("Character/%s" % CharacterCatalog.get_char_code(char_id), char_id)
+	apply_cosmetic_loadout_to_avatar_slots(loadout, char_id if char_id != 255 else avatar_char_id)
 
 
 func attach_bomber_effect(tpl: String, persist: bool = true) -> GOBomberEffect:
@@ -381,7 +408,87 @@ func attach_overhead_icon(path: String) -> void:
 	overhead_icon_fx.init_icon(true)
 
 
+func set_overhead_icon(path: String) -> void:
+	attach_overhead_icon(path)
+
+
+# @orig_method: 0x005A700B CGOBomber::Draw (byte_E2E8E8 CharDeco behind/front check)
+func is_char_deco_behind_dir(p_dir: int = -1) -> bool:
+	var d: int = p_dir if (p_dir >= 0 and p_dir <= 3) else get_facing_dir()
+	# In ca.exe byte_E2E8E8, standard wing/aura CharDecos draw behind when facing Down/Left/Right
+	# and in front when facing Up (char_deco_type == 0 default).
+	if char_deco_type == 1:
+		return d == DIR_UP
+	return d != DIR_UP
+
+
+# @orig_method: 0x005A700B CGOBomber::Draw (dword_E2E810 per-direction X offset)
+func get_char_deco_dir_offset(p_dir: int = -1) -> Vector2i:
+	var d: int = p_dir if (p_dir >= 0 and p_dir <= 3) else get_facing_dir()
+	match d:
+		DIR_LEFT:
+			return Vector2i(2, 0)
+		DIR_RIGHT:
+			return Vector2i(-2, 0)
+		_:
+			return Vector2i.ZERO
+
+
+# @orig_method: 0x0059923A CGOBomber::DrawShip (blink cadence (-timer) % 8 >= 4)
+func is_ship_blink_visible() -> bool:
+	if not is_mounted_ship or ship == null or not ship.is_valid:
+		return false
+	if invuln_timer > 0 and (invuln_timer % 8) >= 4:
+		return false
+	return true
+
+
+func get_active_state_name() -> String:
+	if not custom_state_name.is_empty():
+		return custom_state_name
+	var dirs: Array[String] = ["Left", "Up", "Right", "Down"]
+	if state == STATE_BLINK:
+		return "Blink"
+	if state == STATE_DIE:
+		return "Die"
+	if state == STATE_FAINT:
+		return "Faint"
+	if state == STATE_HURRAH:
+		return "Hurrah"
+	if state == STATE_START:
+		return "Start"
+	if state == STATE_LOCKED_IN:
+		return "Locking"
+	if state == STATE_RELEASE:
+		return "Release"
+	if state >= STATE_RIDE_BASE and state <= STATE_RIDE_BASE + 3:
+		return "Ride" + dirs[state - STATE_RIDE_BASE]
+	if state >= STATE_STOP_RIDE_BASE and state <= STATE_STOP_RIDE_BASE + 3:
+		return "StopRide" + dirs[state - STATE_STOP_RIDE_BASE]
+	if state >= STATE_STOP_BASE and state <= STATE_STOP_BASE + 3:
+		return "Stop" + dirs[state - STATE_STOP_BASE]
+	if state >= STATE_THROW_BASE and state <= STATE_THROW_BASE + 3:
+		return "Throw" + dirs[state - STATE_THROW_BASE]
+	if state >= STATE_WALK_BASE and state <= STATE_WALK_BASE + 3:
+		return "Walk" + dirs[state - STATE_WALK_BASE]
+	if state >= STATE_SLIDE_BASE and state <= STATE_SLIDE_BASE + 3:
+		return "SlideJump_" + dirs[state - STATE_SLIDE_BASE]
+	if state >= STATE_JUMP_BASE and state <= STATE_JUMP_BASE + 3:
+		return "Jump_" + dirs[state - STATE_JUMP_BASE]
+	if state >= STATE_DRILL_BASE and state <= STATE_DRILL_BASE + 3:
+		return "Dril_" + dirs[state - STATE_DRILL_BASE]
+	if state >= STATE_SLIDE_RIDE_BASE and state <= STATE_SLIDE_RIDE_BASE + 3:
+		return "SlideRide_" + dirs[state - STATE_SLIDE_RIDE_BASE]
+	return "StopDown"
+
+
 func _step_attached_effects() -> void:
+	if bubble_fx != null:
+		bubble_fx.set_valid(is_trapped and not is_dead)
+		if bubble_fx.is_valid:
+			bubble_fx.set_pos(pos_x, pos_y)
+			bubble_fx.state = clampi(trap_bubble_state, 0, 2)
+			bubble_fx.step_anim()
 	var sh_ticks: int = int(buff_timers.get("shield", 0))
 	var tsh_ticks: int = int(buff_timers.get("team_shield", 0))
 	if shield_fx.size() >= 4:
@@ -885,6 +992,12 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 				"x": bfx.pos_x,
 				"y": bfx.pos_y,
 			})
+	var eff_char_id: int = char_id if char_id != 255 else avatar_char_id
+	var char_code: String = CharacterCatalog.get_char_code(eff_char_id)
+	if avatar_prefix.is_empty():
+		set_character_prefix("Character/%s" % char_code, eff_char_id)
+	var state_name_str: String = get_active_state_name()
+	var fdir: int = get_facing_dir()
 	var out: Dictionary = {
 		"visible": is_valid and not overlay_hidden,
 		"pos": get_interpolated_pos(elapsed_ms),
@@ -906,13 +1019,27 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"min_power_curse_active": int(buff_timers.get("min_power_curse", 0)) > 0,
 		"ghost_flag": ghost_flag,
 		"is_mounted_ship": is_mounted_ship,
+		"ship_blink_visible": is_ship_blink_visible(),
 		"is_trapped": is_trapped,
 		"trap_bubble_state": trap_bubble_state,
+		"bubble_visible": bubble_fx != null and bubble_fx.is_valid,
+		"bubble_template": bubble_fx.template_name if bubble_fx != null else "Bomb/Bubble",
+		"bubble_state": bubble_fx.state if bubble_fx != null else 0,
+		"bubble_anim_index": bubble_fx.anim_index if bubble_fx != null else 0,
 		"is_popped": is_popped,
 		"is_dead": is_dead,
 		"team_color": team_color,
+		"team_color_allowed": GOAvatar.should_apply_team_color_for_state(state_name_str),
 		"char_id": char_id,
-		"facing_dir": get_facing_dir(),
+		"char_code": char_code,
+		"state_name": state_name_str,
+		"custom_state_name": custom_state_name,
+		"avatar_slots": avatar_layer_paths.duplicate(),
+		"char_deco_behind": is_char_deco_behind_dir(fdir),
+		"char_deco_dir_offset": get_char_deco_dir_offset(fdir),
+		"shadow_visible": is_valid and not overlay_hidden and not is_dead,
+		"shadow_alpha": 0.5 if ghost_flag else 1.0,
+		"facing_dir": fdir,
 		"anim_tick": anim_tick,
 		"bomb_deco_id": bomb_deco_id,
 		"cosmetic_loadout": cosmetic_loadout,

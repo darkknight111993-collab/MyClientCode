@@ -441,6 +441,25 @@ static func get_template_name(char_id: int) -> String:
 	return "Character/%s_A" % get_char_code(char_id)
 
 
+# @orig_method: 0x0058ED4D CGOAvatar::SetCharacter (_A, _B, _C into slots 0, 2, 4)
+static func get_template_layers(char_id: int) -> Dictionary:
+	var code: String = get_char_code(char_id)
+	return {
+		GOAvatar.SLOT_BASE_A: "Character/%s_A" % code,
+		GOAvatar.SLOT_HEAD_B: "Character/%s_B" % code,
+		GOAvatar.SLOT_BODY_C: "Character/%s_C" % code,
+	}
+
+
+static func get_char_id_for_code(code: String) -> int:
+	var clean: String = code.strip_edges()
+	for cid in CHAR_META.keys():
+		var meta: Variant = CHAR_META[cid]
+		if meta is Dictionary and str((meta as Dictionary).get("code", "")) == clean:
+			return int(cid)
+	return -1
+
+
 static func get_bomber_attr_key(char_id: int) -> String:
 	return "Character/%s" % get_char_code(char_id)
 

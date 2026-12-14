@@ -1,21 +1,40 @@
+# @orig_class: CGOBomber, CGOGameBomber (Draw pipeline 0x005A700B / 0x005AFA39)
 class_name GOBomberView
 extends GameObjectView
 
 var sim_bomber: GOBomberBase = null
 var is_ally_of_local_viewer: bool = true
 
-var _shield_sprite: Sprite2D = null
-var _curse_sprite: Sprite2D = null
-var _chat_label: Label = null
-var _last_shield_tpl: String = ""
-
-# Layered cosmetic sprites (original charte PNGs when unpacked) + procedural overlay drawers
+# C CGOBomber::Draw (0x005A700B) layer sprites — 100% real assets, zero procedural draw_* fallbacks.
+var _shadow_sprite: Sprite2D = null
 var _back_deco_sprite: Sprite2D = null
+var _back_deco_adj_sprite: Sprite2D = null
+
+# 13-slot CGOAvatar composite (slot 0 static uses self.texture; slots 1..12 static + 0..12 adjust use child Sprite2Ds).
+var _avatar_static_sprites: Array[Sprite2D] = []
+var _avatar_adjust_sprites: Array[Sprite2D] = []
+
+# Named aliases pointing into the 13-slot CGOAvatar sprite array for compatibility.
 var _cloth_sprite: Sprite2D = null
 var _face_sprite: Sprite2D = null
 var _head_sprite: Sprite2D = null
-var _back_cosmetic_drawer: Node2D = null
-var _front_cosmetic_drawer: Node2D = null
+
+var _bubble_sprite: Sprite2D = null
+var _shield_sprite: Sprite2D = null
+var _curse_sprite: Sprite2D = null
+var _front_deco_sprite: Sprite2D = null
+var _front_deco_adj_sprite: Sprite2D = null
+var _attached_fx_sprites: Array[Sprite2D] = []
+var _overhead_icon_sprite: Sprite2D = null
+var _mode_overlay_sprite: Sprite2D = null
+var _boss_gauge_sprite: Sprite2D = null
+var _overhead_indicator_sprite: Sprite2D = null
+var _chat_balloon_sprite: Sprite2D = null
+var _chat_label: Label = null
+
+var _layers_initialized: bool = false
+var _last_shield_tpl: String = ""
+var _last_shadow_loaded: bool = false
 
 var _cur_loadout: Dictionary = {}
 var _cur_facing_dir: int = 3
@@ -28,48 +47,66 @@ var _cur_team_shield: bool = false
 var _cur_shield_flash: bool = false
 var _cur_devil_active: bool = false
 var _cur_overhead_icon: Dictionary = {}
-var _has_back_tex: bool = false
-var _has_cloth_tex: bool = false
-var _has_face_tex: bool = false
-var _has_head_tex: bool = false
-var _has_shield_tex: bool = false
-var _has_curse_tex: bool = false
+var _cur_overhead_indicator: Dictionary = {}
 var _bomber_effects_list: Array = []
-var _attached_fx_sprites: Array[Sprite2D] = []
-var _overhead_icon_sprite: Sprite2D = null
-var _has_overhead_icon_tex: bool = false
 var _mode_extras: Dictionary = {}
-var _mode_overlay_sprite: Sprite2D = null
-var _has_mode_overlay_tex: bool = false
-var _boss_gauge_sprite: Sprite2D = null
-var _has_boss_gauge_tex: bool = false
 
 
 func _ready() -> void:
 	super._ready()
-	_back_deco_sprite = _make_layer_sprite(-1)
-	_back_cosmetic_drawer = Node2D.new()
-	_back_cosmetic_drawer.z_index = -1
-	_back_cosmetic_drawer.draw.connect(_draw_back_cosmetics)
-	add_child(_back_cosmetic_drawer)
+	_ensure_layer_nodes()
 
-	_cloth_sprite = _make_layer_sprite(1)
-	_face_sprite = _make_layer_sprite(2)
-	_head_sprite = _make_layer_sprite(3)
 
-	_front_cosmetic_drawer = Node2D.new()
-	_front_cosmetic_drawer.z_index = 3
-	_front_cosmetic_drawer.draw.connect(_draw_front_cosmetics)
-	add_child(_front_cosmetic_drawer)
+func _ensure_layer_nodes() -> void:
+	if _layers_initialized:
+		return
+	_layers_initialized = true
+	centered = false
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
-	_shield_sprite = _make_layer_sprite(4)
-	_curse_sprite = _make_layer_sprite(5)
-	_overhead_icon_sprite = _make_layer_sprite(6)
-	_mode_overlay_sprite = _make_layer_sprite(6)
-	_boss_gauge_sprite = _make_layer_sprite(7)
+	# 1. Ground shadow (ExtensionShadow/Shadow)
+	_shadow_sprite = _make_layer_sprite(-4)
+
+	# 2. Back-side CharDeco + CharDecoAdj (when byte_E2E8E8[deco, dir] is true)
+	_back_deco_sprite = _make_layer_sprite(-2)
+	_back_deco_adj_sprite = _make_layer_sprite(-2)
+
+	# 3. 13-slot CGOAvatar composite (slots 0..12 Static + Adjust)
+	_avatar_static_sprites.clear()
+	_avatar_adjust_sprites.clear()
+	for slot_i in range(GOAvatar.AVATAR_SLOT_COUNT):
+		var sp_static: Sprite2D = null if slot_i == 0 else _make_layer_sprite(slot_i)
+		var sp_adjust: Sprite2D = _make_layer_sprite(slot_i)
+		_avatar_static_sprites.append(sp_static)
+		_avatar_adjust_sprites.append(sp_adjust)
+
+	_cloth_sprite = _avatar_static_sprites[GOAvatar.SLOT_CLOTH_ACC]
+	_face_sprite = _avatar_static_sprites[GOAvatar.SLOT_EYE_ACC]
+	_head_sprite = _avatar_static_sprites[GOAvatar.SLOT_FACE_ACC]
+
+	# 4. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21)
+	_bubble_sprite = _make_layer_sprite(14)
+
+	# 5. Shields (Item/ShieldOn, ShieldFlash, TeamShieldOn, TeamShieldFlash)
+	_shield_sprite = _make_layer_sprite(15)
+
+	# 6. BlackDevilEffect & attached GOBomberEffects
+	_curse_sprite = _make_layer_sprite(16)
+
+	# 7. Front-side CharDeco + CharDecoAdj (when !byte_E2E8E8[deco, dir])
+	_front_deco_sprite = _make_layer_sprite(17)
+	_front_deco_adj_sprite = _make_layer_sprite(17)
+
+	# 8. Overhead icons, mode overlays, boss gauge, CGOGameBomber indicator, chat balloon
+	_overhead_icon_sprite = _make_layer_sprite(18)
+	_mode_overlay_sprite = _make_layer_sprite(18)
+	_boss_gauge_sprite = _make_layer_sprite(19)
+	_overhead_indicator_sprite = _make_layer_sprite(19)
+	_chat_balloon_sprite = _make_layer_sprite(20)
 
 	_chat_label = Label.new()
 	_chat_label.visible = false
+	_chat_label.z_index = 21
 	_chat_label.position = Vector2(-40.0, -72.0)
 	add_child(_chat_label)
 
@@ -85,27 +122,38 @@ func _make_layer_sprite(z_idx: int) -> Sprite2D:
 
 
 func bind_bomber(bomber: GOBomberBase, db: CatalogDB) -> void:
+	_ensure_layer_nodes()
 	sim_bomber = bomber
 	_last_shield_tpl = ""
+	_last_shadow_loaded = false
 	bind(bomber, db)
 
 
+# @orig_method: 0x005A700B CGOBomber::Draw
+# @orig_method: 0x005AFA39 CGOGameBomber::Draw
 func sync_from_sim(elapsed_ms: int) -> void:
-	super.sync_from_sim(elapsed_ms)
+	_ensure_layer_nodes()
 	if sim_obj == null:
+		visible = false
 		_hide_aux_layers()
 		return
 
+	var ipos: Vector2i = sim_obj.get_interpolated_pos(elapsed_ms)
+	position = Vector2(ipos.x, ipos.y)
+	z_index = ipos.y + sim_obj.draw_z_bias
+
 	if not (sim_obj is GOBomber):
+		super.sync_from_sim(elapsed_ms)
 		return
 
-	var rs: Dictionary = (sim_obj as GOBomber).get_render_state(elapsed_ms)
+	var bomber: GOBomber = sim_obj as GOBomber
+	var rs: Dictionary = bomber.get_render_state(elapsed_ms)
 	visible = bool(rs.get("visible", sim_obj.is_valid))
-	var jump_z: int = int(rs.get("jump_z_offset", 0))
-	if jump_z > 0:
-		position.y -= float(jump_z)
-		z_index += 25
+	if not visible:
+		_hide_aux_layers()
+		return
 
+	# Ghost / Camouflage visibility rule (0x005A700B): hide for enemies, 50% alpha for allies.
 	var alpha_val: float = 1.0
 	if rs.has("fade_alpha"):
 		alpha_val = clampf(float(rs.get("fade_alpha", 255)) / 255.0, 0.0, 1.0)
@@ -114,10 +162,15 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			visible = false
 			_hide_aux_layers()
 			return
-		alpha_val *= 0.42
+		alpha_val *= 0.5
 	if bool(rs.get("invuln_blink", false)):
 		alpha_val *= 0.5
 	modulate.a = alpha_val
+
+	var jump_z: int = int(rs.get("jump_z_offset", 0))
+	if jump_z > 0:
+		position.y -= float(jump_z)
+		z_index += 25
 
 	_cur_loadout = rs.get("cosmetic_loadout", {}) as Dictionary
 	_cur_facing_dir = int(rs.get("facing_dir", 3))
@@ -130,6 +183,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	_cur_shield_flash = bool(rs.get("shield_flash", false))
 	_cur_devil_active = bool(rs.get("black_devil_active", false)) or bool(rs.get("reverse_curse_active", false))
 	_cur_overhead_icon = rs.get("overhead_icon", {}) as Dictionary
+	_cur_overhead_indicator = rs.get("overhead_indicator", {}) as Dictionary
 	_bomber_effects_list = rs.get("bomber_effects", []) as Array
 	_mode_extras = {
 		"mode_kind": str(rs.get("mode_kind", "")),
@@ -145,66 +199,240 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		"has_timebomb": bool(rs.get("has_timebomb", false)),
 		"timebomb_ticks": int(rs.get("timebomb_ticks", 0)),
 		"roulette": rs.get("roulette", {}) as Dictionary,
-		"snow_hp": int(rs.get("snow_hp", 0)),
-		"snow_max_hp": int(rs.get("snow_max_hp", 0)),
-		"hero_level": int(rs.get("hero_level", 0)),
-		"hero_active": bool(rs.get("hero_active", false)),
 	}
 
-	_has_shield_tex = false
-	if _shield_sprite != null:
-		var shield_tpl: String = ""
-		if _cur_team_shield:
-			shield_tpl = "Item/TeamShieldFlash" if _cur_shield_flash else "Item/TeamShieldOn"
-		elif _cur_shield_active:
-			shield_tpl = "Item/ShieldFlash" if _cur_shield_flash else "Item/ShieldOn"
-		if shield_tpl.is_empty() or catalog == null:
-			_shield_sprite.visible = false
-			_last_shield_tpl = ""
-		else:
-			if _last_shield_tpl != shield_tpl:
-				_last_shield_tpl = shield_tpl
-				var vis: Dictionary = catalog.get_frame_visual(shield_tpl, 0, 0)
-				if not vis.is_empty() and vis.get("texture", null) != null:
-					_shield_sprite.texture = vis.get("texture", null) as Texture2D
-					_shield_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
-				else:
-					_shield_sprite.texture = null
-			_has_shield_tex = (_shield_sprite.texture != null)
-			_shield_sprite.visible = _has_shield_tex
+	# Layer 1: Ground shadow (stays anchored at floor while jumping)
+	_sync_shadow_sprite(rs, jump_z)
 
-	_has_curse_tex = false
-	if _curse_sprite != null:
-		if not _cur_devil_active or catalog == null:
-			_curse_sprite.visible = false
-		else:
-			var c_frame: int = int(_cur_anim_tick / 4) % 4
-			var cvis: Dictionary = catalog.get_frame_visual("Item/BlackDevilEffect", 0, c_frame)
-			if cvis.is_empty() or cvis.get("texture", null) == null:
-				cvis = catalog.get_frame_visual("Item/BlackDevilEffect", 0, 0)
-			if not cvis.is_empty() and cvis.get("texture", null) != null:
-				_curse_sprite.texture = cvis.get("texture", null) as Texture2D
-				_curse_sprite.offset = (cvis.get("offset", Vector2.ZERO) as Vector2) + Vector2(0.0, -34.0)
-				_has_curse_tex = true
-				_curse_sprite.visible = true
-			else:
-				_curse_sprite.visible = false
+	# Layer 2 & 7: CharDeco / CharDecoAdj (behind or in front per byte_E2E8E8)
+	_sync_char_deco_sprites(rs)
 
-	_sync_overhead_icon_sprite()
+	# Layer 3: 13-slot CGOAvatar composite (slots 0..12, each Static + Adjust)
+	_sync_avatar_13_slots(bomber, rs)
+
+	# Layer 4: Water bubble (Bomb/Bubble)
+	_sync_bubble_sprite(rs)
+
+	# Layer 5: Shield / TeamShield
+	_sync_shield_sprite()
+
+	# Layer 6: BlackDevilEffect & attached GOBomberEffects
+	_sync_curse_sprite()
 	_sync_attached_bomber_effects()
-	_sync_mode_overlay_sprite()
-	_sync_cosmetic_sprites()
 
-	if _chat_label != null:
-		var show_chat: bool = bool(rs.get("chat_bubble_visible", false))
-		var msg: String = str(rs.get("chat_text", ""))
-		_chat_label.visible = show_chat and not msg.is_empty()
-		if _chat_label.visible:
-			_chat_label.text = msg
+	# Layer 8: Overhead icon, mode overlays, boss gauge, CGOGameBomber indicator, chat balloon
+	_sync_overhead_icon_sprite()
+	_sync_mode_overlay_sprite()
+	_sync_overhead_indicator_sprite()
+	_sync_chat_balloon(rs)
+
+
+func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:
+	if _shadow_sprite == null:
+		return
+	var show_shadow: bool = bool(rs.get("shadow_visible", not _cur_is_dead))
+	if not show_shadow or catalog == null:
+		_shadow_sprite.visible = false
+		return
+	if not _last_shadow_loaded:
+		_last_shadow_loaded = true
+		var svis: Dictionary = catalog.get_default_visual("ExtensionShadow/Shadow", "Default")
+		if svis.is_empty() or svis.get("texture", null) == null:
+			svis = catalog.get_sprite_frame_direct("ExtensionShadow/Shadow", 0)
+		if svis.is_empty() or svis.get("texture", null) == null:
+			svis = catalog.get_sprite_frame_direct("ExtensionShadow/Shadow_00", 0)
+		if not svis.is_empty() and svis.get("texture", null) != null:
+			_shadow_sprite.texture = svis.get("texture", null) as Texture2D
+			_shadow_sprite.offset = svis.get("offset", Vector2.ZERO) as Vector2
+		else:
+			_shadow_sprite.texture = null
+	_shadow_sprite.position = Vector2(0.0, float(jump_z))
+	_shadow_sprite.modulate.a = float(rs.get("shadow_alpha", 1.0))
+	_shadow_sprite.visible = (_shadow_sprite.texture != null)
+
+
+func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary) -> void:
+	if catalog == null:
+		texture = null
+		for i in range(GOAvatar.AVATAR_SLOT_COUNT):
+			if _avatar_static_sprites[i] != null:
+				_avatar_static_sprites[i].visible = false
+			if _avatar_adjust_sprites[i] != null:
+				_avatar_adjust_sprites[i].visible = false
+		return
+
+	var slots: Array = rs.get("avatar_slots", bomber.avatar_layer_paths) as Array
+	var custom_st: String = str(rs.get("custom_state_name", ""))
+	var dir_names: Array[String] = ["Left", "Up", "Right", "Down"]
+	var face_name: String = dir_names[clampi(_cur_facing_dir, 0, 3)]
+	var fallback_tpl: String = bomber.template_name if bomber.has_template() else CharacterCatalog.get_template_name(bomber.char_id)
+
+	for slot_i in range(GOAvatar.AVATAR_SLOT_COUNT):
+		var slot_tpl: String = str(slots[slot_i]) if slot_i < slots.size() else ""
+		if slot_i == GOAvatar.SLOT_BASE_A and slot_tpl.is_empty():
+			slot_tpl = fallback_tpl
+
+		var sp_static: Sprite2D = _avatar_static_sprites[slot_i]
+		var sp_adjust: Sprite2D = _avatar_adjust_sprites[slot_i]
+
+		if slot_tpl.is_empty():
+			if slot_i == 0:
+				texture = null
+			elif sp_static != null:
+				sp_static.visible = false
+			if sp_adjust != null:
+				sp_adjust.visible = false
+			continue
+
+		var vis_pair: Dictionary = {}
+		if slot_tpl.begins_with("Character/"):
+			vis_pair = catalog.get_character_layer_visuals(slot_tpl, bomber.state, bomber.anim_index, custom_st, _cur_anim_tick)
+			if vis_pair.is_empty() and slot_i == GOAvatar.SLOT_BASE_A and bomber.state != 0:
+				vis_pair = catalog.get_character_layer_visuals(slot_tpl, 0, bomber.anim_index, "", _cur_anim_tick)
+		else:
+			vis_pair = catalog.get_avatar_deco_layer_visuals(slot_tpl, face_name, _cur_anim_tick, bomber.state, bomber.anim_index)
+
+		var vis_s: Dictionary = vis_pair.get("static", {}) as Dictionary
+		var vis_a: Dictionary = vis_pair.get("adjust", {}) as Dictionary
+		var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
+		var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
+
+		if slot_i == 0:
+			texture = tex_s
+			offset = vis_s.get("offset", Vector2.ZERO) as Vector2 if tex_s != null else Vector2.ZERO
+		elif sp_static != null:
+			sp_static.texture = tex_s
+			sp_static.offset = vis_s.get("offset", Vector2.ZERO) as Vector2 if tex_s != null else Vector2.ZERO
+			sp_static.visible = (tex_s != null)
+
+		if sp_adjust != null:
+			sp_adjust.texture = tex_a
+			sp_adjust.offset = vis_a.get("offset", Vector2.ZERO) as Vector2 if tex_a != null else Vector2.ZERO
+			sp_adjust.visible = (tex_a != null)
+
+
+func _sync_char_deco_sprites(rs: Dictionary) -> void:
+	for sp in [_back_deco_sprite, _back_deco_adj_sprite, _front_deco_sprite, _front_deco_adj_sprite]:
+		if sp != null:
+			sp.visible = false
+	if _cur_is_dead or _cur_loadout.is_empty() or catalog == null:
+		return
+	var deco_tpl: String = ""
+	for slot_key: String in ["accessory", "effect"]:
+		var spec_v: Variant = _cur_loadout.get(slot_key, null)
+		if spec_v is Dictionary:
+			var cand: String = str((spec_v as Dictionary).get("resolved_template", (spec_v as Dictionary).get("template", "")))
+			if not cand.is_empty():
+				deco_tpl = cand
+				break
+	if deco_tpl.is_empty():
+		return
+	var dir_names: Array[String] = ["Left", "Up", "Right", "Down"]
+	var face_name: String = dir_names[clampi(_cur_facing_dir, 0, 3)]
+	var vis_pair: Dictionary = catalog.get_char_deco_layer_visuals(deco_tpl, face_name, _cur_anim_tick)
+	if vis_pair.is_empty():
+		vis_pair = catalog.get_avatar_deco_layer_visuals(deco_tpl, face_name, _cur_anim_tick)
+	if vis_pair.is_empty():
+		return
+	var behind: bool = bool(rs.get("char_deco_behind", true))
+	var dir_off_v: Variant = rs.get("char_deco_dir_offset", Vector2i.ZERO)
+	var dir_off := Vector2(float((dir_off_v as Vector2i).x), float((dir_off_v as Vector2i).y)) if dir_off_v is Vector2i else Vector2.ZERO
+	var target_s: Sprite2D = _back_deco_sprite if behind else _front_deco_sprite
+	var target_a: Sprite2D = _back_deco_adj_sprite if behind else _front_deco_adj_sprite
+
+	var vis_s: Dictionary = vis_pair.get("static", {}) as Dictionary
+	var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
+	if target_s != null and tex_s != null:
+		target_s.texture = tex_s
+		target_s.offset = (vis_s.get("offset", Vector2.ZERO) as Vector2) + dir_off
+		target_s.visible = true
+
+	var vis_a: Dictionary = vis_pair.get("adjust", {}) as Dictionary
+	var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
+	if target_a != null and tex_a != null:
+		target_a.texture = tex_a
+		target_a.offset = (vis_a.get("offset", Vector2.ZERO) as Vector2) + dir_off
+		target_a.visible = true
+
+
+func _sync_bubble_sprite(rs: Dictionary) -> void:
+	if _bubble_sprite == null:
+		return
+	var show_bubble: bool = bool(rs.get("bubble_visible", _cur_is_trapped and not _cur_is_dead))
+	if not show_bubble or catalog == null:
+		_bubble_sprite.visible = false
+		return
+	var btpl: String = str(rs.get("bubble_template", "Bomb/Bubble"))
+	var bst: int = int(rs.get("bubble_state", 0))
+	var bidx: int = int(rs.get("bubble_anim_index", 0))
+	var vis: Dictionary = catalog.get_frame_visual(btpl, bst, bidx)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_frame_visual("Bubble/Bubble", bst, bidx)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		var fc: int = catalog.get_sprite_frame_count("Bomb/Bubble00")
+		if fc > 0:
+			vis = catalog.get_sprite_frame_direct("Bomb/Bubble00", posmod(int(_cur_anim_tick / 5), fc))
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex == null:
+		_bubble_sprite.visible = false
+		return
+	_bubble_sprite.texture = tex
+	_bubble_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
+	_bubble_sprite.visible = true
+
+
+func _sync_shield_sprite() -> void:
+	if _shield_sprite == null:
+		return
+	var shield_tpl: String = ""
+	if _cur_team_shield:
+		shield_tpl = "Item/TeamShieldFlash" if _cur_shield_flash else "Item/TeamShieldOn"
+	elif _cur_shield_active:
+		shield_tpl = "Item/ShieldFlash" if _cur_shield_flash else "Item/ShieldOn"
+	if shield_tpl.is_empty() or catalog == null:
+		_shield_sprite.visible = false
+		_last_shield_tpl = ""
+		return
+	var fc: int = catalog.get_sprite_frame_count(shield_tpl)
+	var fi: int = posmod(int(_cur_anim_tick / 3), maxi(fc, 1))
+	var vis: Dictionary = catalog.get_frame_visual(shield_tpl, 0, fi)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_frame_visual(shield_tpl, 0, 0)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_sprite_frame_direct(shield_tpl, fi)
+	_last_shield_tpl = shield_tpl
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex != null:
+		_shield_sprite.texture = tex
+		_shield_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
+		_shield_sprite.visible = true
+	else:
+		_shield_sprite.texture = null
+		_shield_sprite.visible = false
+
+
+func _sync_curse_sprite() -> void:
+	if _curse_sprite == null:
+		return
+	if not _cur_devil_active or _cur_is_dead or catalog == null:
+		_curse_sprite.visible = false
+		return
+	var c_frame: int = int(_cur_anim_tick / 4) % 4
+	var cvis: Dictionary = catalog.get_frame_visual("Item/BlackDevilEffect", 0, c_frame)
+	if cvis.is_empty() or cvis.get("texture", null) == null:
+		cvis = catalog.get_frame_visual("Item/BlackDevilEffect", 0, 0)
+	if cvis.is_empty() or cvis.get("texture", null) == null:
+		cvis = catalog.get_sprite_frame_direct("Item/BlackDevilEffect", c_frame)
+	var ctex: Texture2D = cvis.get("texture", null) as Texture2D
+	if ctex != null:
+		_curse_sprite.texture = ctex
+		_curse_sprite.offset = (cvis.get("offset", Vector2.ZERO) as Vector2) + Vector2(0.0, -34.0)
+		_curse_sprite.visible = true
+	else:
+		_curse_sprite.visible = false
 
 
 func _sync_overhead_icon_sprite() -> void:
-	_has_overhead_icon_tex = false
 	if _overhead_icon_sprite == null:
 		return
 	var vis_flag: bool = bool(_cur_overhead_icon.get("visible", false)) and not _cur_is_dead
@@ -222,7 +450,32 @@ func _sync_overhead_icon_sprite() -> void:
 	_overhead_icon_sprite.texture = tex
 	_overhead_icon_sprite.offset = (vis.get("offset", Vector2.ZERO) as Vector2) + Vector2(20.0 - tex.get_width() * 0.5, -56.0 - tex.get_height() * 0.5)
 	_overhead_icon_sprite.visible = true
-	_has_overhead_icon_tex = true
+
+
+func _sync_overhead_indicator_sprite() -> void:
+	if _overhead_indicator_sprite == null:
+		return
+	if _cur_is_dead or catalog == null or not bool(_cur_overhead_indicator.get("visible", false)):
+		_overhead_indicator_sprite.visible = false
+		return
+	var tpl: String = str(_cur_overhead_indicator.get("template", "Game/MyMark"))
+	if tpl.is_empty():
+		_overhead_indicator_sprite.visible = false
+		return
+	var st_i: int = int(_cur_overhead_indicator.get("state", 0))
+	var fr_i: int = int(_cur_overhead_indicator.get("anim_index", 0))
+	var vis: Dictionary = catalog.get_frame_visual(tpl, st_i, fr_i)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_sprite_frame_direct(tpl, fr_i)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex == null:
+		_overhead_indicator_sprite.visible = false
+		return
+	_overhead_indicator_sprite.texture = tex
+	var ox: float = float(_cur_overhead_indicator.get("offset_x", 0))
+	var oy: float = float(_cur_overhead_indicator.get("offset_y", 0))
+	_overhead_indicator_sprite.offset = (vis.get("offset", Vector2.ZERO) as Vector2) + Vector2(ox, oy)
+	_overhead_indicator_sprite.visible = true
 
 
 func _sync_attached_bomber_effects() -> void:
@@ -232,7 +485,7 @@ func _sync_attached_bomber_effects() -> void:
 	if _cur_is_dead or _bomber_effects_list.is_empty() or catalog == null:
 		return
 	while _attached_fx_sprites.size() < _bomber_effects_list.size():
-		_attached_fx_sprites.append(_make_layer_sprite(5))
+		_attached_fx_sprites.append(_make_layer_sprite(16))
 	for i in range(_bomber_effects_list.size()):
 		var fd: Variant = _bomber_effects_list[i]
 		if not (fd is Dictionary):
@@ -258,8 +511,6 @@ func _sync_attached_bomber_effects() -> void:
 
 
 func _sync_mode_overlay_sprite() -> void:
-	_has_mode_overlay_tex = false
-	_has_boss_gauge_tex = false
 	if _boss_gauge_sprite != null:
 		if not _cur_is_dead and catalog != null and bool(_mode_extras.get("is_boss", false)) and bool(_mode_extras.get("show_gauge", false)):
 			var gtpl: String = str(_mode_extras.get("gauge_texture", "IamBoss/B01_gaugebar"))
@@ -276,7 +527,6 @@ func _sync_mode_overlay_sprite() -> void:
 				_boss_gauge_sprite.region_rect = Rect2(0.0, 0.0, rw, float(gtex.get_height()))
 				_boss_gauge_sprite.offset = (gvis.get("offset", Vector2.ZERO) as Vector2) + Vector2(20.0 - float(gtex.get_width()) * 0.5, -58.0)
 				_boss_gauge_sprite.visible = true
-				_has_boss_gauge_tex = true
 			else:
 				_boss_gauge_sprite.visible = false
 		else:
@@ -315,283 +565,58 @@ func _sync_mode_overlay_sprite() -> void:
 	_mode_overlay_sprite.texture = tex
 	_mode_overlay_sprite.offset = (vis.get("offset", Vector2.ZERO) as Vector2) + extra_off - Vector2(tex.get_width() * 0.5, tex.get_height() * 0.5)
 	_mode_overlay_sprite.visible = true
-	_has_mode_overlay_tex = true
+
+
+func _sync_chat_balloon(rs: Dictionary) -> void:
+	var show_chat: bool = bool(rs.get("chat_bubble_visible", false))
+	var msg: String = str(rs.get("chat_text", ""))
+	var active: bool = show_chat and not msg.is_empty()
+	if _chat_label != null:
+		_chat_label.visible = active
+		if active:
+			_chat_label.text = msg
+	if _chat_balloon_sprite != null:
+		if not active or catalog == null:
+			_chat_balloon_sprite.visible = false
+		else:
+			var bvis: Dictionary = catalog.get_default_visual("Game/ChatBalloon", "Default")
+			if bvis.is_empty() or bvis.get("texture", null) == null:
+				bvis = catalog.get_sprite_frame_direct("Game/ChatBalloon", 0)
+			var btex: Texture2D = bvis.get("texture", null) as Texture2D
+			if btex != null:
+				_chat_balloon_sprite.texture = btex
+				_chat_balloon_sprite.offset = (bvis.get("offset", Vector2.ZERO) as Vector2) + Vector2(20.0 - btex.get_width() * 0.5, -78.0)
+				_chat_balloon_sprite.visible = true
+			else:
+				_chat_balloon_sprite.visible = false
 
 
 func _hide_aux_layers() -> void:
-	for sp in [_shield_sprite, _curse_sprite, _back_deco_sprite, _cloth_sprite, _face_sprite, _head_sprite, _overhead_icon_sprite, _mode_overlay_sprite, _boss_gauge_sprite]:
+	for sp in [
+		_shadow_sprite,
+		_back_deco_sprite,
+		_back_deco_adj_sprite,
+		_bubble_sprite,
+		_shield_sprite,
+		_curse_sprite,
+		_front_deco_sprite,
+		_front_deco_adj_sprite,
+		_overhead_icon_sprite,
+		_mode_overlay_sprite,
+		_boss_gauge_sprite,
+		_overhead_indicator_sprite,
+		_chat_balloon_sprite,
+	]:
 		if sp != null:
 			sp.visible = false
+	for sp_s: Sprite2D in _avatar_static_sprites:
+		if sp_s != null:
+			sp_s.visible = false
+	for sp_a: Sprite2D in _avatar_adjust_sprites:
+		if sp_a != null:
+			sp_a.visible = false
 	for fx_sp: Sprite2D in _attached_fx_sprites:
 		if fx_sp != null:
 			fx_sp.visible = false
 	if _chat_label != null:
 		_chat_label.visible = false
-	if _back_cosmetic_drawer != null:
-		_back_cosmetic_drawer.visible = false
-	if _front_cosmetic_drawer != null:
-		_front_cosmetic_drawer.visible = false
-
-
-func _sync_cosmetic_sprites() -> void:
-	var show_cos: bool = not _cur_is_dead and not _cur_loadout.is_empty()
-	_has_back_tex = _apply_cosmetic_sprite(_back_deco_sprite, _cur_loadout.get("accessory", {}) as Dictionary, true, show_cos)
-	if not _has_back_tex:
-		_has_back_tex = _apply_cosmetic_sprite(_back_deco_sprite, _cur_loadout.get("effect", {}) as Dictionary, false, show_cos)
-	_has_cloth_tex = _apply_cosmetic_sprite(_cloth_sprite, _cur_loadout.get("cloth", {}) as Dictionary, false, show_cos)
-	_has_face_tex = _apply_cosmetic_sprite(_face_sprite, _cur_loadout.get("face", {}) as Dictionary, false, show_cos)
-	_has_head_tex = _apply_cosmetic_sprite(_head_sprite, _cur_loadout.get("head", {}) as Dictionary, false, show_cos)
-	var has_mode_overlay_draw: bool = (
-		(bool(_mode_extras.get("is_zombie", false)) and not _has_mode_overlay_tex)
-		or (bool(_mode_extras.get("is_boss", false)) and not _has_boss_gauge_tex)
-		or (bool(_mode_extras.get("is_captain", false)) and not _has_mode_overlay_tex)
-		or (bool(_mode_extras.get("has_timebomb", false)) and not _has_mode_overlay_tex)
-		or int(_mode_extras.get("snow_max_hp", 0)) > 0
-		or bool(_mode_extras.get("hero_active", false))
-	)
-	var need_fx_draw: bool = show_cos or (not _cur_is_dead and (
-		((_cur_shield_active or _cur_team_shield) and not _has_shield_tex)
-		or (_cur_devil_active and not _has_curse_tex)
-		or (bool(_cur_overhead_icon.get("visible", false)) and not _has_overhead_icon_tex)
-		or has_mode_overlay_draw
-	))
-	if _back_cosmetic_drawer != null:
-		_back_cosmetic_drawer.visible = show_cos
-		if show_cos:
-			_back_cosmetic_drawer.queue_redraw()
-	if _front_cosmetic_drawer != null:
-		_front_cosmetic_drawer.visible = need_fx_draw
-		if need_fx_draw:
-			_front_cosmetic_drawer.queue_redraw()
-
-
-func _apply_cosmetic_sprite(sp: Sprite2D, spec: Dictionary, directional: bool, enabled: bool) -> bool:
-	if sp == null:
-		return false
-	if not enabled or spec.is_empty() or catalog == null:
-		sp.visible = false
-		return false
-	var tpl: String = str(spec.get("resolved_template", spec.get("template", "")))
-	if tpl.is_empty():
-		sp.visible = false
-		return false
-	var dir_names: Array[String] = ["Left", "Up", "Right", "Down"]
-	var face_name: String = dir_names[clampi(_cur_facing_dir, 0, 3)]
-	var cands: Array[String] = CosmeticRegistry.expand_sprite_candidates(tpl, face_name)
-	for cand: String in cands:
-		var entry: Dictionary = catalog.get_by_name(cand)
-		var states: Array = entry.get("states", []) as Array
-		if not states.is_empty():
-			var st_idx: int = clampi(_cur_facing_dir, 0, states.size() - 1) if directional and states.size() >= 4 else 0
-			var st_d: Dictionary = states[st_idx] as Dictionary
-			var frames: Array = st_d.get("frames", []) as Array
-			var f_idx: int = int(_cur_anim_tick / 4) % maxi(frames.size(), 1)
-			var vis: Dictionary = catalog.get_frame_visual(cand, st_idx, f_idx)
-			var tex: Texture2D = vis.get("texture", null) as Texture2D
-			if tex != null:
-				sp.texture = tex
-				sp.offset = vis.get("offset", Vector2.ZERO) as Vector2
-				sp.visible = true
-				return true
-		var fc: int = catalog.get_sprite_frame_count(cand)
-		if fc > 0:
-			var df_idx: int = int(_cur_anim_tick / 4) % fc
-			var dvis: Dictionary = catalog.get_sprite_frame_direct(cand, df_idx)
-			var dtex: Texture2D = dvis.get("texture", null) as Texture2D
-			if dtex != null:
-				sp.texture = dtex
-				sp.offset = dvis.get("offset", Vector2.ZERO) as Vector2
-				sp.visible = true
-				return true
-	sp.visible = false
-	return false
-
-
-func _draw_back_cosmetics() -> void:
-	if _cur_is_dead or _cur_loadout.is_empty():
-		return
-	var base_y: float = -18.0 if not _cur_is_mounted else -30.0
-	var bob: float = sin(float(_cur_anim_tick) * 0.25) * 1.6
-
-	# GradeDeco Frame emblem beneath bomber feet (SLOT_FRAME)
-	var frame_d: Dictionary = _cur_loadout.get("frame", {}) as Dictionary
-	if not frame_d.is_empty():
-		var fc1: Color = frame_d.get("primary_color", Color(1.0, 0.82, 0.18)) as Color
-		var fc2: Color = frame_d.get("secondary_color", Color(0.72, 0.44, 0.04)) as Color
-		_back_cosmetic_drawer.draw_rect(Rect2(Vector2(3.0, -34.0), Vector2(34.0, 34.0)), Color(fc1.r, fc1.g, fc1.b, 0.42), false, 1.5)
-		for corner in [Vector2(3.0, -34.0), Vector2(37.0, -34.0), Vector2(3.0, 0.0), Vector2(37.0, 0.0)]:
-			_back_cosmetic_drawer.draw_circle(corner, 2.2, fc2)
-
-	# Shared CharDeco Aura (SLOT_EFFECT)
-	var eff: Dictionary = _cur_loadout.get("effect", {}) as Dictionary
-	if not eff.is_empty() and not _has_back_tex:
-		var style: String = str(eff.get("visual_style", "aura_star"))
-		var c1: Color = eff.get("primary_color", Color(1.0, 0.88, 0.24)) as Color
-		var c2: Color = eff.get("secondary_color", Color(0.46, 0.90, 1.0)) as Color
-		var phase: float = float(_cur_anim_tick) * 0.14
-		var r: float = 17.0 + sin(phase) * 2.0
-		_back_cosmetic_drawer.draw_arc(Vector2(20.0, -4.0), r, 0.0, TAU, 24, Color(c1.r, c1.g, c1.b, 0.72), 2.2)
-		if style == "aura_rainbow":
-			_back_cosmetic_drawer.draw_arc(Vector2(20.0, -4.0), r - 3.5, 0.0, TAU, 20, Color(c2.r, c2.g, c2.b, 0.65), 1.8)
-		for si in range(4):
-			var ang: float = phase + float(si) * (TAU * 0.25)
-			var sx: float = 20.0 + cos(ang) * r
-			var sy: float = -6.0 + sin(ang) * (r * 0.55)
-			_back_cosmetic_drawer.draw_circle(Vector2(sx, sy), 2.3, Color(c2.r, c2.g, c2.b, 0.92))
-
-	# Shared CharDeco Wings / Tail (SLOT_ACCESSORY)
-	var acc: Dictionary = _cur_loadout.get("accessory", {}) as Dictionary
-	if not acc.is_empty() and not _has_back_tex:
-		var c1: Color = acc.get("primary_color", Color(0.98, 0.99, 1.0)) as Color
-		var c2: Color = acc.get("secondary_color", Color(0.68, 0.90, 1.0)) as Color
-		var flap: float = sin(float(_cur_anim_tick) * 0.35) * 3.0
-		var wy: float = base_y + bob
-		var left_wing := PackedVector2Array([
-			Vector2(14.0, wy),
-			Vector2(2.0, wy - 9.0 + flap),
-			Vector2(4.0, wy + 2.0 + flap * 0.5),
-			Vector2(13.0, wy + 5.0),
-		])
-		var right_wing := PackedVector2Array([
-			Vector2(26.0, wy),
-			Vector2(38.0, wy - 9.0 + flap),
-			Vector2(36.0, wy + 2.0 + flap * 0.5),
-			Vector2(27.0, wy + 5.0),
-		])
-		_back_cosmetic_drawer.draw_colored_polygon(left_wing, Color(c1.r, c1.g, c1.b, 0.92))
-		_back_cosmetic_drawer.draw_colored_polygon(right_wing, Color(c1.r, c1.g, c1.b, 0.92))
-		_back_cosmetic_drawer.draw_polyline(left_wing, c2, 1.3)
-		_back_cosmetic_drawer.draw_polyline(right_wing, c2, 1.3)
-
-
-func _draw_front_cosmetics() -> void:
-	if _cur_is_dead:
-		return
-	var shift_y: float = -12.0 if _cur_is_mounted else 0.0
-	var dir_x: float = -2.0 if _cur_facing_dir == 0 else (2.0 if _cur_facing_dir == 2 else 0.0)
-
-	# 0. Shield / TeamShield dome fallback & BlackDevilEffect horned crown fallback when PNG absent
-	if (_cur_shield_active or _cur_team_shield) and not _has_shield_tex:
-		if not (_cur_shield_flash and ((_cur_anim_tick >> 1) & 1) == 0):
-			var sc: Color = Color(1.0, 0.82, 0.26) if _cur_team_shield else Color(0.24, 0.94, 0.76)
-			var s_center := Vector2(20.0, -18.0 + shift_y)
-			_front_cosmetic_drawer.draw_circle(s_center, 22.0, Color(sc.r, sc.g, sc.b, 0.22))
-			_front_cosmetic_drawer.draw_arc(s_center, 22.5, 0.0, TAU, 24, Color(sc.r, sc.g, sc.b, 0.92), 2.2)
-			_front_cosmetic_drawer.draw_arc(s_center + Vector2(-4.0, -5.0), 8.0, PI * 0.9, PI * 1.45, 10, Color(1.0, 1.0, 1.0, 0.72), 1.8)
-
-	if _cur_devil_active and not _has_curse_tex:
-		var bob_d: float = sin(float(_cur_anim_tick) * 0.35) * 2.5
-		var dy: float = -45.0 + shift_y + bob_d
-		_front_cosmetic_drawer.draw_circle(Vector2(20.0, dy), 5.5, Color(0.46, 0.14, 0.78, 0.92))
-		_front_cosmetic_drawer.draw_colored_polygon(PackedVector2Array([Vector2(15.0, dy - 2.0), Vector2(12.0, dy - 9.0), Vector2(18.0, dy - 4.0)]), Color(0.84, 0.24, 0.98))
-		_front_cosmetic_drawer.draw_colored_polygon(PackedVector2Array([Vector2(25.0, dy - 2.0), Vector2(28.0, dy - 9.0), Vector2(22.0, dy - 4.0)]), Color(0.84, 0.24, 0.98))
-		_front_cosmetic_drawer.draw_circle(Vector2(18.0, dy), 1.2, Color(1.0, 0.92, 0.28))
-		_front_cosmetic_drawer.draw_circle(Vector2(22.0, dy), 1.2, Color(1.0, 0.92, 0.28))
-
-	if bool(_cur_overhead_icon.get("visible", false)) and not _has_overhead_icon_tex:
-		_front_cosmetic_drawer.draw_circle(Vector2(20.0, -52.0 + shift_y), 4.0, Color(1.0, 0.88, 0.22, 0.95))
-
-	# Mode-specific overlays when subclass active (fallback when sprite not unpacked)
-	if bool(_mode_extras.get("is_zombie", false)) and not _has_mode_overlay_tex:
-		_front_cosmetic_drawer.draw_arc(Vector2(20.0, -18.0 + shift_y), 19.0, 0.0, TAU, 20, Color(0.45, 0.92, 0.24, 0.82), 2.0)
-	if bool(_mode_extras.get("is_boss", false)) and not _has_boss_gauge_tex:
-		var b_max: int = maxi(1, int(_mode_extras.get("boss_max_hp", 10)))
-		var b_hp: int = clampi(int(_mode_extras.get("boss_hp", b_max)), 0, b_max)
-		var bar_r := Rect2(Vector2(-2.0, -58.0 + shift_y), Vector2(44.0, 6.0))
-		_front_cosmetic_drawer.draw_rect(bar_r, Color(0.08, 0.08, 0.12, 0.85), true)
-		_front_cosmetic_drawer.draw_rect(Rect2(bar_r.position + Vector2(1.0, 1.0), Vector2(42.0 * float(b_hp) / float(b_max), 4.0)), Color(0.96, 0.24, 0.20, 0.95), true)
-	if bool(_mode_extras.get("is_captain", false)) and not _has_mode_overlay_tex:
-		var cy: float = -48.0 + shift_y
-		var cpts := PackedVector2Array([
-			Vector2(13.0, cy + 4.0), Vector2(12.0, cy - 3.0), Vector2(17.0, cy),
-			Vector2(20.0, cy - 5.0), Vector2(23.0, cy), Vector2(28.0, cy - 3.0), Vector2(27.0, cy + 4.0),
-		])
-		_front_cosmetic_drawer.draw_colored_polygon(cpts, Color(1.0, 0.84, 0.18, 0.96))
-	if bool(_mode_extras.get("has_timebomb", false)) and not _has_mode_overlay_tex:
-		var ty: float = -50.0 + shift_y + sin(float(_cur_anim_tick) * 0.45) * 2.0
-		_front_cosmetic_drawer.draw_circle(Vector2(20.0, ty), 6.0, Color(0.95, 0.22, 0.18, 0.95))
-		_front_cosmetic_drawer.draw_arc(Vector2(20.0, ty), 7.5, 0.0, TAU, 14, Color(1.0, 0.88, 0.25, 0.95), 1.5)
-	var s_max: int = int(_mode_extras.get("snow_max_hp", 0))
-	if s_max > 0:
-		var s_hp: int = clampi(int(_mode_extras.get("snow_hp", s_max)), 0, s_max)
-		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(4.0, -50.0 + shift_y), Vector2(32.0, 5.0)), Color(0.08, 0.16, 0.26, 0.85), true)
-		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(5.0, -49.0 + shift_y), Vector2(30.0 * float(s_hp) / float(s_max), 3.0)), Color(0.32, 0.86, 1.0, 0.95), true)
-	if bool(_mode_extras.get("hero_active", false)):
-		_front_cosmetic_drawer.draw_arc(Vector2(20.0, -16.0 + shift_y), 20.0, 0.0, TAU, 22, Color(1.0, 0.82, 0.24, 0.78), 1.8)
-
-	if _cur_loadout.is_empty():
-		return
-
-	# 1. AvatarDeco Cloth / Outfit (SLOT_CLOTH)
-	var cloth: Dictionary = _cur_loadout.get("cloth", {}) as Dictionary
-	if not cloth.is_empty() and not _has_cloth_tex and not _cur_is_trapped:
-		var c1: Color = cloth.get("primary_color", Color(0.84, 0.16, 0.22)) as Color
-		var c2: Color = cloth.get("secondary_color", Color(1.0, 0.86, 0.26)) as Color
-		var torso := Rect2(Vector2(12.0 + dir_x * 0.4, -17.0 + shift_y), Vector2(16.0, 11.0))
-		_front_cosmetic_drawer.draw_rect(torso, Color(c1.r, c1.g, c1.b, 0.92), true)
-		_front_cosmetic_drawer.draw_rect(torso, c2, false, 1.4)
-		_front_cosmetic_drawer.draw_line(Vector2(20.0 + dir_x * 0.4, -17.0 + shift_y), Vector2(20.0 + dir_x * 0.4, -6.0 + shift_y), c2, 1.6)
-
-	# 2. AvatarDeco Face / Glasses (SLOT_FACE)
-	var face: Dictionary = _cur_loadout.get("face", {}) as Dictionary
-	if not face.is_empty() and not _has_face_tex and _cur_facing_dir != 1:
-		var fc1: Color = face.get("primary_color", Color(0.12, 0.14, 0.20)) as Color
-		var fc2: Color = face.get("secondary_color", Color(1.0, 0.88, 0.22)) as Color
-		var gy: float = -27.0 + shift_y
-		var gx: float = 20.0 + dir_x
-		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(gx - 7.5, gy), Vector2(6.5, 4.2)), fc1, true)
-		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(gx + 1.0, gy), Vector2(6.5, 4.2)), fc1, true)
-		_front_cosmetic_drawer.draw_line(Vector2(gx - 1.0, gy + 1.8), Vector2(gx + 1.0, gy + 1.8), fc2, 1.4)
-		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(gx - 7.5, gy), Vector2(6.5, 4.2)), fc2, false, 1.0)
-		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(gx + 1.0, gy), Vector2(6.5, 4.2)), fc2, false, 1.0)
-
-	# 3. AvatarDeco Hat / Cap / Crown (SLOT_HEAD)
-	var head: Dictionary = _cur_loadout.get("head", {}) as Dictionary
-	if not head.is_empty() and not _has_head_tex:
-		var hstyle: String = str(head.get("visual_style", "hat_pirate"))
-		var hc1: Color = head.get("primary_color", Color(0.16, 0.14, 0.22)) as Color
-		var hc2: Color = head.get("secondary_color", Color(1.0, 0.82, 0.18)) as Color
-		var hy: float = -35.0 + shift_y
-		var hx: float = 20.0 + dir_x * 0.6
-		if hstyle == "hat_crown":
-			var pts := PackedVector2Array([
-				Vector2(hx - 8.0, hy + 2.0),
-				Vector2(hx - 9.0, hy - 6.0),
-				Vector2(hx - 3.0, hy - 2.0),
-				Vector2(hx, hy - 8.0),
-				Vector2(hx + 3.0, hy - 2.0),
-				Vector2(hx + 9.0, hy - 6.0),
-				Vector2(hx + 8.0, hy + 2.0),
-			])
-			_front_cosmetic_drawer.draw_colored_polygon(pts, hc1)
-			_front_cosmetic_drawer.draw_circle(Vector2(hx, hy - 2.0), 2.0, hc2)
-		elif hstyle == "hat_knight":
-			_front_cosmetic_drawer.draw_circle(Vector2(hx, hy - 1.0), 9.0, hc1)
-			_front_cosmetic_drawer.draw_rect(Rect2(Vector2(hx - 2.0, hy - 11.0), Vector2(4.0, 6.0)), hc2, true)
-		elif hstyle == "hat_speed":
-			_front_cosmetic_drawer.draw_rect(Rect2(Vector2(hx - 10.0, hy - 4.0), Vector2(20.0, 6.0)), hc1, true)
-			_front_cosmetic_drawer.draw_line(Vector2(hx - 9.0, hy - 1.0), Vector2(hx + 9.0, hy - 1.0), hc2, 2.0)
-		else:
-			# Pirate Captain Hat
-			var brim := PackedVector2Array([
-				Vector2(hx - 13.0, hy + 2.0),
-				Vector2(hx - 9.0, hy - 7.0),
-				Vector2(hx, hy - 10.0),
-				Vector2(hx + 9.0, hy - 7.0),
-				Vector2(hx + 13.0, hy + 2.0),
-			])
-			_front_cosmetic_drawer.draw_colored_polygon(brim, hc1)
-			_front_cosmetic_drawer.draw_polyline(brim, hc2, 1.5)
-			_front_cosmetic_drawer.draw_circle(Vector2(hx, hy - 3.0), 2.3, hc2)
-
-	# 4. LadderDeco Rank Flag badge above head
-	var flag: Dictionary = _cur_loadout.get("flag", {}) as Dictionary
-	if not flag.is_empty():
-		var fc1: Color = flag.get("primary_color", Color(1.0, 0.78, 0.16)) as Color
-		var fc2: Color = flag.get("secondary_color", Color(0.84, 0.18, 0.22)) as Color
-		var fx: float = 31.0
-		var fy: float = -44.0 + shift_y
-		_front_cosmetic_drawer.draw_line(Vector2(fx, fy), Vector2(fx, fy + 12.0), Color(0.95, 0.92, 0.80), 1.5)
-		var tri := PackedVector2Array([Vector2(fx, fy), Vector2(fx + 9.0, fy + 3.5), Vector2(fx, fy + 7.0)])
-		_front_cosmetic_drawer.draw_colored_polygon(tri, fc2)
-		_front_cosmetic_drawer.draw_circle(Vector2(fx + 3.0, fy + 3.5), 1.4, fc1)

@@ -264,6 +264,10 @@ static func _load_audio_file(res_path: String) -> AudioStream:
 		var ogg: AudioStreamOggVorbis = AudioStreamOggVorbis.load_from_file(abs_path)
 		if ogg != null:
 			return ogg
+	elif low.ends_with(".wav"):
+		var wav: AudioStreamWAV = AudioStreamWAV.load_from_file(abs_path)
+		if wav != null:
+			return wav
 	elif low.ends_with(".mp3"):
 		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(res_path)
 		if not bytes.is_empty():

@@ -1,28 +1,13 @@
 # @orig_class: CGOBomberBase
 # @status: done
 class_name GOBomberBase
-extends GameObject
+extends GOAvatar
 
-const AVATAR_SLOT_COUNT: int = 13
 const TILE_SIZE: int = 40
 const TILE_BOTTOM_OFFSET: int = 39
 
-# Bomber movement direction convention (0x00592D0A & 0x0059D894 dword_C7B88C/90).
-const DIR_LEFT: int = 0
-const DIR_UP: int = 1
-const DIR_RIGHT: int = 2
-const DIR_DOWN: int = 3
-
 static var _f32_buf: PackedFloat32Array = PackedFloat32Array([0.0])
 
-var avatar_slot_state: int = -1
-var avatar_mode_state: int = -1
-var avatar_layer_ids: Array[int] = []
-var avatar_layer_flags: Array[int] = []
-var avatar_layer_paths: Array[String] = []
-var avatar_layer_anims: Array[String] = []
-var avatar_prefix: String = ""
-var avatar_variant: String = ""
 var overlay_layers: Array[GameObject] = []
 
 
@@ -69,7 +54,7 @@ static func from_gameplay_dir(edir: int) -> int:
 
 # @orig_method: 0x00592A2B CGOBomberBase::CGOBomberBase
 func _init() -> void:
-	reset_layers()
+	super._init()
 	overlay_layers.clear()
 	for _i in range(3):
 		overlay_layers.append(GameObject.new())
@@ -77,18 +62,7 @@ func _init() -> void:
 
 # @orig_method: 0x0058EBA9 CGOAvatar::ResetLayers
 func reset_layers() -> void:
-	avatar_slot_state = -1
-	avatar_mode_state = -1
-	avatar_layer_ids.resize(AVATAR_SLOT_COUNT)
-	avatar_layer_ids.fill(0)
-	avatar_layer_flags.resize(AVATAR_SLOT_COUNT)
-	avatar_layer_flags.fill(0)
-	avatar_layer_paths.resize(AVATAR_SLOT_COUNT)
-	avatar_layer_paths.fill("")
-	avatar_layer_anims.resize(AVATAR_SLOT_COUNT)
-	avatar_layer_anims.fill("")
-	avatar_prefix = ""
-	avatar_variant = ""
+	super.reset_layers()
 
 
 # @orig_method: 0x00592D0A CGOBomberBase::IsAlignedToMoveAxis

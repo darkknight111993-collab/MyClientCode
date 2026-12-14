@@ -8,6 +8,7 @@ var equipped_sn_by_slot: Dictionary = {}
 var bag_mapper: ItemBagMapper = null
 var lucci_balance: int = 5000
 var cash_balance: int = 0
+var point_balance: int = 0
 var _next_sn: int = 1001
 
 
@@ -18,6 +19,7 @@ func _init() -> void:
 	bag_mapper = ItemBagMapper.new()
 	lucci_balance = 5000
 	cash_balance = 0
+	point_balance = 0
 	_next_sn = 1001
 
 

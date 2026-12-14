@@ -34,6 +34,8 @@ const CHAR_COLORS: Array[Color] = [
 static var _locale_loaded: bool = false
 static var _vn_locale: Dictionary = {}
 static var _maps_meta_by_name: Dictionary = {}
+static var _maps_meta_lower: Dictionary = {}
+static var _maps_catalog_order: Array[String] = []
 
 
 static func ensure_locale_loaded() -> void:
@@ -46,13 +48,66 @@ static func ensure_locale_loaded() -> void:
 			_vn_locale = parsed as Dictionary
 	if FileAccess.file_exists(MAPS_VI_PATH):
 		var parsed_m: Variant = JSON.parse_string(FileAccess.get_file_as_string(MAPS_VI_PATH))
-		if parsed_m is Array:
-			for entry in (parsed_m as Array):
+		_ingest_maps_vi_data(parsed_m)
+
+
+static func _ingest_maps_vi_data(parsed_m: Variant) -> void:
+	_maps_meta_by_name.clear()
+	_maps_meta_lower.clear()
+	_maps_catalog_order.clear()
+	if parsed_m is Array:
+		for entry in (parsed_m as Array):
+			if entry is Dictionary:
+				_register_map_vi_entry(entry as Dictionary)
+	elif parsed_m is Dictionary:
+		var root_d: Dictionary = parsed_m as Dictionary
+		if root_d.has("maps") and root_d["maps"] is Array:
+			for entry in (root_d["maps"] as Array):
 				if entry is Dictionary:
-					var d: Dictionary = entry as Dictionary
-					var mname: String = str(d.get("map", ""))
-					if not mname.is_empty():
-						_maps_meta_by_name[mname] = d
+					_register_map_vi_entry(entry as Dictionary)
+		elif root_d.has("maps") and root_d["maps"] is Dictionary:
+			for mk in (root_d["maps"] as Dictionary).keys():
+				var mv: Variant = (root_d["maps"] as Dictionary)[mk]
+				if mv is Dictionary:
+					var d_copy: Dictionary = (mv as Dictionary).duplicate(true)
+					if not d_copy.has("map"):
+						d_copy["map"] = str(mk)
+					_register_map_vi_entry(d_copy)
+		else:
+			for mk in root_d.keys():
+				var mv: Variant = root_d[mk]
+				if mv is Dictionary:
+					var d_copy: Dictionary = (mv as Dictionary).duplicate(true)
+					if not d_copy.has("map"):
+						d_copy["map"] = str(mk)
+					_register_map_vi_entry(d_copy)
+
+
+static func _register_map_vi_entry(d: Dictionary) -> void:
+	var mname: String = str(d.get("map", d.get("map_name", d.get("id", d.get("code", ""))))).strip_edges()
+	if mname.is_empty():
+		return
+	var norm: Dictionary = d.duplicate(true)
+	norm["map"] = mname
+	if not _maps_meta_by_name.has(mname):
+		_maps_catalog_order.append(mname)
+	_maps_meta_by_name[mname] = norm
+	_maps_meta_lower[mname.to_lower()] = norm
+
+
+static func get_all_catalog_maps() -> Array[String]:
+	ensure_locale_loaded()
+	return _maps_catalog_order.duplicate()
+
+
+static func get_map_meta(map_name: String) -> Dictionary:
+	ensure_locale_loaded()
+	if _maps_meta_by_name.has(map_name):
+		return _maps_meta_by_name[map_name] as Dictionary
+	var low: String = map_name.to_lower()
+	if _maps_meta_lower.has(low):
+		return _maps_meta_lower[low] as Dictionary
+	return {}
 
 
 static func get_char_vn_name(char_id: int) -> String:
@@ -90,8 +145,11 @@ static func get_char_select_sprite(char_id: int) -> String:
 
 static func get_map_theme_key(map_name: String) -> String:
 	ensure_locale_loaded()
-	if _maps_meta_by_name.has(map_name):
-		return str((_maps_meta_by_name[map_name] as Dictionary).get("theme", ""))
+	var meta: Dictionary = get_map_meta(map_name)
+	if not meta.is_empty():
+		var t: String = str(meta.get("theme", meta.get("theme_key", meta.get("category", "")))).strip_edges()
+		if not t.is_empty():
+			return t
 	var letters: String = ""
 	for i in range(map_name.length()):
 		var ch: String = map_name.substr(i, 1)
@@ -104,28 +162,274 @@ static func get_map_theme_key(map_name: String) -> String:
 
 static func get_map_vn_info(map_name: String) -> Dictionary:
 	ensure_locale_loaded()
+	var meta: Dictionary = get_map_meta(map_name)
 	var maps_dict: Dictionary = _vn_locale.get("maps", {}) as Dictionary
 	var themes_dict: Dictionary = _vn_locale.get("map_themes", {}) as Dictionary
 	var theme_key: String = get_map_theme_key(map_name)
-	var theme_vn: String = theme_key
-	var desc_vn: String = "Bản đồ thi đấu Boom Online."
+	var theme_vn: String = str(meta.get("theme_vn", meta.get("theme_vi", ""))).strip_edges()
+	var desc_vn: String = str(meta.get("desc_vn", meta.get("desc_vi", meta.get("desc", meta.get("description", ""))))).strip_edges()
+	if desc_vn.is_empty():
+		desc_vn = "Bản đồ thi đấu Boom Online."
 	if themes_dict.has(theme_key):
 		var td: Dictionary = themes_dict[theme_key] as Dictionary
-		theme_vn = str(td.get("name_vn", theme_key))
-		desc_vn = str(td.get("desc_vn", desc_vn))
-	var display_name: String = map_name
-	if maps_dict.has(map_name):
+		if theme_vn.is_empty():
+			theme_vn = str(td.get("name_vn", theme_key))
+		if desc_vn == "Bản đồ thi đấu Boom Online.":
+			desc_vn = str(td.get("desc_vn", desc_vn))
+	if theme_vn.is_empty():
+		theme_vn = theme_key if not theme_key.is_empty() else "Cổ điển"
+
+	var display_name: String = str(meta.get("name_vn", meta.get("name_vi", meta.get("title", meta.get("name", ""))))).strip_edges()
+	if display_name.is_empty() and maps_dict.has(map_name):
 		var md: Dictionary = maps_dict[map_name] as Dictionary
 		display_name = str(md.get("name_vn", map_name))
 		var mdesc: String = str(md.get("desc_vn", ""))
-		if not mdesc.is_empty():
+		if not mdesc.is_empty() and desc_vn == "Bản đồ thi đấu Boom Online.":
 			desc_vn = mdesc
+	if display_name.is_empty():
+		display_name = map_name
+
 	return {
+		"map": map_name,
 		"name_vn": display_name,
 		"theme_key": theme_key,
-		"theme_vn": theme_vn if not theme_vn.is_empty() else "Cổ điển",
+		"theme_vn": theme_vn,
 		"desc_vn": desc_vn,
+		"max_players": int(meta.get("max_players", 8)),
+		"preview": str(meta.get("preview", meta.get("thumbnail", ""))),
 	}
+
+
+static func _mode_tokens_for_id(mode_id: int) -> Array[String]:
+	match mode_id:
+		GameplayEnums.EGameMode.MODE_NORMAL:
+			return ["normal", "classic", "pvp", "thuong", "co dien"]
+		GameplayEnums.EGameMode.MODE_SURVIVAL:
+			return ["survival", "war", "sinh ton"]
+		GameplayEnums.EGameMode.MODE_CAPTAIN:
+			return ["captain", "doi truong"]
+		GameplayEnums.EGameMode.MODE_HEDGEHOG:
+			return ["hedgehog", "nhim"]
+		GameplayEnums.EGameMode.MODE_TIME_BOMB:
+			return ["timebomb", "time_bomb", "bom hen gio"]
+		GameplayEnums.EGameMode.MODE_MONSTER:
+			return ["monster", "mon", "stageclear", "stage_clear", "boss", "san quai", "quai vat"]
+		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			return ["monster2", "monster_season2", "mons2", "season2", "quai vat mua 2"]
+		GameplayEnums.EGameMode.MODE_AI_BATTLE:
+			return ["aibattle", "ai_battle", "battle", "dau may", "ai"]
+		GameplayEnums.EGameMode.MODE_LADDER:
+			return ["ladder", "dau hang", "rank"]
+		GameplayEnums.EGameMode.MODE_RPG:
+			return ["rpg", "dungeon", "raid", "dot kich"]
+		GameplayEnums.EGameMode.MODE_CA_HERO:
+			return ["cahero", "ca_hero", "darkhero", "hero"]
+		GameplayEnums.EGameMode.MODE_IAM_BOSS:
+			return ["iamboss", "iam_boss", "giant", "trum"]
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			return ["confused", "confused_fight", "superfighter", "sf", "loan chien"]
+		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+			return ["hiddencatch", "hidden_catch", "hc", "an so", "tim diem khac"]
+		GameplayEnums.EGameMode.MODE_OLYMPIC:
+			return ["olympic", "bnb_olympic"]
+		GameplayEnums.EGameMode.MODE_ZOMBIE:
+			return ["zombie", "zzolman"]
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+			return ["snowball", "snowball_fight", "snow", "bong tuyet"]
+		GameplayEnums.EGameMode.MODE_GOLD_FLAG:
+			return ["goldflag", "gold_flag", "flag", "cuop co"]
+		GameplayEnums.EGameMode.MODE_BONUS:
+			return ["bonus"]
+		GameplayEnums.EGameMode.MODE_PRACTICE:
+			return ["practice", "pratice", "tutorial", "tap luyen"]
+		GameplayEnums.EGameMode.MODE_SQUARE:
+			return ["square", "quang truong"]
+		_:
+			return ["normal"]
+
+
+static func _meta_explicitly_matches_mode(meta: Dictionary, mode_id: int) -> int:
+	# Returns: 1 = explicitly allowed, 0 = explicitly disallowed, -1 = no explicit mode field
+	if meta.is_empty():
+		return -1
+	var raw_modes: Array = []
+	for key: String in ["modes", "game_modes", "mode_ids", "mode", "game_mode", "mode_id"]:
+		if meta.has(key):
+			var v: Variant = meta[key]
+			if v is Array:
+				for it in (v as Array):
+					raw_modes.append(it)
+			elif v != null and str(v).strip_edges() != "":
+				raw_modes.append(v)
+	if raw_modes.is_empty():
+		return -1
+	var tokens: Array[String] = _mode_tokens_for_id(mode_id)
+	for entry in raw_modes:
+		if entry is int or entry is float:
+			if int(entry) == mode_id:
+				return 1
+		else:
+			var s: String = str(entry).strip_edges().to_lower()
+			if s == "all" or s == "*":
+				return 1
+			if s.is_valid_int() and int(s) == mode_id:
+				return 1
+			for tk: String in tokens:
+				if s == tk or s.contains(tk):
+					return 1
+	return 0
+
+
+static func is_map_allowed_for_mode(map_name: String, mode_id: int) -> bool:
+	ensure_locale_loaded()
+	if map_name.is_empty():
+		return false
+	if map_name == "FallbackArena":
+		return true
+	var meta: Dictionary = get_map_meta(map_name)
+	var explicit: int = _meta_explicitly_matches_mode(meta, mode_id)
+	if explicit >= 0:
+		return explicit == 1
+
+	var low: String = map_name.to_lower()
+	var theme_low: String = get_map_theme_key(map_name).to_lower()
+	var combo: String = low + " " + theme_low
+
+	match mode_id:
+		GameplayEnums.EGameMode.MODE_RPG:
+			return combo.contains("rpg") or combo.contains("dungeon") or combo.contains("raid")
+		GameplayEnums.EGameMode.MODE_MONSTER:
+			return (
+				(combo.contains("monster") or combo.contains("mon") or combo.contains("boss") or combo.contains("stage") or combo.contains("octopus") or combo.contains("penguin") or combo.contains("seal"))
+				and not combo.contains("iamboss")
+				and not combo.contains("mons2")
+				and not combo.contains("season2")
+			)
+		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			return combo.contains("mons2") or combo.contains("season2") or combo.contains("monster2") or combo.contains("sand") or combo.contains("mon") or combo.contains("boss")
+		GameplayEnums.EGameMode.MODE_AI_BATTLE:
+			if combo.contains("aibattle") or combo.contains("ai_"):
+				return true
+			return _is_classic_pvp_combo(combo)
+		GameplayEnums.EGameMode.MODE_ZOMBIE:
+			return combo.contains("zombie") or combo.contains("zzolman")
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+			return combo.contains("snow") or combo.contains("ice") or combo.contains("xmas") or combo.contains("winter")
+		GameplayEnums.EGameMode.MODE_GOLD_FLAG:
+			return combo.contains("goldflag") or combo.contains("flag") or _is_classic_pvp_combo(combo)
+		GameplayEnums.EGameMode.MODE_IAM_BOSS:
+			return combo.contains("iamboss") or combo.contains("giant") or combo.contains("boss")
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			return combo.contains("confused") or combo.contains("superf") or combo.contains("fight") or _is_classic_pvp_combo(combo)
+		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+			return combo.contains("hiddencatch") or combo.contains("hc_") or theme_low == "hc"
+		GameplayEnums.EGameMode.MODE_PRACTICE:
+			return combo.contains("practice") or combo.contains("pratice") or combo.contains("tutorial") or _is_classic_pvp_combo(combo)
+		GameplayEnums.EGameMode.MODE_BONUS:
+			return combo.contains("bonus")
+		GameplayEnums.EGameMode.MODE_SQUARE:
+			return combo.contains("square")
+		GameplayEnums.EGameMode.MODE_CA_HERO:
+			return combo.contains("cahero") or combo.contains("darkhero") or combo.contains("hero")
+		GameplayEnums.EGameMode.MODE_OLYMPIC:
+			return combo.contains("olympic")
+		GameplayEnums.EGameMode.MODE_SURVIVAL, GameplayEnums.EGameMode.MODE_CAPTAIN, GameplayEnums.EGameMode.MODE_HEDGEHOG, GameplayEnums.EGameMode.MODE_TIME_BOMB, GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_NORMAL:
+			return _is_classic_pvp_combo(combo)
+		_:
+			return true
+
+
+static func _is_classic_pvp_combo(combo: String) -> bool:
+	for excl: String in ["rpg", "monster", "mons2", "season2", "hiddencatch", "square", "bonus", "tutorial", "iamboss", "snowball", "zombie", "olympic", "cahero", "darkhero"]:
+		if combo.contains(excl):
+			return false
+	return true
+
+
+static func get_merged_map_catalog(disk_maps: Array[String] = []) -> Array[String]:
+	ensure_locale_loaded()
+	var merged: Array[String] = []
+	var seen: Dictionary = {}
+	for dm: String in disk_maps:
+		if dm.is_empty():
+			continue
+		if not seen.has(dm):
+			seen[dm] = true
+			merged.append(dm)
+	for cm: String in _maps_catalog_order:
+		if not seen.has(cm):
+			seen[cm] = true
+			merged.append(cm)
+	return merged
+
+
+static func get_maps_for_mode(mode_id: int, disk_maps: Array[String] = [], only_available: bool = true) -> Array[String]:
+	ensure_locale_loaded()
+	var merged: Array[String] = get_merged_map_catalog(disk_maps)
+	var disk_set: Dictionary = {}
+	for dm: String in disk_maps:
+		disk_set[dm] = true
+
+	var matched_disk: Array[String] = []
+	var matched_catalog: Array[String] = []
+	for m: String in merged:
+		if is_map_allowed_for_mode(m, mode_id):
+			if disk_set.is_empty() or disk_set.has(m):
+				matched_disk.append(m)
+			else:
+				matched_catalog.append(m)
+
+	if only_available:
+		if not matched_disk.is_empty():
+			return matched_disk
+		if not matched_catalog.is_empty():
+			return matched_catalog
+		return disk_maps.duplicate() if not disk_maps.is_empty() else merged
+
+	# ListAll: mode-matched playable first, then mode-matched catalog, then remaining maps
+	var out: Array[String] = []
+	var added: Dictionary = {}
+	for m: String in matched_disk:
+		if not added.has(m):
+			added[m] = true
+			out.append(m)
+	for m: String in matched_catalog:
+		if not added.has(m):
+			added[m] = true
+			out.append(m)
+	for m: String in merged:
+		if not added.has(m):
+			added[m] = true
+			out.append(m)
+	return out
+
+
+static func get_default_map_for_mode(mode_id: int, disk_maps: Array[String] = []) -> String:
+	var mode_maps: Array[String] = get_maps_for_mode(mode_id, disk_maps, true)
+	if not mode_maps.is_empty():
+		return mode_maps[0]
+	if not disk_maps.is_empty():
+		return disk_maps[0]
+	return "Patrit01"
+
+
+static func get_themes_for_maps(maps: Array[String]) -> Array[Dictionary]:
+	ensure_locale_loaded()
+	var out: Array[Dictionary] = [{"key": "", "label": "Tất cả chủ đề"}]
+	var seen: Dictionary = {}
+	for m: String in maps:
+		var info: Dictionary = get_map_vn_info(m)
+		var tk: String = str(info.get("theme_key", "")).strip_edges()
+		if tk.is_empty():
+			continue
+		var tlow: String = tk.to_lower()
+		if seen.has(tlow):
+			continue
+		seen[tlow] = true
+		var tvn: String = str(info.get("theme_vn", tk))
+		var lbl: String = tvn if tvn.to_lower() == tlow else "%s (%s)" % [tvn, tk]
+		out.append({"key": tk, "label": lbl})
+	return out
 
 
 static func get_mode_vn_name(mode_id: int) -> String:
@@ -134,17 +438,24 @@ static func get_mode_vn_name(mode_id: int) -> String:
 		GameplayEnums.EGameMode.MODE_SURVIVAL: return "Sinh tồn"
 		GameplayEnums.EGameMode.MODE_CAPTAIN: return "Bảo vệ Đội trưởng"
 		GameplayEnums.EGameMode.MODE_HEDGEHOG: return "Nhím xù lông"
+		GameplayEnums.EGameMode.MODE_TIME_BOMB: return "Bom Hẹn Giờ"
 		GameplayEnums.EGameMode.MODE_MONSTER: return "Săn Quái vật (Boss)"
 		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2: return "Quái vật Mùa 2"
 		GameplayEnums.EGameMode.MODE_AI_BATTLE: return "Đấu Máy AI"
 		GameplayEnums.EGameMode.MODE_LADDER: return "Đấu Hạng (Ladder)"
 		GameplayEnums.EGameMode.MODE_RPG: return "Đột kích RPG"
+		GameplayEnums.EGameMode.MODE_CA_HERO: return "Siêu Anh Hùng"
 		GameplayEnums.EGameMode.MODE_IAM_BOSS: return "Ta là Trùm (Boss)"
 		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT: return "Loạn chiến"
+		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH: return "Tìm điểm khác (4P)"
+		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE: return "Tìm điểm khác (1P)"
+		GameplayEnums.EGameMode.MODE_OLYMPIC: return "BnB Olympic"
 		GameplayEnums.EGameMode.MODE_ZOMBIE: return "Đại dịch Zombie"
 		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT: return "Ném bóng tuyết"
 		GameplayEnums.EGameMode.MODE_GOLD_FLAG: return "Cướp Cờ Vàng"
+		GameplayEnums.EGameMode.MODE_BONUS: return "Bản đồ Thưởng"
 		GameplayEnums.EGameMode.MODE_PRACTICE: return "Tập luyện"
+		GameplayEnums.EGameMode.MODE_SQUARE: return "Quảng trường"
 		_: return "Chế độ %d" % mode_id
 
 

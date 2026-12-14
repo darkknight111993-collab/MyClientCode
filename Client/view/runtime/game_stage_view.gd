@@ -478,6 +478,8 @@ func _rebuild_scene_nodes() -> void:
 
 	for bi in range(match_ctrl.bombers.size()):
 		var b: GOBomber = match_ctrl.bombers[bi]
+		if b.avatar_prefix.is_empty():
+			b.set_char_id_and_avatar(b.char_id, b.team_color)
 		if catalog != null and not b.template_name.is_empty():
 			catalog.bind_game_object(b, b.template_name)
 		_bomber_bound_templates[bi] = b.template_name
@@ -647,11 +649,12 @@ func sync_from_sim(elapsed_ms: int) -> void:
 					(gnode as Sprite2D).texture = gvis.get("texture", null) as Texture2D
 					(gnode as Sprite2D).offset = gvis.get("offset", Vector2.ZERO) as Vector2
 
-	# Sync bombers (including live template rebinding for Zombie Z01 / IamBoss B01 transforms).
+	# Sync bombers (including live 13-slot CGOAvatar & template rebinding for Zombie Z01 / IamBoss B01 transforms).
 	for i in range(mini(match_ctrl.bombers.size(), _bomber_views.size())):
 		var b_sim: GOBomber = match_ctrl.bombers[i]
 		if catalog != null and not b_sim.template_name.is_empty():
 			if str(_bomber_bound_templates.get(i, "")) != b_sim.template_name:
+				b_sim.set_char_id_and_avatar(b_sim.char_id, b_sim.team_color)
 				catalog.bind_game_object(b_sim, b_sim.template_name)
 				_bomber_bound_templates[i] = b_sim.template_name
 		var b_view: GOBomberView = _bomber_views[i]
@@ -745,10 +748,11 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	_sync_object_view_pool(_ship_views, ship_objs, elapsed_ms)
 	for s_idx in range(match_ctrl.bombers.size()):
 		var b_s2: GOBomber = match_ctrl.bombers[s_idx]
-		if match_ctrl.is_bomber_hidden_from_local_viewer(s_idx) and b_s2.is_mounted_ship and b_s2.ship != null:
+		if b_s2.is_mounted_ship and b_s2.ship != null:
 			var sv_h: GameObjectView = _ship_views.get(b_s2.ship.get_instance_id(), null) as GameObjectView
 			if sv_h != null:
-				sv_h.visible = false
+				if match_ctrl.is_bomber_hidden_from_local_viewer(s_idx) or not b_s2.is_ship_blink_visible():
+					sv_h.visible = false
 	_sync_object_view_pool(_clone_views, match_ctrl.clone_bombers, elapsed_ms)
 	for cb_s: GOCloneBomber in match_ctrl.clone_bombers:
 		if cb_s == null or not cb_s.is_valid:
@@ -1051,122 +1055,12 @@ func _draw_dynamic_overlays() -> void:
 		_dynamic_overlay_drawer.draw_circle(d_center, 7.0 if is_p else 5.0, Color(1.0, 0.85, 0.20) if is_p else Color(1.0, 0.32, 0.28))
 		_dynamic_overlay_drawer.draw_arc(d_center, 8.0 if is_p else 6.0, 0.0, TAU, 12, Color(1.0, 1.0, 1.0, 0.95), 1.5)
 
-	# MotionBlur trails & floor effects (Rainbow, Stripe, 19 patterns, FloorEffect 101/102) behind visible bombers.
+	# MotionBlur trails & floor effects (100% original MotionBlur/* sprite assets, zero procedural fallbacks).
 	for i in range(mini(match_ctrl.bombers.size(), _bomber_views.size())):
 		var b_mb: GOBomber = match_ctrl.bombers[i]
 		if b_mb.is_dead or match_ctrl.is_bomber_hidden_from_local_viewer(i):
 			continue
 		_draw_motion_blur_for_bomber(b_mb)
-
-	# Fallback visual markers + mount/buff/special-mode role rings for bombers (hidden if cover/enemy-ghost).
-	for i in range(mini(match_ctrl.bombers.size(), _bomber_views.size())):
-		var b: GOBomber = match_ctrl.bombers[i]
-		if b.is_dead or match_ctrl.is_bomber_hidden_from_local_viewer(i):
-			continue
-		var jump_z: float = float(b.get_jump_z_offset())
-		if jump_z > 0.0:
-			var shadow_r: float = clampf(12.0 - jump_z * 0.08, 6.0, 12.0)
-			_dynamic_overlay_drawer.draw_circle(Vector2(b.pos_x + 20, b.pos_y - 4), shadow_r, Color(0.0, 0.0, 0.0, 0.28))
-		var center := Vector2(b.pos_x + 20, b.pos_y - 19 - jump_z)
-		if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
-			var sv: GameObjectView = _ship_views.get(b.ship.get_instance_id(), null) as GameObjectView
-			if sv == null or sv.texture == null:
-				_dynamic_overlay_drawer.draw_circle(center + Vector2(0.0, 7.0), 17.0, Color(0.22, 0.68, 0.88, 0.65))
-				_dynamic_overlay_drawer.draw_arc(center + Vector2(0.0, 7.0), 18.0, 0.0, TAU, 20, Color(0.95, 0.98, 1.0, 0.9), 2.0)
-		var bv: GOBomberView = _bomber_views[i]
-		if bv.texture == null:
-			var ghost_a: float = 0.42 if b.ghost_flag else 1.0
-			var col: Color = CAOrigUI.get_char_accent_color(b.char_id)
-			col.a *= ghost_a
-			_dynamic_overlay_drawer.draw_circle(center, 15.0, col)
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(0.0, 2.0), 10.5, Color(1.0, 0.90, 0.78, ghost_a))
-			_dynamic_overlay_drawer.draw_arc(center, 15.5, 0.0, TAU, 20, Color(1.0, 1.0, 1.0, 0.95 * ghost_a) if i == 0 else Color(0.08, 0.22, 0.48, 0.9 * ghost_a), 2.0)
-		if i < match_ctrl.bomber_stats.size() and int(match_ctrl.bomber_stats[i].get("ginseng_ticks", 0)) > 0:
-			_dynamic_overlay_drawer.draw_arc(center, 22.0, 0.0, TAU, 24, Color(1.0, 0.88, 0.18, 0.95), 3.0)
-		if int(b.buff_timers.get("superman", 0)) > 0:
-			_dynamic_overlay_drawer.draw_arc(center, 23.0, 0.0, TAU, 24, Color(1.0, 0.84, 0.18, 0.95), 3.0)
-		if int(b.buff_timers.get("superstar", 0)) > 0:
-			var ss_phase: float = float(b.anim_tick) * 0.25
-			_dynamic_overlay_drawer.draw_arc(center, 24.5, 0.0, TAU, 24, Color(1.0, 0.95, 0.42, 0.94), 2.5)
-			_draw_blur_glyph("bigstar", center + Vector2(0.0, -24.0 + sin(ss_phase) * 2.5), 6.5, Color(1.0, 0.88, 0.16, 0.95), Color(1.0, 1.0, 0.85, 0.95), ss_phase)
-		if int(b.buff_timers.get("red_devil", 0)) > 0:
-			_dynamic_overlay_drawer.draw_arc(center, 21.0, 0.0, TAU, 24, Color(0.98, 0.22, 0.20, 0.92), 2.5)
-		if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
-			_dynamic_overlay_drawer.draw_arc(center, 20.0, 0.0, TAU, 24, Color(0.32, 0.96, 0.62, 0.92), 2.5)
-		if i < match_ctrl.bomber_stats.size() and int(match_ctrl.bomber_stats[i].get("fast_cast_ticks", 0)) > 0:
-			var fc_phase: float = float(b.anim_tick) * 0.22
-			for seg in range(4):
-				var a0: float = fc_phase + float(seg) * (TAU * 0.25)
-				_dynamic_overlay_drawer.draw_arc(center, 22.5, a0, a0 + 0.85, 6, Color(0.18, 0.96, 1.0, 0.92), 2.2)
-		if b.speed_boost_active or int(b.buff_timers.get("speed_boost", 0)) > 0:
-			var sb_phase: float = sin(float(b.anim_tick) * 0.35) * 2.0
-			_dynamic_overlay_drawer.draw_arc(center, 20.5 + sb_phase * 0.4, -0.5, 0.5, 6, Color(1.0, 0.64, 0.16, 0.92), 2.5)
-			_dynamic_overlay_drawer.draw_arc(center, 20.5 + sb_phase * 0.4, PI - 0.5, PI + 0.5, 6, Color(0.24, 0.94, 1.0, 0.92), 2.5)
-		if int(b.buff_timers.get("moonwalk", 0)) > 0:
-			_dynamic_overlay_drawer.draw_arc(center, 17.5, 0.0, TAU, 18, Color(0.98, 0.38, 0.84, 0.94), 2.2)
-		if int(b.buff_timers.get("no_bomb_curse", 0)) > 0 or int(b.buff_timers.get("min_power_curse", 0)) > 0:
-			_dynamic_overlay_drawer.draw_arc(center, 19.5, 0.0, TAU, 18, Color(0.76, 0.72, 0.56, 0.92), 2.2)
-			var skull_pos := center + Vector2(13.0, -18.0)
-			_dynamic_overlay_drawer.draw_circle(skull_pos, 4.5, Color(0.22, 0.20, 0.24, 0.92))
-			_dynamic_overlay_drawer.draw_line(skull_pos + Vector2(-2.5, -2.5), skull_pos + Vector2(2.5, 2.5), Color(1.0, 0.35, 0.25, 0.95), 1.5)
-			_dynamic_overlay_drawer.draw_line(skull_pos + Vector2(-2.5, 2.5), skull_pos + Vector2(2.5, -2.5), Color(1.0, 0.35, 0.25, 0.95), 1.5)
-		if i < match_ctrl.bomber_stats.size() and (int(match_ctrl.bomber_stats[i].get("oxygen_ticks", 0)) > 0 or bool(match_ctrl.bomber_stats[i].get("trap_oxygen_bonus", false))):
-			_dynamic_overlay_drawer.draw_arc(center, 23.5, 0.0, TAU, 24, Color(0.45, 0.88, 1.0, 0.75), 1.8)
-			var o2_pos := center + Vector2(-15.0, -16.0 + sin(float(b.anim_tick) * 0.18) * 2.0)
-			_dynamic_overlay_drawer.draw_circle(o2_pos, 4.0, Color(0.32, 0.84, 1.0, 0.82))
-			_dynamic_overlay_drawer.draw_arc(o2_pos, 4.0, 0.0, TAU, 10, Color(1.0, 1.0, 1.0, 0.9), 1.0)
-		if b.black_devil_ticks > 0:
-			_dynamic_overlay_drawer.draw_arc(center, 18.5, 0.0, TAU, 20, Color(0.66, 0.20, 0.96, 0.95), 2.8)
-		elif b.is_reverse_control_curse():
-			_dynamic_overlay_drawer.draw_arc(center, 18.5, 0.0, TAU, 20, Color(0.24, 0.92, 0.36, 0.95), 2.5)
-		elif b.slow_curse_active:
-			_dynamic_overlay_drawer.draw_arc(center, 18.0, 0.0, TAU, 18, Color(0.76, 0.30, 0.98, 0.92), 2.5)
-		if match_ctrl.zombie_component.enabled and match_ctrl.zombie_component.is_zombie(i):
-			_dynamic_overlay_drawer.draw_arc(center, 19.0, 0.0, TAU, 24, Color(0.25, 0.95, 0.28, 0.95), 3.0)
-		elif match_ctrl.iam_boss_component.enabled and match_ctrl.iam_boss_component.boss_slot == i:
-			_dynamic_overlay_drawer.draw_arc(center, 21.0, 0.0, TAU, 24, Color(0.92, 0.20, 0.95, 0.95), 3.5)
-		elif match_ctrl.captain_component.enabled and (match_ctrl.captain_component.red_captain_slot == i or match_ctrl.captain_component.blue_captain_slot == i):
-			_dynamic_overlay_drawer.draw_arc(center, 19.0, 0.0, TAU, 24, Color(1.0, 0.86, 0.15, 0.95), 3.0)
-		var bub_view: GameObjectView = _bubble_views.get(i, null) as GameObjectView
-		if b.is_trapped and (bub_view == null or bub_view.texture == null):
-			_dynamic_overlay_drawer.draw_circle(center, 20.0, Color(0.35, 0.82, 1.0, 0.55))
-			_dynamic_overlay_drawer.draw_arc(center, 20.0, 0.0, TAU, 24, Color(0.88, 0.97, 1.0, 0.92), 2.0)
-
-		# Overhead 1P / 2P badge in local 2-player mode so both players track their character effortlessly.
-		if match_ctrl.is_two_player_match() and (i == 0 or i == 1):
-			var tag_pos := Vector2(center.x - 13.0, center.y - 36.0)
-			var tag_bg: Color = Color(0.92, 0.24, 0.16, 0.92) if i == 0 else Color(0.12, 0.48, 0.94, 0.92)
-			var tag_brd: Color = Color(1.0, 0.92, 0.30, 0.98) if i == 0 else Color(0.70, 0.94, 1.0, 0.98)
-			var tag_rect := Rect2(tag_pos, Vector2(26.0, 14.0))
-			_dynamic_overlay_drawer.draw_rect(tag_rect, tag_bg, true)
-			_dynamic_overlay_drawer.draw_rect(tag_rect, tag_brd, false, 1.5)
-			var fnt: Font = ThemeDB.fallback_font
-			if fnt != null:
-				_dynamic_overlay_drawer.draw_string(
-					fnt,
-					Vector2(tag_pos.x + 5.0, tag_pos.y + 11.0),
-					"1P" if i == 0 else "2P",
-					HORIZONTAL_ALIGNMENT_LEFT,
-					-1,
-					10,
-					Color(1.0, 1.0, 1.0)
-				)
-
-	# CloneBomber decoys: fallback silhouette + cyan mirage ring when sprite PNG is unavailable.
-	for cb_d: GOCloneBomber in match_ctrl.clone_bombers:
-		if cb_d == null or not cb_d.is_valid:
-			continue
-		var ccell_d: Vector2i = cb_d.get_grid_cell()
-		if match_ctrl.is_cell_hidden_from_local_viewer(ccell_d.x, ccell_d.y):
-			continue
-		var c_center := Vector2(cb_d.pos_x + 20, cb_d.pos_y - 19)
-		var cv_d: GameObjectView = _clone_views.get(cb_d.get_instance_id(), null) as GameObjectView
-		if cv_d == null or cv_d.texture == null:
-			var c_col: Color = CAOrigUI.get_char_accent_color(cb_d.char_id)
-			c_col.a = 0.72
-			_dynamic_overlay_drawer.draw_circle(c_center, 14.5, c_col)
-			_dynamic_overlay_drawer.draw_circle(c_center + Vector2(0.0, 2.0), 10.0, Color(0.92, 0.96, 1.0, 0.72))
-		_dynamic_overlay_drawer.draw_arc(c_center, 17.0, 0.0, TAU, 18, Color(0.35, 0.92, 1.0, 0.78), 2.0)
 
 	# Fallback local pet circle (skipped once Pet/Pet_001 PNGs are loaded) + rescue flash.
 	if match_ctrl.local_pet != null and match_ctrl.local_pet.is_valid and (_pet_view == null or _pet_view.texture == null):
@@ -1234,14 +1128,7 @@ func _draw_dynamic_overlays() -> void:
 			if st != null and st.is_valid:
 				_dynamic_overlay_drawer.draw_circle(Vector2(st.pos_x + 20, st.pos_y - 19), 9.0, Color(0.55, 0.45, 0.35, 0.95))
 
-	# Procedural fallback rendering for active GOSimpleShowEffect instances when PNG sprites are unavailable.
-	for fx: GOSimpleShowEffect in match_ctrl.active_effects:
-		if fx == null or not fx.is_valid:
-			continue
-		var fv: GameObjectView = _fx_views.get(fx.get_instance_id(), null) as GameObjectView
-		if fv != null and fv.texture != null:
-			continue
-		_draw_simple_fx_fallback(fx)
+	# Active GOSimpleShowEffect instances render purely via _fx_views (zero procedural fallbacks).
 
 	# Rising coin + "+Lucci" feedback from GOMovingLucciEffect when picking up coins/bags.
 	var lucci_font: Font = ThemeDB.fallback_font
@@ -1421,39 +1308,23 @@ func _resolve_blur_visual(tpl: String, st_idx: int, frame_idx: int) -> Dictionar
 
 
 func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
-	if b == null or _dynamic_overlay_drawer == null:
+	if b == null or _dynamic_overlay_drawer == null or catalog == null:
 		return
-	var ghost_a: float = 0.42 if b.ghost_flag else 1.0
-	# 1. Floor footprints / stars (101 / 102)
+	var ghost_a: float = 0.5 if b.ghost_flag else 1.0
+	# 1. Floor footprints / stars (101 / 102) — real MotionBlur/* sprites only.
 	for mb: GOMotionBlur in b.floor_blur_effects:
-		if mb == null or not mb.is_valid:
+		if mb == null or not mb.is_valid or mb.template_name.is_empty():
 			continue
 		var a_norm: float = mb.get_alpha_normalized() * ghost_a
 		if a_norm <= 0.02:
 			continue
-		var fpos := Vector2(mb.pos_x + 20, mb.pos_y - 10)
-		var drew_tex: bool = false
-		if catalog != null and not mb.template_name.is_empty():
-			var vis: Dictionary = _resolve_blur_visual(mb.template_name, mb.state, mb.anim_index)
-			var tex: Texture2D = vis.get("texture", null) as Texture2D
-			if tex != null:
-				var off: Vector2 = vis.get("offset", Vector2.ZERO) as Vector2
-				_dynamic_overlay_drawer.draw_texture(tex, Vector2(mb.pos_x, mb.pos_y) + off, Color(1.0, 1.0, 1.0, a_norm))
-				drew_tex = true
-		if not drew_tex:
-			var info: Dictionary = GOMotionBlur.get_blur_style_info(b.blur_type)
-			var c1: Color = info.get("c1", Color(0.32, 0.76, 0.98)) as Color
-			var c2: Color = info.get("c2", Color(0.95, 0.98, 1.0)) as Color
-			c1.a = 0.72 * a_norm
-			c2.a = 0.85 * a_norm
-			if b.blur_type == GOMotionBlur.BLUR_FLOOR_SHINING_STAR:
-				_draw_blur_glyph("bigstar", fpos, 9.0, c1, c2, float(b.anim_tick) * 0.15)
-			else:
-				_dynamic_overlay_drawer.draw_circle(fpos + Vector2(-4.0, 0.0), 3.4, c1)
-				_dynamic_overlay_drawer.draw_circle(fpos + Vector2(4.0, -3.0), 3.4, c1)
-				_dynamic_overlay_drawer.draw_arc(fpos + Vector2(-4.0, 0.0), 3.8, 0.0, TAU, 10, c2, 1.0)
+		var vis: Dictionary = _resolve_blur_visual(mb.template_name, mb.state, mb.anim_index)
+		var tex: Texture2D = vis.get("texture", null) as Texture2D
+		if tex != null:
+			var off: Vector2 = vis.get("offset", Vector2.ZERO) as Vector2
+			_dynamic_overlay_drawer.draw_texture(tex, Vector2(mb.pos_x, mb.pos_y) + off, Color(1.0, 1.0, 1.0, a_norm))
 
-	# 2. Speed-gated behind-body blur trails (speed >= 6; 3/4 normal vs 10/12 AdvMotionBlur)
+	# 2. Speed-gated behind-body blur trails (speed >= 6; 3/4 normal vs 10/12 AdvMotionBlur) — real sprites only.
 	var eff_spd: int = b.last_eff_speed
 	var trail_count: int = b.get_motion_blur_trail_count(eff_spd)
 	if trail_count <= 0:
@@ -1462,10 +1333,6 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 	if trail_pts.is_empty():
 		return
 
-	var binfo: Dictionary = GOMotionBlur.get_blur_style_info(b.blur_type)
-	var shape_name: String = str(binfo.get("shape", "spark"))
-	var base_c1: Color = binfo.get("c1", Color(0.42, 0.86, 1.0)) as Color
-	var base_c2: Color = binfo.get("c2", Color(0.95, 0.98, 1.0)) as Color
 	var fdir: int = b.get_facing_dir()
 	var part_tpl: String = GOMotionBlur.get_manifest_template(b.blur_type, fdir, b.adv_motion_blur, eff_spd)
 
@@ -1473,228 +1340,32 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 		var pt: Vector2i = trail_pts[idx]
 		var decay: float = 1.0 - float(idx) / float(maxi(trail_pts.size(), 1))
 		var alpha: float = clampf(0.18 + 0.62 * decay, 0.12, 0.82) * ghost_a
-		var tpos := Vector2(pt.x + 20, pt.y - 19)
 
 		if b.blur_type == GOMotionBlur.BLUR_RAINBOW:
-			var drew_rb: bool = false
-			if catalog != null:
-				for rb_tpl: String in ["MotionBlur/RainbowBlur", "MotionBlur/RainbowBlurAdjust", "MotionBlur/RainbowBlurStatic"]:
-					var rvis: Dictionary = _resolve_blur_visual(rb_tpl, 0, (idx + int(b.anim_tick / 2)) % 8)
-					var rtex: Texture2D = rvis.get("texture", null) as Texture2D
-					if rtex != null:
-						var roff: Vector2 = rvis.get("offset", Vector2.ZERO) as Vector2
-						_dynamic_overlay_drawer.draw_texture(rtex, Vector2(pt.x, pt.y) + roff, Color(1.0, 1.0, 1.0, alpha))
-						drew_rb = true
-						break
-			if not drew_rb:
-				var rcol: Color = GOMotionBlur.RAINBOW_COLORS[(idx + int(b.anim_tick / 2)) % GOMotionBlur.RAINBOW_COLORS.size()]
-				rcol.a = alpha
-				_dynamic_overlay_drawer.draw_circle(tpos, 13.5 * (0.72 + 0.28 * decay), rcol)
-				if b.adv_motion_blur:
-					_dynamic_overlay_drawer.draw_arc(tpos, 14.5 * (0.72 + 0.28 * decay), 0.0, TAU, 16, Color(1.0, 1.0, 1.0, alpha * 0.7), 1.4)
+			for rb_tpl: String in ["MotionBlur/RainbowBlur", "MotionBlur/RainbowBlurAdjust", "MotionBlur/RainbowBlurStatic"]:
+				var rvis: Dictionary = _resolve_blur_visual(rb_tpl, 0, (idx + int(b.anim_tick / 2)) % 8)
+				var rtex: Texture2D = rvis.get("texture", null) as Texture2D
+				if rtex != null:
+					var roff: Vector2 = rvis.get("offset", Vector2.ZERO) as Vector2
+					_dynamic_overlay_drawer.draw_texture(rtex, Vector2(pt.x, pt.y) + roff, Color(1.0, 1.0, 1.0, alpha))
+					break
 			continue
 		if b.blur_type == GOMotionBlur.BLUR_STRIPE:
-			var drew_st: bool = false
-			if catalog != null:
-				for st_tpl: String in ["MotionBlur/StripeBlur", "MotionBlur/StripeBlurAdjust", "MotionBlur/StripeBlurStatic"]:
-					var svis: Dictionary = _resolve_blur_visual(st_tpl, 0, idx % 6)
-					var stex: Texture2D = svis.get("texture", null) as Texture2D
-					if stex != null:
-						var soff: Vector2 = svis.get("offset", Vector2.ZERO) as Vector2
-						_dynamic_overlay_drawer.draw_texture(stex, Vector2(pt.x, pt.y) + soff, Color(1.0, 1.0, 1.0, alpha))
-						drew_st = true
-						break
-			if not drew_st:
-				var scol: Color = GOMotionBlur.STRIPE_COLORS[idx % GOMotionBlur.STRIPE_COLORS.size()]
-				scol.a = alpha
-				_dynamic_overlay_drawer.draw_rect(Rect2(tpos - Vector2(10.0, 12.0), Vector2(20.0, 24.0)), scol, true)
-				_dynamic_overlay_drawer.draw_line(tpos + Vector2(-12.0, -4.0), tpos + Vector2(12.0, -4.0), Color(1.0, 1.0, 1.0, alpha), 1.5)
-				_dynamic_overlay_drawer.draw_line(tpos + Vector2(-10.0, 4.0), tpos + Vector2(10.0, 4.0), Color(0.8, 0.94, 1.0, alpha * 0.8), 1.2)
+			for st_tpl: String in ["MotionBlur/StripeBlur", "MotionBlur/StripeBlurAdjust", "MotionBlur/StripeBlurStatic"]:
+				var svis: Dictionary = _resolve_blur_visual(st_tpl, 0, idx % 6)
+				var stex: Texture2D = svis.get("texture", null) as Texture2D
+				if stex != null:
+					var soff: Vector2 = svis.get("offset", Vector2.ZERO) as Vector2
+					_dynamic_overlay_drawer.draw_texture(stex, Vector2(pt.x, pt.y) + soff, Color(1.0, 1.0, 1.0, alpha))
+					break
 			continue
 
-		if catalog != null and not part_tpl.is_empty():
+		if not part_tpl.is_empty():
 			var pvis: Dictionary = _resolve_blur_visual(part_tpl, 0, idx % 4)
 			var ptex: Texture2D = pvis.get("texture", null) as Texture2D
 			if ptex != null:
 				var poff: Vector2 = pvis.get("offset", Vector2.ZERO) as Vector2
 				_dynamic_overlay_drawer.draw_texture(ptex, Vector2(pt.x, pt.y) + poff, Color(1.0, 1.0, 1.0, alpha))
-				continue
-
-		var c1 := Color(base_c1.r, base_c1.g, base_c1.b, alpha)
-		var c2 := Color(base_c2.r, base_c2.g, base_c2.b, alpha * 0.95)
-		var rad: float = (8.5 if b.adv_motion_blur else 6.5) * (0.55 + 0.45 * decay)
-		_draw_blur_glyph(shape_name, tpos, rad, c1, c2, float(b.anim_tick + idx * 3) * 0.25)
-
-
-func _draw_blur_glyph(shape: String, center: Vector2, rad: float, c1: Color, c2: Color, phase: float) -> void:
-	if _dynamic_overlay_drawer == null:
-		return
-	match shape:
-		"heart":
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(-rad * 0.35, -rad * 0.15), rad * 0.42, c1)
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(rad * 0.35, -rad * 0.15), rad * 0.42, c1)
-			var tri := PackedVector2Array([
-				center + Vector2(-rad * 0.72, 0.0),
-				center + Vector2(rad * 0.72, 0.0),
-				center + Vector2(0.0, rad * 0.78),
-			])
-			_dynamic_overlay_drawer.draw_colored_polygon(tri, c1)
-		"star", "bigstar", "spark":
-			var pts := PackedVector2Array()
-			var spikes: int = 5 if shape != "spark" else 4
-			for si in range(spikes * 2):
-				var ang: float = phase + float(si) * PI / float(spikes)
-				var rr: float = rad if (si % 2 == 0) else (rad * 0.44)
-				pts.append(center + Vector2(cos(ang), sin(ang)) * rr)
-			_dynamic_overlay_drawer.draw_colored_polygon(pts, c1)
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.32, c2)
-		"clover":
-			for ci in range(4):
-				var ang: float = phase + float(ci) * (TAU * 0.25)
-				_dynamic_overlay_drawer.draw_circle(center + Vector2(cos(ang), sin(ang)) * (rad * 0.42), rad * 0.42, c1)
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.24, c2)
-		"flame":
-			var fpts := PackedVector2Array([
-				center + Vector2(0.0, -rad * 1.1),
-				center + Vector2(rad * 0.7, rad * 0.35),
-				center + Vector2(0.0, rad * 0.85),
-				center + Vector2(-rad * 0.7, rad * 0.35),
-			])
-			_dynamic_overlay_drawer.draw_colored_polygon(fpts, c1)
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(0.0, rad * 0.15), rad * 0.36, c2)
-		"snow":
-			for si in range(3):
-				var a: float = phase + float(si) * (PI / 3.0)
-				var d := Vector2(cos(a), sin(a)) * rad
-				_dynamic_overlay_drawer.draw_line(center - d, center + d, c1, 1.8)
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.25, c2)
-		"bubble":
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.85, Color(c1.r, c1.g, c1.b, c1.a * 0.55))
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.85, 0.0, TAU, 14, c2, 1.4)
-		"ring":
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.9, 0.0, TAU, 16, c1, 2.0)
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.45, 0.0, TAU, 12, c2, 1.3)
-		"pixel":
-			_dynamic_overlay_drawer.draw_rect(Rect2(center - Vector2(rad * 0.6, rad * 0.6), Vector2(rad * 1.2, rad * 1.2)), c1, true)
-			_dynamic_overlay_drawer.draw_rect(Rect2(center - Vector2(rad * 0.25, rad * 0.25), Vector2(rad * 0.5, rad * 0.5)), c2, true)
-		"flower":
-			for fi in range(5):
-				var ang: float = phase + float(fi) * (TAU / 5.0)
-				_dynamic_overlay_drawer.draw_circle(center + Vector2(cos(ang), sin(ang)) * (rad * 0.48), rad * 0.36, c1)
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.3, c2)
-		_:
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.78, c1)
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(rad * 0.2, -rad * 0.2), rad * 0.32, c2)
-
-
-func _draw_simple_fx_fallback(fx: GOSimpleShowEffect) -> void:
-	if fx == null or _dynamic_overlay_drawer == null:
-		return
-	var center := Vector2(fx.pos_x + 20, fx.pos_y - 19)
-	var life: float = clampf(float(fx.remaining_ticks) / 20.0, 0.12, 1.0)
-	var prog: float = 1.0 - life
-	var rad: float = 12.0 + prog * 18.0
-	var ename: String = fx.effect_name
-	match ename:
-		"Item/RedSpark":
-			var c1 := Color(1.0, 0.32, 0.16, 0.92 * life)
-			var c2 := Color(1.0, 0.90, 0.30, 0.95 * life)
-			for ri in range(8):
-				var ang: float = float(ri) * (TAU / 8.0) + prog * 0.4
-				_dynamic_overlay_drawer.draw_line(center + Vector2(cos(ang), sin(ang)) * 5.0, center + Vector2(cos(ang), sin(ang)) * rad, c1, 2.2)
-			_dynamic_overlay_drawer.draw_circle(center, 6.0 * life, c2)
-		"Item/BlueSpark":
-			var c1b := Color(0.24, 0.78, 1.0, 0.92 * life)
-			var c2b := Color(0.88, 0.98, 1.0, 0.95 * life)
-			_draw_blur_glyph("star", center, rad * 0.72, c1b, c2b, prog * 2.0)
-		"Item/SuperStarEffect":
-			if fx.state == 1:
-				var c1d := Color(0.45, 0.78, 1.0, 0.90 * life)
-				var c2d := Color(0.98, 0.84, 0.45, 0.88 * life)
-				_dynamic_overlay_drawer.draw_arc(center, maxf(28.0 - prog * 16.0, 6.0), 0.0, TAU, 22, c1d, 2.4)
-				_draw_blur_glyph("star", center + Vector2(0.0, prog * 10.0), 8.5 * life, c2d, c1d, -prog * 3.0)
-			else:
-				var c1s := Color(1.0, 0.86, 0.18, 0.95 * life)
-				var c2s := Color(1.0, 0.98, 0.75, 0.95 * life)
-				_dynamic_overlay_drawer.draw_arc(center, rad, 0.0, TAU, 24, c1s, 2.5)
-				_draw_blur_glyph("bigstar", center + Vector2(0.0, -prog * 14.0), 10.0, c1s, c2s, prog * 3.0)
-		"Item/GinsengEffect":
-			var c1g := Color(1.0, 0.82, 0.12, 0.92 * life)
-			var c2g := Color(0.95, 1.0, 0.48, 0.95 * life)
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.95, 0.0, TAU, 24, c1g, 3.0)
-			_dynamic_overlay_drawer.draw_arc(center + Vector2(0.0, -prog * 12.0), rad * 0.65, 0.0, TAU, 18, c2g, 2.0)
-		"Item/EatCloverEffect":
-			_draw_blur_glyph("clover", center + Vector2(0.0, -prog * 10.0), 11.0, Color(0.22, 0.92, 0.40, 0.92 * life), Color(0.82, 1.0, 0.75, life), prog * 2.0)
-		"Item/LiquidMedicine":
-			var lc := Color(0.32, 0.96, 0.65, 0.92 * life)
-			var up_c := center + Vector2(0.0, -prog * 14.0)
-			_dynamic_overlay_drawer.draw_rect(Rect2(up_c - Vector2(2.0, 7.0), Vector2(4.0, 14.0)), lc, true)
-			_dynamic_overlay_drawer.draw_rect(Rect2(up_c - Vector2(7.0, 2.0), Vector2(14.0, 4.0)), lc, true)
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.8, 0.0, TAU, 18, lc, 1.8)
-		"Item/MonsterStopEffect":
-			var mc := Color(0.38, 0.90, 1.0, 0.92 * life)
-			_draw_blur_glyph("snow", center, rad * 0.75, mc, Color(0.92, 0.99, 1.0, life), prog * 1.5)
-			_dynamic_overlay_drawer.draw_arc(center, rad, 0.0, TAU, 20, mc, 2.0)
-		"Item/ShieldOn", "Item/TeamShieldOn", "Item/ShieldFlash":
-			var sc: Color = Color(1.0, 0.92, 0.45, 0.95 * life) if ename == "Item/TeamShieldOn" else (Color(0.92, 0.98, 1.0, 0.98 * life) if ename == "Item/ShieldFlash" else Color(0.30, 0.92, 1.0, 0.92 * life))
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.85, Color(sc.r, sc.g, sc.b, 0.28 * life))
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.95, 0.0, TAU, 24, sc, 2.6)
-		"Item/BlackDevilEffect":
-			var vc := Color(0.68, 0.20, 0.98, 0.92 * life)
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.85, 0.0, TAU, 20, vc, 2.5)
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(-7.0, -10.0 - prog * 8.0), 4.0 * life, vc)
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(7.0, -10.0 - prog * 8.0), 4.0 * life, vc)
-		"Item/ResurrectionCardEffect":
-			var rc := Color(1.0, 0.92, 0.34, 0.96 * life)
-			_dynamic_overlay_drawer.draw_arc(center, rad * 1.05, 0.0, TAU, 24, rc, 3.0)
-			_draw_blur_glyph("bigstar", center + Vector2(0.0, -prog * 16.0), 12.0, rc, Color(1.0, 1.0, 1.0, life), prog * 2.5)
-		"Item/RescueCoinEffect":
-			var rcc := Color(1.0, 0.84, 0.16, 0.95 * life)
-			_dynamic_overlay_drawer.draw_circle(center + Vector2(0.0, -prog * 14.0), 9.0, rcc)
-			_dynamic_overlay_drawer.draw_arc(center + Vector2(0.0, -prog * 14.0), 9.5, 0.0, TAU, 16, Color(1.0, 0.98, 0.78, life), 1.8)
-		"Effect/SnowDust":
-			var sdc := Color(0.84, 0.95, 1.0, 0.85 * life)
-			for di in range(4):
-				var ang: float = float(di) * (TAU * 0.25) + prog * 1.2
-				_dynamic_overlay_drawer.draw_circle(center + Vector2(cos(ang), sin(ang)) * (rad * 0.55), 5.0 * life, sdc)
-		"Effect/BubbleEffect":
-			var bbc := Color(0.32, 0.84, 1.0, 0.82 * life)
-			for bi in range(4):
-				var ang: float = float(bi) * (TAU * 0.25) + 0.4
-				_dynamic_overlay_drawer.draw_circle(center + Vector2(cos(ang), sin(ang)) * (rad * 0.65), 4.2 * life, bbc)
-				_dynamic_overlay_drawer.draw_arc(center + Vector2(cos(ang), sin(ang)) * (rad * 0.65), 4.2 * life, 0.0, TAU, 10, Color(0.95, 1.0, 1.0, life), 1.0)
-		"Game/RPG_SkillHitStun":
-			_draw_blur_glyph("star", center, rad * 0.85, Color(1.0, 0.78, 0.16, 0.95 * life), Color(1.0, 0.28, 0.18, life), prog * 3.0)
-		"RPG/ContinueSkillEffect":
-			_dynamic_overlay_drawer.draw_arc(center, rad, 0.0, TAU, 20, Color(0.74, 0.42, 1.0, 0.95 * life), 3.0)
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.6, 0.0, TAU, 16, Color(1.0, 0.88, 0.30, 0.92 * life), 2.0)
-		"Monster2nd/Effect_MonExplosion00":
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.85, Color(1.0, 0.42, 0.12, 0.45 * life))
-			_dynamic_overlay_drawer.draw_arc(center, rad * 1.05, 0.0, TAU, 24, Color(1.0, 0.22, 0.12, 0.95 * life), 3.0)
-		"Bomb/BombExplosion001", "Bomb/BombExplosion002", "Bomb/BombExplosion003", "Bomb/BombExplosion004", "Bomb/SnowBallEx1":
-			var ec1 := Color(0.24, 0.80, 1.0, 0.92 * life)
-			var ec2 := Color(0.92, 0.99, 1.0, 0.95 * life)
-			if ename == "Bomb/SnowBallEx1":
-				ec1 = Color(0.62, 0.92, 1.0, 0.94 * life)
-				ec2 = Color(1.0, 1.0, 1.0, 0.98 * life)
-			elif fx.state > 0:
-				var bspec_fx: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(fx.state)
-				var pc: Color = bspec_fx.get("primary_color", ec1) as Color
-				var sc2: Color = bspec_fx.get("secondary_color", ec2) as Color
-				ec1 = Color(pc.r, pc.g, pc.b, 0.92 * life)
-				ec2 = Color(sc2.r, sc2.g, sc2.b, 0.95 * life)
-			elif ename == "Bomb/BombExplosion004":
-				ec1 = Color(1.0, 0.42, 0.16, 0.94 * life)
-				ec2 = Color(1.0, 0.92, 0.45, 0.96 * life)
-			_dynamic_overlay_drawer.draw_arc(center, rad * 1.25, 0.0, TAU, 24, ec1, 2.8 * life)
-			_dynamic_overlay_drawer.draw_circle(center, rad * 0.45, Color(ec2.r, ec2.g, ec2.b, 0.45 * life))
-			for si in range(6):
-				var sang: float = float(si) * (TAU / 6.0) + prog * 1.4
-				var sp_pos: Vector2 = center + Vector2(cos(sang), sin(sang)) * (rad * 1.1)
-				_dynamic_overlay_drawer.draw_circle(sp_pos, 3.6 * life, ec2)
-				_dynamic_overlay_drawer.draw_arc(sp_pos, 4.0 * life, 0.0, TAU, 10, ec1, 1.2)
-		_:
-			_dynamic_overlay_drawer.draw_arc(center, rad * 0.85, 0.0, TAU, 18, Color(1.0, 0.96, 0.65, 0.85 * life), 2.0)
 
 
 func _build_mode_status_line() -> String:

@@ -19,6 +19,7 @@ signal open_lan_requested
 signal practice_requested
 signal hidden_catch_requested
 signal feature_dialog_requested(dialog_key: String)
+signal select_user_requested(user_name: String)
 signal back_to_server_requested
 signal lobby_chat_sent(channel: int, target: String, msg: String)
 
@@ -108,20 +109,25 @@ var _btn_ignore: CACtrlButton = null
 var _btn_speaker: CACtrlButton = null
 var _chat_edit: CACtrlChatEdit = null
 var _ignore_chat: bool = false
+var _ignored_users: Array[String] = []
 var _chat_history_all: Array[Dictionary] = []
 
 # Shared Global Navigation Bar (CGlobalButtonDlg, 9 fixed core buttons)
 var _global_bar: CACtrlGlobalBar = null
 var _channel_type: int = StageEnums.EChannelType.CHANNEL_FREE
 
-# Room Detail Inspector Modal (CGameSessionSlot RoomInfo button 2600+i)
-var _room_detail_panel: PanelContainer = null
-var _room_detail_title: Label = null
-var _room_detail_body: Label = null
+# Room Detail Inspector Modal (CRoomDetailInfoDialog)
+var _room_detail_backdrop: Control = null
+var _room_detail_panel: CAUIPanel = null
+var _room_detail_overlay: Control = null
+var _room_detail_ok_btn: CACtrlButton = null
+var _room_detail_join_btn: CACtrlButton = null
+var _spr_room_detail_img: CAImageResource = null
+var _room_detail_sim: RoomDetailInfoDialog = RoomDetailInfoDialog.new()
 var _room_detail_target: Dictionary = {}
-
-# Fallback structural frames (only visible when stage background sprite is unavailable)
-var _fallback_frames: Array[PanelContainer] = []
+var _room_detail_players: Array[Dictionary] = []
+var _room_detail_is_large: bool = false
+var _room_detail_elapsed_ms: int = 0
 
 
 func _init() -> void:
@@ -146,9 +152,6 @@ func refresh_assets() -> void:
 		else CAUISkinRegistry.get_stage_backgrounds("lobby")
 	)
 	var has_bg: bool = load_stage_background(bg_cands)
-	for fb: PanelContainer in _fallback_frames:
-		if fb != null:
-			fb.visible = not has_bg
 
 	if img_lib != null:
 		CAUISkinRegistry.bind_button(_btn_create, img_lib, "lobby_create", "TẠO PHÒNG", Vector2(136.0, 63.0), "gold", true)
@@ -160,8 +163,9 @@ func refresh_assets() -> void:
 		CAUISkinRegistry.bind_button(_btn_user_all, img_lib, "lobby_user_all", "Tất cả", Vector2(62.0, 22.0), "blue", true)
 		CAUISkinRegistry.bind_button(_btn_user_guild, img_lib, "lobby_user_guild", "Bang hội", Vector2(62.0, 22.0), "blue", true)
 		if _btn_pcroom != null:
-			_btn_pcroom.bind_sprite(null, [], Vector2(150.0, 176.0), "LAN", Vector2(34.0, 20.0), "purple", false)
-			_btn_pcroom.add_theme_font_size_override("font_size", 9)
+			CAUISkinRegistry.bind_button(_btn_pcroom, img_lib, "lobby_pcroom", "LAN", Vector2(34.0, 20.0), "purple", true)
+			if not _btn_pcroom.has_orig_sprite:
+				_btn_pcroom.add_theme_font_size_override("font_size", 9)
 		CAUISkinRegistry.bind_button(_btn_user_left, img_lib, "lobby_left_user", "◀", Vector2(24.0, 20.0), "blue", true)
 		CAUISkinRegistry.bind_button(_btn_user_right, img_lib, "lobby_right_user", "▶", Vector2(24.0, 20.0), "blue", true)
 
@@ -171,7 +175,8 @@ func refresh_assets() -> void:
 		var tab_skins: Array[String] = ["lobby_chat_tab_l", "lobby_chat_tab_c", "lobby_chat_tab_r"]
 		var tab_labels: Array[String] = ["Thông báo", "Toàn bộ", "Bang hội"]
 		for ti: int in range(_chat_tab_btns.size()):
-			CAUISkinRegistry.bind_button(_chat_tab_btns[ti], img_lib, tab_skins[ti], tab_labels[ti], Vector2(184.0, 22.0), "blue", true)
+			CAUISkinRegistry.bind_button(_chat_tab_btns[ti], img_lib, tab_skins[ti], "", Vector2(184.0, 22.0), "blue", true)
+			_chat_tab_btns[ti].tooltip_text = tab_labels[ti]
 
 		CAUISkinRegistry.bind_button(_btn_ignore, img_lib, "lobby_ignore", "Chặn", Vector2(46.0, 20.0), "blue", true)
 		CAUISkinRegistry.bind_button(_btn_speaker, img_lib, "lobby_speaker", "Loa", Vector2(42.0, 24.0), "gold", true)
@@ -186,6 +191,8 @@ func refresh_assets() -> void:
 		_spr_mode_battle = img_lib.load_sprite_candidates(["Lobby/Battle_bt01"])
 		_spr_mode_gametype = img_lib.load_sprite_candidates(["Lobby/Gametype_bt01"])
 		_spr_ready_box = img_lib.load_sprite_candidates(["Lobby/ReadyBox"])
+		_spr_room_detail_img = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("room_detail_img"))
+		_sync_room_detail_skin()
 
 		if _chat_scroll != null:
 			_chat_scroll.bind_sprites(img_lib)
@@ -193,10 +200,12 @@ func refresh_assets() -> void:
 	if _global_bar != null:
 		_global_bar.bind_assets(img_lib)
 		_global_bar.configure_for_stage("lobby")
+		_global_bar.set_no_fallback_draw(true)
 
 	if _msg_view != null:
-		_msg_view.set_transparent_over_sprite(has_bg, 11)
+		_msg_view.set_no_fallback_draw(true, 11)
 	if _chat_edit != null:
+		_chat_edit.no_fallback_draw = true
 		_chat_edit.apply_orig_style(has_bg, 10)
 	if _avatar_view != null:
 		var cid: int = ctx.selected_character_id if ctx != null else 0
@@ -234,12 +243,10 @@ func set_channel_type(p_channel_type: int) -> void:
 		else CAUISkinRegistry.get_stage_backgrounds("lobby")
 	)
 	var has_bg: bool = load_stage_background(bg_cands)
-	for fb: PanelContainer in _fallback_frames:
-		if fb != null:
-			fb.visible = not has_bg
 	if _msg_view != null:
-		_msg_view.set_transparent_over_sprite(has_bg, 11)
+		_msg_view.set_no_fallback_draw(true, 11)
 	if _chat_edit != null:
+		_chat_edit.no_fallback_draw = true
 		_chat_edit.apply_orig_style(has_bg, 10)
 
 
@@ -264,8 +271,37 @@ func set_notice_text(notice_txt: String) -> void:
 		_notice_lbl.text = _notice_full_text.substr(0, 74)
 
 
+func set_ignored_users(users: Array[String]) -> void:
+	_ignored_users.clear()
+	for u: String in users:
+		var clean: String = u.strip_edges()
+		if not clean.is_empty():
+			_ignored_users.append(clean)
+	if _btn_ignore != null:
+		_btn_ignore.modulate = Color(1.0, 0.65, 0.65) if (_ignore_chat or not _ignored_users.is_empty()) else Color.WHITE
+	_rebuild_chat_log()
+
+
+func start_whisper_to(target_name: String) -> void:
+	var uname: String = target_name.strip_edges()
+	if _chat_edit == null or uname.is_empty():
+		return
+	_chat_edit.text = "/w %s " % uname
+	_chat_edit.grab_focus()
+	_chat_edit.caret_column = _chat_edit.text.length()
+
+
+func _is_sender_ignored(sender: String, kind: int) -> bool:
+	if kind != CACtrlMsgView.EMsgKind.MSG_NORMAL:
+		return false
+	if _ignore_chat:
+		return true
+	var clean: String = sender.strip_edges()
+	return not clean.is_empty() and _ignored_users.has(clean)
+
+
 func append_chat(sender: String, body: String, kind: int = CACtrlMsgView.EMsgKind.MSG_NORMAL) -> void:
-	if _ignore_chat and kind == CACtrlMsgView.EMsgKind.MSG_NORMAL:
+	if _is_sender_ignored(sender, kind):
 		return
 	_chat_history_all.append({"sender": sender, "body": body, "kind": kind})
 	if _chat_history_all.size() > 140:
@@ -274,9 +310,16 @@ func append_chat(sender: String, body: String, kind: int = CACtrlMsgView.EMsgKin
 		_msg_view.append_message(sender, body, kind)
 
 
-func _build_ui() -> void:
-	_build_fallback_frames()
+func is_room_detail_open() -> bool:
+	return _room_detail_backdrop != null and _room_detail_backdrop.visible
 
+
+func close_room_detail() -> void:
+	if _room_detail_backdrop != null:
+		_room_detail_backdrop.visible = false
+
+
+func _build_ui() -> void:
 	# 1. Top Notice Marquee (sub_67BE81: 220, 8, 542, 12)
 	_notice_lbl = CACtrlLabel.new(2090, _notice_full_text, Vector2(220.0, 5.0))
 	_notice_lbl.size = Vector2(542.0, 18.0)
@@ -305,38 +348,8 @@ func _build_ui() -> void:
 	# 6. Global Navigation Bar (y=566) + Middle Empty-Slot Community/Mode Shortcuts
 	_build_global_and_community_bar()
 
-	# 7. Room Detail Popup (for LB_Bt_RoomInfo 2600+i)
+	# 7. Room Detail Popup (CRoomDetailInfoDialog)
 	_build_room_detail_popup()
-
-
-func _build_fallback_frames() -> void:
-	var left_top := PanelContainer.new()
-	left_top.position = Vector2(14.0, 38.0)
-	left_top.size = Vector2(178.0, 134.0)
-	CAOrigUI.style_dialog_panel(left_top)
-	add_child(left_top)
-	_fallback_frames.append(left_top)
-
-	var user_box := PanelContainer.new()
-	user_box.position = Vector2(14.0, 174.0)
-	user_box.size = Vector2(178.0, 382.0)
-	CAOrigUI.style_dialog_panel(user_box)
-	add_child(user_box)
-	_fallback_frames.append(user_box)
-
-	var room_box := PanelContainer.new()
-	room_box.position = Vector2(201.0, 41.0)
-	room_box.size = Vector2(586.0, 358.0)
-	CAOrigUI.style_dialog_panel(room_box)
-	add_child(room_box)
-	_fallback_frames.append(room_box)
-
-	var chat_box := PanelContainer.new()
-	chat_box.position = Vector2(201.0, 402.0)
-	chat_box.size = Vector2(586.0, 154.0)
-	CAOrigUI.style_dialog_panel(chat_box)
-	add_child(chat_box)
-	_fallback_frames.append(chat_box)
 
 
 func _build_left_profile_and_channel() -> void:
@@ -362,10 +375,15 @@ func _build_left_profile_and_channel() -> void:
 	_profile_btn = CACtrlButton.new(2093, Vector2(18.0, 40.0))
 	_profile_btn.size = Vector2(168.0, 100.0)
 	_profile_btn.flat = true
+	_profile_btn.no_fallback_draw = true
+	_profile_btn.hover_sound_wave = ""
+	_profile_btn.click_sound_wave = "Bt_c_Pop"
 	_profile_btn.tooltip_text = "Nhấn để mở Hồ sơ nhân vật"
-	_profile_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	_profile_btn.add_theme_stylebox_override("hover", CAOrigUI.make_box(Color(1.0, 1.0, 1.0, 0.08), Color(0.75, 0.92, 1.0, 0.55), 6, 1, 0, 0, 0))
-	_profile_btn.add_theme_stylebox_override("pressed", CAOrigUI.make_box(Color(0.2, 0.5, 0.9, 0.16), Color(1.0, 0.9, 0.4, 0.8), 6, 1, 0, 0, 0))
+	var empty_sb := StyleBoxEmpty.new()
+	_profile_btn.add_theme_stylebox_override("normal", empty_sb)
+	_profile_btn.add_theme_stylebox_override("hover", empty_sb)
+	_profile_btn.add_theme_stylebox_override("pressed", empty_sb)
+	_profile_btn.add_theme_stylebox_override("focus", empty_sb)
 	_profile_btn.pressed.connect(func() -> void: feature_dialog_requested.emit("profile"))
 	add_child(_profile_btn)
 
@@ -386,6 +404,7 @@ func _build_left_profile_and_channel() -> void:
 func _build_user_list_wnd() -> void:
 	# CUserListWnd anchored at (21, 175)
 	_btn_user_all = CACtrlButton.new(2700, Vector2(21.0, 175.0))
+	_btn_user_all.no_fallback_draw = true
 	_btn_user_all.click_sound_wave = "Bt_c_Pop"
 	_btn_user_all.tooltip_text = "Danh sách người chơi trong kênh"
 	_btn_user_all.bind_sprite(null, [], Vector2(21.0, 175.0), "Tất cả", Vector2(62.0, 22.0), "blue", true)
@@ -399,6 +418,7 @@ func _build_user_list_wnd() -> void:
 	add_child(_btn_user_all)
 
 	_btn_user_guild = CACtrlButton.new(2701, Vector2(85.0, 175.0))
+	_btn_user_guild.no_fallback_draw = true
 	_btn_user_guild.click_sound_wave = "Bt_c_Pop"
 	_btn_user_guild.tooltip_text = "Danh sách thành viên Bang hội"
 	_btn_user_guild.bind_sprite(null, [], Vector2(85.0, 175.0), "Bang hội", Vector2(62.0, 22.0), "blue", true)
@@ -412,10 +432,11 @@ func _build_user_list_wnd() -> void:
 	add_child(_btn_user_guild)
 
 	# PC-Room / LAN quick button at (152, 176) matching sub_6B3623
-	_btn_pcroom = CACtrlButton.new(2106, Vector2(150.0, 176.0))
+	_btn_pcroom = CACtrlButton.new(2106, Vector2(152.0, 176.0))
+	_btn_pcroom.no_fallback_draw = true
 	_btn_pcroom.click_sound_wave = "Bt_c_Pop"
 	_btn_pcroom.tooltip_text = "Phòng máy / Mạng LAN (UDP :27015)"
-	_btn_pcroom.bind_sprite(null, [], Vector2(150.0, 176.0), "LAN", Vector2(34.0, 20.0), "purple", false)
+	_btn_pcroom.bind_sprite(null, [], Vector2(152.0, 176.0), "LAN", Vector2(34.0, 20.0), "purple", true)
 	_btn_pcroom.add_theme_font_size_override("font_size", 9)
 	_btn_pcroom.pressed.connect(func() -> void: open_lan_requested.emit())
 	add_child(_btn_pcroom)
@@ -425,11 +446,33 @@ func _build_user_list_wnd() -> void:
 		var rbtn := CACtrlButton.new(2720 + r_idx, Vector2(22.0, ry))
 		rbtn.size = Vector2(162.0, 28.0)
 		rbtn.flat = true
-		rbtn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		rbtn.add_theme_stylebox_override("hover", CAOrigUI.make_box(Color(0.18, 0.52, 0.92, 0.25), Color(0.55, 0.85, 1.0, 0.65), 4, 1, 0, 0, 0))
-		rbtn.add_theme_stylebox_override("pressed", CAOrigUI.make_box(Color(0.95, 0.78, 0.20, 0.30), Color(1.0, 0.92, 0.45, 0.85), 4, 1, 0, 0, 0))
+		rbtn.no_fallback_draw = true
+		rbtn.hover_sound_wave = "Bt_r_List"
+		rbtn.click_sound_wave = "Bt_c_Pop"
+		var row_empty := StyleBoxEmpty.new()
+		rbtn.add_theme_stylebox_override("normal", row_empty)
+		rbtn.add_theme_stylebox_override("hover", row_empty)
+		rbtn.add_theme_stylebox_override("pressed", row_empty)
+		rbtn.add_theme_stylebox_override("focus", row_empty)
 		var row_cap: int = r_idx
 		rbtn.pressed.connect(func() -> void: _on_user_row_clicked(row_cap))
+		rbtn.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventMouseButton:
+				var mb: InputEventMouseButton = ev as InputEventMouseButton
+				if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+					_selected_user_row = row_cap
+					if _user_row_overlay != null:
+						_user_row_overlay.queue_redraw()
+					var active_list: Array[Dictionary] = _guild_users if _user_tab == 1 else _all_users
+					var abs_idx: int = _user_page * USERS_PER_PAGE + row_cap
+					if abs_idx >= 0 and abs_idx < active_list.size():
+						var uname: String = str(active_list[abs_idx].get("name", ""))
+						if not uname.is_empty():
+							if AppContext.active_instance != null:
+								AppContext.active_instance.emit_ui_sound("Bt_c_Pop")
+							select_user_requested.emit(uname)
+					rbtn.accept_event()
+		)
 		add_child(rbtn)
 		_user_row_btns.append(rbtn)
 
@@ -438,6 +481,7 @@ func _build_user_list_wnd() -> void:
 
 	# Bottom user pagination arrows (LB_Bt_Left02 / LB_Bt_Right02)
 	_btn_user_left = CACtrlButton.new(2050, Vector2(44.0, 526.0))
+	_btn_user_left.no_fallback_draw = true
 	_btn_user_left.click_sound_wave = "Bt_c_Pop"
 	_btn_user_left.bind_sprite(null, [], Vector2(44.0, 526.0), "◀", Vector2(24.0, 20.0), "blue", true)
 	_btn_user_left.pressed.connect(func() -> void:
@@ -459,6 +503,7 @@ func _build_user_list_wnd() -> void:
 	add_child(_user_page_lbl)
 
 	_btn_user_right = CACtrlButton.new(2051, Vector2(134.0, 526.0))
+	_btn_user_right.no_fallback_draw = true
 	_btn_user_right.click_sound_wave = "Bt_c_Pop"
 	_btn_user_right.bind_sprite(null, [], Vector2(134.0, 526.0), "▶", Vector2(24.0, 20.0), "blue", true)
 	_btn_user_right.pressed.connect(func() -> void:
@@ -475,6 +520,7 @@ func _build_room_ui_wnd() -> void:
 	# Exact CLobbyRoomUIWnd (origin 201, 41) toolbar coordinates:
 	# Create (201+17, 41+7) = (218, 48)
 	_btn_create = CACtrlButton.new(2011, Vector2(218.0, 48.0))
+	_btn_create.no_fallback_draw = true
 	_btn_create.click_sound_wave = "Bt_c_Pop"
 	_btn_create.tooltip_text = "Tạo phòng mới"
 	_btn_create.bind_sprite(null, [], Vector2(218.0, 48.0), "TẠO PHÒNG", Vector2(136.0, 63.0), "gold", true)
@@ -483,6 +529,7 @@ func _build_room_ui_wnd() -> void:
 
 	# Quick Join (201+158, 41+7) = (359, 48)
 	_btn_quick = CACtrlButton.new(2012, Vector2(359.0, 48.0))
+	_btn_quick.no_fallback_draw = true
 	_btn_quick.click_sound_wave = "Bt_c_GameStart"
 	_btn_quick.tooltip_text = "Vào nhanh phòng đang chờ"
 	_btn_quick.bind_sprite(null, [], Vector2(359.0, 48.0), "CHƠI NHANH", Vector2(124.0, 63.0), "green", true)
@@ -503,6 +550,7 @@ func _build_room_ui_wnd() -> void:
 
 	# GameType Filter (201+324, 41+20) = (525, 61)
 	_btn_gametype = CACtrlButton.new(2013, Vector2(525.0, 61.0))
+	_btn_gametype.no_fallback_draw = true
 	_btn_gametype.click_sound_wave = "Bt_c_Pop"
 	_btn_gametype.tooltip_text = "Lọc phòng theo chế độ chơi"
 	_btn_gametype.bind_sprite(null, [], Vector2(525.0, 61.0), "Lọc", Vector2(36.0, 38.0), "blue", true)
@@ -516,6 +564,7 @@ func _build_room_ui_wnd() -> void:
 
 	# WaitRoom / ShowAll Toggle (201+371, 41+16) = (572, 57)
 	_btn_waitroom = CACtrlButton.new(2010, Vector2(572.0, 57.0))
+	_btn_waitroom.no_fallback_draw = true
 	_btn_waitroom.click_sound_wave = "Bt_c_Pop"
 	_btn_waitroom.tooltip_text = "Chuyển giữa Phòng đang chờ / Tất cả phòng"
 	_btn_waitroom.bind_sprite(null, [], Vector2(572.0, 57.0), "PHÒNG CHỜ", Vector2(99.0, 49.0), "blue", true)
@@ -529,6 +578,7 @@ func _build_room_ui_wnd() -> void:
 
 	# Practice / Single (201+474, 41+16) = (675, 57)
 	_btn_practice = CACtrlButton.new(2016, Vector2(675.0, 57.0))
+	_btn_practice.no_fallback_draw = true
 	_btn_practice.click_sound_wave = "Bt_c_Pop"
 	_btn_practice.tooltip_text = "Chế độ Tập luyện một mình"
 	_btn_practice.bind_sprite(null, [], Vector2(675.0, 57.0), "TẬP LUYỆN", Vector2(99.0, 49.0), "green", true)
@@ -539,7 +589,9 @@ func _build_room_ui_wnd() -> void:
 	for si: int in range(ROOMS_PER_PAGE):
 		var spos: Vector2 = SLOT_POSITIONS[si] as Vector2
 		var sbtn := CACtrlButton.new(2500 + si, spos)
-		sbtn.click_sound_wave = "Bt_c_Pop"
+		sbtn.no_fallback_draw = true
+		sbtn.hover_sound_wave = "Bt_r_List"
+		sbtn.click_sound_wave = "Bt_c_GameStart"
 		sbtn.bind_sprite(null, [], spos, "", SLOT_FALLBACK_SIZE, "blue", true)
 		var slot_cap: int = si
 		sbtn.pressed.connect(func() -> void: _on_room_slot_pressed(slot_cap))
@@ -553,6 +605,7 @@ func _build_room_ui_wnd() -> void:
 		var spos2: Vector2 = SLOT_POSITIONS[si] as Vector2
 		var ipos: Vector2 = spos2 + Vector2(242.0, 49.0)
 		var ibtn := CACtrlButton.new(2600 + si, ipos)
+		ibtn.no_fallback_draw = true
 		ibtn.click_sound_wave = "Bt_c_Pop"
 		ibtn.tooltip_text = "Xem thông tin phòng"
 		ibtn.bind_sprite(null, [], ipos, "i", Vector2(24.0, 22.0), "blue", true)
@@ -564,6 +617,7 @@ func _build_room_ui_wnd() -> void:
 
 	# Room Page Arrows (201+230, 41+335) = (431, 376) & (201+293, 41+335) = (494, 376)
 	_btn_room_left = CACtrlButton.new(2014, Vector2(431.0, 376.0))
+	_btn_room_left.no_fallback_draw = true
 	_btn_room_left.click_sound_wave = "Bt_c_Pop"
 	_btn_room_left.bind_sprite(null, [], Vector2(431.0, 376.0), "◀", Vector2(26.0, 24.0), "blue", true)
 	_btn_room_left.pressed.connect(func() -> void:
@@ -584,6 +638,7 @@ func _build_room_ui_wnd() -> void:
 	add_child(_room_page_lbl)
 
 	_btn_room_right = CACtrlButton.new(2015, Vector2(494.0, 376.0))
+	_btn_room_right.no_fallback_draw = true
 	_btn_room_right.click_sound_wave = "Bt_c_Pop"
 	_btn_room_right.bind_sprite(null, [], Vector2(494.0, 376.0), "▶", Vector2(26.0, 24.0), "blue", true)
 	_btn_room_right.pressed.connect(func() -> void:
@@ -601,8 +656,10 @@ func _build_chat_area() -> void:
 	for ti: int in range(3):
 		var tx: float = tab_xs[ti]
 		var tbtn := CACtrlButton.new(23100 + ti, Vector2(tx, 405.0))
+		tbtn.no_fallback_draw = true
 		tbtn.click_sound_wave = "Bt_c_Pop"
-		tbtn.bind_sprite(null, [], Vector2(tx, 405.0), tab_titles[ti], Vector2(184.0, 22.0), "blue", true)
+		tbtn.tooltip_text = tab_titles[ti]
+		tbtn.bind_sprite(null, [], Vector2(tx, 405.0), "", Vector2(184.0, 22.0), "blue", true)
 		var t_cap: int = ti
 		tbtn.pressed.connect(func() -> void:
 			_chat_filter_idx = t_cap
@@ -624,14 +681,16 @@ func _build_chat_area() -> void:
 		add_child(tlbl)
 		_chat_tab_lbls.append(tlbl)
 
-	# Message View (218, 432, 516, 86)
+	# Message View (218, 432, 516, 86) matching sub_684EAE rect shrunk by 18px tabs
 	_msg_view = CACtrlMsgView.new(24000, Vector2(516.0, 86.0))
 	_msg_view.position = Vector2(218.0, 432.0)
+	_msg_view.set_no_fallback_draw(true, 11)
 	add_child(_msg_view)
 
 	# ScrollBar (747, 429, 19, 88)
 	_chat_scroll = CACtrlScrollBar.new(24002, CACtrlScrollBar.EOrientation.VERTICAL, Vector2(19.0, 88.0))
 	_chat_scroll.position = Vector2(747.0, 429.0)
+	_chat_scroll.set_no_fallback_draw(true)
 	add_child(_chat_scroll)
 
 	var vsb: VScrollBar = _msg_view.get_v_scroll_bar()
@@ -648,38 +707,45 @@ func _build_chat_area() -> void:
 			vsb.value = float(pos)
 		)
 
-	# Ignore (217, 527)
+	# Ignore (217, 527) -> CChatIgnoreDlg (sub_522921 -> sub_6164EF)
 	_btn_ignore = CACtrlButton.new(24010, Vector2(217.0, 527.0))
+	_btn_ignore.no_fallback_draw = true
 	_btn_ignore.click_sound_wave = "Bt_c_Pop"
-	_btn_ignore.tooltip_text = "Chặn / Bỏ chặn chat thường ở Sảnh"
+	_btn_ignore.tooltip_text = "Mở danh sách chặn chat"
 	_btn_ignore.bind_sprite(null, [], Vector2(217.0, 527.0), "Chặn", Vector2(46.0, 20.0), "blue", true)
 	_btn_ignore.pressed.connect(func() -> void:
-		_ignore_chat = not _ignore_chat
-		_btn_ignore.modulate = Color(1.0, 0.55, 0.55) if _ignore_chat else Color.WHITE
-		append_chat("Hệ thống", "Đã bật chặn tin nhắn chat thường." if _ignore_chat else "Đã tắt chặn chat sảnh.", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
+		feature_dialog_requested.emit("chat_ignore")
 	)
 	add_child(_btn_ignore)
 
-	# Chat Input (365, 530, 347, 16)
+	# Chat Input (365, 532, 347, 12) matching sub_6B3758
 	_chat_edit = CACtrlChatEdit.new(24001, 96)
-	_chat_edit.set_orig_rect(365.0, 530.0, 347.0, 16.0)
+	_chat_edit.no_fallback_draw = true
+	_chat_edit.set_orig_rect(365.0, 531.0, 347.0, 14.0)
 	_chat_edit.apply_orig_style(false, 10)
 	_chat_edit.chat_submitted.connect(func(ch: int, target: String, msg: String) -> void:
+		if AppContext.active_instance != null:
+			AppContext.active_instance.emit_ui_sound("Bt_c_Pop")
 		lobby_chat_sent.emit(ch, target, msg)
 	)
 	add_child(_chat_edit)
 
 	# Speaker / Megaphone (720, 524)
 	_btn_speaker = CACtrlButton.new(24011, Vector2(720.0, 524.0))
-	_btn_speaker.click_sound_wave = "Bt_c_Pop"
+	_btn_speaker.no_fallback_draw = true
+	_btn_speaker.click_sound_wave = ""
 	_btn_speaker.tooltip_text = "Gửi loa phát thanh kênh"
 	_btn_speaker.bind_sprite(null, [], Vector2(720.0, 524.0), "Loa", Vector2(42.0, 24.0), "gold", true)
 	_btn_speaker.pressed.connect(func() -> void:
 		if _chat_edit != null and not _chat_edit.text.strip_edges().is_empty():
 			var msg: String = _chat_edit.text.strip_edges()
 			_chat_edit.text = ""
+			if AppContext.active_instance != null:
+				AppContext.active_instance.emit_ui_sound("Bt_c_Success")
 			lobby_chat_sent.emit(CACtrlChatEdit.EChatChannel.CHAN_ALL, "", "[Loa] " + msg)
 		else:
+			if AppContext.active_instance != null:
+				AppContext.active_instance.emit_ui_sound("Bt_c_Cancle")
 			append_chat("Hệ thống", "Nhập nội dung vào ô chat rồi nhấn nút Loa để phát kênh.", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
 	)
 	add_child(_btn_speaker)
@@ -687,52 +753,46 @@ func _build_chat_area() -> void:
 
 func _build_global_and_community_bar() -> void:
 	_global_bar = CACtrlGlobalBar.new("lobby")
+	_global_bar.set_no_fallback_draw(true)
 	_global_bar.action_triggered.connect(_on_global_bar_action)
 	add_child(_global_bar)
 
 
 func _build_room_detail_popup() -> void:
-	_room_detail_panel = PanelContainer.new()
-	_room_detail_panel.position = Vector2(260.0, 140.0)
-	_room_detail_panel.size = Vector2(280.0, 210.0)
-	_room_detail_panel.visible = false
-	_room_detail_panel.z_index = 30
-	CAOrigUI.style_dialog_panel(_room_detail_panel)
-	add_child(_room_detail_panel)
+	# CRoomDetailInfoDialog (sub_61F588 / sub_61F6B8 / sub_61FAA2)
+	_room_detail_backdrop = Control.new()
+	_room_detail_backdrop.position = Vector2.ZERO
+	_room_detail_backdrop.size = Vector2(800.0, 600.0)
+	_room_detail_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_room_detail_backdrop.visible = false
+	_room_detail_backdrop.z_index = 30
+	add_child(_room_detail_backdrop)
 
-	var dvb := VBoxContainer.new()
-	dvb.add_theme_constant_override("separation", 6)
-	_room_detail_panel.add_child(dvb)
+	_room_detail_panel = CAUIPanel.new(2680, Vector2(242.0, 110.0), Vector2(316.0, 380.0))
+	_room_detail_panel.draw_fallback_frame = false
+	_room_detail_backdrop.add_child(_room_detail_panel)
 
-	_room_detail_title = CACtrlLabel.new(2690, "")
-	_room_detail_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_room_detail_title, 13, Color(1.0, 0.95, 0.65))
-	dvb.add_child(_room_detail_title)
+	_room_detail_overlay = _RoomDetailOverlay.new(self)
+	_room_detail_panel.add_child(_room_detail_overlay)
 
-	_room_detail_body = CACtrlLabel.new(2691, "")
-	_room_detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_room_detail_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_room_detail_body, 11, Color(0.95, 0.98, 1.0))
-	dvb.add_child(_room_detail_body)
-
-	var dhb := HBoxContainer.new()
-	dhb.alignment = BoxContainer.ALIGNMENT_CENTER
-	dhb.add_theme_constant_override("separation", 8)
-	dvb.add_child(dhb)
-
-	var join_btn := CACtrlButton.new(2692)
-	join_btn.bind_sprite(null, [], Vector2.ZERO, "Vào phòng", Vector2(96.0, 26.0), "gold", false)
-	join_btn.pressed.connect(func() -> void:
-		_room_detail_panel.visible = false
+	_room_detail_join_btn = CACtrlButton.new(2692, Vector2(18.0, 340.0))
+	_room_detail_join_btn.no_fallback_draw = true
+	_room_detail_join_btn.click_sound_wave = "Bt_c_GameStart"
+	_room_detail_join_btn.bind_sprite(null, [], Vector2(18.0, 340.0), "Vào phòng", Vector2(76.0, 26.0), "gold", true)
+	_room_detail_join_btn.pressed.connect(func() -> void:
+		_room_detail_backdrop.visible = false
 		if not _room_detail_target.is_empty():
 			join_room_requested.emit(_room_detail_target)
 	)
-	dhb.add_child(join_btn)
+	_room_detail_panel.add_child(_room_detail_join_btn)
 
-	var close_btn := CACtrlButton.new(2693)
-	close_btn.bind_sprite(null, [], Vector2.ZERO, "Đóng", Vector2(76.0, 26.0), "blue", false)
-	close_btn.pressed.connect(func() -> void: _room_detail_panel.visible = false)
-	dhb.add_child(close_btn)
+	# C Etc/BtOk button id=101 at (101, 340) normal / (101, 452) large (sub_61FAA2)
+	_room_detail_ok_btn = CACtrlButton.new(2693, Vector2(101.0, 340.0))
+	_room_detail_ok_btn.no_fallback_draw = true
+	_room_detail_ok_btn.click_sound_wave = "Bt_c_Pop"
+	_room_detail_ok_btn.bind_sprite(null, [], Vector2(101.0, 340.0), "ĐỒNG Ý", Vector2(114.0, 26.0), "blue", true)
+	_room_detail_ok_btn.pressed.connect(func() -> void: _room_detail_backdrop.visible = false)
+	_room_detail_panel.add_child(_room_detail_ok_btn)
 
 
 func _bind_waitroom_button() -> void:
@@ -825,9 +885,10 @@ func _rebuild_chat_log() -> void:
 		return
 	_msg_view.clear_messages()
 	for entry: Dictionary in _chat_history_all:
+		var sender: String = str(entry.get("sender", ""))
 		var k: int = int(entry.get("kind", CACtrlMsgView.EMsgKind.MSG_NORMAL))
-		if _passes_chat_filter(k):
-			_msg_view.append_message(str(entry.get("sender", "")), str(entry.get("body", "")), k)
+		if _passes_chat_filter(k) and not _is_sender_ignored(sender, k):
+			_msg_view.append_message(sender, str(entry.get("body", "")), k)
 
 
 func _rebuild_room_cards() -> void:
@@ -891,10 +952,8 @@ func _on_user_row_clicked(row_idx: int) -> void:
 		return
 	var u: Dictionary = active_list[abs_idx]
 	var uname: String = str(u.get("name", ""))
-	if _selected_user_row == row_idx and _chat_edit != null and not uname.is_empty():
-		_chat_edit.text = "/w %s " % uname
-		_chat_edit.grab_focus()
-		_chat_edit.caret_column = _chat_edit.text.length()
+	if _selected_user_row == row_idx and not uname.is_empty():
+		select_user_requested.emit(uname)
 	else:
 		_selected_user_row = row_idx
 	if _user_row_overlay != null:
@@ -909,33 +968,79 @@ func _on_room_slot_pressed(slot_idx: int) -> void:
 	join_room_requested.emit(r_cap)
 
 
+func _sync_room_detail_skin() -> void:
+	if _room_detail_panel == null:
+		return
+	var skin_key: String = "room_detail_large" if _room_detail_is_large else "room_detail_normal"
+	var dlg_sz: Vector2 = Vector2(316.0, 492.0) if _room_detail_is_large else Vector2(316.0, 380.0)
+	var has_bg: bool = false
+	if img_lib != null:
+		has_bg = _room_detail_panel.apply_dialog_bg_skin(img_lib, skin_key)
+		if has_bg and _room_detail_panel.bg_image != null:
+			var bsz: Vector2 = _room_detail_panel.bg_image.get_frame_size(0)
+			if bsz.x > 0.0 and bsz.y > 0.0:
+				dlg_sz = bsz
+		if _room_detail_ok_btn != null:
+			CAUISkinRegistry.bind_button(_room_detail_ok_btn, img_lib, "common_ok", "ĐỒNG Ý", Vector2(114.0, 26.0), "blue", true)
+		if _room_detail_join_btn != null:
+			CAUISkinRegistry.bind_button(_room_detail_join_btn, img_lib, "lobby_quick", "Vào phòng", Vector2(76.0, 26.0), "gold", true)
+	_room_detail_panel.size = dlg_sz
+	_room_detail_panel.position = Vector2(roundf((800.0 - dlg_sz.x) * 0.5), roundf((600.0 - dlg_sz.y) * 0.5))
+	var ok_y: float = 452.0 if _room_detail_is_large else 340.0
+	if ok_y + 28.0 > dlg_sz.y:
+		ok_y = maxf(20.0, dlg_sz.y - 36.0)
+	if _room_detail_ok_btn != null:
+		_room_detail_ok_btn.position = Vector2(101.0, ok_y)
+	if _room_detail_join_btn != null:
+		_room_detail_join_btn.position = Vector2(18.0, ok_y)
+	if _room_detail_overlay != null:
+		_room_detail_overlay.size = dlg_sz
+		_room_detail_overlay.queue_redraw()
+
+
 func _on_room_info_pressed(slot_idx: int) -> void:
 	var abs_idx: int = _room_page * ROOMS_PER_PAGE + slot_idx
-	if abs_idx < 0 or abs_idx >= _filtered_rooms.size() or _room_detail_panel == null:
+	if abs_idx < 0 or abs_idx >= _filtered_rooms.size() or _room_detail_backdrop == null:
 		return
 	var r: Dictionary = _filtered_rooms[abs_idx]
 	_room_detail_target = r.duplicate()
 	var rid: int = int(r.get("id", abs_idx + 1))
 	var rtitle: String = str(r.get("title", "Phòng"))
-	var rmode: String = CAOrigUI.get_mode_vn_name(int(r.get("mode", GameplayEnums.EGameMode.MODE_NORMAL)))
+	var rmode: int = int(r.get("mode", GameplayEnums.EGameMode.MODE_NORMAL))
 	var rmap: String = str(r.get("map", "Patrit01"))
-	var rbots: int = int(r.get("bots", 1))
 	var cur_p: int = int(r.get("players", 1))
 	var max_p: int = int(r.get("max_players", 8))
 	var playing: bool = bool(r.get("playing", false))
-	var locked: bool = bool(r.get("has_password", false))
-	_room_detail_title.text = "THÔNG TIN PHÒNG #%03d" % rid
-	_room_detail_body.text = "Tên phòng: %s\nChế độ: %s\nBản đồ: %s\nNgười chơi: %d/%d (Bot: %d)\nTrạng thái: %s%s" % [
-		rtitle,
-		rmode,
-		rmap,
-		cur_p,
-		max_p,
-		rbots,
-		"Đang đấu" if playing else "Đang chờ",
-		"\nMật khẩu: Có" if locked else "",
-	]
-	_room_detail_panel.visible = true
+	_room_detail_is_large = max_p > 8
+	_room_detail_elapsed_ms = int(r.get("elapsed_ms", 65000 if playing else 0))
+
+	_room_detail_players.clear()
+	var pnames: Array = []
+	var raw_p: Variant = r.get("player_names", [])
+	if raw_p is Array:
+		pnames = raw_p as Array
+	for pi: int in range(mini(cur_p, max_p)):
+		var pname: String = str(pnames[pi]) if pi < pnames.size() else ("Chủ phòng" if pi == 0 else "Người chơi %d" % (pi + 1))
+		_room_detail_players.append({
+			"name": pname,
+			"level": 1 + ((rid + pi) % 20),
+			"team": pi % 2,
+			"status": 2 if playing else (0 if pi == 0 else 1),
+			"is_host": pi == 0,
+		})
+
+	var sim_names: Array[String] = []
+	for pd: Dictionary in _room_detail_players:
+		sim_names.append(str(pd.get("name", "")))
+	_room_detail_sim.inspect_room({
+		"id": rid,
+		"title": rtitle,
+		"map_name": rmap,
+		"game_mode": rmode,
+		"player_names": sim_names,
+	})
+	_sync_room_detail_skin()
+	_room_detail_backdrop.visible = true
 
 
 func _on_global_bar_action(action_key: String) -> void:
@@ -1008,8 +1113,10 @@ class _RoomSlotsOverlay:
 				var mtex: Texture2D = mode_spr.get_frame_texture(0)
 				if mtex != null:
 					draw_texture_rect(mtex, Rect2(spos + Vector2(10.0, 10.0), Vector2(40.0, 40.0)), false)
-			else:
-				draw_rect(Rect2(spos + Vector2(10.0, 10.0), Vector2(40.0, 40.0)), Color(0.14, 0.42, 0.82, 0.90), true)
+			elif font != null:
+				var mshort: String = CAOrigUI.get_mode_vn_name(mode_id).substr(0, 6)
+				draw_string_outline(font, spos + Vector2(10.0, 34.0), mshort, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 9, 2, Color(0.02, 0.14, 0.34))
+				draw_string(font, spos + Vector2(10.0, 34.0), mshort, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 9, Color(0.85, 0.96, 1.0))
 
 			# Room Number (sub_6AD473 at +84, +14)
 			var num_col: Color = Color(1.0, 0.92, 0.0) if is_wait else Color(0.76, 0.97, 1.0)
@@ -1033,11 +1140,19 @@ class _RoomSlotsOverlay:
 				draw_string_outline(font, spos + Vector2(84.0, 62.0), st_txt, HORIZONTAL_ALIGNMENT_LEFT, 82.0, 10, 2, Color(0.03, 0.14, 0.34))
 				draw_string(font, spos + Vector2(84.0, 62.0), st_txt, HORIZONTAL_ALIGNMENT_LEFT, 82.0, 10, st_col)
 
-				# Password marker (sub_6AD83D at +176, +50)
-				if locked:
-					draw_string_outline(font, spos + Vector2(174.0, 62.0), "🔒", HORIZONTAL_ALIGNMENT_LEFT, 22.0, 10, 2, Color(0.03, 0.14, 0.34))
-					draw_string(font, spos + Vector2(174.0, 62.0), "🔒", HORIZONTAL_ALIGNMENT_LEFT, 22.0, 10, Color(1.0, 0.85, 0.30))
+			# Password marker (sub_6AD83D at +176, +50 -> Lobby/LB_Img frame 0)
+			if locked:
+				var drew_lock_spr: bool = false
+				if _owner_view._spr_lb_img != null and _owner_view._spr_lb_img.is_valid():
+					var ltex: Texture2D = _owner_view._spr_lb_img.get_frame_texture(0)
+					if ltex != null:
+						draw_texture_rect(ltex, Rect2(spos + Vector2(176.0, 50.0), ltex.get_size()), false)
+						drew_lock_spr = true
+				if not drew_lock_spr and font != null:
+					draw_string_outline(font, spos + Vector2(168.0, 62.0), "KHÓA", HORIZONTAL_ALIGNMENT_LEFT, 32.0, 9, 2, Color(0.03, 0.14, 0.34))
+					draw_string(font, spos + Vector2(168.0, 62.0), "KHÓA", HORIZONTAL_ALIGNMENT_LEFT, 32.0, 9, Color(1.0, 0.85, 0.30))
 
+			if font != null:
 				# Player Count %d/%d (sub_6AD9AF at +206, +56)
 				var p_str: String = "%d/%d" % [cur_p, max_p]
 				draw_string_outline(font, spos + Vector2(204.0, 62.0), p_str, HORIZONTAL_ALIGNMENT_LEFT, 36.0, 11, 2, Color(0.02, 0.25, 0.54))
@@ -1072,15 +1187,124 @@ class _UserListOverlay:
 			var ry: float = 204.0 + 31.0 * float(r_idx)
 			var is_sel: bool = (r_idx == _owner_view._selected_user_row)
 			var is_self: bool = bool(u.get("is_self", false))
-			if is_sel:
-				draw_rect(Rect2(Vector2(22.0, ry), Vector2(162.0, 28.0)), Color(0.24, 0.62, 0.98, 0.35), true)
 			var lvl: int = int(u.get("level", 1))
 			var uname: String = str(u.get("name", "Player"))
 			var ustat: String = str(u.get("status", "Sảnh chờ"))
-			var name_col: Color = Color(1.0, 0.94, 0.35) if is_self else Color(0.96, 0.98, 1.0)
+			var name_col: Color = Color(1.0, 0.86, 0.22) if is_sel else (Color(1.0, 0.94, 0.35) if is_self else Color(0.96, 0.98, 1.0))
+			if is_sel:
+				draw_string_outline(font, Vector2(15.0, ry + 13.0), ">", HORIZONTAL_ALIGNMENT_LEFT, 12.0, 10, 2, Color(0.02, 0.10, 0.28))
+				draw_string(font, Vector2(15.0, ry + 13.0), ">", HORIZONTAL_ALIGNMENT_LEFT, 12.0, 10, Color(1.0, 0.86, 0.22))
 			var lv_txt: String = "Lv%d" % lvl
 			draw_string_outline(font, Vector2(26.0, ry + 13.0), lv_txt, HORIZONTAL_ALIGNMENT_LEFT, 34.0, 9, 2, Color(0.02, 0.10, 0.28))
 			draw_string(font, Vector2(26.0, ry + 13.0), lv_txt, HORIZONTAL_ALIGNMENT_LEFT, 34.0, 9, Color(0.55, 0.95, 1.0))
 			draw_string_outline(font, Vector2(60.0, ry + 13.0), uname, HORIZONTAL_ALIGNMENT_LEFT, 120.0, 10, 2, Color(0.02, 0.10, 0.28))
 			draw_string(font, Vector2(60.0, ry + 13.0), uname, HORIZONTAL_ALIGNMENT_LEFT, 120.0, 10, name_col)
 			draw_string(font, Vector2(60.0, ry + 25.0), ustat, HORIZONTAL_ALIGNMENT_LEFT, 120.0, 8, Color(0.76, 0.88, 0.98, 0.92))
+
+
+class _RoomDetailOverlay:
+	extends Control
+
+	var _owner_view: LobbyStageView = null
+
+	func _init(p_owner: LobbyStageView) -> void:
+		_owner_view = p_owner
+		position = Vector2.ZERO
+		size = Vector2(316.0, 380.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 2
+
+	func _draw() -> void:
+		if _owner_view == null:
+			return
+		var font: Font = ThemeDB.fallback_font
+		if font == null:
+			return
+		var r: Dictionary = _owner_view._room_detail_target
+		var rid: int = int(r.get("id", 1))
+		var rtitle: String = str(r.get("title", "Phòng"))
+		var rmode: String = CAOrigUI.get_mode_vn_name(int(r.get("mode", GameplayEnums.EGameMode.MODE_NORMAL)))
+		var rmap: String = str(r.get("map", "Patrit01"))
+		var playing: bool = bool(r.get("playing", false))
+
+		var col_hdr := Color(119.0 / 255.0, 236.0 / 255.0, 1.0)
+		var col_out := Color(0.0, 86.0 / 255.0, 161.0 / 255.0)
+		var col_row_out := Color(0.0, 105.0 / 255.0, 189.0 / 255.0)
+
+		var has_bg: bool = (_owner_view._room_detail_panel != null and _owner_view._room_detail_panel.bg_image != null and _owner_view._room_detail_panel.bg_image.is_valid())
+		if not has_bg:
+			var dlg_title: String = "THÔNG TIN PHÒNG #%03d" % rid
+			draw_string_outline(font, Vector2(16.0, 28.0), dlg_title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 32.0, 13, 3, col_out)
+			draw_string(font, Vector2(16.0, 28.0), dlg_title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 32.0, 13, Color(1.0, 0.94, 0.45))
+
+		# Header left centered around x=112, y=76; Header right centered around x=240, y=76 (sub_61F6B8)
+		var left_hdr: String = "#%03d %s" % [rid, rtitle]
+		var right_hdr: String = "%s | %s" % [rmode, rmap]
+		draw_string_outline(font, Vector2(22.0, 88.0), left_hdr, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 11, 2, col_out)
+		draw_string(font, Vector2(22.0, 88.0), left_hdr, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 11, col_hdr)
+		draw_string_outline(font, Vector2(180.0, 88.0), right_hdr, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 10, 2, col_out)
+		draw_string(font, Vector2(180.0, 88.0), right_hdr, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 10, col_hdr)
+
+		# Elapsed timer (mm:ss) at (209, 40) and (241, 40) (sub_61F6B8)
+		var total_sec: int = maxi(0, _owner_view._room_detail_elapsed_ms / 1000)
+		var mins: int = clampi(total_sec / 60, 0, 59)
+		var secs: int = clampi(total_sec % 60, 0, 59)
+		var spr_img: CAImageResource = _owner_view._spr_room_detail_img
+		var drew_timer_spr: bool = false
+		if spr_img != null and spr_img.is_valid() and spr_img.get_frame_count() >= 16:
+			var digits: Array[int] = [mins / 10, mins % 10, secs / 10, secs % 10]
+			var dxs: Array[float] = [209.0, 223.0, 241.0, 255.0]
+			var all_ok: bool = true
+			for di: int in range(4):
+				var dtex: Texture2D = spr_img.get_frame_texture(6 + digits[di])
+				if dtex == null:
+					all_ok = false
+					break
+				draw_texture_rect(dtex, Rect2(Vector2(dxs[di], 40.0), dtex.get_size()), false)
+			drew_timer_spr = all_ok
+		if not drew_timer_spr:
+			var t_str: String = "%02d:%02d" % [mins, secs]
+			draw_string_outline(font, Vector2(209.0, 54.0), t_str, HORIZONTAL_ALIGNMENT_LEFT, 72.0, 12, 2, col_out)
+			draw_string(font, Vector2(209.0, 54.0), t_str, HORIZONTAL_ALIGNMENT_LEFT, 72.0, 12, Color(1.0, 0.96, 0.65))
+
+		# Player rows y = 102 + 28 * i (sub_61F6B8)
+		for i: int in range(_owner_view._room_detail_players.size()):
+			var pd: Dictionary = _owner_view._room_detail_players[i]
+			var ry: float = 102.0 + 28.0 * float(i)
+			var pname: String = str(pd.get("name", "Player"))
+			var lvl: int = int(pd.get("level", 1))
+			var team_f: int = 1 if int(pd.get("team", 0)) != 0 else 0
+			var st_i: int = int(pd.get("status", 2 if playing else 0))
+			var is_host: bool = bool(pd.get("is_host", false))
+
+			var drew_slot_spr: bool = false
+			if spr_img != null and spr_img.is_valid():
+				var stex: Texture2D = spr_img.get_frame_texture(team_f)
+				if stex != null:
+					draw_texture_rect(stex, Rect2(Vector2(33.0, ry), stex.get_size()), false)
+					drew_slot_spr = true
+			if not drew_slot_spr:
+				var slot_tag: String = "Đ%d" % (team_f + 1)
+				draw_string_outline(font, Vector2(26.0, ry + 15.0), slot_tag, HORIZONTAL_ALIGNMENT_LEFT, 24.0, 9, 2, col_row_out)
+				draw_string(font, Vector2(26.0, ry + 15.0), slot_tag, HORIZONTAL_ALIGNMENT_LEFT, 24.0, 9, col_hdr)
+
+			var lv_txt: String = "L%d" % lvl
+			draw_string_outline(font, Vector2(50.0, ry + 15.0), lv_txt, HORIZONTAL_ALIGNMENT_LEFT, 22.0, 9, 2, col_row_out)
+			draw_string(font, Vector2(50.0, ry + 15.0), lv_txt, HORIZONTAL_ALIGNMENT_LEFT, 22.0, 9, Color(0.65, 0.96, 1.0))
+
+			var p_col: Color = Color(1.0, 0.92, 0.25) if is_host else Color(0.96, 0.98, 1.0)
+			draw_string_outline(font, Vector2(73.0, ry + 15.0), pname, HORIZONTAL_ALIGNMENT_LEFT, 148.0, 10, 2, col_row_out)
+			draw_string(font, Vector2(73.0, ry + 15.0), pname, HORIZONTAL_ALIGNMENT_LEFT, 148.0, 10, p_col)
+
+			var st_frame: int = 2 if st_i == 0 else (3 if st_i == 1 else 5)
+			var drew_st_spr: bool = false
+			if spr_img != null and spr_img.is_valid() and st_frame < spr_img.get_frame_count():
+				var st_tex: Texture2D = spr_img.get_frame_texture(st_frame)
+				if st_tex != null:
+					draw_texture_rect(st_tex, Rect2(Vector2(227.0, ry - 1.0), st_tex.get_size()), false)
+					drew_st_spr = true
+			if not drew_st_spr:
+				var st_str: String = "Chờ" if st_i == 0 else ("Sẵn sàng" if st_i == 1 else "Đang đấu")
+				var st_col: Color = Color(1.0, 0.85, 0.35) if st_i == 0 else (Color(0.45, 1.0, 0.45) if st_i == 1 else Color(1.0, 0.48, 0.40))
+				draw_string_outline(font, Vector2(227.0, ry + 15.0), st_str, HORIZONTAL_ALIGNMENT_LEFT, 74.0, 10, 2, col_row_out)
+				draw_string(font, Vector2(227.0, ry + 15.0), st_str, HORIZONTAL_ALIGNMENT_LEFT, 74.0, 10, st_col)

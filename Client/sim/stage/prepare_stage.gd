@@ -7,6 +7,7 @@ const LAYOUT_PVP_8: int = 0
 const LAYOUT_PVE_4: int = 1
 const LAYOUT_AI_BATTLE: int = 2
 const LAYOUT_PRACTICE: int = 3
+const LAYOUT_HIDDEN_CATCH: int = 4
 
 var room_id: int = -1
 var room_title: String = ""
@@ -47,13 +48,17 @@ static func get_layout_for_mode(mode_id: int) -> int:
 			return LAYOUT_AI_BATTLE
 		GameplayEnums.EGameMode.MODE_PRACTICE:
 			return LAYOUT_PRACTICE
+		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+			return LAYOUT_HIDDEN_CATCH
 		_:
 			return LAYOUT_PVP_8
 
 
 static func get_max_slots_for_mode(mode_id: int) -> int:
+	if mode_id == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+		return 1
 	match get_layout_for_mode(mode_id):
-		LAYOUT_PVE_4:
+		LAYOUT_PVE_4, LAYOUT_HIDDEN_CATCH:
 			return 4
 		LAYOUT_PRACTICE:
 			return 2
@@ -68,12 +73,14 @@ func configure_for_mode(mode_id: int) -> int:
 	for i: int in range(slots.size()):
 		set_slot_locked(i, i >= max_player_slots)
 	if map_select_dialog != null:
+		map_select_dialog.mode_id = mode_id
 		if mode_id == GameplayEnums.EGameMode.MODE_RPG:
 			map_select_dialog.strategy = MapSelectRPGStrategy.new()
 		elif mode_id == GameplayEnums.EGameMode.MODE_MONSTER or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
 			map_select_dialog.strategy = MapSelectStageClearStrategy.new()
 		else:
 			map_select_dialog.strategy = MapSelectNormalStrategy.new()
+		map_select_dialog.strategy.target_mode_id = mode_id
 	return room_layout
 
 

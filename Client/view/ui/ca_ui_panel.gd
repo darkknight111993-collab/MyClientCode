@@ -72,12 +72,12 @@ func _sync_child_frame_for_orig_bg(has_orig_bg: bool) -> void:
 			)
 			if not is_full_frame:
 				continue
-			if has_orig_bg:
+			if has_orig_bg or not draw_fallback_frame:
 				var sb := StyleBoxEmpty.new()
-				sb.content_margin_left = 12.0
-				sb.content_margin_right = 12.0
-				sb.content_margin_top = 10.0
-				sb.content_margin_bottom = 10.0
+				sb.content_margin_left = 12.0 if has_orig_bg else 0.0
+				sb.content_margin_right = 12.0 if has_orig_bg else 0.0
+				sb.content_margin_top = 10.0 if has_orig_bg else 0.0
+				sb.content_margin_bottom = 10.0 if has_orig_bg else 0.0
 				pc.add_theme_stylebox_override("panel", sb)
 			else:
 				CAOrigUI.style_dialog_panel(pc)

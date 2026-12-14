@@ -130,7 +130,7 @@ func _test_real_disk_sample_pngs_and_bomber_view(charte_set: Dictionary) -> void
 
 	# Verify GOBomberView binds attached GOBomberEffect & CharDeco sprites to real Texture2D
 	var b := GOBomber.new()
-	b.char_id = CharacterCatalog.CHAR_B01
+	b.set_char_id_and_avatar(CharacterCatalog.CHAR_B01)
 	b.set_valid(true)
 	b.set_pos(80, 119)
 	b.sync_last_update_pos()
@@ -149,7 +149,8 @@ func _test_real_disk_sample_pngs_and_bomber_view(charte_set: Dictionary) -> void
 	bv.sync_from_sim(0)
 	_check(bv._attached_fx_sprites.size() >= 1 and bv._attached_fx_sprites[0].visible and bv._attached_fx_sprites[0].texture != null, "bomber_view.attached_fx_renders_real_texture")
 	_check(bv._back_deco_sprite.visible and bv._back_deco_sprite.texture != null, "bomber_view.char_deco_renders_real_texture")
-	_check(bv._cloth_sprite.visible and bv._cloth_sprite.texture != null, "bomber_view.avatar_deco_renders_real_texture")
+	var slot3_sp: Sprite2D = bv._avatar_static_sprites[GOAvatar.SLOT_FACE_ACC]
+	_check(slot3_sp != null and slot3_sp.visible and slot3_sp.texture != null, "bomber_view.avatar_deco_slot3_renders_real_texture")
 	_check(bv._overhead_icon_sprite.visible and bv._overhead_icon_sprite.texture != null, "bomber_view.overhead_icon_renders_real_texture")
 	bv.free()
 
@@ -158,13 +159,16 @@ func _test_shop_and_square_bomber_wiring() -> void:
 	# ShopStageNew + ShopPlayWnd + GOShopBomber + ShopAction*
 	var shop_sim := ShopStageNew.new()
 	var sb: GOShopBomber = shop_sim.play_wnd.preview_bomber
-	_check(sb != null, "shop.preview_bomber_exists")
+	_check(sb != null and sb is GOAvatar, "shop.preview_bomber_exists_and_extends_go_avatar")
+	sb.set_char_id_and_avatar(CharacterCatalog.CHAR_BAZZI)
+	sb.set_preview_dir(GOBomberBase.DIR_LEFT)
 	sb.place_preview_bomb(Vector2i(2, 2), 2)
 	sb.activate_shield()
 	sb.enqueue_action(ShopActionBomberUseSpring.new(sb, Vector2i(3, 3), 1))
 	shop_sim.play_wnd.start_preview()
 	shop_sim.play_wnd.update(16)
 	_check(sb.placed_bombs.size() == 1 and sb.is_shield_active and sb.mount_hop_ticks > 0, "shop.actions_drive_go_shop_bomber")
+	_check(sb.get_facing_dir() == GOBomberBase.DIR_LEFT, "shop.preview_dir_preserved")
 	sb.lock_in_bubble()
 	_check(sb.is_trapped, "shop.lock_in_bubble")
 	sb.release_from_bubble()

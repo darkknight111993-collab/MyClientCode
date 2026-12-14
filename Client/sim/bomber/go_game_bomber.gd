@@ -14,6 +14,8 @@ var guide_ctrl: RefCounted = null
 func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
 	super._init(p_stage, p_ctx)
 	overhead_indicator = GameObject.new()
+	overhead_indicator.bind_template("Game/MyMark", -1, [])
+	overhead_indicator.set_valid(false)
 	game_state_flags = 0
 	render_ready = false
 	hide_bomber = false
@@ -66,7 +68,17 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 			"visible": false,
 			"pos": get_interpolated_pos(elapsed_ms),
 			"overhead_indicator_visible": false,
+			"overhead_indicator": {},
 		}
 	var rs: Dictionary = super.get_render_state(elapsed_ms)
-	rs["overhead_indicator_visible"] = overhead_indicator != null and overhead_indicator.is_valid
+	var oi_vis: bool = overhead_indicator != null and overhead_indicator.is_valid
+	rs["overhead_indicator_visible"] = oi_vis
+	rs["overhead_indicator"] = {
+		"visible": oi_vis,
+		"template": overhead_indicator.template_name if oi_vis else "",
+		"state": overhead_indicator.state if oi_vis else 0,
+		"anim_index": overhead_indicator.anim_index if oi_vis else 0,
+		"offset_x": overhead_indicator.pos_x if oi_vis else 0,
+		"offset_y": overhead_indicator.pos_y if oi_vis else 0,
+	}
 	return rs

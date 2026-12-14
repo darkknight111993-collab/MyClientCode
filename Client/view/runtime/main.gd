@@ -111,6 +111,7 @@ func _load_asset_tables() -> void:
 
 func _discover_maps() -> void:
 	_available_maps.clear()
+	CAOrigUI.ensure_locale_loaded()
 	for pref: String in PREFERRED_MAPS:
 		if FileAccess.file_exists("res://Assets/fx/Map/%s/map.json" % pref):
 			_available_maps.append(pref)
@@ -122,13 +123,16 @@ func _discover_maps() -> void:
 		for sub: String in subs:
 			if not _available_maps.has(sub) and FileAccess.file_exists("res://Assets/fx/Map/%s/map.json" % sub):
 				_available_maps.append(sub)
-				if _available_maps.size() >= 64:
-					break
+
+	# Include maps_vi.json catalog entries so mode filtering works even when only partial Map/* folders exist
+	for cat_map: String in CAOrigUI.get_all_catalog_maps():
+		if not _available_maps.has(cat_map):
+			_available_maps.append(cat_map)
 
 	if _available_maps.is_empty():
 		_available_maps.append("FallbackArena")
 	_current_map_idx = 0
-	ctx.selected_map_name = _available_maps[0]
+	ctx.selected_map_name = CAOrigUI.get_default_map_for_mode(ctx.selected_game_mode, _available_maps)
 
 
 func _load_map_dict(map_name: String) -> Dictionary:

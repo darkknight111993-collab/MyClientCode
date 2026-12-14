@@ -18,10 +18,28 @@ const MODE_OPTIONS: Array[Dictionary] = [
 	{"id": GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT, "label": "Ném bóng tuyết"},
 	{"id": GameplayEnums.EGameMode.MODE_SURVIVAL, "label": "Sinh tồn"},
 	{"id": GameplayEnums.EGameMode.MODE_HEDGEHOG, "label": "Nhím xù lông"},
+	{"id": GameplayEnums.EGameMode.MODE_TIME_BOMB, "label": "Bom Hẹn Giờ"},
 	{"id": GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT, "label": "Loạn chiến"},
 	{"id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "label": "Đấu Máy AI"},
 	{"id": GameplayEnums.EGameMode.MODE_LADDER, "label": "Đấu Hạng (Ladder)"},
 	{"id": GameplayEnums.EGameMode.MODE_PRACTICE, "label": "Tập luyện"},
+]
+
+const CREATE_MODE_DEFS: Array[Dictionary] = [
+	{"id": GameplayEnums.EGameMode.MODE_NORMAL, "label": "Thường (Cổ điển)", "short": "Thường", "skin": "create_mode_normal", "small": "create_preview_small_normal", "big": "create_preview_big_normal"},
+	{"id": GameplayEnums.EGameMode.MODE_MONSTER, "label": "Săn Quái vật (Boss)", "short": "Quái vật", "skin": "create_mode_monster", "small": "create_preview_small_monster", "big": "create_preview_big_monster"},
+	{"id": GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, "label": "Quái vật Mùa 2", "short": "Quái M2", "skin": "create_mode_monster2", "small": "create_preview_small_monster2", "big": "create_preview_big_monster2"},
+	{"id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "label": "Đấu Máy AI", "short": "Đấu AI", "skin": "create_mode_battle", "small": "create_preview_small_battle", "big": "create_preview_big_battle"},
+	{"id": GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT, "label": "Ném bóng tuyết", "short": "Bóng tuyết", "skin": "create_mode_snowball", "small": "create_preview_small_snowball", "big": "create_preview_big_snowball"},
+	{"id": GameplayEnums.EGameMode.MODE_ZOMBIE, "label": "Đại dịch Zombie", "short": "Zombie", "skin": "create_mode_zzolman", "small": "create_preview_small_zzolman", "big": "create_preview_big_zzolman"},
+	{"id": GameplayEnums.EGameMode.MODE_IAM_BOSS, "label": "Ta là Trùm (Boss)", "short": "Ta là Trùm", "skin": "create_mode_iamboss", "small": "create_preview_small_iamboss", "big": "create_preview_big_iamboss"},
+	{"id": GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT, "label": "Loạn chiến", "short": "Loạn chiến", "skin": "create_mode_superf", "small": "create_preview_small_superf", "big": "create_preview_big_superf"},
+	{"id": GameplayEnums.EGameMode.MODE_GOLD_FLAG, "label": "Cướp Cờ Vàng", "short": "Cờ vàng", "skin": "create_mode_goldflag", "small": "create_preview_small_goldflag", "big": "create_preview_big_goldflag"},
+	{"id": GameplayEnums.EGameMode.MODE_RPG, "label": "Đột kích RPG", "short": "RPG", "skin": "create_mode_gametype_hdr", "small": "create_preview_small_rpg", "big": "create_preview_big_rpg"},
+	{"id": GameplayEnums.EGameMode.MODE_SURVIVAL, "label": "Sinh tồn", "short": "Sinh tồn", "skin": "create_gametype_btn", "icon": "create_icon_survival", "small": "create_preview_small_survival", "big": "create_preview_big_survival"},
+	{"id": GameplayEnums.EGameMode.MODE_CAPTAIN, "label": "Bảo vệ Đội trưởng", "short": "Đội trưởng", "skin": "create_gametype_btn", "icon": "create_icon_captain", "small": "create_preview_small_captain", "big": "create_preview_big_captain"},
+	{"id": GameplayEnums.EGameMode.MODE_HEDGEHOG, "label": "Nhím xù lông", "short": "Nhím xù", "skin": "create_gametype_btn", "icon": "create_icon_hedgehog", "small": "create_preview_small_hedgehog", "big": "create_preview_big_hedgehog"},
+	{"id": GameplayEnums.EGameMode.MODE_TIME_BOMB, "label": "Bom Hẹn Giờ", "short": "Bom Hẹn Giờ", "skin": "create_gametype_btn", "icon": "create_icon_timebomb", "small": "create_preview_small_timebomb", "big": "create_preview_big_timebomb"},
 ]
 
 const CHAR_IDS: Array[int] = [
@@ -48,11 +66,7 @@ var _prepare_root: Control = null
 var _hidden_catch_root: Control = null
 
 # Modal Popups (backed by real UIDialog pushed onto ctx.window_man)
-var _map_modal_backdrop: ColorRect = null
-var _map_modal_list: ItemList = null
-var _map_modal_desc: Label = null
-var _map_modal_theme_opt: OptionButton = null
-var _filtered_maps: Array[String] = []
+var _map_modal_backdrop: Control = null
 var _map_uidialog: UIDialog = null
 
 const TEAM_DEFS: Array[Dictionary] = [
@@ -66,13 +80,26 @@ const TEAM_DEFS: Array[Dictionary] = [
 	{"id": GameplayEnums.ETeamColor.TEAM_CYAN, "name": "Ngọc", "short": "Ngọc", "color": Color(0.08, 0.64, 0.72), "bg": Color(0.86, 0.98, 0.99)},
 ]
 
-var _create_modal_backdrop: ColorRect = null
-var _create_modal_panel: PanelContainer = null
-var _create_title_edit: LineEdit = null
-var _create_password_edit: LineEdit = null
+var _create_modal_backdrop: Control = null
+var _create_modal_panel: CAUIPanel = null
+var _create_title_edit: CACtrlEdit = null
+var _create_password_edit: CACtrlEdit = null
 var _create_pwd_toggle: CACtrlToggle = null
-var _create_mode_opt: OptionButton = null
-var _create_layout_preview_lbl: CACtrlLabel = null
+var _create_rule_toggles: Array[CACtrlToggle] = []
+var _create_mode_btns: Array[CACtrlButton] = []
+var _create_ok_btn: CACtrlButton = null
+var _create_cancel_btn: CACtrlButton = null
+var _create_selected_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
+var _create_rule_mode: int = 0 # 0=Free(5001), 1=Manner(5000), 2=Random(5002)
+var _create_pwd_bg_res: CAImageResource = null
+var _create_pwd_mode_bg_res: CAImageResource = null
+var _create_gametype_on_res: CAImageResource = null
+var _create_lb_img_res: CAImageResource = null
+var _create_small_shadow_res: CAImageResource = null
+var _create_right_icon_res: Array[CAImageResource] = []
+var _create_preview_small_res: Dictionary = {}
+var _create_preview_big_res: Dictionary = {}
+var _create_overlay: Control = null
 var _create_uidialog: UIDialog = null
 
 var img_lib: CAImageLib = null
@@ -83,7 +110,7 @@ var _lobby_view: LobbyStageView = null
 var _lobby_square_view: LobbySquareView = null
 var _shop_stage_view: ShopStageView = null
 var _hidden_catch_view: HiddenCatchStageView = null
-var _prepare_bg_view: CAStageBaseView = null
+var _prepare_view: PrepareStageView = null
 var _map_dlg_view: MapSelectDlgView = null
 
 # Ported G3-G5 Interactive Modal Hub & FX Overlay
@@ -107,6 +134,7 @@ var _event_navi_dlg: EventNaviWndView = null
 var _minigame_dlg: MinigameCareDlgView = null
 var _profile_party_dlg: ProfilePartySystemDlgView = null
 var _utility_dlg: UtilityAdminMinigameDlgView = null
+var _lobby_util_dlg: LobbyUtilityDialogs = null
 var _fx_overlay: CAUiFxOverlayView = null
 var _hub_dialogs: Array[Control] = []
 
@@ -158,36 +186,9 @@ var _server_defs: Array[Dictionary] = [
 	{"id": 904, "channel_id": 904, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Ẩn Số Cao Thủ 04", "sub": "Truy Tìm Ẩn Số", "users": 115, "max_users": 200, "is_hc": true},
 ]
 
-# Prepare Room controls
-var _prepare_top_bar: PanelContainer = null
-var _prepare_slots_frame: PanelContainer = null
-var _prepare_rchat_frame: PanelContainer = null
-var _prepare_rc_inner: PanelContainer = null
-var _prepare_right_frame: PanelContainer = null
-var _prepare_ch_inner: PanelContainer = null
-var _prepare_map_card: PanelContainer = null
-var _prepare_header_lbl: CACtrlLabel = null
-var _prepare_layout_host: VBoxContainer = null
+# Prepare Room state (rendered by authentic C-layout PrepareStageView)
 var _prepare_char_edit_slot: int = 0
-var _prepare_char_group: int = CharacterCatalog.GROUP_CORE
-var _prepare_char_page: int = 0
-var _prepare_char_toggle_row: HBoxContainer = null
-var _prepare_btn_pick_p1: CACtrlButton = null
-var _prepare_btn_pick_p2: CACtrlButton = null
-var _prepare_char_group_row: HBoxContainer = null
-var _prepare_char_group_btns: Array[CACtrlButton] = []
-var _prepare_char_paginator: CACtrlPaginator = null
-var _prepare_global_bar: CACtrlGlobalBar = null
-var _prepare_char_grid: GridContainer = null
-var _prepare_char_desc_lbl: CACtrlLabel = null
-var _prepare_map_thumb: CACtrlImage = null
-var _prepare_map_name_lbl: CACtrlLabel = null
-var _prepare_map_desc_lbl: CACtrlLabel = null
-var _prepare_mode_opt: OptionButton = null
-var _prepare_info_lbl: CACtrlLabel = null
-var _prepare_chat_log: CACtrlLabel = null
-var _prepare_chat_input: LineEdit = null
-var _prepare_bg_skin_key: String = ""
+var _practice_bot_levels: Array[int] = [1, 1, 1, 1, 1, 1, 1, 1]
 
 # Hidden Catch controls (legacy compatibility + HiddenCatchStageView)
 var _hc_status_label: Label = null
@@ -256,39 +257,79 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 		_shop_stage_view.bind_context(ctx, img_lib, window_man_view)
 	if _hidden_catch_view != null:
 		_hidden_catch_view.bind_context(ctx, img_lib, window_man_view)
-	if _prepare_bg_view != null:
-		_prepare_bg_view.bind_stage_services(ctx, img_lib, window_man_view)
-		_prepare_bg_skin_key = "prepare"
-		_prepare_bg_view.load_stage_background(CAUISkinRegistry.get_stage_backgrounds("prepare"))
-		_sync_prepare_panel_transparency()
-	if _prepare_root != null:
-		CAUISkinRegistry.bind_tree_buttons(_prepare_root, img_lib, {
-			7001: "rpg_accept",
-			7002: "server_option",
-			7003: "server_guide",
-			7004: "lobby_inven",
-			7005: "common_messenger",
-			7006: "prepare_leave",
-			7007: "common_ok",
-			7010: "prepare_map",
-			7011: "prepare_roominfo",
-			7012: "prepare_start",
-		})
-	if _prepare_char_paginator != null:
-		_prepare_char_paginator.bind_compact_sprites(img_lib)
-	if _prepare_global_bar != null:
-		_prepare_global_bar.bind_assets(img_lib)
-		_prepare_global_bar.configure_for_stage("prepare")
+	if _prepare_view != null:
+		_prepare_view.bind_stage_services(ctx, img_lib, window_man_view)
+		_prepare_view.refresh_assets()
 	if _create_modal_panel != null:
-		CAOrigUI.style_dialog_panel(_create_modal_panel, catalog, "Lobby/Dlg_LB-NMCreate")
+		var is_mon_cur: bool = _is_create_monster_layout(_create_selected_mode)
+		var bg_key_cur: String = "create_room_monster" if is_mon_cur else "create_room"
+		var has_create_bg: bool = _create_modal_panel.apply_dialog_bg_skin(img_lib, bg_key_cur)
+		if has_create_bg and _create_modal_panel.bg_image != null:
+			var csz: Vector2 = _create_modal_panel.bg_image.get_frame_size(0)
+			if csz.x > 0.0 and csz.y > 0.0:
+				_create_modal_panel.size = csz
+				_create_modal_panel.position = Vector2(roundf((800.0 - csz.x) * 0.5), roundf((600.0 - csz.y) * 0.5))
+		_create_pwd_bg_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_password"))
+		_create_pwd_mode_bg_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_password_mode"))
+		_create_gametype_on_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_gametype_on"))
+		_create_lb_img_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_lb_img"))
+		_create_small_shadow_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_small_shadow"))
+		_create_right_icon_res.clear()
+		_create_preview_small_res.clear()
+		_create_preview_big_res.clear()
+		var row_cur_x: float = 35.0
+		var row_end_x: float = 35.0 + 52.0 * 10.0
+		var has_top_row_spr: bool = false
+		for mi: int in range(mini(_create_mode_btns.size(), CREATE_MODE_DEFS.size())):
+			var mdef: Dictionary = CREATE_MODE_DEFS[mi]
+			var mode_id: int = int(mdef["id"])
+			var s_key: String = str(mdef.get("small", ""))
+			var b_key: String = str(mdef.get("big", ""))
+			if not s_key.is_empty():
+				_create_preview_small_res[mode_id] = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds(s_key))
+			if not b_key.is_empty():
+				_create_preview_big_res[mode_id] = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds(b_key))
+			var mbtn: CACtrlButton = _create_mode_btns[mi]
+			var msz: Vector2 = Vector2(52.0, 44.0) if mi < 10 else Vector2(104.0, 26.0)
+			var mlbl: String = str(mdef.get("short", mdef["label"]))
+			var has_mspr: bool = CAUISkinRegistry.bind_button(mbtn, img_lib, str(mdef.get("skin", "")), mlbl, msz, "blue", false)
+			if mi < 10:
+				var fallback_x: float = 35.0 + 52.0 * float(mi)
+				if has_mspr:
+					has_top_row_spr = true
+					mbtn.set_orig_pos(row_cur_x, 65.0)
+					row_cur_x += maxf(24.0, mbtn.size.x - 5.0)
+					row_end_x = row_cur_x
+				else:
+					mbtn.set_orig_pos(fallback_x, 65.0)
+					row_cur_x += 52.0
+			else:
+				var icon_res: CAImageResource = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates(str(mdef.get("icon", ""))))
+				_create_right_icon_res.append(icon_res)
+				var has_icon: bool = (icon_res != null and icon_res.is_valid())
+				var rx: float = (row_end_x + 13.0) if has_top_row_spr else 556.0
+				mbtn.set_orig_pos(rx, 116.0 + 32.0 * float(mi - 10))
+				if has_mspr or has_icon:
+					mbtn.text = ""
+				else:
+					mbtn.text = mlbl
+		if _create_title_edit != null:
+			_create_title_edit.apply_orig_style(has_create_bg, 10)
+		if _create_password_edit != null:
+			_create_password_edit.apply_orig_style(has_create_bg, 10)
 	if _create_pwd_toggle != null:
 		_create_pwd_toggle.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("create_checkbox"))
+	for r_tog: CACtrlToggle in _create_rule_toggles:
+		if r_tog != null:
+			r_tog.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("create_checkbox"))
 	if _create_modal_backdrop != null:
 		CAUISkinRegistry.bind_tree_buttons(_create_modal_backdrop, img_lib, {
-			7031: "create_ok",
-			7032: "create_cancel",
-			9999: "common_close",
+			1: "create_ok",
+			2: "create_cancel",
 		})
+	_sync_create_layout_coords(_is_create_monster_layout(_create_selected_mode))
+	if _create_overlay != null:
+		_create_overlay.queue_redraw()
 	if _map_dlg_view != null:
 		_map_dlg_view.set_map_catalog(available_maps)
 		_map_dlg_view.bind_image_lib(img_lib)
@@ -319,8 +360,10 @@ func has_open_modal() -> bool:
 		if dlg != null and dlg.visible:
 			return true
 	return (
-		(_map_modal_backdrop != null and _map_modal_backdrop.visible)
+		(_lobby_util_dlg != null and _lobby_util_dlg.is_any_open())
+		or (_map_modal_backdrop != null and _map_modal_backdrop.visible)
 		or (_create_modal_backdrop != null and _create_modal_backdrop.visible)
+		or (_lobby_view != null and _lobby_view.is_room_detail_open())
 		or (_login_view != null and _login_view.is_helper_modal_open())
 		or (window_man_view != null and window_man_view.has_open_modal())
 	)
@@ -329,6 +372,10 @@ func has_open_modal() -> bool:
 func close_active_modal() -> void:
 	_close_map_modal()
 	_close_create_modal()
+	if _lobby_view != null:
+		_lobby_view.close_room_detail()
+	if _lobby_util_dlg != null and _lobby_util_dlg.is_any_open():
+		_lobby_util_dlg.close_all()
 	_close_hub_dialogs()
 	if _login_view != null:
 		_login_view.close_helper_modal()
@@ -338,6 +385,30 @@ func close_active_modal() -> void:
 
 func open_feature_dialog(dialog_key: String) -> void:
 	_close_hub_dialogs()
+	if _lobby_util_dlg != null and _lobby_util_dlg.is_any_open():
+		_lobby_util_dlg.close_all()
+	match dialog_key:
+		"chat_ignore":
+			if _lobby_util_dlg != null:
+				_lobby_util_dlg.open_chat_ignore()
+			return
+		"select_user":
+			if _lobby_util_dlg != null:
+				var fallback_target: String = ctx.player2_name if ctx != null else "Player2"
+				_lobby_util_dlg.open_select_user(fallback_target, 2)
+			return
+		"create_hidden_catch":
+			if _lobby_util_dlg != null:
+				_lobby_util_dlg.open_create_hidden_catch(false)
+			return
+		"practice":
+			if _lobby_util_dlg != null:
+				_lobby_util_dlg.open_practice_dialog()
+			return
+		"present_exp":
+			if _lobby_util_dlg != null:
+				_lobby_util_dlg.open_present_exp()
+			return
 	var opened: bool = true
 	match dialog_key:
 		"option":
@@ -436,15 +507,17 @@ func refresh_for_stage(stage: Stage) -> void:
 		has_stage_bg = _server_view.has_bg_sprite
 	elif sid == StageEnums.EStageId.STAGE_LOBBY and _lobby_view != null:
 		has_stage_bg = _lobby_view.has_bg_sprite
-	elif sid == StageEnums.EStageId.STAGE_PREPARE and _prepare_bg_view != null:
-		has_stage_bg = _prepare_bg_view.has_bg_sprite
+	elif sid == StageEnums.EStageId.STAGE_PREPARE and _prepare_view != null:
+		has_stage_bg = _prepare_view.has_bg_sprite
 	elif is_shop_stage and _shop_stage_view != null:
 		has_stage_bg = _shop_stage_view.has_bg_sprite
 	elif sid == StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME and _hidden_catch_view != null:
 		has_stage_bg = _hidden_catch_view.has_bg_sprite
 
+	var is_main_lobby: bool = (sid == StageEnums.EStageId.STAGE_LOBBY and not is_shop_stage)
+	var is_prepare_stage: bool = (sid == StageEnums.EStageId.STAGE_PREPARE)
 	if _backdrop != null:
-		_backdrop.visible = show_flow and not has_stage_bg
+		_backdrop.visible = show_flow and not has_stage_bg and not is_main_lobby and not is_prepare_stage
 	if _login_root != null:
 		_login_root.visible = (sid == StageEnums.EStageId.STAGE_LOGIN)
 	if _server_root != null:
@@ -566,6 +639,10 @@ func _build_lobby_screen() -> void:
 	_lobby_view.practice_requested.connect(_on_practice_pressed)
 	_lobby_view.hidden_catch_requested.connect(_on_hidden_catch_pressed)
 	_lobby_view.feature_dialog_requested.connect(open_feature_dialog)
+	_lobby_view.select_user_requested.connect(func(uname: String) -> void:
+		if _lobby_util_dlg != null and not uname.strip_edges().is_empty():
+			_lobby_util_dlg.open_select_user(uname, 2)
+	)
 	_lobby_view.back_to_server_requested.connect(_on_lobby_change_channel_pressed)
 	_lobby_view.lobby_chat_sent.connect(_on_lobby_view_chat_sent)
 	_lobby_view.append_chat("Hệ thống", "Chào mừng đến Sảnh Chờ Boom Online! Nhấn thanh công cụ để mở Quảng trường, Shop G4, Xã hội, Cài đặt.", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
@@ -623,6 +700,17 @@ func _build_shop_stage_screen() -> void:
 	_shop_stage_view.open_inventory_requested.connect(func() -> void: open_feature_dialog("inventory"))
 	_shop_stage_view.open_special_shop_requested.connect(func() -> void: open_feature_dialog("special_market"))
 	_shop_stage_view.open_pet_window_requested.connect(func() -> void: open_feature_dialog("pet"))
+	_shop_stage_view.lucky_box_requested.connect(func() -> void: open_feature_dialog("magic_box"))
+	_shop_stage_view.charge_cash_requested.connect(func() -> void:
+		if _shop_buy_dlg != null:
+			_close_hub_dialogs()
+			_shop_buy_dlg.open_lucci_exchange()
+			_sync_scrim_visibility()
+	)
+	_shop_stage_view.coupon_toggled.connect(func(enabled: bool) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Chế độ Coupon: %s" % ("BẬT" if enabled else "TẮT"))
+	)
 	_shop_stage_view.feature_dialog_requested.connect(open_feature_dialog)
 	_shop_stage_view.back_to_lobby_requested.connect(func() -> void:
 		if router != null:
@@ -632,333 +720,66 @@ func _build_shop_stage_screen() -> void:
 
 
 # ==============================================================================
-# 4. PREPARE ROOM SCREEN (800x600 Classic Boom Online CPrepareStage Coords)
+# 4. PREPARE ROOM SCREEN (800x600 Authentic CPrepareStage View — Prepare / Prepare_HC / PraticePrepare)
 # ==============================================================================
 func _build_prepare_screen() -> void:
-	_prepare_root = Control.new()
-	_prepare_root.size = Vector2(800.0, 600.0)
-	add_child(_prepare_root)
-
-	_prepare_bg_view = CAStageBaseView.new("PrepareStage")
-	_prepare_bg_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prepare_root.add_child(_prepare_bg_view)
-
-	# Room Top Bar (aligned to CPrepareStage header strip y=4..42)
-	_prepare_top_bar = PanelContainer.new()
-	_prepare_top_bar.position = Vector2(16.0, 4.0)
-	_prepare_top_bar.size = Vector2(768.0, 38.0)
-	_prepare_top_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_HEADER_BLUE, CAOrigUI.COL_FRAME_DARK, 10, 2, 10, 4, 3))
-	_prepare_root.add_child(_prepare_top_bar)
-
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 5)
-	_prepare_top_bar.add_child(top_row)
-
-	_prepare_header_lbl = CACtrlLabel.new(7050, "PHÒNG #101 — Hải Tặc Cổ Điển")
-	_prepare_header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_prepare_header_lbl.apply_outline_style(13, Color(1.0, 0.96, 0.70), Color(0.04, 0.14, 0.34), 2)
-	top_row.add_child(_prepare_header_lbl)
-
-	var btn_rpg := CACtrlButton.new(7001)
-	btn_rpg.bind_sprite(null, [], Vector2.ZERO, "RPG", Vector2(54.0, 26.0), "purple", false)
-	btn_rpg.pressed.connect(func() -> void: open_feature_dialog("rpg"))
-	top_row.add_child(btn_rpg)
-
-	var btn_opt := CACtrlButton.new(7002)
-	btn_opt.bind_sprite(null, [], Vector2.ZERO, "Cài đặt", Vector2(68.0, 26.0), "blue", false)
-	btn_opt.pressed.connect(func() -> void: open_feature_dialog("option"))
-	top_row.add_child(btn_opt)
-
-	var btn_guide := CACtrlButton.new(7003)
-	btn_guide.bind_sprite(null, [], Vector2.ZERO, "HD", Vector2(44.0, 26.0), "green", false)
-	btn_guide.pressed.connect(func() -> void: open_feature_dialog("guide"))
-	top_row.add_child(btn_guide)
-
-	var btn_shop := CACtrlButton.new(7004)
-	btn_shop.bind_sprite(null, [], Vector2.ZERO, "Kho/Pet", Vector2(72.0, 26.0), "orange", false)
-	btn_shop.pressed.connect(func() -> void: open_meta_tab_requested.emit(1))
-	top_row.add_child(btn_shop)
-
-	var btn_lan := CACtrlButton.new(7005)
-	btn_lan.bind_sprite(null, [], Vector2.ZERO, "LAN", Vector2(48.0, 26.0), "blue", false)
-	btn_lan.pressed.connect(func() -> void: open_meta_tab_requested.emit(3))
-	top_row.add_child(btn_lan)
-
-	var btn_leave := CACtrlButton.new(7006)
-	btn_leave.bind_sprite(null, [], Vector2.ZERO, "Rời phòng", Vector2(82.0, 26.0), "red", false)
-	btn_leave.pressed.connect(func() -> void:
+	_prepare_view = PrepareStageView.new()
+	_prepare_view.visible = false
+	_prepare_view.start_match_requested.connect(_on_start_match_pressed)
+	_prepare_view.leave_room_requested.connect(func() -> void:
 		if router != null:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 	)
-	top_row.add_child(btn_leave)
-
-	# Left Dynamic Room Layout Frame (aligned to CPrepareStage 8-slot area x=22..466, y=54..388)
-	_prepare_slots_frame = PanelContainer.new()
-	_prepare_slots_frame.position = Vector2(22.0, 54.0)
-	_prepare_slots_frame.size = Vector2(444.0, 334.0)
-	CAOrigUI.style_dialog_panel(_prepare_slots_frame)
-	_prepare_root.add_child(_prepare_slots_frame)
-
-	_prepare_layout_host = VBoxContainer.new()
-	_prepare_layout_host.add_theme_constant_override("separation", 5)
-	_prepare_slots_frame.add_child(_prepare_layout_host)
-
-	# Left Bottom Room Chat & Pet Status (aligned to CPrepareStage MsgView + ChatEdit x=24..466, y=392..552)
-	_prepare_rchat_frame = PanelContainer.new()
-	_prepare_rchat_frame.position = Vector2(24.0, 392.0)
-	_prepare_rchat_frame.size = Vector2(442.0, 160.0)
-	CAOrigUI.style_dialog_panel(_prepare_rchat_frame)
-	_prepare_root.add_child(_prepare_rchat_frame)
-
-	var rcvb := VBoxContainer.new()
-	rcvb.add_theme_constant_override("separation", 4)
-	_prepare_rchat_frame.add_child(rcvb)
-
-	_prepare_info_lbl = CACtrlLabel.new(7051)
-	_prepare_info_lbl.apply_outline_style(11, Color(1.0, 0.94, 0.62), Color(0.04, 0.14, 0.34), 2)
-	rcvb.add_child(_prepare_info_lbl)
-
-	_prepare_rc_inner = PanelContainer.new()
-	_prepare_rc_inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(_prepare_rc_inner)
-	rcvb.add_child(_prepare_rc_inner)
-
-	_prepare_chat_log = CACtrlLabel.new(7052, "[Phòng] Chọn nhân vật, bản đồ và chế độ rồi nhấn BẮT ĐẦU!")
-	_prepare_chat_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_prepare_chat_log.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY, true)
-	_prepare_rc_inner.add_child(_prepare_chat_log)
-
-	var rc_row := HBoxContainer.new()
-	rc_row.add_theme_constant_override("separation", 6)
-	rcvb.add_child(rc_row)
-
-	_prepare_chat_input = CACtrlEdit.new(7020)
-	_prepare_chat_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_prepare_chat_input.placeholder_text = "Nhắn trong phòng chờ..."
-	CAOrigUI.style_line_edit(_prepare_chat_input)
-	_prepare_chat_input.text_submitted.connect(func(_t: String) -> void: _on_send_chat_pressed(_prepare_chat_input, _prepare_chat_log))
-	rc_row.add_child(_prepare_chat_input)
-
-	var btn_rc_send := CACtrlButton.new(7007)
-	btn_rc_send.bind_sprite(null, [], Vector2.ZERO, "Gửi", Vector2(56.0, 24.0), "blue", false)
-	btn_rc_send.pressed.connect(func() -> void: _on_send_chat_pressed(_prepare_chat_input, _prepare_chat_log))
-	rc_row.add_child(btn_rc_send)
-
-	# Right Panel: Character Grid + Map Card + Mode + START (aligned to CPrepareStage x=480..786, y=54..552)
-	_prepare_right_frame = PanelContainer.new()
-	_prepare_right_frame.position = Vector2(480.0, 54.0)
-	_prepare_right_frame.size = Vector2(306.0, 498.0)
-	CAOrigUI.style_dialog_panel(_prepare_right_frame)
-	_prepare_root.add_child(_prepare_right_frame)
-
-	var rgt_vb := VBoxContainer.new()
-	rgt_vb.add_theme_constant_override("separation", 5)
-	_prepare_right_frame.add_child(rgt_vb)
-
-	var ch_hdr := CACtrlLabel.new(7053, "CHỌN NHÂN VẬT")
-	ch_hdr.apply_outline_style(12, Color(1.0, 0.96, 0.72), Color(0.05, 0.18, 0.40), 2)
-	rgt_vb.add_child(ch_hdr)
-
-	_prepare_ch_inner = PanelContainer.new()
-	CAOrigUI.style_inner_panel(_prepare_ch_inner)
-	rgt_vb.add_child(_prepare_ch_inner)
-
-	var ch_ivb := VBoxContainer.new()
-	ch_ivb.add_theme_constant_override("separation", 4)
-	_prepare_ch_inner.add_child(ch_ivb)
-
-	_prepare_char_toggle_row = HBoxContainer.new()
-	_prepare_char_toggle_row.add_theme_constant_override("separation", 4)
-	_prepare_char_toggle_row.visible = false
-	ch_ivb.add_child(_prepare_char_toggle_row)
-
-	_prepare_btn_pick_p1 = CACtrlButton.new(7041)
-	_prepare_btn_pick_p1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_prepare_btn_pick_p1.bind_sprite(null, [], Vector2.ZERO, "★ Chọn NV P1", Vector2(120.0, 22.0), "gold", false)
-	_prepare_btn_pick_p1.pressed.connect(func() -> void:
-		_prepare_char_edit_slot = 0
+	_prepare_view.open_map_select_requested.connect(_open_map_modal)
+	_prepare_view.random_map_requested.connect(_on_random_map_pressed)
+	_prepare_view.mode_changed.connect(_on_mode_selected_by_id)
+	_prepare_view.char_selected.connect(_on_prepare_char_selected)
+	_prepare_view.char_random_requested.connect(_on_prepare_char_random)
+	_prepare_view.char_edit_slot_changed.connect(func(edit_slot: int) -> void:
+		_prepare_char_edit_slot = clampi(edit_slot, 0, 1)
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
-	_prepare_char_toggle_row.add_child(_prepare_btn_pick_p1)
-
-	_prepare_btn_pick_p2 = CACtrlButton.new(7042)
-	_prepare_btn_pick_p2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_prepare_btn_pick_p2.bind_sprite(null, [], Vector2.ZERO, "Chọn NV P2", Vector2(120.0, 22.0), "card", false)
-	_prepare_btn_pick_p2.pressed.connect(func() -> void:
-		_prepare_char_edit_slot = 1
+	_prepare_view.team_selected.connect(func(team_id: int) -> void:
+		if ctx != null and not ctx.room_slot_teams.is_empty():
+			ctx.room_slot_teams[0] = team_id
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
-	_prepare_char_toggle_row.add_child(_prepare_btn_pick_p2)
-
-	_prepare_char_group_row = HBoxContainer.new()
-	_prepare_char_group_row.add_theme_constant_override("separation", 3)
-	ch_ivb.add_child(_prepare_char_group_row)
-	_prepare_char_group_btns.clear()
-	var group_labels: Array[String] = ["C00-C07", "C08-C18", "N01-B01"]
-	for gi in range(group_labels.size()):
-		var g_idx: int = gi
-		var gbtn := CACtrlButton.new(7045 + gi)
-		gbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		gbtn.bind_sprite(null, [], Vector2.ZERO, group_labels[gi], Vector2(82.0, 22.0), "card", false)
-		gbtn.pressed.connect(func() -> void:
-			_prepare_char_group = g_idx
-			_prepare_char_page = 0
-			if router != null and router.current_stage is PrepareStage:
-				_refresh_prepare_screen(router.current_stage as PrepareStage)
-		)
-		_prepare_char_group_row.add_child(gbtn)
-		_prepare_char_group_btns.append(gbtn)
-
-	_prepare_char_grid = GridContainer.new()
-	_prepare_char_grid.columns = 4
-	_prepare_char_grid.add_theme_constant_override("h_separation", 4)
-	_prepare_char_grid.add_theme_constant_override("v_separation", 4)
-	ch_ivb.add_child(_prepare_char_grid)
-
-	_prepare_char_paginator = CACtrlPaginator.new(7008, CACtrlPaginator.EPaginatorMode.MODE_COMPACT, Vector2.ZERO, Vector2(0.0, 22.0))
-	_prepare_char_paginator.set_compact_style(Vector2(64.0, 20.0), 10, "card", CAOrigUI.COL_TEXT_NAVY, true)
-	_prepare_char_paginator.visible = false
-	_prepare_char_paginator.page_changed.connect(func(page_idx: int) -> void:
-		_prepare_char_page = page_idx
+	_prepare_view.slot_clicked.connect(_on_prepare_slot_clicked)
+	_prepare_view.slot_toggle_requested.connect(_on_prepare_slot_toggle)
+	_prepare_view.slot_team_cycle_requested.connect(_on_prepare_slot_team_cycle)
+	_prepare_view.pve_difficulty_selected.connect(func(diff: int) -> void:
+		if ctx != null:
+			ctx.pve_difficulty = clampi(diff, 1, 3)
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
-	ch_ivb.add_child(_prepare_char_paginator)
-
-	_prepare_char_desc_lbl = CACtrlLabel.new(7054)
-	_prepare_char_desc_lbl.custom_minimum_size = Vector2(0.0, 32.0)
-	_prepare_char_desc_lbl.apply_body_style(10, CAOrigUI.COL_TEXT_SUB, true)
-	ch_ivb.add_child(_prepare_char_desc_lbl)
-
-	# Mode picker
-	var mode_lbl := CACtrlLabel.new(7055, "CHẾ ĐỘ CHƠI:")
-	mode_lbl.apply_outline_style(11, Color(1.0, 1.0, 1.0), Color(0.05, 0.16, 0.36), 2)
-	rgt_vb.add_child(mode_lbl)
-
-	_prepare_mode_opt = OptionButton.new()
-	for m: Dictionary in MODE_OPTIONS:
-		_prepare_mode_opt.add_item(str(m["label"]), int(m["id"]))
-	CAOrigUI.style_option_button(_prepare_mode_opt)
-	_prepare_mode_opt.item_selected.connect(_on_mode_selected)
-	rgt_vb.add_child(_prepare_mode_opt)
-
-	# Map Preview Card (with CACtrlImage thumbnail 144x62 + info)
-	_prepare_map_card = PanelContainer.new()
-	_prepare_map_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(_prepare_map_card)
-	rgt_vb.add_child(_prepare_map_card)
-
-	var mvb := VBoxContainer.new()
-	mvb.add_theme_constant_override("separation", 4)
-	_prepare_map_card.add_child(mvb)
-
-	var map_top_hb := HBoxContainer.new()
-	map_top_hb.add_theme_constant_override("separation", 6)
-	mvb.add_child(map_top_hb)
-
-	_prepare_map_thumb = CACtrlImage.new(7056, Vector2.ZERO, Vector2(96.0, 66.0))
-	_prepare_map_thumb.keep_aspect = true
-	_prepare_map_thumb.fallback_fill = Color(0.12, 0.34, 0.64, 0.55)
-	_prepare_map_thumb.fallback_border = Color(0.45, 0.78, 1.0, 0.85)
-	map_top_hb.add_child(_prepare_map_thumb)
-
-	var map_txt_vb := VBoxContainer.new()
-	map_txt_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_txt_vb.add_theme_constant_override("separation", 2)
-	map_top_hb.add_child(map_txt_vb)
-
-	_prepare_map_name_lbl = CACtrlLabel.new(7057, "Bản đồ: Patrit01")
-	_prepare_map_name_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY, true)
-	map_txt_vb.add_child(_prepare_map_name_lbl)
-
-	_prepare_map_desc_lbl = CACtrlLabel.new(7058)
-	_prepare_map_desc_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_prepare_map_desc_lbl.apply_body_style(10, CAOrigUI.COL_TEXT_SUB, true)
-	map_txt_vb.add_child(_prepare_map_desc_lbl)
-
-	var map_btn_row := HBoxContainer.new()
-	map_btn_row.add_theme_constant_override("separation", 6)
-	mvb.add_child(map_btn_row)
-
-	var btn_pick_map := CACtrlButton.new(7010)
-	btn_pick_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_pick_map.bind_sprite(null, [], Vector2.ZERO, "CHỌN BẢN ĐỒ", Vector2(120.0, 28.0), "blue", false)
-	btn_pick_map.pressed.connect(_open_map_modal)
-	map_btn_row.add_child(btn_pick_map)
-
-	var btn_rand := CACtrlButton.new(7011)
-	btn_rand.bind_sprite(null, [], Vector2.ZERO, "Ngẫu nhiên", Vector2(92.0, 28.0), "purple", false)
-	btn_rand.pressed.connect(_on_random_map_pressed)
-	map_btn_row.add_child(btn_rand)
-
-	# Huge iconic START button
-	var btn_start := CACtrlButton.new(7012)
-	btn_start.bind_sprite(null, [], Vector2.ZERO, "BẮT ĐẦU TRẬN ĐẤU", Vector2(220.0, 44.0), "gold", false)
-	btn_start.add_theme_font_size_override("font_size", 16)
-	btn_start.pressed.connect(_on_start_match_pressed)
-	rgt_vb.add_child(btn_start)
-
-	# Bottom Global Navigation Bar (reusable CACtrlGlobalBar)
-	_prepare_global_bar = CACtrlGlobalBar.new("prepare")
-	_prepare_global_bar.action_triggered.connect(func(action_key: String) -> void:
-		match action_key:
-			"option":
-				open_feature_dialog("option")
-			"back", "exit":
-				if router != null:
-					router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
-			"quest":
-				open_feature_dialog("quest")
-			"profile":
-				open_feature_dialog("profile")
-			"guild":
-				open_feature_dialog("guild")
-			"myitem":
-				open_feature_dialog("inventory")
-			"guide":
-				open_feature_dialog("guide")
-			"messenger":
-				open_feature_dialog("social")
+	_prepare_view.ai_tier_selected.connect(func(tier: int) -> void:
+		if ctx != null:
+			ctx.ai_battle_tier = clampi(tier, 1, 5)
+		if router != null and router.current_stage is PrepareStage:
+			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
-	_prepare_root.add_child(_prepare_global_bar)
-
-
-func _sync_prepare_panel_transparency() -> void:
-	var has_spr: bool = (_prepare_bg_view != null and _prepare_bg_view.has_bg_sprite)
-	if has_spr:
-		var trans_dark: StyleBoxFlat = CAOrigUI.make_box(Color(0.04, 0.16, 0.36, 0.28), Color(0.45, 0.78, 1.0, 0.45), 8, 1, 6, 4, 0)
-		var trans_ice: StyleBoxFlat = CAOrigUI.make_box(Color(0.94, 0.98, 1.0, 0.88), Color(0.42, 0.74, 0.96, 0.85), 8, 1, 6, 4, 0)
-		if _prepare_top_bar != null:
-			_prepare_top_bar.add_theme_stylebox_override("panel", trans_dark)
-		if _prepare_slots_frame != null:
-			_prepare_slots_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		if _prepare_rchat_frame != null:
-			_prepare_rchat_frame.add_theme_stylebox_override("panel", trans_dark)
-		if _prepare_rc_inner != null:
-			_prepare_rc_inner.add_theme_stylebox_override("panel", trans_ice)
-		if _prepare_right_frame != null:
-			_prepare_right_frame.add_theme_stylebox_override("panel", trans_dark)
-		if _prepare_ch_inner != null:
-			_prepare_ch_inner.add_theme_stylebox_override("panel", trans_ice)
-		if _prepare_map_card != null:
-			_prepare_map_card.add_theme_stylebox_override("panel", trans_ice)
-	else:
-		if _prepare_top_bar != null:
-			_prepare_top_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_HEADER_BLUE, CAOrigUI.COL_FRAME_DARK, 10, 2, 10, 4, 3))
-		if _prepare_slots_frame != null:
-			CAOrigUI.style_dialog_panel(_prepare_slots_frame)
-		if _prepare_rchat_frame != null:
-			CAOrigUI.style_dialog_panel(_prepare_rchat_frame)
-		if _prepare_rc_inner != null:
-			CAOrigUI.style_inner_panel(_prepare_rc_inner)
-		if _prepare_right_frame != null:
-			CAOrigUI.style_dialog_panel(_prepare_right_frame)
-		if _prepare_ch_inner != null:
-			CAOrigUI.style_inner_panel(_prepare_ch_inner)
-		if _prepare_map_card != null:
-			CAOrigUI.style_inner_panel(_prepare_map_card)
+	_prepare_view.practice_dummy_toggled.connect(func() -> void:
+		if ctx != null:
+			ctx.practice_dummy_enabled = not ctx.practice_dummy_enabled
+		if router != null and router.current_stage is PrepareStage:
+			_refresh_prepare_screen(router.current_stage as PrepareStage)
+	)
+	_prepare_view.practice_level_changed.connect(func(slot_idx: int, delta: int) -> void:
+		if slot_idx >= 0 and slot_idx < _practice_bot_levels.size():
+			_practice_bot_levels[slot_idx] = clampi(_practice_bot_levels[slot_idx] + delta, 1, 7)
+		if router != null and router.current_stage is PrepareStage:
+			_refresh_prepare_screen(router.current_stage as PrepareStage)
+	)
+	_prepare_view.open_meta_tab_requested.connect(func(tab_idx: int) -> void:
+		open_meta_tab_requested.emit(tab_idx)
+	)
+	_prepare_view.prepare_chat_sent.connect(_on_prepare_view_chat_sent)
+	_prepare_view.feature_dialog_requested.connect(open_feature_dialog)
+	add_child(_prepare_view)
+	_prepare_root = _prepare_view
 
 
 # ==============================================================================
@@ -986,10 +807,13 @@ func _build_hidden_catch_screen() -> void:
 # 6. ORIGINAL MODAL DIALOGS (Ported G3.3 MapSelectDlgView & CreateDlgRenew)
 # ==============================================================================
 func _build_map_select_modal() -> void:
-	_map_modal_backdrop = ColorRect.new()
-	_map_modal_backdrop.color = Color(0.02, 0.08, 0.20, 0.68)
+	# Transparent hit blocker over 800x600 (no ColorRect scrim, preserves _map_modal_backdrop contract)
+	_map_modal_backdrop = Control.new()
+	_map_modal_backdrop.position = Vector2.ZERO
 	_map_modal_backdrop.size = Vector2(800.0, 600.0)
+	_map_modal_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	_map_modal_backdrop.visible = false
+	_map_modal_backdrop.z_index = 60
 	add_child(_map_modal_backdrop)
 
 	_map_dlg_view = MapSelectDlgView.new()
@@ -1007,111 +831,170 @@ func _build_map_select_modal() -> void:
 
 
 func _build_create_room_modal() -> void:
-	_create_modal_backdrop = ColorRect.new()
-	_create_modal_backdrop.color = Color(0.02, 0.08, 0.20, 0.68)
+	# CCreateDlgRenew (sub_6172B8, sub_616D92, sub_618A1A, sub_618EC7)
+	# Transparent hit blocker over 800x600 (no ColorRect fill, preserves _create_modal_backdrop Control contract)
+	_create_modal_backdrop = Control.new()
+	_create_modal_backdrop.position = Vector2.ZERO
 	_create_modal_backdrop.size = Vector2(800.0, 600.0)
+	_create_modal_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	_create_modal_backdrop.visible = false
+	_create_modal_backdrop.z_index = 60
 	add_child(_create_modal_backdrop)
 
-	# CCreateDlgRenew centered (440x436)
-	_create_modal_panel = PanelContainer.new()
-	_create_modal_panel.position = Vector2(180.0, 82.0)
-	_create_modal_panel.size = Vector2(440.0, 436.0)
-	CAOrigUI.style_dialog_panel(_create_modal_panel)
+	# Centered dialog frame (650x436 normal size matching CCreateDlgRenew local coords 35..615, 65..410)
+	_create_modal_panel = CAUIPanel.new(5002, Vector2(75.0, 82.0), Vector2(650.0, 436.0))
+	_create_modal_panel.draw_fallback_frame = false
 	_create_modal_backdrop.add_child(_create_modal_panel)
 
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	_create_modal_panel.add_child(vb)
+	# Labels & password slot overlay (sub_617F22 / sub_6188EF)
+	_create_overlay = _CreateDlgOverlay.new(self)
+	_create_modal_panel.add_child(_create_overlay)
 
-	var hdr_row := HBoxContainer.new()
-	hdr_row.add_theme_constant_override("separation", 6)
-	vb.add_child(hdr_row)
+	# Game mode buttons 5100..5109 top row (x=35, y=65) + 5110..5113 right column (y=116+32*i)
+	_create_mode_btns.clear()
+	for mi: int in range(CREATE_MODE_DEFS.size()):
+		var mdef: Dictionary = CREATE_MODE_DEFS[mi]
+		var mode_id: int = int(mdef["id"])
+		var mpos: Vector2 = Vector2(35.0 + 52.0 * float(mi), 65.0) if mi < 10 else Vector2(556.0, 116.0 + 32.0 * float(mi - 10))
+		var msz: Vector2 = Vector2(52.0, 44.0) if mi < 10 else Vector2(104.0, 26.0)
+		var short_lbl: String = str(mdef.get("short", mdef["label"]))
+		var mbtn := CACtrlButton.new(5100 + mi, mpos)
+		mbtn.no_fallback_draw = true
+		mbtn.hover_sound_wave = "Bt_r_Default"
+		mbtn.click_sound_wave = "Bt_c_Pop"
+		mbtn.tooltip_text = str(mdef["label"])
+		mbtn.bind_sprite(null, [], mpos, short_lbl, msz, "blue", true)
+		mbtn.add_theme_font_size_override("font_size", 9)
+		var cap_mode: int = mode_id
+		mbtn.pressed.connect(func() -> void: _select_create_mode(cap_mode))
+		mbtn.mouse_entered.connect(func() -> void:
+			if _create_overlay != null:
+				_create_overlay.queue_redraw()
+		)
+		mbtn.mouse_exited.connect(func() -> void:
+			if _create_overlay != null:
+				_create_overlay.queue_redraw()
+		)
+		_create_modal_panel.add_child(mbtn)
+		_create_mode_btns.append(mbtn)
 
-	var hdr_lbl := CACtrlLabel.new(7035, "TẠO PHÒNG MỚI")
-	hdr_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr_lbl.apply_outline_style(15, Color(1.0, 0.96, 0.78), Color(0.04, 0.16, 0.38), 2)
-	hdr_row.add_child(hdr_lbl)
-
-	var btn_close := CACtrlButton.new(9999)
-	btn_close.bind_sprite(null, [], Vector2.ZERO, "×", Vector2(28.0, 24.0), "red", false)
-	btn_close.pressed.connect(_close_create_modal)
-	hdr_row.add_child(btn_close)
-
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inner.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.88), CAOrigUI.COL_CARD_BORDER, 8, 1, 10, 8, 0))
-	vb.add_child(inner)
-
-	var ivb := VBoxContainer.new()
-	ivb.add_theme_constant_override("separation", 6)
-	inner.add_child(ivb)
-
-	var l1 := CACtrlLabel.new(7036, "Tên phòng đấu:")
-	l1.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
-	ivb.add_child(l1)
-
-	_create_title_edit = CACtrlEdit.new(7033)
+	# Room Title Edit 5003: sub_616D92 (173, 279, 400, 19) / sub_616F60 (234, 279, 400, 19)
+	_create_title_edit = CACtrlEdit.new(5003, 22, false)
+	_create_title_edit.no_fallback_draw = true
+	_create_title_edit.set_orig_rect(173.0, 279.0, 400.0, 19.0)
 	_create_title_edit.text = "Phòng Boom Vui Vẻ!"
-	_create_title_edit.custom_minimum_size = Vector2(0.0, 24.0)
-	CAOrigUI.style_line_edit(_create_title_edit)
-	ivb.add_child(_create_title_edit)
+	_create_title_edit.apply_orig_style(false, 10)
+	_create_modal_panel.add_child(_create_title_edit)
 
-	var pw_hdr := HBoxContainer.new()
-	pw_hdr.add_theme_constant_override("separation", 8)
-	ivb.add_child(pw_hdr)
+	# Rule Checkboxes / Radios 5000=Manner (171,304), 5001=Free (306,304), 5002=Random (441,304)
+	# Empty caption on toggle: LB_Img icons + outlined rule labels are rendered by _CreateDlgOverlay
+	_create_rule_toggles.clear()
+	var rule_specs: Array[Dictionary] = [
+		{"id": 5000, "rule": 1, "x": 171.0, "y": 304.0, "tip": "Lịch sự"},
+		{"id": 5001, "rule": 0, "x": 306.0, "y": 304.0, "tip": "Tự do"},
+		{"id": 5002, "rule": 2, "x": 441.0, "y": 304.0, "tip": "Ngẫu nhiên"},
+	]
+	for rspec: Dictionary in rule_specs:
+		var rtog := CACtrlToggle.new(int(rspec["id"]), CACtrlToggle.EToggleMode.MODE_RADIO, "", int(rspec["rule"]) == _create_rule_mode)
+		rtog.no_fallback_draw = true
+		rtog.group_id = 5000
+		rtog.tooltip_text = str(rspec["tip"])
+		rtog.set_orig_pos(float(rspec["x"]), float(rspec["y"]))
+		var cap_rule: int = int(rspec["rule"])
+		rtog.toggled_state.connect(func(is_on: bool) -> void:
+			if is_on:
+				_create_rule_mode = cap_rule
+		)
+		_create_modal_panel.add_child(rtog)
+		_create_rule_toggles.append(rtog)
+	for rtog: CACtrlToggle in _create_rule_toggles:
+		rtog.set_radio_peers(_create_rule_toggles)
 
-	var l_pw := CACtrlLabel.new(7037, "Mật khẩu phòng:")
-	l_pw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l_pw.apply_body_style(12, CAOrigUI.COL_TEXT_SUB)
-	pw_hdr.add_child(l_pw)
-
-	_create_pwd_toggle = CACtrlToggle.new(7038, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Khóa phòng", false)
+	# Private Room CheckBox 5004: sub_616D92 (171, 331)
+	_create_pwd_toggle = CACtrlToggle.new(5004, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	_create_pwd_toggle.no_fallback_draw = true
+	_create_pwd_toggle.tooltip_text = "Khóa phòng bằng mật khẩu"
+	_create_pwd_toggle.set_orig_pos(171.0, 331.0)
 	_create_pwd_toggle.toggled_state.connect(func(is_priv: bool) -> void:
 		if _create_password_edit != null:
 			_create_password_edit.editable = is_priv
 			if not is_priv:
 				_create_password_edit.text = ""
+		if _create_overlay != null:
+			_create_overlay.queue_redraw()
 	)
-	pw_hdr.add_child(_create_pwd_toggle)
+	_create_modal_panel.add_child(_create_pwd_toggle)
 
-	_create_password_edit = CACtrlEdit.new(7034)
-	_create_password_edit.placeholder_text = "Không có mật khẩu (công khai)"
-	_create_password_edit.secret = true
+	# Password Edit 5005: sub_616D92 (379, 331, 200, 19) / sub_616F60 (472, 331, 162, 19), max_len=8, secret=true
+	_create_password_edit = CACtrlEdit.new(5005, 8, true)
+	_create_password_edit.no_fallback_draw = true
+	_create_password_edit.set_orig_rect(379.0, 331.0, 200.0, 19.0)
+	_create_password_edit.placeholder_text = "Mật khẩu (tối đa 8 ký tự)"
 	_create_password_edit.editable = false
-	_create_password_edit.custom_minimum_size = Vector2(0.0, 24.0)
-	CAOrigUI.style_line_edit(_create_password_edit)
-	ivb.add_child(_create_password_edit)
+	_create_password_edit.apply_orig_style(false, 10)
+	_create_modal_panel.add_child(_create_password_edit)
 
-	var l2 := CACtrlLabel.new(7039, "Chế độ chơi (15 chế độ):")
-	l2.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
-	ivb.add_child(l2)
+	# OK Button id=1 (201, 378) & Cancel Button id=2 (316, 378) matching sub_616D92
+	_create_ok_btn = CACtrlButton.new(1, Vector2(201.0, 378.0))
+	_create_ok_btn.no_fallback_draw = true
+	_create_ok_btn.click_sound_wave = ""
+	_create_ok_btn.bind_sprite(null, [], Vector2(201.0, 378.0), "ĐỒNG Ý", Vector2(98.0, 30.0), "gold", true)
+	_create_ok_btn.pressed.connect(_confirm_create_room)
+	_create_modal_panel.add_child(_create_ok_btn)
 
-	_create_mode_opt = OptionButton.new()
-	for m: Dictionary in MODE_OPTIONS:
-		_create_mode_opt.add_item(str(m["label"]), int(m["id"]))
-	CAOrigUI.style_option_button(_create_mode_opt)
-	_create_mode_opt.item_selected.connect(func(_idx: int) -> void: _update_create_layout_preview())
-	ivb.add_child(_create_mode_opt)
+	_create_cancel_btn = CACtrlButton.new(2, Vector2(316.0, 378.0))
+	_create_cancel_btn.no_fallback_draw = true
+	_create_cancel_btn.click_sound_wave = "Bt_c_Cancle"
+	_create_cancel_btn.bind_sprite(null, [], Vector2(316.0, 378.0), "HỦY BỎ", Vector2(98.0, 30.0), "red", true)
+	_create_cancel_btn.pressed.connect(_close_create_modal)
+	_create_modal_panel.add_child(_create_cancel_btn)
 
-	_create_layout_preview_lbl = CACtrlLabel.new(7040)
-	_create_layout_preview_lbl.apply_body_style(11, Color(0.08, 0.36, 0.72), true)
-	ivb.add_child(_create_layout_preview_lbl)
+	_select_create_mode(GameplayEnums.EGameMode.MODE_NORMAL)
 
-	var brow := HBoxContainer.new()
-	brow.alignment = BoxContainer.ALIGNMENT_CENTER
-	brow.add_theme_constant_override("separation", 12)
-	vb.add_child(brow)
 
-	var btn_ok := CACtrlButton.new(7031)
-	btn_ok.bind_sprite(null, [], Vector2.ZERO, "TẠO PHÒNG", Vector2(130.0, 34.0), "gold", false)
-	btn_ok.pressed.connect(_confirm_create_room)
-	brow.add_child(btn_ok)
+static func _is_create_monster_layout(mode_id: int) -> bool:
+	return (
+		mode_id == GameplayEnums.EGameMode.MODE_MONSTER
+		or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
+		or mode_id == GameplayEnums.EGameMode.MODE_RPG
+	)
 
-	var btn_no := CACtrlButton.new(7032)
-	btn_no.bind_sprite(null, [], Vector2.ZERO, "HỦY", Vector2(110.0, 34.0), "red", false)
-	btn_no.pressed.connect(_close_create_modal)
-	brow.add_child(btn_no)
+
+func _sync_create_layout_coords(is_mon: bool) -> void:
+	if _create_title_edit != null:
+		_create_title_edit.set_orig_rect(234.0 if is_mon else 173.0, 279.0, 400.0, 19.0)
+	if _create_rule_toggles.size() >= 3:
+		_create_rule_toggles[0].set_orig_pos(232.0 if is_mon else 171.0, 304.0)
+		_create_rule_toggles[1].set_orig_pos(403.0 if is_mon else 306.0, 304.0)
+		_create_rule_toggles[2].set_orig_pos(539.0 if is_mon else 441.0, 304.0)
+	if _create_pwd_toggle != null:
+		_create_pwd_toggle.set_orig_pos(232.0 if is_mon else 171.0, 331.0)
+	if _create_password_edit != null:
+		_create_password_edit.set_orig_rect(472.0 if is_mon else 379.0, 331.0, 162.0 if is_mon else 200.0, 19.0)
+	if _create_ok_btn != null:
+		_create_ok_btn.set_orig_pos(264.0 if is_mon else 201.0, 378.0)
+	if _create_cancel_btn != null:
+		_create_cancel_btn.set_orig_pos(379.0 if is_mon else 316.0, 378.0)
+
+
+func _select_create_mode(mode_id: int) -> void:
+	_create_selected_mode = mode_id
+	for mi: int in range(_create_mode_btns.size()):
+		var btn: CACtrlButton = _create_mode_btns[mi]
+		var is_sel: bool = (mi < CREATE_MODE_DEFS.size() and int(CREATE_MODE_DEFS[mi]["id"]) == mode_id)
+		btn.modulate = Color(1.0, 0.92, 0.35) if is_sel else Color(0.85, 0.92, 1.0, 0.85)
+	var is_mon: bool = _is_create_monster_layout(mode_id)
+	if _create_modal_panel != null and img_lib != null:
+		var bg_key: String = "create_room_monster" if is_mon else "create_room"
+		var has_create_bg: bool = _create_modal_panel.apply_dialog_bg_skin(img_lib, bg_key)
+		if has_create_bg and _create_modal_panel.bg_image != null:
+			var csz: Vector2 = _create_modal_panel.bg_image.get_frame_size(0)
+			if csz.x > 0.0 and csz.y > 0.0:
+				_create_modal_panel.size = csz
+				_create_modal_panel.position = Vector2(roundf((800.0 - csz.x) * 0.5), roundf((600.0 - csz.y) * 0.5))
+	_sync_create_layout_coords(is_mon)
+	if _create_overlay != null:
+		_create_overlay.queue_redraw()
 
 
 static func _get_team_def(team_id: int) -> Dictionary:
@@ -1131,20 +1014,20 @@ static func _next_team_id(team_id: int) -> int:
 static func _layout_summary_text(mode_id: int) -> String:
 	match PrepareStage.get_layout_for_mode(mode_id):
 		PrepareStage.LAYOUT_PVE_4:
-			return "Bố cục phòng: Tổ đội PvE 4 ô + Bảng Boss & chọn Độ khó (Dễ/Thường/Khó)"
+			return "Tổ đội PvE 4 ô + Bảng Boss & Độ khó"
 		PrepareStage.LAYOUT_AI_BATTLE:
-			return "Bố cục phòng: Đấu Máy AI 2 phe (Đỏ vs Xanh) + Chọn cấp độ AI (Lv.1–Lv.5)"
+			return "Đấu Máy AI 2 phe (Đỏ vs Xanh)"
 		PrepareStage.LAYOUT_PRACTICE:
-			return "Bố cục phòng: Phòng Tập Luyện cá nhân + Bảng hướng dẫn & bật/tắt Bot tập"
+			return "Phòng Tập Luyện cá nhân + Bot tập"
+		PrepareStage.LAYOUT_HIDDEN_CATCH:
+			return "Truy Tìm Ẩn Số (Prepare_HC)"
 		_:
-			return "Bố cục phòng: Đấu PvP 8 ô (2×4) + Thanh chọn 8 màu đội gốc"
+			return "Đấu PvP 8 ô (2×4) + 8 màu đội gốc"
 
 
 func _update_create_layout_preview() -> void:
-	if _create_layout_preview_lbl == null or _create_mode_opt == null:
-		return
-	var idx: int = clampi(_create_mode_opt.selected, 0, MODE_OPTIONS.size() - 1)
-	_create_layout_preview_lbl.text = _layout_summary_text(int(MODE_OPTIONS[idx]["id"]))
+	if _create_overlay != null:
+		_create_overlay.queue_redraw()
 
 
 # ==============================================================================
@@ -1212,26 +1095,32 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 	_lobby_view.set_lobby_data(ch_name + p_badge, profile_summary, _lobby_presets)
 
 
+func _sync_mode_map_catalog(stage: PrepareStage = null) -> Array[String]:
+	var mode_id: int = ctx.selected_game_mode if ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
+	var mode_maps: Array[String] = CAOrigUI.get_maps_for_mode(mode_id, available_maps, true)
+	if ctx != null and ctx.map_select_dlg != null:
+		ctx.map_select_dlg.load_filtered_catalog(mode_maps, available_maps, mode_id)
+	if stage != null and stage.map_select_dialog != null:
+		stage.map_select_dialog.load_filtered_catalog(mode_maps, available_maps, mode_id)
+	if ctx != null:
+		var cur_m: String = ctx.selected_map_name
+		if cur_m.is_empty() or (not mode_maps.is_empty() and not mode_maps.has(cur_m)):
+			var def_m: String = CAOrigUI.get_default_map_for_mode(mode_id, available_maps)
+			if not def_m.is_empty():
+				ctx.selected_map_name = def_m
+	return mode_maps
+
+
 func _refresh_prepare_screen(stage: PrepareStage) -> void:
 	if stage == null or ctx == null:
 		return
 	var layout: int = stage.configure_for_mode(ctx.selected_game_mode)
+	_sync_mode_map_catalog(stage)
 	var is_2p: bool = ctx.is_two_player_mode()
 	var human_count: int = 2 if is_2p else 1
 	if not is_2p:
 		_prepare_char_edit_slot = 0
 	stage.selected_map_name = ctx.selected_map_name
-
-	# Mode-specific background skin on Prepare/CAStage*
-	var wanted_skin: String = "prepare"
-	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER or ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-		wanted_skin = "prepare_monster"
-	elif ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_LADDER:
-		wanted_skin = "prepare_ladder"
-	if _prepare_bg_view != null and wanted_skin != _prepare_bg_skin_key:
-		_prepare_bg_skin_key = wanted_skin
-		_prepare_bg_view.load_stage_background(CAUISkinRegistry.get_stage_backgrounds(wanted_skin))
-		_sync_prepare_panel_transparency()
 
 	# Reset slot occupancy cleanly according to the active mode layout & 1P/2P count
 	for s_i in range(8):
@@ -1246,6 +1135,19 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 		for s_idx in range(human_count, 4):
 			if (s_idx - human_count) < ctx.room_bot_count:
 				stage.occupy_slot(s_idx, 100 + s_idx, GameplayEnums.ETeamColor.TEAM_RED)
+				stage.set_slot_ready(s_idx, true)
+	elif layout == PrepareStage.LAYOUT_HIDDEN_CATCH:
+		var hc_max: int = 1 if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE else 4
+		var hc_humans: int = mini(human_count, hc_max)
+		ctx.room_bot_count = clampi(ctx.room_bot_count, 0, maxi(0, hc_max - hc_humans))
+		stage.occupy_slot(0, 1, GameplayEnums.ETeamColor.TEAM_RED)
+		stage.set_slot_ready(0, true)
+		if is_2p and hc_max >= 2:
+			stage.occupy_slot(1, 2, GameplayEnums.ETeamColor.TEAM_BLUE)
+			stage.set_slot_ready(1, true)
+		for s_idx in range(hc_humans, hc_max):
+			if (s_idx - hc_humans) < ctx.room_bot_count:
+				stage.occupy_slot(s_idx, 100 + s_idx, GameplayEnums.ETeamColor.TEAM_BLUE)
 				stage.set_slot_ready(s_idx, true)
 	elif layout == PrepareStage.LAYOUT_AI_BATTLE:
 		ctx.ai_ally_count = clampi(ctx.ai_ally_count, 0, 4 - human_count)
@@ -1293,112 +1195,82 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 	var rid: int = stage.room_id if stage.room_id > 0 else 101
 	var mode_tag: String = "2P CÙNG MÁY" if is_2p else "1P"
 	var vip_tag: String = "  ★VIP" if bool(priv_sum.get("super_chief", false)) or bool(priv_sum.get("premium", false)) else ""
-	_prepare_header_lbl.text = "PHÒNG #%d — %s  [%s • %s%s]" % [rid, rtitle, CAOrigUI.get_mode_vn_name(ctx.selected_game_mode), mode_tag, vip_tag]
+	var header_text: String = "PHÒNG #%d — %s  [%s • %s%s]" % [rid, rtitle, CAOrigUI.get_mode_vn_name(ctx.selected_game_mode), mode_tag, vip_tag]
 
-	# Dynamically rebuild Left Room Area according to the active mode group!
-	_clear_children(_prepare_layout_host)
-	match layout:
-		PrepareStage.LAYOUT_PVE_4:
-			_build_prepare_layout_pve(stage)
-		PrepareStage.LAYOUT_AI_BATTLE:
-			_build_prepare_layout_ai_battle(stage)
-		PrepareStage.LAYOUT_PRACTICE:
-			_build_prepare_layout_practice(stage)
-		_:
-			_build_prepare_layout_pvp(stage)
-
-	# Sync 1P/2P Character Editor Toggle
-	if _prepare_char_toggle_row != null:
-		_prepare_char_toggle_row.visible = is_2p
-		if _prepare_btn_pick_p1 != null:
-			var p1_t: String = ("★ " if _prepare_char_edit_slot == 0 else "") + "NV P1"
-			_prepare_btn_pick_p1.bind_sprite(null, [], Vector2.ZERO, p1_t, Vector2(120.0, 22.0), "gold" if _prepare_char_edit_slot == 0 else "card", false)
-			_prepare_btn_pick_p1.add_theme_font_size_override("font_size", 10)
-		if _prepare_btn_pick_p2 != null:
-			var p2_t: String = ("★ " if _prepare_char_edit_slot == 1 else "") + "NV P2"
-			_prepare_btn_pick_p2.bind_sprite(null, [], Vector2.ZERO, p2_t, Vector2(120.0, 22.0), "gold" if _prepare_char_edit_slot == 1 else "card", false)
-			_prepare_btn_pick_p2.add_theme_font_size_override("font_size", 10)
-
-	# Style group switcher tabs (C00-C07 / C08-C18 / N01-N19 + Z01 + B01)
-	var grp_labels: Array[String] = ["C00-C07", "C08-C18", "N01-B01"]
-	for gi in range(_prepare_char_group_btns.size()):
-		var gbtn: CACtrlButton = _prepare_char_group_btns[gi]
-		gbtn.bind_sprite(null, [], Vector2.ZERO, grp_labels[gi], Vector2(82.0, 22.0), "gold" if gi == _prepare_char_group else "card", false)
-		gbtn.add_theme_font_size_override("font_size", 9)
-
-	# Rebuild 4x2 Character Selector Grid (edits P1 or P2 depending on toggle)
-	var active_char_id: int = ctx.selected_character_id_p2 if (is_2p and _prepare_char_edit_slot == 1) else ctx.selected_character_id
-	var group_ids: Array[int] = CharacterCatalog.get_group_char_ids(_prepare_char_group)
-	var total_pages: int = maxi(1, int((group_ids.size() + 7) / 8))
-	if _prepare_char_paginator != null:
-		_prepare_char_paginator.visible = (total_pages > 1)
-		_prepare_char_page = _prepare_char_paginator.set_pagination(_prepare_char_page, group_ids.size(), 8, "NV")
-	else:
-		_prepare_char_page = clampi(_prepare_char_page, 0, total_pages - 1)
-	var page_start: int = _prepare_char_page * 8
-	var page_end: int = mini(page_start + 8, group_ids.size())
-	_clear_children(_prepare_char_grid)
-	for idx in range(page_start, page_end):
-		var cid: int = group_ids[idx]
-		var c_id: int = cid
-		var selected: bool = (cid == active_char_id)
-		var cell := PanelContainer.new()
-		cell.custom_minimum_size = Vector2(64.0, 44.0)
-		var brd: Color = Color(1.0, 0.72, 0.10) if selected else Color(0.45, 0.70, 0.94)
-		var bg_c: Color = Color(1.0, 0.95, 0.72) if selected else Color(0.92, 0.96, 1.0)
-		cell.add_theme_stylebox_override("panel", CAOrigUI.make_box(bg_c, brd, 6, 2 if selected else 1, 2, 2, 0))
-
-		var spr_path: String = CAOrigUI.get_char_select_sprite(cid)
-		var c_img := CACtrlImage.new(7100 + idx, Vector2.ZERO, Vector2(60.0, 40.0))
-		c_img.keep_aspect = true
-		if img_lib != null:
-			c_img.bind_sprite(img_lib, [spr_path], Vector2.ZERO, false, Vector2(60.0, 40.0), false, false)
-		cell.add_child(c_img)
-
-		var btn := CACtrlButton.new(7200 + idx)
-		var short_name: String = CAOrigUI.get_char_vn_name(cid).split(" ")[0] if cid <= 7 else CharacterCatalog.get_char_code(cid)
-		btn.bind_sprite(null, [], Vector2.ZERO, ("★" if selected else "") + short_name, Vector2(60.0, 40.0), "gold" if selected else "card", false)
-		if c_img.image_res != null and c_img.image_res.is_valid():
-			btn.modulate = Color(1.0, 1.0, 1.0, 0.18)
-		btn.tooltip_text = "%s (%s) — %s" % [CAOrigUI.get_char_vn_name(cid), CharacterCatalog.get_char_code(cid), CAOrigUI.get_char_vn_desc(cid)]
-		btn.add_theme_font_size_override("font_size", 9)
-		btn.pressed.connect(func() -> void:
-			if is_2p and _prepare_char_edit_slot == 1:
-				ctx.selected_character_id_p2 = c_id
+	# Build slot entries for PrepareStageView / CASlotViewerView
+	var slot_entries: Array[Dictionary] = []
+	var hc_single: bool = (ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE)
+	for slot_i: int in range(8):
+		var sd: Dictionary = stage.slots[slot_i]
+		var occupied: bool = bool(sd.get("occupied", false))
+		var is_p2_slot: bool = is_2p and slot_i == 1 and not (layout == PrepareStage.LAYOUT_HIDDEN_CATCH and hc_single)
+		var slot_team: int = int(sd.get("team", GameplayEnums.ETeamColor.TEAM_BLUE))
+		var td: Dictionary = _get_team_def(slot_team)
+		if layout == PrepareStage.LAYOUT_HIDDEN_CATCH and hc_single and slot_i >= 1:
+			slot_entries.append({"occupied": false, "closed": true, "locked": true})
+			continue
+		if not occupied:
+			slot_entries.append({"occupied": false, "closed": false, "locked": false})
+			continue
+		var entry: Dictionary = {
+			"occupied": true,
+			"master": (slot_i == 0),
+			"is_p2": is_p2_slot,
+			"ready": true,
+			"team": slot_team,
+			"can_toggle": (slot_i > 0 and not is_p2_slot),
+		}
+		if slot_i == 0:
+			entry["name"] = ctx.player_name
+			entry["char_id"] = ctx.selected_character_id
+			entry["bot"] = false
+			entry["loadout"] = ctx.get_active_cosmetic_loadout()
+			entry["badge"] = "★ CHỦ (%s)" % str(td["short"])
+			entry["state_text"] = "★ P1 SẴN SÀNG" if is_2p else "★ SẴN SÀNG"
+		elif is_p2_slot:
+			entry["name"] = ctx.player2_name
+			entry["char_id"] = ctx.selected_character_id_p2
+			entry["bot"] = false
+			entry["loadout"] = ctx.get_p2_cosmetic_loadout()
+			entry["badge"] = "P2 • %s ↻" % str(td["short"]) if layout == PrepareStage.LAYOUT_PVP_8 else "NGƯỜI CHƠI 2"
+			entry["state_text"] = "★ P2 SẴN SÀNG"
+		elif layout == PrepareStage.LAYOUT_AI_BATTLE and slot_i >= 4:
+			var enemy_idx: int = slot_i - 4
+			var cid_ai: int = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, enemy_idx)
+			var name_parts: PackedStringArray = CAOrigUI.get_char_vn_name(cid_ai).split("·")
+			var short_ai: String = name_parts[name_parts.size() - 1].strip_edges().left(10) if name_parts.size() > 0 else CharacterCatalog.get_char_code(cid_ai)
+			entry["name"] = "%s (%s)" % [CharacterCatalog.get_char_code(cid_ai), short_ai]
+			entry["char_id"] = cid_ai
+			entry["bot"] = true
+			entry["badge"] = "AI ĐỊCH Lv.%d" % ctx.ai_battle_tier
+			entry["state_text"] = "ĐỘI TRƯỞNG AI" if enemy_idx == 0 else "MÁY AI #%d" % (enemy_idx + 1)
+			entry["can_toggle"] = (enemy_idx > 0)
+		elif layout == PrepareStage.LAYOUT_PRACTICE:
+			var cid_p: int = (ctx.selected_character_id + 1) % CHAR_IDS.size()
+			var p_lv: int = _practice_bot_levels[slot_i] if slot_i < _practice_bot_levels.size() else 1
+			entry["name"] = "Bot Bia Tập"
+			entry["char_id"] = cid_p
+			entry["bot"] = true
+			entry["badge"] = "MÁY TẬP"
+			entry["practice_level"] = p_lv
+		else:
+			var cid_b: int = (ctx.selected_character_id + slot_i) % CHAR_IDS.size()
+			var bot_num: int = maxi(1, slot_i - human_count + 1)
+			entry["name"] = CAOrigUI.get_char_vn_name(cid_b)
+			entry["char_id"] = cid_b
+			entry["bot"] = true
+			if layout == PrepareStage.LAYOUT_PVE_4:
+				entry["badge"] = "ĐỒNG ĐỘI #%d" % bot_num
+			elif layout == PrepareStage.LAYOUT_AI_BATTLE:
+				entry["badge"] = "ĐỒNG ĐỘI ĐỎ"
+			elif layout == PrepareStage.LAYOUT_HIDDEN_CATCH:
+				entry["badge"] = "NGƯỜI CHƠI #%d" % (slot_i + 1)
 			else:
-				ctx.selected_character_id = c_id
-				if ctx.avatar_context != null and ctx.avatar_context.avatar_data != null:
-					ctx.avatar_context.avatar_data.char_id = c_id
-				if ctx.profile_mgr != null:
-					ctx.profile_mgr.preferred_character_id = c_id
-			_refresh_prepare_screen(stage)
-		)
-		cell.add_child(btn)
-		_prepare_char_grid.add_child(cell)
+				entry["badge"] = "BOT %d • %s ↻" % [bot_num, str(td["short"])]
+		slot_entries.append(entry)
 
-	var char_owner_prefix: String = ("[P2] " if _prepare_char_edit_slot == 1 else "[P1] ") if is_2p else ""
-	_prepare_char_desc_lbl.text = "%s%s: %s" % [
-		char_owner_prefix,
-		CAOrigUI.get_char_vn_name(active_char_id),
-		CAOrigUI.get_char_vn_desc(active_char_id),
-	]
-
-	# Sync mode dropdown
-	for i in range(MODE_OPTIONS.size()):
-		if int(MODE_OPTIONS[i]["id"]) == ctx.selected_game_mode:
-			_prepare_mode_opt.select(i)
-			break
-
-	# Sync map card & CACtrlImage thumbnail
-	var m_info: Dictionary = CAOrigUI.get_map_vn_info(ctx.selected_map_name)
-	_prepare_map_name_lbl.text = "Bản đồ: %s (%s)" % [str(m_info["name_vn"]), str(m_info["theme_vn"])]
-	_prepare_map_desc_lbl.text = str(m_info["desc_vn"])
-	if _prepare_map_thumb != null:
-		var tres: CAImageResource = CAUISkinRegistry.resolve_theme_preview(img_lib, ctx.selected_map_name) if img_lib != null else null
-		_prepare_map_thumb.bind_image(tres, Vector2.ZERO, false, false)
-
-	# Equipped pet & mode status strip
-	var pet_name: String = "Chưa trang bị (Mở Kho đồ để đeo)"
+	# Equipped pet & mode status line
+	var pet_name: String = "Chưa đeo Pet"
 	for pit: UserItem in ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_PET):
 		if pit.equipped:
 			pet_name = pit.item_name
@@ -1411,556 +1283,150 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 	elif layout == PrepareStage.LAYOUT_AI_BATTLE:
 		mode_summary = "Phe Đỏ: %d vs AI Xanh: %d (Lv.%d)" % [human_count + ctx.ai_ally_count, ctx.ai_enemy_count, ctx.ai_battle_tier]
 	elif layout == PrepareStage.LAYOUT_PRACTICE:
-		mode_summary = "Tập luyện 2P (P1 vs P2)" if is_2p else ("Tập luyện: %s" % ("Có Bot bia" if ctx.practice_dummy_enabled else "Solo tự do"))
+		mode_summary = "Tập luyện 2P (P1 vs P2)" if is_2p else ("Tập luyện: %s" % ("Bot bia Lv.%d" % _practice_bot_levels[1] if ctx.practice_dummy_enabled else "Solo tự do"))
+	elif layout == PrepareStage.LAYOUT_HIDDEN_CATCH:
+		mode_summary = "Tìm điểm khác 1P" if hc_single else ("Tìm điểm khác %d/4" % (mini(human_count, 4) + ctx.room_bot_count))
 	else:
 		var h_td: Dictionary = _get_team_def(ctx.room_slot_teams[0])
 		if is_2p:
 			var p2_td: Dictionary = _get_team_def(ctx.room_slot_teams[1])
 			mode_summary = "2P: P1(%s) vs P2(%s)  |  Bot: %d" % [str(h_td["short"]), str(p2_td["short"]), ctx.room_bot_count]
 		else:
-			mode_summary = "Đội của bạn: %s  |  Bot: %d" % [str(h_td["name"]), ctx.room_bot_count]
+			mode_summary = "Đội: %s  |  Bot: %d" % [str(h_td["name"]), ctx.room_bot_count]
 	var priv_tags: Array = priv_sum.get("tags", []) as Array
-	var priv_txt: String = ("  |  Đặc quyền: %s" % ", ".join(priv_tags)) if not priv_tags.is_empty() else ""
-	_prepare_info_lbl.text = "Pet: %s  |  Lucci: %d  |  %s%s" % [pet_name, ctx.item_inventory.lucci_balance, mode_summary, priv_txt]
+	var priv_txt: String = ("  |  %s" % ", ".join(priv_tags)) if not priv_tags.is_empty() else ""
+	var status_text: String = "Pet: %s  |  Lucci: %d  |  %s%s" % [pet_name, ctx.item_inventory.lucci_balance, mode_summary, priv_txt]
+
+	var active_char_id: int = ctx.selected_character_id_p2 if (is_2p and _prepare_char_edit_slot == 1) else ctx.selected_character_id
+	if _prepare_view != null:
+		_prepare_view.apply_mode_state({
+			"mode_id": ctx.selected_game_mode,
+			"header_text": header_text,
+			"status_text": status_text,
+			"map_name": ctx.selected_map_name,
+			"is_2p": is_2p,
+			"char_edit_slot": _prepare_char_edit_slot,
+			"active_char_id": active_char_id,
+			"host_team": ctx.room_slot_teams[0] if not ctx.room_slot_teams.is_empty() else GameplayEnums.ETeamColor.TEAM_RED,
+			"ai_battle_tier": ctx.ai_battle_tier,
+			"pve_difficulty": ctx.pve_difficulty,
+			"practice_dummy_enabled": ctx.practice_dummy_enabled,
+			"slots": slot_entries,
+		})
 
 
-func _build_prepare_layout_pvp(stage: PrepareStage) -> void:
-	# Authentic Boom Online PvP Team Color Strip (8 classic team colors)
-	var team_bar := HBoxContainer.new()
-	team_bar.add_theme_constant_override("separation", 3)
-	_prepare_layout_host.add_child(team_bar)
-
-	var t_lbl := CACtrlLabel.new(7301, "Màu đội:")
-	t_lbl.apply_outline_style(11, Color(1.0, 0.96, 0.72), Color(0.05, 0.16, 0.36), 2)
-	team_bar.add_child(t_lbl)
-
-	var my_team: int = ctx.room_slot_teams[0]
-	for td: Dictionary in TEAM_DEFS:
-		var tid: int = int(td["id"])
-		var tcol: Color = td["color"] as Color
-		var is_sel: bool = (tid == my_team)
-		var tb := CACtrlButton.new(7310 + tid)
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.bind_sprite(null, [], Vector2.ZERO, ("★" if is_sel else "") + str(td["short"]), Vector2(44.0, 22.0), "card", false)
-		var brd: Color = Color(1.0, 0.94, 0.25) if is_sel else Color(0.08, 0.16, 0.30)
-		tb.add_theme_stylebox_override("normal", CAOrigUI.make_box(tcol, brd, 6, 2 if is_sel else 1, 2, 1, 1))
-		tb.add_theme_stylebox_override("hover", CAOrigUI.make_box(tcol.lightened(0.15), Color(1.0, 1.0, 1.0), 6, 2, 2, 1, 1))
-		tb.add_theme_stylebox_override("pressed", CAOrigUI.make_box(tcol.darkened(0.15), brd, 6, 2, 2, 1, 0))
-		tb.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-		tb.add_theme_font_size_override("font_size", 9)
-		tb.pressed.connect(func() -> void:
-			ctx.room_slot_teams[0] = tid
-			_refresh_prepare_screen(stage)
-		)
-		team_bar.add_child(tb)
-
-	# 2x4 Classic 8-Slot PvP Grid (aligned to 102x140 C++ slot cards)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	_prepare_layout_host.add_child(grid)
-
+func _on_prepare_char_selected(cid: int) -> void:
+	if ctx == null:
+		return
 	var is_2p: bool = ctx.is_two_player_mode()
-	var human_count: int = 2 if is_2p else 1
-	var has_spr: bool = (_prepare_bg_view != null and _prepare_bg_view.has_bg_sprite)
-	for slot_i in range(8):
-		var sd: Dictionary = stage.slots[slot_i]
-		var occupied: bool = bool(sd.get("occupied", false))
-		var is_p2_slot: bool = is_2p and slot_i == 1
-		var slot_team: int = int(sd.get("team", GameplayEnums.ETeamColor.TEAM_BLUE))
-		var td: Dictionary = _get_team_def(slot_team)
-		var team_col: Color = td["color"] as Color
-		var team_bg: Color = td["bg"] as Color
-
-		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(104.0, 138.0)
-		var bg_c: Color = Color(team_bg.r, team_bg.g, team_bg.b, 0.80 if has_spr else 1.0) if occupied else Color(0.84, 0.89, 0.94, 0.48 if has_spr else 0.72)
-		var brd_c: Color = team_col if occupied else Color(0.55, 0.65, 0.75)
-		card.add_theme_stylebox_override("panel", CAOrigUI.make_box(bg_c, brd_c, 8, 3 if (slot_i == 0 or is_p2_slot) else 2, 4, 3, 1))
-
-		var cvb := VBoxContainer.new()
-		cvb.alignment = BoxContainer.ALIGNMENT_CENTER
-		cvb.add_theme_constant_override("separation", 2)
-		card.add_child(cvb)
-
-		if slot_i == 0:
-			var badge := CACtrlLabel.new(7330 + slot_i, "P1 CHỦ PHÒNG (%s)" % str(td["short"]) if is_2p else "CHỦ PHÒNG (%s)" % str(td["short"]))
-			badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			badge.apply_body_style(9, team_col.darkened(0.15))
-			cvb.add_child(badge)
-		elif is_p2_slot:
-			var p2_t_btn := CACtrlButton.new(7340 + slot_i)
-			p2_t_btn.bind_sprite(null, [], Vector2.ZERO, "P2 • %s ↻" % str(td["short"]), Vector2(92.0, 18.0), "card", false)
-			p2_t_btn.add_theme_stylebox_override("normal", CAOrigUI.make_box(team_col, Color(1.0, 1.0, 1.0, 0.85), 5, 1, 3, 1, 0))
-			p2_t_btn.add_theme_stylebox_override("hover", CAOrigUI.make_box(team_col.lightened(0.12), Color(1.0, 1.0, 1.0), 5, 1, 3, 1, 0))
-			p2_t_btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-			p2_t_btn.add_theme_font_size_override("font_size", 9)
-			p2_t_btn.pressed.connect(func() -> void:
-				ctx.room_slot_teams[1] = _next_team_id(ctx.room_slot_teams[1])
-				_refresh_prepare_screen(stage)
-			)
-			cvb.add_child(p2_t_btn)
-		elif occupied:
-			var t_btn := CACtrlButton.new(7340 + slot_i)
-			var bot_num: int = slot_i - human_count + 1
-			t_btn.bind_sprite(null, [], Vector2.ZERO, "BOT %d • %s ↻" % [bot_num, str(td["short"])], Vector2(92.0, 18.0), "card", false)
-			t_btn.add_theme_stylebox_override("normal", CAOrigUI.make_box(team_col, Color(1.0, 1.0, 1.0, 0.8), 5, 1, 3, 1, 0))
-			t_btn.add_theme_stylebox_override("hover", CAOrigUI.make_box(team_col.lightened(0.12), Color(1.0, 1.0, 1.0), 5, 1, 3, 1, 0))
-			t_btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-			t_btn.add_theme_font_size_override("font_size", 9)
-			var captured_s: int = slot_i
-			t_btn.pressed.connect(func() -> void:
-				ctx.room_slot_teams[captured_s] = _next_team_id(ctx.room_slot_teams[captured_s])
-				_refresh_prepare_screen(stage)
-			)
-			cvb.add_child(t_btn)
-		else:
-			var badge := CACtrlLabel.new(7330 + slot_i, "Ô TRỐNG #%d" % (slot_i + 1))
-			badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			badge.apply_body_style(9, Color(0.32, 0.40, 0.50))
-			cvb.add_child(badge)
-
-		if occupied:
-			var cid: int = ctx.selected_character_id if slot_i == 0 else (ctx.selected_character_id_p2 if is_p2_slot else ((ctx.selected_character_id + slot_i) % CHAR_IDS.size()))
-			var cc := CenterContainer.new()
-			var slot_ld: Dictionary = ctx.get_active_cosmetic_loadout() if slot_i == 0 else (ctx.get_p2_cosmetic_loadout() if is_p2_slot else {})
-			cc.add_child(CAOrigUI.create_char_portrait(cid, catalog, Vector2(46.0, 46.0), slot_ld))
-			cvb.add_child(cc)
-
-			var n_lbl := CACtrlLabel.new(7350 + slot_i, ctx.player_name if slot_i == 0 else (ctx.player2_name if is_p2_slot else CAOrigUI.get_char_vn_name(cid)))
-			n_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			n_lbl.apply_body_style(10, CAOrigUI.COL_TEXT_NAVY)
-			cvb.add_child(n_lbl)
-
-			if slot_i == 0 or is_p2_slot:
-				var rdy := CACtrlLabel.new(7360 + slot_i, "★ P2 SẴN SÀNG" if is_p2_slot else "★ SẴN SÀNG")
-				rdy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				rdy.apply_body_style(9, Color(0.10, 0.46, 0.80) if is_p2_slot else Color(0.12, 0.56, 0.20))
-				cvb.add_child(rdy)
-			else:
-				var rem_btn := CACtrlButton.new(7370 + slot_i)
-				rem_btn.bind_sprite(null, [], Vector2.ZERO, "Đóng ô", Vector2(72.0, 20.0), "red", false)
-				rem_btn.add_theme_font_size_override("font_size", 9)
-				var target_cnt: int = maxi(slot_i - human_count, 0 if is_2p else 1)
-				rem_btn.pressed.connect(func() -> void:
-					ctx.room_bot_count = target_cnt
-					_refresh_prepare_screen(stage)
-				)
-				cvb.add_child(rem_btn)
-		else:
-			var add_btn := CACtrlButton.new(7380 + slot_i)
-			add_btn.bind_sprite(null, [], Vector2.ZERO, "+ Thêm Bot", Vector2(88.0, 46.0), "card", false)
-			var target_bots: int = slot_i - human_count + 1
-			add_btn.pressed.connect(func() -> void:
-				ctx.room_bot_count = clampi(target_bots, 0 if is_2p else 1, 8 - human_count)
-				_refresh_prepare_screen(stage)
-			)
-			cvb.add_child(add_btn)
-
-		grid.add_child(card)
-
-
-func _build_prepare_layout_pve(stage: PrepareStage) -> void:
-	# Authentic Boom Online Monster / Monster S2 / RPG Boss Showcase Banner + 4 Co-op Player Slots
-	var boss_title: String = "VUA GOLEM ĐÁ — SĂN QUÁI MÙA 1"
-	var boss_desc: String = "Tiêu diệt 2 Quái hộ vệ + Boss Golem giữa bản đồ để giành chiến thắng!"
-	var boss_accent: Color = Color(0.58, 0.16, 0.68)
-	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-		boss_title = "VUA CÁT SAND KING — QUÁI VẬT MÙA 2"
-		boss_desc = "Chế độ Mùa 2: Đánh bại Đội cận vệ Sa mạc & Boss Sand King!"
-		boss_accent = Color(0.76, 0.42, 0.08)
-	elif ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG:
-		boss_title = "ĐỘT KÍCH RPG — HẦM NGỤC BOSS"
-		boss_desc = "Dùng kỹ năng [Q] & phối hợp 4 người tiêu diệt quân đoàn RPG Raid!"
-		boss_accent = Color(0.16, 0.36, 0.72)
-
-	var boss_banner := PanelContainer.new()
-	boss_banner.custom_minimum_size = Vector2(0.0, 118.0)
-	boss_banner.add_theme_stylebox_override("panel", CAOrigUI.make_box(boss_accent.darkened(0.32), Color(1.0, 0.84, 0.25), 10, 2, 8, 6, 2))
-	_prepare_layout_host.add_child(boss_banner)
-
-	var b_vb := VBoxContainer.new()
-	b_vb.add_theme_constant_override("separation", 5)
-	boss_banner.add_child(b_vb)
-
-	var b_hdr := CACtrlLabel.new(7401, "☠  %s" % boss_title)
-	b_hdr.apply_outline_style(14, Color(1.0, 0.92, 0.32), Color(0.10, 0.04, 0.16), 2)
-	b_vb.add_child(b_hdr)
-
-	var b_sub := CACtrlLabel.new(7402, boss_desc)
-	b_sub.apply_body_style(11, Color(0.94, 0.97, 1.0), true)
-	b_vb.add_child(b_sub)
-
-	var diff_row := HBoxContainer.new()
-	diff_row.add_theme_constant_override("separation", 6)
-	b_vb.add_child(diff_row)
-
-	var dlbl := CACtrlLabel.new(7403, "Độ Khó:")
-	dlbl.apply_outline_style(11, Color(1.0, 0.96, 0.78), Color(0.10, 0.04, 0.16), 2)
-	diff_row.add_child(dlbl)
-
-	var diffs: Array[Dictionary] = [
-		{"id": 1, "label": "Dễ (x1.0)", "var": "green"},
-		{"id": 2, "label": "Thường (x1.5)", "var": "orange"},
-		{"id": 3, "label": "Khó (x2.0)", "var": "red"},
-	]
-	for df: Dictionary in diffs:
-		var did: int = int(df["id"])
-		var active: bool = (ctx.pve_difficulty == did)
-		var db := CACtrlButton.new(7410 + did)
-		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		db.bind_sprite(null, [], Vector2.ZERO, ("★ " if active else "") + str(df["label"]), Vector2(96.0, 24.0), "gold" if active else str(df["var"]), false)
-		db.pressed.connect(func() -> void:
-			ctx.pve_difficulty = did
-			_refresh_prepare_screen(stage)
-		)
-		diff_row.add_child(db)
-
-	var coop_lbl := CACtrlLabel.new(7404, "TỔ ĐỘI HỢP TÁC PvE (TỐI ĐA 4 Ô — CÙNG PHE ĐỎ)")
-	coop_lbl.apply_outline_style(11, Color(1.0, 0.95, 0.65), Color(0.05, 0.16, 0.36), 2)
-	_prepare_layout_host.add_child(coop_lbl)
-
-	# 1x4 Co-op Player Slots (authentic 4-player Boom Online Monster/RPG layout)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 4)
-	_prepare_layout_host.add_child(grid)
-
-	var is_2p: bool = ctx.is_two_player_mode()
-	var human_count: int = 2 if is_2p else 1
-	for slot_i in range(4):
-		var sd: Dictionary = stage.slots[slot_i]
-		var occupied: bool = bool(sd.get("occupied", false))
-		var is_p2_slot: bool = is_2p and slot_i == 1
-		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(104.0, 148.0)
-		var bg_c: Color = Color(1.0, 0.95, 0.88) if (slot_i == 0 or is_p2_slot) else (Color(0.99, 0.92, 0.91) if occupied else Color(0.84, 0.89, 0.94, 0.72))
-		var brd_c: Color = Color(0.95, 0.56, 0.10) if slot_i == 0 else (Color(0.14, 0.46, 0.88) if is_p2_slot else (Color(0.84, 0.24, 0.20) if occupied else Color(0.55, 0.65, 0.75)))
-		card.add_theme_stylebox_override("panel", CAOrigUI.make_box(bg_c, brd_c, 8, 2, 4, 4, 1))
-
-		var cvb := VBoxContainer.new()
-		cvb.alignment = BoxContainer.ALIGNMENT_CENTER
-		cvb.add_theme_constant_override("separation", 3)
-		card.add_child(cvb)
-
-		var badge := CACtrlLabel.new(7420 + slot_i)
-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if slot_i == 0:
-			badge.text = "ĐỘI TRƯỞNG (P1)"
-			badge.apply_body_style(9, Color(0.82, 0.22, 0.10))
-		elif is_p2_slot:
-			badge.text = "NGƯỜI CHƠI 2"
-			badge.apply_body_style(9, Color(0.10, 0.42, 0.84))
-		elif occupied:
-			badge.text = "ĐỒNG ĐỘI AI #%d" % (slot_i - human_count + 1)
-			badge.apply_body_style(9, Color(0.76, 0.18, 0.18))
-		else:
-			badge.text = "Ô TỔ ĐỘI #%d" % (slot_i + 1)
-			badge.apply_body_style(9, Color(0.42, 0.48, 0.56))
-		cvb.add_child(badge)
-
-		if occupied:
-			var cid: int = ctx.selected_character_id if slot_i == 0 else (ctx.selected_character_id_p2 if is_p2_slot else ((ctx.selected_character_id + slot_i) % CHAR_IDS.size()))
-			var cc := CenterContainer.new()
-			var slot_ld: Dictionary = ctx.get_active_cosmetic_loadout() if slot_i == 0 else (ctx.get_p2_cosmetic_loadout() if is_p2_slot else {})
-			cc.add_child(CAOrigUI.create_char_portrait(cid, catalog, Vector2(52.0, 52.0), slot_ld))
-			cvb.add_child(cc)
-
-			var n_lbl := CACtrlLabel.new(7430 + slot_i, ctx.player_name if slot_i == 0 else (ctx.player2_name if is_p2_slot else CAOrigUI.get_char_vn_name(cid)))
-			n_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			n_lbl.apply_body_style(10, CAOrigUI.COL_TEXT_NAVY)
-			cvb.add_child(n_lbl)
-
-			if slot_i == 0 or is_p2_slot:
-				var rdy := CACtrlLabel.new(7440 + slot_i, "★ P2 SẴN SÀNG" if is_p2_slot else "★ SẴN SÀNG")
-				rdy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				rdy.apply_body_style(9, Color(0.10, 0.46, 0.80) if is_p2_slot else Color(0.12, 0.56, 0.20))
-				cvb.add_child(rdy)
-			else:
-				var rem_btn := CACtrlButton.new(7450 + slot_i)
-				rem_btn.bind_sprite(null, [], Vector2.ZERO, "Đóng ô", Vector2(76.0, 22.0), "red", false)
-				var target_cnt: int = maxi(slot_i - human_count, 0)
-				rem_btn.pressed.connect(func() -> void:
-					ctx.room_bot_count = target_cnt
-					_refresh_prepare_screen(stage)
-				)
-				cvb.add_child(rem_btn)
-		else:
-			var add_btn := CACtrlButton.new(7460 + slot_i)
-			add_btn.bind_sprite(null, [], Vector2.ZERO, "+ Đồng đội AI", Vector2(88.0, 52.0), "card", false)
-			var target_allies: int = slot_i - human_count + 1
-			add_btn.pressed.connect(func() -> void:
-				ctx.room_bot_count = clampi(target_allies, 0, 4 - human_count)
-				_refresh_prepare_screen(stage)
-			)
-			cvb.add_child(add_btn)
-
-		grid.add_child(card)
-
-
-func _build_prepare_layout_ai_battle(stage: PrepareStage) -> void:
-	# Authentic Boom Online AI Battle: AI Level Bar (Lv.1-Lv.5) + 2 Side-by-Side Factions (Red vs Blue)
-	var tier_bar := HBoxContainer.new()
-	tier_bar.add_theme_constant_override("separation", 4)
-	_prepare_layout_host.add_child(tier_bar)
-
-	var tl := CACtrlLabel.new(7501, "Cấp độ Máy AI:")
-	tl.apply_outline_style(11, Color(1.0, 0.94, 0.62), Color(0.05, 0.16, 0.36), 2)
-	tier_bar.add_child(tl)
-
-	for lv in range(1, 6):
-		var cur_lv: int = lv
-		var is_sel: bool = (ctx.ai_battle_tier == lv)
-		var lb := CACtrlButton.new(7510 + lv)
-		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lb.bind_sprite(null, [], Vector2.ZERO, ("★ " if is_sel else "") + "Lv.%d" % lv, Vector2(54.0, 24.0), "gold" if is_sel else "blue", false)
-		lb.pressed.connect(func() -> void:
-			ctx.ai_battle_tier = cur_lv
-			_refresh_prepare_screen(stage)
-		)
-		tier_bar.add_child(lb)
-
-	var split := HBoxContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 5)
-	_prepare_layout_host.add_child(split)
-
-	# Left Faction: RED (Player + up to 3 Ally AI)
-	var red_box := PanelContainer.new()
-	red_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	red_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.98, 0.91, 0.90), Color(0.84, 0.22, 0.18), 8, 2, 5, 5, 1))
-	split.add_child(red_box)
-
-	var r_vb := VBoxContainer.new()
-	r_vb.add_theme_constant_override("separation", 3)
-	red_box.add_child(r_vb)
-
-	var r_hdr := CACtrlLabel.new(7502, "PHE NGƯỜI CHƠI (ĐỎ)")
-	r_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	r_hdr.apply_body_style(11, Color(0.76, 0.14, 0.12))
-	r_vb.add_child(r_hdr)
-
-	var red_grid := GridContainer.new()
-	red_grid.columns = 2
-	red_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	red_grid.add_theme_constant_override("h_separation", 4)
-	red_grid.add_theme_constant_override("v_separation", 4)
-	r_vb.add_child(red_grid)
-
-	var is_2p: bool = ctx.is_two_player_mode()
-	var human_count: int = 2 if is_2p else 1
-	for i in range(4):
-		var is_p2_slot: bool = is_2p and i == 1
-		var occ: bool = (i < human_count + ctx.ai_ally_count)
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size = Vector2(86.0, 102.0)
-		card.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(1.0, 0.97, 0.94) if occ else Color(0.92, 0.88, 0.88, 0.7), Color(0.14, 0.46, 0.88) if is_p2_slot else (Color(0.86, 0.24, 0.20) if occ else Color(0.68, 0.56, 0.56)), 6, 2, 3, 3, 1))
-		var cvb := VBoxContainer.new()
-		cvb.alignment = BoxContainer.ALIGNMENT_CENTER
-		cvb.add_theme_constant_override("separation", 2)
-		card.add_child(cvb)
-		if occ:
-			var cid: int = ctx.selected_character_id if i == 0 else (ctx.selected_character_id_p2 if is_p2_slot else ((ctx.selected_character_id + i) % CHAR_IDS.size()))
-			var cc := CenterContainer.new()
-			var slot_ld: Dictionary = ctx.get_active_cosmetic_loadout() if i == 0 else (ctx.get_p2_cosmetic_loadout() if is_p2_slot else {})
-			cc.add_child(CAOrigUI.create_char_portrait(cid, catalog, Vector2(38.0, 38.0), slot_ld))
-			cvb.add_child(cc)
-			var nl := CACtrlLabel.new(7520 + i, ctx.player_name if i == 0 else (ctx.player2_name if is_p2_slot else ("Đồng đội %d" % (i - human_count + 1))))
-			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			nl.apply_body_style(9, CAOrigUI.COL_TEXT_NAVY)
-			cvb.add_child(nl)
-			if i == 0 or is_p2_slot:
-				var rl := CACtrlLabel.new(7530 + i, "★ P2 (NGƯỜI)" if is_p2_slot else "★ P1 (BẠN)")
-				rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				rl.apply_body_style(9, Color(0.10, 0.46, 0.80) if is_p2_slot else Color(0.12, 0.56, 0.20))
-				cvb.add_child(rl)
-			else:
-				var rb := CACtrlButton.new(7540 + i)
-				rb.bind_sprite(null, [], Vector2.ZERO, "Bỏ", Vector2(54.0, 18.0), "red", false)
-				rb.add_theme_font_size_override("font_size", 9)
-				var new_allies: int = maxi(i - human_count, 0)
-				rb.pressed.connect(func() -> void:
-					ctx.ai_ally_count = new_allies
-					_refresh_prepare_screen(stage)
-				)
-				cvb.add_child(rb)
-		else:
-			var ab := CACtrlButton.new(7550 + i)
-			ab.bind_sprite(null, [], Vector2.ZERO, "+ Đồng đội", Vector2(74.0, 38.0), "card", false)
-			ab.add_theme_font_size_override("font_size", 9)
-			var set_allies: int = i - human_count + 1
-			ab.pressed.connect(func() -> void:
-				ctx.ai_ally_count = clampi(set_allies, 0, 4 - human_count)
-				_refresh_prepare_screen(stage)
-			)
-			cvb.add_child(ab)
-		red_grid.add_child(card)
-
-	# Center VS emblem
-	var vs_cc := CenterContainer.new()
-	vs_cc.custom_minimum_size = Vector2(32.0, 0.0)
-	var vs_badge := PanelContainer.new()
-	vs_badge.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.98, 0.72, 0.10), Color(0.54, 0.24, 0.0), 14, 2, 5, 5, 2))
-	var vs_lbl := CACtrlLabel.new(7503, "VS")
-	vs_lbl.apply_outline_style(13, Color(1.0, 1.0, 1.0), Color(0.54, 0.24, 0.0), 2)
-	vs_badge.add_child(vs_lbl)
-	vs_cc.add_child(vs_badge)
-	split.add_child(vs_cc)
-
-	# Right Faction: BLUE (1 to 4 Enemy AI Squad)
-	var blue_box := PanelContainer.new()
-	blue_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	blue_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.89, 0.95, 1.0), Color(0.14, 0.46, 0.88), 8, 2, 5, 5, 1))
-	split.add_child(blue_box)
-
-	var b_vb := VBoxContainer.new()
-	b_vb.add_theme_constant_override("separation", 3)
-	blue_box.add_child(b_vb)
-
-	var b_hdr := CACtrlLabel.new(7504, "PHE MÁY AI (Lv.%d — %s)" % [ctx.ai_battle_tier, CharacterCatalog.get_ai_battle_tier_label(ctx.ai_battle_tier)])
-	b_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b_hdr.apply_body_style(11, Color(0.08, 0.34, 0.76))
-	b_vb.add_child(b_hdr)
-
-	var blue_grid := GridContainer.new()
-	blue_grid.columns = 2
-	blue_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	blue_grid.add_theme_constant_override("h_separation", 4)
-	blue_grid.add_theme_constant_override("v_separation", 4)
-	b_vb.add_child(blue_grid)
-
-	for i in range(4):
-		var occ: bool = (i < ctx.ai_enemy_count)
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size = Vector2(86.0, 102.0)
-		card.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.94, 0.98, 1.0) if occ else Color(0.86, 0.90, 0.95, 0.7), Color(0.14, 0.48, 0.88) if occ else Color(0.55, 0.65, 0.75), 6, 2, 3, 3, 1))
-		var cvb := VBoxContainer.new()
-		cvb.alignment = BoxContainer.ALIGNMENT_CENTER
-		cvb.add_theme_constant_override("separation", 2)
-		card.add_child(cvb)
-		if occ:
-			var cid: int = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, i)
-			var cc := CenterContainer.new()
-			cc.add_child(CAOrigUI.create_char_portrait(cid, catalog, Vector2(38.0, 38.0)))
-			cvb.add_child(cc)
-			var name_parts: PackedStringArray = CAOrigUI.get_char_vn_name(cid).split("·")
-			var short_ai_name: String = name_parts[name_parts.size() - 1].strip_edges().left(10) if name_parts.size() > 0 else ""
-			var nl := CACtrlLabel.new(7560 + i, "%s (%s)" % [CharacterCatalog.get_char_code(cid), short_ai_name])
-			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			nl.apply_body_style(9, CAOrigUI.COL_TEXT_NAVY)
-			cvb.add_child(nl)
-			if i == 0:
-				var rl := CACtrlLabel.new(7570 + i, "ĐỘI TRƯỞNG AI")
-				rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				rl.apply_body_style(9, Color(0.08, 0.36, 0.78))
-				cvb.add_child(rl)
-			else:
-				var rb := CACtrlButton.new(7580 + i)
-				rb.bind_sprite(null, [], Vector2.ZERO, "Giảm AI", Vector2(62.0, 18.0), "red", false)
-				rb.add_theme_font_size_override("font_size", 9)
-				var new_enemies: int = maxi(i, 1)
-				rb.pressed.connect(func() -> void:
-					ctx.ai_enemy_count = new_enemies
-					_refresh_prepare_screen(stage)
-				)
-				cvb.add_child(rb)
-		else:
-			var ab := CACtrlButton.new(7590 + i)
-			ab.bind_sprite(null, [], Vector2.ZERO, "+ Thêm AI", Vector2(74.0, 38.0), "card", false)
-			ab.add_theme_font_size_override("font_size", 9)
-			var set_enemies: int = i + 1
-			ab.pressed.connect(func() -> void:
-				ctx.ai_enemy_count = clampi(set_enemies, 1, 4)
-				_refresh_prepare_screen(stage)
-			)
-			cvb.add_child(ab)
-		blue_grid.add_child(card)
-
-
-func _build_prepare_layout_practice(stage: PrepareStage) -> void:
-	# Authentic Boom Online Practice Room: Solo Player Card + Practice Drill Guide
-	var split := HBoxContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 8)
-	_prepare_layout_host.add_child(split)
-
-	var left_card := PanelContainer.new()
-	left_card.custom_minimum_size = Vector2(186.0, 0.0)
-	left_card.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.99, 0.96, 0.86), Color(0.95, 0.58, 0.12), 10, 2, 8, 8, 2))
-	split.add_child(left_card)
-
-	var lvb := VBoxContainer.new()
-	lvb.alignment = BoxContainer.ALIGNMENT_CENTER
-	lvb.add_theme_constant_override("separation", 6)
-	left_card.add_child(lvb)
-
-	var is_2p: bool = ctx.is_two_player_mode()
-	var l_badge := CACtrlLabel.new(7601, "PHÒNG TẬP 2P (CÙNG MÁY)" if is_2p else "PHÒNG TẬP CÁ NHÂN")
-	l_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l_badge.apply_body_style(10, Color(0.80, 0.28, 0.06))
-	lvb.add_child(l_badge)
-
-	var cc := CenterContainer.new()
-	if is_2p:
-		var p_row := HBoxContainer.new()
-		p_row.add_theme_constant_override("separation", 8)
-		p_row.add_child(CAOrigUI.create_char_portrait(ctx.selected_character_id, catalog, Vector2(58.0, 58.0), ctx.get_active_cosmetic_loadout()))
-		p_row.add_child(CAOrigUI.create_char_portrait(ctx.selected_character_id_p2, catalog, Vector2(58.0, 58.0), ctx.get_p2_cosmetic_loadout()))
-		cc.add_child(p_row)
+	if is_2p and _prepare_char_edit_slot == 1:
+		ctx.selected_character_id_p2 = cid
 	else:
-		cc.add_child(CAOrigUI.create_char_portrait(ctx.selected_character_id, catalog, Vector2(74.0, 74.0), ctx.get_active_cosmetic_loadout()))
-	lvb.add_child(cc)
+		ctx.selected_character_id = cid
+		if ctx.avatar_context != null and ctx.avatar_context.avatar_data != null:
+			ctx.avatar_context.avatar_data.char_id = cid
+		if ctx.profile_mgr != null:
+			ctx.profile_mgr.preferred_character_id = cid
+	if router != null and router.current_stage is PrepareStage:
+		_refresh_prepare_screen(router.current_stage as PrepareStage)
 
-	var nl := CACtrlLabel.new(7602)
-	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if is_2p:
-		nl.text = "P1: %s\nP2: %s" % [ctx.player_name, ctx.player2_name]
-	else:
-		nl.text = "%s (%s)" % [ctx.player_name, CAOrigUI.get_char_vn_name(ctx.selected_character_id)]
-	nl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
-	lvb.add_child(nl)
 
-	var gear := CACtrlLabel.new(7603)
-	gear.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gear.text = "Trang bị sẵn (mỗi người):\n3 Bóng • 3 Tia • 3 Kim • Sâm • Phi tiêu" if is_2p else "Trang bị sẵn:\n3 Bóng nước • 3 Tia • 3 Kim"
-	gear.apply_body_style(10, Color(0.14, 0.46, 0.22), true)
-	lvb.add_child(gear)
+func _on_prepare_char_random() -> void:
+	if ctx == null or CHAR_IDS.is_empty():
+		return
+	var seed_i: int = (router.total_ticks if router != null else 0) + Time.get_ticks_msec()
+	var pick: int = CHAR_IDS[abs(seed_i) % CHAR_IDS.size()]
+	_on_prepare_char_selected(pick)
 
-	if not is_2p:
-		var btn_dummy := CACtrlButton.new(7604)
-		btn_dummy.bind_sprite(null, [], Vector2.ZERO, "Bot bia tập: BẬT (1 Bot)" if ctx.practice_dummy_enabled else "Bot bia tập: TẮT (Solo)", Vector2(160.0, 26.0), "green" if ctx.practice_dummy_enabled else "blue", false)
-		btn_dummy.pressed.connect(func() -> void:
+
+func _on_prepare_slot_clicked(slot_idx: int) -> void:
+	if ctx == null or router == null or not (router.current_stage is PrepareStage):
+		return
+	var stage: PrepareStage = router.current_stage as PrepareStage
+	var layout: int = PrepareStage.get_layout_for_mode(ctx.selected_game_mode)
+	var is_2p: bool = ctx.is_two_player_mode()
+	var human_count: int = 2 if is_2p else 1
+	var occupied: bool = (slot_idx >= 0 and slot_idx < stage.slots.size() and bool(stage.slots[slot_idx].get("occupied", false)))
+	if not occupied:
+		_on_prepare_slot_toggle(slot_idx)
+		return
+	if layout == PrepareStage.LAYOUT_PVP_8 and slot_idx >= 1:
+		_on_prepare_slot_team_cycle(slot_idx)
+	elif layout == PrepareStage.LAYOUT_PRACTICE and slot_idx == 1 and not is_2p:
+		ctx.practice_dummy_enabled = not ctx.practice_dummy_enabled
+		_refresh_prepare_screen(stage)
+	elif slot_idx >= human_count:
+		_on_prepare_slot_toggle(slot_idx)
+
+
+func _on_prepare_slot_toggle(slot_idx: int) -> void:
+	if ctx == null or router == null or not (router.current_stage is PrepareStage):
+		return
+	var stage: PrepareStage = router.current_stage as PrepareStage
+	var layout: int = PrepareStage.get_layout_for_mode(ctx.selected_game_mode)
+	var is_2p: bool = ctx.is_two_player_mode()
+	var human_count: int = 2 if is_2p else 1
+	var occupied: bool = (slot_idx >= 0 and slot_idx < stage.slots.size() and bool(stage.slots[slot_idx].get("occupied", false)))
+
+	if layout == PrepareStage.LAYOUT_AI_BATTLE:
+		if slot_idx >= 4:
+			var e_idx: int = slot_idx - 4
+			if occupied:
+				ctx.ai_enemy_count = maxi(e_idx, 1)
+			else:
+				ctx.ai_enemy_count = clampi(e_idx + 1, 1, 4)
+		elif slot_idx >= human_count:
+			if occupied:
+				ctx.ai_ally_count = maxi(slot_idx - human_count, 0)
+			else:
+				ctx.ai_ally_count = clampi(slot_idx - human_count + 1, 0, 4 - human_count)
+	elif layout == PrepareStage.LAYOUT_PVE_4:
+		if slot_idx >= human_count and slot_idx < 4:
+			if occupied:
+				ctx.room_bot_count = maxi(slot_idx - human_count, 0)
+			else:
+				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0, 4 - human_count)
+	elif layout == PrepareStage.LAYOUT_HIDDEN_CATCH:
+		if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH and slot_idx >= human_count and slot_idx < 4:
+			if occupied:
+				ctx.room_bot_count = maxi(slot_idx - human_count, 0)
+			else:
+				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0, 4 - human_count)
+	elif layout == PrepareStage.LAYOUT_PRACTICE:
+		if slot_idx == 1 and not is_2p:
 			ctx.practice_dummy_enabled = not ctx.practice_dummy_enabled
-			_refresh_prepare_screen(stage)
-		)
-		lvb.add_child(btn_dummy)
-
-	var guide_card := PanelContainer.new()
-	guide_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(guide_card)
-	split.add_child(guide_card)
-
-	var gvb := VBoxContainer.new()
-	gvb.add_theme_constant_override("separation", 5)
-	guide_card.add_child(gvb)
-
-	var ghdr := CACtrlLabel.new(7605, "MỤC TIÊU & PHÍM TẮT TẬP LUYỆN")
-	ghdr.apply_body_style(12, Color(0.08, 0.34, 0.72))
-	gvb.add_child(ghdr)
-
-	var gbody := CACtrlLabel.new(7606)
-	gbody.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if is_2p:
-		gbody.text = "• P1: [W/A/S/D] đi • [Space / LShift] đặt bóng • [E / LCtrl] Kim/Đồ • [1~6] Túi đồ • [Q] Skill\n• P2: [↑↓←→] đi • [Enter / RShift / NP0] đặt bóng • [/ / RCtrl] Kim/Đồ • [7~= / NP1~6] Túi đồ\n• [F5]: Chơi lại ngay  |  [F6]: Đổi bản đồ  |  [ESC]: Về phòng\n\nMẹo 2P: Cả hai đều có đủ Bóng, Kim, Nhân Sâm, Bàn nhảy, Phi tiêu, Bẫy & Bom điều khiển để tập luyện!"
 	else:
-		gbody.text = "• [WASD / Mũi tên]: Di chuyển lướt góc 40×40px chuẩn gốc\n• [Space]: Đặt bóng nước phá thùng & ăn vật phẩm\n• [E / Shift / Ctrl]: Dùng Kim tự thoát & vật phẩm chủ động • [1~6] Túi đồ\n• [Q]: Kích hoạt kỹ năng né đòn / miễn nhiễm\n• [R / F5]: Chơi lại ngay lập tức  |  [M / F6]: Đổi bản đồ nhanh\n\nMẹo: Tắt 'Bot bia tập' nếu muốn luyện tập đặt bóng tự do 1 mình không giới hạn!"
-	gbody.apply_body_style(10 if is_2p else 11, CAOrigUI.COL_TEXT_NAVY, true)
-	gvb.add_child(gbody)
+		if slot_idx >= human_count:
+			if occupied:
+				ctx.room_bot_count = maxi(slot_idx - human_count, 0 if is_2p else 1)
+			else:
+				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0 if is_2p else 1, 8 - human_count)
+	_refresh_prepare_screen(stage)
+
+
+func _on_prepare_slot_team_cycle(slot_idx: int) -> void:
+	if ctx == null or slot_idx < 0 or slot_idx >= ctx.room_slot_teams.size():
+		return
+	var layout: int = PrepareStage.get_layout_for_mode(ctx.selected_game_mode)
+	if layout != PrepareStage.LAYOUT_PVP_8:
+		return
+	ctx.room_slot_teams[slot_idx] = _next_team_id(ctx.room_slot_teams[slot_idx])
+	if router != null and router.current_stage is PrepareStage:
+		_refresh_prepare_screen(router.current_stage as PrepareStage)
+
+
+func _on_prepare_view_chat_sent(_ch: int, _target: String, msg: String) -> void:
+	if ctx == null or _prepare_view == null:
+		return
+	var clean: String = msg.strip_edges()
+	if clean.is_empty():
+		return
+	var parsed: Dictionary = ctx.chat_cmd.parse(clean)
+	if int(parsed.get("command", ChatCommand.CMD_NONE)) != ChatCommand.CMD_NONE:
+		_prepare_view.append_chat("Lệnh", str(parsed.get("arg", clean)), CACtrlMsgView.EMsgKind.MSG_SYSTEM)
+	else:
+		_prepare_view.append_chat(ctx.player_name, clean, CACtrlMsgView.EMsgKind.MSG_NORMAL)
+		ctx.guild_msg_mgr.push_message(ctx.player_name, clean, router.total_ticks if router != null else 0)
 
 
 func _refresh_hidden_catch_screen(stage: HiddenCatchGameStage) -> void:
@@ -1983,10 +1449,13 @@ func _populate_map_theme_filter() -> void:
 func _open_map_modal() -> void:
 	if _map_modal_backdrop == null:
 		return
+	var cur_mode: int = ctx.selected_game_mode if ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
+	if ctx != null:
+		ctx.emit_ui_sound("Bt_c_Pop")
 	_map_modal_backdrop.visible = true
 	if _map_dlg_view != null:
 		_map_dlg_view.set_map_catalog(available_maps)
-		_map_dlg_view.open_dialog(ctx.selected_map_name if ctx != null else "")
+		_map_dlg_view.open_dialog(ctx.selected_map_name if ctx != null else "", cur_mode)
 	if ctx != null and ctx.window_man != null:
 		_map_uidialog = ctx.map_select_dlg if ctx.map_select_dlg != null else UIDialog.new()
 		_map_uidialog.create({"id": 5001}, true)
@@ -2012,13 +1481,20 @@ func _confirm_map_modal() -> void:
 
 
 func _open_create_modal() -> void:
+	if ctx != null and ctx.channel_cache != null and ctx.channel_cache.selected_channel_id >= 901 and _lobby_util_dlg != null:
+		_lobby_util_dlg.open_create_hidden_catch(false)
+		return
 	if _create_modal_backdrop == null:
 		return
 	if ctx != null and _create_title_edit != null:
 		_create_title_edit.text = "Phòng của %s" % ctx.player_name
 	if _create_password_edit != null:
 		_create_password_edit.text = ""
-	_update_create_layout_preview()
+		_create_password_edit.editable = (_create_pwd_toggle != null and _create_pwd_toggle.checked)
+	if ctx != null:
+		_select_create_mode(ctx.selected_game_mode)
+	else:
+		_update_create_layout_preview()
 	_create_modal_backdrop.visible = true
 	if ctx != null and ctx.window_man != null:
 		_create_uidialog = CreateDlgRenew.new()
@@ -2040,12 +1516,13 @@ func _confirm_create_room() -> void:
 	var title: String = _create_title_edit.text.strip_edges() if _create_title_edit != null else "Phòng Mới"
 	if title.is_empty():
 		title = "Phòng của %s" % ctx.player_name
-	var pwd: String = _create_password_edit.text if _create_password_edit != null else ""
-	var mode_idx: int = _create_mode_opt.selected if _create_mode_opt != null else 0
-	var chosen_mode: int = ctx.selected_game_mode
-	if mode_idx >= 0 and mode_idx < MODE_OPTIONS.size():
-		chosen_mode = int(MODE_OPTIONS[mode_idx]["id"])
-		ctx.selected_game_mode = chosen_mode
+	var pwd: String = _create_password_edit.text if (_create_password_edit != null and _create_pwd_toggle != null and _create_pwd_toggle.checked) else ""
+	var chosen_mode: int = _create_selected_mode
+	ctx.emit_ui_sound("Bt_c_Success")
+	ctx.selected_game_mode = chosen_mode
+	var def_map: String = CAOrigUI.get_default_map_for_mode(chosen_mode, available_maps)
+	if not def_map.is_empty():
+		ctx.selected_map_name = def_map
 	if _create_uidialog is CreateDlgRenew:
 		(_create_uidialog as CreateDlgRenew).configure(title, chosen_mode, -1, pwd)
 		(_create_uidialog as CreateDlgRenew).confirm_create()
@@ -2147,10 +1624,20 @@ func _join_room_preset(idx: int) -> void:
 
 
 func _on_practice_pressed() -> void:
+	if _lobby_util_dlg != null and not _lobby_util_dlg.should_skip_practice_prompt():
+		_lobby_util_dlg.open_practice_dialog()
+		return
+	_launch_practice_room()
+
+
+func _launch_practice_room(cfg: Dictionary = {}) -> void:
 	if router == null or ctx == null:
 		return
 	ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_PRACTICE
-	ctx.room_bot_count = 1
+	ctx.room_bot_count = maxi(1, int(cfg.get("bot_count", 1)))
+	var map_name: String = str(cfg.get("map_name", ""))
+	if not map_name.is_empty() and available_maps.has(map_name):
+		ctx.selected_map_name = map_name
 	var st: Stage = router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
 	var ps: PrepareStage = st as PrepareStage
 	if ps != null:
@@ -2188,20 +1675,31 @@ func _on_send_chat_pressed(input_edit: LineEdit, log_lbl: Label) -> void:
 func _on_random_map_pressed() -> void:
 	if ctx == null or available_maps.is_empty():
 		return
+	var cur_ps: PrepareStage = router.current_stage as PrepareStage if (router != null and router.current_stage is PrepareStage) else null
+	_sync_mode_map_catalog(cur_ps)
 	var seed_i: int = (router.total_ticks if router != null else 0) + Time.get_ticks_msec()
 	var chosen: String = ctx.map_select_dlg.select_random(seed_i)
 	if not chosen.is_empty():
 		ctx.selected_map_name = chosen
-		if router != null and router.current_stage is PrepareStage:
-			(router.current_stage as PrepareStage).apply_map_selection(chosen)
-			_refresh_prepare_screen(router.current_stage as PrepareStage)
+		if cur_ps != null:
+			cur_ps.apply_map_selection(chosen)
+			_refresh_prepare_screen(cur_ps)
 		stage_action_toast.emit("Bản đồ ngẫu nhiên: %s" % chosen)
 
 
 func _on_mode_selected(index: int) -> void:
 	if ctx == null or index < 0 or index >= MODE_OPTIONS.size():
 		return
-	ctx.selected_game_mode = int(MODE_OPTIONS[index]["id"])
+	_on_mode_selected_by_id(int(MODE_OPTIONS[index]["id"]))
+
+
+func _on_mode_selected_by_id(mode_id: int) -> void:
+	if ctx == null:
+		return
+	ctx.selected_game_mode = mode_id
+	var mode_maps: Array[String] = CAOrigUI.get_maps_for_mode(mode_id, available_maps, true)
+	if not mode_maps.is_empty() and not mode_maps.has(ctx.selected_map_name):
+		ctx.selected_map_name = CAOrigUI.get_default_map_for_mode(mode_id, available_maps)
 	if router != null and router.current_stage is PrepareStage:
 		_refresh_prepare_screen(router.current_stage as PrepareStage)
 
@@ -2374,6 +1872,8 @@ func _build_feature_modal_hub() -> void:
 	_social_dlg.speaker_broadcasted.connect(func(msg: String) -> void:
 		if _lobby_view != null:
 			_lobby_view.append_chat("LOA", msg, CACtrlMsgView.EMsgKind.MSG_SYSTEM)
+		if _prepare_view != null:
+			_prepare_view.append_chat("LOA", msg, CACtrlMsgView.EMsgKind.MSG_SYSTEM)
 		if _fx_overlay != null:
 			_fx_overlay.spawn_banner("[LOA] " + msg)
 	)
@@ -2457,6 +1957,39 @@ func _build_feature_modal_hub() -> void:
 	_utility_dlg.dialog_closed.connect(_sync_scrim_visibility)
 	_register_hub_dialog(_utility_dlg)
 
+	# Part 1 Lobby Utility Dialogs (transparent overlay over Lobby stage — no ColorRect scrim)
+	_lobby_util_dlg = LobbyUtilityDialogs.new()
+	_lobby_util_dlg.ignored_users_changed.connect(func(users: Array[String]) -> void:
+		if _lobby_view != null:
+			_lobby_view.set_ignored_users(users)
+	)
+	_lobby_util_dlg.user_action_chosen.connect(func(slot_idx: int, _act: String, target_name: String) -> void:
+		if slot_idx == 0:
+			if _lobby_view != null:
+				_lobby_view.start_whisper_to(target_name)
+		elif slot_idx == 1:
+			if _lobby_util_dlg != null:
+				_lobby_util_dlg.open_chat_ignore(target_name)
+	)
+	_lobby_util_dlg.hidden_catch_confirmed.connect(func(cfg: Dictionary) -> void:
+		if ctx != null:
+			ctx.selected_game_mode = int(cfg.get("game_mode", GameplayEnums.EGameMode.MODE_HIDDEN_CATCH))
+		if router != null:
+			router.enter_stage(StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME)
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("Phòng Tìm Điểm Khác: %s" % str(cfg.get("title", "")))
+	)
+	_lobby_util_dlg.practice_confirmed.connect(func(cfg: Dictionary) -> void:
+		_launch_practice_room(cfg)
+	)
+	_lobby_util_dlg.present_reward_claimed.connect(func(amount: int, reward_label: String) -> void:
+		if _fx_overlay != null:
+			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 260.0), "+%d EXP (%s)" % [amount, reward_label])
+		if router != null and router.current_stage is LobbyStage:
+			_refresh_lobby_screen(router.current_stage as LobbyStage)
+	)
+	add_child(_lobby_util_dlg)
+
 
 func _register_hub_dialog(dlg: Control) -> void:
 	dlg.visible = false
@@ -2503,3 +2036,161 @@ func _bind_feature_modal_hub() -> void:
 		_profile_party_dlg.bind_context(ctx, img_lib)
 	if _utility_dlg != null:
 		_utility_dlg.bind_context(ctx, img_lib)
+	if _lobby_util_dlg != null:
+		_lobby_util_dlg.bind_context(ctx, img_lib)
+
+
+class _CreateDlgOverlay:
+	extends Control
+
+	var _owner: StageFlowUI = null
+
+	func _init(p_owner: StageFlowUI) -> void:
+		_owner = p_owner
+		position = Vector2.ZERO
+		size = Vector2(650.0, 436.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 2
+
+	func _draw() -> void:
+		if _owner == null:
+			return
+		var panel: CAUIPanel = _owner._create_modal_panel
+		if panel != null:
+			size = panel.size
+
+		var sel_mode: int = _owner._create_selected_mode
+		var is_mon: bool = StageFlowUI._is_create_monster_layout(sel_mode)
+		var is_priv: bool = (_owner._create_pwd_toggle != null and _owner._create_pwd_toggle.checked)
+
+		# 1. Password box sprite: Dlg_Password (376, 327) vs Dlg_Password_Mode (469, 327)
+		if is_priv:
+			var pwd_res: CAImageResource = _owner._create_pwd_mode_bg_res if is_mon else _owner._create_pwd_bg_res
+			if pwd_res == null or not pwd_res.is_valid():
+				pwd_res = _owner._create_pwd_bg_res
+			if pwd_res != null and pwd_res.is_valid():
+				var ptex: Texture2D = pwd_res.get_frame_texture(0)
+				if ptex != null:
+					var px: float = 469.0 if is_mon else 376.0
+					draw_texture_rect(ptex, Rect2(Vector2(px, 327.0), ptex.get_size()), false)
+
+		# 2. Mode previews: New_Big* & New_SmallG + New_Small*
+		var big_res: CAImageResource = _owner._create_preview_big_res.get(sel_mode, null) as CAImageResource
+		if big_res != null and big_res.is_valid():
+			var btex: Texture2D = big_res.get_frame_texture(0)
+			if btex != null:
+				var bsz: Vector2 = btex.get_size()
+				var bx: float = roundf((256.0 if is_mon else 198.0) + maxf(0.0, (340.0 - bsz.x) * 0.5))
+				var by: float = roundf(118.0 + maxf(0.0, (146.0 - bsz.y) * 0.5))
+				draw_texture_rect(btex, Rect2(Vector2(bx, by), bsz), false)
+
+		var small_res: CAImageResource = _owner._create_preview_small_res.get(sel_mode, null) as CAImageResource
+		if small_res != null and small_res.is_valid():
+			var stex: Texture2D = small_res.get_frame_texture(0)
+			if stex != null:
+				var ssz: Vector2 = stex.get_size()
+				var sx: float = roundf(35.0 + maxf(0.0, (155.0 - ssz.x) * 0.5))
+				var sy: float = roundf(118.0 + maxf(0.0, (146.0 - ssz.y) * 0.5))
+				if _owner._create_small_shadow_res != null and _owner._create_small_shadow_res.is_valid():
+					var gframe: int = 1 if _owner._create_small_shadow_res.get_frame_count() > 1 else 0
+					var gtex: Texture2D = _owner._create_small_shadow_res.get_frame_texture(gframe)
+					if gtex != null:
+						draw_texture_rect(gtex, Rect2(Vector2(sx, sy), gtex.get_size()), false, Color(1.0, 1.0, 1.0, 60.0 / 255.0))
+				draw_texture_rect(stex, Rect2(Vector2(sx, sy), ssz), false)
+
+		# 3. Gametype_On glow around selected mode button (x-2, y-2) matching sub_61833F
+		if _owner._create_gametype_on_res != null and _owner._create_gametype_on_res.is_valid():
+			var on_tex: Texture2D = _owner._create_gametype_on_res.get_frame_texture(0)
+			if on_tex != null:
+				for mi: int in range(mini(_owner._create_mode_btns.size(), StageFlowUI.CREATE_MODE_DEFS.size())):
+					if int(StageFlowUI.CREATE_MODE_DEFS[mi]["id"]) == sel_mode:
+						var mbtn: CACtrlButton = _owner._create_mode_btns[mi]
+						if mbtn != null:
+							draw_texture_rect(on_tex, Rect2(mbtn.position - Vector2(2.0, 2.0), on_tex.get_size()), false)
+						break
+
+		var font: Font = ThemeDB.fallback_font
+		if font == null:
+			return
+
+		# 4. Right column sub-mode icons (Gametype_bt_Survival/Captain/Hedgehog/TimeBomb) + text labels (sub_61833F)
+		for ri: int in range(4):
+			var btn_idx: int = 10 + ri
+			if btn_idx >= _owner._create_mode_btns.size() or btn_idx >= StageFlowUI.CREATE_MODE_DEFS.size():
+				continue
+			var rbtn: CACtrlButton = _owner._create_mode_btns[btn_idx]
+			if rbtn == null:
+				continue
+			var rdef: Dictionary = StageFlowUI.CREATE_MODE_DEFS[btn_idx]
+			var rmode_id: int = int(rdef["id"])
+			var is_rsel: bool = (rmode_id == sel_mode)
+			var is_rhov: bool = rbtn.is_hovered()
+			var ico_res: CAImageResource = _owner._create_right_icon_res[ri] if ri < _owner._create_right_icon_res.size() else null
+			var has_ico: bool = (ico_res != null and ico_res.is_valid())
+			if has_ico:
+				var fcount: int = ico_res.get_frame_count()
+				var ico_frame: int = 0
+				if rbtn.disabled:
+					ico_frame = mini(2, fcount - 1)
+				elif is_rsel or is_rhov:
+					ico_frame = mini(3, fcount - 1)
+				var itex: Texture2D = ico_res.get_frame_texture(ico_frame)
+				if itex != null:
+					draw_texture_rect(itex, Rect2(Vector2(rbtn.position.x + 5.0, rbtn.position.y), itex.get_size()), false)
+			if rbtn.has_orig_sprite or has_ico:
+				var c_txt: Color = Color(1.0, 219.0 / 255.0, 0.0) if (is_rsel or is_rhov) else Color(159.0 / 255.0, 246.0 / 255.0, 1.0)
+				var c_out: Color = Color(0.0, 48.0 / 255.0, 90.0 / 255.0) if (is_rsel or is_rhov) else Color(0.0, 98.0 / 255.0, 179.0 / 255.0)
+				var rlbl: String = str(rdef.get("short", rdef.get("label", "")))
+				draw_string_outline(font, Vector2(rbtn.position.x + 33.0, rbtn.position.y + 19.0), rlbl, HORIZONTAL_ALIGNMENT_LEFT, 76.0, 10, 2, c_out)
+				draw_string(font, Vector2(rbtn.position.x + 33.0, rbtn.position.y + 19.0), rlbl, HORIZONTAL_ALIGNMENT_LEFT, 76.0, 10, c_txt)
+
+		var col_main := Color(119.0 / 255.0, 236.0 / 255.0, 1.0)
+		var col_out := Color(0.0, 86.0 / 255.0, 161.0 / 255.0)
+		var col_pwd := col_main if is_priv else Color(14.0 / 255.0, 128.0 / 255.0, 218.0 / 255.0)
+
+		var has_bg: bool = (panel != null and panel.bg_image != null and panel.bg_image.is_valid())
+		if not has_bg:
+			var dlg_hdr: String = "TẠO PHÒNG MỚI"
+			draw_string_outline(font, Vector2(35.0, 44.0), dlg_hdr, HORIZONTAL_ALIGNMENT_CENTER, 580.0, 14, 3, col_out)
+			draw_string(font, Vector2(35.0, 44.0), dlg_hdr, HORIZONTAL_ALIGNMENT_CENTER, 580.0, 14, Color(1.0, 0.94, 0.45))
+
+		# 5. Row headers & LB_Img rule/lock icons (sub_616C32 / sub_617F22)
+		var lbl_x: float = 160.0 if is_mon else 101.0
+		draw_string_outline(font, Vector2(lbl_x, 293.0), "Tên phòng", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
+		draw_string(font, Vector2(lbl_x, 293.0), "Tên phòng", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_main)
+
+		draw_string_outline(font, Vector2(lbl_x, 319.0), "Chế độ", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
+		draw_string(font, Vector2(lbl_x, 319.0), "Chế độ", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_main)
+
+		draw_string_outline(font, Vector2(lbl_x, 345.0), "Mật khẩu", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
+		draw_string(font, Vector2(lbl_x, 345.0), "Mật khẩu", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_pwd)
+
+		var lb_res: CAImageResource = _owner._create_lb_img_res
+		var has_lb_img: bool = (lb_res != null and lb_res.is_valid())
+		var icon_xs: Array[float] = [252.0, 423.0, 559.0, 252.0] if is_mon else [191.0, 326.0, 461.0, 191.0]
+		var icon_ys: Array[float] = [304.0, 304.0, 304.0, 331.0]
+		var icon_frames: Array[int] = [1, 2, 22, 0]
+		if has_lb_img:
+			for ii: int in range(4):
+				var fidx: int = mini(icon_frames[ii], lb_res.get_frame_count() - 1)
+				var itex: Texture2D = lb_res.get_frame_texture(fidx)
+				if itex != null:
+					draw_texture_rect(itex, Rect2(Vector2(icon_xs[ii], icon_ys[ii]), itex.get_size()), false)
+
+		var txt_shift: float = 20.0 if has_lb_img else 0.0
+		var rule_txt_xs: Array[float] = [254.0 + txt_shift, 426.0 + txt_shift, 562.0 + txt_shift] if is_mon else [192.0 + txt_shift, 329.0 + txt_shift, 465.0 + txt_shift]
+		var rule_names: Array[String] = ["Lịch sự", "Tự do", "Ngẫu nhiên"]
+		for ri2: int in range(3):
+			draw_string_outline(font, Vector2(rule_txt_xs[ri2], 317.0), rule_names[ri2], HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, 2, col_out)
+			draw_string(font, Vector2(rule_txt_xs[ri2], 317.0), rule_names[ri2], HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, col_main)
+
+		var lock_tx: float = (254.0 if is_mon else 192.0) + txt_shift
+		draw_string_outline(font, Vector2(lock_tx, 344.0), "Khóa phòng", HORIZONTAL_ALIGNMENT_LEFT, 100.0, 10, 2, col_out)
+		draw_string(font, Vector2(lock_tx, 344.0), "Khóa phòng", HORIZONTAL_ALIGNMENT_LEFT, 100.0, 10, col_pwd)
+
+		var mode_title: String = CAOrigUI.get_mode_vn_name(sel_mode)
+		var mode_desc: String = StageFlowUI._layout_summary_text(sel_mode)
+		var mode_line: String = "%s — %s" % [mode_title, mode_desc]
+		draw_string_outline(font, Vector2(234.0 if is_mon else 173.0, 366.0), mode_line, HORIZONTAL_ALIGNMENT_LEFT, 410.0, 10, 2, col_out)
+		draw_string(font, Vector2(234.0 if is_mon else 173.0, 366.0), mode_line, HORIZONTAL_ALIGNMENT_LEFT, 410.0, 10, Color(1.0, 0.95, 0.68))
+

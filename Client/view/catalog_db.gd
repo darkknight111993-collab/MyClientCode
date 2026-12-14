@@ -12,10 +12,13 @@ var _sprite_delays_by_rel: Dictionary = {} # lower sprite_rel -> Array[int] tick
 var _sprite_cache: Dictionary = {}
 var _texture_cache: Dictionary = {}
 var _manifest_indexer: ManifestAssetIndexer = null
+var _character_index: Dictionary = {} # char_code -> { state_key -> { part ("A"/"B"/"C"/"") -> { pass ("static"/"adjust"/"color") -> "Character/..." } } }
+var _character_state_lookup: Dictionary = {} # char_code -> { lower_state_key -> canonical_state_key }
 
 
 func bind_manifest_indexer(indexer: ManifestAssetIndexer) -> void:
 	_manifest_indexer = indexer
+	_index_character_folders()
 
 
 func get_manifest_folder_sprites(archive: String, folder_name: String) -> Array:
@@ -38,6 +41,8 @@ func load_all() -> void:
 	_by_name.clear()
 	_item_code_to_sprite.clear()
 	_sprite_delays_by_rel.clear()
+	_character_index.clear()
+	_character_state_lookup.clear()
 
 	# Priority order: fx (main) -> charte -> fxasset -> emote/*
 	_load_table_file("main", ASSETS_ROOT + "/fx/ObjectTable/ObjectTable/objecttable.json")
@@ -56,6 +61,7 @@ func load_all() -> void:
 			if FileAccess.file_exists(json_path):
 				_load_table_file(group + "/" + sub, json_path)
 	_load_item_attr_file(ASSETS_ROOT + "/fx/Attr/ItemAttr/item_attr.json")
+	_index_character_folders()
 
 
 func _has_main_table_entries() -> bool:
@@ -363,8 +369,161 @@ func _build_synth_state(state_name: String, sprite_rel: String, single_frame_onl
 	}
 
 
+static func parse_character_folder_name(folder_name: String) -> Dictionary:
+	var clean: String = folder_name.replace("\\", "/").strip_edges()
+	if clean.begins_with("Character/"):
+		clean = clean.substr("Character/".length())
+	var dash_idx: int = clean.find("-")
+	if dash_idx <= 0:
+		return {}
+	var char_code: String = clean.substr(0, dash_idx)
+	var rest: String = clean.substr(dash_idx + 1)
+	if rest.is_empty():
+		return {}
+	var pass_name: String = "static"
+	var stem: String = rest
+	if rest.ends_with("LayerStatic"):
+		pass_name = "static"
+		stem = rest.substr(0, rest.length() - "LayerStatic".length())
+	elif rest.ends_with("LayerAdjust"):
+		pass_name = "adjust"
+		stem = rest.substr(0, rest.length() - "LayerAdjust".length())
+	elif rest.ends_with("LayerColor"):
+		pass_name = "color"
+		stem = rest.substr(0, rest.length() - "LayerColor".length())
+	var part: String = ""
+	var state_key: String = stem
+	if stem.ends_with("_A") or stem.ends_with("_B") or stem.ends_with("_C"):
+		part = stem.substr(stem.length() - 1, 1)
+		state_key = stem.substr(0, stem.length() - 2)
+	elif stem.length() > 1 and (stem.ends_with("A") or stem.ends_with("B") or stem.ends_with("C")) and rest.find("Layer") >= 0 and stem.ends_with("_" + stem.substr(stem.length() - 1, 1)):
+		part = stem.substr(stem.length() - 1, 1)
+		state_key = stem.substr(0, stem.length() - 2)
+	if state_key.is_empty():
+		return {}
+	return {
+		"char_code": char_code,
+		"state_key": state_key,
+		"part": part,
+		"pass": pass_name,
+		"rel_path": "Character/" + clean,
+	}
+
+
+static func derive_adjust_sprite_rel(static_rel: String) -> String:
+	if static_rel.is_empty():
+		return ""
+	if static_rel.ends_with("LayerStatic"):
+		return static_rel.substr(0, static_rel.length() - "LayerStatic".length()) + "LayerAdjust"
+	if static_rel.find("LayerStatic") != -1:
+		return static_rel.replace("LayerStatic", "LayerAdjust")
+	return ""
+
+
+func _register_character_folder(folder_name: String) -> void:
+	var parsed: Dictionary = parse_character_folder_name(folder_name)
+	if parsed.is_empty():
+		return
+	var cc: String = str(parsed["char_code"])
+	var sk: String = str(parsed["state_key"])
+	var part: String = str(parsed["part"])
+	var pass_name: String = str(parsed["pass"])
+	var rel: String = str(parsed["rel_path"])
+	if not _character_index.has(cc):
+		_character_index[cc] = {}
+	if not _character_state_lookup.has(cc):
+		_character_state_lookup[cc] = {}
+	var states_map: Dictionary = _character_index[cc] as Dictionary
+	var lookup_map: Dictionary = _character_state_lookup[cc] as Dictionary
+	var sk_low: String = sk.to_lower()
+	if lookup_map.has(sk_low):
+		sk = str(lookup_map[sk_low])
+	else:
+		lookup_map[sk_low] = sk
+	if not states_map.has(sk):
+		states_map[sk] = {}
+	var part_map: Dictionary = states_map[sk] as Dictionary
+	if not part_map.has(part):
+		part_map[part] = {}
+	(part_map[part] as Dictionary)[pass_name] = rel
+
+
+func _index_character_folders() -> void:
+	# 1. Scan Assets/fx/Character directly on disk (full folder structure: B01-*, C00-*, N01-*, Z01-*, etc.)
+	var char_dir_path: String = ASSETS_ROOT + "/fx/Character"
+	var dir := DirAccess.open(char_dir_path)
+	if dir != null:
+		var subdirs: PackedStringArray = dir.get_directories()
+		subdirs.sort()
+		for sub: String in subdirs:
+			_register_character_folder(sub)
+	# 2. Index entries from fx/manifest.json if bound
+	if _manifest_indexer != null:
+		var manifest_hits: Array[String] = _manifest_indexer.get_entries_matching_prefix("fx", "Character/")
+		for mhit: String in manifest_hits:
+			_register_character_folder(mhit)
+	# 3. Index sprite refs already loaded from ObjectTable
+	for entry_v in _by_name.values():
+		if not (entry_v is Dictionary):
+			continue
+		var states_v: Variant = (entry_v as Dictionary).get("states", [])
+		if not (states_v is Array):
+			continue
+		for st_v in (states_v as Array):
+			if st_v is Dictionary:
+				var spr: String = str((st_v as Dictionary).get("sprite", ""))
+				if spr.begins_with("Character/"):
+					_register_character_folder(spr)
+
+
+func get_character_codes() -> Array[String]:
+	var out: Array[String] = []
+	for k in _character_index.keys():
+		out.append(str(k))
+	out.sort()
+	return out
+
+
+func get_character_state_names(char_code: String) -> Array[String]:
+	var out: Array[String] = []
+	var states_v: Variant = _character_index.get(char_code, null)
+	if states_v is Dictionary:
+		for sk in (states_v as Dictionary).keys():
+			out.append(str(sk))
+		out.sort()
+	return out
+
+
+func get_character_state_folder(char_code: String, state_key: String, part: String = "A", pass_name: String = "static") -> String:
+	var states_v: Variant = _character_index.get(char_code, null)
+	if not (states_v is Dictionary):
+		return ""
+	var states_map: Dictionary = states_v as Dictionary
+	var resolved_key: String = state_key
+	if not states_map.has(resolved_key):
+		var lookup_v: Variant = _character_state_lookup.get(char_code, null)
+		if lookup_v is Dictionary:
+			var low: String = state_key.to_lower()
+			if (lookup_v as Dictionary).has(low):
+				resolved_key = str((lookup_v as Dictionary)[low])
+	if not states_map.has(resolved_key):
+		return ""
+	var part_map: Dictionary = states_map[resolved_key] as Dictionary
+	var p_upper: String = part.to_upper()
+	if part_map.has(p_upper):
+		var pdict: Dictionary = part_map[p_upper] as Dictionary
+		if pdict.has(pass_name):
+			return str(pdict[pass_name])
+	# Shared single-part states (e.g. DieLayerStatic, FaintLayerStatic, AttackLayerStatic) map to part A only.
+	if (p_upper == "A" or p_upper.is_empty()) and part_map.has(""):
+		var sdict: Dictionary = part_map[""] as Dictionary
+		if sdict.has(pass_name):
+			return str(sdict[pass_name])
+	return ""
+
+
 func _try_synthesize_character_states(obj_name: String) -> Dictionary:
-	# Matches Character/C00_A..C18_A, Character/N01_A..N19_A, Character/Z01_A, Character/B01_A
+	# Supports ALL character prefixes discovered in Assets/fx/Character (C00..C18, N01..N19, Z01, B01, etc.)
 	if not obj_name.begins_with("Character/"):
 		return {}
 	var tail: String = obj_name.substr("Character/".length())
@@ -372,33 +531,39 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 	var ccode: String = tail.substr(0, us_idx) if us_idx > 0 else tail
 	if ccode.length() < 2:
 		return {}
-	var prefix_char: String = ccode.substr(0, 1)
-	if prefix_char != "C" and prefix_char != "N" and prefix_char != "B" and prefix_char != "Z":
-		return {}
-	var layer_suffix: String = "ALayerStatic"
+	var variant_tag: String = "A"
 	if us_idx > 0 and us_idx + 1 < tail.length():
-		var variant_tag: String = tail.substr(us_idx + 1, 1).to_upper()
-		if variant_tag == "B" or variant_tag == "C":
-			layer_suffix = "%sLayerStatic" % variant_tag
+		var vt: String = tail.substr(us_idx + 1, 1).to_upper()
+		if vt == "A" or vt == "B" or vt == "C":
+			variant_tag = vt
+	var is_primary_part: bool = (variant_tag == "A")
+	var layer_suffix: String = "%sLayerStatic" % variant_tag
 
 	var probe_candidates: Array[String] = [
 		"Character/%s-WalkDown_%s" % [ccode, layer_suffix],
-		"Character/%s-WalkDown_ALayerStatic" % ccode,
 		"Character/%s-WalkingDown_%s" % [ccode, layer_suffix],
-		"Character/%s-WalkingDown_ALayerStatic" % ccode,
-		"Character/%s-Blink_ALayerStatic" % ccode,
-		"Character/%s-Portrait_ALayerStatic" % ccode,
+		"Character/%s-Blink_%s" % [ccode, layer_suffix],
+		"Character/%s-Portrait_%s" % [ccode, layer_suffix],
 		"Character/%s-AttackB_Down_%s" % [ccode, layer_suffix],
-		"Character/%s-AttackB_Down_ALayerStatic" % ccode,
-		"Character/%s-AttackLayerStatic" % ccode,
-		"Character/%s-BeforeAttackB_ALayerStatic" % ccode,
-		"Character/%s-BeforeAttack_ALayerStatic" % ccode,
+		"Character/%s-BeforeAttackB_%s" % [ccode, layer_suffix],
 	]
-	if _manifest_indexer != null:
+	if is_primary_part:
+		probe_candidates.append("Character/%s-AttackLayerStatic" % ccode)
+		probe_candidates.append("Character/%s-BeforeAttack_ALayerStatic" % ccode)
+		probe_candidates.append("Character/%s-DieLayerStatic" % ccode)
+	# Also include any indexed folders for this character matching this part.
+	var indexed_states: Variant = _character_index.get(ccode, null)
+	if indexed_states is Dictionary:
+		for sk in (indexed_states as Dictionary).keys():
+			var rel: String = get_character_state_folder(ccode, str(sk), variant_tag, "static")
+			if not rel.is_empty() and not probe_candidates.has(rel):
+				probe_candidates.append(rel)
+	if _manifest_indexer != null and is_primary_part:
 		var manifest_hits: Array[String] = _manifest_indexer.get_entries_matching_prefix("fx", "Character/%s-" % ccode)
 		for mhit: String in manifest_hits:
-			if not probe_candidates.has(mhit):
+			if mhit.ends_with("LayerStatic") and not probe_candidates.has(mhit):
 				probe_candidates.append(mhit)
+
 	var fallback_state: Dictionary = {}
 	for cand in probe_candidates:
 		fallback_state = _build_synth_state("Default", cand, false)
@@ -412,110 +577,112 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 			var built: Dictionary = _build_synth_state(st_name, cand, single_only)
 			if not built.is_empty():
 				return built
+		if is_primary_part:
+			return {
+				"state": st_name,
+				"sprite": str(fallback_state.get("sprite", "")),
+				"frames": (fallback_state.get("frames", []) as Array).duplicate(true),
+			}
 		return {
 			"state": st_name,
-			"sprite": str(fallback_state.get("sprite", "")),
-			"frames": (fallback_state.get("frames", []) as Array).duplicate(true),
+			"sprite": "",
+			"frames": [],
 		}
 
 	var dirs: Array[String] = ["Left", "Up", "Right", "Down"]
 	var states: Array = []
 	# 0: Blink, 1: Die, 2: Faint, 3: Hurrah
-	states.append(resolve_state.call("00 Blink", ["Character/%s-Blink_%s" % [ccode, layer_suffix], "Character/%s-Blink_ALayerStatic" % ccode, "Character/%s-Portrait_ALayerStatic" % ccode], false))
-	states.append(resolve_state.call("01 Die", ["Character/%s-DieLayerStatic" % ccode, "Character/%s-PortraitDie_ALayerStatic" % ccode], false))
-	states.append(resolve_state.call("02 Faint", ["Character/%s-FaintLayerStatic" % ccode, "Character/%s-DieLayerStatic" % ccode], false))
-	states.append(resolve_state.call("03 Hurrah", ["Character/%s-Hurrah_%s" % [ccode, layer_suffix], "Character/%s-Hurrah_ALayerStatic" % ccode], false))
+	var blink_cands: Array[String] = ["Character/%s-Blink_%s" % [ccode, layer_suffix], "Character/%s-Portrait_%s" % [ccode, layer_suffix]]
+	var die_cands: Array[String] = ["Character/%s-Die_%s" % [ccode, layer_suffix], "Character/%s-PortraitDie_%s" % [ccode, layer_suffix]]
+	var faint_cands: Array[String] = ["Character/%s-Faint_%s" % [ccode, layer_suffix]]
+	if is_primary_part:
+		die_cands.insert(0, "Character/%s-DieLayerStatic" % ccode)
+		faint_cands.insert(0, "Character/%s-FaintLayerStatic" % ccode)
+		faint_cands.append("Character/%s-DieLayerStatic" % ccode)
+	states.append(resolve_state.call("00 Blink", blink_cands, false))
+	states.append(resolve_state.call("01 Die", die_cands, false))
+	states.append(resolve_state.call("02 Faint", faint_cands, false))
+	states.append(resolve_state.call("03 Hurrah", ["Character/%s-Hurrah_%s" % [ccode, layer_suffix]], false))
 	# 4..7: Ride Left/Up/Right/Down
 	for di in range(4):
 		var dname: String = dirs[di]
 		states.append(resolve_state.call("%02d Ride%s" % [4 + di, dname], [
 			"Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-Ride%s_ALayerStatic" % [ccode, dname],
-			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
-			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix],
 		], false))
 	# 8..11: Stop Ride Left/Up/Right/Down (frame 0 hold)
 	for di in range(4):
 		var dname: String = dirs[di]
 		states.append(resolve_state.call("%02d StopRide%s" % [8 + di, dname], [
 			"Character/%s-Ride%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-Ride%s_ALayerStatic" % [ccode, dname],
-			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
-			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix],
 		], true))
 	# 12..15: Stop Left/Up/Right/Down (frame 0 hold)
 	for di in range(4):
 		var dname: String = dirs[di]
 		states.append(resolve_state.call("%02d Stop%s" % [12 + di, dname], [
 			"Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
 			"Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
 		], true))
 	# 16..19: Throw / Attack Left/Up/Right/Down (includes B01 AttackB_* and N18 AttackLayerStatic)
 	for di in range(4):
 		var dname: String = dirs[di]
-		states.append(resolve_state.call("%02d Throw%s" % [16 + di, dname], [
+		var throw_cands: Array[String] = [
 			"Character/%s-Throw_%s" % [ccode, layer_suffix],
-			"Character/%s-Throw_ALayerStatic" % ccode,
+			"Character/%s-Throw%s_%s" % [ccode, dname, layer_suffix],
 			"Character/%s-AttackB_%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-AttackB_%s_ALayerStatic" % [ccode, dname],
-			"Character/%s-AttackLayerStatic" % ccode,
-			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
-			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
-		], false))
+			"Character/%s-Attack_%s_%s" % [ccode, dname, layer_suffix],
+		]
+		if is_primary_part:
+			throw_cands.append("Character/%s-AttackLayerStatic" % ccode)
+		throw_cands.append("Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix])
+		throw_cands.append("Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix])
+		states.append(resolve_state.call("%02d Throw%s" % [16 + di, dname], throw_cands, false))
 	# 20..23: Walk Left/Up/Right/Down
 	for di in range(4):
 		var dname: String = dirs[di]
 		states.append(resolve_state.call("%02d Walk%s" % [20 + di, dname], [
 			"Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-Walk%s_ALayerStatic" % [ccode, dname],
 			"Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-Walking%s_ALayerStatic" % [ccode, dname],
 		], false))
 	# 24: Start, 25: LockedIn, 26: Release
+	var lock_cands: Array[String] = ["Character/%s-Locking_%s" % [ccode, layer_suffix]]
+	if is_primary_part:
+		lock_cands.append("Character/%s-FaintLayerStatic" % ccode)
+	lock_cands.append("Character/%s-Blink_%s" % [ccode, layer_suffix])
 	states.append(resolve_state.call("24 Start", [
 		"Character/%s-Start_%s" % [ccode, layer_suffix],
-		"Character/%s-Start_ALayerStatic" % ccode,
-		"Character/%s-BeforeAttackB_ALayerStatic" % ccode,
+		"Character/%s-BeforeAttackB_%s" % [ccode, layer_suffix],
+		"Character/%s-BeforeAttack_%s" % [ccode, layer_suffix],
 	], false))
-	states.append(resolve_state.call("25 LockedIn", [
-		"Character/%s-Locking_%s" % [ccode, layer_suffix],
-		"Character/%s-Locking_ALayerStatic" % ccode,
-		"Character/%s-FaintLayerStatic" % ccode,
-		"Character/%s-Blink_ALayerStatic" % ccode,
-	], false))
+	states.append(resolve_state.call("25 LockedIn", lock_cands, false))
 	states.append(resolve_state.call("26 Release", [
 		"Character/%s-SlideJump_%s" % [ccode, layer_suffix],
-		"Character/%s-SlideJump_ALayerStatic" % ccode,
-		"Character/%s-Jump_Down_ALayerStatic" % ccode,
+		"Character/%s-Jump_Down_%s" % [ccode, layer_suffix],
 	], false))
 	# 27..30: Slide, 31..34: Jump, 35..38: Drill, 39..42: SlideRide
 	for di in range(4):
 		var dname: String = dirs[di]
 		states.append(resolve_state.call("%02d Slide%s" % [27 + di, dname], [
 			"Character/%s-SlideJump_%s" % [ccode, layer_suffix],
-			"Character/%s-SlideJump_ALayerStatic" % ccode,
-			"Character/%s-Jump_%s_ALayerStatic" % [ccode, dname],
+			"Character/%s-Jump_%s_%s" % [ccode, dname, layer_suffix],
 		], false))
 	for di in range(4):
 		var dname: String = dirs[di]
 		states.append(resolve_state.call("%02d Jump%s" % [31 + di, dname], [
 			"Character/%s-Jump_%s_%s" % [ccode, dname, layer_suffix],
-			"Character/%s-Jump_%s_ALayerStatic" % [ccode, dname],
 			"Character/%s-SlideJump_%s" % [ccode, layer_suffix],
-			"Character/%s-SlideJump_ALayerStatic" % ccode,
 		], false))
 	for di in range(4):
-		states.append(resolve_state.call("%02d Drill%s" % [35 + di, dirs[di]], [
-			"Character/%s-Dril_%s" % [ccode, layer_suffix],
-			"Character/%s-Dril_ALayerStatic" % ccode,
-			"Character/%s-AttackLayerStatic" % ccode,
-		], false))
+		var drill_cands: Array[String] = ["Character/%s-Dril_%s" % [ccode, layer_suffix]]
+		if is_primary_part:
+			drill_cands.append("Character/%s-AttackLayerStatic" % ccode)
+		states.append(resolve_state.call("%02d Drill%s" % [35 + di, dirs[di]], drill_cands, false))
 	for di in range(4):
 		states.append(resolve_state.call("%02d SlideRide%s" % [39 + di, dirs[di]], [
 			"Character/%s-SlideRide_%s" % [ccode, layer_suffix],
-			"Character/%s-SlideRide_ALayerStatic" % ccode,
 		], false))
 
 	return {
@@ -616,6 +783,203 @@ func get_frame_visual(obj_name: String, state_idx: int, anim_index: int) -> Dict
 		return {}
 	var sprite_frame_idx: int = int(frames[anim_index].get("index", 0))
 	return _load_sprite_frame(sprite_rel, sprite_frame_idx)
+
+
+func get_character_layer_visuals(template_name: String, state_idx: int, anim_index: int, custom_state_name: String = "", anim_tick: int = 0) -> Dictionary:
+	var clean: String = _strip_archive_prefix(template_name)
+	if not clean.begins_with("Character/"):
+		return {}
+	var tail: String = clean.substr("Character/".length())
+	var us_idx: int = tail.find("_")
+	var ccode: String = tail.substr(0, us_idx) if us_idx > 0 else tail
+	var part: String = "A"
+	if us_idx > 0 and us_idx + 1 < tail.length():
+		var vt: String = tail.substr(us_idx + 1, 1).to_upper()
+		if vt == "A" or vt == "B" or vt == "C":
+			part = vt
+
+	# 1. Custom/extended state name directly resolved against full Assets/fx/Character index (e.g. B01 AttackB_Down, BeforeAttackB, Portrait, Ghost, Hedgehog).
+	if not custom_state_name.is_empty():
+		var st_rel: String = get_character_state_folder(ccode, custom_state_name, part, "static")
+		if st_rel.is_empty():
+			var direct_cands: Array[String] = [
+				"Character/%s-%s_%sLayerStatic" % [ccode, custom_state_name, part],
+			]
+			if part == "A":
+				direct_cands.append("Character/%s-%sLayerStatic" % [ccode, custom_state_name])
+			for dc: String in direct_cands:
+				if has_sprite(dc):
+					st_rel = dc
+					break
+		var adj_rel: String = get_character_state_folder(ccode, custom_state_name, part, "adjust")
+		if adj_rel.is_empty() and not st_rel.is_empty():
+			adj_rel = derive_adjust_sprite_rel(st_rel)
+		var fcount: int = get_sprite_frame_count(st_rel) if not st_rel.is_empty() else get_sprite_frame_count(adj_rel)
+		if fcount <= 0:
+			return {}
+		var fi: int = posmod(anim_index if anim_index >= 0 else int(anim_tick / 3), fcount)
+		var vis_s: Dictionary = _load_sprite_frame(st_rel, fi) if not st_rel.is_empty() else {}
+		var vis_a: Dictionary = {}
+		if not adj_rel.is_empty():
+			var acount: int = get_sprite_frame_count(adj_rel)
+			if acount > 0:
+				vis_a = _load_sprite_frame(adj_rel, mini(fi, acount - 1))
+		return {
+			"static": vis_s,
+			"adjust": vis_a,
+			"sprite_static": st_rel,
+			"sprite_adjust": adj_rel,
+			"state_name": custom_state_name,
+		}
+
+	# 2. Standard 43-state C ObjectTable / synthesized table path (with paired LayerStatic + LayerAdjust).
+	var entry: Dictionary = get_by_name(clean)
+	if entry.is_empty():
+		return {}
+	var states: Array = entry.get("states", [])
+	if state_idx < 0 or state_idx >= states.size():
+		return {}
+	var st: Dictionary = states[state_idx]
+	var frames: Array = st.get("frames", [])
+	if frames.is_empty():
+		return {}
+	var clamped_anim: int = posmod(maxi(anim_index, 0), frames.size())
+	var sprite_rel: String = str(st.get("sprite", ""))
+	if sprite_rel.is_empty():
+		return {}
+	var sprite_frame_idx: int = int(frames[clamped_anim].get("index", 0))
+	var vis_static: Dictionary = _load_sprite_frame(sprite_rel, sprite_frame_idx)
+	var vis_adjust: Dictionary = {}
+	var adjust_rel: String = derive_adjust_sprite_rel(sprite_rel)
+	if not adjust_rel.is_empty():
+		var adj_count: int = get_sprite_frame_count(adjust_rel)
+		if adj_count > 0:
+			vis_adjust = _load_sprite_frame(adjust_rel, mini(sprite_frame_idx, adj_count - 1))
+	return {
+		"static": vis_static,
+		"adjust": vis_adjust,
+		"sprite_static": sprite_rel,
+		"sprite_adjust": adjust_rel,
+		"state_name": str(st.get("state", "")),
+	}
+
+
+func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_tick: int = 0, state_idx: int = -1, anim_index: int = -1) -> Dictionary:
+	if tpl.is_empty():
+		return {}
+	var clean: String = _strip_archive_prefix(tpl)
+	# 1. Try ObjectTable entry (e.g. CharTEObjectTable AvatarDeco/A02_10_0001) with exact state_idx/anim_index.
+	if state_idx >= 0 and _by_name.has(clean):
+		var entry: Dictionary = _by_name[clean]
+		var states: Array = entry.get("states", [])
+		if state_idx < states.size():
+			var st: Dictionary = states[state_idx]
+			var frames: Array = st.get("frames", [])
+			var srel: String = str(st.get("sprite", ""))
+			if not srel.is_empty() and not frames.is_empty():
+				var ai: int = posmod(maxi(anim_index, 0), frames.size())
+				var fi: int = int(frames[ai].get("index", 0))
+				var vs: Dictionary = _load_sprite_frame(srel, fi)
+				var arel: String = derive_adjust_sprite_rel(srel)
+				var va: Dictionary = {}
+				if not arel.is_empty():
+					var ac: int = get_sprite_frame_count(arel)
+					if ac > 0:
+						va = _load_sprite_frame(arel, mini(fi, ac - 1))
+				if not vs.is_empty() or not va.is_empty():
+					return {"static": vs, "adjust": va, "sprite_static": srel, "sprite_adjust": arel}
+
+	# 2. Direct AvatarDeco folder probing (exact _0LayerStatic/_0LayerAdjust and directional variants).
+	var static_cands: Array[String] = [
+		clean,
+		"%s_%sLayerStatic" % [clean, facing],
+		"%s_0LayerStatic" % clean,
+		"%sLayerStatic" % clean,
+	]
+	var adjust_cands: Array[String] = [
+		"%s_%sLayerAdjust" % [clean, facing],
+		"%s_0LayerAdjust" % clean,
+		"%sLayerAdjust" % clean,
+	]
+	if _manifest_indexer != null:
+		var hits: Array[String] = _manifest_indexer.get_entries_matching_prefix("charte", clean)
+		for h: String in hits:
+			if h.ends_with("LayerAdjust"):
+				if not adjust_cands.has(h):
+					adjust_cands.append(h)
+			else:
+				if not static_cands.has(h):
+					static_cands.append(h)
+	var static_rel: String = ""
+	for sc: String in static_cands:
+		if has_sprite(sc):
+			static_rel = sc
+			break
+	var adjust_rel: String = ""
+	if not static_rel.is_empty():
+		var derived: String = derive_adjust_sprite_rel(static_rel)
+		if not derived.is_empty() and has_sprite(derived):
+			adjust_rel = derived
+	if adjust_rel.is_empty():
+		for ac: String in adjust_cands:
+			if has_sprite(ac):
+				adjust_rel = ac
+				break
+	if static_rel.is_empty() and adjust_rel.is_empty():
+		return {}
+	var fcount: int = get_sprite_frame_count(static_rel) if not static_rel.is_empty() else get_sprite_frame_count(adjust_rel)
+	var fi: int = posmod(int(anim_tick / 4), maxi(fcount, 1))
+	var vis_s: Dictionary = _load_sprite_frame(static_rel, fi) if not static_rel.is_empty() else {}
+	var vis_a: Dictionary = {}
+	if not adjust_rel.is_empty():
+		var acnt: int = get_sprite_frame_count(adjust_rel)
+		if acnt > 0:
+			vis_a = _load_sprite_frame(adjust_rel, mini(fi, acnt - 1))
+	return {
+		"static": vis_s,
+		"adjust": vis_a,
+		"sprite_static": static_rel,
+		"sprite_adjust": adjust_rel,
+	}
+
+
+func get_char_deco_layer_visuals(tpl: String, facing: String = "Down", anim_tick: int = 0) -> Dictionary:
+	if tpl.is_empty():
+		return {}
+	var clean: String = _strip_archive_prefix(tpl)
+	var base_name: String = clean.substr("CharDeco/".length()) if clean.begins_with("CharDeco/") else clean.get_file()
+	var static_rel: String = ""
+	for sc: String in [clean, "CharDeco/%s_%s" % [base_name, facing], "CharDeco/%s" % base_name]:
+		if has_sprite(sc):
+			static_rel = sc
+			break
+	var adjust_rel: String = ""
+	var adj_prefix: String = base_name.replace("CharDeco_", "CharDecoAdj_")
+	for ac: String in [
+		"CharDecoAdj/%s%sLayerAdjust" % [adj_prefix, facing],
+		"CharDecoAdj/%sDownLayerAdjust" % adj_prefix,
+		"CharDecoAdj/%sLayerAdjust" % adj_prefix,
+		derive_adjust_sprite_rel(static_rel),
+	]:
+		if not ac.is_empty() and has_sprite(ac):
+			adjust_rel = ac
+			break
+	if static_rel.is_empty() and adjust_rel.is_empty():
+		return {}
+	var fcount: int = get_sprite_frame_count(static_rel) if not static_rel.is_empty() else get_sprite_frame_count(adjust_rel)
+	var fi: int = posmod(int(anim_tick / 4), maxi(fcount, 1))
+	var vis_s: Dictionary = _load_sprite_frame(static_rel, fi) if not static_rel.is_empty() else {}
+	var vis_a: Dictionary = {}
+	if not adjust_rel.is_empty():
+		var acnt: int = get_sprite_frame_count(adjust_rel)
+		if acnt > 0:
+			vis_a = _load_sprite_frame(adjust_rel, mini(fi, acnt - 1))
+	return {
+		"static": vis_s,
+		"adjust": vis_a,
+		"sprite_static": static_rel,
+		"sprite_adjust": adjust_rel,
+	}
 
 
 func get_sprite_frame_direct(sprite_rel: String, frame_idx: int = 0) -> Dictionary:

@@ -6,34 +6,12 @@ extends Control
 # Layered 2D Crazy Arcade character & avatar renderer mirroring:
 #   - CAvatarContextGame   (in-match bomber + equipped costume/flag/frame composite)
 #   - CAvatarContextMyInfo (lobby/prepare/shop/myinfo portrait & full-body preview)
+# Strictly uses original unpacked sprites via CGOAvatar 13-slot rules — zero hand-drawn fallbacks.
 
 enum EContextMode {
 	MODE_GAME = 0,
 	MODE_MY_INFO = 1,
 }
-
-# Authentic Crazy Arcade bomber sprite folder prefix per ECharacterId (C00..C18)
-const CHAR_SPRITE_PREFIXES: Array[String] = [
-	"Bazzi",
-	"Dao",
-	"Marid",
-	"Cappi",
-	"Uni",
-	"Dizni",
-	"Ethi",
-	"Mos",
-	"Su",
-	"Hoodi",
-	"Ray",
-	"Luxe",
-	"Mashi",
-	"Rodumani",
-	"Santa",
-	"Ruci",
-	"Tutu",
-	"Juju",
-	"Plopi",
-]
 
 var context_mode: int = EContextMode.MODE_MY_INFO
 var img_lib: CAImageLib = null
@@ -41,12 +19,14 @@ var sim_avatar: AvatarContextGame = null
 var char_id: int = 0
 var team_color: Color = Color(0.18, 0.56, 0.96)
 var facing_state: String = "Down"
+var custom_state_name: String = ""
 var frame_idx: int = 0
 var auto_animate: bool = true
 var anim_speed: float = 1.0
 var use_frame_offset: bool = true
-var _layers: Array[Dictionary] = [] # ordered bottom -> top: frame, flag, body, clothes, hair, hat, face, acc
+var _layers: Array[Dictionary] = [] # ordered bottom -> top: slot_bg, frame, shadow, ship, back deco, 13-slot CGOAvatar, front deco, emote, id_deco, flag
 var cosmetic_loadout: Dictionary = {}
+var _go_avatar: GOAvatar = null
 
 
 func _init(p_mode: int = EContextMode.MODE_MY_INFO, p_size: Vector2 = Vector2(96.0, 112.0)) -> void:
@@ -54,6 +34,7 @@ func _init(p_mode: int = EContextMode.MODE_MY_INFO, p_size: Vector2 = Vector2(96
 	size = p_size
 	custom_minimum_size = p_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_go_avatar = GOAvatar.new()
 
 
 func bind_context(p_img_lib: CAImageLib, p_sim_avatar: AvatarContextGame = null, p_char_id: int = -1, p_loadout: Dictionary = {}) -> void:
@@ -68,9 +49,10 @@ func bind_context(p_img_lib: CAImageLib, p_sim_avatar: AvatarContextGame = null,
 	rebuild_layers()
 
 
-func set_character(p_char_id: int, p_facing: String = "Down") -> void:
+func set_character(p_char_id: int, p_facing: String = "Down", p_custom_state: String = "") -> void:
 	char_id = maxi(0, p_char_id)
 	facing_state = p_facing
+	custom_state_name = p_custom_state
 	rebuild_layers()
 
 
@@ -103,8 +85,8 @@ func _process(delta: float) -> void:
 		var fcount: int = res.get_frame_count()
 		if fcount <= 1:
 			continue
-		# Keep adjust overlay synchronized with base body animation frame
-		if tag == "body_adjust" and body_frame >= 0:
+		# Keep all 13-slot character parts & adjust overlays synchronized with slot 0 primary frame
+		if (tag.begins_with("avatar_slot_") or tag.ends_with("_adjust")) and tag != "avatar_slot_0_static" and body_frame >= 0:
 			var synced: int = body_frame % fcount
 			if int(layer_d.get("frame_idx", 0)) != synced:
 				layer_d["frame_idx"] = synced
@@ -125,7 +107,7 @@ func _process(delta: float) -> void:
 		if advanced:
 			layer_d["frame_idx"] = cur_f
 			changed = true
-		if tag == "body":
+		if tag == "avatar_slot_0_static":
 			body_frame = cur_f
 			frame_idx = cur_f
 	if changed:
@@ -160,6 +142,39 @@ func _load_cosmetic_res(spec: Dictionary, face_key: String) -> CAImageResource:
 	return img_lib.load_sprite_candidates(cands)
 
 
+func _build_char_part_candidates(ccode: String, part: String, pass_suffix: String, face_key: String) -> Array[String]:
+	var cands: Array[String] = []
+	var suf: String = "_%sLayer%s" % [part, pass_suffix]
+	if not custom_state_name.is_empty():
+		cands.append("Character/%s-%s%s" % [ccode, custom_state_name, suf])
+		if part == "A":
+			cands.append("Character/%s-%sLayer%s" % [ccode, custom_state_name, pass_suffix])
+	if context_mode == EContextMode.MODE_MY_INFO:
+		cands.append("Character/%s-Portrait%s" % [ccode, suf])
+		cands.append("Character/%s-Blink%s" % [ccode, suf])
+		cands.append("Character/%s-Walk%s%s" % [ccode, face_key, suf])
+		cands.append("Character/%s-Walking%s%s" % [ccode, face_key, suf])
+		cands.append("Character/%s-WalkDown%s" % [ccode, suf])
+		cands.append("Character/%s-WalkingDown%s" % [ccode, suf])
+		cands.append("Character/%s-AttackB_Down%s" % [ccode, suf])
+		cands.append("Character/%s-Hurrah%s" % [ccode, suf])
+		if part == "A" and pass_suffix == "Static":
+			cands.append("StaticChar/%s_Normal" % ccode)
+			cands.append("StaticChar/%s" % ccode)
+	else:
+		cands.append("Character/%s-Walk%s%s" % [ccode, face_key, suf])
+		cands.append("Character/%s-Walking%s%s" % [ccode, face_key, suf])
+		cands.append("Character/%s-WalkDown%s" % [ccode, suf])
+		cands.append("Character/%s-WalkingDown%s" % [ccode, suf])
+		cands.append("Character/%s-AttackB_%s%s" % [ccode, face_key, suf])
+		cands.append("Character/%s-AttackB_Down%s" % [ccode, suf])
+		cands.append("Character/%s-Blink%s" % [ccode, suf])
+		cands.append("Character/%s-Portrait%s" % [ccode, suf])
+		if part == "A" and pass_suffix == "Static":
+			cands.append("StaticChar/%s_Normal" % ccode)
+	return cands
+
+
 func rebuild_layers() -> void:
 	_layers.clear()
 	if img_lib == null:
@@ -169,7 +184,24 @@ func rebuild_layers() -> void:
 	var ccode: String = CharacterCatalog.get_char_code(char_id)
 	var face_key: String = facing_state if not facing_state.is_empty() else "Down"
 
-	# 1. Slot Background (emote/Slot/Slot01..07_*)
+	if _go_avatar == null:
+		_go_avatar = GOAvatar.new()
+	_go_avatar.set_character_prefix("Character/%s" % ccode, char_id)
+	var slot_loadout: Dictionary = {}
+	for k_map in [
+		["head", "head_tpl"],
+		["face", "face_tpl"],
+		["cloth", "cloth_tpl"],
+		["accessory", "acc_tpl"],
+	]:
+		var sv: Variant = cosmetic_loadout.get(k_map[0], null)
+		if sv is Dictionary:
+			var t_str: String = str((sv as Dictionary).get("resolved_template", (sv as Dictionary).get("template", "")))
+			if not t_str.is_empty():
+				slot_loadout[k_map[1]] = t_str
+	_go_avatar.apply_cosmetic_loadout_to_avatar_slots(slot_loadout, char_id)
+
+	# 1. Slot Background (emote/Slot/*)
 	if context_mode == EContextMode.MODE_MY_INFO:
 		var bg_spec: Dictionary = cosmetic_loadout.get("slot_bg", {}) as Dictionary
 		var bg_res: CAImageResource = _load_cosmetic_res(bg_spec, face_key)
@@ -193,7 +225,7 @@ func rebuild_layers() -> void:
 			if frame_res != null and frame_res.is_valid():
 				_layers.append(_make_layer("frame", frame_res, true))
 
-	# 3. Back Decorations behind character (Aura effect + Wings/Tail accessory + Shadow + Ship)
+	# 3. Ground shadow + Ship + Back CharDeco (effect / accessory)
 	var shadow_res: CAImageResource = img_lib.load_sprite_candidates([
 		"ExtensionShadow/Shadow",
 		"ExtensionShadow/Shadow_00",
@@ -212,49 +244,38 @@ func rebuild_layers() -> void:
 		if b_res != null and b_res.is_valid():
 			_layers.append(_make_layer(back_slot, b_res, false))
 
-	# 4. Base character body sprite (real fx/manifest.json Character/C*, N*, Z*, B* & StaticChar/* paths)
-	var body_cands: Array[String] = []
-	if context_mode == EContextMode.MODE_MY_INFO:
-		body_cands.append("Character/%s-Portrait_ALayerStatic" % ccode)
-		body_cands.append("Character/%s-Blink_ALayerStatic" % ccode)
-		body_cands.append("Character/%s-WalkDown_ALayerStatic" % ccode)
-		body_cands.append("Character/%s-WalkingDown_ALayerStatic" % ccode)
-		body_cands.append("Character/%s-Hurrah_ALayerStatic" % ccode)
-		body_cands.append("StaticChar/%s_Normal" % ccode)
-		body_cands.append("StaticChar/%s" % ccode)
-	else:
-		body_cands.append("Character/%s-Walk%s_ALayerStatic" % [ccode, face_key])
-		body_cands.append("Character/%s-Walking%s_ALayerStatic" % [ccode, face_key])
-		body_cands.append("Character/%s-WalkDown_ALayerStatic" % ccode)
-		body_cands.append("Character/%s-WalkingDown_ALayerStatic" % ccode)
-		body_cands.append("Character/%s-Blink_ALayerStatic" % ccode)
-		body_cands.append("Character/%s-Portrait_ALayerStatic" % ccode)
-		body_cands.append("StaticChar/%s_Normal" % ccode)
+	# 4. Authentic 13-slot CGOAvatar layers (0..12, each Static + Adjust)
+	for slot_i in range(GOAvatar.AVATAR_SLOT_COUNT):
+		var slot_tpl: String = _go_avatar.avatar_layer_paths[slot_i] if slot_i < _go_avatar.avatar_layer_paths.size() else ""
+		if slot_tpl.is_empty():
+			continue
+		if slot_tpl.begins_with("Character/"):
+			var part: String = "A"
+			if slot_tpl.ends_with("_B"):
+				part = "B"
+			elif slot_tpl.ends_with("_C"):
+				part = "C"
+			var st_res: CAImageResource = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, part, "Static", face_key))
+			if st_res != null and st_res.is_valid():
+				_layers.append(_make_layer("avatar_slot_%d_static" % slot_i, st_res, false))
+			var adj_res: CAImageResource = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, part, "Adjust", face_key))
+			if adj_res != null and adj_res.is_valid():
+				_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, adj_res, false))
+		else:
+			var st_cands: Array[String] = CosmeticRegistry.expand_sprite_candidates(slot_tpl, face_key)
+			var deco_s_res: CAImageResource = img_lib.load_sprite_candidates(st_cands)
+			if deco_s_res != null and deco_s_res.is_valid():
+				_layers.append(_make_layer("avatar_slot_%d_static" % slot_i, deco_s_res, false))
+			var adj_cands: Array[String] = [
+				"%s_%sLayerAdjust" % [slot_tpl, face_key],
+				"%s_0LayerAdjust" % slot_tpl,
+				"%sLayerAdjust" % slot_tpl,
+			]
+			var deco_a_res: CAImageResource = img_lib.load_sprite_candidates(adj_cands)
+			if deco_a_res != null and deco_a_res.is_valid():
+				_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, deco_a_res, false))
 
-	var body_res: CAImageResource = img_lib.load_sprite_candidates(body_cands)
-	if body_res != null and body_res.is_valid():
-		_layers.append(_make_layer("body", body_res, false))
-
-	# 5. Character adjust/overlay layer + equipped front AvatarDeco (cloth, face, head)
-	var adj_cands: Array[String] = [
-		"Character/%s-Portrait_ALayerAdjust" % ccode,
-		"Character/%s-Portrait_CLayerAdjust" % ccode,
-		"Character/%s-Walk%s_ALayerAdjust" % [ccode, face_key],
-		"Character/%s-Walking%s_ALayerAdjust" % [ccode, face_key],
-		"Character/%s-WalkDown_ALayerAdjust" % ccode,
-		"Character/%s-WalkingDown_ALayerAdjust" % ccode,
-	]
-	var adj_res: CAImageResource = img_lib.load_sprite_candidates(adj_cands)
-	if adj_res != null and adj_res.is_valid():
-		_layers.append(_make_layer("body_adjust", adj_res, false))
-
-	for front_slot: String in ["cloth", "face", "head"]:
-		var f_spec2: Dictionary = cosmetic_loadout.get(front_slot, {}) as Dictionary
-		var f_res2: CAImageResource = _load_cosmetic_res(f_spec2, face_key)
-		if f_res2 != null and f_res2.is_valid():
-			_layers.append(_make_layer(front_slot, f_res2, false))
-
-	# 5B. Live Emote preview layer (emote/Character/*) when selected or equipped
+	# 5. Live Emote preview layer (emote/Character/*)
 	var em_spec: Dictionary = cosmetic_loadout.get("emote", {}) as Dictionary
 	var em_res: CAImageResource = _load_cosmetic_res(em_spec, face_key)
 	if em_res != null and em_res.is_valid():
@@ -286,113 +307,48 @@ func rebuild_layers() -> void:
 	queue_redraw()
 
 
-func _has_layer_tag(tag_name: String) -> bool:
-	for layer_d: Dictionary in _layers:
-		if str(layer_d.get("tag", "")) == tag_name:
-			return true
-	return false
-
-
 func _draw() -> void:
-	var has_bg_tex: bool = _has_layer_tag("slot_bg")
-	var has_frame_tex: bool = _has_layer_tag("frame")
-	var has_id_tex: bool = _has_layer_tag("id_deco")
-	var has_flag_tex: bool = _has_layer_tag("flag")
-
-	# Fallback styled slot background if equipped but emote/Slot PNG not unpacked yet
-	if not has_bg_tex:
-		var bg_spec: Dictionary = cosmetic_loadout.get("slot_bg", {}) as Dictionary
-		if not bg_spec.is_empty():
-			var bc1: Color = bg_spec.get("primary_color", Color(0.32, 0.76, 1.0)) as Color
-			var bc2: Color = bg_spec.get("secondary_color", Color(0.92, 0.98, 1.0)) as Color
-			draw_rect(Rect2(Vector2.ZERO, size), Color(bc1.r, bc1.g, bc1.b, 0.32), true)
-			draw_rect(Rect2(Vector2(2.0, 2.0), size - Vector2(4.0, 4.0)), Color(bc2.r, bc2.g, bc2.b, 0.45), false, 1.5)
-
-	if not _layers.is_empty():
-		var center: Vector2 = size * 0.5
-		var body_anchor: Vector2 = Vector2.ZERO
-		var has_body_anchor: bool = false
-		for layer_d: Dictionary in _layers:
-			var res: CAImageResource = layer_d.get("res", null) as CAImageResource
-			if res == null or not res.is_valid():
-				continue
-			var l_idx: int = int(layer_d.get("frame_idx", frame_idx))
-			var tex: Texture2D = res.get_frame_texture_wrapped(l_idx)
-			if tex == null:
-				continue
-			var tag: String = str(layer_d.get("tag", ""))
-			if bool(layer_d.get("stretch", false)):
-				draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
-			elif tag == "flag":
-				var fsz: Vector2 = tex.get_size()
-				var fw: float = minf(fsz.x, size.x * 0.34)
-				var fh: float = fw * (fsz.y / maxf(1.0, fsz.x))
-				draw_texture_rect(tex, Rect2(Vector2(size.x - fw - 3.0, 3.0), Vector2(fw, fh)), false)
-			elif tag == "id_deco":
-				var isz: Vector2 = tex.get_size()
-				var ih: float = clampf(isz.y, 14.0, size.y * 0.24)
-				var iw: float = minf(size.x - 4.0, ih * (isz.x / maxf(1.0, isz.y)))
-				draw_texture_rect(tex, Rect2(Vector2((size.x - iw) * 0.5, size.y - ih - 2.0), Vector2(iw, ih)), false)
-			else:
-				var sz: Vector2 = tex.get_size()
-				var pos: Vector2 = center - sz * 0.5
-				if use_frame_offset:
-					var cur_off: Vector2 = res.get_frame_offset_wrapped(l_idx)
-					if tag == "body":
-						var base_sz: Vector2 = layer_d.get("base_sz", sz) as Vector2
-						var base_off: Vector2 = layer_d.get("base_off", cur_off) as Vector2
-						body_anchor = center - base_sz * 0.5 - base_off
-						has_body_anchor = true
-						pos = body_anchor + cur_off
-					elif (tag == "body_adjust" or tag == "cloth" or tag == "face" or tag == "head" or tag == "accessory" or tag == "effect") and has_body_anchor:
-						pos = body_anchor + cur_off
-					else:
-						var base_sz2: Vector2 = layer_d.get("base_sz", sz) as Vector2
-						var base_off2: Vector2 = layer_d.get("base_off", cur_off) as Vector2
-						pos = center - base_sz2 * 0.5 + (cur_off - base_off2)
-				draw_texture_rect(tex, Rect2(pos, sz), false)
-	else:
-		# Clean styled character emblem fallback when character PNGs are absent
-		var r: Rect2 = Rect2(Vector2.ZERO, size)
-		draw_rect(r, Color(0.08, 0.22, 0.46, 0.78), true)
-		draw_rect(r, team_color, false, 2.0)
-		var cx: float = size.x * 0.5
-		var cy: float = size.y * 0.44
-		var rad: float = minf(size.x, size.y) * 0.26
-		draw_circle(Vector2(cx, cy), rad, Color(1.0, 0.90, 0.76))
-		draw_arc(Vector2(cx, cy), rad, 0.0, TAU, 24, team_color, 2.5)
-		var font: Font = ThemeDB.fallback_font
-		if font != null:
-			var cname: String = CharacterCatalog.get_char_name_vn(char_id)
-			draw_string(font, Vector2(6.0, size.y - 10.0), cname, HORIZONTAL_ALIGNMENT_CENTER, size.x - 12.0, 11, Color(1.0, 0.98, 0.88))
-
-	# Fallback visual accents for equipped frame / id_deco / flag when PNGs are not unpacked yet
-	if not has_frame_tex:
-		var fr_spec: Dictionary = cosmetic_loadout.get("frame", {}) as Dictionary
-		if not fr_spec.is_empty():
-			var fc1: Color = fr_spec.get("primary_color", Color(1.0, 0.82, 0.18)) as Color
-			var fc2: Color = fr_spec.get("secondary_color", Color(0.72, 0.44, 0.04)) as Color
-			draw_rect(Rect2(Vector2(1.0, 1.0), size - Vector2(2.0, 2.0)), fc1, false, 3.0)
-			draw_rect(Rect2(Vector2(3.0, 3.0), size - Vector2(6.0, 6.0)), fc2, false, 1.5)
-			for corner in [Vector2(4.0, 4.0), Vector2(size.x - 4.0, 4.0), Vector2(4.0, size.y - 4.0), Vector2(size.x - 4.0, size.y - 4.0)]:
-				draw_circle(corner, 3.0, fc1)
-
-	if not has_id_tex:
-		var id_s: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
-		if not id_s.is_empty():
-			var ic1: Color = id_s.get("primary_color", Color(0.24, 0.72, 1.0)) as Color
-			var ic2: Color = id_s.get("secondary_color", Color(1.0, 0.94, 0.36)) as Color
-			var strip := Rect2(Vector2(4.0, size.y - 16.0), Vector2(size.x - 8.0, 13.0))
-			draw_rect(strip, Color(ic1.r, ic1.g, ic1.b, 0.82), true)
-			draw_rect(strip, ic2, false, 1.4)
-
-	if not has_flag_tex:
-		var fl_s: Dictionary = cosmetic_loadout.get("flag", {}) as Dictionary
-		if not fl_s.is_empty():
-			var lc1: Color = fl_s.get("primary_color", Color(1.0, 0.78, 0.16)) as Color
-			var lc2: Color = fl_s.get("secondary_color", Color(0.84, 0.18, 0.22)) as Color
-			var fx: float = size.x - 16.0
-			var fy: float = 5.0
-			draw_line(Vector2(fx, fy), Vector2(fx, fy + 15.0), Color(0.95, 0.92, 0.80), 1.8)
-			draw_colored_polygon(PackedVector2Array([Vector2(fx, fy), Vector2(fx + 11.0, fy + 4.5), Vector2(fx, fy + 9.0)]), lc2)
-			draw_circle(Vector2(fx + 4.0, fy + 4.5), 1.8, lc1)
+	if _layers.is_empty():
+		return
+	var center: Vector2 = size * 0.5
+	var body_anchor: Vector2 = Vector2.ZERO
+	var has_body_anchor: bool = false
+	for layer_d: Dictionary in _layers:
+		var res: CAImageResource = layer_d.get("res", null) as CAImageResource
+		if res == null or not res.is_valid():
+			continue
+		var l_idx: int = int(layer_d.get("frame_idx", frame_idx))
+		var tex: Texture2D = res.get_frame_texture_wrapped(l_idx)
+		if tex == null:
+			continue
+		var tag: String = str(layer_d.get("tag", ""))
+		if bool(layer_d.get("stretch", false)):
+			draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
+		elif tag == "flag":
+			var fsz: Vector2 = tex.get_size()
+			var fw: float = minf(fsz.x, size.x * 0.34)
+			var fh: float = fw * (fsz.y / maxf(1.0, fsz.x))
+			draw_texture_rect(tex, Rect2(Vector2(size.x - fw - 3.0, 3.0), Vector2(fw, fh)), false)
+		elif tag == "id_deco":
+			var isz: Vector2 = tex.get_size()
+			var ih: float = clampf(isz.y, 14.0, size.y * 0.24)
+			var iw: float = minf(size.x - 4.0, ih * (isz.x / maxf(1.0, isz.y)))
+			draw_texture_rect(tex, Rect2(Vector2((size.x - iw) * 0.5, size.y - ih - 2.0), Vector2(iw, ih)), false)
+		else:
+			var sz: Vector2 = tex.get_size()
+			var pos: Vector2 = center - sz * 0.5
+			if use_frame_offset:
+				var cur_off: Vector2 = res.get_frame_offset_wrapped(l_idx)
+				if tag == "avatar_slot_0_static":
+					var base_sz: Vector2 = layer_d.get("base_sz", sz) as Vector2
+					var base_off: Vector2 = layer_d.get("base_off", cur_off) as Vector2
+					body_anchor = center - base_sz * 0.5 - base_off
+					has_body_anchor = true
+					pos = body_anchor + cur_off
+				elif (tag.begins_with("avatar_slot_") or tag == "accessory" or tag == "effect" or tag == "shadow") and has_body_anchor:
+					pos = body_anchor + cur_off
+				else:
+					var base_sz2: Vector2 = layer_d.get("base_sz", sz) as Vector2
+					var base_off2: Vector2 = layer_d.get("base_off", cur_off) as Vector2
+					pos = center - base_sz2 * 0.5 + (cur_off - base_off2)
+			draw_texture_rect(tex, Rect2(pos, sz), false)

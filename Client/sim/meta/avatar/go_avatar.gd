@@ -3,23 +3,320 @@
 class_name GOAvatar
 extends GameObject
 
+const AVATAR_SLOT_COUNT: int = 13
+
+# Bomber movement direction convention (0x00592D0A & 0x0059D894 dword_C7B88C/90).
+const DIR_LEFT: int = 0
+const DIR_UP: int = 1
+const DIR_RIGHT: int = 2
+const DIR_DOWN: int = 3
+
+# 13-slot CGOAvatar slot indices (0x0058E281 / 0x0058ED4D / 0x0058EF7E)
+const SLOT_BASE_A: int = 0       # Character/<Code>_A (body / base)
+const SLOT_BACK_ACC: int = 1     # Code 10 (e.g. A02_10_0001)
+const SLOT_HEAD_B: int = 2       # Character/<Code>_B (head / hair)
+const SLOT_FACE_ACC: int = 3     # Code 30 (default for char 5 & 14)
+const SLOT_BODY_C: int = 4       # Character/<Code>_C (arms / front body)
+const SLOT_EYE_ACC: int = 5      # Code 50
+const SLOT_CLOTH_ACC: int = 6    # Code 60 (default for char 10)
+const SLOT_HAND_ACC: int = 7     # Code 70
+const SLOT_FOOT_ACC: int = 8     # Code 80
+const SLOT_EXTRA_ACC: int = 9    # Code 90
+const SLOT_SET_HEAD: int = 10    # Code 21: overrides slots 2 & 3
+const SLOT_SET_BODY: int = 11    # Code 41: overrides slots 4 & 6
+const SLOT_SET_FULL: int = 12    # Code 22: overrides slots 2, 3, 4, 6
+
+# CGOTAvatar team color skip list (0x005C9FF4)
+const TEAM_COLOR_SKIP_STATES: Array[String] = ["Ghost", "Hedgehog", "Die", "Faint"]
+
 var avatar_data: DataI16Avatar = null
-var facing_dir: int = GOBomberBase.DIR_DOWN
+var facing_dir: int = DIR_DOWN
 var layer_templates: Array[String] = []
+
+var avatar_slot_state: int = -1
+var avatar_mode_state: int = -1
+var avatar_layer_ids: Array[int] = []
+var avatar_layer_flags: Array[int] = []
+var avatar_layer_paths: Array[String] = []
+var avatar_layer_anims: Array[String] = []
+var avatar_base_paths: Array[String] = []
+var avatar_equipped_paths: Array[String] = []
+var avatar_equipped_flags: Array[int] = []
+var avatar_prefix: String = ""
+var avatar_variant: String = ""
+var avatar_char_id: int = 0
+var avatar_color_id: int = -1
+
+
+# @orig_method: 0x0058E281 CGOAvatar::MapSlotCode
+static func map_avatar_slot_code(slot: int) -> int:
+	if slot >= 0 and slot <= 9:
+		return 10 * slot
+	if slot == 10:
+		return 21
+	if slot == 11:
+		return 41
+	if slot == 12:
+		return 22
+	return 0
+
+
+# @orig_method: 0x0058E2DA CGOAvatar::FormatAvatarDecoName
+static func format_avatar_deco_name(group_num: int, slot: int, item_num: int) -> String:
+	var slot_code: int = map_avatar_slot_code(slot)
+	return "A%02d_%2d_%04d" % [group_num, slot_code, item_num]
+
+
+# @orig_method: 0x0058E4E0 CGOAvatar::FormatAvatarDecoPath
+static func format_avatar_deco_path(group_num: int, slot: int, item_num: int) -> String:
+	return "AvatarDeco/%s" % format_avatar_deco_name(group_num, slot, item_num)
+
+
+# @orig_method: 0x005C9FF4 CGOTAvatar::ShouldApplyTeamColor
+static func should_apply_team_color_for_state(state_name: String) -> bool:
+	if state_name.is_empty():
+		return true
+	for skip_tok: String in TEAM_COLOR_SKIP_STATES:
+		if state_name.find(skip_tok) != -1:
+			return false
+	return true
 
 
 # @orig_method: 0x0058E548 CGOAvatar::CGOAvatar
+# @orig_method: 0x0058EC45 CGOAvatar::CGOAvatar (ctor with layer init)
 func _init() -> void:
+	super._init()
 	avatar_data = DataI16Avatar.new(0)
-	facing_dir = GOBomberBase.DIR_DOWN
+	facing_dir = DIR_DOWN
 	layer_templates = []
+	reset_layers()
 	set_valid(true)
+
+
+# @orig_method: 0x0058EBA9 CGOAvatar::ResetLayers
+func reset_layers() -> void:
+	avatar_slot_state = -1
+	avatar_mode_state = -1
+	avatar_layer_ids.resize(AVATAR_SLOT_COUNT)
+	avatar_layer_ids.fill(0)
+	avatar_layer_flags.resize(AVATAR_SLOT_COUNT)
+	avatar_layer_flags.fill(0)
+	avatar_layer_paths.resize(AVATAR_SLOT_COUNT)
+	avatar_layer_paths.fill("")
+	avatar_layer_anims.resize(AVATAR_SLOT_COUNT)
+	avatar_layer_anims.fill("")
+	avatar_base_paths.resize(AVATAR_SLOT_COUNT)
+	avatar_base_paths.fill("")
+	avatar_equipped_paths.resize(AVATAR_SLOT_COUNT)
+	avatar_equipped_paths.fill("")
+	avatar_equipped_flags.resize(AVATAR_SLOT_COUNT)
+	avatar_equipped_flags.fill(0)
+	avatar_prefix = ""
+	avatar_variant = ""
+	layer_templates.clear()
+
+
+# @orig_method: 0x0058ED4D CGOAvatar::SetCharacter
+func set_character_prefix(prefix: String, p_char_id: int = -1) -> void:
+	avatar_prefix = prefix
+	if p_char_id >= 0:
+		avatar_char_id = p_char_id
+	avatar_base_paths.resize(AVATAR_SLOT_COUNT)
+	avatar_base_paths.fill("")
+	if not prefix.is_empty():
+		avatar_base_paths[SLOT_BASE_A] = "%s_A" % prefix
+		avatar_base_paths[SLOT_HEAD_B] = "%s_B" % prefix
+		avatar_base_paths[SLOT_BODY_C] = "%s_C" % prefix
+	resolve_composite_layers()
+
+
+# @orig_method: 0x0058EE0D CGOAvatar::SetAvatarDecoSlot
+func set_avatar_deco_slot(slot: int, path: String, item_id: int = 0) -> void:
+	if slot < 0 or slot >= AVATAR_SLOT_COUNT:
+		return
+	if avatar_equipped_paths.size() != AVATAR_SLOT_COUNT:
+		avatar_equipped_paths.resize(AVATAR_SLOT_COUNT)
+		avatar_equipped_paths.fill("")
+	if avatar_equipped_flags.size() != AVATAR_SLOT_COUNT:
+		avatar_equipped_flags.resize(AVATAR_SLOT_COUNT)
+		avatar_equipped_flags.fill(0)
+	if avatar_layer_ids.size() != AVATAR_SLOT_COUNT:
+		avatar_layer_ids.resize(AVATAR_SLOT_COUNT)
+		avatar_layer_ids.fill(0)
+	avatar_equipped_paths[slot] = path
+	avatar_equipped_flags[slot] = 1 if not path.is_empty() else 0
+	avatar_layer_ids[slot] = item_id
+
+
+func clear_avatar_deco_slots() -> void:
+	if avatar_equipped_paths.size() != AVATAR_SLOT_COUNT:
+		avatar_equipped_paths.resize(AVATAR_SLOT_COUNT)
+	if avatar_equipped_flags.size() != AVATAR_SLOT_COUNT:
+		avatar_equipped_flags.resize(AVATAR_SLOT_COUNT)
+	if avatar_layer_ids.size() != AVATAR_SLOT_COUNT:
+		avatar_layer_ids.resize(AVATAR_SLOT_COUNT)
+	avatar_equipped_paths.fill("")
+	avatar_equipped_flags.fill(0)
+	avatar_layer_ids.fill(0)
+
+
+# @orig_method: 0x0058EF7E CGOAvatar::Resolve13Slots
+# @orig_method: 0x0058F471 CGOAvatar::BuildComposite
+func resolve_composite_layers() -> Array[String]:
+	if avatar_layer_paths.size() != AVATAR_SLOT_COUNT:
+		avatar_layer_paths.resize(AVATAR_SLOT_COUNT)
+	if avatar_layer_flags.size() != AVATAR_SLOT_COUNT:
+		avatar_layer_flags.resize(AVATAR_SLOT_COUNT)
+	if avatar_base_paths.size() != AVATAR_SLOT_COUNT:
+		avatar_base_paths.resize(AVATAR_SLOT_COUNT)
+		avatar_base_paths.fill("")
+	if avatar_equipped_paths.size() != AVATAR_SLOT_COUNT:
+		avatar_equipped_paths.resize(AVATAR_SLOT_COUNT)
+		avatar_equipped_paths.fill("")
+	if avatar_equipped_flags.size() != AVATAR_SLOT_COUNT:
+		avatar_equipped_flags.resize(AVATAR_SLOT_COUNT)
+		avatar_equipped_flags.fill(0)
+
+	# 1. Start from base slots (0=_A, 2=_B, 4=_C) and equipped slot overrides.
+	for i in range(AVATAR_SLOT_COUNT):
+		var eq_path: String = avatar_equipped_paths[i]
+		var eq_active: bool = avatar_equipped_flags[i] != 0 and not eq_path.is_empty()
+		match i:
+			SLOT_SET_HEAD:
+				if eq_active:
+					avatar_layer_paths[SLOT_HEAD_B] = eq_path
+					avatar_layer_paths[SLOT_FACE_ACC] = avatar_base_paths[SLOT_FACE_ACC]
+				avatar_layer_paths[SLOT_SET_HEAD] = avatar_base_paths[SLOT_SET_HEAD]
+			SLOT_SET_BODY:
+				if eq_active:
+					avatar_layer_paths[SLOT_BODY_C] = eq_path
+					avatar_layer_paths[SLOT_CLOTH_ACC] = avatar_base_paths[SLOT_CLOTH_ACC]
+				avatar_layer_paths[SLOT_SET_BODY] = avatar_base_paths[SLOT_SET_BODY]
+			SLOT_SET_FULL:
+				if eq_active:
+					avatar_layer_paths[SLOT_BODY_C] = eq_path
+					avatar_layer_paths[SLOT_CLOTH_ACC] = avatar_base_paths[SLOT_CLOTH_ACC]
+					avatar_layer_paths[SLOT_HEAD_B] = avatar_base_paths[SLOT_HEAD_B]
+					avatar_layer_paths[SLOT_FACE_ACC] = avatar_base_paths[SLOT_FACE_ACC]
+				avatar_layer_paths[SLOT_SET_FULL] = avatar_base_paths[SLOT_SET_FULL]
+			_:
+				if eq_active:
+					avatar_layer_paths[i] = eq_path
+				else:
+					avatar_layer_paths[i] = avatar_base_paths[i]
+
+	# 2. Authentic C character default AvatarDeco rules (0x0058EF7E lines 331235..331343).
+	var has_s3: bool = avatar_equipped_flags[SLOT_FACE_ACC] != 0 and not avatar_equipped_paths[SLOT_FACE_ACC].is_empty()
+	var has_s6: bool = avatar_equipped_flags[SLOT_CLOTH_ACC] != 0 and not avatar_equipped_paths[SLOT_CLOTH_ACC].is_empty()
+	var has_s10: bool = avatar_equipped_flags[SLOT_SET_HEAD] != 0 and not avatar_equipped_paths[SLOT_SET_HEAD].is_empty()
+	var has_s11: bool = avatar_equipped_flags[SLOT_SET_BODY] != 0 and not avatar_equipped_paths[SLOT_SET_BODY].is_empty()
+	var has_s12: bool = avatar_equipped_flags[SLOT_SET_FULL] != 0 and not avatar_equipped_paths[SLOT_SET_FULL].is_empty()
+
+	match avatar_char_id:
+		5:
+			if not has_s3 and not has_s10 and not has_s12:
+				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(5, SLOT_FACE_ACC, 1)
+		10:
+			if not has_s6 and not has_s11 and not has_s12:
+				avatar_layer_paths[SLOT_CLOTH_ACC] = format_avatar_deco_path(10, SLOT_CLOTH_ACC, 1)
+		14:
+			if not has_s3 and not has_s10 and not has_s12:
+				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(14, SLOT_FACE_ACC, 10)
+
+	layer_templates.clear()
+	for i in range(AVATAR_SLOT_COUNT):
+		var p: String = avatar_layer_paths[i]
+		avatar_layer_flags[i] = 1 if not p.is_empty() else 0
+		if not p.is_empty():
+			layer_templates.append(p)
+	return avatar_layer_paths
+
+
+static func slot_from_avatar_deco_template(tpl: String, default_slot: int) -> int:
+	if tpl.is_empty():
+		return default_slot
+	var fname: String = tpl.get_file()
+	var parts: PackedStringArray = fname.split("_", false)
+	if parts.size() >= 2 and parts[1].is_valid_int():
+		var code: int = int(parts[1])
+		match code:
+			0, 10, 20, 30, 40, 50, 60, 70, 80, 90:
+				return int(code / 10)
+			21:
+				return SLOT_SET_HEAD
+			41:
+				return SLOT_SET_BODY
+			22:
+				return SLOT_SET_FULL
+	return default_slot
+
+
+static func _extract_loadout_template(loadout: Dictionary, nested_key: String, flat_key: String) -> String:
+	var flat_val: String = str(loadout.get(flat_key, "")).strip_edges()
+	if not flat_val.is_empty():
+		return flat_val
+	var nv: Variant = loadout.get(nested_key, null)
+	if nv is Dictionary:
+		var d: Dictionary = nv as Dictionary
+		return str(d.get("resolved_template", d.get("template", ""))).strip_edges()
+	return ""
+
+
+static func _extract_loadout_item_id(loadout: Dictionary, nested_key: String, flat_id_key: String) -> int:
+	if loadout.has(flat_id_key):
+		return int(loadout.get(flat_id_key, 0))
+	var nv: Variant = loadout.get(nested_key, null)
+	if nv is Dictionary:
+		return int((nv as Dictionary).get("item_id", 0))
+	return 0
+
+
+func apply_cosmetic_loadout_to_avatar_slots(loadout: Dictionary, p_char_id: int = -1) -> void:
+	if p_char_id >= 0:
+		avatar_char_id = p_char_id
+	clear_avatar_deco_slots()
+	if not loadout.is_empty():
+		var head_tpl: String = _extract_loadout_template(loadout, "head", "head_tpl")
+		var face_tpl: String = _extract_loadout_template(loadout, "face", "face_tpl")
+		var cloth_tpl: String = _extract_loadout_template(loadout, "cloth", "cloth_tpl")
+		var acc_tpl: String = _extract_loadout_template(loadout, "accessory", "acc_tpl")
+		var set_head_tpl: String = str(loadout.get("set_head_tpl", "")).strip_edges()
+		var set_body_tpl: String = str(loadout.get("set_body_tpl", "")).strip_edges()
+		var set_full_tpl: String = str(loadout.get("set_full_tpl", "")).strip_edges()
+		# Only route AvatarDeco/* into the 13 CGOAvatar slots; CharDeco/* draws separately per 0x005A700B.
+		if not acc_tpl.is_empty() and acc_tpl.begins_with("AvatarDeco/"):
+			var acc_slot: int = slot_from_avatar_deco_template(acc_tpl, SLOT_BACK_ACC)
+			set_avatar_deco_slot(acc_slot, acc_tpl, _extract_loadout_item_id(loadout, "accessory", "acc_id"))
+		if not head_tpl.is_empty():
+			var head_slot: int = slot_from_avatar_deco_template(head_tpl, SLOT_BACK_ACC)
+			set_avatar_deco_slot(head_slot, head_tpl, _extract_loadout_item_id(loadout, "head", "head_id"))
+		if not face_tpl.is_empty():
+			var face_slot: int = slot_from_avatar_deco_template(face_tpl, SLOT_EYE_ACC)
+			set_avatar_deco_slot(face_slot, face_tpl, _extract_loadout_item_id(loadout, "face", "face_id"))
+		if not cloth_tpl.is_empty():
+			var cloth_slot: int = slot_from_avatar_deco_template(cloth_tpl, SLOT_CLOTH_ACC)
+			set_avatar_deco_slot(cloth_slot, cloth_tpl, _extract_loadout_item_id(loadout, "cloth", "cloth_id"))
+		if not set_head_tpl.is_empty():
+			set_avatar_deco_slot(SLOT_SET_HEAD, set_head_tpl, int(loadout.get("set_head_id", 0)))
+		if not set_body_tpl.is_empty():
+			set_avatar_deco_slot(SLOT_SET_BODY, set_body_tpl, int(loadout.get("set_body_id", 0)))
+		if not set_full_tpl.is_empty():
+			set_avatar_deco_slot(SLOT_SET_FULL, set_full_tpl, int(loadout.get("set_full_id", 0)))
+		var explicit_slots: Variant = loadout.get("avatar_slots", null)
+		if explicit_slots is Dictionary:
+			for sk in (explicit_slots as Dictionary).keys():
+				var slot_i: int = int(sk)
+				var tpl_s: String = str((explicit_slots as Dictionary)[sk])
+				if slot_i >= 0 and slot_i < AVATAR_SLOT_COUNT and not tpl_s.is_empty():
+					set_avatar_deco_slot(slot_i, tpl_s, slot_i)
+	resolve_composite_layers()
 
 
 func bind_avatar(data: DataI16Avatar) -> void:
 	avatar_data = data if data != null else DataI16Avatar.new(0)
-	layer_templates.clear()
-	for s in range(DataI16Avatar.SLOT_COUNT):
+	clear_avatar_deco_slots()
+	for s in range(mini(DataI16Avatar.SLOT_COUNT, AVATAR_SLOT_COUNT)):
 		var pid: int = avatar_data.get_part(s)
-		if pid >= 0:
-			layer_templates.append("Avatar/Slot%d_%d" % [s, pid])
+		if pid > 0:
+			set_avatar_deco_slot(s, format_avatar_deco_path(avatar_char_id, s, pid), pid)
+	resolve_composite_layers()

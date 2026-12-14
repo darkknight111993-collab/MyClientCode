@@ -31,6 +31,7 @@ var _spr_thumb: CAImageResource = null
 var _dragging: bool = false
 var _linked_scroll: ScrollContainer = null
 var _syncing_from_container: bool = false
+var no_fallback_draw: bool = false
 
 
 func _init(
@@ -57,6 +58,16 @@ func _build_arrows() -> void:
 	_btn_inc.click_sound_wave = "Bt_c_Pop"
 	_btn_inc.pressed.connect(func() -> void: scroll_by(step_size))
 	add_child(_btn_inc)
+
+
+func set_no_fallback_draw(flag: bool) -> void:
+	no_fallback_draw = flag
+	if _btn_dec != null:
+		_btn_dec.no_fallback_draw = flag
+	if _btn_inc != null:
+		_btn_inc.no_fallback_draw = flag
+	_layout_arrows()
+	queue_redraw()
 
 
 func _notification(what: int) -> void:
@@ -256,7 +267,7 @@ func _draw() -> void:
 		var ttex: Texture2D = _spr_track.get_frame_texture(0)
 		if ttex != null:
 			draw_texture_rect(ttex, tr, true)
-	else:
+	elif not no_fallback_draw:
 		draw_rect(tr, Color(0.08, 0.22, 0.44, 0.88), true)
 		draw_rect(tr, Color(0.42, 0.72, 0.98, 0.92), false, 1.0)
 
@@ -266,5 +277,6 @@ func _draw() -> void:
 		if ktex != null:
 			draw_texture_rect(ktex, thr, false)
 			return
-	draw_rect(thr, Color(0.98, 0.82, 0.22, 0.96), true)
-	draw_rect(thr, Color(0.14, 0.28, 0.56, 0.95), false, 1.5)
+	if not no_fallback_draw:
+		draw_rect(thr, Color(0.98, 0.82, 0.22, 0.96), true)
+		draw_rect(thr, Color(0.14, 0.28, 0.56, 0.95), false, 1.5)

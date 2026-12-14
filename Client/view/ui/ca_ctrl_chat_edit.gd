@@ -26,6 +26,7 @@ var active_channel: int = EChatChannel.CHAN_ALL
 var max_history: int = 24
 var _history: Array[String] = []
 var _history_cursor: int = -1
+var no_fallback_draw: bool = false
 
 
 func _init(p_id: int = 0, p_max_len: int = 96) -> void:
@@ -49,7 +50,12 @@ func set_orig_rect(x: float, y: float, w: float, h: float = 24.0) -> void:
 
 
 func apply_orig_style(transparent_over_sprite: bool = false, font_size: int = 11) -> void:
-	CAOrigUI.style_orig_transparent_edit(self, transparent_over_sprite, font_size)
+	var use_transparent: bool = transparent_over_sprite or no_fallback_draw
+	CAOrigUI.style_orig_transparent_edit(self, use_transparent, font_size)
+	if no_fallback_draw and not transparent_over_sprite:
+		add_theme_color_override("font_color", Color(0.95, 0.98, 1.0, 1.0))
+		add_theme_color_override("font_placeholder_color", Color(0.65, 0.78, 0.92, 0.85))
+		add_theme_color_override("caret_color", Color(1.0, 0.86, 0.25, 1.0))
 	if orig_size.x > 0.0 and orig_size.y > 0.0:
 		size = orig_size
 

@@ -15,6 +15,7 @@ var orig_size: Vector2 = Vector2(84.0, 12.0)
 var visual_pad_offset: Vector2 = Vector2.ZERO
 var visual_pad_size: Vector2 = Vector2.ZERO
 var _has_orig_rect: bool = false
+var no_fallback_draw: bool = false
 
 
 func _init(p_id: int = 0, p_max_len: int = 24, p_secret: bool = false) -> void:
@@ -46,7 +47,12 @@ func apply_orig_style(transparent_over_sprite: bool = true, font_size: int = 10)
 	var eff_size: int = font_size
 	if _has_orig_rect and orig_size.y > 0.0 and orig_size.y <= 14.0:
 		eff_size = mini(eff_size, 9)
-	CAOrigUI.style_orig_transparent_edit(self, transparent_over_sprite, eff_size)
+	CAOrigUI.style_orig_transparent_edit(self, transparent_over_sprite or no_fallback_draw, eff_size)
+	if no_fallback_draw and not transparent_over_sprite:
+		add_theme_color_override("font_color", Color(0.95, 0.98, 1.0, 1.0))
+		add_theme_color_override("font_uneditable_color", Color(0.55, 0.62, 0.72, 0.85))
+		add_theme_color_override("font_placeholder_color", Color(0.65, 0.78, 0.92, 0.85))
+		add_theme_color_override("caret_color", Color(1.0, 0.86, 0.25, 1.0))
 	if _has_orig_rect:
 		position = orig_pos + visual_pad_offset
 		size = orig_size + visual_pad_size
