@@ -70,17 +70,22 @@ var active_category: int = -1
 var search_text: String = ""
 var visible_items: Array[UserItem] = []
 var selected_item: UserItem = null
+var _has_orig_bg: bool = false
 
+var _frame: PanelContainer = null
+var _body: PanelContainer = null
 var _tabs: CACtrlTab = null
 # Tab 0: Personal Profile
 var _avatar_view: CAAvatarRenderer = null
-var _char_stats_lbl: Label = null
+var _char_stats_lbl: CACtrlLabel = null
 var _memo_edit: CACtrlEdit = null
-var _identity_lbl: Label = null
+var _identity_lbl: CACtrlLabel = null
 var _exp_bar: CACtrlBarSlider = null
-var _combat_lbl: Label = null
-var _social_lbl: Label = null
-var _equipped_summary_lbl: Label = null
+var _combat_lbl: CACtrlLabel = null
+var _social_lbl: CACtrlLabel = null
+var _equipped_summary_lbl: CACtrlLabel = null
+var _grade_badge_img: CACtrlImage = null
+var _couple_badge_img: CACtrlImage = null
 # Tab 1: Direct Equipment / Wardrobe
 var _equip_avatar_view: CAAvatarRenderer = null
 var _equipped_list: ItemList = null
@@ -88,12 +93,13 @@ var _equipped_list_sns: Array[int] = []
 var _cat_tabs: CACtrlTab = null
 var _search_edit: CACtrlEdit = null
 var _equip_grid: GridContainer = null
-var _item_detail_lbl: Label = null
+var _item_detail_lbl: CACtrlLabel = null
 # Tab 2 & 3
 var _party_list: CACtrlListCombo = null
 var _loading_bar: CACtrlBarSlider = null
-var _notice_lbl: Label = null
-var _status_lbl: Label = null
+var _notice_img: CACtrlImage = null
+var _notice_lbl: CACtrlLabel = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
@@ -108,6 +114,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	icon_renderer = CAIconRenderer.new(img_lib, null)
+	_has_orig_bg = false
 	if img_lib != null:
 		var bg: CAImageResource = img_lib.load_sprite_candidates([
 			"MyInfo/MP_BackProfile",
@@ -117,6 +124,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+			_has_orig_bg = true
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_SAVE_MEMO: "common_ok",
 			CMD_GO_EQUIP: "inven_equip",
@@ -127,6 +135,22 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			CMD_AUTO_MATCH: "lobby_quick",
 			CMD_CLOSE: "common_close",
 		})
+		if _grade_badge_img != null:
+			_grade_badge_img.bind_sprite(img_lib, ["MyInfo/MP_BackInfoRecord", "MyInfo/MP_BackProfile"], Vector2.ZERO, false, Vector2(36.0, 36.0), false)
+		if _couple_badge_img != null:
+			_couple_badge_img.bind_sprite(img_lib, ["Couple/CC_CoupleRing", "MyInfo/MP_Back_MyinfoGuild"], Vector2.ZERO, false, Vector2(32.0, 32.0), false)
+		if _notice_img != null:
+			_notice_img.bind_sprite(img_lib, ["MyInfo/Event_Back", "NoticeImg/Notice2PW"], Vector2.ZERO, false, Vector2(64.0, 48.0), false)
+	if _frame != null:
+		if _has_orig_bg:
+			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_frame)
+	if _body != null:
+		if _has_orig_bg:
+			_body.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 8, 8, 0))
+		else:
+			CAOrigUI.style_inner_panel(_body)
 	_refresh_all()
 
 
@@ -407,9 +431,8 @@ func _render_equip_grid() -> void:
 		_equip_grid.add_child(slot)
 
 	if visible_items.is_empty():
-		var empty := Label.new()
-		empty.text = "Không có vật phẩm nào trong mục này."
-		CAOrigUI.style_label_body(empty, 12, CAOrigUI.COL_TEXT_NAVY)
+		var empty := CACtrlLabel.new(9980, "Không có vật phẩm nào trong mục này.")
+		empty.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 		_equip_grid.add_child(empty)
 
 
@@ -484,14 +507,14 @@ func _unequip_all_items() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("THÔNG TIN CÁ NHÂN & TRANG BỊ (CMyPageWnd)", Callable(self, "close_dialog")))
 
@@ -499,17 +522,17 @@ func _build_ui() -> void:
 	_tabs.default_tab_size = Vector2(160.0, 26.0)
 	vb.add_child(_tabs)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_body = PanelContainer.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body)
+	vb.add_child(_body)
 
 	# ==========================================================================
 	# TAB 0: PERSONAL PROFILE (CMyPageWnd / MP_BackProfile / MP_BackInfoRecord)
 	# ==========================================================================
 	var p_prof := VBoxContainer.new()
 	p_prof.add_theme_constant_override("separation", 6)
-	body.add_child(p_prof)
+	_body.add_child(p_prof)
 
 	var prof_hb := HBoxContainer.new()
 	prof_hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -524,7 +547,7 @@ func _build_ui() -> void:
 
 	var av_card := PanelContainer.new()
 	av_card.custom_minimum_size = Vector2(186.0, 152.0)
-	CAOrigUI.style_inner_panel(av_card, Color(0.95, 0.99, 1.0))
+	CAOrigUI.style_inner_panel(av_card, Color(0.95, 0.99, 1.0, 0.88))
 	left_col.add_child(av_card)
 
 	var av_center := CenterContainer.new()
@@ -533,18 +556,17 @@ func _build_ui() -> void:
 	av_center.add_child(_avatar_view)
 
 	var cstat_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(cstat_card, Color(0.92, 0.97, 1.0))
+	CAOrigUI.style_inner_panel(cstat_card, Color(0.92, 0.97, 1.0, 0.88))
 	left_col.add_child(cstat_card)
 
-	_char_stats_lbl = Label.new()
+	_char_stats_lbl = CACtrlLabel.new(9981, "")
 	_char_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_char_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_char_stats_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
+	_char_stats_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
 	cstat_card.add_child(_char_stats_lbl)
 
-	var memo_lbl := Label.new()
-	memo_lbl.text = "Giới thiệu bản thân:"
-	CAOrigUI.style_label_body(memo_lbl, 11, CAOrigUI.COL_TEXT_SUB)
+	var memo_lbl := CACtrlLabel.new(9982, "Giới thiệu bản thân:")
+	memo_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_SUB)
 	left_col.add_child(memo_lbl)
 
 	var memo_row := HBoxContainer.new()
@@ -576,17 +598,28 @@ func _build_ui() -> void:
 	prof_hb.add_child(right_col)
 
 	var id_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(id_card, Color(0.98, 0.96, 0.86))
+	CAOrigUI.style_inner_panel(id_card, Color(0.98, 0.96, 0.86, 0.90))
 	right_col.add_child(id_card)
 
 	var id_vb := VBoxContainer.new()
 	id_vb.add_theme_constant_override("separation", 4)
 	id_card.add_child(id_vb)
 
-	_identity_lbl = Label.new()
+	var id_top := HBoxContainer.new()
+	id_top.add_theme_constant_override("separation", 8)
+	id_vb.add_child(id_top)
+
+	_grade_badge_img = CACtrlImage.new(9983, Vector2.ZERO, Vector2(36.0, 36.0))
+	_grade_badge_img.custom_minimum_size = Vector2(36.0, 36.0)
+	_grade_badge_img.fallback_fill = Color(1.0, 0.82, 0.24, 0.28)
+	_grade_badge_img.fallback_border = Color(0.86, 0.62, 0.14, 0.65)
+	id_top.add_child(_grade_badge_img)
+
+	_identity_lbl = CACtrlLabel.new(9984, "")
+	_identity_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_identity_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_identity_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
-	id_vb.add_child(_identity_lbl)
+	_identity_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
+	id_top.add_child(_identity_lbl)
 
 	_exp_bar = CACtrlBarSlider.new(9959, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(420.0, 14.0))
 	_exp_bar.fill_color = Color(0.22, 0.78, 0.36, 0.98)
@@ -594,31 +627,42 @@ func _build_ui() -> void:
 	id_vb.add_child(_exp_bar)
 
 	var combat_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(combat_card, Color(0.94, 0.98, 1.0))
+	CAOrigUI.style_inner_panel(combat_card, Color(0.94, 0.98, 1.0, 0.88))
 	right_col.add_child(combat_card)
 
-	_combat_lbl = Label.new()
+	_combat_lbl = CACtrlLabel.new(9985, "")
 	_combat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_combat_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
+	_combat_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
 	combat_card.add_child(_combat_lbl)
 
 	var social_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(social_card, Color(0.95, 0.97, 1.0))
+	CAOrigUI.style_inner_panel(social_card, Color(0.95, 0.97, 1.0, 0.88))
 	right_col.add_child(social_card)
 
-	_social_lbl = Label.new()
+	var soc_hb := HBoxContainer.new()
+	soc_hb.add_theme_constant_override("separation", 6)
+	social_card.add_child(soc_hb)
+
+	_couple_badge_img = CACtrlImage.new(9986, Vector2.ZERO, Vector2(32.0, 32.0))
+	_couple_badge_img.custom_minimum_size = Vector2(32.0, 32.0)
+	_couple_badge_img.fallback_fill = Color(0.96, 0.56, 0.76, 0.25)
+	_couple_badge_img.fallback_border = Color(0.88, 0.36, 0.62, 0.65)
+	soc_hb.add_child(_couple_badge_img)
+
+	_social_lbl = CACtrlLabel.new(9987, "")
+	_social_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_social_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_social_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
-	social_card.add_child(_social_lbl)
+	_social_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
+	soc_hb.add_child(_social_lbl)
 
 	var gear_card := PanelContainer.new()
 	gear_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(gear_card, Color(0.92, 0.98, 0.94))
+	CAOrigUI.style_inner_panel(gear_card, Color(0.92, 0.98, 0.94, 0.88))
 	right_col.add_child(gear_card)
 
-	_equipped_summary_lbl = Label.new()
+	_equipped_summary_lbl = CACtrlLabel.new(9988, "")
 	_equipped_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_equipped_summary_lbl, 11, Color(0.08, 0.36, 0.18))
+	_equipped_summary_lbl.apply_body_style(11, Color(0.08, 0.36, 0.18))
 	gear_card.add_child(_equipped_summary_lbl)
 
 	# Quick Emote Bar
@@ -627,16 +671,16 @@ func _build_ui() -> void:
 	em_grid.add_theme_constant_override("h_separation", 4)
 	p_prof.add_child(em_grid)
 
-	for raw_e in EMOTES:
-		var ed: Dictionary = raw_e as Dictionary
-		var eb := Button.new()
-		eb.text = str(ed.get("label", ""))
+	for ei in range(EMOTES.size()):
+		var ed: Dictionary = EMOTES[ei] as Dictionary
+		var eb := CACtrlButton.new(9970 + ei, Vector2.ZERO)
+		eb.bind_sprite(null, [], Vector2.ZERO, str(ed.get("label", "")), Vector2(96.0, 26.0), "blue", false)
 		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		eb.add_theme_font_size_override("font_size", 10)
-		CAOrigUI.style_button(eb, "blue")
 		var cap_code: String = str(ed.get("code", "smile"))
+		var cap_lbl: String = str(ed.get("label", ""))
 		eb.pressed.connect(func() -> void:
-			_set_status("Đã biểu diễn biểu cảm: %s" % str(ed.get("label", "")))
+			_set_status("Đã biểu diễn biểu cảm: %s" % cap_lbl)
 			emotion_triggered.emit(cap_code)
 		)
 		em_grid.add_child(eb)
@@ -647,7 +691,7 @@ func _build_ui() -> void:
 	var p_equip := HBoxContainer.new()
 	p_equip.visible = false
 	p_equip.add_theme_constant_override("separation", 8)
-	body.add_child(p_equip)
+	_body.add_child(p_equip)
 
 	var eq_left := VBoxContainer.new()
 	eq_left.custom_minimum_size = Vector2(216.0, 0.0)
@@ -656,7 +700,7 @@ func _build_ui() -> void:
 
 	var eq_av_box := PanelContainer.new()
 	eq_av_box.custom_minimum_size = Vector2(212.0, 138.0)
-	CAOrigUI.style_inner_panel(eq_av_box, Color(0.95, 0.99, 1.0))
+	CAOrigUI.style_inner_panel(eq_av_box, Color(0.95, 0.99, 1.0, 0.88))
 	eq_left.add_child(eq_av_box)
 
 	var eq_av_c := CenterContainer.new()
@@ -664,9 +708,8 @@ func _build_ui() -> void:
 	_equip_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(114.0, 128.0))
 	eq_av_c.add_child(_equip_avatar_view)
 
-	var eq_list_lbl := Label.new()
-	eq_list_lbl.text = "Các ô đang trang bị:"
-	CAOrigUI.style_label_body(eq_list_lbl, 11, CAOrigUI.COL_TEXT_SUB)
+	var eq_list_lbl := CACtrlLabel.new(9989, "Các ô đang trang bị:")
+	eq_list_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_SUB)
 	eq_left.add_child(eq_list_lbl)
 
 	_equipped_list = ItemList.new()
@@ -721,7 +764,7 @@ func _build_ui() -> void:
 	btn_un_all.command_triggered.connect(_on_command)
 	eq_btn_row2.add_child(btn_un_all)
 
-	# Right side: Category filter + Search + 5-col Slot Grid + Detail Box
+	# Right side: Category filter + Search + 6-col Slot Grid + Detail Box
 	var eq_right := VBoxContainer.new()
 	eq_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	eq_right.add_theme_constant_override("separation", 5)
@@ -749,7 +792,7 @@ func _build_ui() -> void:
 
 	var grid_panel := PanelContainer.new()
 	grid_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(grid_panel)
+	CAOrigUI.style_inner_panel(grid_panel, Color(0.92, 0.97, 1.0, 0.85))
 	eq_right.add_child(grid_panel)
 
 	var scroll := ScrollContainer.new()
@@ -764,12 +807,12 @@ func _build_ui() -> void:
 
 	var det_card := PanelContainer.new()
 	det_card.custom_minimum_size = Vector2(0.0, 56.0)
-	CAOrigUI.style_inner_panel(det_card, Color(0.98, 0.96, 0.86))
+	CAOrigUI.style_inner_panel(det_card, Color(0.98, 0.96, 0.86, 0.92))
 	eq_right.add_child(det_card)
 
-	_item_detail_lbl = Label.new()
+	_item_detail_lbl = CACtrlLabel.new(9990, "")
 	_item_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_item_detail_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
+	_item_detail_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
 	det_card.add_child(_item_detail_lbl)
 
 	# ==========================================================================
@@ -778,7 +821,7 @@ func _build_ui() -> void:
 	var p_party := VBoxContainer.new()
 	p_party.visible = false
 	p_party.add_theme_constant_override("separation", 8)
-	body.add_child(p_party)
+	_body.add_child(p_party)
 
 	_party_list = CACtrlListCombo.new(9956, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(630.0, 220.0))
 	_party_list.add_entry("[Trưởng nhóm] test01 — Sẵn sàng")
@@ -796,13 +839,23 @@ func _build_ui() -> void:
 	var p_sys := VBoxContainer.new()
 	p_sys.visible = false
 	p_sys.add_theme_constant_override("separation", 10)
-	body.add_child(p_sys)
+	_body.add_child(p_sys)
 
-	_notice_lbl = Label.new()
+	var n_top := HBoxContainer.new()
+	n_top.add_theme_constant_override("separation", 10)
+	p_sys.add_child(n_top)
+
+	_notice_img = CACtrlImage.new(9991, Vector2.ZERO, Vector2(64.0, 48.0))
+	_notice_img.custom_minimum_size = Vector2(64.0, 48.0)
+	_notice_img.fallback_fill = Color(0.18, 0.46, 0.86, 0.25)
+	_notice_img.fallback_border = Color(0.56, 0.80, 1.0, 0.70)
+	n_top.add_child(_notice_img)
+
+	_notice_lbl = CACtrlLabel.new(9992, "Trạng thái hệ thống: Đang hoạt động ổn định (Offline / Local Host).\nQuy định trò chơi & Điều khoản (CContractDlg / CRegulationDlg): Đã chấp nhận.")
+	_notice_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_notice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice_lbl.text = "Trạng thái hệ thống: Đang hoạt động ổn định (Offline / Local Host).\nQuy định trò chơi & Điều khoản (CContractDlg / CRegulationDlg): Đã chấp nhận."
-	CAOrigUI.style_label_body(_notice_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
-	p_sys.add_child(_notice_lbl)
+	_notice_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
+	n_top.add_child(_notice_lbl)
 
 	_loading_bar = CACtrlBarSlider.new(9957, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(600.0, 18.0))
 	_loading_bar.fill_color = Color(0.24, 0.78, 1.0, 0.98)
@@ -820,10 +873,9 @@ func _build_ui() -> void:
 	foot.add_theme_constant_override("separation", 8)
 	vb.add_child(foot)
 
-	_status_lbl = Label.new()
+	_status_lbl = CACtrlLabel.new(9993, "Xem hồ sơ cá nhân hoặc chọn vật phẩm trong tab 'Trang Bị & Kho Đồ' để mặc ngay.")
 	_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status_lbl.text = "Xem hồ sơ cá nhân hoặc chọn vật phẩm trong tab 'Trang Bị & Kho Đồ' để mặc ngay."
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
+	_status_lbl.apply_body_style(11, Color(1.0, 0.96, 0.78))
 	foot.add_child(_status_lbl)
 
 	var btn_close := CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)

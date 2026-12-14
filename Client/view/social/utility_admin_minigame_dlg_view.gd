@@ -22,14 +22,17 @@ var ctx: AppContext = null
 var img_lib: CAImageLib = null
 var marble_pos: int = 0
 
+var _frame: PanelContainer = null
+var _body: PanelContainer = null
 var _tabs: CACtrlTab = null
-var _marble_lbl: Label = null
+var _wheel_img: CACtrlImage = null
+var _marble_lbl: CACtrlLabel = null
 var _edit_number: CACtrlEdit = null
 var _edit_string: CACtrlEdit = null
 var _radio_group: Array[CACtrlToggle] = []
 var _console_input: CACtrlEdit = null
 var _console_log: CACtrlMsgView = null
-var _status_lbl: Label = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
@@ -50,12 +53,22 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		if _wheel_img != null:
+			_wheel_img.bind_sprite(img_lib, [
+				"LuckyCard/LuckyCard_1P2P",
+				"Etc/Dlg_Option",
+			], Vector2.ZERO)
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_SPIN_WHEEL: "shop_magic_open",
 			CMD_SUBMIT_INPUT: "common_ok",
 			CMD_RUN_CONSOLE: "common_complete",
 			CMD_CLOSE: "common_close",
 		})
+	if has_bg_sprite():
+		if _frame != null:
+			_frame.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0, 0, 10, 10, 0))
+		if _body != null:
+			CAOrigUI.style_inner_panel(_body, Color(0.95, 0.99, 1.0, 0.76))
 
 
 func open_utility(tab_idx: int = 0) -> void:
@@ -71,14 +84,14 @@ func close_dialog() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("VÒNG QUAY, NHẬP LIỆU TIỆN ÍCH & CONSOLE QUẢN TRỊ", Callable(self, "close_dialog")))
 
@@ -86,21 +99,29 @@ func _build_ui() -> void:
 	_tabs.default_tab_size = Vector2(186.0, 28.0)
 	vb.add_child(_tabs)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_body = PanelContainer.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body)
+	vb.add_child(_body)
 
 	# Tab 0: Marble / BingBing / Lottery Wheel
 	var p_wheel := VBoxContainer.new()
 	p_wheel.add_theme_constant_override("separation", 10)
-	body.add_child(p_wheel)
+	_body.add_child(p_wheel)
 
-	_marble_lbl = Label.new()
+	var w_hdr := HBoxContainer.new()
+	w_hdr.add_theme_constant_override("separation", 10)
+	p_wheel.add_child(w_hdr)
+
+	_wheel_img = CACtrlImage.new(9984, Vector2.ZERO, Vector2(56.0, 56.0))
+	_wheel_img.set_playing(true, true)
+	w_hdr.add_child(_wheel_img)
+
+	_marble_lbl = CACtrlLabel.new(9985, "Cờ Tỷ Phú CA Marble & Vòng Quay BingBing (CCAMarbleGameDlg / CBingBingDlg):\nVị trí hiện tại: Ô #0 / 24 — Nhấn tung xúc xắc để nhận thưởng!")
+	_marble_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_marble_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_marble_lbl.text = "Cờ Tỷ Phú CA Marble & Vòng Quay BingBing (CCAMarbleGameDlg / CBingBingDlg):\nVị trí hiện tại: Ô #0 / 24 — Nhấn tung xúc xắc để nhận thưởng!"
 	CAOrigUI.style_label_body(_marble_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
-	p_wheel.add_child(_marble_lbl)
+	w_hdr.add_child(_marble_lbl)
 
 	var btn_spin := CACtrlButton.new(CMD_SPIN_WHEEL, Vector2.ZERO)
 	btn_spin.bind_sprite(null, [], Vector2.ZERO, "TUNG XÚC XẮC / QUAY SỐ", Vector2(210.0, 34.0), "gold", false)
@@ -111,7 +132,7 @@ func _build_ui() -> void:
 	var p_prompt := VBoxContainer.new()
 	p_prompt.visible = false
 	p_prompt.add_theme_constant_override("separation", 8)
-	body.add_child(p_prompt)
+	_body.add_child(p_prompt)
 
 	_edit_number = CACtrlEdit.new(9976, 8, false)
 	_edit_number.text = "1"
@@ -150,7 +171,7 @@ func _build_ui() -> void:
 	var p_adm := VBoxContainer.new()
 	p_adm.visible = false
 	p_adm.add_theme_constant_override("separation", 6)
-	body.add_child(p_adm)
+	_body.add_child(p_adm)
 
 	_console_log = CACtrlMsgView.new(9978, Vector2(560.0, 146.0))
 	_console_log.append_message("[Console]", "Sẵn sàng. Gõ 'help', 'lucci 1000', hoặc 'status'.", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
@@ -176,8 +197,7 @@ func _build_ui() -> void:
 	_tabs.add_tab("Nhập Liệu Tiện Ích", null, [], p_prompt)
 	_tabs.add_tab("Console Quản Trị", null, [], p_adm)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Bộ công cụ tiện ích, vòng quay mini-game và bảng điều khiển."
+	_status_lbl = CACtrlLabel.new(9986, "Bộ công cụ tiện ích, vòng quay mini-game và bảng điều khiển.")
 	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
 	vb.add_child(_status_lbl)
 

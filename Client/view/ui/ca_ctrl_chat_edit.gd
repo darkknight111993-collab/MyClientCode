@@ -31,10 +31,13 @@ var _history_cursor: int = -1
 func _init(p_id: int = 0, p_max_len: int = 96) -> void:
 	control_id = p_id
 	max_length = p_max_len
+	expand_to_text_length = false
+	clip_contents = true
+	add_theme_constant_override("minimum_character_width", 0)
 	placeholder_text = "Nhập tin nhắn... (Tab đổi kênh, /w tên nội_dung)"
 	text_submitted.connect(_on_submitted)
 	gui_input.connect(_on_self_gui_input)
-	apply_orig_style(false, 12)
+	apply_orig_style(false, 11)
 
 
 func set_orig_rect(x: float, y: float, w: float, h: float = 24.0) -> void:
@@ -42,11 +45,13 @@ func set_orig_rect(x: float, y: float, w: float, h: float = 24.0) -> void:
 	orig_size = Vector2(w, h)
 	position = orig_pos
 	size = orig_size
-	custom_minimum_size = orig_size
+	custom_minimum_size = Vector2.ZERO
 
 
-func apply_orig_style(transparent_over_sprite: bool = false, font_size: int = 12) -> void:
+func apply_orig_style(transparent_over_sprite: bool = false, font_size: int = 11) -> void:
 	CAOrigUI.style_orig_transparent_edit(self, transparent_over_sprite, font_size)
+	if orig_size.x > 0.0 and orig_size.y > 0.0:
+		size = orig_size
 
 
 func cycle_channel() -> void:

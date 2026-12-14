@@ -118,7 +118,7 @@ func _build_hud() -> void:
 	top_row.add_theme_constant_override("separation", 8)
 	top_bar.add_child(top_row)
 
-	_hud_top_label = Label.new()
+	_hud_top_label = CACtrlLabel.new(8010, "")
 	_hud_top_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	CAOrigUI.style_label_title(_hud_top_label, 14, Color(1.0, 0.97, 0.80))
 	top_row.add_child(_hud_top_label)
@@ -147,11 +147,10 @@ func _build_hud() -> void:
 	bot_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_FRAME_BLUE, CAOrigUI.COL_FRAME_DARK, 6, 2, 8, 2, 0))
 	_hud_layer.add_child(bot_bar)
 
-	_hud_bottom_label = Label.new()
+	_hud_bottom_label = CACtrlLabel.new(8011, "[WASD/Mũi tên] Di chuyển  |  [Space] Đặt bóng  |  [E/Shift] Kim  |  [Q] Skill  |  [F5] Chơi lại")
 	_hud_bottom_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud_bottom_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	CAOrigUI.style_label_title(_hud_bottom_label, 12, Color(0.95, 0.99, 1.0))
-	_hud_bottom_label.text = "[WASD/Mũi tên] Di chuyển  |  [Space] Đặt bóng  |  [E/Shift] Kim  |  [Q] Skill  |  [F5] Chơi lại"
 	bot_bar.add_child(_hud_bottom_label)
 
 	# Right classic Boom Online HUD Panel (x=632..800, y=38..600)
@@ -170,9 +169,8 @@ func _build_hud() -> void:
 	clock_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.24, 0.54), Color(1.0, 0.84, 0.20), 10, 2, 6, 6, 2))
 	svb.add_child(clock_box)
 
-	_hud_timer_label = Label.new()
+	_hud_timer_label = CACtrlLabel.new(8012, "03:00")
 	_hud_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hud_timer_label.text = "03:00"
 	CAOrigUI.style_label_title(_hud_timer_label, 24, Color(1.0, 0.90, 0.22))
 	clock_box.add_child(_hud_timer_label)
 
@@ -181,7 +179,7 @@ func _build_hud() -> void:
 	CAOrigUI.style_inner_panel(roster_box)
 	svb.add_child(roster_box)
 
-	_hud_roster_label = Label.new()
+	_hud_roster_label = CACtrlLabel.new(8013, "")
 	_hud_roster_label.custom_minimum_size = Vector2(0.0, 128.0)
 	_hud_roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_hud_roster_label, 11)
@@ -193,7 +191,7 @@ func _build_hud() -> void:
 	CAOrigUI.style_inner_panel(stats_box)
 	svb.add_child(stats_box)
 
-	_hud_stats_label = Label.new()
+	_hud_stats_label = CACtrlLabel.new(8014, "")
 	_hud_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_hud_stats_label, 12)
 	stats_box.add_child(_hud_stats_label)
@@ -235,18 +233,17 @@ func _build_hud() -> void:
 	hdr_bar.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_HEADER_BLUE, CAOrigUI.COL_FRAME_DARK, 8, 2, 10, 5, 1))
 	res_box.add_child(hdr_bar)
 
-	_result_header_label = Label.new()
+	_result_header_label = CACtrlLabel.new(8015, "TỔNG KẾT TRẬN ĐẤU (CGameResultRewardDlg)")
 	_result_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_result_header_label.text = "TỔNG KẾT TRẬN ĐẤU (CGameResultRewardDlg)"
 	CAOrigUI.style_label_title(_result_header_label, 13, Color(1.0, 0.96, 0.78))
 	hdr_bar.add_child(_result_header_label)
 
-	_result_label = Label.new()
+	_result_label = CACtrlLabel.new(8016, "")
 	_result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CAOrigUI.style_label_title(_result_label, 28, Color(1.0, 0.90, 0.20))
 	res_box.add_child(_result_label)
 
-	_result_badge_label = Label.new()
+	_result_badge_label = CACtrlLabel.new(8017, "")
 	_result_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CAOrigUI.style_label_title(_result_badge_label, 12, Color(0.68, 0.96, 1.0))
 	res_box.add_child(_result_badge_label)
@@ -256,7 +253,7 @@ func _build_hud() -> void:
 	CAOrigUI.style_inner_panel(sub_card)
 	res_box.add_child(sub_card)
 
-	_result_sub_label = Label.new()
+	_result_sub_label = CACtrlLabel.new(8018, "")
 	_result_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result_sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_result_sub_label, 13)

@@ -28,13 +28,16 @@ var guild_members: Array[Dictionary] = [
 ]
 var mark_pixels: PackedInt32Array = PackedInt32Array()
 
+var _frame: PanelContainer = null
+var _body: PanelContainer = null
 var _tabs: CACtrlTab = null
-var _info_lbl: Label = null
+var _guild_symbol_img: CACtrlImage = null
+var _info_lbl: CACtrlLabel = null
 var _member_list: CACtrlListCombo = null
 var _edit_guild_name: CACtrlEdit = null
 var _edit_notice: CACtrlEdit = null
 var _mark_canvas: Control = null
-var _status_lbl: Label = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
@@ -60,12 +63,23 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		if _guild_symbol_img != null:
+			_guild_symbol_img.bind_sprite(img_lib, [
+				"Guild/G_Symbol00",
+				"Guild/G_Symbol01",
+				"Guild/G_Frame00",
+			], Vector2.ZERO)
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_POST_NOTICE: "guild_notice",
 			CMD_CREATE_GUILD: "guild_change",
 			CMD_CLEAR_MARK: "common_cancel",
 			CMD_CLOSE: "common_close",
 		})
+	if has_bg_sprite():
+		if _frame != null:
+			_frame.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0, 0, 10, 10, 0))
+		if _body != null:
+			CAOrigUI.style_inner_panel(_body, Color(0.95, 0.99, 1.0, 0.76))
 	if ctx != null and not ctx.active_guild_name.is_empty():
 		guild_name = ctx.active_guild_name
 	_refresh_guild_ui()
@@ -101,14 +115,14 @@ func _refresh_guild_ui() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("BANG HỘI & BIỂU TƯỢNG BANG (CGuildWnd)", Callable(self, "close_dialog")))
 
@@ -116,20 +130,30 @@ func _build_ui() -> void:
 	_tabs.default_tab_size = Vector2(190.0, 28.0)
 	vb.add_child(_tabs)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_body = PanelContainer.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body)
+	vb.add_child(_body)
 
 	# Tab 0: My Guild + Members + BBS Notice
 	var p_my := VBoxContainer.new()
 	p_my.add_theme_constant_override("separation", 6)
-	body.add_child(p_my)
+	_body.add_child(p_my)
 
-	_info_lbl = Label.new()
+	var hdr_row := HBoxContainer.new()
+	hdr_row.add_theme_constant_override("separation", 8)
+	p_my.add_child(hdr_row)
+
+	_guild_symbol_img = CACtrlImage.new(9808, Vector2.ZERO, Vector2(36.0, 36.0))
+	_guild_symbol_img.set_playing(true, true)
+	hdr_row.add_child(_guild_symbol_img)
+
+	_info_lbl = CACtrlLabel.new(9809, "")
+	_info_lbl.custom_minimum_size = Vector2(500.0, 38.0)
+	_info_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_info_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
-	p_my.add_child(_info_lbl)
+	hdr_row.add_child(_info_lbl)
 
 	_member_list = CACtrlListCombo.new(9811, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(572.0, 144.0))
 	p_my.add_child(_member_list)
@@ -154,10 +178,9 @@ func _build_ui() -> void:
 	var p_mk := VBoxContainer.new()
 	p_mk.visible = false
 	p_mk.add_theme_constant_override("separation", 10)
-	body.add_child(p_mk)
+	_body.add_child(p_mk)
 
-	var mk_hint := Label.new()
-	mk_hint.text = "Tạo Bang hội mới hoặc đổi tên Bang hội hiện tại (CMakeGuildDlg / CGuildNameChange):"
+	var mk_hint := CACtrlLabel.new(9814, "Tạo Bang hội mới hoặc đổi tên Bang hội hiện tại (CMakeGuildDlg / CGuildNameChange):")
 	CAOrigUI.style_label_body(mk_hint, 12, CAOrigUI.COL_TEXT_NAVY)
 	p_mk.add_child(mk_hint)
 
@@ -176,10 +199,9 @@ func _build_ui() -> void:
 	var p_mark := VBoxContainer.new()
 	p_mark.visible = false
 	p_mark.add_theme_constant_override("separation", 8)
-	body.add_child(p_mark)
+	_body.add_child(p_mark)
 
-	var m_hint := Label.new()
-	m_hint.text = "Nhấp vào các ô lưới 8x8 để vẽ biểu tượng Bang hội (CGuildMarkEditorDlg):"
+	var m_hint := CACtrlLabel.new(9815, "Nhấp vào các ô lưới 8x8 để vẽ biểu tượng Bang hội (CGuildMarkEditorDlg):")
 	CAOrigUI.style_label_body(m_hint, 12, CAOrigUI.COL_TEXT_NAVY)
 	p_mark.add_child(m_hint)
 
@@ -200,8 +222,7 @@ func _build_ui() -> void:
 	_tabs.add_tab("Tạo / Đổi Tên Bang", null, [], p_mk)
 	_tabs.add_tab("Vẽ Biểu Tượng", null, [], p_mark)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Quản lý Bang hội, bảng tin và biểu tượng."
+	_status_lbl = CACtrlLabel.new(9816, "Quản lý Bang hội, bảng tin và biểu tượng.")
 	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
 	vb.add_child(_status_lbl)
 

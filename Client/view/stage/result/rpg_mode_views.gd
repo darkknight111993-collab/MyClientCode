@@ -37,13 +37,21 @@ var img_lib: CAImageLib = null
 var selected_chapter: int = 1
 var selected_quest_idx: int = 0
 var zombie_booster_pct: float = 100.0
+var _has_orig_bg: bool = false
 
+var _frame: PanelContainer = null
+var _body: PanelContainer = null
 var _tabs: CACtrlTab = null
+var _chapter_preview_img: CACtrlImage = null
 var _chapter_list: CACtrlListCombo = null
-var _chapter_desc: Label = null
-var _my_info_lbl: Label = null
+var _chapter_desc: CACtrlLabel = null
+var _hero_portrait_img: CACtrlImage = null
+var _my_info_lbl: CACtrlLabel = null
+var _quest_icon_img: CACtrlImage = null
 var _quest_list: CACtrlListCombo = null
-var _skill_desc_lbl: Label = null
+var _skill_desc_lbl: CACtrlLabel = null
+var _zombie_icon_img: CACtrlImage = null
+var _z_lbl: CACtrlLabel = null
 var _zombie_gauge: CACtrlBarSlider = null
 var _btn_boost: CACtrlButton = null
 
@@ -59,20 +67,38 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	_has_orig_bg = false
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates([
-			"RPG/CAStage",
-			"RPG/CAStagePrepare",
-			"RPGMyInfo/RPG_MP_Stage",
-		])
-		if bg != null and bg.is_valid():
-			set_bg_image(bg)
+		_has_orig_bg = apply_dialog_bg_skin(img_lib, "rpg")
+		if not _has_orig_bg:
+			var bg: CAImageResource = img_lib.load_sprite_candidates(["RPG/CAStage", "RPG/CAStagePrepare", "RPGMyInfo/RPG_MP_Stage"])
+			if bg != null and bg.is_valid():
+				set_bg_image(bg)
+				_has_orig_bg = true
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_LAUNCH_STAGE: "rpg_accept",
 			CMD_CLAIM_QUEST: "rpg_reward",
 			CMD_ZOMBIE_BOOST: "common_ok",
 			CMD_CLOSE: "rpg_close",
 		})
+		if _chapter_preview_img != null:
+			_chapter_preview_img.bind_sprite(img_lib, ["RPG/RPG_MiniMap_Img", "RPG/RPG_MiniMap_PossibleStage"], Vector2.ZERO, false, Vector2(150.0, 170.0), false)
+		if _hero_portrait_img != null:
+			_hero_portrait_img.bind_sprite(img_lib, ["RPG/RPG_IntroDlg_Hero_001", "RPG/RPG_PartyPortraitBg"], Vector2.ZERO, false, Vector2(130.0, 140.0), true)
+		if _quest_icon_img != null:
+			_quest_icon_img.bind_sprite(img_lib, ["RPG/RPG_QuestIcon", "RPG/RPG_Quest_Img"], Vector2.ZERO, false, Vector2(64.0, 64.0), false)
+		if _zombie_icon_img != null:
+			_zombie_icon_img.bind_sprite(img_lib, ["Game/ZombieImg", "Game/ZombieBoosterEffect"], Vector2.ZERO, false, Vector2(36.0, 36.0), true)
+	if _frame != null:
+		if _has_orig_bg:
+			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_frame)
+	if _body != null:
+		if _has_orig_bg:
+			_body.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 8, 8, 0))
+		else:
+			CAOrigUI.style_inner_panel(_body)
 	_refresh_my_info()
 
 
@@ -111,14 +137,14 @@ func _refresh_my_info() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("CHẾ ĐỘ RPG & ZOMBIE BOOSTER", Callable(self, "close_sheet")))
 
@@ -126,17 +152,28 @@ func _build_ui() -> void:
 	_tabs.default_tab_size = Vector2(134.0, 28.0)
 	vb.add_child(_tabs)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_body = PanelContainer.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body)
+	vb.add_child(_body)
 
 	# Page 0: CRPGStageMap + CRPGIntroDlg
 	var p_map := VBoxContainer.new()
 	p_map.add_theme_constant_override("separation", 6)
-	body.add_child(p_map)
+	_body.add_child(p_map)
 
-	_chapter_list = CACtrlListCombo.new(8711, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(550.0, 170.0))
+	var map_hb := HBoxContainer.new()
+	map_hb.add_theme_constant_override("separation", 8)
+	p_map.add_child(map_hb)
+
+	_chapter_preview_img = CACtrlImage.new(8730, Vector2.ZERO, Vector2(150.0, 170.0))
+	_chapter_preview_img.custom_minimum_size = Vector2(150.0, 170.0)
+	_chapter_preview_img.fallback_fill = Color(0.10, 0.24, 0.44, 0.35)
+	_chapter_preview_img.fallback_border = Color(0.45, 0.72, 0.96, 0.75)
+	map_hb.add_child(_chapter_preview_img)
+
+	_chapter_list = CACtrlListCombo.new(8711, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(390.0, 170.0))
+	_chapter_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for raw in RPG_CHAPTERS:
 		var ch: Dictionary = raw as Dictionary
 		_chapter_list.add_entry("%s (Yêu cầu Lv.%d — Boss: %s)" % [
@@ -146,12 +183,11 @@ func _build_ui() -> void:
 		])
 	_chapter_list.item_selected.connect(_on_chapter_selected)
 	_chapter_list.select_entry(0)
-	p_map.add_child(_chapter_list)
+	map_hb.add_child(_chapter_list)
 
-	_chapter_desc = Label.new()
+	_chapter_desc = CACtrlLabel.new(8731, "Chọn chương RPG trên bản đồ thế giới để bắt đầu chinh phục Boss.")
 	_chapter_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_chapter_desc.text = "Chọn chương RPG trên bản đồ thế giới để bắt đầu chinh phục Boss."
-	CAOrigUI.style_label_body(_chapter_desc, 12, CAOrigUI.COL_TEXT_NAVY)
+	_chapter_desc.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 	p_map.add_child(_chapter_desc)
 
 	var btn_go := CACtrlButton.new(CMD_LAUNCH_STAGE, Vector2.ZERO)
@@ -160,29 +196,47 @@ func _build_ui() -> void:
 	p_map.add_child(btn_go)
 
 	# Page 1: CRPGMyInfoDlg / CRPGUserInfoDlg / CRPGMainSheetView
-	var p_info := VBoxContainer.new()
+	var p_info := HBoxContainer.new()
 	p_info.visible = false
-	p_info.add_theme_constant_override("separation", 8)
-	body.add_child(p_info)
+	p_info.add_theme_constant_override("separation", 10)
+	_body.add_child(p_info)
 
-	_my_info_lbl = Label.new()
+	_hero_portrait_img = CACtrlImage.new(8732, Vector2.ZERO, Vector2(130.0, 140.0))
+	_hero_portrait_img.custom_minimum_size = Vector2(130.0, 140.0)
+	_hero_portrait_img.fallback_fill = Color(0.12, 0.28, 0.56, 0.35)
+	_hero_portrait_img.fallback_border = Color(0.56, 0.80, 1.0, 0.75)
+	p_info.add_child(_hero_portrait_img)
+
+	_my_info_lbl = CACtrlLabel.new(8733, "")
+	_my_info_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_my_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_my_info_lbl, 13, CAOrigUI.COL_TEXT_NAVY)
+	_my_info_lbl.apply_body_style(13, CAOrigUI.COL_TEXT_NAVY)
 	p_info.add_child(_my_info_lbl)
 
 	# Page 2: CRPGQuestDlg
 	var p_quest := VBoxContainer.new()
 	p_quest.visible = false
 	p_quest.add_theme_constant_override("separation", 6)
-	body.add_child(p_quest)
+	_body.add_child(p_quest)
 
-	_quest_list = CACtrlListCombo.new(8712, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(550.0, 175.0))
+	var q_hb := HBoxContainer.new()
+	q_hb.add_theme_constant_override("separation", 8)
+	p_quest.add_child(q_hb)
+
+	_quest_icon_img = CACtrlImage.new(8734, Vector2.ZERO, Vector2(64.0, 64.0))
+	_quest_icon_img.custom_minimum_size = Vector2(64.0, 64.0)
+	_quest_icon_img.fallback_fill = Color(0.96, 0.78, 0.24, 0.30)
+	_quest_icon_img.fallback_border = Color(0.88, 0.62, 0.14, 0.75)
+	q_hb.add_child(_quest_icon_img)
+
+	_quest_list = CACtrlListCombo.new(8712, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(470.0, 175.0))
+	_quest_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for raw_q in RPG_QUESTS:
 		var qd: Dictionary = raw_q as Dictionary
 		_quest_list.add_entry(str(qd.get("label", "")))
 	_quest_list.item_selected.connect(func(qidx: int, _txt: String) -> void: selected_quest_idx = qidx)
 	_quest_list.select_entry(0)
-	p_quest.add_child(_quest_list)
+	q_hb.add_child(_quest_list)
 
 	var btn_claim := CACtrlButton.new(CMD_CLAIM_QUEST, Vector2.ZERO)
 	btn_claim.bind_sprite(null, [], Vector2.ZERO, "NHẬN THƯỞNG NHIỆM VỤ", Vector2(200.0, 32.0), "green", false)
@@ -193,24 +247,28 @@ func _build_ui() -> void:
 	var p_skill := VBoxContainer.new()
 	p_skill.visible = false
 	p_skill.add_theme_constant_override("separation", 8)
-	body.add_child(p_skill)
+	_body.add_child(p_skill)
 
-	_skill_desc_lbl = Label.new()
+	_skill_desc_lbl = CACtrlLabel.new(8735, "Danh sách kỹ năng RPG:\n• [Q] Power Up: Tăng lực nổ bom trong 8 giây.\n• [W] Defense Up: Tạo khiên chống 1 lần nổ bóng nước.\n• [E] Dodge: Tăng tốc độ di chuyển và né bẫy.\n• [R] Confuse: Làm đảo chiều di chuyển đối thủ.\n• [T] Big Snow Ball: Lăn cầu tuyết đẩy lùi quái.\n• [Y] Falling Nuclear: Triệu hồi mưa bom diện rộng.")
 	_skill_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_skill_desc_lbl.text = "Danh sách kỹ năng RPG:\n• [Q] Power Up: Tăng lực nổ bom trong 8 giây.\n• [W] Defense Up: Tạo khiên chống 1 lần nổ bóng nước.\n• [E] Dodge: Tăng tốc độ di chuyển và né bẫy.\n• [R] Confuse: Làm đảo chiều di chuyển đối thủ.\n• [T] Big Snow Ball: Lăn cầu tuyết đẩy lùi quái.\n• [Y] Falling Nuclear: Triệu hồi mưa bom diện rộng."
-	CAOrigUI.style_label_body(_skill_desc_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+	_skill_desc_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 	p_skill.add_child(_skill_desc_lbl)
 
 	var z_row := HBoxContainer.new()
 	z_row.add_theme_constant_override("separation", 8)
 	p_skill.add_child(z_row)
 
-	var z_lbl := Label.new()
-	z_lbl.text = "Zombie Booster:"
-	CAOrigUI.style_label_body(z_lbl, 12, Color(0.45, 0.10, 0.60))
-	z_row.add_child(z_lbl)
+	_zombie_icon_img = CACtrlImage.new(8736, Vector2.ZERO, Vector2(36.0, 36.0))
+	_zombie_icon_img.custom_minimum_size = Vector2(36.0, 36.0)
+	_zombie_icon_img.fallback_fill = Color(0.56, 0.16, 0.78, 0.35)
+	_zombie_icon_img.fallback_border = Color(0.84, 0.44, 1.0, 0.75)
+	z_row.add_child(_zombie_icon_img)
 
-	_zombie_gauge = CACtrlBarSlider.new(8720, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(260.0, 18.0))
+	_z_lbl = CACtrlLabel.new(8737, "Zombie Booster:")
+	_z_lbl.apply_body_style(12, Color(0.45, 0.10, 0.60))
+	z_row.add_child(_z_lbl)
+
+	_zombie_gauge = CACtrlBarSlider.new(8720, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(220.0, 18.0))
 	_zombie_gauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_zombie_gauge.fill_color = Color(0.76, 0.24, 0.96, 0.98)
 	_zombie_gauge.show_percent_text = true
@@ -243,6 +301,15 @@ func _on_chapter_selected(idx: int, _label_text: String) -> void:
 				str(ch.get("boss", "")),
 				int(ch.get("req_lv", 1)),
 			]
+		if _chapter_preview_img != null and img_lib != null:
+			var map_cands: Array[String] = ["RPG/RPG_MiniMap_Img", "RPG/RPG_MiniMap_PossibleStage"]
+			if selected_chapter == 2:
+				map_cands = ["RPG/RPG_MiniMap_NextStage", "RPG/RPG_MiniMap_Img"]
+			elif selected_chapter == 3:
+				map_cands = ["RPG/RPG_MiniMap_PossibleStage", "RPG/RPG_MiniMap_Img"]
+			elif selected_chapter == 4:
+				map_cands = ["Game/ZombieImg", "RPG/RPG_MiniMap_Img"]
+			_chapter_preview_img.bind_sprite(img_lib, map_cands, Vector2.ZERO, false, Vector2(150.0, 170.0), false)
 
 
 func _on_command(cid: int) -> void:

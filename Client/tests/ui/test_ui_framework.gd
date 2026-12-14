@@ -150,4 +150,30 @@ func run() -> Array[String]:
 	msg_edit.on_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, 8)
 	_check(msg_edit.text == "", "UIEdit WM_KEYDOWN backspace", failures)
 
+	var gbar: CACtrlGlobalBar = CACtrlGlobalBar.new("server")
+	_check(gbar.get_button("option") != null and not gbar.get_button("option").disabled, "CACtrlGlobalBar option enabled", failures)
+	_check(gbar.get_button("shop") != null and gbar.get_button("shop").disabled, "CACtrlGlobalBar server disables shop", failures)
+	gbar.configure_for_stage("lobby")
+	_check(not gbar.get_button("shop").disabled, "CACtrlGlobalBar lobby enables shop", failures)
+
+	var pag5: CACtrlPaginator = CACtrlPaginator.new(100, CACtrlPaginator.EPaginatorMode.MODE_NUMBERED_5)
+	pag5.set_pagination(0, 56, 8)
+	_check(pag5.total_pages == 7 and pag5.current_page == 0, "CACtrlPaginator numbered init", failures)
+	pag5.shift_group(5, false)
+	_check(pag5.page_group == 5 and pag5.current_page == 5, "CACtrlPaginator shift group", failures)
+
+	var pag_c: CACtrlPaginator = CACtrlPaginator.new(200, CACtrlPaginator.EPaginatorMode.MODE_COMPACT)
+	pag_c.set_pagination(0, 18, 8, "món")
+	pag_c.go_to_page(2, false)
+	_check(pag_c.total_pages == 3 and pag_c.current_page == 2, "CACtrlPaginator compact paging", failures)
+
+	var vbar: CACtrlScrollBar = CACtrlScrollBar.new(300, CACtrlScrollBar.EOrientation.VERTICAL)
+	vbar.configure_range(0, 40, 10, 5)
+	_check(vbar.scroll_by(15) == 15 and vbar.scroll_by(100) == 40, "CACtrlScrollBar scroll clamp", failures)
+
+	gbar.free()
+	pag5.free()
+	pag_c.free()
+	vbar.free()
+
 	return failures

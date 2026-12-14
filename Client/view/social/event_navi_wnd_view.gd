@@ -31,14 +31,16 @@ var events_data: Array[Dictionary] = [
 var selected_ev_idx: int = 0
 var active_tab: int = 0 # 0 = Bật/Tắt Sự Kiện JSON, 1 = Điểm Danh & Quà Navi
 
+var _frame: PanelContainer = null
 var _tabs: CACtrlTab = null
-var _json_panel: Control = null
+var _json_panel: PanelContainer = null
 var _json_list_vb: VBoxContainer = null
-var _navi_panel: Control = null
+var _navi_panel: PanelContainer = null
+var _navi_reward_img: CACtrlImage = null
 var _navi_list: CACtrlListCombo = null
 var _checkin_bar: CACtrlBarSlider = null
-var _clock_lbl: Label = null
-var _status_lbl: Label = null
+var _clock_lbl: CACtrlLabel = null
+var _status_lbl: CACtrlLabel = null
 var _btn_claim: CACtrlButton = null
 var _btn_close: CACtrlButton = null
 
@@ -60,6 +62,11 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		var bg: CAImageResource = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("bnb_navi"))
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		if _navi_reward_img != null:
+			_navi_reward_img.bind_sprite(img_lib, [
+				"BnbNavi/SurpriseEvent_Img_RewardAni",
+				"BnbNavi/DailyQuest_Img_DefaultReward",
+			], Vector2.ZERO)
 		CAUISkinRegistry.bind_button(_btn_claim, img_lib, "navi_reward", "NHẬN QUÀ NAVI", Vector2(138.0, 30.0), "gold")
 		CAUISkinRegistry.bind_button(_btn_close, img_lib, "navi_close", "ĐÓNG", Vector2(88.0, 30.0), "blue")
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
@@ -67,6 +74,13 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			CMD_DISABLE_ALL: "common_no",
 			CMD_CHECK_IN: "common_complete",
 		})
+	if has_bg_sprite():
+		if _frame != null:
+			_frame.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0, 0, 10, 10, 0))
+		if _json_panel != null:
+			CAOrigUI.style_inner_panel(_json_panel, Color(0.95, 0.99, 1.0, 0.76))
+		if _navi_panel != null:
+			CAOrigUI.style_inner_panel(_navi_panel, Color(0.95, 0.99, 1.0, 0.76))
 	_refresh_events()
 
 
@@ -115,12 +129,12 @@ func _rebuild_json_event_rows() -> void:
 	for ch: Node in _json_list_vb.get_children():
 		ch.queue_free()
 	if ctx == null or ctx.event_config == null or ctx.event_config.events.is_empty():
-		var empty := Label.new()
-		empty.text = "Chưa nạp dữ liệu Client/data/events_config.json."
+		var empty := CACtrlLabel.new(9915, "Chưa nạp dữ liệu Client/data/events_config.json.")
 		CAOrigUI.style_label_body(empty, 11, CAOrigUI.COL_TEXT_NAVY)
 		_json_list_vb.add_child(empty)
 		return
 
+	var row_idx: int = 0
 	for ev: Dictionary in ctx.event_config.events:
 		var eid: String = str(ev.get("id", ""))
 		var ename: String = str(ev.get("name", eid))
@@ -132,7 +146,7 @@ func _rebuild_json_event_rows() -> void:
 		row_card.add_theme_stylebox_override(
 			"panel",
 			CAOrigUI.make_box(
-				Color(0.90, 0.99, 0.92, 0.96) if is_on else Color(0.94, 0.96, 1.0, 0.94),
+				Color(0.90, 0.99, 0.92, 0.90) if is_on else Color(0.94, 0.96, 1.0, 0.88),
 				Color(0.18, 0.68, 0.30) if is_on else Color(0.54, 0.66, 0.84),
 				6, 1, 8, 5, 1
 			)
@@ -148,13 +162,11 @@ func _rebuild_json_event_rows() -> void:
 		info_vb.add_theme_constant_override("separation", 2)
 		hb.add_child(info_vb)
 
-		var title_lbl := Label.new()
-		title_lbl.text = "%s  (x%.2f Lucci)" % [ename, mult]
+		var title_lbl := CACtrlLabel.new(9920 + row_idx * 4, "%s  (x%.2f Lucci)" % [ename, mult])
 		CAOrigUI.style_label_body(title_lbl, 11, Color(0.06, 0.36, 0.14) if is_on else CAOrigUI.COL_TEXT_NAVY)
 		info_vb.add_child(title_lbl)
 
-		var desc_lbl := Label.new()
-		desc_lbl.text = edesc
+		var desc_lbl := CACtrlLabel.new(9921 + row_idx * 4, edesc)
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		CAOrigUI.style_label_body(desc_lbl, 10, CAOrigUI.COL_TEXT_SUB)
 		info_vb.add_child(desc_lbl)
@@ -163,10 +175,8 @@ func _rebuild_json_event_rows() -> void:
 		if bgm_v is Dictionary and not (bgm_v as Dictionary).is_empty():
 			var bgm_dict: Dictionary = bgm_v as Dictionary
 			var first_track: String = str(bgm_dict.values()[0])
-			var btn_bgm := Button.new()
-			btn_bgm.text = "Nghe nhạc"
-			btn_bgm.custom_minimum_size = Vector2(72.0, 26.0)
-			CAOrigUI.style_button(btn_bgm, "purple")
+			var btn_bgm := CACtrlButton.new(9922 + row_idx * 4, Vector2.ZERO)
+			btn_bgm.bind_sprite(null, [], Vector2.ZERO, "Nghe nhạc", Vector2(72.0, 26.0), "purple", false)
 			btn_bgm.add_theme_font_size_override("font_size", 10)
 			btn_bgm.pressed.connect(func() -> void:
 				if ctx != null:
@@ -177,10 +187,8 @@ func _rebuild_json_event_rows() -> void:
 			)
 			hb.add_child(btn_bgm)
 
-		var btn_tog := Button.new()
-		btn_tog.text = "ĐANG BẬT" if is_on else "ĐANG TẮT"
-		btn_tog.custom_minimum_size = Vector2(82.0, 26.0)
-		CAOrigUI.style_button(btn_tog, "green" if is_on else "blue")
+		var btn_tog := CACtrlButton.new(9923 + row_idx * 4, Vector2.ZERO)
+		btn_tog.bind_sprite(null, [], Vector2.ZERO, "ĐANG BẬT" if is_on else "ĐANG TẮT", Vector2(82.0, 26.0), "green" if is_on else "blue", false)
 		btn_tog.add_theme_font_size_override("font_size", 10)
 		btn_tog.pressed.connect(func() -> void:
 			if ctx != null and ctx.event_config != null:
@@ -192,21 +200,22 @@ func _rebuild_json_event_rows() -> void:
 					_status_lbl.text = "Đã %s sự kiện: %s (đã lưu cấu hình)." % ["BẬT" if next_state else "TẮT", ename]
 		)
 		hb.add_child(btn_tog)
+		row_idx += 1
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("TRUNG TÂM SỰ KIỆN & NAVI (events_config.json / CBnbNaviWnd)", Callable(self, "close_dialog")))
 
-	_clock_lbl = Label.new()
+	_clock_lbl = CACtrlLabel.new(9913, "")
 	CAOrigUI.style_label_body(_clock_lbl, 11, Color(1.0, 0.96, 0.72))
 	vb.add_child(_clock_lbl)
 
@@ -221,15 +230,14 @@ func _build_ui() -> void:
 	vb.add_child(_tabs)
 
 	# Tab 0: Live JSON Event Toggle List
-	var json_box := PanelContainer.new()
-	json_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(json_box)
-	vb.add_child(json_box)
-	_json_panel = json_box
+	_json_panel = PanelContainer.new()
+	_json_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_json_panel)
+	vb.add_child(_json_panel)
 
 	var j_scroll := ScrollContainer.new()
 	j_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	json_box.add_child(j_scroll)
+	_json_panel.add_child(j_scroll)
 
 	_json_list_vb = VBoxContainer.new()
 	_json_list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -237,22 +245,30 @@ func _build_ui() -> void:
 	j_scroll.add_child(_json_list_vb)
 
 	# Tab 1: Original Navi Check-in & Rewards
-	var navi_box := PanelContainer.new()
-	navi_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(navi_box)
-	vb.add_child(navi_box)
-	_navi_panel = navi_box
+	_navi_panel = PanelContainer.new()
+	_navi_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_navi_panel)
+	vb.add_child(_navi_panel)
 
 	var ivb := VBoxContainer.new()
 	ivb.add_theme_constant_override("separation", 8)
-	navi_box.add_child(ivb)
+	_navi_panel.add_child(ivb)
 
-	_checkin_bar = CACtrlBarSlider.new(9910, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(580.0, 18.0))
+	var n_hdr := HBoxContainer.new()
+	n_hdr.add_theme_constant_override("separation", 8)
+	ivb.add_child(n_hdr)
+
+	_navi_reward_img = CACtrlImage.new(9914, Vector2.ZERO, Vector2(36.0, 36.0))
+	_navi_reward_img.set_playing(true, true)
+	n_hdr.add_child(_navi_reward_img)
+
+	_checkin_bar = CACtrlBarSlider.new(9910, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(530.0, 22.0))
+	_checkin_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_checkin_bar.fill_color = Color(0.22, 0.84, 0.44, 0.98)
 	_checkin_bar.show_percent_text = true
-	ivb.add_child(_checkin_bar)
+	n_hdr.add_child(_checkin_bar)
 
-	_navi_list = CACtrlListCombo.new(9911, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(580.0, 220.0))
+	_navi_list = CACtrlListCombo.new(9911, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(580.0, 200.0))
 	_navi_list.item_selected.connect(func(idx: int, _t: String) -> void:
 		selected_ev_idx = idx
 		if idx >= 0 and idx < events_data.size():
@@ -260,8 +276,7 @@ func _build_ui() -> void:
 	)
 	ivb.add_child(_navi_list)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Bật/tắt sự kiện trực tiếp từ Client/data/events_config.json — áp dụng ngay lập tức!"
+	_status_lbl = CACtrlLabel.new(9916, "Bật/tắt sự kiện trực tiếp từ Client/data/events_config.json — áp dụng ngay lập tức!")
 	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.92, 0.98, 1.0))
 	vb.add_child(_status_lbl)
 

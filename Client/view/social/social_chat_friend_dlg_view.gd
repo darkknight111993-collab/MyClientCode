@@ -23,18 +23,22 @@ var ctx: AppContext = null
 var img_lib: CAImageLib = null
 var ignored_users: Array[String] = []
 var deny_all_whispers: bool = false
+var _has_orig_bg: bool = false
 
+var _frame: PanelContainer = null
+var _body: PanelContainer = null
 var _tabs: CACtrlTab = null
 var _friend_list: CACtrlListCombo = null
 var _edit_friend: CACtrlEdit = null
 var _ignore_list: CACtrlListCombo = null
 var _edit_ignore: CACtrlEdit = null
 var _chk_deny_whisper: CACtrlToggle = null
+var _speaker_img: CACtrlImage = null
 var _speaker_edit: CACtrlMultiEdit = null
 var _whisper_target: CACtrlEdit = null
 var _whisper_msg: CACtrlEdit = null
-var _balloon_preview: Label = null
-var _status_lbl: Label = null
+var _balloon_preview: CACtrlLabel = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
@@ -48,6 +52,7 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	_has_orig_bg = false
 	if img_lib != null:
 		var bg: CAImageResource = img_lib.load_sprite_candidates([
 			"Speaker/DlgSpeaker_main",
@@ -55,6 +60,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+			_has_orig_bg = true
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_ADD_FRIEND: "square_friend",
 			CMD_SEND_WHISPER: "common_messenger",
@@ -62,6 +68,18 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			CMD_SEND_SPEAKER: "common_ok",
 			CMD_CLOSE: "common_close",
 		})
+		if _speaker_img != null:
+			_speaker_img.bind_sprite(img_lib, ["Speaker/Img_Speaker", "Speaker/DlgSpeaker_TextBar"], Vector2.ZERO, false, Vector2(44.0, 44.0), false)
+	if _frame != null:
+		if _has_orig_bg:
+			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_frame)
+	if _body != null:
+		if _has_orig_bg:
+			_body.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 8, 8, 0))
+		else:
+			CAOrigUI.style_inner_panel(_body)
 	refresh_lists()
 
 
@@ -95,14 +113,14 @@ func refresh_lists() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("BẠN BÈ, NHẮN MẬT, CHẶN CHAT & LOA THẾ GIỚI", Callable(self, "close_dialog")))
 
@@ -110,15 +128,15 @@ func _build_ui() -> void:
 	_tabs.default_tab_size = Vector2(178.0, 28.0)
 	vb.add_child(_tabs)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_body = PanelContainer.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body)
+	vb.add_child(_body)
 
 	# Tab 0: Friends & Whisper (CFriendSearchDlg / CNMChatDlg)
 	var p_fr := VBoxContainer.new()
 	p_fr.add_theme_constant_override("separation", 6)
-	body.add_child(p_fr)
+	_body.add_child(p_fr)
 
 	var f_row := HBoxContainer.new()
 	f_row.add_theme_constant_override("separation", 6)
@@ -165,7 +183,7 @@ func _build_ui() -> void:
 	var p_ig := VBoxContainer.new()
 	p_ig.visible = false
 	p_ig.add_theme_constant_override("separation", 6)
-	body.add_child(p_ig)
+	_body.add_child(p_ig)
 
 	_chk_deny_whisper = CACtrlToggle.new(9715, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Từ chối tất cả tin nhắn mật từ người lạ (CDenyWhisperPopupDlg)", false)
 	_chk_deny_whisper.toggled_state.connect(func(v: bool) -> void: deny_all_whispers = v)
@@ -194,17 +212,27 @@ func _build_ui() -> void:
 	var p_sp := VBoxContainer.new()
 	p_sp.visible = false
 	p_sp.add_theme_constant_override("separation", 6)
-	body.add_child(p_sp)
+	_body.add_child(p_sp)
+
+	var sp_hb := HBoxContainer.new()
+	sp_hb.add_theme_constant_override("separation", 8)
+	p_sp.add_child(sp_hb)
+
+	_speaker_img = CACtrlImage.new(9719, Vector2.ZERO, Vector2(44.0, 44.0))
+	_speaker_img.custom_minimum_size = Vector2(44.0, 44.0)
+	_speaker_img.fallback_fill = Color(1.0, 0.78, 0.22, 0.30)
+	_speaker_img.fallback_border = Color(0.95, 0.62, 0.12, 0.75)
+	sp_hb.add_child(_speaker_img)
+
+	_balloon_preview = CACtrlLabel.new(9720, "Xem trước bóng chat (CGOChatBalloon): Sẵn sàng phát loa!")
+	_balloon_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_balloon_preview.apply_body_style(11, Color(0.14, 0.36, 0.72))
+	sp_hb.add_child(_balloon_preview)
 
 	_speaker_edit = CACtrlMultiEdit.new(9718, 160)
 	_speaker_edit.custom_minimum_size = Vector2(536.0, 96.0)
 	_speaker_edit.placeholder_text = "Nhập thông điệp phát Loa Thế Giới (CSpeakerMultiLineDlg)..."
 	p_sp.add_child(_speaker_edit)
-
-	_balloon_preview = Label.new()
-	_balloon_preview.text = "Xem trước bóng chat (CGOChatBalloon): Sẵn sàng phát loa!"
-	CAOrigUI.style_label_body(_balloon_preview, 11, Color(0.14, 0.36, 0.72))
-	p_sp.add_child(_balloon_preview)
 
 	var btn_sp := CACtrlButton.new(CMD_SEND_SPEAKER, Vector2.ZERO)
 	btn_sp.bind_sprite(null, [], Vector2.ZERO, "PHÁT LOA THẾ GIỚI", Vector2(180.0, 30.0), "gold", false)
@@ -215,9 +243,8 @@ func _build_ui() -> void:
 	_tabs.add_tab("Chặn Chat", null, [], p_ig)
 	_tabs.add_tab("Loa & Bóng Chat", null, [], p_sp)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Quản lý danh sách bạn bè, nhắn mật và loa thế giới."
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
+	_status_lbl = CACtrlLabel.new(9721, "Quản lý danh sách bạn bè, nhắn mật và loa thế giới.")
+	_status_lbl.apply_body_style(11, Color(1.0, 0.96, 0.78))
 	vb.add_child(_status_lbl)
 
 	var btn_close := CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)

@@ -7,7 +7,6 @@ extends CAUIPanel
 #   - CItemBuyDlg / CBuyItemListDlg / CShopItemPurchase / COneClickGameShopPopup
 #   - CShopPresentDlg / CPresentConfirmDlg / CPresentCPDlg / CPresentExpDlg
 #   - CShopRentDlg / CShopModifyDlg / CTimeLimitShopDlg / CTimeLimitShopBuyDlg
-#   - CShopInventoryPopupDlg / CCashInventoryDlg / CChangeLucciDlg
 
 signal purchase_completed(shop_item: ShopItem, user_item: UserItem)
 signal gift_sent(shop_item: ShopItem, recipient: String, message: String)
@@ -30,20 +29,22 @@ var img_lib: CAImageLib = null
 var active_mode: int = EShopDlgMode.MODE_BUY
 var current_item: ShopItem = null
 
-var _title_lbl: Label = null
-var _item_summary_lbl: Label = null
+var _inner_box: PanelContainer = null
+var _title_lbl: CACtrlLabel = null
+var _item_icon_img: CACtrlImage = null
+var _item_summary_lbl: CACtrlLabel = null
 var _gift_box: VBoxContainer = null
 var _edit_recipient: CACtrlEdit = null
 var _edit_gift_msg: CACtrlEdit = null
 var _rent_combo: CACtrlListCombo = null
 var _rent_days: int = 7
-var _status_lbl: Label = null
+var _status_lbl: CACtrlLabel = null
 var _btn_ok: CACtrlButton = null
 var _btn_cancel: CACtrlButton = null
 
 
 func _init() -> void:
-	super._init(9100, Vector2(180.0, 120.0), Vector2(440.0, 344.0))
+	super._init(9100, Vector2(180.0, 120.0), Vector2(440.0, 356.0))
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
@@ -54,11 +55,21 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	if img_lib != null:
-		apply_dialog_bg_skin(img_lib, "shop_buy")
+		var has_bg: bool = apply_dialog_bg_skin(img_lib, "shop_buy")
+		_sync_inner_transparency(has_bg)
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_CONFIRM: "shop_buy",
 			CMD_CANCEL: "common_cancel",
 		})
+
+
+func _sync_inner_transparency(has_orig_bg: bool) -> void:
+	if _inner_box == null:
+		return
+	if has_orig_bg:
+		_inner_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.94, 0.98, 1.0, 0.36), Color(0.32, 0.68, 0.98, 0.56), 8, 1, 8, 8, 0))
+	else:
+		CAOrigUI.style_inner_panel(_inner_box)
 
 
 func open_for_item(shop_item: ShopItem, mode: int = EShopDlgMode.MODE_BUY) -> void:
@@ -87,6 +98,15 @@ func _refresh_mode_ui() -> void:
 	var is_rent: bool = active_mode == EShopDlgMode.MODE_RENT
 	var is_exch: bool = active_mode == EShopDlgMode.MODE_CHANGE_LUCCI
 
+	if img_lib != null:
+		var bg_key: String = "shop_buy"
+		if is_gift:
+			bg_key = "shop_gift_dlg"
+		elif is_rent:
+			bg_key = "shop_rent_dlg"
+		var has_bg: bool = apply_dialog_bg_skin(img_lib, bg_key)
+		_sync_inner_transparency(has_bg)
+
 	if _gift_box != null:
 		_gift_box.visible = is_gift
 	if _rent_combo != null:
@@ -105,6 +125,17 @@ func _refresh_mode_ui() -> void:
 			_:
 				_title_lbl.text = "XÁC NHẬN MUA HÀNG (CItemBuyDlg)"
 
+	if _item_icon_img != null and img_lib != null:
+		_item_icon_img.keep_aspect = true
+		if is_exch:
+			_item_icon_img.bind_sprite(img_lib, ["Shop/S_BtLucci", "Shop/S_MoneyCount"], Vector2.ZERO, false, Vector2(48.0, 48.0), false)
+		elif current_item != null:
+			var icon_cands: Array = []
+			if not current_item.icon_png_path.is_empty():
+				icon_cands.append(current_item.icon_png_path)
+			icon_cands.append("Shop/S_ItemBack")
+			_item_icon_img.bind_sprite(img_lib, icon_cands, Vector2.ZERO, false, Vector2(48.0, 48.0), false)
+
 	if _item_summary_lbl != null:
 		if is_exch:
 			var cur_cash: int = ctx.item_inventory.cash_balance if ctx != null and ctx.item_inventory != null else 0
@@ -122,7 +153,7 @@ func _refresh_mode_ui() -> void:
 			]
 	if _status_lbl != null:
 		_status_lbl.text = "Nhấn XÁC NHẬN để thực hiện giao dịch."
-		_status_lbl.add_theme_color_override("font_color", Color(0.14, 0.36, 0.68))
+		_status_lbl.set_text_color(Color(0.14, 0.36, 0.68))
 
 
 func _build_ui() -> void:
@@ -138,24 +169,32 @@ func _build_ui() -> void:
 	var hdr := CAOrigUI.make_dialog_header("GIAO DỊCH CỬA HÀNG", Callable(self, "close_dialog"))
 	vb.add_child(hdr)
 
-	_title_lbl = Label.new()
-	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_title_lbl, 13, Color(1.0, 0.94, 0.48))
+	_title_lbl = CACtrlLabel.new(0, "")
+	_title_lbl.apply_title_style(13, Color(1.0, 0.94, 0.48), HORIZONTAL_ALIGNMENT_CENTER)
 	vb.add_child(_title_lbl)
 
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
+	_inner_box = PanelContainer.new()
+	_inner_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_inner_box)
+	vb.add_child(_inner_box)
 
 	var ivb := VBoxContainer.new()
 	ivb.add_theme_constant_override("separation", 8)
-	inner.add_child(ivb)
+	_inner_box.add_child(ivb)
 
-	_item_summary_lbl = Label.new()
-	_item_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_item_summary_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
-	ivb.add_child(_item_summary_lbl)
+	var top_item_hb := HBoxContainer.new()
+	top_item_hb.add_theme_constant_override("separation", 10)
+	ivb.add_child(top_item_hb)
+
+	_item_icon_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(48.0, 48.0))
+	_item_icon_img.fallback_fill = Color(0.84, 0.94, 1.0, 0.50)
+	_item_icon_img.fallback_border = Color(0.32, 0.66, 0.96, 0.85)
+	top_item_hb.add_child(_item_icon_img)
+
+	_item_summary_lbl = CACtrlLabel.new(0, "")
+	_item_summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_item_summary_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY, true)
+	top_item_hb.add_child(_item_summary_lbl)
 
 	_rent_combo = CACtrlListCombo.new(9110, CACtrlListCombo.EListMode.MODE_COMBOBOX, Vector2(360.0, 28.0))
 	_rent_combo.add_entry("Thuê 7 ngày (35% giá)")
@@ -185,9 +224,8 @@ func _build_ui() -> void:
 	_edit_gift_msg.apply_orig_style(false, 12)
 	_gift_box.add_child(_edit_gift_msg)
 
-	_status_lbl = Label.new()
-	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.14, 0.36, 0.68))
+	_status_lbl = CACtrlLabel.new(0, "")
+	_status_lbl.apply_body_style(11, Color(0.14, 0.36, 0.68), true)
 	ivb.add_child(_status_lbl)
 
 	var btn_row := HBoxContainer.new()
@@ -270,4 +308,4 @@ func _execute_transaction() -> void:
 func _set_status(msg: String, col: Color) -> void:
 	if _status_lbl != null:
 		_status_lbl.text = msg
-		_status_lbl.add_theme_color_override("font_color", col)
+		_status_lbl.set_text_color(col)

@@ -4,12 +4,17 @@ class_name GameOptionDlgView
 extends CAUIPanel
 
 # Authentic Crazy Arcade Game Options, Sound/Opacity Sliders, Macro Editor & KeyMap Dialog.
-# Built on G2 controls: CACtrlTab, CACtrlBarSlider, CACtrlToggle, CACtrlEdit, CAUIConfigView.
+# Built on G2 controls: CACtrlTab, CACtrlBarSlider, CACtrlToggle, CACtrlEdit, CACtrlLabel, CACtrlImage, CAUIConfigView.
 
 signal options_saved(settings: Dictionary)
 signal dialog_closed
 
 var ui_config_view: CAUIConfigView = null
+var _has_orig_bg: bool = false
+var _frame: PanelContainer = null
+var _content_holder: PanelContainer = null
+var _tab_icon_img: CACtrlImage = null
+var _macro_icon_img: CACtrlImage = null
 var _tab_bar: CACtrlTab = null
 var _slider_bgm: CACtrlBarSlider = null
 var _slider_sfx: CACtrlBarSlider = null
@@ -30,18 +35,35 @@ func _init() -> void:
 
 
 func bind_image_lib(p_img_lib: CAImageLib) -> void:
-	if p_img_lib == null:
-		return
-	var bg: CAImageResource = p_img_lib.load_sprite_candidates([
-		"Etc/Dlg_Option",
-		"Etc/Dlg_Option_Back_Game",
-	])
-	if bg != null and bg.is_valid():
-		set_bg_image(bg)
-	CAUISkinRegistry.bind_tree_buttons(self, p_img_lib, {
-		3290: "common_ok",
-		3291: "common_close",
-	})
+	_has_orig_bg = false
+	if p_img_lib != null:
+		_has_orig_bg = apply_dialog_bg_skin(p_img_lib, "option")
+		if not _has_orig_bg:
+			var bg: CAImageResource = p_img_lib.load_sprite_candidates([
+				"Etc/Dlg_Option",
+				"Etc/Dlg_Option_Back_Game",
+			])
+			if bg != null and bg.is_valid():
+				set_bg_image(bg)
+				_has_orig_bg = true
+		CAUISkinRegistry.bind_tree_buttons(self, p_img_lib, {
+			3290: "common_ok",
+			3291: "common_close",
+		})
+		if _tab_icon_img != null:
+			_tab_icon_img.bind_sprite(p_img_lib, ["Etc/Dlg_Option_Tab_Normal", "Etc/Dlg_Option_Tab_Game"], Vector2.ZERO, false, Vector2(28.0, 28.0), false)
+		if _macro_icon_img != null:
+			_macro_icon_img.bind_sprite(p_img_lib, ["Etc/Dlg_OptionBt_SetMacro", "Etc/Dlg_Option_Tab_Game"], Vector2.ZERO, false, Vector2(84.0, 24.0), false)
+	if _frame != null:
+		if _has_orig_bg:
+			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_frame)
+	if _content_holder != null:
+		if _has_orig_bg:
+			_content_holder.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 8, 8, 0))
+		else:
+			CAOrigUI.style_inner_panel(_content_holder)
 
 
 func open_dialog() -> void:
@@ -55,33 +77,44 @@ func close_dialog() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("CÀI ĐẶT HỆ THỐNG & PHÍM TẮT (CGameOptionDlg)", Callable(self, "close_dialog")))
 
-	_tab_bar = CACtrlTab.new(3251, Vector2.ZERO, Vector2(468.0, 30.0))
-	vb.add_child(_tab_bar)
+	var tab_hdr := HBoxContainer.new()
+	tab_hdr.add_theme_constant_override("separation", 6)
+	vb.add_child(tab_hdr)
 
-	var content_holder := PanelContainer.new()
-	content_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(content_holder)
-	vb.add_child(content_holder)
+	_tab_icon_img = CACtrlImage.new(3252, Vector2.ZERO, Vector2(28.0, 28.0))
+	_tab_icon_img.custom_minimum_size = Vector2(28.0, 28.0)
+	_tab_icon_img.fallback_fill = Color(0.18, 0.48, 0.86, 0.30)
+	_tab_icon_img.fallback_border = Color(0.56, 0.80, 1.0, 0.65)
+	tab_hdr.add_child(_tab_icon_img)
+
+	_tab_bar = CACtrlTab.new(3251, Vector2.ZERO, Vector2(436.0, 30.0))
+	_tab_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tab_hdr.add_child(_tab_bar)
+
+	_content_holder = PanelContainer.new()
+	_content_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_content_holder)
+	vb.add_child(_content_holder)
 
 	# Page 0: Audio & UI
 	var p_audio := VBoxContainer.new()
 	p_audio.add_theme_constant_override("separation", 10)
-	content_holder.add_child(p_audio)
+	_content_holder.add_child(p_audio)
 
-	_slider_bgm = _add_slider_row(p_audio, "Âm lượng Nhạc nền (BGM):", 80.0)
-	_slider_sfx = _add_slider_row(p_audio, "Âm lượng Hiệu ứng (SFX):", 85.0)
-	_slider_opacity = _add_slider_row(p_audio, "Độ đậm hộp thoại (%):", 95.0)
+	_slider_bgm = _add_slider_row(p_audio, "Âm lượng Nhạc nền (BGM):", 80.0, 3255)
+	_slider_sfx = _add_slider_row(p_audio, "Âm lượng Hiệu ứng (SFX):", 85.0, 3256)
+	_slider_opacity = _add_slider_row(p_audio, "Độ đậm hộp thoại (%):", 95.0, 3257)
 	_slider_opacity.min_value = 30.0
 
 	_chk_mute = CACtrlToggle.new(3260, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Tắt toàn bộ âm thanh", false)
@@ -97,7 +130,21 @@ func _build_ui() -> void:
 	var p_macro := VBoxContainer.new()
 	p_macro.add_theme_constant_override("separation", 6)
 	p_macro.visible = false
-	content_holder.add_child(p_macro)
+	_content_holder.add_child(p_macro)
+
+	var macro_top := HBoxContainer.new()
+	macro_top.add_theme_constant_override("separation", 6)
+	p_macro.add_child(macro_top)
+
+	_macro_icon_img = CACtrlImage.new(3268, Vector2.ZERO, Vector2(84.0, 24.0))
+	_macro_icon_img.custom_minimum_size = Vector2(84.0, 24.0)
+	_macro_icon_img.fallback_fill = Color(0.18, 0.50, 0.88, 0.25)
+	_macro_icon_img.fallback_border = Color(0.56, 0.80, 1.0, 0.65)
+	macro_top.add_child(_macro_icon_img)
+
+	var macro_hint := CACtrlLabel.new(3269, "Chỉnh nhanh câu thoại Macro F1~F6:")
+	macro_hint.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
+	macro_top.add_child(macro_hint)
 
 	var defaults: Array[String] = [
 		"Chào mọi người!",
@@ -111,10 +158,9 @@ func _build_ui() -> void:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 6)
 		p_macro.add_child(r)
-		var l := Label.new()
-		l.text = "F%d:" % (i + 1)
+		var l := CACtrlLabel.new(3280 + i, "F%d:" % (i + 1))
 		l.custom_minimum_size = Vector2(32.0, 0.0)
-		CAOrigUI.style_label_body(l, 12, CAOrigUI.COL_TEXT_NAVY)
+		l.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 		r.add_child(l)
 		var ed := CACtrlEdit.new(3270 + i, 48, false)
 		ed.text = defaults[i]
@@ -128,11 +174,9 @@ func _build_ui() -> void:
 	var p_keys := VBoxContainer.new()
 	p_keys.add_theme_constant_override("separation", 8)
 	p_keys.visible = false
-	content_holder.add_child(p_keys)
+	_content_holder.add_child(p_keys)
 
-	var kl := Label.new()
-	kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	kl.text = (
+	var kl := CACtrlLabel.new(3288, (
 		"CHẾ ĐỘ 1 NGƯỜI CHƠI (1P):\n"
 		+ "  • Di chuyển: Phím mũi tên hoặc W A S D\n"
 		+ "  • Đặt bóng nước: Space\n"
@@ -141,8 +185,9 @@ func _build_ui() -> void:
 		+ "CHẾ ĐỘ 2 NGƯỜI CHƠI CÙNG MÁY (2P):\n"
 		+ "  • Người chơi 1 (P1): W A S D + Space (đặt bóng) + Left Shift (đồ)\n"
 		+ "  • Người chơi 2 (P2): ↑ ↓ ← → + Enter (đặt bóng) + Right Shift (đồ)"
-	)
-	CAOrigUI.style_label_body(kl, 12, CAOrigUI.COL_TEXT_NAVY)
+	))
+	kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	kl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 	p_keys.add_child(kl)
 
 	_tab_bar.add_tab("Âm thanh & UI", null, [], p_audio)
@@ -166,14 +211,13 @@ func _build_ui() -> void:
 	brow.add_child(btn_close)
 
 
-func _add_slider_row(parent: VBoxContainer, label_text: String, initial_val: float) -> CACtrlBarSlider:
+func _add_slider_row(parent: VBoxContainer, label_text: String, initial_val: float, cid: int) -> CACtrlBarSlider:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	parent.add_child(row)
-	var lbl := Label.new()
-	lbl.text = label_text
+	var lbl := CACtrlLabel.new(cid, label_text)
 	lbl.custom_minimum_size = Vector2(190.0, 0.0)
-	CAOrigUI.style_label_body(lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+	lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 	row.add_child(lbl)
 	var sl := CACtrlBarSlider.new(0, CACtrlBarSlider.EBarMode.MODE_SLIDER, Vector2(210.0, 18.0))
 	sl.min_value = 0.0

@@ -90,6 +90,29 @@ func get_line_count() -> int:
 	return _entries.size()
 
 
+func get_v_scroll_bar() -> VScrollBar:
+	if _rtl == null:
+		return null
+	return _rtl.get_v_scroll_bar()
+
+
+func set_transparent_over_sprite(transparent: bool, font_size: int = 11) -> void:
+	if transparent:
+		var empty := StyleBoxEmpty.new()
+		empty.content_margin_left = 4.0
+		empty.content_margin_right = 4.0
+		empty.content_margin_top = 2.0
+		empty.content_margin_bottom = 2.0
+		add_theme_stylebox_override("panel", empty)
+	else:
+		add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.14, 0.30, 0.78), Color(0.40, 0.72, 0.98, 0.85), 6, 1, 6, 4, 0))
+	if _rtl != null:
+		_rtl.add_theme_font_size_override("normal_font_size", font_size)
+		var vsb: VScrollBar = _rtl.get_v_scroll_bar()
+		if vsb != null:
+			vsb.visible = not transparent
+
+
 func _rebuild_bbcode() -> void:
 	if _rtl == null:
 		return

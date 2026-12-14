@@ -8,7 +8,6 @@ extends CAUIPanel
 #   - CFishingShopDialog (Fishing Bait & Rod Shop)
 #   - CGCouponShopDlg (G-Coupon Exchange)
 #   - CMagicBookMarketBuyDlg / CUserMarketBuyDlg (Player Auction & Magic Book Market)
-#   - CLucciEnterDlg / CLucciEvent / CMon2LucciBoxComponentUI
 #   - CPlayGameDlg / CPlayMapInfoList / CPracticeDlg
 
 signal special_purchase_made(market_key: String, item_name: String, cost_lucci: int)
@@ -21,11 +20,11 @@ const CMD_START_PRACTICE: int = 9203
 const CMD_CLOSE: int = 9204
 
 const SPECIAL_LISTINGS: Array = [
-	{"market": "bbokki", "name": "Vé Quay Bbokki Cao Cấp (x1)", "cost": 500, "item_id": 4101},
-	{"market": "fishing", "name": "Cần Câu Vàng + 20 Mồi Thơm", "cost": 800, "item_id": 4201},
-	{"market": "coupon", "name": "Gói Đổi G-Coupon — Kim Châm x10", "cost": 300, "item_id": 4301},
-	{"market": "market", "name": "[Chợ Người Chơi] Sách Phép Băng Giá", "cost": 1200, "item_id": 4401},
-	{"market": "lucci_box", "name": "Rương Lucci Monster2 May Mắn", "cost": 400, "item_id": 4501},
+	{"market": "bbokki", "name": "Vé Quay Bbokki Cao Cấp (x1)", "cost": 500, "item_id": 4101, "sprite": "Shop/S_BtBbokki"},
+	{"market": "fishing", "name": "Cần Câu Vàng + 20 Mồi Thơm", "cost": 800, "item_id": 4201, "sprite": "Shop/S_BtLuckyBasket"},
+	{"market": "coupon", "name": "Gói Đổi G-Coupon — Kim Châm x10", "cost": 300, "item_id": 4301, "sprite": "Shop/S_IconCoupon"},
+	{"market": "market", "name": "[Chợ Người Chơi] Sách Phép Băng Giá", "cost": 1200, "item_id": 4401, "sprite": "MagicBookMarket/MagicBookMarket_Chara00"},
+	{"market": "lucci_box", "name": "Rương Lucci Monster2 May Mắn", "cost": 400, "item_id": 4501, "sprite": "Shop/S_DlgBigLuckBox_Appear"},
 ]
 
 const PRACTICE_MAPS: Array = [
@@ -41,15 +40,18 @@ var img_lib: CAImageLib = null
 var selected_listing_idx: int = 0
 var selected_map_idx: int = 0
 
+var _body_box: PanelContainer = null
+var _banner_img: CACtrlImage = null
+var _coin_img: CACtrlImage = null
 var _tabs: CACtrlTab = null
 var _market_list: CACtrlListCombo = null
 var _map_list: CACtrlListCombo = null
-var _lucci_lbl: Label = null
-var _status_lbl: Label = null
+var _lucci_lbl: CACtrlLabel = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
-	super._init(9200, Vector2(110.0, 80.0), Vector2(580.0, 436.0))
+	super._init(9200, Vector2(110.0, 80.0), Vector2(580.0, 444.0))
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
@@ -60,13 +62,20 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates([
+		var has_bg: bool = apply_dialog_bg_skin(img_lib, [
 			"UserMarket/Stage",
 			"MagicBookMarket/Stage",
 			"Shop/Stage",
 		])
-		if bg != null and bg.is_valid():
-			set_bg_image(bg)
+		if _body_box != null:
+			if has_bg:
+				_body_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.92, 0.97, 1.0, 0.36), Color(0.32, 0.68, 0.98, 0.56), 8, 1, 8, 8, 0))
+			else:
+				CAOrigUI.style_inner_panel(_body_box)
+		if _coin_img != null:
+			_coin_img.keep_aspect = true
+			_coin_img.bind_sprite(img_lib, ["UserMarket/UM_MoneyCount", "Shop/S_BtLucci"], Vector2.ZERO, false, Vector2(18.0, 18.0), false)
+		_refresh_banner_icon()
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_BUY_SPECIAL: "market_buy",
 			CMD_ROLL_BBOKKI: "shop_magic_open",
@@ -76,8 +85,19 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	_refresh_balance()
 
 
+func _refresh_banner_icon() -> void:
+	if _banner_img == null or img_lib == null:
+		return
+	_banner_img.keep_aspect = true
+	if selected_listing_idx >= 0 and selected_listing_idx < SPECIAL_LISTINGS.size():
+		var d: Dictionary = SPECIAL_LISTINGS[selected_listing_idx] as Dictionary
+		var sp: String = str(d.get("sprite", "UserMarket/UM_Chara01"))
+		_banner_img.bind_sprite(img_lib, [sp, "UserMarket/UM_Chara01"], Vector2.ZERO, false, Vector2(44.0, 44.0), false)
+
+
 func open_market(tab_idx: int = 0) -> void:
 	_refresh_balance()
+	_refresh_banner_icon()
 	if _tabs != null:
 		_tabs.select_tab(tab_idx, false)
 	visible = true
@@ -107,30 +127,48 @@ func _build_ui() -> void:
 
 	vb.add_child(CAOrigUI.make_dialog_header("CHỢ ĐẶC BIỆT, BBOKKI, CÂU CÁ & LUYỆN TẬP", Callable(self, "close_dialog")))
 
-	_lucci_lbl = Label.new()
-	_lucci_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	CAOrigUI.style_label_title(_lucci_lbl, 12, Color(1.0, 0.92, 0.42))
-	vb.add_child(_lucci_lbl)
+	var bal_hb := HBoxContainer.new()
+	bal_hb.add_theme_constant_override("separation", 6)
+	vb.add_child(bal_hb)
+
+	_banner_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(38.0, 38.0))
+	_banner_img.fallback_fill = Color(0.84, 0.94, 1.0, 0.45)
+	_banner_img.fallback_border = Color(0.32, 0.66, 0.96, 0.75)
+	bal_hb.add_child(_banner_img)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bal_hb.add_child(spacer)
+
+	_coin_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(18.0, 18.0))
+	bal_hb.add_child(_coin_img)
+
+	_lucci_lbl = CACtrlLabel.new(0, "Số dư Lucci hiện tại: 5000 Lucci")
+	_lucci_lbl.apply_outline_style(12, Color(1.0, 0.92, 0.42), Color(0.03, 0.14, 0.36), 2, HORIZONTAL_ALIGNMENT_RIGHT)
+	bal_hb.add_child(_lucci_lbl)
 
 	_tabs = CACtrlTab.new(9210, Vector2.ZERO, Vector2(556.0, 30.0))
 	_tabs.default_tab_size = Vector2(175.0, 28.0)
 	vb.add_child(_tabs)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_body_box = PanelContainer.new()
+	_body_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body_box)
+	vb.add_child(_body_box)
 
 	# Page 0: Special Markets (Bbokki / Fishing / G-Coupon / UserMarket / LucciBox)
 	var p_market := VBoxContainer.new()
 	p_market.add_theme_constant_override("separation", 8)
-	body.add_child(p_market)
+	_body_box.add_child(p_market)
 
 	_market_list = CACtrlListCombo.new(9211, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(536.0, 175.0))
 	for raw in SPECIAL_LISTINGS:
 		var d: Dictionary = raw as Dictionary
 		_market_list.add_entry("%s — %d Lucci" % [str(d.get("name", "")), int(d.get("cost", 0))])
-	_market_list.item_selected.connect(func(idx: int, _t: String) -> void: selected_listing_idx = idx)
+	_market_list.item_selected.connect(func(idx: int, _t: String) -> void:
+		selected_listing_idx = idx
+		_refresh_banner_icon()
+	)
 	_market_list.select_entry(0)
 	p_market.add_child(_market_list)
 
@@ -152,7 +190,7 @@ func _build_ui() -> void:
 	var p_prac := VBoxContainer.new()
 	p_prac.visible = false
 	p_prac.add_theme_constant_override("separation", 8)
-	body.add_child(p_prac)
+	_body_box.add_child(p_prac)
 
 	_map_list = CACtrlListCombo.new(9212, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(536.0, 175.0))
 	for m_str in PRACTICE_MAPS:
@@ -169,9 +207,8 @@ func _build_ui() -> void:
 	_tabs.add_tab("Chợ Đặc Biệt & Bbokki", null, [], p_market)
 	_tabs.add_tab("Bản Đồ Luyện Tập", null, [], p_prac)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Chọn vật phẩm chợ đặc biệt hoặc quay Bbokki may mắn."
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
+	_status_lbl = CACtrlLabel.new(0, "Chọn vật phẩm chợ đặc biệt hoặc quay Bbokki may mắn.")
+	_status_lbl.apply_outline_style(11, Color(1.0, 0.96, 0.78), Color(0.03, 0.14, 0.36), 2)
 	vb.add_child(_status_lbl)
 
 	var btn_close := CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)

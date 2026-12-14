@@ -6,7 +6,6 @@ extends CAUIPanel
 # Authentic Crazy Arcade Pet Care Window & Pet Bag Dialog mirroring:
 #   - CPetWnd / CPetBagDialog (pet roster, equip/unequip, feed, hunger & intimacy gauges)
 #   - CPetAI / CPetAIFollowOwner / CPetAIRoaming / CPetOwnerPlayer / CPetOwnerSquareNpc
-#   - Companion RPG Charge Dash skill preview + Permission / Anti-Hack status summary
 
 signal pet_equipped(pet_id: String, ai_mode: int)
 signal pet_fed(pet_id: String, intimacy: int)
@@ -25,21 +24,24 @@ const CMD_CLOSE: int = 9304
 var ctx: AppContext = null
 var img_lib: CAImageLib = null
 var pets: Array[Dictionary] = [
-	{"id": "pet_turtle", "name": "Rùa Xanh Nhanh Nhẹn", "hunger": 82, "intimacy": 65, "ai": EPetAIMode.AI_FOLLOW_OWNER, "equipped": true},
-	{"id": "pet_owl", "name": "Cú Mèo Tinh Anh", "hunger": 64, "intimacy": 40, "ai": EPetAIMode.AI_ROAMING, "equipped": false},
-	{"id": "pet_ufo", "name": "Đĩa Bay Mini", "hunger": 95, "intimacy": 90, "ai": EPetAIMode.AI_FOLLOW_OWNER, "equipped": false},
+	{"id": "pet_turtle", "name": "Rùa Xanh Nhanh Nhẹn", "sprite": "Pet/Pet001_WalkingDown", "hunger": 82, "intimacy": 65, "ai": EPetAIMode.AI_FOLLOW_OWNER, "equipped": true},
+	{"id": "pet_owl", "name": "Cú Mèo Tinh Anh", "sprite": "Pet/Pet002_WalkingDown", "hunger": 64, "intimacy": 40, "ai": EPetAIMode.AI_ROAMING, "equipped": false},
+	{"id": "pet_ufo", "name": "Đĩa Bay Mini", "sprite": "Pet/Pet003_WalkingDown", "hunger": 95, "intimacy": 90, "ai": EPetAIMode.AI_FOLLOW_OWNER, "equipped": false},
 ]
 var selected_pet_idx: int = 0
 
+var _inner_box: PanelContainer = null
+var _pet_preview_img: CACtrlImage = null
+var _heart_icon_img: CACtrlImage = null
 var _pet_list: CACtrlListCombo = null
 var _hunger_bar: CACtrlBarSlider = null
 var _intimacy_bar: CACtrlBarSlider = null
-var _info_lbl: Label = null
-var _status_lbl: Label = null
+var _info_lbl: CACtrlLabel = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
-	super._init(9300, Vector2(140.0, 96.0), Vector2(520.0, 396.0))
+	super._init(9300, Vector2(140.0, 96.0), Vector2(520.0, 412.0))
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
@@ -50,17 +52,22 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates([
-			"Dialog/Dlg_Petcarrier",
-		])
-		if bg != null and bg.is_valid():
-			set_bg_image(bg)
+		var has_orig_bg: bool = apply_dialog_bg_skin(img_lib, "pet")
+		if _inner_box != null:
+			if has_orig_bg:
+				_inner_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.92, 0.97, 1.0, 0.36), Color(0.32, 0.68, 0.98, 0.58), 8, 1, 8, 8, 0))
+			else:
+				CAOrigUI.style_inner_panel(_inner_box)
+		if _heart_icon_img != null:
+			_heart_icon_img.keep_aspect = true
+			_heart_icon_img.bind_sprite(img_lib, ["MyInfo/MP_Pet_Heart"], Vector2.ZERO, false, Vector2(18.0, 18.0), false)
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_EQUIP_PET: "inven_equip",
 			CMD_FEED_PET: "pet_feed",
 			CMD_TOGGLE_AI: "pet_upgrade",
 			CMD_CLOSE: "common_close",
 		})
+	_refresh_selected_pet()
 
 
 func open_pet_window() -> void:
@@ -94,6 +101,10 @@ func _refresh_selected_pet() -> void:
 	var hunger: int = int(p.get("hunger", 80))
 	var intimacy: int = int(p.get("intimacy", 50))
 	var ai_mode: int = int(p.get("ai", EPetAIMode.AI_FOLLOW_OWNER))
+	var spr: String = str(p.get("sprite", "Pet/Pet001_WalkingDown"))
+	if _pet_preview_img != null and img_lib != null:
+		_pet_preview_img.keep_aspect = true
+		_pet_preview_img.bind_sprite(img_lib, [spr, "Pet/Pet001_WalkingDown"], Vector2.ZERO, false, Vector2(82.0, 82.0), true)
 	if _hunger_bar != null:
 		_hunger_bar.set_bar_value(float(hunger), false)
 	if _intimacy_bar != null:
@@ -117,34 +128,42 @@ func _build_ui() -> void:
 
 	vb.add_child(CAOrigUI.make_dialog_header("THÚ CƯNG & TÚI THÚ CƯNG (CPetWnd / CPetBagDialog)", Callable(self, "close_dialog")))
 
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
+	_inner_box = PanelContainer.new()
+	_inner_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_inner_box)
+	vb.add_child(_inner_box)
 
 	var ivb := VBoxContainer.new()
 	ivb.add_theme_constant_override("separation", 8)
-	inner.add_child(ivb)
+	_inner_box.add_child(ivb)
 
-	_pet_list = CACtrlListCombo.new(9310, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(480.0, 112.0))
+	var top_split := HBoxContainer.new()
+	top_split.add_theme_constant_override("separation", 10)
+	ivb.add_child(top_split)
+
+	_pet_preview_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(84.0, 84.0))
+	_pet_preview_img.fallback_fill = Color(0.84, 0.94, 1.0, 0.50)
+	_pet_preview_img.fallback_border = Color(0.32, 0.66, 0.96, 0.85)
+	top_split.add_child(_pet_preview_img)
+
+	_pet_list = CACtrlListCombo.new(9310, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(380.0, 108.0))
+	_pet_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pet_list.item_selected.connect(func(idx: int, _t: String) -> void:
 		selected_pet_idx = idx
 		_refresh_selected_pet()
 	)
-	ivb.add_child(_pet_list)
+	top_split.add_child(_pet_list)
 
-	_info_lbl = Label.new()
-	_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_info_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+	_info_lbl = CACtrlLabel.new(0, "")
+	_info_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY, true)
 	ivb.add_child(_info_lbl)
 
 	var h_row := HBoxContainer.new()
 	h_row.add_theme_constant_override("separation", 8)
 	ivb.add_child(h_row)
-	var h_lbl := Label.new()
-	h_lbl.text = "Độ no bụng:"
+	var h_lbl := CACtrlLabel.new(0, "Độ no bụng:")
 	h_lbl.custom_minimum_size = Vector2(96.0, 0.0)
-	CAOrigUI.style_label_body(h_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
+	h_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
 	h_row.add_child(h_lbl)
 	_hunger_bar = CACtrlBarSlider.new(9311, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(320.0, 16.0))
 	_hunger_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -153,22 +172,22 @@ func _build_ui() -> void:
 	h_row.add_child(_hunger_bar)
 
 	var i_row := HBoxContainer.new()
-	i_row.add_theme_constant_override("separation", 8)
+	i_row.add_theme_constant_override("separation", 6)
 	ivb.add_child(i_row)
-	var i_lbl := Label.new()
-	i_lbl.text = "Độ thân mật:"
-	i_lbl.custom_minimum_size = Vector2(96.0, 0.0)
-	CAOrigUI.style_label_body(i_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
+	_heart_icon_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(18.0, 18.0))
+	i_row.add_child(_heart_icon_img)
+	var i_lbl := CACtrlLabel.new(0, "Độ thân mật:")
+	i_lbl.custom_minimum_size = Vector2(82.0, 0.0)
+	i_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
 	i_row.add_child(i_lbl)
-	_intimacy_bar = CACtrlBarSlider.new(9312, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(320.0, 16.0))
+	_intimacy_bar = CACtrlBarSlider.new(9312, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(310.0, 16.0))
 	_intimacy_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_intimacy_bar.fill_color = Color(0.96, 0.44, 0.72, 0.98)
 	_intimacy_bar.show_percent_text = true
 	i_row.add_child(_intimacy_bar)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Chọn thú cưng để trang bị, cho ăn hoặc đổi chế độ AI."
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.14, 0.42, 0.70))
+	_status_lbl = CACtrlLabel.new(0, "Chọn thú cưng để trang bị, cho ăn hoặc đổi chế độ AI.")
+	_status_lbl.apply_body_style(11, Color(0.14, 0.42, 0.70))
 	ivb.add_child(_status_lbl)
 
 	var btn_row := HBoxContainer.new()

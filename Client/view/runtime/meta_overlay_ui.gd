@@ -86,10 +86,9 @@ func _ready() -> void:
 	var top_row := HBoxContainer.new()
 	top.add_child(top_row)
 
-	_lucci_label = Label.new()
+	_lucci_label = CACtrlLabel.new(9030, "Lucci: 5000")
 	_lucci_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	CAOrigUI.style_label_body(_lucci_label, 14, Color(0.45, 0.22, 0.0))
-	_lucci_label.text = "Lucci: 5000"
 	top_row.add_child(_lucci_label)
 
 	var btn_close := CACtrlButton.new(9001)
@@ -111,9 +110,8 @@ func _ready() -> void:
 	st_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.06, 0.30, 0.62), CAOrigUI.COL_FRAME_DARK, 8, 2, 8, 4, 0))
 	vb.add_child(st_box)
 
-	_status_label = Label.new()
+	_status_label = CACtrlLabel.new(9031, "Sẵn sàng mua sắm và trang bị!")
 	CAOrigUI.style_label_title(_status_label, 12, Color(0.88, 1.0, 0.86))
-	_status_label.text = "Sẵn sàng mua sắm và trang bị!"
 	st_box.add_child(_status_label)
 
 	_build_sub_dialogs()
@@ -221,11 +219,10 @@ func _build_shop_tab() -> void:
 	_shop_strict_group_check.toggled.connect(func(_pressed: bool) -> void: _refresh_shop_list())
 	filter_row.add_child(_shop_strict_group_check)
 
-	_shop_count_label = Label.new()
+	_shop_count_label = CACtrlLabel.new(9032, "0 món")
 	_shop_count_label.custom_minimum_size = Vector2(88.0, 0.0)
 	_shop_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	CAOrigUI.style_label_body(_shop_count_label, 11, CAOrigUI.COL_TEXT_SUB)
-	_shop_count_label.text = "0 món"
 	filter_row.add_child(_shop_count_label)
 
 	_shop_list = ItemList.new()
@@ -238,10 +235,9 @@ func _build_shop_tab() -> void:
 	detail_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.99, 1.0), CAOrigUI.COL_CARD_BORDER, 7, 1, 8, 4, 0))
 	box.add_child(detail_box)
 
-	_shop_detail_label = Label.new()
+	_shop_detail_label = CACtrlLabel.new(9033, "Chọn vật phẩm để xem chi tiết...")
 	_shop_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_shop_detail_label, 11, CAOrigUI.COL_TEXT_NAVY)
-	_shop_detail_label.text = "Chọn vật phẩm để xem chi tiết..."
 	detail_box.add_child(_shop_detail_label)
 
 	var row := HBoxContainer.new()
@@ -296,11 +292,10 @@ func _build_inventory_tab() -> void:
 	_inv_preview_bomb_slot.custom_minimum_size = Vector2(56.0, 56.0)
 	prev_row.add_child(_inv_preview_bomb_slot)
 
-	_inv_preview_info = Label.new()
+	_inv_preview_info = CACtrlLabel.new(9034, "Xem trước trang trí nhân vật và bóng nước...")
 	_inv_preview_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inv_preview_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_inv_preview_info, 12)
-	_inv_preview_info.text = "Xem trước trang trí nhân vật và bóng nước..."
 	prev_row.add_child(_inv_preview_info)
 
 	_inv_list = ItemList.new()
@@ -355,35 +350,34 @@ func _build_social_tab() -> void:
 		["Nhiệm vụ / Title", "quest", "green"],
 		["Sự kiện", "event", "blue"],
 	]
+	var sl_idx: int = 0
 	for sl_raw in social_launchers:
 		var sl: Array = sl_raw as Array
-		var sbtn := Button.new()
-		sbtn.text = str(sl[0])
+		var sbtn := CACtrlButton.new(9040 + sl_idx)
+		sbtn.bind_sprite(null, [], Vector2.ZERO, str(sl[0]), Vector2(0.0, 26.0), str(sl[2]), false)
 		sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sbtn.custom_minimum_size = Vector2(0.0, 26.0)
 		sbtn.add_theme_font_size_override("font_size", 11)
-		CAOrigUI.style_button(sbtn, str(sl[2]))
 		var cap_k: String = str(sl[1])
 		sbtn.pressed.connect(func() -> void: open_sub_dialog(cap_k))
 		g5_bar.add_child(sbtn)
+		sl_idx += 1
 
-	_quest_label = Label.new()
+	_quest_label = CACtrlLabel.new(9035, "")
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_quest_label, 12)
 	box.add_child(_quest_label)
 
-	var btn_claim := Button.new()
-	btn_claim.text = "NHẬN THƯỞNG NHIỆM VỤ ĐÃ HOÀN THÀNH"
-	CAOrigUI.style_button(btn_claim, "green")
+	var btn_claim := CACtrlButton.new(9046)
+	btn_claim.bind_sprite(null, [], Vector2.ZERO, "NHẬN THƯỞNG NHIỆM VỤ ĐÃ HOÀN THÀNH", Vector2(0.0, 30.0), "green", false)
 	btn_claim.pressed.connect(_on_claim_quests_pressed)
 	box.add_child(btn_claim)
 
-	_ladder_label = Label.new()
+	_ladder_label = CACtrlLabel.new(9036, "")
 	_ladder_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_ladder_label, 12)
 	box.add_child(_ladder_label)
 
-	_guild_label = Label.new()
+	_guild_label = CACtrlLabel.new(9037, "")
 	_guild_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_guild_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_guild_label, 12)
@@ -393,15 +387,14 @@ func _build_social_tab() -> void:
 	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
 
-	_guild_input = LineEdit.new()
+	_guild_input = CACtrlEdit.new(9050, 96, false)
 	_guild_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_guild_input.placeholder_text = "Nhắn tin Bang hội..."
 	CAOrigUI.style_line_edit(_guild_input)
 	row.add_child(_guild_input)
 
-	var btn_post := Button.new()
-	btn_post.text = "Gửi Bang"
-	CAOrigUI.style_button(btn_post, "blue")
+	var btn_post := CACtrlButton.new(9047)
+	btn_post.bind_sprite(null, [], Vector2.ZERO, "Gửi Bang", Vector2(88.0, 28.0), "blue", false)
 	btn_post.pressed.connect(_on_send_guild_pressed)
 	row.add_child(btn_post)
 
@@ -416,7 +409,7 @@ func _build_lan_tab() -> void:
 	CAOrigUI.style_inner_panel(st_card, Color(0.95, 0.99, 1.0))
 	box.add_child(st_card)
 
-	_lan_status_label = Label.new()
+	_lan_status_label = CACtrlLabel.new(9038, "")
 	_lan_status_label.custom_minimum_size = Vector2(0.0, 76.0)
 	_lan_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_lan_status_label, 13)
@@ -428,23 +421,21 @@ func _build_lan_tab() -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	box.add_child(grid)
 
-	var lbl_ip := Label.new()
-	lbl_ip.text = "Địa chỉ IP máy chủ (Host):"
+	var lbl_ip := CACtrlLabel.new(9039, "Địa chỉ IP máy chủ (Host):")
 	CAOrigUI.style_label_body(lbl_ip, 13)
 	grid.add_child(lbl_ip)
 
-	_lan_ip_edit = LineEdit.new()
+	_lan_ip_edit = CACtrlEdit.new(9051, 48, false)
 	_lan_ip_edit.text = "127.0.0.1"
 	_lan_ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	CAOrigUI.style_line_edit(_lan_ip_edit)
 	grid.add_child(_lan_ip_edit)
 
-	var lbl_port := Label.new()
-	lbl_port.text = "Cổng UDP:"
+	var lbl_port := CACtrlLabel.new(9048, "Cổng UDP:")
 	CAOrigUI.style_label_body(lbl_port, 13)
 	grid.add_child(lbl_port)
 
-	_lan_port_edit = LineEdit.new()
+	_lan_port_edit = CACtrlEdit.new(9052, 12, false)
 	_lan_port_edit.text = str(LanNetBridge.DEFAULT_PORT)
 	_lan_port_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	CAOrigUI.style_line_edit(_lan_port_edit)
@@ -454,21 +445,18 @@ func _build_lan_tab() -> void:
 	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
 
-	var btn_host := Button.new()
-	btn_host.text = "MỞ PHÒNG LAN (HOST)"
-	CAOrigUI.style_button(btn_host, "gold")
+	var btn_host := CACtrlButton.new(9053)
+	btn_host.bind_sprite(null, [], Vector2.ZERO, "MỞ PHÒNG LAN (HOST)", Vector2(168.0, 30.0), "gold", false)
 	btn_host.pressed.connect(_on_host_lan_pressed)
 	row.add_child(btn_host)
 
-	var btn_join := Button.new()
-	btn_join.text = "THAM GIA LAN (JOIN)"
-	CAOrigUI.style_button(btn_join, "green")
+	var btn_join := CACtrlButton.new(9054)
+	btn_join.bind_sprite(null, [], Vector2.ZERO, "THAM GIA LAN (JOIN)", Vector2(164.0, 30.0), "green", false)
 	btn_join.pressed.connect(_on_join_lan_pressed)
 	row.add_child(btn_join)
 
-	var btn_disc := Button.new()
-	btn_disc.text = "NGẮT KẾT NỐI"
-	CAOrigUI.style_button(btn_disc, "red")
+	var btn_disc := CACtrlButton.new(9055)
+	btn_disc.bind_sprite(null, [], Vector2.ZERO, "NGẮT KẾT NỐI", Vector2(130.0, 30.0), "red", false)
 	btn_disc.pressed.connect(_on_disconnect_lan_pressed)
 	row.add_child(btn_disc)
 
@@ -573,12 +561,10 @@ func _rebuild_shop_tabs() -> void:
 	_shop_main_idx = clampi(_shop_main_idx, 0, ctx.shop_groups.size() - 1)
 	for mi in range(ctx.shop_groups.size()):
 		var tab_d: Dictionary = ctx.shop_groups[mi]
-		var btn := Button.new()
-		btn.text = str(tab_d.get("name_vng_2015", tab_d.get("key", "Tab")))
+		var btn := CACtrlButton.new(9060 + mi)
+		btn.bind_sprite(null, [], Vector2.ZERO, str(tab_d.get("name_vng_2015", tab_d.get("key", "Tab"))), Vector2(0.0, 28.0), "gold" if mi == _shop_main_idx else "blue", false)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0.0, 28.0)
 		btn.add_theme_font_size_override("font_size", 12)
-		CAOrigUI.style_button(btn, "gold" if mi == _shop_main_idx else "blue")
 		var cap_mi: int = mi
 		btn.pressed.connect(func() -> void: _select_shop_main_tab(cap_mi))
 		_shop_main_tab_row.add_child(btn)
@@ -592,11 +578,9 @@ func _rebuild_shop_tabs() -> void:
 			if not (subs[si] is Dictionary):
 				continue
 			var sub_d: Dictionary = subs[si] as Dictionary
-			var sbtn := Button.new()
-			sbtn.text = str(sub_d.get("name_vng_2015", sub_d.get("shop_group_id", "Sub")))
-			sbtn.custom_minimum_size = Vector2(0.0, 25.0)
+			var sbtn := CACtrlButton.new(9080 + si)
+			sbtn.bind_sprite(null, [], Vector2.ZERO, str(sub_d.get("name_vng_2015", sub_d.get("shop_group_id", "Sub"))), Vector2(0.0, 25.0), "orange" if si == _shop_sub_idx else "card", false)
 			sbtn.add_theme_font_size_override("font_size", 11)
-			CAOrigUI.style_button(sbtn, "orange" if si == _shop_sub_idx else "card")
 			var cap_si: int = si
 			sbtn.pressed.connect(func() -> void: _select_shop_sub_tab(cap_si))
 			_shop_sub_tab_row.add_child(sbtn)

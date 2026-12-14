@@ -7,7 +7,6 @@ extends CAUIPanel
 #   - CMagicBoxDlg (SelectType / Material / Additional / Result views)
 #   - CRPGItemStrengthenDlg (+1..+10 equipment upgrade & Bomber upgrade notice)
 #   - CBigLuckBoxDlg / CTresureBoxReceiveDlg / CHooUDolfPresentDlg / CFishingCatchBoxDialog / CFishingToolBoxDialog
-#   - CEventCombineNoticeDlg / CCmdStagePresentReceiveDlg / CCmdEventMessageBox / CCmdStageNoticeBox
 
 signal synthesis_completed(reward_name: String, item_id: int)
 signal box_opened(box_type: String, reward_text: String)
@@ -38,16 +37,18 @@ var selected_recipe_idx: int = 0
 var selected_box_idx: int = 0
 var strengthen_level: int = 0
 
+var _body_box: PanelContainer = null
+var _box_icon_img: CACtrlImage = null
 var _tabs: CACtrlTab = null
 var _recipe_list: CACtrlListCombo = null
 var _box_list: CACtrlListCombo = null
 var _str_bar: CACtrlBarSlider = null
-var _str_lbl: Label = null
-var _result_lbl: Label = null
+var _str_lbl: CACtrlLabel = null
+var _result_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
-	super._init(9500, Vector2(110.0, 82.0), Vector2(580.0, 434.0))
+	super._init(9500, Vector2(110.0, 82.0), Vector2(580.0, 444.0))
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
@@ -58,12 +59,13 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates([
-			"Shop/StageMagicBox",
-			"LuckyCard/LuckyCard_Dlg_Back",
-		])
-		if bg != null and bg.is_valid():
-			set_bg_image(bg)
+		var has_bg: bool = apply_dialog_bg_skin(img_lib, "magic_box")
+		if _body_box != null:
+			if has_bg:
+				_body_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.92, 0.97, 1.0, 0.36), Color(0.32, 0.68, 0.98, 0.56), 8, 1, 8, 8, 0))
+			else:
+				CAOrigUI.style_inner_panel(_body_box)
+		_refresh_box_icon(0)
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_COMBINE: "shop_magic_open",
 			CMD_STRENGTHEN: "pet_upgrade",
@@ -73,9 +75,22 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		})
 
 
+func _refresh_box_icon(tab_idx: int) -> void:
+	if _box_icon_img == null or img_lib == null:
+		return
+	_box_icon_img.keep_aspect = true
+	var cands: Array = ["Dialog/Mix_BtMagicBox_00", "Dialog/Mix_Img"]
+	if tab_idx == 1:
+		cands = ["RPGMyInfo/RPG_MP_Dig_Strengthen", "Dialog/Mix_Img"]
+	elif tab_idx == 2:
+		cands = ["Shop/S_DlgBigLuckBox_Appear", "Dialog/Mix_BtMagicBox_00"]
+	_box_icon_img.bind_sprite(img_lib, cands, Vector2.ZERO, false, Vector2(52.0, 52.0), true)
+
+
 func open_dialog(tab_index: int = 0) -> void:
 	if _tabs != null:
 		_tabs.select_tab(tab_index, false)
+	_refresh_box_icon(tab_index)
 	visible = true
 	move_spring_to(Vector2(110.0, 82.0), Vector2(110.0, 56.0))
 
@@ -97,19 +112,30 @@ func _build_ui() -> void:
 
 	vb.add_child(CAOrigUI.make_dialog_header("HỘP PHÉP THUẬT, CƯỜNG HÓA & MỞ RƯƠNG QUÀ", Callable(self, "close_dialog")))
 
-	_tabs = CACtrlTab.new(9510, Vector2.ZERO, Vector2(556.0, 30.0))
-	_tabs.default_tab_size = Vector2(178.0, 28.0)
-	vb.add_child(_tabs)
+	var top_hb := HBoxContainer.new()
+	top_hb.add_theme_constant_override("separation", 8)
+	vb.add_child(top_hb)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_box_icon_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(52.0, 52.0))
+	_box_icon_img.fallback_fill = Color(0.86, 0.94, 1.0, 0.45)
+	_box_icon_img.fallback_border = Color(0.32, 0.66, 0.96, 0.78)
+	top_hb.add_child(_box_icon_img)
+
+	_tabs = CACtrlTab.new(9510, Vector2.ZERO, Vector2(496.0, 30.0))
+	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tabs.default_tab_size = Vector2(158.0, 28.0)
+	_tabs.tab_selected.connect(func(idx: int) -> void: _refresh_box_icon(idx))
+	top_hb.add_child(_tabs)
+
+	_body_box = PanelContainer.new()
+	_body_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body_box)
+	vb.add_child(_body_box)
 
 	# Tab 0: Magic Box Synthesis (CMagicBoxDlg)
 	var p_magic := VBoxContainer.new()
 	p_magic.add_theme_constant_override("separation", 8)
-	body.add_child(p_magic)
+	_body_box.add_child(p_magic)
 
 	_recipe_list = CACtrlListCombo.new(9511, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(536.0, 165.0))
 	for raw in MAGIC_RECIPES:
@@ -128,11 +154,10 @@ func _build_ui() -> void:
 	var p_str := VBoxContainer.new()
 	p_str.visible = false
 	p_str.add_theme_constant_override("separation", 10)
-	body.add_child(p_str)
+	_body_box.add_child(p_str)
 
-	_str_lbl = Label.new()
-	_str_lbl.text = "Cấp cường hóa trang bị hiện tại: +0 / +10 (Phí: 200 Lucci / lượt)"
-	CAOrigUI.style_label_body(_str_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+	_str_lbl = CACtrlLabel.new(0, "Cấp cường hóa trang bị hiện tại: +0 / +10 (Phí: 200 Lucci / lượt)")
+	_str_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 	p_str.add_child(_str_lbl)
 
 	_str_bar = CACtrlBarSlider.new(9512, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(520.0, 20.0))
@@ -150,7 +175,7 @@ func _build_ui() -> void:
 	var p_box := VBoxContainer.new()
 	p_box.visible = false
 	p_box.add_theme_constant_override("separation", 8)
-	body.add_child(p_box)
+	_body_box.add_child(p_box)
 
 	_box_list = CACtrlListCombo.new(9513, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(536.0, 165.0))
 	for raw_b in REWARD_BOXES:
@@ -178,10 +203,9 @@ func _build_ui() -> void:
 	_tabs.add_tab("Cường Hóa RPG", null, [], p_str)
 	_tabs.add_tab("Mở Rương & Quà", null, [], p_box)
 
-	_result_lbl = Label.new()
-	_result_lbl.text = "Chọn công thức ghép, cường hóa hoặc mở rương phần thưởng."
+	_result_lbl = CACtrlLabel.new(0, "Chọn công thức ghép, cường hóa hoặc mở rương phần thưởng.")
+	_result_lbl.apply_outline_style(11, Color(1.0, 0.96, 0.78), Color(0.03, 0.14, 0.36), 2)
 	_result_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_result_lbl, 11, Color(1.0, 0.96, 0.78))
 	vb.add_child(_result_lbl)
 
 	var btn_close := CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)

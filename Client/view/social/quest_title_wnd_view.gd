@@ -30,10 +30,13 @@ var titles: Array[Dictionary] = [
 var selected_quest_idx: int = 0
 var selected_title_idx: int = 0
 
+var _frame: PanelContainer = null
+var _body: PanelContainer = null
 var _tabs: CACtrlTab = null
+var _quest_badge_img: CACtrlImage = null
 var _quest_list: CACtrlListCombo = null
 var _title_list: CACtrlListCombo = null
-var _status_lbl: Label = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
@@ -54,11 +57,21 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+		if _quest_badge_img != null:
+			_quest_badge_img.bind_sprite(img_lib, [
+				"BnbNavi/DailyQuest_Img_DefaultReward",
+				"BnbNavi/ContentListWnd_Img_NewIcon",
+			], Vector2.ZERO)
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_CLAIM_QUEST: "rpg_reward",
 			CMD_EQUIP_TITLE: "inven_equip",
 			CMD_CLOSE: "rpg_close",
 		})
+	if has_bg_sprite():
+		if _frame != null:
+			_frame.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0, 0, 10, 10, 0))
+		if _body != null:
+			CAOrigUI.style_inner_panel(_body, Color(0.95, 0.99, 1.0, 0.76))
 	_refresh_lists()
 
 
@@ -93,14 +106,14 @@ func _refresh_lists() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("NHIỆM VỤ & DANH HIỆU NHÂN VẬT (CQuestWnd / CTitleWnd)", Callable(self, "close_dialog")))
 
@@ -108,17 +121,30 @@ func _build_ui() -> void:
 	_tabs.default_tab_size = Vector2(260.0, 28.0)
 	vb.add_child(_tabs)
 
-	var body := PanelContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(body)
-	vb.add_child(body)
+	_body = PanelContainer.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_body)
+	vb.add_child(_body)
 
 	# Tab 0: Quests
 	var p_q := VBoxContainer.new()
 	p_q.add_theme_constant_override("separation", 8)
-	body.add_child(p_q)
+	_body.add_child(p_q)
 
-	_quest_list = CACtrlListCombo.new(9886, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(540.0, 196.0))
+	var q_hdr := HBoxContainer.new()
+	q_hdr.add_theme_constant_override("separation", 8)
+	p_q.add_child(q_hdr)
+
+	_quest_badge_img = CACtrlImage.new(9888, Vector2.ZERO, Vector2(34.0, 34.0))
+	_quest_badge_img.set_playing(true, true)
+	q_hdr.add_child(_quest_badge_img)
+
+	var q_hint := CACtrlLabel.new(9889, "Danh sách nhiệm vụ hàng ngày & cốt truyện (CDailyQuestDlg / CQuestWnd):")
+	q_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_label_body(q_hint, 12, CAOrigUI.COL_TEXT_NAVY)
+	q_hdr.add_child(q_hint)
+
+	_quest_list = CACtrlListCombo.new(9886, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(540.0, 162.0))
 	_quest_list.item_selected.connect(func(idx: int, _t: String) -> void: selected_quest_idx = idx)
 	p_q.add_child(_quest_list)
 
@@ -131,7 +157,7 @@ func _build_ui() -> void:
 	var p_t := VBoxContainer.new()
 	p_t.visible = false
 	p_t.add_theme_constant_override("separation", 8)
-	body.add_child(p_t)
+	_body.add_child(p_t)
 
 	_title_list = CACtrlListCombo.new(9887, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(540.0, 196.0))
 	_title_list.item_selected.connect(func(idx: int, _t: String) -> void: selected_title_idx = idx)
@@ -145,8 +171,7 @@ func _build_ui() -> void:
 	_tabs.add_tab("Nhiệm Vụ Hàng Ngày & Cốt Truyện", null, [], p_q)
 	_tabs.add_tab("Danh Hiệu Nhân Vật", null, [], p_t)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Hoàn thành nhiệm vụ để nhận Lucci và mở khóa Danh hiệu."
+	_status_lbl = CACtrlLabel.new(9890, "Hoàn thành nhiệm vụ để nhận Lucci và mở khóa Danh hiệu.")
 	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
 	vb.add_child(_status_lbl)
 

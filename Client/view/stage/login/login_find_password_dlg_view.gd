@@ -91,9 +91,7 @@ func _build_ui() -> void:
 	CAOrigUI.style_dialog_panel(_fallback_frame)
 	add_child(_fallback_frame)
 
-	var fb_title := Label.new()
-	fb_title.text = "TÌM MẬT KHẨU"
-	fb_title.position = Vector2(18.0, 14.0)
+	var fb_title := CACtrlLabel.new(0, "TÌM MẬT KHẨU", Vector2(18.0, 14.0))
 	fb_title.size = Vector2(FALLBACK_SIZE.x - 36.0, 26.0)
 	fb_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CAOrigUI.style_label_title(fb_title, 15, Color(1.0, 0.94, 0.56))
@@ -169,7 +167,7 @@ func _build_ui() -> void:
 	_result_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.16, 0.36, 0.92), Color(0.54, 0.86, 1.0), 8, 2, 10, 4, 3))
 	add_child(_result_panel)
 
-	_result_lbl = Label.new()
+	_result_lbl = CACtrlLabel.new(0, "")
 	_result_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_result_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -228,7 +226,7 @@ func _refresh_sprites() -> void:
 func _apply_edit_styles(transparent_over_sprite: bool) -> void:
 	for ed: CACtrlEdit in [edit_master_id, edit_master_pw, edit_game_id]:
 		if ed != null:
-			ed.apply_orig_style(transparent_over_sprite, 11)
+			ed.apply_orig_style(transparent_over_sprite, 9)
 			ed.add_theme_color_override("font_color", Color8(0, 58, 115))
 
 

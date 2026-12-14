@@ -27,13 +27,21 @@ const CMD_REPLAY: int = 8502
 
 var img_lib: CAImageLib = null
 var result_mode: int = EResultMode.MODE_NORMAL
-var _headline_lbl: Label = null
-var _mode_badge_lbl: Label = null
+var _has_orig_bg: bool = false
+var _last_outcome: String = "WIN"
+
+var _frame: PanelContainer = null
+var _inner: PanelContainer = null
+var _outcome_img: CACtrlImage = null
+var _headline_lbl: CACtrlLabel = null
+var _mode_badge_lbl: CACtrlLabel = null
 var _rows_box: VBoxContainer = null
 var _exp_bar: CACtrlBarSlider = null
-var _reward_lbl: Label = null
+var _reward_icon_img: CACtrlImage = null
+var _reward_lbl: CACtrlLabel = null
 var _levelup_banner: PanelContainer = null
-var _levelup_lbl: Label = null
+var _levelup_img: CACtrlImage = null
+var _levelup_lbl: CACtrlLabel = null
 var _bonus_reward_tier: int = 0
 var _btn_ok: CACtrlButton = null
 var _btn_replay: CACtrlButton = null
@@ -49,24 +57,23 @@ func _init() -> void:
 
 func bind_image_lib(p_img_lib: CAImageLib) -> void:
 	img_lib = p_img_lib
+	_has_orig_bg = false
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates([
-			"Game/RewResultDlg01_1p",
-			"AIBattle/Dlg_Result_Back",
-			"ConfusedFight/ResultBG",
-			"Antarctic/Result_back",
-		])
+		var bg: CAImageResource = img_lib.load_sprite_candidates(_bg_candidates_for_mode(result_mode))
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+			_has_orig_bg = true
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_CONFIRM: "result_finish",
 			CMD_REPLAY: "result_replay",
 		})
+	_apply_bg_panel_styles()
+	_refresh_result_sprites()
 
 
 func open_result(payload: Dictionary) -> void:
 	result_mode = int(payload.get("mode", EResultMode.MODE_NORMAL))
-	var outcome: String = str(payload.get("outcome", "WIN")).to_upper()
+	_last_outcome = str(payload.get("outcome", "WIN")).to_upper()
 	var mode_title: String = str(payload.get("mode_title", _mode_label(result_mode)))
 	var exp_gain: int = int(payload.get("exp_gain", 120))
 	var lucci_gain: int = int(payload.get("lucci_gain", 350))
@@ -75,17 +82,24 @@ func open_result(payload: Dictionary) -> void:
 	var new_level: int = int(payload.get("new_level", 1))
 	_bonus_reward_tier = clampi(int(payload.get("bonus_reward_tier", 0)), 0, 6)
 
+	if img_lib != null:
+		var bg: CAImageResource = img_lib.load_sprite_candidates(_bg_candidates_for_mode(result_mode))
+		if bg != null and bg.is_valid():
+			set_bg_image(bg)
+			_has_orig_bg = true
+			_apply_bg_panel_styles()
+
 	if _headline_lbl != null:
-		match outcome:
+		match _last_outcome:
 			"WIN":
 				_headline_lbl.text = "CHIẾN THẮNG! (VICTORY)"
-				_headline_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.22))
+				_headline_lbl.set_text_color(Color(1.0, 0.90, 0.22))
 			"DRAW":
 				_headline_lbl.text = "HÒA NHAU! (DRAW)"
-				_headline_lbl.add_theme_color_override("font_color", Color(0.76, 0.94, 1.0))
+				_headline_lbl.set_text_color(Color(0.76, 0.94, 1.0))
 			_:
 				_headline_lbl.text = "THẤT BẠI (DEFEAT)"
-				_headline_lbl.add_theme_color_override("font_color", Color(1.0, 0.56, 0.50))
+				_headline_lbl.set_text_color(Color(1.0, 0.56, 0.50))
 
 	if _mode_badge_lbl != null:
 		_mode_badge_lbl.text = mode_title
@@ -104,6 +118,7 @@ func open_result(payload: Dictionary) -> void:
 	if _levelup_lbl != null and leveled_up:
 		_levelup_lbl.text = "CHÚC MỪNG THĂNG CẤP LV.%d! (+Quà lên cấp & Bonus)" % new_level
 
+	_refresh_result_sprites()
 	_populate_rows(payload.get("rows", []) as Array)
 	visible = true
 	move_spring_to(Vector2(120.0, 76.0), Vector2(120.0, 44.0))
@@ -113,15 +128,58 @@ func close_result() -> void:
 	visible = false
 
 
+func _bg_candidates_for_mode(m: int) -> Array[String]:
+	match m:
+		EResultMode.MODE_AI_BATTLE:
+			return ["AIBattle/Dlg_Result_Back", "Game/RewResultDlg01_1p"]
+		EResultMode.MODE_ANTARCTIC:
+			return ["Antarctic/Result_back", "Game/RewResultDlg01_1p"]
+		EResultMode.MODE_SUPER_FIGHTER:
+			return ["Game/SF_ResultImg", "Game/RewResultDlg01_1p", "AIBattle/Dlg_Result_Back"]
+		_:
+			return ["Game/RewResultDlg01_1p", "AIBattle/Dlg_Result_Back", "ConfusedFight/ResultBG", "Antarctic/Result_back"]
+
+
+func _apply_bg_panel_styles() -> void:
+	if _frame != null:
+		if _has_orig_bg:
+			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_frame)
+	if _inner != null:
+		if _has_orig_bg:
+			_inner.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 6, 6, 0))
+		else:
+			CAOrigUI.style_inner_panel(_inner)
+
+
+func _refresh_result_sprites() -> void:
+	if img_lib == null:
+		return
+	if _outcome_img != null:
+		var out_cands: Array[String] = ["Game/Win", "Game/Perfect", "Game/Effect_FireCracker"]
+		if _last_outcome == "DRAW":
+			out_cands = ["Game/Draw", "Game/Tie"]
+		elif _last_outcome != "WIN":
+			out_cands = ["Game/Lose", "RPG/RPG_Result_Lose"]
+		_outcome_img.bind_sprite(img_lib, out_cands, Vector2.ZERO, false, Vector2(64.0, 44.0), true)
+	if _reward_icon_img != null:
+		var rew_cands: Array[String] = ["Game/CoinEffImg", "Game/LucciPocketEffect"]
+		if _bonus_reward_tier > 0:
+			rew_cands = ["Game/Icon_BigReward01", "Game/Icon_BigReward02", "Game/CoinEffImg"]
+		_reward_icon_img.bind_sprite(img_lib, rew_cands, Vector2.ZERO, false, Vector2(28.0, 28.0), true)
+	if _levelup_img != null:
+		_levelup_img.bind_sprite(img_lib, ["RPG/RPG_LevelUp", "AIBattle/LayerPopup_SuperStarLevelUp"], Vector2.ZERO, false, Vector2(36.0, 26.0), true)
+
+
 func _populate_rows(rows: Array) -> void:
 	if _rows_box == null:
 		return
 	for ch: Node in _rows_box.get_children():
 		ch.queue_free()
 	if rows.is_empty():
-		var empty_lbl := Label.new()
-		empty_lbl.text = "Không có dữ liệu bảng điểm chi tiết."
-		CAOrigUI.style_label_body(empty_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+		var empty_lbl := CACtrlLabel.new(8550, "Không có dữ liệu bảng điểm chi tiết.")
+		empty_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 		_rows_box.add_child(empty_lbl)
 		return
 	for i in range(rows.size()):
@@ -131,7 +189,7 @@ func _populate_rows(rows: Array) -> void:
 		row_panel.add_theme_stylebox_override(
 			"panel",
 			CAOrigUI.make_box(
-				Color(0.98, 0.94, 0.76, 0.96) if is_self else Color(0.90, 0.95, 1.0, 0.92),
+				Color(0.98, 0.94, 0.76, 0.94) if is_self else Color(0.90, 0.95, 1.0, 0.88),
 				Color(0.95, 0.72, 0.14) if is_self else Color(0.54, 0.74, 0.94),
 				6, 1, 8, 4, 0
 			)
@@ -142,25 +200,22 @@ func _populate_rows(rows: Array) -> void:
 		hb.add_theme_constant_override("separation", 8)
 		row_panel.add_child(hb)
 
-		var rank_lbl := Label.new()
-		rank_lbl.text = "#%d" % (i + 1)
+		var rank_lbl := CACtrlLabel.new(8560 + i * 4, "#%d" % (i + 1))
 		rank_lbl.custom_minimum_size = Vector2(30.0, 0.0)
-		CAOrigUI.style_label_body(rank_lbl, 12, Color(0.10, 0.28, 0.62))
+		rank_lbl.apply_body_style(12, Color(0.10, 0.28, 0.62))
 		hb.add_child(rank_lbl)
 
-		var name_lbl := Label.new()
-		name_lbl.text = str(r.get("name", "Player %d" % (i + 1)))
+		var name_lbl := CACtrlLabel.new(8561 + i * 4, str(r.get("name", "Player %d" % (i + 1))))
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		CAOrigUI.style_label_body(name_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+		name_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 		hb.add_child(name_lbl)
 
-		var stat_lbl := Label.new()
-		stat_lbl.text = "KO: %d  |  +%d EXP  |  +%d Lucci" % [
+		var stat_lbl := CACtrlLabel.new(8562 + i * 4, "KO: %d  |  +%d EXP  |  +%d Lucci" % [
 			int(r.get("kills", 0)),
 			int(r.get("exp", 0)),
 			int(r.get("lucci", 0)),
-		]
-		CAOrigUI.style_label_body(stat_lbl, 11, Color(0.12, 0.42, 0.20))
+		])
+		stat_lbl.apply_body_style(11, Color(0.12, 0.42, 0.20))
 		hb.add_child(stat_lbl)
 
 
@@ -185,14 +240,14 @@ func _mode_label(m: int) -> String:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("KẾT QUẢ TRẬN ĐẤU & PHẦN THƯỞNG", Callable(self, "_on_confirm")))
 
@@ -200,15 +255,19 @@ func _build_ui() -> void:
 	top_bar.add_theme_constant_override("separation", 8)
 	vb.add_child(top_bar)
 
-	_headline_lbl = Label.new()
-	_headline_lbl.text = "CHIẾN THẮNG!"
+	_outcome_img = CACtrlImage.new(8520, Vector2.ZERO, Vector2(64.0, 44.0))
+	_outcome_img.custom_minimum_size = Vector2(64.0, 44.0)
+	_outcome_img.fallback_fill = Color(1.0, 0.84, 0.22, 0.25)
+	_outcome_img.fallback_border = Color(1.0, 0.90, 0.28, 0.65)
+	top_bar.add_child(_outcome_img)
+
+	_headline_lbl = CACtrlLabel.new(8521, "CHIẾN THẮNG!")
 	_headline_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_label_title(_headline_lbl, 22, Color(1.0, 0.90, 0.22))
+	_headline_lbl.apply_title_style(22, Color(1.0, 0.90, 0.22))
 	top_bar.add_child(_headline_lbl)
 
-	_mode_badge_lbl = Label.new()
-	_mode_badge_lbl.text = "Classic Battle"
-	CAOrigUI.style_label_body(_mode_badge_lbl, 12, Color(0.86, 0.96, 1.0))
+	_mode_badge_lbl = CACtrlLabel.new(8522, "Classic Battle")
+	_mode_badge_lbl.apply_body_style(12, Color(0.86, 0.96, 1.0))
 	top_bar.add_child(_mode_badge_lbl)
 
 	# Level-Up celebration banner (CLevelUpDlg / CGORPGLevelUp)
@@ -217,19 +276,30 @@ func _build_ui() -> void:
 	_levelup_banner.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.96, 0.76, 0.14, 0.96), Color(1.0, 0.96, 0.72), 8, 2, 10, 4, 2))
 	vb.add_child(_levelup_banner)
 
-	_levelup_lbl = Label.new()
-	_levelup_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_levelup_lbl, 13, Color(0.28, 0.12, 0.02))
-	_levelup_banner.add_child(_levelup_lbl)
+	var lhb := HBoxContainer.new()
+	lhb.alignment = BoxContainer.ALIGNMENT_CENTER
+	lhb.add_theme_constant_override("separation", 8)
+	_levelup_banner.add_child(lhb)
 
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
+	_levelup_img = CACtrlImage.new(8523, Vector2.ZERO, Vector2(36.0, 26.0))
+	_levelup_img.custom_minimum_size = Vector2(36.0, 26.0)
+	_levelup_img.fallback_fill = Color(1.0, 0.88, 0.30, 0.35)
+	_levelup_img.fallback_border = Color(0.68, 0.42, 0.06, 0.75)
+	lhb.add_child(_levelup_img)
+
+	_levelup_lbl = CACtrlLabel.new(8524, "")
+	_levelup_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_levelup_lbl.apply_title_style(13, Color(0.28, 0.12, 0.02))
+	lhb.add_child(_levelup_lbl)
+
+	_inner = PanelContainer.new()
+	_inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_inner)
+	vb.add_child(_inner)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inner.add_child(scroll)
+	_inner.add_child(scroll)
 
 	_rows_box = VBoxContainer.new()
 	_rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -240,9 +310,8 @@ func _build_ui() -> void:
 	exp_row.add_theme_constant_override("separation", 8)
 	vb.add_child(exp_row)
 
-	var exp_lbl := Label.new()
-	exp_lbl.text = "Tiến độ EXP:"
-	CAOrigUI.style_label_body(exp_lbl, 12, Color(0.92, 0.98, 1.0))
+	var exp_lbl := CACtrlLabel.new(8525, "Tiến độ EXP:")
+	exp_lbl.apply_body_style(12, Color(0.92, 0.98, 1.0))
 	exp_row.add_child(exp_lbl)
 
 	_exp_bar = CACtrlBarSlider.new(8510, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(360.0, 18.0))
@@ -251,10 +320,21 @@ func _build_ui() -> void:
 	_exp_bar.show_percent_text = true
 	exp_row.add_child(_exp_bar)
 
-	_reward_lbl = Label.new()
+	var rew_row := HBoxContainer.new()
+	rew_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	rew_row.add_theme_constant_override("separation", 8)
+	vb.add_child(rew_row)
+
+	_reward_icon_img = CACtrlImage.new(8526, Vector2.ZERO, Vector2(28.0, 28.0))
+	_reward_icon_img.custom_minimum_size = Vector2(28.0, 28.0)
+	_reward_icon_img.fallback_fill = Color(1.0, 0.84, 0.22, 0.35)
+	_reward_icon_img.fallback_border = Color(1.0, 0.92, 0.45, 0.75)
+	rew_row.add_child(_reward_icon_img)
+
+	_reward_lbl = CACtrlLabel.new(8527, "")
 	_reward_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_reward_lbl, 13, Color(1.0, 0.94, 0.56))
-	vb.add_child(_reward_lbl)
+	_reward_lbl.apply_title_style(13, Color(1.0, 0.94, 0.56))
+	rew_row.add_child(_reward_lbl)
 
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER

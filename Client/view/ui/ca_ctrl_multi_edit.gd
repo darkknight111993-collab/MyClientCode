@@ -22,7 +22,7 @@ func _init(p_id: int = 0, p_max_chars: int = 400) -> void:
 	scroll_smooth = true
 	text_changed.connect(_on_text_changed_limit)
 	gui_input.connect(_on_self_gui_input)
-	apply_orig_style(false, 12)
+	apply_orig_style(false, 11)
 
 
 func set_orig_rect(x: float, y: float, w: float, h: float) -> void:
@@ -33,15 +33,15 @@ func set_orig_rect(x: float, y: float, w: float, h: float) -> void:
 	custom_minimum_size = orig_size
 
 
-func apply_orig_style(transparent_over_sprite: bool = false, font_size: int = 12) -> void:
+func apply_orig_style(transparent_over_sprite: bool = false, font_size: int = 11) -> void:
 	add_theme_font_size_override("font_size", font_size)
 	if transparent_over_sprite:
 		add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		add_theme_color_override("font_color", Color(0.06, 0.14, 0.30))
 	else:
-		add_theme_stylebox_override("normal", CAOrigUI.make_box(Color(0.96, 0.99, 1.0, 0.96), Color(0.24, 0.56, 0.90), 6, 2, 6, 4, 0))
-		add_theme_stylebox_override("focus", CAOrigUI.make_box(Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 0.78, 0.18), 6, 2, 6, 4, 0))
+		add_theme_stylebox_override("normal", CAOrigUI.make_box(Color(0.96, 0.99, 1.0, 0.96), Color(0.24, 0.56, 0.90), 4, 1, 4, 2, 0))
+		add_theme_stylebox_override("focus", CAOrigUI.make_box(Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 0.78, 0.18), 4, 1, 4, 2, 0))
 		add_theme_color_override("font_color", Color(0.06, 0.16, 0.34))
 	add_theme_color_override("caret_color", Color(0.08, 0.24, 0.58))
 

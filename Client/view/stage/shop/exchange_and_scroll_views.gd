@@ -4,9 +4,8 @@ class_name ExchangeAndScrollViews
 extends CAUIPanel
 
 # Authentic Crazy Arcade Player-to-Player Trade / Exchange Dialog & ScrollView Reward Track mirroring:
-#   - CExchangeDlg / CExchangeProposeDlg / CExchangeSuccessDlg / CCmdStageRetNoticeBox
-#   - CBaseScrollViewItem / IScrollViewItem / BigBall / SmallBall / Button / HorizonLink / VerticalLink / Pointer / RewardTooltip
-#   - CDropDownListItem / CDropDownListEndItem / IDropDownListItem
+#   - CExchangeDlg / CExchangeProposeDlg / CExchangeSuccessDlg
+#   - CBaseScrollViewItem / IScrollViewItem / BigBall / SmallBall / Button / HorizonLink / VerticalLink
 
 signal trade_confirmed(partner_name: String, offered_lucci: int, offered_items: Array)
 signal trade_cancelled
@@ -18,6 +17,7 @@ const CMD_CANCEL_TRADE: int = 9603
 
 var ctx: AppContext = null
 var img_lib: CAImageLib = null
+var icon_renderer: CAIconRenderer = null
 var partner_name: String = "test02"
 var my_locked: bool = false
 var partner_locked: bool = true
@@ -31,18 +31,21 @@ var scroll_track_nodes: Array[Dictionary] = [
 	{"label": "Mốc 5", "big": true, "reward": "Bom Siêu Cấp", "claimed": false},
 ]
 
-var _header_lbl: Label = null
+var _inner_box: PanelContainer = null
+var _coin_img: CACtrlImage = null
+var _bag_lock_img: CACtrlImage = null
+var _header_lbl: CACtrlLabel = null
 var _lucci_edit: CACtrlEdit = null
-var _partner_lucci_lbl: Label = null
+var _partner_lucci_lbl: CACtrlLabel = null
 var _dropdown_preset: CACtrlListCombo = null
 var _track_canvas: Control = null
-var _status_lbl: Label = null
+var _status_lbl: CACtrlLabel = null
 var _btn_lock: CACtrlButton = null
 var _btn_confirm: CACtrlButton = null
 
 
 func _init() -> void:
-	super._init(9600, Vector2(96.0, 68.0), Vector2(608.0, 460.0))
+	super._init(9600, Vector2(96.0, 68.0), Vector2(608.0, 466.0))
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
@@ -52,13 +55,24 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	icon_renderer = CAIconRenderer.new(img_lib, null)
+	for sl: CACtrlSlotLayout in my_offer_slots:
+		sl.icon_renderer = icon_renderer
+	for psl: CACtrlSlotLayout in partner_offer_slots:
+		psl.icon_renderer = icon_renderer
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates([
-			"Exchange/Ex_DlgExchange",
-			"Exchange/CAStage",
-		])
-		if bg != null and bg.is_valid():
-			set_bg_image(bg)
+		var has_bg: bool = apply_dialog_bg_skin(img_lib, "exchange")
+		if _inner_box != null:
+			if has_bg:
+				_inner_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.92, 0.97, 1.0, 0.36), Color(0.32, 0.68, 0.98, 0.56), 8, 1, 8, 8, 0))
+			else:
+				CAOrigUI.style_inner_panel(_inner_box)
+		if _coin_img != null:
+			_coin_img.keep_aspect = true
+			_coin_img.bind_sprite(img_lib, ["Exchange/Ex_MoneyCount", "Shop/S_BtLucci"], Vector2.ZERO, false, Vector2(18.0, 18.0), false)
+		if _bag_lock_img != null:
+			_bag_lock_img.keep_aspect = true
+			_bag_lock_img.bind_sprite(img_lib, ["Exchange/Ex_BagRock"], Vector2.ZERO, false, Vector2(20.0, 20.0), false)
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_LOCK_OFFER: "common_ok",
 			CMD_CONFIRM_TRADE: "exchange_ok",
@@ -98,19 +112,18 @@ func _build_ui() -> void:
 
 	vb.add_child(CAOrigUI.make_dialog_header("GIAO DỊCH NGƯỜI CHƠI & CHUỖI MỐC THƯỞNG (CExchangeDlg)", Callable(self, "_on_cancel")))
 
-	_header_lbl = Label.new()
-	_header_lbl.text = "Đối tác giao dịch: test02"
-	CAOrigUI.style_label_title(_header_lbl, 12, Color(1.0, 0.94, 0.48))
+	_header_lbl = CACtrlLabel.new(0, "Đối tác giao dịch: test02")
+	_header_lbl.apply_outline_style(12, Color(0.47, 0.93, 1.0), Color(0.0, 0.29, 0.58), 2)
 	vb.add_child(_header_lbl)
 
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
+	_inner_box = PanelContainer.new()
+	_inner_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_inner_box)
+	vb.add_child(_inner_box)
 
 	var ivb := VBoxContainer.new()
 	ivb.add_theme_constant_override("separation", 8)
-	inner.add_child(ivb)
+	_inner_box.add_child(ivb)
 
 	# Dual trade columns: My Offer vs Partner Offer
 	var cols := HBoxContainer.new()
@@ -123,10 +136,16 @@ func _build_ui() -> void:
 	my_box.add_theme_constant_override("separation", 6)
 	cols.add_child(my_box)
 
-	var my_lbl := Label.new()
-	my_lbl.text = "Vật phẩm của bạn:"
-	CAOrigUI.style_label_body(my_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
-	my_box.add_child(my_lbl)
+	var my_hb := HBoxContainer.new()
+	my_hb.add_theme_constant_override("separation", 6)
+	my_box.add_child(my_hb)
+
+	_bag_lock_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(20.0, 20.0))
+	my_hb.add_child(_bag_lock_img)
+
+	var my_lbl := CACtrlLabel.new(0, "Vật phẩm của bạn:")
+	my_lbl.apply_outline_style(12, Color(0.47, 0.93, 1.0), Color(0.0, 0.29, 0.58), 2)
+	my_hb.add_child(my_lbl)
 
 	var my_grid := GridContainer.new()
 	my_grid.columns = 3
@@ -141,9 +160,12 @@ func _build_ui() -> void:
 	var l_row := HBoxContainer.new()
 	l_row.add_theme_constant_override("separation", 6)
 	my_box.add_child(l_row)
-	var ll := Label.new()
-	ll.text = "Lucci:"
-	CAOrigUI.style_label_body(ll, 11, CAOrigUI.COL_TEXT_NAVY)
+
+	_coin_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(18.0, 18.0))
+	l_row.add_child(_coin_img)
+
+	var ll := CACtrlLabel.new(0, "Lucci:")
+	ll.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
 	l_row.add_child(ll)
 	_lucci_edit = CACtrlEdit.new(9610, 10, false)
 	_lucci_edit.text = "0"
@@ -158,9 +180,8 @@ func _build_ui() -> void:
 	pt_box.add_theme_constant_override("separation", 6)
 	cols.add_child(pt_box)
 
-	var pt_lbl := Label.new()
-	pt_lbl.text = "Vật phẩm đối tác:"
-	CAOrigUI.style_label_body(pt_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+	var pt_lbl := CACtrlLabel.new(0, "Vật phẩm đối tác:")
+	pt_lbl.apply_outline_style(12, Color(0.47, 0.93, 1.0), Color(0.0, 0.29, 0.58), 2)
 	pt_box.add_child(pt_lbl)
 
 	var pt_grid := GridContainer.new()
@@ -175,9 +196,8 @@ func _build_ui() -> void:
 		pt_grid.add_child(ps)
 		partner_offer_slots.append(ps)
 
-	_partner_lucci_lbl = Label.new()
-	_partner_lucci_lbl.text = "Lucci đối tác đề nghị: 300 Lucci"
-	CAOrigUI.style_label_body(_partner_lucci_lbl, 11, Color(0.10, 0.46, 0.22))
+	_partner_lucci_lbl = CACtrlLabel.new(0, "Lucci đối tác đề nghị: 300 Lucci")
+	_partner_lucci_lbl.apply_body_style(11, Color(0.10, 0.46, 0.22))
 	pt_box.add_child(_partner_lucci_lbl)
 
 	# Quick Dropdown List Item selector (CDropDownListItem / IDropDownListItem)
@@ -189,9 +209,8 @@ func _build_ui() -> void:
 	ivb.add_child(_dropdown_preset)
 
 	# Reusable ScrollView Reward Track (CScrollViewItemBigBall / SmallBall / HorizonLink / Pointer)
-	var track_lbl := Label.new()
-	track_lbl.text = "Chuỗi mốc thưởng giao dịch (IScrollViewItem):"
-	CAOrigUI.style_label_body(track_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
+	var track_lbl := CACtrlLabel.new(0, "Chuỗi mốc thưởng giao dịch (IScrollViewItem):")
+	track_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
 	ivb.add_child(track_lbl)
 
 	_track_canvas = Control.new()
@@ -200,9 +219,8 @@ func _build_ui() -> void:
 	_track_canvas.gui_input.connect(_on_track_input)
 	ivb.add_child(_track_canvas)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Sẵn sàng giao dịch."
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.14, 0.36, 0.68))
+	_status_lbl = CACtrlLabel.new(0, "Sẵn sàng giao dịch.")
+	_status_lbl.apply_body_style(11, Color(0.14, 0.36, 0.68))
 	ivb.add_child(_status_lbl)
 
 	var btn_row := HBoxContainer.new()

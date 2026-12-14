@@ -22,13 +22,17 @@ var partner_name: String = ""
 var ring_name: String = "Nhẫn Kim Cương Boom"
 var couple_level: int = 1
 var heart_points: int = 120
+var _has_orig_bg: bool = false
 
-var _summary_lbl: Label = null
+var _frame: PanelContainer = null
+var _inner: PanelContainer = null
+var _ring_img: CACtrlImage = null
+var _summary_lbl: CACtrlLabel = null
 var _heart_bar: CACtrlBarSlider = null
 var _edit_partner: CACtrlEdit = null
 var _edit_ring: CACtrlEdit = null
 var _edit_msg: CACtrlEdit = null
-var _status_lbl: Label = null
+var _status_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
@@ -42,6 +46,7 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
+	_has_orig_bg = false
 	if img_lib != null:
 		var bg: CAImageResource = img_lib.load_sprite_candidates([
 			"Couple/CC_BackMyinfoCouple",
@@ -49,11 +54,24 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		])
 		if bg != null and bg.is_valid():
 			set_bg_image(bg)
+			_has_orig_bg = true
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_PROPOSE: "couple_propose",
 			CMD_BREAKUP: "couple_breakup",
 			CMD_CLOSE: "couple_close",
 		})
+		if _ring_img != null:
+			_ring_img.bind_sprite(img_lib, ["Couple/CC_CoupleRing", "Couple/CC_DlgRing"], Vector2.ZERO, false, Vector2(48.0, 48.0), false)
+	if _frame != null:
+		if _has_orig_bg:
+			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_frame)
+	if _inner != null:
+		if _has_orig_bg:
+			_inner.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 8, 8, 0))
+		else:
+			CAOrigUI.style_inner_panel(_inner)
 	_refresh_ui()
 
 
@@ -82,43 +100,53 @@ func _refresh_ui() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	vb.add_child(CAOrigUI.make_dialog_header("CẶP ĐÔI & NHẪN KẾT ĐÔI (CCoupleWnd)", Callable(self, "close_dialog")))
 
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
+	_inner = PanelContainer.new()
+	_inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_inner)
+	vb.add_child(_inner)
 
 	var ivb := VBoxContainer.new()
 	ivb.add_theme_constant_override("separation", 8)
-	inner.add_child(ivb)
+	_inner.add_child(ivb)
 
-	_summary_lbl = Label.new()
+	var sum_hb := HBoxContainer.new()
+	sum_hb.add_theme_constant_override("separation", 8)
+	ivb.add_child(sum_hb)
+
+	_ring_img = CACtrlImage.new(9760, Vector2.ZERO, Vector2(48.0, 48.0))
+	_ring_img.custom_minimum_size = Vector2(48.0, 48.0)
+	_ring_img.fallback_fill = Color(0.96, 0.46, 0.68, 0.25)
+	_ring_img.fallback_border = Color(0.92, 0.26, 0.54, 0.75)
+	sum_hb.add_child(_ring_img)
+
+	_summary_lbl = CACtrlLabel.new(9761, "")
+	_summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_summary_lbl, 12, Color(0.66, 0.14, 0.36))
-	ivb.add_child(_summary_lbl)
+	_summary_lbl.apply_body_style(12, Color(0.66, 0.14, 0.36))
+	sum_hb.add_child(_summary_lbl)
 
 	_heart_bar = CACtrlBarSlider.new(9754, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(440.0, 16.0))
 	_heart_bar.fill_color = Color(0.96, 0.34, 0.56, 0.98)
 	_heart_bar.show_percent_text = true
 	ivb.add_child(_heart_bar)
 
-	_edit_partner = _add_row(ivb, "Tên người ấy:", 9755, "vd: test02")
-	_edit_ring = _add_row(ivb, "Tên Nhẫn Đôi:", 9756, "Nhẫn Kim Cương Boom")
-	_edit_msg = _add_row(ivb, "Lời cầu hôn:", 9757, "Cùng chơi Boom với mình nhé!")
+	_edit_partner = _add_row(ivb, "Tên người ấy:", 9755, "vd: test02", 9762)
+	_edit_ring = _add_row(ivb, "Tên Nhẫn Đôi:", 9756, "Nhẫn Kim Cương Boom", 9763)
+	_edit_msg = _add_row(ivb, "Lời cầu hôn:", 9757, "Cùng chơi Boom với mình nhé!", 9764)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Ghép đôi nhận thêm +20% EXP & Lucci khi chơi chung phòng."
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(0.14, 0.36, 0.68))
+	_status_lbl = CACtrlLabel.new(9765, "Ghép đôi nhận thêm +20% EXP & Lucci khi chơi chung phòng.")
+	_status_lbl.apply_body_style(11, Color(0.14, 0.36, 0.68))
 	ivb.add_child(_status_lbl)
 
 	var btn_row := HBoxContainer.new()
@@ -142,14 +170,13 @@ func _build_ui() -> void:
 	btn_row.add_child(btn_close)
 
 
-func _add_row(parent: VBoxContainer, lbl: String, cid: int, ph: String) -> CACtrlEdit:
+func _add_row(parent: VBoxContainer, lbl: String, cid: int, ph: String, lid: int) -> CACtrlEdit:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
 	parent.add_child(hb)
-	var l := Label.new()
-	l.text = lbl
+	var l := CACtrlLabel.new(lid, lbl)
 	l.custom_minimum_size = Vector2(104.0, 0.0)
-	CAOrigUI.style_label_body(l, 12, CAOrigUI.COL_TEXT_NAVY)
+	l.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 	hb.add_child(l)
 	var ed := CACtrlEdit.new(cid, 48, false)
 	ed.placeholder_text = ph

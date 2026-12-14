@@ -19,9 +19,14 @@ enum ESecurityMode {
 	MODE_WAIT_LOGIN = 3,
 }
 
+var img_lib: CAImageLib = null
 var mode: int = ESecurityMode.MODE_SECOND_PWD
-var _title_lbl: Label = null
-var _desc_lbl: Label = null
+var _has_orig_bg: bool = false
+var _frame: PanelContainer = null
+var _inner: PanelContainer = null
+var _sec_img: CACtrlImage = null
+var _title_lbl: CACtrlLabel = null
+var _desc_lbl: CACtrlLabel = null
 var _code_edit: CACtrlEdit = null
 var _keypad_grid: GridContainer = null
 var _wait_bar: CACtrlBarSlider = null
@@ -31,25 +36,41 @@ var _wait_anim_t: float = 0.0
 
 
 func _init() -> void:
-	super._init(2200, Vector2(230.0, 150.0), Vector2(340.0, 290.0))
+	super._init(2200, Vector2(230.0, 140.0), Vector2(340.0, 310.0))
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
 
 
 func bind_image_lib(p_img_lib: CAImageLib) -> void:
-	if p_img_lib == null:
-		return
-	var bg: CAImageResource = p_img_lib.load_sprite_candidates([
-		"Dialog/2PW_Bgimg01",
-		"Dialog/2PW_BgimgLock",
-	])
-	if bg != null and bg.is_valid():
-		set_bg_image(bg)
-	CAUISkinRegistry.bind_tree_buttons(self, p_img_lib, {
-		2210: "security_unlock",
-		2211: "security_cancel",
-	})
+	img_lib = p_img_lib
+	_has_orig_bg = false
+	if img_lib != null:
+		_has_orig_bg = apply_dialog_bg_skin(img_lib, "security_2pw")
+		if not _has_orig_bg:
+			var bg: CAImageResource = img_lib.load_sprite_candidates([
+				"Dialog/2PW_Bgimg01",
+				"Dialog/2PW_BgimgLock",
+			])
+			if bg != null and bg.is_valid():
+				set_bg_image(bg)
+				_has_orig_bg = true
+		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
+			2210: "security_unlock",
+			2211: "security_cancel",
+		})
+		if _sec_img != null:
+			_sec_img.bind_sprite(img_lib, ["Dialog/2PW_img01", "NoticeImg/Notice2PW"], Vector2.ZERO, false, Vector2(36.0, 36.0), false)
+	if _frame != null:
+		if _has_orig_bg:
+			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		else:
+			CAOrigUI.style_dialog_panel(_frame)
+	if _inner != null:
+		if _has_orig_bg:
+			_inner.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 8, 8, 0))
+		else:
+			CAOrigUI.style_inner_panel(_inner)
 
 
 func open_mode(p_mode: int, prompt_text: String = "") -> void:
@@ -92,7 +113,7 @@ func open_mode(p_mode: int, prompt_text: String = "") -> void:
 			_wait_bar.visible = true
 			_btn_ok.visible = false
 	visible = true
-	move_spring_to(Vector2(230.0, 150.0), Vector2(230.0, 126.0))
+	move_spring_to(Vector2(230.0, 140.0), Vector2(230.0, 118.0))
 
 
 func close_dialog() -> void:
@@ -101,41 +122,51 @@ func close_dialog() -> void:
 
 
 func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+	_frame = PanelContainer.new()
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	CAOrigUI.style_dialog_panel(_frame)
+	add_child(_frame)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
+	_frame.add_child(vb)
 
 	var hdr := PanelContainer.new()
 	hdr.add_theme_stylebox_override("panel", CAOrigUI.make_box(CAOrigUI.COL_HEADER_BLUE, CAOrigUI.COL_FRAME_DARK, 8, 2, 10, 5, 0))
 	vb.add_child(hdr)
 
-	_title_lbl = Label.new()
-	_title_lbl.text = "BẢO MẬT ĐĂNG NHẬP"
-	CAOrigUI.style_label_title(_title_lbl, 14, Color(1.0, 0.98, 0.85))
-	hdr.add_child(_title_lbl)
+	var hrow := HBoxContainer.new()
+	hrow.add_theme_constant_override("separation", 6)
+	hdr.add_child(hrow)
 
-	var inner := PanelContainer.new()
-	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(inner)
-	vb.add_child(inner)
+	_sec_img = CACtrlImage.new(2205, Vector2.ZERO, Vector2(24.0, 24.0))
+	_sec_img.custom_minimum_size = Vector2(24.0, 24.0)
+	_sec_img.fallback_fill = Color(1.0, 0.84, 0.24, 0.30)
+	_sec_img.fallback_border = Color(1.0, 0.90, 0.42, 0.70)
+	hrow.add_child(_sec_img)
+
+	_title_lbl = CACtrlLabel.new(2206, "BẢO MẬT ĐĂNG NHẬP")
+	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_lbl.apply_title_style(14, Color(1.0, 0.98, 0.85))
+	hrow.add_child(_title_lbl)
+
+	_inner = PanelContainer.new()
+	_inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_inner)
+	vb.add_child(_inner)
 
 	var ivb := VBoxContainer.new()
 	ivb.add_theme_constant_override("separation", 8)
-	inner.add_child(ivb)
+	_inner.add_child(ivb)
 
-	_desc_lbl = Label.new()
+	_desc_lbl = CACtrlLabel.new(2207, "")
 	_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_desc_lbl, 12, CAOrigUI.COL_TEXT_NAVY)
+	_desc_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 	ivb.add_child(_desc_lbl)
 
 	_code_edit = CACtrlEdit.new(2201, 12, true)
-	_code_edit.custom_minimum_size = Vector2(0.0, 28.0)
-	_code_edit.apply_orig_style(false, 13)
+	_code_edit.custom_minimum_size = Vector2(0.0, 22.0)
+	_code_edit.apply_orig_style(false, 11)
 	ivb.add_child(_code_edit)
 
 	_keypad_grid = GridContainer.new()
@@ -173,31 +204,26 @@ func _rebuild_soft_keypad() -> void:
 	for ch in _keypad_grid.get_children():
 		ch.queue_free()
 	var digits: Array[String] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
-	for d: String in digits:
-		var b := Button.new()
-		b.text = d
-		b.custom_minimum_size = Vector2(54.0, 26.0)
-		CAOrigUI.style_button(b, "blue")
+	for idx in range(digits.size()):
+		var d: String = digits[idx]
+		var b := CACtrlButton.new(2220 + idx, Vector2.ZERO)
+		b.bind_sprite(img_lib, ["Dialog/2PW_Bt%s" % d], Vector2.ZERO, d, Vector2(54.0, 26.0), "blue", false)
 		var digit_cap: String = d
 		b.pressed.connect(func() -> void:
 			if _code_edit.text.length() < _code_edit.max_length:
 				_code_edit.text += digit_cap
 		)
 		_keypad_grid.add_child(b)
-	var b_del := Button.new()
-	b_del.text = "←"
-	b_del.custom_minimum_size = Vector2(54.0, 26.0)
-	CAOrigUI.style_button(b_del, "red")
+	var b_del := CACtrlButton.new(2231, Vector2.ZERO)
+	b_del.bind_sprite(img_lib, ["Dialog/2PW_Btdel"], Vector2.ZERO, "←", Vector2(54.0, 26.0), "red", false)
 	b_del.pressed.connect(func() -> void:
 		if not _code_edit.text.is_empty():
 			_code_edit.text = _code_edit.text.substr(0, _code_edit.text.length() - 1)
 	)
 	_keypad_grid.add_child(b_del)
 
-	var b_clr := Button.new()
-	b_clr.text = "Xóa"
-	b_clr.custom_minimum_size = Vector2(54.0, 26.0)
-	CAOrigUI.style_button(b_clr, "orange")
+	var b_clr := CACtrlButton.new(2232, Vector2.ZERO)
+	b_clr.bind_sprite(img_lib, ["Dialog/2PW_Btalldel"], Vector2.ZERO, "Xóa", Vector2(54.0, 26.0), "orange", false)
 	b_clr.pressed.connect(func() -> void: _code_edit.text = "")
 	_keypad_grid.add_child(b_clr)
 

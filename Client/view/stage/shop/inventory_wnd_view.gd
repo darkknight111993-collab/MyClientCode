@@ -6,7 +6,6 @@ extends CAUIPanel
 # Authentic Crazy Arcade Inventory / MyRoom Window mirroring:
 #   - CInventoryWndNew / CInvenItemView / CItemWnd / CRPGInventoryView / CRPGEquipLayer
 #   - Strategy modes: MyInfo, Exchange, UserMarket, PetWnd, Chatting, ItemPeriodChange
-#   - CItemSearchDlg / CItemSelectDlg / CUserItemLockDlg / CItemLockPassCheckDlg / CWinningItemSelectDlg
 #   - Binds live to ctx.item_inventory (ItemInventoryNew) with real equip/unequip & item lock toggle!
 
 signal item_equipped_changed(item_sn: int, equipped: bool)
@@ -40,12 +39,18 @@ var search_text: String = ""
 var visible_items: Array[UserItem] = []
 var selected_item: UserItem = null
 
+var _av_box: PanelContainer = null
+var _det_box: PanelContainer = null
+var _gpanel: PanelContainer = null
 var _cat_tabs: CACtrlTab = null
 var _search_edit: CACtrlEdit = null
 var _grid: GridContainer = null
+var _scroll_bar: CACtrlScrollBar = null
 var _avatar_view: CAAvatarRenderer = null
-var _detail_lbl: Label = null
-var _status_lbl: Label = null
+var _sel_icon_img: CACtrlImage = null
+var _equip_badge_img: CACtrlImage = null
+var _detail_lbl: CACtrlLabel = null
+var _status_lbl: CACtrlLabel = null
 var _btn_eq: CACtrlButton = null
 var _btn_un: CACtrlButton = null
 var _btn_lock: CACtrlButton = null
@@ -67,18 +72,32 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	img_lib = p_img_lib
 	icon_renderer = CAIconRenderer.new(img_lib, null)
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("inventory"))
-		if bg != null and bg.is_valid():
-			set_bg_image(bg)
+		var has_orig_bg: bool = apply_dialog_bg_skin(img_lib, "inventory")
+		_sync_inner_transparency(has_orig_bg)
 		CAUISkinRegistry.bind_button(_btn_eq, img_lib, "inven_equip", "Trang bị", Vector2(98.0, 28.0), "gold")
 		CAUISkinRegistry.bind_button(_btn_un, img_lib, "inven_unequip", "Tháo ra", Vector2(98.0, 28.0), "blue")
 		CAUISkinRegistry.bind_button(_btn_lock, img_lib, "inven_lock", "Khóa / Mở khóa đồ", Vector2(204.0, 26.0), "blue")
 		CAUISkinRegistry.bind_button(_btn_magic, img_lib, "shop_special", "Hộp Phép", Vector2(96.0, 28.0), "green")
 		CAUISkinRegistry.bind_button(_btn_trade, img_lib, "exchange_ok", "Giao dịch", Vector2(96.0, 28.0), "blue")
 		CAUISkinRegistry.bind_button(_btn_close, img_lib, "common_close", "Đóng", Vector2(82.0, 28.0), "red")
+		if _equip_badge_img != null:
+			_equip_badge_img.keep_aspect = true
+			_equip_badge_img.bind_sprite(img_lib, ["RPGMyInfo/RPG_MP_IcoEquip"], Vector2.ZERO, false, Vector2(20.0, 20.0), false)
+		if _scroll_bar != null:
+			_scroll_bar.bind_sprites(img_lib)
 	if _avatar_view != null and ctx != null:
 		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
 	refresh_inventory()
+
+
+func _sync_inner_transparency(has_orig_bg: bool) -> void:
+	for inner_p: PanelContainer in [_av_box, _det_box, _gpanel]:
+		if inner_p == null:
+			continue
+		if has_orig_bg:
+			inner_p.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.92, 0.97, 1.0, 0.36), Color(0.32, 0.68, 0.98, 0.58), 8, 1, 6, 6, 0))
+		else:
+			CAOrigUI.style_inner_panel(inner_p)
 
 
 func open_inventory(p_strategy: int = EInvenStrategy.STRAT_MY_INFO) -> void:
@@ -144,9 +163,8 @@ func _render_grid() -> void:
 		_grid.add_child(slot)
 
 	if visible_items.is_empty():
-		var empty := Label.new()
-		empty.text = "Kho đồ trống (hãy mua thêm vật phẩm tại Cửa hàng)."
-		CAOrigUI.style_label_body(empty, 12, CAOrigUI.COL_TEXT_NAVY)
+		var empty := CACtrlLabel.new(0, "Kho đồ trống (hãy mua thêm vật phẩm tại Cửa hàng).")
+		empty.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
 		_grid.add_child(empty)
 
 
@@ -154,9 +172,24 @@ func _refresh_detail() -> void:
 	if _detail_lbl == null:
 		return
 	if selected_item == null:
+		if _sel_icon_img != null:
+			_sel_icon_img.bind_image(null)
+		if _equip_badge_img != null:
+			_equip_badge_img.visible = false
 		var cnt: int = visible_items.size()
 		_detail_lbl.text = "Tổng số vật phẩm hiển thị: %d\nNhấp chọn một ô để xem chi tiết, trang bị hoặc khóa bảo vệ." % cnt
 		return
+	if _sel_icon_img != null and img_lib != null:
+		_sel_icon_img.keep_aspect = true
+		var icon_cands: Array = []
+		if ctx != null:
+			var si: ShopItem = ctx.get_shop_item_for_inventory_id(selected_item.item_id)
+			if si != null and not si.icon_png_path.is_empty():
+				icon_cands.append(si.icon_png_path)
+		icon_cands.append("RPGMyInfo/RPG_MP_Item")
+		_sel_icon_img.bind_sprite(img_lib, icon_cands, Vector2.ZERO, false, Vector2(40.0, 40.0), false)
+	if _equip_badge_img != null:
+		_equip_badge_img.visible = selected_item.equipped
 	var dur: String = "Vĩnh viễn" if selected_item.is_permanent() else ("%d ngày" % selected_item.remaining_days)
 	var eq_str: String = "ĐANG TRANG BỊ" if selected_item.equipped else "Trong kho"
 	var lk_str: String = "Đã khóa (CUserItemLock)" if selected_item.locked else "Mở"
@@ -217,25 +250,42 @@ func _build_ui() -> void:
 	left_vb.add_theme_constant_override("separation", 6)
 	main_hb.add_child(left_vb)
 
-	var av_box := PanelContainer.new()
-	av_box.custom_minimum_size = Vector2(204.0, 174.0)
-	CAOrigUI.style_inner_panel(av_box)
-	left_vb.add_child(av_box)
+	_av_box = PanelContainer.new()
+	_av_box.custom_minimum_size = Vector2(204.0, 174.0)
+	CAOrigUI.style_inner_panel(_av_box)
+	left_vb.add_child(_av_box)
 
 	var av_c := CenterContainer.new()
-	av_box.add_child(av_c)
+	_av_box.add_child(av_c)
 	_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(132.0, 156.0))
 	av_c.add_child(_avatar_view)
 
-	var det_box := PanelContainer.new()
-	det_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(det_box)
-	left_vb.add_child(det_box)
+	_det_box = PanelContainer.new()
+	_det_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_det_box)
+	left_vb.add_child(_det_box)
 
-	_detail_lbl = Label.new()
-	_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CAOrigUI.style_label_body(_detail_lbl, 11, CAOrigUI.COL_TEXT_NAVY)
-	det_box.add_child(_detail_lbl)
+	var det_hb := HBoxContainer.new()
+	det_hb.add_theme_constant_override("separation", 6)
+	_det_box.add_child(det_hb)
+
+	var icon_col := VBoxContainer.new()
+	icon_col.add_theme_constant_override("separation", 4)
+	det_hb.add_child(icon_col)
+
+	_sel_icon_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(40.0, 40.0))
+	_sel_icon_img.fallback_fill = Color(0.84, 0.93, 1.0, 0.40)
+	_sel_icon_img.fallback_border = Color(0.32, 0.64, 0.94, 0.65)
+	icon_col.add_child(_sel_icon_img)
+
+	_equip_badge_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(20.0, 20.0))
+	_equip_badge_img.visible = false
+	icon_col.add_child(_equip_badge_img)
+
+	_detail_lbl = CACtrlLabel.new(0, "")
+	_detail_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_detail_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY, true)
+	det_hb.add_child(_detail_lbl)
 
 	var act_row := HBoxContainer.new()
 	act_row.add_theme_constant_override("separation", 6)
@@ -285,14 +335,22 @@ func _build_ui() -> void:
 	)
 	right_vb.add_child(_search_edit)
 
-	var gpanel := PanelContainer.new()
-	gpanel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(gpanel)
-	right_vb.add_child(gpanel)
+	_gpanel = PanelContainer.new()
+	_gpanel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	CAOrigUI.style_inner_panel(_gpanel)
+	right_vb.add_child(_gpanel)
+
+	var scroll_row := HBoxContainer.new()
+	scroll_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_row.add_theme_constant_override("separation", 4)
+	_gpanel.add_child(scroll_row)
 
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gpanel.add_child(scroll)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll_row.add_child(scroll)
 
 	_grid = GridContainer.new()
 	_grid.columns = 6
@@ -300,15 +358,19 @@ func _build_ui() -> void:
 	_grid.add_theme_constant_override("v_separation", 6)
 	scroll.add_child(_grid)
 
+	_scroll_bar = CACtrlScrollBar.new(9412, CACtrlScrollBar.EOrientation.VERTICAL, Vector2(18.0, 260.0))
+	_scroll_bar.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll_bar.bind_to_scroll_container(scroll)
+	scroll_row.add_child(_scroll_bar)
+
 	# Footer bar
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	vb.add_child(foot)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Sẵn sàng quản lý kho đồ."
+	_status_lbl = CACtrlLabel.new(0, "Sẵn sàng quản lý kho đồ.")
 	_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_label_body(_status_lbl, 11, Color(1.0, 0.96, 0.78))
+	_status_lbl.apply_outline_style(11, Color(1.0, 0.96, 0.78), Color(0.03, 0.14, 0.36), 2)
 	foot.add_child(_status_lbl)
 
 	_btn_magic = CACtrlButton.new(CMD_OPEN_MAGIC, Vector2.ZERO)

@@ -116,14 +116,12 @@ func _build_tree() -> void:
 	logo_vb.alignment = BoxContainer.ALIGNMENT_CENTER
 	_fallback_logo.add_child(logo_vb)
 
-	var logo_title := Label.new()
-	logo_title.text = "BOOM ONLINE"
+	var logo_title := CACtrlLabel.new(0, "BOOM ONLINE")
 	logo_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CAOrigUI.style_label_title(logo_title, 30, Color(1.0, 0.90, 0.20))
 	logo_vb.add_child(logo_title)
 
-	var logo_sub := Label.new()
-	logo_sub.text = "CRAZY ARCADE — LoginStage"
+	var logo_sub := CACtrlLabel.new(0, "CRAZY ARCADE — LoginStage")
 	logo_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CAOrigUI.style_label_title(logo_sub, 12, Color(0.88, 0.97, 1.0))
 	logo_vb.add_child(logo_sub)
@@ -221,7 +219,7 @@ func _build_tree() -> void:
 	_error_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.08, 0.14, 0.28, 0.90), Color(1.0, 0.78, 0.24), 8, 2, 10, 4, 2))
 	add_child(_error_panel)
 
-	_error_lbl = Label.new()
+	_error_lbl = CACtrlLabel.new(0, "")
 	_error_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_error_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -229,9 +227,8 @@ func _build_tree() -> void:
 	_error_panel.add_child(_error_lbl)
 
 	# 8. Unobtrusive corner button for Offline Mock Accounts & Quick Play
-	_btn_helper_toggle = Button.new()
+	_btn_helper_toggle = CACtrlButton.new(6010, Vector2(648.0, 8.0))
 	_btn_helper_toggle.text = "TK Test / Chơi nhanh"
-	_btn_helper_toggle.position = Vector2(648.0, 8.0)
 	_btn_helper_toggle.size = Vector2(144.0, 24.0)
 	_btn_helper_toggle.add_theme_font_size_override("font_size", 11)
 	_btn_helper_toggle.add_theme_stylebox_override("normal", CAOrigUI.make_box(Color(0.06, 0.22, 0.48, 0.72), Color(0.56, 0.84, 1.0, 0.85), 6, 1, 6, 2, 0))
@@ -426,7 +423,7 @@ func _apply_button_sprites() -> void:
 func _style_edits() -> void:
 	for le: CACtrlEdit in [edit_p1_id, edit_p1_pw, edit_p2_id, edit_p2_pw]:
 		if le != null:
-			le.apply_orig_style(has_table_sprite, 12)
+			le.apply_orig_style(has_table_sprite, 9)
 
 
 func sync_mode_ui() -> void:
@@ -718,8 +715,7 @@ func _build_helper_modal() -> void:
 	ivb.add_theme_constant_override("separation", 6)
 	inner.add_child(ivb)
 
-	var lbl_mock := Label.new()
-	lbl_mock.text = "Chọn nhanh tài khoản ảo P1 (data/mock_accounts.json):"
+	var lbl_mock := CACtrlLabel.new(0, "Chọn nhanh tài khoản ảo P1 (data/mock_accounts.json):")
 	CAOrigUI.style_label_body(lbl_mock, 12, Color(0.10, 0.34, 0.72))
 	ivb.add_child(lbl_mock)
 
@@ -734,8 +730,7 @@ func _build_helper_modal() -> void:
 	_p2_row_box.visible = false
 	ivb.add_child(_p2_row_box)
 
-	var lbl_id2 := Label.new()
-	lbl_id2.text = "Chọn nhanh tài khoản ảo P2 (Chế độ 2P cùng máy):"
+	var lbl_id2 := CACtrlLabel.new(0, "Chọn nhanh tài khoản ảo P2 (Chế độ 2P cùng máy):")
 	CAOrigUI.style_label_body(lbl_id2, 12, Color(0.10, 0.36, 0.78))
 	_p2_row_box.add_child(lbl_id2)
 
@@ -745,12 +740,12 @@ func _build_helper_modal() -> void:
 	_p2_mock_opt.item_selected.connect(_on_p2_mock_selected)
 	_p2_row_box.add_child(_p2_mock_opt)
 
-	_scenario_lbl = Label.new()
+	_scenario_lbl = CACtrlLabel.new(0, "")
 	_scenario_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_scenario_lbl, 11, Color(0.16, 0.42, 0.16))
 	ivb.add_child(_scenario_lbl)
 
-	_keymap_lbl = Label.new()
+	_keymap_lbl = CACtrlLabel.new(0, "")
 	_keymap_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CAOrigUI.style_label_body(_keymap_lbl, 11, Color(0.10, 0.34, 0.64))
 	ivb.add_child(_keymap_lbl)
@@ -765,21 +760,17 @@ func _build_helper_modal() -> void:
 	btn_row.add_theme_constant_override("separation", 8)
 	vb.add_child(btn_row)
 
-	var btn_apply := Button.new()
-	btn_apply.text = "ÁP DỤNG & ĐĂNG NHẬP"
+	var btn_apply := CACtrlButton.new(6011)
+	btn_apply.bind_sprite(null, [], Vector2.ZERO, "ÁP DỤNG & ĐĂNG NHẬP", Vector2(0.0, 34.0), "gold", false)
 	btn_apply.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_apply.custom_minimum_size = Vector2(0.0, 34.0)
-	CAOrigUI.style_button(btn_apply, "gold")
 	btn_apply.pressed.connect(func() -> void:
 		close_helper_modal()
 		login_requested.emit()
 	)
 	btn_row.add_child(btn_apply)
 
-	var btn_quick := Button.new()
-	btn_quick.text = "CHƠI NGAY OFFLINE"
-	btn_quick.custom_minimum_size = Vector2(170.0, 34.0)
-	CAOrigUI.style_button(btn_quick, "green")
+	var btn_quick := CACtrlButton.new(6012)
+	btn_quick.bind_sprite(null, [], Vector2.ZERO, "CHƠI NGAY OFFLINE", Vector2(170.0, 34.0), "green", false)
 	btn_quick.pressed.connect(func() -> void:
 		close_helper_modal()
 		quick_play_requested.emit()

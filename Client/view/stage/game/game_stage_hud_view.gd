@@ -4,7 +4,7 @@ class_name GameStageHudView
 extends CAStageBaseView
 
 # Authentic Crazy Arcade In-Game Stage HUD Overlay (800x600) mirroring:
-#   - CGameStage right-hand sidebar (624..796) + top bar + match countdown timer (CServerSyncTimer)
+#   - CGameStage right-hand sidebar (628..794) + match countdown timer (CServerSyncTimer)
 #   - CGameMiniMapWnd / CMiniMapUI live radar overlay (15x13 grid player & boss markers)
 #   - CGOFuelGauge (vehicle / booster / fever fuel meter)
 #   - CTimerNoticeDlg (30s / 10s hurry-up warning & sudden-death notice)
@@ -26,20 +26,28 @@ var server_time_offset_ms: int = 0
 var _hurry_30_shown: bool = false
 var _hurry_10_shown: bool = false
 
-var _timer_lbl: Label = null
-var _score_lbl: Label = null
+var _sidebar: PanelContainer = null
+var _timer_box: PanelContainer = null
+var _roster_panel: PanelContainer = null
+var _timer_lbl: CACtrlLabel = null
+var _score_lbl: CACtrlLabel = null
+var _fuel_lbl: CACtrlLabel = null
+var _fuel_icon_img: CACtrlImage = null
 var _fuel_bar: CACtrlBarSlider = null
 var _minimap_box: PanelContainer = null
+var _minimap_bg_img: CACtrlImage = null
 var _minimap_canvas: Control = null
 var _minimap_markers: Array[Dictionary] = []
 var _item_slots: Array[CACtrlSlotLayout] = []
 var _roster_list: VBoxContainer = null
 var _chat_edit: CACtrlChatEdit = null
 var _timer_notice_panel: PanelContainer = null
-var _timer_notice_lbl: Label = null
+var _hurry_img: CACtrlImage = null
+var _timer_notice_lbl: CACtrlLabel = null
 var _timer_notice_ttl: float = 0.0
 var _event_popup_panel: PanelContainer = null
-var _event_popup_lbl: Label = null
+var _event_icon_img: CACtrlImage = null
+var _event_popup_lbl: CACtrlLabel = null
 var _event_popup_ttl: float = 0.0
 var _btn_exit: CACtrlButton = null
 var _btn_minimap: CACtrlButton = null
@@ -55,10 +63,38 @@ func _init() -> void:
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowManagerView = null) -> void:
 	bind_stage_services(p_ctx, p_img_lib, p_win_man)
 	load_stage_background(CAUISkinRegistry.get_stage_backgrounds("game"))
+	if _sidebar != null:
+		if has_bg_sprite:
+			var empty_sb := StyleBoxEmpty.new()
+			_sidebar.add_theme_stylebox_override("panel", empty_sb)
+		else:
+			_sidebar.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.06, 0.20, 0.48, 0.92), Color(0.56, 0.84, 1.0), 10, 2, 8, 8, 2))
+	if _timer_box != null:
+		var t_alpha: float = 0.72 if has_bg_sprite else 0.95
+		_timer_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.04, 0.12, 0.30, t_alpha), Color(1.0, 0.84, 0.28), 6, 2, 4, 4, 0))
+	if _minimap_box != null:
+		var m_alpha: float = 0.56 if has_bg_sprite else 0.94
+		_minimap_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.04, 0.16, 0.24, m_alpha), Color(0.45, 0.86, 0.72), 6, 1, 4, 4, 0))
+	if _roster_panel != null:
+		var r_alpha: float = 0.68 if has_bg_sprite else 0.90
+		_roster_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.14, 0.34, r_alpha), Color(0.40, 0.72, 0.96), 6, 1, 6, 4, 0))
+
 	CAUISkinRegistry.bind_button(_btn_exit, img_lib, "game_exit", "Thoát trận", Vector2(150.0, 28.0), "red", false)
 	CAUISkinRegistry.bind_button(_btn_minimap, img_lib, "game_minimap", "Bản đồ nhỏ", Vector2(150.0, 24.0), "blue", false)
+	if _minimap_bg_img != null:
+		_minimap_bg_img.bind_sprite(img_lib, ["Game/Minimap_backGround"], Vector2.ZERO, false, Vector2(142.0, 88.0), false)
+	if _fuel_icon_img != null:
+		_fuel_icon_img.bind_sprite(img_lib, ["Game/GaugeImg", "Game/GaugeBg"], Vector2.ZERO, false, Vector2(16.0, 16.0), false)
+	if _hurry_img != null:
+		_hurry_img.bind_sprite(img_lib, ["Game/HurryUp", "Game/S_Warning"], Vector2.ZERO, false, Vector2(36.0, 36.0), true)
+	if _event_icon_img != null:
+		_event_icon_img.bind_sprite(img_lib, ["Game/Game_SurpriseMission", "Game/Mission"], Vector2.ZERO, false, Vector2(26.0, 24.0), false)
 	for slot: CACtrlSlotLayout in _item_slots:
 		slot.icon_renderer = icon_renderer
+		if img_lib != null:
+			var box_res: CAImageResource = img_lib.load_sprite_candidates(["Game/UserItemBox00", "Game/ItemBox00"])
+			if box_res != null and box_res.is_valid():
+				slot.slot_bg_image = box_res
 
 
 func start_sync_timer(duration_sec: float = 180.0, p_offset_ms: int = 0) -> void:
@@ -121,10 +157,9 @@ func update_roster(players: Array) -> void:
 			dot.color = Color(0.45, 0.45, 0.48)
 		row.add_child(dot)
 
-		var lbl := Label.new()
-		lbl.text = "%s%s" % [nick, "" if alive else " [KO]"]
+		var lbl := CACtrlLabel.new(8050 + i, "%s%s" % [nick, "" if alive else " [KO]"])
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		CAOrigUI.style_label_body(lbl, 11, Color(1.0, 0.96, 0.88) if alive else Color(0.62, 0.66, 0.72))
+		lbl.apply_body_style(11, Color(1.0, 0.96, 0.88) if alive else Color(0.62, 0.66, 0.72))
 		row.add_child(lbl)
 
 
@@ -188,40 +223,38 @@ func _update_timer_display() -> void:
 	var ss: int = sec_int % 60
 	_timer_lbl.text = "%02d:%02d" % [mm, ss]
 	var urgent: bool = sec_int <= 30
-	_timer_lbl.add_theme_color_override("font_color", Color(1.0, 0.34, 0.24) if urgent else Color(1.0, 0.94, 0.42))
+	_timer_lbl.set_text_color(Color(1.0, 0.34, 0.24) if urgent else Color(1.0, 0.94, 0.42))
 
 
 func _build_hud() -> void:
 	# Right-side classic Crazy Arcade GameStage sidebar (x=628..794, y=8..592)
-	var sidebar := PanelContainer.new()
-	sidebar.position = Vector2(628.0, 8.0)
-	sidebar.size = Vector2(166.0, 584.0)
-	sidebar.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.06, 0.20, 0.48, 0.92), Color(0.56, 0.84, 1.0), 10, 2, 8, 8, 2))
-	add_child(sidebar)
+	_sidebar = PanelContainer.new()
+	_sidebar.position = Vector2(628.0, 8.0)
+	_sidebar.size = Vector2(166.0, 584.0)
+	_sidebar.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.06, 0.20, 0.48, 0.92), Color(0.56, 0.84, 1.0), 10, 2, 8, 8, 2))
+	add_child(_sidebar)
 
 	var svb := VBoxContainer.new()
 	svb.add_theme_constant_override("separation", 6)
-	sidebar.add_child(svb)
+	_sidebar.add_child(svb)
 
 	# 1. Server Sync Timer (CServerSyncTimer)
-	var timer_box := PanelContainer.new()
-	timer_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.04, 0.12, 0.30, 0.95), Color(1.0, 0.84, 0.28), 6, 2, 4, 4, 0))
-	svb.add_child(timer_box)
+	_timer_box = PanelContainer.new()
+	_timer_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.04, 0.12, 0.30, 0.95), Color(1.0, 0.84, 0.28), 6, 2, 4, 4, 0))
+	svb.add_child(_timer_box)
 
 	var tvb := VBoxContainer.new()
 	tvb.add_theme_constant_override("separation", 2)
-	timer_box.add_child(tvb)
+	_timer_box.add_child(tvb)
 
-	_timer_lbl = Label.new()
-	_timer_lbl.text = "03:00"
+	_timer_lbl = CACtrlLabel.new(8030, "03:00")
 	_timer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_timer_lbl, 22, Color(1.0, 0.94, 0.42))
+	_timer_lbl.apply_title_style(22, Color(1.0, 0.94, 0.42))
 	tvb.add_child(_timer_lbl)
 
-	_score_lbl = Label.new()
-	_score_lbl.text = "RED 0  :  0 BLUE"
+	_score_lbl = CACtrlLabel.new(8031, "RED 0  :  0 BLUE")
 	_score_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_body(_score_lbl, 11, Color(0.86, 0.96, 1.0))
+	_score_lbl.apply_body_style(11, Color(0.86, 0.96, 1.0))
 	tvb.add_child(_score_lbl)
 
 	# 2. MiniMap (CGameMiniMapWnd / CMiniMapUI)
@@ -235,16 +268,31 @@ func _build_hud() -> void:
 	_minimap_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.04, 0.16, 0.24, 0.94), Color(0.45, 0.86, 0.72), 6, 1, 4, 4, 0))
 	svb.add_child(_minimap_box)
 
+	_minimap_bg_img = CACtrlImage.new(8032, Vector2.ZERO, Vector2(142.0, 88.0))
+	_minimap_bg_img.fallback_fill = Color(0.04, 0.16, 0.22, 0.25)
+	_minimap_bg_img.fallback_border = Color(0.32, 0.66, 0.56, 0.30)
+	_minimap_box.add_child(_minimap_bg_img)
+
 	_minimap_canvas = Control.new()
 	_minimap_canvas.custom_minimum_size = Vector2(140.0, 86.0)
 	_minimap_canvas.draw.connect(_draw_minimap)
 	_minimap_box.add_child(_minimap_canvas)
 
 	# 3. Fuel / Booster Gauge (CGOFuelGauge)
-	var fuel_lbl := Label.new()
-	fuel_lbl.text = "Nhiên liệu / Năng lượng:"
-	CAOrigUI.style_label_body(fuel_lbl, 10, Color(0.80, 0.94, 1.0))
-	svb.add_child(fuel_lbl)
+	var fuel_hdr := HBoxContainer.new()
+	fuel_hdr.add_theme_constant_override("separation", 4)
+	svb.add_child(fuel_hdr)
+
+	_fuel_icon_img = CACtrlImage.new(8033, Vector2.ZERO, Vector2(16.0, 16.0))
+	_fuel_icon_img.custom_minimum_size = Vector2(16.0, 16.0)
+	_fuel_icon_img.fallback_fill = Color(1.0, 0.68, 0.14, 0.35)
+	_fuel_icon_img.fallback_border = Color(1.0, 0.86, 0.28, 0.65)
+	fuel_hdr.add_child(_fuel_icon_img)
+
+	_fuel_lbl = CACtrlLabel.new(8034, "Nhiên liệu / Năng lượng:")
+	_fuel_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fuel_lbl.apply_body_style(10, Color(0.80, 0.94, 1.0))
+	fuel_hdr.add_child(_fuel_lbl)
 
 	_fuel_bar = CACtrlBarSlider.new(8010, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(150.0, 14.0))
 	_fuel_bar.fill_color = Color(1.0, 0.68, 0.14, 0.98)
@@ -253,14 +301,14 @@ func _build_hud() -> void:
 	svb.add_child(_fuel_bar)
 
 	# 4. Player Roster (up to 8 players)
-	var roster_panel := PanelContainer.new()
-	roster_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	roster_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.14, 0.34, 0.90), Color(0.40, 0.72, 0.96), 6, 1, 6, 4, 0))
-	svb.add_child(roster_panel)
+	_roster_panel = PanelContainer.new()
+	_roster_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_roster_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.14, 0.34, 0.90), Color(0.40, 0.72, 0.96), 6, 1, 6, 4, 0))
+	svb.add_child(_roster_panel)
 
 	_roster_list = VBoxContainer.new()
 	_roster_list.add_theme_constant_override("separation", 3)
-	roster_panel.add_child(_roster_list)
+	_roster_panel.add_child(_roster_list)
 
 	# 5. 6-Slot Quick Item Grid (Keys 1~6)
 	var item_grid := GridContainer.new()
@@ -289,40 +337,63 @@ func _build_hud() -> void:
 
 	# 8. Timer Notice Dialog Banner (CTimerNoticeDlg)
 	_timer_notice_panel = PanelContainer.new()
-	_timer_notice_panel.position = Vector2(160.0, 224.0)
-	_timer_notice_panel.size = Vector2(310.0, 52.0)
+	_timer_notice_panel.position = Vector2(150.0, 224.0)
+	_timer_notice_panel.size = Vector2(330.0, 54.0)
 	_timer_notice_panel.visible = false
 	_timer_notice_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_timer_notice_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.58, 0.08, 0.08, 0.90), Color(1.0, 0.86, 0.24), 12, 3, 12, 8, 4))
 	add_child(_timer_notice_panel)
 
-	_timer_notice_lbl = Label.new()
+	var nhb := HBoxContainer.new()
+	nhb.alignment = BoxContainer.ALIGNMENT_CENTER
+	nhb.add_theme_constant_override("separation", 8)
+	_timer_notice_panel.add_child(nhb)
+
+	_hurry_img = CACtrlImage.new(8035, Vector2.ZERO, Vector2(36.0, 36.0))
+	_hurry_img.custom_minimum_size = Vector2(36.0, 36.0)
+	_hurry_img.fallback_fill = Color(1.0, 0.36, 0.16, 0.35)
+	_hurry_img.fallback_border = Color(1.0, 0.88, 0.28, 0.75)
+	nhb.add_child(_hurry_img)
+
+	_timer_notice_lbl = CACtrlLabel.new(8036, "")
 	_timer_notice_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_timer_notice_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_timer_notice_lbl, 16, Color(1.0, 0.96, 0.72))
-	_timer_notice_panel.add_child(_timer_notice_lbl)
+	_timer_notice_lbl.apply_title_style(16, Color(1.0, 0.96, 0.72))
+	nhb.add_child(_timer_notice_lbl)
 
 	# 9. Mid-match Event Popup (CCmdGameStageEventPopup)
 	_event_popup_panel = PanelContainer.new()
 	_event_popup_panel.position = Vector2(130.0, 14.0)
-	_event_popup_panel.size = Vector2(370.0, 34.0)
+	_event_popup_panel.size = Vector2(370.0, 36.0)
 	_event_popup_panel.visible = false
 	_event_popup_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_event_popup_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.08, 0.34, 0.72, 0.92), Color(1.0, 0.88, 0.30), 8, 2, 10, 4, 2))
 	add_child(_event_popup_panel)
 
-	_event_popup_lbl = Label.new()
+	var ehb := HBoxContainer.new()
+	ehb.alignment = BoxContainer.ALIGNMENT_CENTER
+	ehb.add_theme_constant_override("separation", 6)
+	_event_popup_panel.add_child(ehb)
+
+	_event_icon_img = CACtrlImage.new(8037, Vector2.ZERO, Vector2(26.0, 24.0))
+	_event_icon_img.custom_minimum_size = Vector2(26.0, 24.0)
+	_event_icon_img.fallback_fill = Color(0.24, 0.56, 0.96, 0.35)
+	_event_icon_img.fallback_border = Color(1.0, 0.88, 0.30, 0.75)
+	ehb.add_child(_event_icon_img)
+
+	_event_popup_lbl = CACtrlLabel.new(8038, "")
 	_event_popup_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_event_popup_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(_event_popup_lbl, 12, Color(1.0, 0.96, 0.78))
-	_event_popup_panel.add_child(_event_popup_lbl)
+	_event_popup_lbl.apply_title_style(12, Color(1.0, 0.96, 0.78))
+	ehb.add_child(_event_popup_lbl)
 
 
 func _draw_minimap() -> void:
 	if _minimap_canvas == null:
 		return
 	var sz: Vector2 = _minimap_canvas.size
-	_minimap_canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.06, 0.24, 0.18, 0.90), true)
+	var fill_alpha: float = 0.25 if (_minimap_bg_img != null and _minimap_bg_img.has_sprite()) else 0.85
+	_minimap_canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.06, 0.24, 0.18, fill_alpha), true)
 	# Subtle 15x13 grid lines
 	for gx in range(1, 15):
 		var x: float = sz.x * (float(gx) / 15.0)

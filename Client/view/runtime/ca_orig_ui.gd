@@ -240,24 +240,35 @@ static func apply_orig_sprite_button(
 	return false
 
 
-static func style_orig_transparent_edit(le: LineEdit, use_transparent: bool = true, font_size: int = 12) -> void:
-	le.add_theme_font_size_override("font_size", font_size)
+static func style_orig_transparent_edit(le: LineEdit, use_transparent: bool = true, font_size: int = 10) -> void:
+	var eff_fs: int = font_size
+	var is_compact: bool = le.size.y > 0.0 and le.size.y <= 14.0
+	if is_compact:
+		eff_fs = mini(font_size, 9)
+	le.expand_to_text_length = false
+	le.clip_contents = true
+	le.add_theme_constant_override("minimum_character_width", 0)
+	le.add_theme_font_size_override("font_size", eff_fs)
 	le.add_theme_color_override("font_color", Color(0.06, 0.10, 0.18, 1.0))
 	le.add_theme_color_override("font_placeholder_color", Color(0.45, 0.54, 0.66, 0.85))
 	le.add_theme_color_override("caret_color", Color(0.06, 0.16, 0.36, 1.0))
 	le.add_theme_color_override("selection_color", Color(0.24, 0.62, 0.96, 0.45))
 	if use_transparent:
 		var empty_sb := StyleBoxEmpty.new()
-		empty_sb.content_margin_left = 2.0
-		empty_sb.content_margin_right = 2.0
+		empty_sb.content_margin_left = 1.0
+		empty_sb.content_margin_right = 1.0
 		empty_sb.content_margin_top = 0.0
 		empty_sb.content_margin_bottom = 0.0
 		le.add_theme_stylebox_override("normal", empty_sb)
 		le.add_theme_stylebox_override("focus", empty_sb)
 		le.add_theme_stylebox_override("read_only", empty_sb)
 	else:
-		le.add_theme_stylebox_override("normal", make_box(Color(1.0, 1.0, 1.0), COL_CARD_BORDER, 3, 1, 4, 1, 0))
-		le.add_theme_stylebox_override("focus", make_box(Color(1.0, 1.0, 0.94), Color(1.0, 0.68, 0.12), 3, 1, 4, 1, 0))
+		var pad_y: int = 0 if is_compact else 1
+		var pad_x: int = 3 if is_compact else 4
+		var rad: int = 2 if is_compact else 3
+		le.add_theme_stylebox_override("normal", make_box(Color(1.0, 1.0, 1.0), COL_CARD_BORDER, rad, 1, pad_x, pad_y, 0))
+		le.add_theme_stylebox_override("focus", make_box(Color(1.0, 1.0, 0.94), Color(1.0, 0.68, 0.12), rad, 1, pad_x, pad_y, 0))
+		le.add_theme_stylebox_override("read_only", make_box(Color(0.92, 0.95, 0.98), COL_CARD_BORDER, rad, 1, pad_x, pad_y, 0))
 
 
 static func make_box(
@@ -374,8 +385,12 @@ static func style_button(btn: Button, variant: String = "blue", catalog: Catalog
 
 
 static func style_line_edit(le: LineEdit) -> void:
-	le.add_theme_stylebox_override("normal", make_box(Color(1.0, 1.0, 1.0), COL_CARD_BORDER, 7, 2, 8, 5, 0))
-	le.add_theme_stylebox_override("focus", make_box(Color(1.0, 1.0, 0.96), Color(1.0, 0.68, 0.12), 7, 2, 8, 5, 0))
+	le.expand_to_text_length = false
+	le.clip_contents = true
+	le.add_theme_constant_override("minimum_character_width", 0)
+	le.add_theme_font_size_override("font_size", 11)
+	le.add_theme_stylebox_override("normal", make_box(Color(1.0, 1.0, 1.0), COL_CARD_BORDER, 5, 1, 6, 2, 0))
+	le.add_theme_stylebox_override("focus", make_box(Color(1.0, 1.0, 0.96), Color(1.0, 0.68, 0.12), 5, 1, 6, 2, 0))
 	le.add_theme_color_override("font_color", COL_TEXT_NAVY)
 	le.add_theme_color_override("font_placeholder_color", Color(0.45, 0.58, 0.72))
 
@@ -408,8 +423,7 @@ static func make_dialog_header(title_text: String, on_close: Callable = Callable
 	hdr.add_theme_stylebox_override("panel", make_box(COL_HEADER_BLUE, COL_FRAME_DARK, 10, 2, 10, 5, 0))
 	var row := HBoxContainer.new()
 	hdr.add_child(row)
-	var lbl := Label.new()
-	lbl.text = title_text
+	var lbl := CACtrlLabel.new(9998, title_text)
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	style_label_title(lbl, 16, Color(1.0, 0.98, 0.85))
 	row.add_child(lbl)

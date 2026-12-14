@@ -5,7 +5,7 @@ extends CAStageBaseView
 
 # Authentic Crazy Arcade Hidden Catch (Tìm Điểm Khác Nhau) Stage View mirroring:
 #   - CHiddenCatchGameStage + CHiddenCatchGameContext / CHiddenCatchImgLib / CHiddenCatchPlayMap
-#   - Normal / Single / Competition components & SingleModeTheme 1..4
+#   - Dual CACtrlImage puzzle boards using HiddenCatch/HC_SingleMap01ver1..03ver1 / HC_Stage
 #   - CHiddenCatchTimeLineUI (countdown gauge), CHiddenCatchCoinContinue, CHiddenCatchChangeThemePopup
 
 signal spot_found(spot_index: int, remaining_spots: int)
@@ -35,10 +35,16 @@ var is_playing: bool = false
 var coins_left: int = 3
 
 var _spots: Array[Dictionary] = [] # {pos: Vector2, radius: float, found: bool}
+var _top_panel: PanelContainer = null
+var _bot_panel: PanelContainer = null
 var _timeline_bar: CACtrlBarSlider = null
-var _header_lbl: Label = null
-var _score_lbl: Label = null
-var _status_lbl: Label = null
+var _header_lbl: CACtrlLabel = null
+var _score_lbl: CACtrlLabel = null
+var _status_lbl: CACtrlLabel = null
+var _coin_icon_img: CACtrlImage = null
+var _result_badge_img: CACtrlImage = null
+var _left_board_img: CACtrlImage = null
+var _right_board_img: CACtrlImage = null
 var _left_board: Control = null
 var _right_board: Control = null
 var _btn_start: CACtrlButton = null
@@ -59,9 +65,15 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 	bind_stage_services(p_ctx, p_img_lib, p_win_man)
 	load_stage_background([
 		"HiddenCatch/HC_Bg",
+		"HiddenCatch/HC_Stage",
 		"Prepare_HC/CAStageHiddenCatch",
 	])
+	_sync_panel_transparency()
 	if img_lib != null:
+		if _coin_icon_img != null:
+			_coin_icon_img.keep_aspect = true
+			_coin_icon_img.bind_sprite(img_lib, ["HiddenCatch/HC_CoinOn", "HiddenCatch/Bt_Coin"], Vector2.ZERO, false, Vector2(20.0, 20.0), false)
+		_refresh_board_images()
 		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
 			CMD_START: "hc_start",
 			CMD_HINT: "common_help",
@@ -71,12 +83,44 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 		})
 
 
+func _sync_panel_transparency() -> void:
+	for p: PanelContainer in [_top_panel, _bot_panel]:
+		if p == null:
+			continue
+		if has_bg_sprite:
+			p.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.06, 0.24, 0.56, 0.44), Color(0.54, 0.84, 1.0, 0.72), 10, 2, 10, 6, 0))
+		else:
+			CAOrigUI.style_dialog_panel(p)
+
+
+func _refresh_board_images() -> void:
+	if img_lib == null:
+		return
+	var theme_cands: Array = []
+	match active_theme_id:
+		1:
+			theme_cands = ["HiddenCatch/HC_SingleMap01ver1", "HiddenCatch/HC_Single_ThemeSel_ThumBtn1", "HiddenCatch/HC_Stage"]
+		2:
+			theme_cands = ["HiddenCatch/HC_SingleMap02ver1", "HiddenCatch/HC_Single_ThemeSel_ThumBtn2", "HiddenCatch/HC_Stage"]
+		3:
+			theme_cands = ["HiddenCatch/HC_SingleMap03ver1", "HiddenCatch/HC_Single_ThemeSel_ThumBtn3", "HiddenCatch/HC_Stage"]
+		_:
+			theme_cands = ["HiddenCatch/HC_Single_ThemeSel_ThumBtn4", "HiddenCatch/HC_SingleMap01ver1", "HiddenCatch/HC_Stage"]
+	for b_img: CACtrlImage in [_left_board_img, _right_board_img]:
+		if b_img != null:
+			b_img.keep_aspect = false
+			b_img.bind_sprite(img_lib, theme_cands, Vector2.ZERO, false, Vector2(372.0, 392.0), false)
+
+
 func start_stage(theme_id: int = 1, p_mode: String = "Single") -> void:
 	active_theme_id = clampi(theme_id, 1, 4)
 	mode_name = p_mode
 	remaining_time = max_time
 	is_playing = true
+	if _result_badge_img != null:
+		_result_badge_img.visible = false
 	_generate_theme_spots(active_theme_id)
+	_refresh_board_images()
 	_refresh_header()
 	if _btn_continue != null:
 		_btn_continue.visible = false
@@ -109,6 +153,10 @@ func _process(delta: float) -> void:
 		is_playing = false
 		if _btn_continue != null:
 			_btn_continue.visible = coins_left > 0
+		if _result_badge_img != null and img_lib != null:
+			_result_badge_img.visible = true
+			_result_badge_img.keep_aspect = true
+			_result_badge_img.bind_sprite(img_lib, ["HiddenCatch/HC_Fail", "HiddenCatch/HC_ImgGameEndFail"], Vector2.ZERO, false, Vector2(96.0, 32.0), false)
 		if _status_lbl != null:
 			_status_lbl.text = "Hết giờ! Dùng Coin Continue (+20s) hoặc thử lại."
 		stage_failed.emit(active_theme_id)
@@ -145,6 +193,10 @@ func _on_board_click(local_pos: Vector2) -> void:
 		is_playing = false
 		score += int(remaining_time * 10.0)
 		_refresh_header()
+		if _result_badge_img != null and img_lib != null:
+			_result_badge_img.visible = true
+			_result_badge_img.keep_aspect = true
+			_result_badge_img.bind_sprite(img_lib, ["HiddenCatch/HC_Clear", "HiddenCatch/HC_ImgGameEndClear"], Vector2.ZERO, false, Vector2(96.0, 32.0), false)
 		if _status_lbl != null:
 			_status_lbl.text = "HOÀN THÀNH CHỦ ĐỀ %d! Tổng điểm: %d" % [active_theme_id, score]
 		stage_cleared.emit(active_theme_id, score)
@@ -170,6 +222,10 @@ func _use_hint() -> void:
 			_redraw_boards()
 			if _count_remaining_spots() == 0:
 				is_playing = false
+				if _result_badge_img != null and img_lib != null:
+					_result_badge_img.visible = true
+					_result_badge_img.keep_aspect = true
+					_result_badge_img.bind_sprite(img_lib, ["HiddenCatch/HC_Clear", "HiddenCatch/HC_ImgGameEndClear"], Vector2.ZERO, false, Vector2(96.0, 32.0), false)
 				stage_cleared.emit(active_theme_id, score)
 			return
 
@@ -190,26 +246,30 @@ func _redraw_boards() -> void:
 
 
 func _build_ui() -> void:
-	var top_panel := PanelContainer.new()
-	top_panel.position = Vector2(16.0, 12.0)
-	top_panel.size = Vector2(768.0, 62.0)
-	CAOrigUI.style_dialog_panel(top_panel)
-	add_child(top_panel)
+	_top_panel = PanelContainer.new()
+	_top_panel.position = Vector2(16.0, 12.0)
+	_top_panel.size = Vector2(768.0, 62.0)
+	CAOrigUI.style_dialog_panel(_top_panel)
+	add_child(_top_panel)
 
 	var tvb := VBoxContainer.new()
 	tvb.add_theme_constant_override("separation", 4)
-	top_panel.add_child(tvb)
+	_top_panel.add_child(tvb)
 
 	var thb := HBoxContainer.new()
+	thb.add_theme_constant_override("separation", 6)
 	tvb.add_child(thb)
 
-	_header_lbl = Label.new()
+	_header_lbl = CACtrlLabel.new(0, "")
 	_header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_label_title(_header_lbl, 14, Color(1.0, 0.94, 0.42))
+	_header_lbl.apply_title_style(14, Color(1.0, 0.94, 0.42))
 	thb.add_child(_header_lbl)
 
-	_score_lbl = Label.new()
-	CAOrigUI.style_label_body(_score_lbl, 12, Color(0.90, 0.98, 1.0))
+	_coin_icon_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(20.0, 20.0))
+	thb.add_child(_coin_icon_img)
+
+	_score_lbl = CACtrlLabel.new(0, "")
+	_score_lbl.apply_outline_style(12, Color(0.90, 0.98, 1.0), Color(0.03, 0.14, 0.36), 2, HORIZONTAL_ALIGNMENT_RIGHT)
 	thb.add_child(_score_lbl)
 
 	_timeline_bar = CACtrlBarSlider.new(8610, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(740.0, 14.0))
@@ -226,28 +286,55 @@ func _build_ui() -> void:
 	board_row.add_theme_constant_override("separation", 16)
 	add_child(board_row)
 
+	var left_wrap := Control.new()
+	left_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board_row.add_child(left_wrap)
+
+	_left_board_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(372.0, 392.0))
+	_left_board_img.set_anchors_preset(Control.PRESET_FULL_RECT)
+	left_wrap.add_child(_left_board_img)
+
 	_left_board = _make_board(false)
-	board_row.add_child(_left_board)
+	_left_board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	left_wrap.add_child(_left_board)
+
+	var right_wrap := Control.new()
+	right_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board_row.add_child(right_wrap)
+
+	_right_board_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(372.0, 392.0))
+	_right_board_img.set_anchors_preset(Control.PRESET_FULL_RECT)
+	right_wrap.add_child(_right_board_img)
 
 	_right_board = _make_board(true)
-	board_row.add_child(_right_board)
+	_right_board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	right_wrap.add_child(_right_board)
 
 	# Bottom status + controls
-	var bot_panel := PanelContainer.new()
-	bot_panel.position = Vector2(16.0, 492.0)
-	bot_panel.size = Vector2(768.0, 94.0)
-	CAOrigUI.style_dialog_panel(bot_panel)
-	add_child(bot_panel)
+	_bot_panel = PanelContainer.new()
+	_bot_panel.position = Vector2(16.0, 492.0)
+	_bot_panel.size = Vector2(768.0, 94.0)
+	CAOrigUI.style_dialog_panel(_bot_panel)
+	add_child(_bot_panel)
 
 	var bvb := VBoxContainer.new()
 	bvb.add_theme_constant_override("separation", 6)
-	bot_panel.add_child(bvb)
+	_bot_panel.add_child(bvb)
 
-	_status_lbl = Label.new()
-	_status_lbl.text = "Nhấn BẮT ĐẦU để chơi Hidden Catch."
-	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_body(_status_lbl, 12, Color(1.0, 0.96, 0.78))
-	bvb.add_child(_status_lbl)
+	var stat_hb := HBoxContainer.new()
+	stat_hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	stat_hb.add_theme_constant_override("separation", 8)
+	bvb.add_child(stat_hb)
+
+	_status_lbl = CACtrlLabel.new(0, "Nhấn BẮT ĐẦU để chơi Hidden Catch.")
+	_status_lbl.apply_outline_style(12, Color(1.0, 0.96, 0.78), Color(0.03, 0.14, 0.36), 2, HORIZONTAL_ALIGNMENT_CENTER)
+	stat_hb.add_child(_status_lbl)
+
+	_result_badge_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(96.0, 28.0))
+	_result_badge_img.visible = false
+	stat_hb.add_child(_result_badge_img)
 
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -300,14 +387,16 @@ func _make_board(is_right: bool) -> Control:
 
 func _draw_board(board: Control, is_right: bool) -> void:
 	var r := Rect2(Vector2.ZERO, board.size)
-	var base_col := Color(0.16, 0.42, 0.68, 0.96) if active_theme_id % 2 == 1 else Color(0.20, 0.48, 0.36, 0.96)
-	board.draw_rect(r, base_col, true)
+	var b_img: CACtrlImage = _right_board_img if is_right else _left_board_img
+	var has_img: bool = b_img != null and b_img.image_res != null and b_img.image_res.is_valid()
+	if not has_img:
+		var base_col := Color(0.16, 0.42, 0.68, 0.92) if active_theme_id % 2 == 1 else Color(0.20, 0.48, 0.36, 0.92)
+		board.draw_rect(r, base_col, true)
 	board.draw_rect(r, Color(1.0, 0.88, 0.32), false, 2.5)
 	for sp: Dictionary in _spots:
 		var p: Vector2 = sp.get("pos", Vector2.ZERO) as Vector2
 		var found: bool = bool(sp.get("found", false))
-		# Draw subtle visual diff marker on right panel
-		if is_right:
+		if is_right and not found:
 			board.draw_circle(p, 8.0, Color(1.0, 0.84, 0.36, 0.55))
 		if found:
 			board.draw_arc(p, 18.0, 0.0, TAU, 24, Color(0.20, 1.0, 0.36), 3.0)
@@ -325,6 +414,8 @@ func _on_command(cid: int) -> void:
 		coins_left -= 1
 		remaining_time = 20.0
 		is_playing = true
+		if _result_badge_img != null:
+			_result_badge_img.visible = false
 		if _btn_continue != null:
 			_btn_continue.visible = false
 		_refresh_header()
