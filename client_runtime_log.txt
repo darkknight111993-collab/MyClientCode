@@ -1,162 +1,50 @@
 === CLIENT RUNTIME LOG === 
-Timestamp: Mon 12/14/2026 19:29:55.82 
+Timestamp: Mon 12/14/2026 20:25:54.06 
 Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
 Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
  
+[start_client] Running --headless --import to refresh .godot cache... 
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (5 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | SelectServerStage[39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | TestStageScreens[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | TestUIFramework[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | StageFlowUI[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | SelectServerStageView[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (8 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | cxuni.png[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | cxunibold.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | cxunibold_outline.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | cxunigulim.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | cxunigulimbold.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | cxunigulimbold_outline.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | cxunigulim_outline.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | cxuni_outline.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 610.91 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
 
-SCRIPT ERROR: Parse Error: Identifier "eff_spd" not declared in the current scope.
-   at: GDScript::reload (res://sim/bomber/go_bomber.gd:747)
-SCRIPT ERROR: Parse Error: Could not resolve class "GOGameBomber".
-   at: GDScript::reload (res://sim/bomb/go_zombie_bomber.gd:3)
-SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
-   at: GDScript::reload (res://sim/modes/zombie_component.gd:0)
-SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
-   at: GDScript::reload (res://sim/runtime/match_controller.gd:0)
-SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
-   at: GDScript::reload (res://sim/runtime/stage_router.gd:0)
-SCRIPT ERROR: Parse Error: Expression is of type "String" so it can't be of type "Dictionary".
-   at: GDScript::reload (res://view/stage/lobby/lobby_stage_view.gd:903)
-SCRIPT ERROR: Parse Error: Invalid cast. Cannot convert from "String" to "Dictionary".
-   at: GDScript::reload (res://view/stage/lobby/lobby_stage_view.gd:904)
-SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
-   at: GDScript::reload (res://view/social/guild_wnd_view.gd:78)
-SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
-   at: GDScript::reload (res://view/social/ranking_ladder_wnd_view.gd:75)
-SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
-   at: GDScript::reload (res://view/social/quest_title_wnd_view.gd:70)
-SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
-   at: GDScript::reload (res://view/social/event_navi_wnd_view.gd:77)
-SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
-   at: GDScript::reload (res://view/social/minigame_care_dlg_view.gd:75)
-SCRIPT ERROR: Parse Error: Function "has_bg_sprite()" not found in base self.
-   at: GDScript::reload (res://view/social/utility_admin_minigame_dlg_view.gd:67)
-SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
-   at: GDScript::reload (res://view/runtime/stage_flow_ui.gd:0)
-SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
-   at: GDScript::reload (res://view/runtime/main.gd:0)
-ERROR: Failed to load script "res://view/runtime/main.gd" with error "Compilation failed".
-   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
-SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
-   at: StageFlowUI._build_lobby_screen (res://view/runtime/stage_flow_ui.gd:539)
-   GDScript backtrace (most recent call first):
-       [0] _build_lobby_screen (res://view/runtime/stage_flow_ui.gd:539)
-       [1] _ready (res://view/runtime/stage_flow_ui.gd:211)
-       [2] _ready (res://view/runtime/main.gd:69)
-ERROR: Parameter "p_script->implicit_initializer" is null.
-   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://view/stage/lobby/lobby_square_view.gd:47)
-       [1] _build_lobby_square_screen (res://view/runtime/stage_flow_ui.gd:571)
-       [2] _ready (res://view/runtime/stage_flow_ui.gd:212)
-       [3] _ready (res://view/runtime/main.gd:69)
-ERROR: Parameter "p_script->implicit_initializer" is null.
-   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://view/stage/lobby/lobby_square_view.gd:47)
-       [1] _build_lobby_square_screen (res://view/runtime/stage_flow_ui.gd:571)
-       [2] _ready (res://view/runtime/stage_flow_ui.gd:212)
-       [3] _ready (res://view/runtime/main.gd:69)
-SCRIPT ERROR: Invalid call to function '_init'. Expected 0 argument(s).
-   at: GOLobbySquareBomber._init (res://sim/bomber/go_square_bomber.gd:23)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://sim/bomber/go_square_bomber.gd:23)
-       [1] _init (res://sim/bomb/go_lobby_square_bomber.gd:16)
-       [2] _init (res://view/stage/lobby/lobby_square_view.gd:47)
-       [3] _build_lobby_square_screen (res://view/runtime/stage_flow_ui.gd:571)
-       [4] _ready (res://view/runtime/stage_flow_ui.gd:212)
-       [5] _ready (res://view/runtime/main.gd:69)
-ERROR: Parameter "p_script->implicit_initializer" is null.
-   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://sim/ui/shop_play_wnd.gd:15)
-       [1] _init (res://sim/ui/shop_stage_new.gd:19)
-       [2] _init (res://view/stage/shop/shop_stage_view.gd:82)
-       [3] _build_shop_stage_screen (res://view/runtime/stage_flow_ui.gd:594)
-       [4] _ready (res://view/runtime/stage_flow_ui.gd:213)
-       [5] _ready (res://view/runtime/main.gd:69)
-ERROR: Parameter "p_script->implicit_initializer" is null.
-   at: _super_implicit_constructor (modules/gdscript/gdscript.cpp:146)
-   GDScript backtrace (most recent call first):
-       [0] _init (res://sim/ui/shop_play_wnd.gd:15)
-       [1] _init (res://sim/ui/shop_stage_new.gd:19)
-       [2] _init (res://view/stage/shop/shop_stage_view.gd:82)
-       [3] _build_shop_stage_screen (res://view/runtime/stage_flow_ui.gd:594)
-       [4] _ready (res://view/runtime/stage_flow_ui.gd:213)
-       [5] _ready (res://view/runtime/main.gd:69)
-SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
-   at: StageFlowUI._build_feature_modal_hub (res://view/runtime/stage_flow_ui.gd:2374)
-   GDScript backtrace (most recent call first):
-       [0] _build_feature_modal_hub (res://view/runtime/stage_flow_ui.gd:2374)
-       [1] _ready (res://view/runtime/stage_flow_ui.gd:218)
-       [2] _ready (res://view/runtime/main.gd:69)
 [LoginStageView] Assets/fx/LoginStage entries (26): CAStage, CAStage_LGU, Dlg_LO-NewID, Dlg_LO-NewIDNxid, Dlg_LO-PW, Dlg_LO-Wait, Dlg_LO-WaitingNumber, LO_Bt1P, LO_Bt2P, LO_BtLogExit, LO_BtLogNewId, LO_BtLogOk, LO_BtLogPW, LO_Bt_IDCheck, LO_LogTable00, LO_LogTable01, LO_SerDre, LO_SerDre2P, LO_SerHa, LO_SerHa2P, OneClick_Back, OneClick_Back_LGU, OneClick_Bt_1P, OneClick_Bt_1P_LGU, OneClick_Bt_2P, OneClick_Bt_2P_LGU
 [LoginStageView] BG loaded: path=LoginStage/CAStage disk=res://Assets/fx/LoginStage/CAStage size=(800.0, 600.0)
 [LoginStageView] Layout=Standard Table1P=res://Assets/fx/LoginStage/LO_LogTable00/sprite.json(size=(424.0, 137.0) off=(0.0, 0.0)) Table2P=res://Assets/fx/LoginStage/LO_LogTable01/sprite.json(size=(514.0, 137.0) off=(0.0, 0.0)) Guide2P=res://Assets/fx/OneClick/OneClick_Dlg_2PGuide/sprite.json
-SCRIPT ERROR: Invalid access to property or key 'my_player' on a base object of type 'RefCounted (AppContext)'.
-   at: SelectServerStageView._apply_recommended_channel (res://view/stage/server/select_server_stage_view.gd:529)
-   GDScript backtrace (most recent call first):
-       [0] _apply_recommended_channel (res://view/stage/server/select_server_stage_view.gd:529)
-       [1] refresh_assets (res://view/stage/server/select_server_stage_view.gd:519)
-       [2] bind_runtime (res://view/runtime/stage_flow_ui.gd:243)
-       [3] _ready (res://view/runtime/main.gd:70)
-SCRIPT ERROR: Invalid call. Nonexistent function 'apply_cosmetic_loadout' in base 'RefCounted (GOLobbySquareBomber)'.
-   at: LobbySquareView._sync_square_bomber_from_ctx (res://view/stage/lobby/lobby_square_view.gd:108)
-   GDScript backtrace (most recent call first):
-       [0] _sync_square_bomber_from_ctx (res://view/stage/lobby/lobby_square_view.gd:108)
-       [1] refresh_assets (res://view/stage/lobby/lobby_square_view.gd:96)
-       [2] bind_runtime (res://view/runtime/stage_flow_ui.gd:249)
-       [3] _ready (res://view/runtime/main.gd:70)
-SCRIPT ERROR: Invalid call. Nonexistent function 'apply_cosmetic_loadout' in base 'RefCounted (GOShopBomber)'.
-   at: ShopStageView._bind_shop_preview_bomber (res://view/stage/shop/shop_stage_view.gd:135)
-   GDScript backtrace (most recent call first):
-       [0] _bind_shop_preview_bomber (res://view/stage/shop/shop_stage_view.gd:135)
-       [1] bind_context (res://view/stage/shop/shop_stage_view.gd:119)
-       [2] bind_runtime (res://view/runtime/stage_flow_ui.gd:251)
-       [3] _ready (res://view/runtime/main.gd:70)
-WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
-If you want to set size, change the anchors or consider using set_deferred().
-   at: _set_size (scene/gui/control.cpp:1519)
-   GDScript backtrace (most recent call first):
-       [0] _sync_geometry (res://view/ui/ca_ctrl_image.gd:105)
-       [1] bind_image (res://view/ui/ca_ctrl_image.gd:47)
-       [2] bind_sprite (res://view/ui/ca_ctrl_image.gd:65)
-       [3] _refresh_board_images (res://view/stage/result/hidden_catch_stage_view.gd:112)
-       [4] bind_context (res://view/stage/result/hidden_catch_stage_view.gd:76)
-       [5] bind_runtime (res://view/runtime/stage_flow_ui.gd:253)
-       [6] _ready (res://view/runtime/main.gd:70)
-WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
-If you want to set size, change the anchors or consider using set_deferred().
-   at: _set_size (scene/gui/control.cpp:1519)
-   GDScript backtrace (most recent call first):
-       [0] _sync_geometry (res://view/ui/ca_ctrl_image.gd:105)
-       [1] bind_image (res://view/ui/ca_ctrl_image.gd:47)
-       [2] bind_sprite (res://view/ui/ca_ctrl_image.gd:65)
-       [3] _refresh_board_images (res://view/stage/result/hidden_catch_stage_view.gd:112)
-       [4] bind_context (res://view/stage/result/hidden_catch_stage_view.gd:76)
-       [5] bind_runtime (res://view/runtime/stage_flow_ui.gd:253)
-       [6] _ready (res://view/runtime/main.gd:70)
-SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
-   at: MetaOverlayUI._build_sub_dialogs (res://view/runtime/meta_overlay_ui.gd:996)
-   GDScript backtrace (most recent call first):
-       [0] _build_sub_dialogs (res://view/runtime/meta_overlay_ui.gd:996)
-       [1] _ready (res://view/runtime/meta_overlay_ui.gd:117)
-       [2] _ready (res://view/runtime/main.gd:76)
-SCRIPT ERROR: Invalid access to property or key 'my_player' on a base object of type 'RefCounted (AppContext)'.
-   at: SelectServerStageView._apply_recommended_channel (res://view/stage/server/select_server_stage_view.gd:529)
-   GDScript backtrace (most recent call first):
-       [0] _apply_recommended_channel (res://view/stage/server/select_server_stage_view.gd:529)
-       [1] refresh_assets (res://view/stage/server/select_server_stage_view.gd:519)
-       [2] _refresh_server_screen (res://view/runtime/stage_flow_ui.gd:1151)
-       [3] refresh_for_stage (res://view/runtime/stage_flow_ui.gd:465)
-       [4] _on_stage_changed (res://view/runtime/main.gd:169)
-       [5] enter_stage (res://sim/runtime/stage_router.gd:98)
-       [6] _on_stage_transition_requested (res://sim/runtime/stage_router.gd:133)
-       [7] on_transition_ready (res://sim/stage.gd:72)
-       [8] on_update (res://sim/stage.gd:83)
-       [9] step_tick (res://sim/runtime/stage_router.gd:141)
-       [10] _process (res://view/runtime/main.gd:334)
 WARNING: Invalid comment in Ogg Vorbis file "", should contain '=': "Sony Ogg Vorbis 1.0 Final".
    at: maybe_update_info (modules/vorbis/audio_stream_ogg_vorbis.cpp:473)
    GDScript backtrace (most recent call first):

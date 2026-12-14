@@ -53,6 +53,16 @@ func run() -> Array[String]:
 	_check(login_st.next_stage_id == StageEnums.EStageId.STAGE_SELECT_SERVER, "LoginStage transition", failures)
 
 	var srv_st: SelectServerStage = SelectServerStage.new()
+	srv_st.set_channels([
+		{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "users": 10, "max_users": 200},
+		{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "users": 200, "max_users": 200},
+		{"id": 901, "channel_id": 901, "type": StageEnums.EChannelType.CHANNEL_FREE, "users": 5, "max_users": 200, "is_hc": true},
+	])
+	_check(srv_st.compute_recommended_channel(3) == 1 and srv_st.active_tab_index == 0, "SelectServerStage recommend lv<=5", failures)
+	_check(not srv_st.set_active_tab(-1) and not srv_st.set_active_tab(5), "SelectServerStage tab bounds no wrap", failures)
+	srv_st.toggle_game_mode()
+	_check(srv_st.game_mode == SelectServerStage.EGameMode.MODE_HC and srv_st.get_filtered_channels().size() == 1, "SelectServerStage HC filter", failures)
+	_check(not srv_st.validate_channel_entry({"users": 200, "max_users": 200}, 5, false).is_empty(), "SelectServerStage full channel check", failures)
 	srv_st.select_channel(1, 2, StageEnums.EChannelType.CHANNEL_LOBBY_SQUARE)
 	_check(srv_st.next_stage_id == StageEnums.EStageId.STAGE_LOBBY_SQUARE, "SelectServerStage square transition", failures)
 

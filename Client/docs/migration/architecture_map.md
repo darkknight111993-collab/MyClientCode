@@ -61,3 +61,9 @@
 | `CMap` | `TileGrid` | 2D tile grid (`cols x rows`, `40x40` cells), `data.xml` 52-byte tile flags, walkability & box queries | Yes |
 | `CGOBomber` | `GOBomber` | `CBomberAttr`, movement, bomb placement, items | Yes |
 | `CGOBomb` | `GOBomb` | `owner_slot`, power, fuse ticks, explosion | Yes |
+
+## Shared Bottom Navigation Bar (`CGlobalButtonDlg` -> `CACtrlGlobalBar`)
+- **Original (`AnalizeVNClient/ca_unpacked.exe.i64`, `0x005E4572`, `0x00E30CD8`):**
+  - `CGlobalButtonDlg` is a `CUIDialog` (`"Global Button Dialog"`) with rect `(0, 566, 800, 34)` (`dword_E30CD8`).
+  - `GlobalUI/GlobalBar` (`0x005E56B1`) is a `2x14` (`offset: [-4, -6]`) marker sprite; the 800px bar frame art is baked into each `800x600` stage background (`SelectServerStage/CAStage_Renew`, `Lobby/CAStageRenew`, `Shop/Stage`), so `CACtrlGlobalBar` MUST keep `position = (0, 566)`, `size = (800, 34)` and NOT resize to `GlobalUI/GlobalBar`'s `14px` height.
+  - Core buttons at local `y = 6` (screen `y = 572`, `h = 24`): `6000` `BtMenu` (`x=17, w=72`), `6001` `BtBack` (`x=101, w=31`), `6002` `BtShop` (`x=144, w=66`), `6003`/`6004` `BtSquare`/`BtLobby` (`x=222, w=69`), `6005` `BtUserMarket` (`x=296` or `212`, `w=38`), `6012` `BtMyitem` (`x=627, w=67`), `6013` `BtMessenger` (`x=706, w=31`), `6014` `BtExit` (`x=749, w=31`). `6009` (`Bt_IconHelp`) is inside `CGlobalButtonMenuDlg`, NOT on the bar at `x=662` (which overlaps `BtMyitem` `627..694`).

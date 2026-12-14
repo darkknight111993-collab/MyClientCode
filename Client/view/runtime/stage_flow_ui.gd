@@ -121,12 +121,12 @@ var _save_id_check: CheckBox = null
 var _server_selected_idx: int = 0
 var _server_defs: Array[Dictionary] = [
 	# Tab 0: Novice (Tân Thủ)
-	{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 01", "sub": "Dành cho người mới bắt đầu - Tốc độ chuẩn", "users": 34, "max_users": 200, "has_square": true, "is_recommended": true},
+	{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 01", "sub": "Dành cho người mới bắt đầu - Tốc độ chuẩn", "users": 34, "max_users": 200, "has_square": true},
 	{"id": 102, "channel_id": 102, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 02", "sub": "Luyện tập cơ bản", "users": 18, "max_users": 200},
 	{"id": 103, "channel_id": 103, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 03", "sub": "Tốc độ chuẩn cho người mới", "users": 52, "max_users": 200},
 	{"id": 104, "channel_id": 104, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 04", "sub": "Tân thủ tự do", "users": 12, "max_users": 200},
 	# Tab 1: Free (Tự Do — 10 channels to exercise 2-page CH_Bt_ChNum pagination)
-	{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 01", "sub": "Tất cả chế độ PvP, Cướp Cờ, Zombie, Đội Trưởng", "users": 146, "max_users": 200, "has_square": true, "is_recommended": true},
+	{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 01", "sub": "Tất cả chế độ PvP, Cướp Cờ, Zombie, Đội Trưởng", "users": 146, "max_users": 200, "has_square": true},
 	{"id": 202, "channel_id": 202, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 02", "sub": "Đấu tự do cổ điển", "users": 112, "max_users": 200, "has_square": true},
 	{"id": 203, "channel_id": 203, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 03", "sub": "Đấu tự do mọi cấp độ", "users": 84, "max_users": 200},
 	{"id": 204, "channel_id": 204, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Tự Do 04", "sub": "Đấu tự do tốc độ cao", "users": 67, "max_users": 200},
@@ -151,6 +151,11 @@ var _server_defs: Array[Dictionary] = [
 	{"id": 502, "channel_id": 502, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Sự Kiện 02", "sub": "Giải đấu cộng đồng", "users": 47, "max_users": 200},
 	{"id": 503, "channel_id": 503, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Mạng LAN UDP 01", "sub": "Tổ chức phòng chơi mạng nội bộ UDP :27015", "users": 15, "max_users": 200},
 	{"id": 504, "channel_id": 504, "type": StageEnums.EChannelType.CHANNEL_EVENT, "sprite": "SelectServerStage/CH_ChBar_Event", "variant": "orange", "name": "Mạng LAN UDP 02", "sub": "Phòng chơi nội bộ tốc độ cao", "users": 6, "max_users": 200},
+	# Hidden Catch mode channels (sub_994D51 == -56 / 0xC8)
+	{"id": 901, "channel_id": 901, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Ẩn Số Tự Do 01", "sub": "Truy Tìm Ẩn Số", "users": 68, "max_users": 200, "is_hc": true},
+	{"id": 902, "channel_id": 902, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Ẩn Số Tự Do 02", "sub": "Truy Tìm Ẩn Số", "users": 42, "max_users": 200, "is_hc": true},
+	{"id": 903, "channel_id": 903, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Ẩn Số Tự Do 03", "sub": "Truy Tìm Ẩn Số", "users": 19, "max_users": 200, "is_hc": true},
+	{"id": 904, "channel_id": 904, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Ẩn Số Cao Thủ 04", "sub": "Truy Tìm Ẩn Số", "users": 115, "max_users": 200, "is_hc": true},
 ]
 
 # Prepare Room controls
@@ -525,6 +530,10 @@ func _build_server_screen() -> void:
 		_enter_channel_by_idx(_server_selected_idx)
 	)
 	_server_view.back_to_login_requested.connect(_on_server_back_to_login)
+	_server_view.exit_requested.connect(func() -> void:
+		if get_tree() != null:
+			get_tree().quit()
+	)
 	_server_view.open_option_requested.connect(func() -> void: open_feature_dialog("option"))
 	_server_view.open_guide_requested.connect(func() -> void: open_feature_dialog("guide"))
 	_server_view.hidden_catch_requested.connect(_on_hidden_catch_pressed)
@@ -1146,6 +1155,8 @@ func _refresh_server_screen(stage: SelectServerStage) -> void:
 	if stage == null or _server_view == null:
 		return
 	stage.set_server_list(_server_defs)
+	stage.set_channels(_server_defs)
+	_server_view.sim_stage = stage
 	_server_view.channel_defs = _server_defs.duplicate(true)
 	_server_view.selected_idx = clampi(_server_selected_idx, 0, _server_defs.size() - 1)
 	_server_view.refresh_assets()

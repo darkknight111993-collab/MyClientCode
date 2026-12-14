@@ -171,6 +171,49 @@ func run() -> Array[String]:
 	vbar.configure_range(0, 40, 10, 5)
 	_check(vbar.scroll_by(15) == 15 and vbar.scroll_by(100) == 40, "CACtrlScrollBar scroll clamp", failures)
 
+	var srv_view: SelectServerStageView = SelectServerStageView.new()
+	var test_ctx: AppContext = AppContext.new()
+	srv_view.ctx = test_ctx
+	srv_view.channel_defs = [
+		{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "name": "Nov1", "users": 10, "max_users": 200},
+		{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "Free1", "users": 10, "max_users": 200},
+		{"id": 70, "channel_id": 70, "type": StageEnums.EChannelType.CHANNEL_LADDER, "name": "Lad70", "users": 10, "max_users": 200},
+		{"id": 901, "channel_id": 901, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "HC1", "users": 10, "max_users": 200, "is_hc": true},
+	]
+	test_ctx.profile_mgr.level = 3
+	srv_view._did_auto_recommend = false
+	srv_view._apply_recommended_channel()
+	_check(srv_view._recommended_channel_id == 1 and srv_view._active_tab == 0, "SelectServer recommend lv<=5", failures)
+	test_ctx.profile_mgr.level = 20
+	srv_view._did_auto_recommend = false
+	srv_view._apply_recommended_channel()
+	_check(srv_view._recommended_channel_id == 70 and srv_view._active_tab == 2, "SelectServer recommend lv<=30", failures)
+	test_ctx.profile_mgr.level = 40
+	srv_view._did_auto_recommend = false
+	srv_view._apply_recommended_channel()
+	_check(srv_view._recommended_channel_id == -1 and srv_view._active_tab == 1, "SelectServer recommend lv>30 none", failures)
+
+	var hits: Dictionary = {"exit": 0, "back": 0, "hc": 0}
+	srv_view.exit_requested.connect(func() -> void: hits["exit"] = int(hits["exit"]) + 1)
+	srv_view.back_to_login_requested.connect(func() -> void: hits["back"] = int(hits["back"]) + 1)
+	srv_view._on_global_bar_action("exit")
+	_check(srv_view._exit_scrim != null and srv_view._exit_scrim.visible and int(hits["exit"]) == 0, "SelectServer exit opens confirm dialog", failures)
+	srv_view._exit_ok_btn.pressed.emit()
+	srv_view._on_global_bar_action("back")
+	_check(int(hits["exit"]) == 1 and int(hits["back"]) == 1 and not srv_view._exit_scrim.visible, "SelectServer exit confirm vs back signals", failures)
+
+	srv_view.channel_entered.connect(func(cd: Dictionary) -> void:
+		if bool(cd.get("is_hc", false)):
+			hits["hc"] = int(hits["hc"]) + 1
+	)
+	srv_view._toggle_game_mode(1)
+	var hc_list: Array[Dictionary] = srv_view._get_active_tab_channels()
+	_check(hc_list.size() == 1 and int(hc_list[0].get("channel_id", -1)) == 901, "SelectServer HC channel filter", failures)
+	srv_view._begin_channel_connect(hc_list[0])
+	srv_view._complete_pending_connect()
+	_check(int(hits["hc"]) == 1, "SelectServer HC enters lobby via channel_entered", failures)
+	srv_view.free()
+
 	gbar.free()
 	pag5.free()
 	pag_c.free()

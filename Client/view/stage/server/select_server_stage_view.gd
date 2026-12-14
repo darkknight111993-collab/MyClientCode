@@ -11,6 +11,7 @@ extends CAStageBaseView
 
 signal channel_entered(channel_def: Dictionary)
 signal back_to_login_requested
+signal exit_requested
 signal open_option_requested
 signal open_guide_requested
 signal hidden_catch_requested
@@ -82,7 +83,7 @@ const TAB_DEFS: Array = [
 ]
 
 const HC_CHANNELS: Array = [
-	{"id": 901, "channel_id": 901, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "Ẩn Số Tự Do 01", "users": 68, "max_users": 200, "is_hc": true, "is_recommended": true},
+	{"id": 901, "channel_id": 901, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "Ẩn Số Tự Do 01", "users": 68, "max_users": 200, "is_hc": true},
 	{"id": 902, "channel_id": 902, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "Ẩn Số Tự Do 02", "users": 42, "max_users": 200, "is_hc": true},
 	{"id": 903, "channel_id": 903, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "Ẩn Số Tự Do 03", "users": 19, "max_users": 200, "is_hc": true},
 	{"id": 904, "channel_id": 904, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "Ẩn Số Cao Thủ 04", "users": 115, "max_users": 200, "is_hc": true},
@@ -109,6 +110,7 @@ const NOTICE_SLIDES: Array = [
 	},
 ]
 
+var sim_stage: SelectServerStage = null
 var channel_defs: Array[Dictionary] = []
 var selected_idx: int = 0
 var enter_cooldown_sec: float = 0.0
@@ -164,6 +166,7 @@ var _spr_loading_dlg: CAImageResource = null
 var _spr_loading_msg: CAImageResource = null
 var _spr_loading_signal: CAImageResource = null
 var _spr_loading_failed: CAImageResource = null
+var _spr_exit_dlg: CAImageResource = null
 
 # Top Game Mode Switcher controls (Renew only)
 var _btn_mode_left_card: CACtrlButton = null
@@ -200,6 +203,14 @@ var _fail_panel: Control = null
 var _fail_draw_ctrl: Control = null
 var _fail_msg_lbl: Label = null
 var _fail_close_btn: CACtrlButton = null
+
+# CCandyExitDlg / WannaExitGame confirmation overlay (Etc/Dlg_Notice_Ret)
+var _exit_scrim: ColorRect = null
+var _exit_panel: Control = null
+var _exit_bg_rect: TextureRect = null
+var _exit_fallback_panel: PanelContainer = null
+var _exit_ok_btn: CACtrlButton = null
+var _exit_cancel_btn: CACtrlButton = null
 
 # Currently visible page slice (up to 8 in Renew / 10 in Classic)
 var _visible_channels: Array[Dictionary] = []
@@ -447,10 +458,75 @@ func _build_connection_overlays() -> void:
 	_fail_close_btn.pressed.connect(_close_failed_dialog)
 	_fail_panel.add_child(_fail_close_btn)
 
+	# Exit confirmation overlay (WannaExitGame -> Etc/Dlg_Notice_Ret)
+	_exit_scrim = ColorRect.new()
+	_exit_scrim.position = Vector2.ZERO
+	_exit_scrim.size = Vector2(800.0, 600.0)
+	_exit_scrim.color = Color(0.0, 0.04, 0.12, 0.50)
+	_exit_scrim.visible = false
+	add_child(_exit_scrim)
+
+	_exit_panel = Control.new()
+	_exit_panel.size = Vector2(320.0, 252.0)
+	_exit_panel.position = Vector2(240.0, 174.0)
+	_exit_scrim.add_child(_exit_panel)
+
+	_exit_fallback_panel = PanelContainer.new()
+	_exit_fallback_panel.position = Vector2(0.0, 46.0)
+	_exit_fallback_panel.size = Vector2(320.0, 160.0)
+	_exit_fallback_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_exit_fallback_panel.add_theme_stylebox_override("panel", CAOrigUI.make_box(
+		Color(0.08, 0.26, 0.56, 0.96),
+		Color(0.65, 0.88, 1.0, 1.0),
+		10, 2, 16, 16, 2
+	))
+	_exit_panel.add_child(_exit_fallback_panel)
+
+	_exit_bg_rect = TextureRect.new()
+	_exit_bg_rect.position = Vector2.ZERO
+	_exit_bg_rect.size = Vector2(320.0, 252.0)
+	_exit_bg_rect.stretch_mode = TextureRect.STRETCH_KEEP
+	_exit_bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_exit_bg_rect.visible = false
+	_exit_panel.add_child(_exit_bg_rect)
+
+	var exit_msg := CACtrlLabel.new(3017, "Bạn có muốn thoát trò chơi không?", Vector2(34.0, 118.0))
+	exit_msg.size = Vector2(252.0, 48.0)
+	exit_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	exit_msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	exit_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	exit_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	exit_msg.add_theme_font_size_override("font_size", 12)
+	exit_msg.add_theme_color_override("font_color", Color8(0, 76, 161))
+	_exit_panel.add_child(exit_msg)
+
+	_exit_ok_btn = CACtrlButton.new(8000, Vector2(56.0, 198.0))
+	_exit_ok_btn.click_sound_wave = "Bt_c_Pop"
+	_exit_ok_btn.bind_sprite(null, [], Vector2(56.0, 198.0), "Thoát", Vector2(96.0, 30.0), "red", true)
+	_exit_ok_btn.pressed.connect(func() -> void:
+		_close_exit_dialog()
+		exit_requested.emit()
+	)
+	_exit_panel.add_child(_exit_ok_btn)
+
+	_exit_cancel_btn = CACtrlButton.new(8001, Vector2(168.0, 198.0))
+	_exit_cancel_btn.click_sound_wave = "Bt_c_Out"
+	_exit_cancel_btn.bind_sprite(null, [], Vector2(168.0, 198.0), "Hủy", Vector2(96.0, 30.0), "blue", true)
+	_exit_cancel_btn.pressed.connect(_close_exit_dialog)
+	_exit_panel.add_child(_exit_cancel_btn)
+
+
+func _ensure_sim_stage() -> SelectServerStage:
+	if sim_stage == null:
+		sim_stage = SelectServerStage.new()
+	sim_stage.set_channels(channel_defs)
+	return sim_stage
+
 
 func refresh_assets() -> void:
 	_cancel_pending_connect()
 	_close_failed_dialog()
+	_close_exit_dialog()
 
 	# Detect Renew vs Classic background
 	_is_renew = true
@@ -509,6 +585,7 @@ func refresh_assets() -> void:
 		_spr_loading_msg = img_lib.load_sprite_candidates(["SelectServerStage/CH_Loading_Msg"])
 		_spr_loading_signal = img_lib.load_sprite_candidates(["SelectServerStage/CH_Loading_Signal"])
 		_spr_loading_failed = img_lib.load_sprite_candidates(["SelectServerStage/CH_Loading_Failed"])
+		_spr_exit_dlg = img_lib.load_sprite_candidates(["Etc/Dlg_Notice_Ret"])
 
 		for td: Dictionary in TAB_DEFS:
 			_spr_ch_bars.append(img_lib.load_sprite_candidates([str(td["bar_sprite"])]))
@@ -523,17 +600,17 @@ func refresh_assets() -> void:
 
 
 func _apply_recommended_channel() -> void:
-	# Mirror sub_8580CB (ca_part2.c:11318-11367):
-	# Level <= 5 -> Novice tab (0) channel 1; otherwise -> Free tab (1) channel 2
+	# Delegate to SelectServerStage (sub_8580CB)
+	var st: SelectServerStage = _ensure_sim_stage()
 	var p_level: int = 1
 	if ctx != null and ctx.profile_mgr != null:
 		p_level = maxi(1, int(ctx.profile_mgr.level))
-	var want_tab: int = 0 if p_level <= 5 else 1
-	_recommended_channel_id = 1 if want_tab == 0 else 2
 
-	if not _did_auto_recommend:
-		_did_auto_recommend = true
-		_active_tab = want_tab
+	var auto_tab: bool = not _did_auto_recommend
+	_did_auto_recommend = true
+	_recommended_channel_id = st.compute_recommended_channel(p_level, auto_tab)
+	if auto_tab:
+		_active_tab = st.active_tab_index
 		if _paginator != null:
 			_paginator.reset_to_first(false)
 		return
@@ -543,7 +620,8 @@ func _apply_recommended_channel() -> void:
 		var sel_type: int = int(channel_defs[selected_idx].get("type", StageEnums.EChannelType.CHANNEL_FREE))
 		for ti: int in range(TAB_DEFS.size()):
 			if int(TAB_DEFS[ti]["type"]) == sel_type:
-				_active_tab = ti
+				st.set_active_tab(ti)
+				_active_tab = st.active_tab_index
 				break
 
 
@@ -636,6 +714,26 @@ func _bind_static_buttons() -> void:
 		_fail_panel.position = ((Vector2(800.0, 600.0) - fsz) * 0.5).round()
 		if _fail_draw_ctrl != null:
 			_fail_draw_ctrl.size = fsz
+
+	if _exit_panel != null:
+		var esz: Vector2 = Vector2(320.0, 252.0)
+		var has_exit_art: bool = _spr_exit_dlg != null and _spr_exit_dlg.is_valid()
+		if has_exit_art:
+			esz = _spr_exit_dlg.get_frame_size(0)
+			if _exit_bg_rect != null:
+				_exit_bg_rect.texture = _spr_exit_dlg.get_frame_texture(0)
+				_exit_bg_rect.size = esz
+				_exit_bg_rect.visible = _exit_bg_rect.texture != null
+		elif _exit_bg_rect != null:
+			_exit_bg_rect.visible = false
+		if _exit_fallback_panel != null:
+			_exit_fallback_panel.visible = not (_exit_bg_rect != null and _exit_bg_rect.visible)
+		_exit_panel.size = esz
+		_exit_panel.position = ((Vector2(800.0, 600.0) - esz) * 0.5).round()
+	if _exit_ok_btn != null:
+		_exit_ok_btn.bind_sprite(img_lib, ["Etc/BtYes", "Etc/BtOk"], Vector2(56.0, 198.0), "Thoát", Vector2(96.0, 30.0), "red", true)
+	if _exit_cancel_btn != null:
+		_exit_cancel_btn.bind_sprite(img_lib, ["Etc/BtNo", "Etc/BtCancel"], Vector2(168.0, 198.0), "Hủy", Vector2(96.0, 30.0), "blue", true)
 
 
 func _sync_all_visuals() -> void:
@@ -745,17 +843,14 @@ func _sync_tabs() -> void:
 
 
 func _get_active_tab_channels() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if _game_mode == MODE_HC:
+	var st: SelectServerStage = _ensure_sim_stage()
+	st.set_game_mode(_game_mode)
+	st.set_active_tab(_active_tab)
+	var out: Array[Dictionary] = st.get_filtered_channels()
+	if _game_mode == MODE_HC and out.is_empty():
 		for hc_item: Variant in HC_CHANNELS:
 			if hc_item is Dictionary:
 				out.append((hc_item as Dictionary).duplicate(true))
-		return out
-
-	var target_type: int = int(TAB_DEFS[clampi(_active_tab, 0, TAB_DEFS.size() - 1)]["type"])
-	for cd: Dictionary in channel_defs:
-		if int(cd.get("type", -1)) == target_type:
-			out.append(cd)
 	return out
 
 
@@ -780,9 +875,10 @@ func _sync_channels_and_pages() -> void:
 			var cd: Dictionary = list[start_idx + si]
 			_visible_channels.append(cd)
 			var is_rpg: bool = bool(cd.get("is_rpg", false))
+			var is_open: bool = bool(cd.get("is_open", true))
 			var users: int = int(cd.get("users", 0))
 			var max_u: int = maxi(1, int(cd.get("max_users", 200)))
-			var is_full: bool = users >= max_u
+			var is_full: bool = (not is_open) or (users >= max_u)
 			var sp_candidates: Array = ["SelectServerStage/RPG_CH_Bt_Channel", "SelectServerStage/CH_Bt_Channel"] if is_rpg else ["SelectServerStage/CH_Bt_Channel"]
 			btn.visible = true
 			btn.disabled = is_full
@@ -876,28 +972,37 @@ func _on_global_bar_action(action_key: String) -> void:
 			open_option_requested.emit()
 		"guide":
 			open_guide_requested.emit()
-		"back", "exit":
+		"back":
 			_on_back_pressed()
+		"exit":
+			_cancel_pending_connect()
+			_close_failed_dialog()
+			_show_exit_dialog()
 
 
 func _toggle_game_mode(delta_dir: int) -> void:
-	_game_mode = MODE_HC if _game_mode == MODE_CA else MODE_CA
+	var st: SelectServerStage = _ensure_sim_stage()
 	if delta_dir == 0:
-		_game_mode = MODE_CA
+		st.set_game_mode(SelectServerStage.EGameMode.MODE_CA)
+	else:
+		st.set_game_mode(_game_mode)
+		st.toggle_game_mode()
+	_game_mode = st.game_mode
+	_active_tab = st.active_tab_index
 	_mode_anim_phase = ANIM_PHASE_BLUR
 	_mode_anim_elapsed = 0.0
 	_mode_frame_idx = 0
 	if _paginator != null:
 		_paginator.reset_to_first(false)
-	if _game_mode == MODE_HC:
-		_active_tab = 1
 	_sync_all_visuals()
 
 
 func _select_tab(tab_idx: int) -> void:
-	if _game_mode == MODE_HC and tab_idx != 1:
+	var st: SelectServerStage = _ensure_sim_stage()
+	st.set_game_mode(_game_mode)
+	if not st.set_active_tab(tab_idx):
 		return
-	_active_tab = clampi(tab_idx, 0, TAB_DEFS.size() - 1)
+	_active_tab = st.active_tab_index
 	if _paginator != null:
 		_paginator.reset_to_first(false)
 	_sync_all_visuals()
@@ -923,6 +1028,16 @@ func _show_failed_dialog(msg: String) -> void:
 func _close_failed_dialog() -> void:
 	if _fail_scrim != null:
 		_fail_scrim.visible = false
+
+
+func _show_exit_dialog() -> void:
+	if _exit_scrim != null:
+		_exit_scrim.visible = true
+
+
+func _close_exit_dialog() -> void:
+	if _exit_scrim != null:
+		_exit_scrim.visible = false
 
 
 func _begin_channel_connect(cd: Dictionary) -> void:
@@ -951,10 +1066,6 @@ func _complete_pending_connect() -> void:
 	if cd.is_empty():
 		return
 
-	if bool(cd.get("is_hc", false)) or _game_mode == MODE_HC:
-		hidden_catch_requested.emit()
-		return
-
 	var cid: int = int(cd.get("channel_id", -1))
 	for i: int in range(channel_defs.size()):
 		if int(channel_defs[i].get("channel_id", -2)) == cid:
@@ -969,19 +1080,14 @@ func _on_channel_slot_pressed(slot_idx: int) -> void:
 	var cd: Dictionary = _visible_channels[slot_idx]
 	enter_cooldown_sec = 0.35
 
-	var users: int = int(cd.get("users", 0))
-	var max_u: int = maxi(1, int(cd.get("max_users", 200)))
-	if users >= max_u:
-		_show_failed_dialog("Kênh đã đầy, vui lòng chọn kênh khác.")
-		return
-
-	# Mirror sub_856BAC (ca_part2.c:10510-10526): 2P mode cannot enter RPG / Ladder / Hidden Catch
+	var st: SelectServerStage = _ensure_sim_stage()
+	var p_level: int = 1
+	if ctx != null and ctx.profile_mgr != null:
+		p_level = maxi(1, int(ctx.profile_mgr.level))
 	var is_2p: bool = ctx != null and ctx.is_two_player_mode()
-	var is_rpg: bool = bool(cd.get("is_rpg", false))
-	var is_ladder: bool = int(cd.get("type", -1)) == StageEnums.EChannelType.CHANNEL_LADDER
-	var is_hc: bool = bool(cd.get("is_hc", false)) or _game_mode == MODE_HC
-	if is_2p and (is_rpg or is_ladder or is_hc):
-		_show_failed_dialog("Chế độ 2 người chơi không hỗ trợ kênh Đấu Hạng, RPG hoặc Ẩn Số.")
+	var err_msg: String = st.validate_channel_entry(cd, p_level, is_2p)
+	if not err_msg.is_empty():
+		_show_failed_dialog(err_msg)
 		return
 
 	_begin_channel_connect(cd)
@@ -997,6 +1103,7 @@ func _on_enter_pressed() -> void:
 func _on_back_pressed() -> void:
 	_cancel_pending_connect()
 	_close_failed_dialog()
+	_close_exit_dialog()
 	back_to_login_requested.emit()
 
 
@@ -1007,6 +1114,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ke: InputEventKey = event as InputEventKey
 		if ke.pressed and not ke.echo:
 			if ke.keycode == KEY_ESCAPE:
+				if _exit_scrim != null and _exit_scrim.visible:
+					_close_exit_dialog()
+					get_viewport().set_input_as_handled()
+					return
 				if _is_connecting:
 					_cancel_pending_connect()
 					get_viewport().set_input_as_handled()
@@ -1015,12 +1126,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					_close_failed_dialog()
 					get_viewport().set_input_as_handled()
 					return
-			# Mirrors sub_85781C: Left/Right arrows switch channel tabs
+			# Mirrors sub_85781C: Left/Right arrows switch channel tabs (no wrap-around)
 			if ke.keycode == KEY_LEFT and _game_mode == MODE_CA and not _is_connecting:
-				_select_tab((_active_tab + TAB_DEFS.size() - 1) % TAB_DEFS.size())
+				if _active_tab > 0:
+					_select_tab(_active_tab - 1)
 				get_viewport().set_input_as_handled()
 			elif ke.keycode == KEY_RIGHT and _game_mode == MODE_CA and not _is_connecting:
-				_select_tab((_active_tab + 1) % TAB_DEFS.size())
+				if _active_tab + 1 < TAB_DEFS.size():
+					_select_tab(_active_tab + 1)
 				get_viewport().set_input_as_handled()
 
 
@@ -1141,7 +1254,8 @@ class _ChannelOverlayControl extends Control:
 			var users: int = int(cd.get("users", 0))
 			var max_u: int = maxi(1, int(cd.get("max_users", 200)))
 			var is_rpg: bool = bool(cd.get("is_rpg", false))
-			var can_enter: bool = users < max_u
+			var is_open: bool = bool(cd.get("is_open", true))
+			var can_enter: bool = is_open and users < max_u
 
 			# Lobby Square icon at (col_off + 553, base_y + 11) (ca_part2.c:9069)
 			if _owner_view._is_renew and bool(cd.get("has_square", false)) and sq_ico != null and sq_ico.is_valid():
@@ -1157,33 +1271,34 @@ class _ChannelOverlayControl extends Control:
 				draw_string_outline(font, pos, ch_name, HORIZONTAL_ALIGNMENT_LEFT, 134.0, 12, 3, Color(0.02, 0.12, 0.24, 0.95))
 				draw_string(font, pos, ch_name, HORIZONTAL_ALIGNMENT_LEFT, 134.0, 12, text_col)
 
-			# 6-segment User Load Meter (ca_part2.c:9073-9099)
-			var bars: int = 0
-			if users > 0:
-				bars = mini(6, floori(6.0 * float(users) / float(max_u)) + 1)
-			if users >= max_u:
-				bars = 6
+			# 6-segment User Load Meter (ca_part2.c:9073-9099, only when is_open)
+			if is_open:
+				var bars: int = 0
+				if users > 0:
+					bars = mini(6, floori(6.0 * float(users) / float(max_u)) + 1)
+				if users >= max_u:
+					bars = 6
 
-			var bar_spr: CAImageResource = bar_rpg if is_rpg else bar_norm
-			var frame_base: int = 0 if can_enter else 6
+				var bar_spr: CAImageResource = bar_rpg if is_rpg else bar_norm
+				var frame_base: int = 0 if can_enter else 6
 
-			if bar_spr != null and bar_spr.is_valid():
-				for seg: int in range(bars):
-					var fidx: int = mini(frame_base + seg, bar_spr.get_frame_count() - 1)
-					var btex: Texture2D = bar_spr.get_frame_texture(fidx)
-					if btex != null:
-						draw_texture(btex, Vector2(base_x + 18.0 + 22.0 * float(seg), base_y + 34.0) + bar_spr.get_frame_offset(fidx))
-			else:
-				for seg: int in range(6):
-					var seg_r := Rect2(base_x + 18.0 + 22.0 * float(seg), base_y + 34.0, 18.0, 8.0)
-					if seg < bars:
-						var fill_c: Color = Color(0.28, 0.88, 0.36) if seg < 2 else (Color(1.0, 0.80, 0.18) if seg < 4 else Color(0.96, 0.30, 0.24))
-						if not can_enter:
-							fill_c = Color(0.55, 0.58, 0.64)
-						draw_rect(seg_r, fill_c, true)
-					else:
-						draw_rect(seg_r, Color(0.06, 0.14, 0.28, 0.65), true)
-					draw_rect(seg_r, Color(0.02, 0.08, 0.18, 0.85), false, 1.0)
+				if bar_spr != null and bar_spr.is_valid():
+					for seg: int in range(bars):
+						var fidx: int = mini(frame_base + seg, bar_spr.get_frame_count() - 1)
+						var btex: Texture2D = bar_spr.get_frame_texture(fidx)
+						if btex != null:
+							draw_texture(btex, Vector2(base_x + 18.0 + 22.0 * float(seg), base_y + 34.0) + bar_spr.get_frame_offset(fidx))
+				else:
+					for seg: int in range(6):
+						var seg_r := Rect2(base_x + 18.0 + 22.0 * float(seg), base_y + 34.0, 18.0, 8.0)
+						if seg < bars:
+							var fill_c: Color = Color(0.28, 0.88, 0.36) if seg < 2 else (Color(1.0, 0.80, 0.18) if seg < 4 else Color(0.96, 0.30, 0.24))
+							if not can_enter:
+								fill_c = Color(0.55, 0.58, 0.64)
+							draw_rect(seg_r, fill_c, true)
+						else:
+							draw_rect(seg_r, Color(0.06, 0.14, 0.28, 0.65), true)
+						draw_rect(seg_r, Color(0.02, 0.08, 0.18, 0.85), false, 1.0)
 
 			# CH_Img_New badge at (base_x - 4, base_y - 2) (ca_part2.c:9105-9106)
 			var show_new: bool = bool(cd.get("is_new", false)) or is_rpg
@@ -1194,7 +1309,7 @@ class _ChannelOverlayControl extends Control:
 					draw_texture(ntex, Vector2(base_x - 4.0, base_y - 2.0) + new_ico.get_frame_offset(nf))
 
 			# Tutorial/CH_RecommendToolTip pulsing over recommended slot (ca_part2.c:9388-9433)
-			var is_rec: bool = (cid == _owner_view._recommended_channel_id) or bool(cd.get("is_recommended", false))
+			var is_rec: bool = (_owner_view._recommended_channel_id != -1) and (cid == _owner_view._recommended_channel_id)
 			if _owner_view._is_renew and is_rec and rec_tip != null and rec_tip.is_valid():
 				var t_pulse: float = _owner_view._recommend_pulse_ticks
 				var alpha_f: float = 1.0
