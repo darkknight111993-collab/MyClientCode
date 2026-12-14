@@ -639,6 +639,15 @@ func _refresh_shop_list() -> void:
 			if subs[_shop_sub_idx] is Dictionary:
 				sub_d = subs[_shop_sub_idx] as Dictionary
 		_filtered_shop_items = ctx.filter_shop_items(main_key, sub_d, query, filter_char, strict_grp)
+		var q_global: String = query.strip_edges().to_lower()
+		if _filtered_shop_items.is_empty() and not q_global.is_empty():
+			for si_all: ShopItem in ctx.shop_catalog:
+				if si_all == null:
+					continue
+				if filter_char >= 0 and not si_all.is_compatible_with_char(filter_char, strict_grp):
+					continue
+				if q_global in si_all.item_name.to_lower() or q_global in si_all.item_code.to_lower() or q_global in si_all.master_id.to_lower():
+					_filtered_shop_items.append(si_all)
 
 	for si: ShopItem in _filtered_shop_items:
 		var tags: String = ""

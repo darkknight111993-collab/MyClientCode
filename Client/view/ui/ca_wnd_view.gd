@@ -50,6 +50,10 @@ func set_bg_image(img: CAImageResource, resize_to_image: bool = false) -> void:
 	queue_redraw()
 
 
+func has_valid_bg_sprite() -> bool:
+	return bg_image != null and bg_image.is_valid()
+
+
 func register_ctrl(cid: int, ctrl: Control) -> void:
 	if ctrl == null:
 		return

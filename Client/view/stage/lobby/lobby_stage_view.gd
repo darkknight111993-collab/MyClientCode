@@ -892,23 +892,14 @@ func _sync_users_from_context() -> void:
 			out_all.append({
 				"name": ctx.player2_name,
 				"level": my_lvl,
-				"char_id": ctx.player2_character_id,
+				"char_id": ctx.selected_character_id_p2,
 				"status": "2P chung máy",
 				"is_self": true,
 			})
-		for f_raw in ctx.active_friends:
-			var fname: String = ""
-			var flvl: int = 1
-			var fstatus: String = "Sảnh chờ"
-			if f_raw is Dictionary:
-				var fd: Dictionary = f_raw as Dictionary
-				fname = str(fd.get("name", fd.get("nick", "")))
-				flvl = int(fd.get("level", 1))
-				fstatus = str(fd.get("status", "Trực tuyến"))
-			else:
-				fname = str(f_raw)
+		for f_raw: String in ctx.active_friends:
+			var fname: String = f_raw.strip_edges()
 			if not fname.is_empty():
-				out_all.append({"name": fname, "level": flvl, "char_id": 0, "status": fstatus})
+				out_all.append({"name": fname, "level": 1, "char_id": 0, "status": "Trực tuyến"})
 		if not my_guild.is_empty():
 			out_guild.append({"name": ctx.player_name, "level": my_lvl, "char_id": ctx.selected_character_id, "status": my_guild, "is_self": true})
 	_all_users = out_all

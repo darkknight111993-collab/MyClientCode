@@ -744,7 +744,7 @@ func _step_motion_blur_trail(eff_speed: int, moved_this_tick: bool) -> void:
 	_floor_blur_pool_cursor = (_floor_blur_pool_cursor + 1) % floor_blur_effects.size()
 	var fdir: int = get_facing_dir()
 	var floor_var: int = (_floor_blur_pool_cursor % 2) + 1
-	var tpl: String = GOMotionBlur.get_manifest_template(blur_type, fdir, adv_motion_blur, eff_spd, floor_var)
+	var tpl: String = GOMotionBlur.get_manifest_template(blur_type, fdir, adv_motion_blur, eff_speed, floor_var)
 	mb.fade_speed = 12 if adv_motion_blur else 18
 	mb.trigger(pos_x, pos_y, tpl, [], true)
 	mb.state = 0

@@ -74,7 +74,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			CMD_DISABLE_ALL: "common_no",
 			CMD_CHECK_IN: "common_complete",
 		})
-	if has_bg_sprite():
+	if has_valid_bg_sprite():
 		if _frame != null:
 			_frame.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0, 0, 10, 10, 0))
 		if _json_panel != null:

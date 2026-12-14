@@ -2085,6 +2085,7 @@ func _on_login_pressed() -> void:
 		ls.save_account_id = _save_id_check.button_pressed if _save_id_check != null else false
 		ls.begin_login(ctx.player_name)
 		ls.complete_login(true, 0)
+		router.step_tick(Time.get_ticks_msec())
 	else:
 		router.enter_stage(StageEnums.EStageId.STAGE_SELECT_SERVER)
 
@@ -2106,6 +2107,7 @@ func _enter_channel_by_idx(idx: int) -> void:
 	var ss: SelectServerStage = router.current_stage as SelectServerStage
 	if ss != null:
 		ss.select_channel(int(sd["id"]), int(sd["channel_id"]), int(sd["type"]))
+		router.step_tick(Time.get_ticks_msec())
 	else:
 		router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 

@@ -90,21 +90,26 @@ func set_frame(idx: int) -> void:
 
 
 func _sync_geometry() -> void:
+	var has_point_anchors: bool = is_equal_approx(anchor_left, anchor_right) and is_equal_approx(anchor_top, anchor_bottom)
 	if image_res == null or not image_res.is_valid():
 		if fit_size != Vector2.ZERO:
-			size = fit_size
 			custom_minimum_size = fit_size
+			if has_point_anchors:
+				size = fit_size
 		else:
-			size = Vector2.ZERO
 			custom_minimum_size = Vector2.ZERO
-		position = orig_pos
+			if has_point_anchors:
+				size = Vector2.ZERO
+		if has_point_anchors:
+			position = orig_pos
 		return
 	var nat_sz: Vector2 = image_res.get_frame_size(frame_idx)
 	var target_sz: Vector2 = fit_size if fit_size != Vector2.ZERO else nat_sz
 	var off: Vector2 = image_res.get_frame_offset(frame_idx) if (use_frame_offset and fit_size == Vector2.ZERO) else Vector2.ZERO
-	size = target_sz
 	custom_minimum_size = target_sz
-	position = orig_pos + off
+	if has_point_anchors:
+		size = target_sz
+		position = orig_pos + off
 
 
 func _process(delta: float) -> void:

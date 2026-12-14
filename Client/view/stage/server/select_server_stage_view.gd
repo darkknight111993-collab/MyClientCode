@@ -526,8 +526,8 @@ func _apply_recommended_channel() -> void:
 	# Mirror sub_8580CB (ca_part2.c:11318-11367):
 	# Level <= 5 -> Novice tab (0) channel 1; otherwise -> Free tab (1) channel 2
 	var p_level: int = 1
-	if ctx != null and ctx.my_player != null:
-		p_level = maxi(1, int(ctx.my_player.level))
+	if ctx != null and ctx.profile_mgr != null:
+		p_level = maxi(1, int(ctx.profile_mgr.level))
 	var want_tab: int = 0 if p_level <= 5 else 1
 	_recommended_channel_id = 1 if want_tab == 0 else 2
 
