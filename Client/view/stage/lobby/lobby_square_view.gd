@@ -20,12 +20,20 @@ var _left_panel: PanelContainer = null
 var _minimap: PanelContainer = null
 var _minimap_img: CACtrlImage = null
 var _player_avatar: CAAvatarRenderer = null
+var _player_bomber_view: GOBomberView = null
 var _btn_back: CACtrlButton = null
 var _global_bar: CACtrlGlobalBar = null
 var _spot_buttons: Array[CACtrlButton] = []
 var _spot_imgs: Dictionary = {} # sid -> CACtrlImage
 var _tile_ground_res: CAImageResource = null
 var _player_pos: Vector2 = Vector2(400.0, 320.0)
+var _walk_target: Vector2 = Vector2(400.0, 320.0)
+var _walking_to_target: bool = false
+var _pending_spot_id: String = ""
+var _sim_accum_ms: float = 0.0
+var square_stage_sim: LobbySquareStage = null
+var local_square_bomber: GOLobbySquareBomber = null
+var local_square_fx: SquareGOBomberEffect = null
 var _npc_spots: Array[Dictionary] = [
 	{"id": "big_tree", "label": "Cây Cổ Thụ Sự Kiện", "pos": Vector2(400.0, 190.0), "color": Color(0.24, 0.78, 0.32)},
 	{"id": "quest_npc", "label": "NPC Nhiệm Vụ", "pos": Vector2(240.0, 310.0), "color": Color(1.0, 0.80, 0.18)},
@@ -35,6 +43,11 @@ var _npc_spots: Array[Dictionary] = [
 
 func _init() -> void:
 	super._init("LobbySquareStage")
+	square_stage_sim = LobbySquareStage.new()
+	local_square_bomber = GOLobbySquareBomber.new()
+	local_square_fx = SquareGOBomberEffect.new(0)
+	square_stage_sim.register_plaza_entity(1, local_square_bomber)
+	square_stage_sim.local_bomber_id = 1
 	_build_ui()
 
 
@@ -80,10 +93,136 @@ func refresh_assets() -> void:
 		if _global_bar != null:
 			_global_bar.bind_assets(img_lib)
 			_global_bar.configure_for_stage("lobby_square")
-	if _player_avatar != null and ctx != null:
-		_player_avatar.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
-		_player_avatar.position = _player_pos - Vector2(32.0, 52.0)
+	_sync_square_bomber_from_ctx()
 	queue_redraw()
+
+
+func _sync_square_bomber_from_ctx() -> void:
+	var cid: int = ctx.selected_character_id if ctx != null else 0
+	var ld: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
+	var db: CatalogDB = img_lib.catalog if img_lib != null else null
+	if local_square_bomber != null:
+		local_square_bomber.char_id = cid
+		local_square_bomber.set_valid(true)
+		local_square_bomber.set_pos(int(_player_pos.x), int(_player_pos.y))
+		local_square_bomber.apply_cosmetic_loadout(ld)
+		if db != null:
+			db.bind_game_object(local_square_bomber, CharacterCatalog.get_template_name(cid))
+		local_square_bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN)
+	if _player_bomber_view != null and local_square_bomber != null:
+		_player_bomber_view.bind_bomber(local_square_bomber, db)
+		_player_bomber_view.sync_from_sim(0)
+	if _player_avatar != null and ctx != null:
+		_player_avatar.bind_context(img_lib, null, cid, ld)
+		_player_avatar.position = _player_pos - Vector2(32.0, 52.0)
+		_player_avatar.visible = (db == null or not local_square_bomber.has_template())
+
+
+func show_square_chat(msg: String, channel: int = 0) -> void:
+	if local_square_bomber == null:
+		return
+	var now_ms: int = int(Time.get_ticks_msec()) + 1
+	local_square_bomber.chat_text = msg
+	if channel == 1:
+		local_square_bomber.chat_bubble_timer_b = now_ms
+		local_square_bomber.chat_state_b = 1
+	else:
+		local_square_bomber.chat_bubble_timer_a = now_ms
+		local_square_bomber.chat_state_a = 1
+	local_square_bomber.update_chat_bubble(now_ms)
+
+
+func _process(delta: float) -> void:
+	if not visible or local_square_bomber == null:
+		return
+	_sim_accum_ms += delta * 1000.0
+	var stepped: bool = false
+	while _sim_accum_ms >= 30.0:
+		_sim_accum_ms -= 30.0
+		_step_square_sim(30)
+		stepped = true
+	if stepped:
+		if _player_bomber_view != null:
+			_player_bomber_view.sync_from_sim(int(_sim_accum_ms))
+		if _player_avatar != null:
+			_player_avatar.position = _player_pos - Vector2(32.0, 52.0)
+
+
+func _step_square_sim(delta_ms: int) -> void:
+	var move_dir: int = -1
+	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
+		move_dir = GOBomberBase.DIR_LEFT
+	elif Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
+		move_dir = GOBomberBase.DIR_RIGHT
+	elif Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W):
+		move_dir = GOBomberBase.DIR_UP
+	elif Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S):
+		move_dir = GOBomberBase.DIR_DOWN
+
+	if move_dir >= 0:
+		_walking_to_target = false
+		_pending_spot_id = ""
+		var wstate: int = GOBomber.STATE_WALK_BASE + move_dir
+		if local_square_bomber.state != wstate:
+			local_square_bomber.set_state_and_reset(wstate)
+	elif _walking_to_target:
+		var diff: Vector2 = _walk_target - _player_pos
+		if diff.length() <= 6.0:
+			_walking_to_target = false
+			local_square_bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + local_square_bomber.get_facing_dir())
+			if not _pending_spot_id.is_empty():
+				var spot_id: String = _pending_spot_id
+				_pending_spot_id = ""
+				if spot_id == "portal_room":
+					square_quick_join_requested.emit()
+				else:
+					local_square_bomber.begin_interaction(_npc_spot_index(spot_id))
+					square_npc_interacted.emit(spot_id)
+		else:
+			var tdir: int = (
+				(GOBomberBase.DIR_LEFT if diff.x < 0.0 else GOBomberBase.DIR_RIGHT)
+				if absf(diff.x) >= absf(diff.y)
+				else (GOBomberBase.DIR_UP if diff.y < 0.0 else GOBomberBase.DIR_DOWN)
+			)
+			var wstate2: int = GOBomber.STATE_WALK_BASE + tdir
+			if local_square_bomber.state != wstate2:
+				local_square_bomber.set_state_and_reset(wstate2)
+	else:
+		var fdir: int = local_square_bomber.get_facing_dir()
+		if local_square_bomber.state >= GOBomber.STATE_WALK_BASE and local_square_bomber.state <= GOBomber.STATE_WALK_BASE + 3:
+			local_square_bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + fdir)
+
+	local_square_bomber.square_step_logic()
+	local_square_bomber.update_chat_bubble(int(Time.get_ticks_msec()) + 1)
+	local_square_bomber.update_lobby_idle(delta_ms)
+	if local_square_fx != null:
+		local_square_fx.update(delta_ms)
+
+	# Keep bomber inside walkable plaza bounds
+	var cx: int = clampi(local_square_bomber.pos_x, 175, 760)
+	var cy: int = clampi(local_square_bomber.pos_y, 130, 500)
+	if cx != local_square_bomber.pos_x or cy != local_square_bomber.pos_y:
+		local_square_bomber.set_pos(cx, cy)
+	_player_pos = Vector2(float(local_square_bomber.pos_x), float(local_square_bomber.pos_y))
+
+
+func _npc_spot_index(spot_id: String) -> int:
+	for i in range(_npc_spots.size()):
+		if str(_npc_spots[i].get("id", "")) == spot_id:
+			return i
+	return -1
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.position.x > 165.0 and mb.position.y < 520.0:
+				_walk_target = Vector2(clampf(mb.position.x, 175.0, 760.0), clampf(mb.position.y, 130.0, 500.0))
+				_walking_to_target = true
+				_pending_spot_id = ""
+				if local_square_bomber != null:
+					local_square_bomber.end_interaction()
 
 
 func _sync_panel_styles() -> void:
@@ -140,13 +279,11 @@ func _build_ui() -> void:
 		b.click_sound_wave = "Bt_c_Pop"
 		b.bind_sprite(null, [], Vector2.ZERO, str(spot.get("label", "")), Vector2(124.0, 30.0), "blue", false)
 		b.pressed.connect(func() -> void:
-			_player_pos = spot.get("pos", Vector2(400.0, 320.0)) as Vector2
-			if _player_avatar != null:
-				_player_avatar.position = _player_pos - Vector2(32.0, 52.0)
-			if sid == "portal_room":
-				square_quick_join_requested.emit()
-			else:
-				square_npc_interacted.emit(sid)
+			_walk_target = spot.get("pos", Vector2(400.0, 320.0)) as Vector2
+			_walking_to_target = true
+			_pending_spot_id = sid
+			if local_square_bomber != null:
+				local_square_bomber.begin_interaction(_npc_spot_index(sid))
 			queue_redraw()
 		)
 		_spot_buttons.append(b)
@@ -158,9 +295,14 @@ func _build_ui() -> void:
 	_btn_back.pressed.connect(func() -> void: back_to_lobby_requested.emit())
 	lvb.add_child(_btn_back)
 
-	# Player avatar walking in square
+	# Live GOLobbySquareBomber rendered via GOBomberView + CAAvatarRenderer fallback
+	_player_bomber_view = GOBomberView.new()
+	_player_bomber_view.z_index = 4
+	add_child(_player_bomber_view)
+
 	_player_avatar = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_GAME, Vector2(64.0, 72.0))
 	_player_avatar.position = _player_pos - Vector2(32.0, 52.0)
+	_player_avatar.visible = false
 	add_child(_player_avatar)
 
 	# Top-right MiniMap (CLobbySquareMiniMap)
@@ -223,5 +365,5 @@ func _draw() -> void:
 		var col: Color = spot.get("color", Color.WHITE) as Color
 		draw_circle(p, 22.0, col)
 		draw_arc(p, 22.0, 0.0, TAU, 24, Color(0.06, 0.14, 0.30), 2.5)
-	if _player_avatar == null or not _player_avatar.visible:
+	if (_player_bomber_view == null or not _player_bomber_view.visible) and (_player_avatar == null or not _player_avatar.visible):
 		draw_circle(_player_pos, 10.0, Color(1.0, 0.92, 0.24))

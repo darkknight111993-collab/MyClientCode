@@ -14,8 +14,8 @@ var target_tile_y: int = 0
 
 
 # @orig_method: 0x0074A690 CGOHedgehogBomber::CGOHedgehogBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	hedgehog_state = 0
 	spike_count = 0
 	spike_charge_ms = 0
@@ -48,3 +48,16 @@ func update_hedgehog(delta_ms: int) -> void:
 		spike_cooldown_ms = maxi(spike_cooldown_ms - delta_ms, 0)
 		if spike_cooldown_ms == 0:
 			hedgehog_state = 0
+
+
+func step_anim() -> int:
+	update_hedgehog(GameObject.TICK_MS)
+	return super.step_anim()
+
+
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "hedgehog",
+		"hedgehog_state": hedgehog_state,
+		"spike_count": spike_count,
+	}

@@ -11,8 +11,8 @@ var tutorial_completed: bool = false
 
 
 # @orig_method: 0x0079C1CF CGOTutorialBomber::CGOTutorialBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	tutorial_step_state = 0
 	tutorial_timers_ms = [-1, -1, -1]
 	tutorial_completed = false
@@ -39,3 +39,15 @@ func update_tutorial_timers(delta_ms: int) -> void:
 	for i: int in range(tutorial_timers_ms.size()):
 		if tutorial_timers_ms[i] > 0:
 			tutorial_timers_ms[i] = maxi(tutorial_timers_ms[i] - delta_ms, 0)
+
+
+func step_anim() -> int:
+	update_tutorial_timers(GameObject.TICK_MS)
+	return super.step_anim()
+
+
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "practice",
+		"tutorial_step": tutorial_step_state,
+	}

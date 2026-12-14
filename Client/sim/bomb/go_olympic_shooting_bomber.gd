@@ -10,8 +10,8 @@ var shooting_cooldown_ms: int = 0
 
 
 # @orig_method: 0x0048B559 CGOOlympicShootingBomber::CGOOlympicShootingBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	game_mode = GameplayEnums.EGameMode.MODE_OLYMPIC
 	shooting_score = 0
 	shooting_ammo = 0

@@ -10,8 +10,8 @@ var hero_skill_gauge: int = 0
 
 
 # @orig_method: 0x0041E579 CGOCAHeroGameBomber::CGOCAHeroGameBomber
-func _init(p_controller_state: int = 0) -> void:
-	super._init(p_controller_state)
+func _init(p_controller_state: int = 0, p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_controller_state, p_stage, p_ctx)
 	game_mode = GameplayEnums.EGameMode.MODE_CA_HERO
 	ai_think_interval = HERO_AI_THINK_INTERVAL
 	hero_id = 0
@@ -33,3 +33,17 @@ func consume_hero_gauge() -> bool:
 		return false
 	hero_skill_gauge = 0
 	return true
+
+
+func step_anim() -> int:
+	tick_ai(GameObject.TICK_MS)
+	return super.step_anim()
+
+
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "ca_hero",
+		"hero_active": true,
+		"hero_id": hero_id,
+		"hero_skill_gauge": hero_skill_gauge,
+	}

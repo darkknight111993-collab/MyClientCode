@@ -41,18 +41,72 @@ func load_all() -> void:
 
 	# Priority order: fx (main) -> charte -> fxasset -> emote/*
 	_load_table_file("main", ASSETS_ROOT + "/fx/ObjectTable/ObjectTable/objecttable.json")
+	if not _has_main_table_entries():
+		_load_name_table_xml(ASSETS_ROOT + "/fx/ObjectTable/NameTable/data.xml")
 	for group in ["charte", "fxasset", "emote"]:
-		var ot_root: String = ASSETS_ROOT + "/" + group + "/ObjectTable"
-		var dir := DirAccess.open(ot_root)
+		var ot_root: String = ASSETS_ROOT + "/" + group
+		var ot_dir_path: String = ot_root + "/ObjectTable"
+		var dir := DirAccess.open(ot_dir_path)
 		if dir == null:
 			continue
 		var subdirs: PackedStringArray = dir.get_directories()
 		subdirs.sort()
 		for sub in subdirs:
-			var json_path: String = ot_root + "/" + sub + "/objecttable.json"
+			var json_path: String = ot_dir_path + "/" + sub + "/objecttable.json"
 			if FileAccess.file_exists(json_path):
 				_load_table_file(group + "/" + sub, json_path)
 	_load_item_attr_file(ASSETS_ROOT + "/fx/Attr/ItemAttr/item_attr.json")
+
+
+func _has_main_table_entries() -> bool:
+	for k in _by_table_id.keys():
+		if str(k).begins_with("main:"):
+			return true
+	return false
+
+
+func _load_name_table_xml(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		return
+	var xml_text: String = FileAccess.get_file_as_string(path)
+	if xml_text.is_empty():
+		return
+	var oid: int = 10000
+	var pos: int = 0
+	while true:
+		var marker_idx: int = xml_text.find("name=\"", pos)
+		if marker_idx < 0:
+			break
+		var start_i: int = marker_idx + 6
+		var end_i: int = xml_text.find("\"", start_i)
+		if end_i < 0:
+			break
+		pos = end_i + 1
+		var obj_name: String = xml_text.substr(start_i, end_i - start_i).strip_edges()
+		if obj_name.is_empty():
+			continue
+		var key: String = _table_key("main", oid)
+		if not _by_name.has(obj_name):
+			var spr_meta: Dictionary = _get_sprite_meta(obj_name)
+			var norm_frames: Array = []
+			if not spr_meta.is_empty():
+				var raw_frames: Variant = spr_meta.get("frames", [])
+				if raw_frames is Array:
+					var fcount: int = (raw_frames as Array).size()
+					var delays: Array[int] = get_sprite_frame_delays_ticks(obj_name, fcount)
+					for fi in range(fcount):
+						norm_frames.append({"index": fi, "delay": delays[fi] if fi < delays.size() else 3})
+			if not norm_frames.is_empty():
+				var entry: Dictionary = {
+					"table": "main",
+					"id": oid,
+					"name": obj_name,
+					"states": [{"state": "Default", "sprite": obj_name, "frames": norm_frames}],
+				}
+				_by_table_id[key] = entry
+				_by_name[obj_name] = entry
+				_index_state_delays(entry)
+		oid += 1
 
 
 func _load_item_attr_file(path: String) -> void:
@@ -334,7 +388,17 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 		"Character/%s-WalkingDown_ALayerStatic" % ccode,
 		"Character/%s-Blink_ALayerStatic" % ccode,
 		"Character/%s-Portrait_ALayerStatic" % ccode,
+		"Character/%s-AttackB_Down_%s" % [ccode, layer_suffix],
+		"Character/%s-AttackB_Down_ALayerStatic" % ccode,
+		"Character/%s-AttackLayerStatic" % ccode,
+		"Character/%s-BeforeAttackB_ALayerStatic" % ccode,
+		"Character/%s-BeforeAttack_ALayerStatic" % ccode,
 	]
+	if _manifest_indexer != null:
+		var manifest_hits: Array[String] = _manifest_indexer.get_entries_matching_prefix("fx", "Character/%s-" % ccode)
+		for mhit: String in manifest_hits:
+			if not probe_candidates.has(mhit):
+				probe_candidates.append(mhit)
 	var fallback_state: Dictionary = {}
 	for cand in probe_candidates:
 		fallback_state = _build_synth_state("Default", cand, false)
@@ -465,21 +529,25 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 func get_by_name(obj_name: String) -> Dictionary:
 	if _by_name.has(obj_name):
 		return _by_name[obj_name]
-	var char_synth: Dictionary = _try_synthesize_character_states(obj_name)
+	var clean_name: String = _strip_archive_prefix(obj_name)
+	var char_synth: Dictionary = _try_synthesize_character_states(clean_name)
 	if not char_synth.is_empty():
 		_by_name[obj_name] = char_synth
 		return char_synth
-	var alias_rel: String = str(DIRECT_SPRITE_ALIASES.get(obj_name, ""))
-	var spr_rel: String = alias_rel if not alias_rel.is_empty() else str(_item_code_to_sprite.get(obj_name, obj_name))
+	var alias_rel: String = str(DIRECT_SPRITE_ALIASES.get(clean_name, DIRECT_SPRITE_ALIASES.get(obj_name, "")))
+	var spr_rel: String = alias_rel if not alias_rel.is_empty() else str(_item_code_to_sprite.get(obj_name, _item_code_to_sprite.get(clean_name, obj_name)))
 	if not spr_rel.is_empty():
 		if _by_name.has(spr_rel):
 			return _by_name[spr_rel]
 		var spr_meta: Dictionary = _get_sprite_meta(spr_rel)
 		if spr_meta.is_empty() and _manifest_indexer != null:
-			var pref_hit: String = resolve_manifest_prefix_sprite(spr_rel, "fx")
-			if not pref_hit.is_empty():
-				spr_rel = pref_hit
-				spr_meta = _get_sprite_meta(spr_rel)
+			for arch_cand: String in TABLE_GROUPS:
+				var pref_hit: String = resolve_manifest_prefix_sprite(_strip_archive_prefix(spr_rel), arch_cand)
+				if not pref_hit.is_empty():
+					spr_rel = pref_hit
+					spr_meta = _get_sprite_meta(spr_rel)
+					if not spr_meta.is_empty():
+						break
 		if not spr_meta.is_empty():
 			var raw_frames: Variant = spr_meta.get("frames", [])
 			var norm_frames: Array = []
@@ -608,16 +676,46 @@ func _load_sprite_frame(sprite_rel: String, frame_idx: int) -> Dictionary:
 	return result
 
 
+static func _strip_archive_prefix(rel_path: String) -> String:
+	var clean_rel: String = rel_path.replace("\\", "/").strip_edges()
+	while clean_rel.begins_with("/"):
+		clean_rel = clean_rel.substr(1)
+	for grp: String in TABLE_GROUPS:
+		var pfx: String = grp + "/"
+		if clean_rel.to_lower().begins_with(pfx):
+			return clean_rel.substr(pfx.length())
+	return clean_rel
+
+
 func _get_sprite_meta(sprite_rel: String) -> Dictionary:
 	if _sprite_cache.has(sprite_rel):
 		return _sprite_cache[sprite_rel]
-	var clean_rel: String = sprite_rel.replace("\\", "/").strip_edges()
-	while clean_rel.begins_with("/"):
-		clean_rel = clean_rel.substr(1)
+	var clean_raw: String = sprite_rel.replace("\\", "/").strip_edges()
+	while clean_raw.begins_with("/"):
+		clean_raw = clean_raw.substr(1)
+	var explicit_group: String = ""
+	for grp: String in TABLE_GROUPS:
+		var pfx: String = grp + "/"
+		if clean_raw.to_lower().begins_with(pfx):
+			explicit_group = grp
+			clean_raw = clean_raw.substr(pfx.length())
+			break
+	if not explicit_group.is_empty():
+		var ex_root: String = ASSETS_ROOT + "/" + explicit_group
+		var ex_path: String = _resolve_case_insensitive_path(ex_root, clean_raw)
+		if not ex_path.is_empty():
+			var loaded_ex: Dictionary = _try_load_sprite_dir(ex_path)
+			if not loaded_ex.is_empty():
+				_sprite_cache[sprite_rel] = loaded_ex
+				return loaded_ex
+			var standalone_ex: Dictionary = _try_load_standalone_image(ex_path)
+			if not standalone_ex.is_empty():
+				_sprite_cache[sprite_rel] = standalone_ex
+				return standalone_ex
 	for group in TABLE_GROUPS:
 		var group_root: String = ASSETS_ROOT + "/" + group
 		# Always resolve exact disk casing first to avoid Windows Godot Case Mismatch warnings
-		var exact_path: String = _resolve_case_insensitive_path(group_root, clean_rel)
+		var exact_path: String = _resolve_case_insensitive_path(group_root, clean_raw)
 		if not exact_path.is_empty():
 			var loaded: Dictionary = _try_load_sprite_dir(exact_path)
 			if not loaded.is_empty():

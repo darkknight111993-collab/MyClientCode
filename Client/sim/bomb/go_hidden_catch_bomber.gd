@@ -39,10 +39,16 @@ func step_anim() -> int:
 	return super.step_anim()
 
 
+func get_mode_render_extras() -> Dictionary:
+	var has_pt: bool = point_effect != null and point_effect.is_valid
+	return {
+		"mode_kind": "hidden_catch",
+		"point_effect_visible": has_pt,
+		"point_effect_template": GOHiddenCatchBombPointEffect.MANIFEST_EFFECT_PATH if has_pt else "",
+		"point_effect_pos": point_effect.get_pos() if point_effect != null else Vector2i.ZERO,
+	}
+
+
 # @orig_method: 0x0048A532 CGOHiddenCatchBomber::Render
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
-	var rs: Dictionary = super.get_render_state(elapsed_ms)
-	rs["point_effect_visible"] = point_effect != null and point_effect.is_valid
-	if point_effect != null:
-		rs["point_effect_pos"] = point_effect.get_pos()
-	return rs
+	return super.get_render_state(elapsed_ms)

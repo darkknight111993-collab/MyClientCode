@@ -208,10 +208,16 @@ func get_roulette_render_state() -> Dictionary:
 	}
 
 
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "timebomb",
+		"has_timebomb": tb_phase != PHASE_NONE,
+		"tb_phase": tb_phase,
+		"indicator": get_indicator_render_state(),
+		"roulette": get_roulette_render_state(),
+	}
+
+
 # @orig_method: 0x0074E059 CGOTimebombBomber::Render
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
-	var rs: Dictionary = super.get_render_state(elapsed_ms)
-	rs["tb_phase"] = tb_phase
-	rs["indicator"] = get_indicator_render_state()
-	rs["roulette"] = get_roulette_render_state()
-	return rs
+	return super.get_render_state(elapsed_ms)

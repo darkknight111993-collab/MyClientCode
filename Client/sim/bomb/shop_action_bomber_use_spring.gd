@@ -21,6 +21,8 @@ func execute(delta_ms: int) -> bool:
 	var _dt: int = delta_ms
 	if bomber != null:
 		bomber.preview_state = GameplayEnums.EBomberState.BOMBER_WALK
+		bomber.start_mount_hop(14)
+		bomber.play_action_state(GOBomber.STATE_JUMP_BASE + GOBomberBase.DIR_DOWN, 14)
 		bomber.emitted_sounds.append(AssetEnums.ESoundId.SOUND_SPRING)
 	is_completed = true
 	return true

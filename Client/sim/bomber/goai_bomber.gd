@@ -84,6 +84,14 @@ func send_emote_packet(
 	return true
 
 
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "ai_battle",
+		"is_ai_bomber": true,
+		"fade_alpha": fade_alpha,
+	}
+
+
 # @orig_method: 0x00786614 CGOAIBattleBomber::Draw
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 	var rs: Dictionary = super.get_render_state(elapsed_ms)

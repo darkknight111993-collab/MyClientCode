@@ -404,6 +404,27 @@ static func _normalize_manifest_base(folder: String, rel: String) -> String:
 		if us2 > 2:
 			return "Ship/" + sf.substr(0, us2)
 		return s
+	if folder == "MotionBlur":
+		var low_mb: String = s.to_lower()
+		if low_mb.begins_with("motionblur/rainbowblur"):
+			return "MotionBlur/RainbowBlur"
+		if low_mb.begins_with("motionblur/stripeblur"):
+			return "MotionBlur/StripeBlur"
+		if low_mb.begins_with("motionblur/blur_footprint1"):
+			return "MotionBlur/Blur_FootPrint1"
+		if low_mb.begins_with("motionblur/blur_footprint2"):
+			return "MotionBlur/Blur_FootPrint2"
+		if low_mb.begins_with("motionblur/blur_shiningstar"):
+			return "MotionBlur/Blur_ShiningStar"
+		for d_suf: String in ["_Left", "_Up", "_Right", "_Down"]:
+			if s.ends_with(d_suf):
+				s = s.substr(0, s.length() - d_suf.length())
+				break
+		if s.length() >= 3:
+			var tail2: String = s.substr(s.length() - 2)
+			if tail2 == "01" or tail2 == "02" or tail2 == "03":
+				s = s.substr(0, s.length() - 2)
+		return s
 	return s
 
 

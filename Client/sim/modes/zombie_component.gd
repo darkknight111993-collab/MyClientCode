@@ -31,8 +31,12 @@ func init_mode(bombers: Array[GOBomber], seed_slot: int = 1) -> void:
 			st.empower_host(b)
 			states_by_slot[b.player_slot] = st
 			seed_fx.trigger_at(b.player_slot, b.pos_x, b.pos_y, 35)
+			if b is GOZombieBomber:
+				(b as GOZombieBomber).set_role_state(ZombieBomberState.ROLE_SEED_ZOMBIE)
 		else:
 			states_by_slot[b.player_slot] = ZombieState.new(b.player_slot, ZombieState.ROLE_HUMAN)
+			if b is GOZombieBomber:
+				(b as GOZombieBomber).set_role_state(ZombieBomberState.ROLE_HUMAN)
 	_refresh_counts(bombers)
 
 
@@ -47,6 +51,8 @@ func infect_slot(victim: GOBomber, attacker_slot: int = -1) -> bool:
 	var st: ZombieState = ZombieState.new(victim.player_slot, ZombieState.ROLE_ZOMBIE)
 	st.apply_to_bomber(victim)
 	states_by_slot[victim.player_slot] = st
+	if victim is GOZombieBomber:
+		(victim as GOZombieBomber).set_role_state(ZombieBomberState.ROLE_ZOMBIE)
 	var atk: ZombieState = states_by_slot.get(attacker_slot, null) as ZombieState
 	if atk != null:
 		atk.infections_caused += 1

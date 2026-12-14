@@ -67,9 +67,19 @@ var _btn_pet: CACtrlButton = null
 var _btn_back: CACtrlButton = null
 var _btn_reset: CACtrlButton = null
 
+var shop_stage_sim: ShopStageNew = null
+var _preview_bomber_view: GOBomberView = null
+var _preview_bomb_drawer: Node2D = null
+var _preview_sim_accum: float = 0.0
+var _btn_act_bomb: CACtrlButton = null
+var _btn_act_bubble: CACtrlButton = null
+var _btn_act_shield: CACtrlButton = null
+var _btn_act_spring: CACtrlButton = null
+
 
 func _init() -> void:
 	super._init("ShopStage")
+	shop_stage_sim = ShopStageNew.new()
 	_build_ui()
 	command_received.connect(_on_command)
 
@@ -103,10 +113,105 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 		ctx.ensure_manifest_and_events_loaded()
 		ctx.ensure_shop_catalog_loaded()
 		ctx.hydrate_manifest_catalog()
+		var base_ld: Dictionary = ctx.get_active_cosmetic_loadout()
 		if _preview_avatar != null:
-			_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
+			_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, base_ld)
+		_bind_shop_preview_bomber(ctx.selected_character_id, base_ld)
 	refresh_balances()
 	rebuild_catalog_view()
+
+
+func _bind_shop_preview_bomber(char_id: int, loadout: Dictionary) -> void:
+	if shop_stage_sim == null or shop_stage_sim.play_wnd == null:
+		return
+	var pw: ShopPlayWnd = shop_stage_sim.play_wnd
+	pw.start_preview()
+	var pb: GOShopBomber = pw.preview_bomber
+	if pb == null:
+		return
+	pb.char_id = char_id
+	pb.set_valid(true)
+	pb.set_pos(0, 0)
+	pb.apply_cosmetic_loadout(loadout)
+	var db: CatalogDB = img_lib.catalog if img_lib != null else null
+	if db != null:
+		db.bind_game_object(pb, CharacterCatalog.get_template_name(char_id))
+	pb.set_state_and_reset(GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN)
+	if _preview_bomber_view != null:
+		_preview_bomber_view.bind_bomber(pb, db)
+		_preview_bomber_view.sync_from_sim(0)
+
+
+func _process(delta: float) -> void:
+	if not visible or shop_stage_sim == null or shop_stage_sim.play_wnd == null:
+		return
+	_preview_sim_accum += delta * 1000.0
+	var stepped: bool = false
+	while _preview_sim_accum >= 30.0:
+		_preview_sim_accum -= 30.0
+		shop_stage_sim.play_wnd.update(30)
+		stepped = true
+	if stepped and _preview_bomber_view != null:
+		_preview_bomber_view.sync_from_sim(int(_preview_sim_accum))
+		if _preview_bomb_drawer != null:
+			_preview_bomb_drawer.queue_redraw()
+
+
+func _draw_shop_preview_bombs() -> void:
+	if _preview_bomb_drawer == null or shop_stage_sim == null or shop_stage_sim.play_wnd == null:
+		return
+	var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+	if pb == null or pb.placed_bombs.is_empty():
+		return
+	var db: CatalogDB = img_lib.catalog if img_lib != null else null
+	var bomb_tpl: String = "Bomb/BasicBomb"
+	if pb.bomb_deco_id > 0:
+		bomb_tpl = BombDecoMan.format_bomb_deco_path(pb.bomb_deco_id)
+	for bi: Dictionary in pb.placed_bombs:
+		var tpos: Vector2i = bi.get("tile", Vector2i.ZERO) as Vector2i
+		var draw_p := Vector2(float(tpos.x) * 32.0, float(tpos.y) * 16.0)
+		var drew: bool = false
+		if db != null:
+			var f_idx: int = int(pb.anim_tick / 6) % maxi(1, db.get_sprite_frame_count(bomb_tpl))
+			var vis: Dictionary = db.get_sprite_frame_direct(bomb_tpl, f_idx)
+			var tex: Texture2D = vis.get("texture", null) as Texture2D
+			if tex != null:
+				_preview_bomb_drawer.draw_texture(tex, draw_p - tex.get_size() * 0.5, Color.WHITE)
+				drew = true
+		if not drew:
+			_preview_bomb_drawer.draw_circle(draw_p, 11.0, Color(0.18, 0.62, 0.98, 0.94))
+			_preview_bomb_drawer.draw_arc(draw_p, 11.5, 0.0, TAU, 18, Color(0.90, 0.98, 1.0), 1.6)
+
+
+func _trigger_shop_preview_action(act_key: String) -> void:
+	if shop_stage_sim == null or shop_stage_sim.play_wnd == null or shop_stage_sim.play_wnd.preview_bomber == null:
+		return
+	var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+	match act_key:
+		"bomb":
+			pb.enqueue_action(ShopActionBomberUseNormalItem.new(pb, shop_stage_sim.context, AssetEnums.EItemCode.ITEM_BOMB))
+			pb.enqueue_action(ShopActionSetBomb.new(pb, Vector2i(-1, 0), 2))
+			if _status_lbl != null:
+				_status_lbl.text = "Thử nghiệm: Đặt bóng nước."
+		"bubble":
+			if pb.is_trapped_in_bubble:
+				pb.enqueue_action(ShopActionBomberRelease.new(pb))
+				if _status_lbl != null:
+					_status_lbl.text = "Thử nghiệm: Dùng Kim giải thoát!"
+			else:
+				pb.enqueue_action(ShopActionBomberLocked.new(pb))
+				if _status_lbl != null:
+					_status_lbl.text = "Thử nghiệm: Bị nhốt trong bóng nước."
+		"shield":
+			pb.enqueue_action(ShopActionBomberUseSpecialItem.new(pb, shop_stage_sim.context, AssetEnums.EItemCode.ITEM_SHIELD))
+			pb.enqueue_action(ShopActionBomberUseShield.new(pb))
+			if _status_lbl != null:
+				_status_lbl.text = "Thử nghiệm: Kích hoạt Khiên bảo vệ."
+		"spring":
+			pb.enqueue_action(ShopActionBomberUseSpring.new(pb, Vector2i(1, 0), GameplayEnums.EDirection.DIR_DOWN))
+			pb.enqueue_action(ShopActionBomberUseScanner.new(pb))
+			if _status_lbl != null:
+				_status_lbl.text = "Thử nghiệm: Nhảy Lò Xo & Quét Radar."
 
 
 func _sync_panel_transparency() -> void:
@@ -287,13 +392,31 @@ func _select_shop_item(si: ShopItem) -> void:
 			maxi(1, si.stack_count),
 			si.get_compat_label(),
 		]
-	if _preview_avatar != null and ctx != null:
+	if ctx != null:
 		var preview_ld: Dictionary = CosmeticRegistry.apply_preview_item_to_loadout(
 			ctx.get_active_cosmetic_loadout(),
 			si.item_id,
 			ctx.selected_character_id
 		)
-		_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, preview_ld)
+		if _preview_avatar != null:
+			_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, preview_ld)
+		if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
+			var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+			pb.apply_cosmetic_loadout(preview_ld)
+			var code_low: String = si.item_code.to_lower()
+			if si.equip_slot == CosmeticRegistry.SLOT_BOMB:
+				pb.enqueue_action(ShopActionSetBomb.new(pb, Vector2i(-1, 0), 2))
+			elif si.equip_slot == CosmeticRegistry.SLOT_MOTION_BLUR:
+				pb.preview_state = GameplayEnums.EBomberState.BOMBER_WALK
+			elif "shield" in code_low:
+				pb.enqueue_action(ShopActionBomberUseShield.new(pb))
+			elif "needle" in code_low:
+				pb.enqueue_action(ShopActionBomberLocked.new(pb))
+				pb.enqueue_action(ShopActionBomberRelease.new(pb))
+			elif "spring" in code_low:
+				pb.enqueue_action(ShopActionBomberUseSpring.new(pb, Vector2i(1, 0), GameplayEnums.EDirection.DIR_DOWN))
+			elif "scanner" in code_low:
+				pb.enqueue_action(ShopActionBomberUseScanner.new(pb))
 	if ctx != null and si.equip_slot == CosmeticRegistry.SLOT_FLAG:
 		ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(si.item_id), ctx.selected_character_id, true)
 	if _status_lbl != null:
@@ -430,15 +553,54 @@ func _build_ui() -> void:
 	rvb.add_child(prev_title)
 
 	_av_frame = PanelContainer.new()
-	_av_frame.custom_minimum_size = Vector2(240.0, 174.0)
+	_av_frame.custom_minimum_size = Vector2(240.0, 152.0)
 	CAOrigUI.style_inner_panel(_av_frame)
 	rvb.add_child(_av_frame)
 
-	var av_center := CenterContainer.new()
-	_av_frame.add_child(av_center)
+	var av_hbox := HBoxContainer.new()
+	av_hbox.add_theme_constant_override("separation", 6)
+	_av_frame.add_child(av_hbox)
 
-	_preview_avatar = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(132.0, 162.0))
-	av_center.add_child(_preview_avatar)
+	_preview_avatar = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(118.0, 142.0))
+	av_hbox.add_child(_preview_avatar)
+
+	var stage_box := Control.new()
+	stage_box.custom_minimum_size = Vector2(104.0, 142.0)
+	stage_box.clip_contents = true
+	av_hbox.add_child(stage_box)
+
+	_preview_bomb_drawer = Node2D.new()
+	_preview_bomb_drawer.position = Vector2(52.0, 98.0)
+	_preview_bomb_drawer.draw.connect(_draw_shop_preview_bombs)
+	stage_box.add_child(_preview_bomb_drawer)
+
+	_preview_bomber_view = GOBomberView.new()
+	_preview_bomber_view.position = Vector2(32.0, 114.0)
+	stage_box.add_child(_preview_bomber_view)
+
+	var act_row := HBoxContainer.new()
+	act_row.add_theme_constant_override("separation", 4)
+	rvb.add_child(act_row)
+
+	_btn_act_bomb = CACtrlButton.new(0, Vector2.ZERO)
+	_btn_act_bomb.bind_sprite(null, [], Vector2.ZERO, "Đặt bóng", Vector2(58.0, 22.0), "blue", false)
+	_btn_act_bomb.pressed.connect(func() -> void: _trigger_shop_preview_action("bomb"))
+	act_row.add_child(_btn_act_bomb)
+
+	_btn_act_bubble = CACtrlButton.new(0, Vector2.ZERO)
+	_btn_act_bubble.bind_sprite(null, [], Vector2.ZERO, "Nhốt/Kim", Vector2(58.0, 22.0), "blue", false)
+	_btn_act_bubble.pressed.connect(func() -> void: _trigger_shop_preview_action("bubble"))
+	act_row.add_child(_btn_act_bubble)
+
+	_btn_act_shield = CACtrlButton.new(0, Vector2.ZERO)
+	_btn_act_shield.bind_sprite(null, [], Vector2.ZERO, "Khiên", Vector2(54.0, 22.0), "green", false)
+	_btn_act_shield.pressed.connect(func() -> void: _trigger_shop_preview_action("shield"))
+	act_row.add_child(_btn_act_shield)
+
+	_btn_act_spring = CACtrlButton.new(0, Vector2.ZERO)
+	_btn_act_spring.bind_sprite(null, [], Vector2.ZERO, "Nhảy/Quét", Vector2(62.0, 22.0), "gold", false)
+	_btn_act_spring.pressed.connect(func() -> void: _trigger_shop_preview_action("spring"))
+	act_row.add_child(_btn_act_spring)
 
 	var bal_row := HBoxContainer.new()
 	bal_row.add_theme_constant_override("separation", 6)
@@ -565,8 +727,13 @@ func _on_command(cid: int) -> void:
 			preview_cosmetic_name = "Mặc định"
 			if _preview_item_img != null:
 				_preview_item_img.bind_image(null)
-			if _preview_avatar != null and ctx != null:
-				_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
+			if ctx != null:
+				var base_ld: Dictionary = ctx.get_active_cosmetic_loadout()
+				if _preview_avatar != null:
+					_preview_avatar.bind_context(img_lib, null, ctx.selected_character_id, base_ld)
+				if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
+					shop_stage_sim.play_wnd.preview_bomber.reset_preview()
+					shop_stage_sim.play_wnd.preview_bomber.apply_cosmetic_loadout(base_ld)
 			if _preview_info_lbl != null:
 				_preview_info_lbl.text = "Đã đặt lại trang phục mặc định."
 			_render_grid_page()

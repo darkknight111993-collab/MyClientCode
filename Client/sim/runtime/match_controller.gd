@@ -137,6 +137,8 @@ var _last_gold_flag_holder_slots: Dictionary = {}
 var survival_component: SurvivalComponent = SurvivalComponent.new()
 var hedgehog_component: HedgehogComponent = HedgehogComponent.new()
 var confused_fight_component: ConfusedFightComponent = ConfusedFightComponent.new()
+var timebomb_component: TimebombComponent = TimebombComponent.new()
+var _timebomb_active: bool = false
 var local_skill_char: SkillCharacter = SkillCharacter.new(0, 0)
 var local_pet: GOPet = null
 var local_pet_ai: PetAIFollowOwner = null
@@ -250,6 +252,8 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	survival_component = SurvivalComponent.new()
 	hedgehog_component = HedgehogComponent.new()
 	confused_fight_component = ConfusedFightComponent.new()
+	timebomb_component = TimebombComponent.new()
+	_timebomb_active = false
 	local_skill_char = SkillCharacter.new(ctx.selected_character_id, 0)
 	local_skill_char.skill_addon.equip_skill(RPGSkillDodge.new())
 	local_skill_char.skill_addon.equip_skill(RPGSkillDefenseUp.new())
@@ -434,7 +438,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		var is_local_p2: bool = is_2p and slot == 1
 		var is_ai_slot: bool = (slot > 0) and (not is_local_p2)
 
-		var b: GOBomber = GOBomber.new(game_stage)
+		var b: GOBomber = create_bomber_for_mode(ctx.selected_game_mode, game_stage, is_ai_slot, slot)
 		b.reset_attrs()
 		b.player_slot = slot
 		if layout == PrepareStage.LAYOUT_PVE_4:
@@ -1648,6 +1652,26 @@ func _apply_blast_to_bombers(col: int, row: int) -> void:
 			if b.is_mounted_ship:
 				dismount_ship(i)
 				continue
+			if iam_boss_component.enabled and i == iam_boss_component.boss_slot:
+				b.invuln_timer = 20
+				var boss_dead: bool = iam_boss_component.damage_boss(1)
+				_spawn_simple_fx(b.pos_x, b.pos_y, "IamBoss/B01-Effect-Transform" if not boss_dead else "Effect/BubbleEffect", 18)
+				if boss_dead:
+					_kill_bomber(i)
+				continue
+			if snowball_component.enabled and (b is GOSnowBallBomber or b is GOSnowBearBomber):
+				var dmg_team: int = GameplayEnums.ETeamColor.TEAM_BLUE if b.team_color == GameplayEnums.ETeamColor.TEAM_RED else GameplayEnums.ETeamColor.TEAM_RED
+				var snow_dead: bool = true
+				if b is GOSnowBearBomber:
+					snow_dead = (b as GOSnowBearBomber).apply_bear_damage(75)
+				elif b is GOSnowBallBomber:
+					snow_dead = (b as GOSnowBallBomber).on_snowball_hit(50)
+				var sb_res: int = snowball_component.record_hit(dmg_team, b.pos_x, b.pos_y, 1)
+				if sb_res >= 0:
+					_finish_special_mode_match(sb_res, "snowball_target")
+				if not snow_dead:
+					b.invuln_timer = 18
+					continue
 			_trap_bomber_in_bubble(i)
 	for cb: GOCloneBomber in clone_bombers:
 		if cb != null and cb.is_valid:
@@ -3104,10 +3128,26 @@ func _init_special_mode() -> void:
 		GameplayEnums.EGameMode.MODE_IAM_BOSS:
 			iam_boss_component.init_mode(bombers, 1 if bombers.size() > 1 else 0, 10)
 			_sync_special_mode_character_forms()
+			if iam_boss_component.boss_slot >= 0 and iam_boss_component.boss_slot < bombers.size():
+				var boss_b: GOBomber = bombers[iam_boss_component.boss_slot]
+				_spawn_simple_fx(boss_b.pos_x, boss_b.pos_y, "IamBoss/B01-Effect-Transform", 24)
 		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
 			snowball_component.enabled = true
 		GameplayEnums.EGameMode.MODE_CAPTAIN:
-			captain_component.assign_captains(0, 1 if bombers.size() > 1 else 0)
+			var blue_cap: int = 1 if bombers.size() > 1 else 0
+			captain_component.assign_captains(0, blue_cap)
+			for b_cap: GOBomber in bombers:
+				if b_cap is GOCaptainBomber:
+					var cap_obj: GOCaptainBomber = b_cap as GOCaptainBomber
+					cap_obj.is_captain = (cap_obj.player_slot == captain_component.red_captain_slot or cap_obj.player_slot == captain_component.blue_captain_slot)
+					cap_obj.crown_effect_visible = cap_obj.is_captain
+		GameplayEnums.EGameMode.MODE_TIME_BOMB:
+			_timebomb_active = true
+			timebomb_component = TimebombComponent.new()
+			timebomb_component.local_slot = 0
+			for slot_idx in range(bombers.size()):
+				timebomb_component.register_bomber(slot_idx, bombers[slot_idx])
+			timebomb_component.set_state(TimebombState.STATE_DETERMINING, game_context.get_remaining_ms())
 		GameplayEnums.EGameMode.MODE_GOLD_FLAG:
 			gold_flag_component.init_flag(Vector2i(mid_c, mid_r))
 		GameplayEnums.EGameMode.MODE_SURVIVAL:
@@ -3235,9 +3275,99 @@ func _step_special_modes() -> void:
 		mode_result = confused_fight_component.evaluate_outcome(game_context.get_remaining_ms())
 	elif snowball_component.enabled:
 		snowball_component.step_effects()
+	elif _timebomb_active:
+		_step_timebomb_mode()
 
 	if mode_result >= 0:
 		_finish_special_mode_match(mode_result)
+
+
+static func create_bomber_for_mode(mode_id: int, p_stage: GameStage, is_ai_slot: bool = false, slot: int = 0) -> GOBomber:
+	match mode_id:
+		GameplayEnums.EGameMode.MODE_ZOMBIE:
+			return GOZombieBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_IAM_BOSS:
+			return GOIamBossBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_CAPTAIN:
+			return GOCaptainBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_RPG:
+			return GORPGBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_AI_BATTLE:
+			return GOAIBomber.new(p_stage) if is_ai_slot else GOGameBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_SURVIVAL:
+			return GOSurvivalBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_TIME_BOMB:
+			return GOTimebombBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+			return GOSnowBearBomber.new(p_stage) if (is_ai_slot and slot == 1) else GOSnowBallBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_CA_HERO:
+			return GOCAHeroGameBomber.new(0, p_stage) if is_ai_slot else GOGameBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+			return GOHiddenCatchBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_HEDGEHOG:
+			return GOHedgehogBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_MONSTER:
+			return GOMonGameBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			return GOMonSeason2Bomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_BONUS:
+			return GOCloverBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_PRACTICE:
+			return GOTutorialBomber.new(p_stage)
+		GameplayEnums.EGameMode.MODE_OLYMPIC:
+			return GOOlympicShootingBomber.new(p_stage)
+		_:
+			return GOAIBomber.new(p_stage) if is_ai_slot else GOGameBomber.new(p_stage)
+
+
+func _step_timebomb_mode() -> void:
+	var rem_ms: int = game_context.get_remaining_ms()
+	timebomb_component.update(rem_ms)
+	if not timebomb_component.emitted_packets.is_empty():
+		var pkts: Array[Dictionary] = timebomb_component.emitted_packets.duplicate()
+		timebomb_component.emitted_packets.clear()
+		for pkt: Dictionary in pkts:
+			var sub_op: int = int(pkt.get("sub_op", -1))
+			if sub_op == 2:
+				var alive_slots: Array[int] = []
+				for b: GOBomber in bombers:
+					if b != null and not b.is_dead:
+						alive_slots.append(b.player_slot)
+				if not alive_slots.is_empty():
+					var picked: int = alive_slots[_next_rand(alive_slots.size())]
+					timebomb_component.set_holder_slot(picked)
+					timebomb_component.set_state(TimebombState.STATE_DETERMINED, rem_ms)
+			elif sub_op == 5:
+				var cand: int = int(pkt.get("payload", -1))
+				if cand >= 0 and timebomb_component.cur_state is TimebombDetermined:
+					(timebomb_component.cur_state as TimebombDetermined).set_holder(cand, rem_ms)
+	var alive_count: int = 0
+	var need_respin: bool = false
+	for b: GOBomber in bombers:
+		if b == null:
+			continue
+		if not b.is_dead:
+			alive_count += 1
+		if b is GOTimebombBomber:
+			var tb: GOTimebombBomber = b as GOTimebombBomber
+			tb.update_timebomb_phase(rem_ms)
+			if tb.tb_phase == GOTimebombBomber.PHASE_PASSABLE or tb.tb_phase == GOTimebombBomber.PHASE_WARNING:
+				for ob: GOBomber in bombers:
+					if ob != null and ob != tb and not ob.is_dead and tb.can_pass_timebomb_to(ob):
+						if timebomb_component.cur_state is TimebombDetermined:
+							(timebomb_component.cur_state as TimebombDetermined).set_holder(ob.player_slot, rem_ms)
+						else:
+							tb.clear_timebomb()
+							if ob is GOTimebombBomber:
+								(ob as GOTimebombBomber).acquire_timebomb(rem_ms)
+						break
+			for ev: Dictionary in tb.emitted_events:
+				if str(ev.get("type", "")) == "timebomb_detonate":
+					if not tb.is_dead:
+						_kill_bomber(tb.player_slot)
+						need_respin = true
+	if need_respin and alive_count > 1:
+		timebomb_component.set_state(TimebombState.STATE_DETERMINING, rem_ms)
 
 
 func _finish_special_mode_match(result: int, reason: String = "mode_rule") -> void:

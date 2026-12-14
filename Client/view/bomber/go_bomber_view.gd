@@ -34,6 +34,15 @@ var _has_face_tex: bool = false
 var _has_head_tex: bool = false
 var _has_shield_tex: bool = false
 var _has_curse_tex: bool = false
+var _bomber_effects_list: Array = []
+var _attached_fx_sprites: Array[Sprite2D] = []
+var _overhead_icon_sprite: Sprite2D = null
+var _has_overhead_icon_tex: bool = false
+var _mode_extras: Dictionary = {}
+var _mode_overlay_sprite: Sprite2D = null
+var _has_mode_overlay_tex: bool = false
+var _boss_gauge_sprite: Sprite2D = null
+var _has_boss_gauge_tex: bool = false
 
 
 func _ready() -> void:
@@ -55,6 +64,9 @@ func _ready() -> void:
 
 	_shield_sprite = _make_layer_sprite(4)
 	_curse_sprite = _make_layer_sprite(5)
+	_overhead_icon_sprite = _make_layer_sprite(6)
+	_mode_overlay_sprite = _make_layer_sprite(6)
+	_boss_gauge_sprite = _make_layer_sprite(7)
 
 	_chat_label = Label.new()
 	_chat_label.visible = false
@@ -118,6 +130,26 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	_cur_shield_flash = bool(rs.get("shield_flash", false))
 	_cur_devil_active = bool(rs.get("black_devil_active", false)) or bool(rs.get("reverse_curse_active", false))
 	_cur_overhead_icon = rs.get("overhead_icon", {}) as Dictionary
+	_bomber_effects_list = rs.get("bomber_effects", []) as Array
+	_mode_extras = {
+		"mode_kind": str(rs.get("mode_kind", "")),
+		"is_zombie": bool(rs.get("is_zombie", false)),
+		"zombie_effect_template": str(rs.get("zombie_effect_template", "")),
+		"is_boss": bool(rs.get("is_boss", false)),
+		"boss_hp": int(rs.get("boss_hp", 0)),
+		"boss_max_hp": int(rs.get("boss_max_hp", 0)),
+		"show_gauge": bool(rs.get("show_gauge", false)),
+		"gauge_width": int(rs.get("gauge_width", 0)),
+		"gauge_texture": str(rs.get("gauge_texture", "IamBoss/B01_gaugebar")),
+		"is_captain": bool(rs.get("is_captain", false)),
+		"has_timebomb": bool(rs.get("has_timebomb", false)),
+		"timebomb_ticks": int(rs.get("timebomb_ticks", 0)),
+		"roulette": rs.get("roulette", {}) as Dictionary,
+		"snow_hp": int(rs.get("snow_hp", 0)),
+		"snow_max_hp": int(rs.get("snow_max_hp", 0)),
+		"hero_level": int(rs.get("hero_level", 0)),
+		"hero_active": bool(rs.get("hero_active", false)),
+	}
 
 	_has_shield_tex = false
 	if _shield_sprite != null:
@@ -158,6 +190,9 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			else:
 				_curse_sprite.visible = false
 
+	_sync_overhead_icon_sprite()
+	_sync_attached_bomber_effects()
+	_sync_mode_overlay_sprite()
 	_sync_cosmetic_sprites()
 
 	if _chat_label != null:
@@ -168,10 +203,128 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			_chat_label.text = msg
 
 
-func _hide_aux_layers() -> void:
-	for sp in [_shield_sprite, _curse_sprite, _back_deco_sprite, _cloth_sprite, _face_sprite, _head_sprite]:
+func _sync_overhead_icon_sprite() -> void:
+	_has_overhead_icon_tex = false
+	if _overhead_icon_sprite == null:
+		return
+	var vis_flag: bool = bool(_cur_overhead_icon.get("visible", false)) and not _cur_is_dead
+	var ipath: String = str(_cur_overhead_icon.get("icon_path", "")).strip_edges()
+	if not vis_flag or ipath.is_empty() or catalog == null:
+		_overhead_icon_sprite.visible = false
+		return
+	var vis: Dictionary = catalog.get_default_visual(ipath, "Default")
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_sprite_frame_direct(ipath, 0)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex == null:
+		_overhead_icon_sprite.visible = false
+		return
+	_overhead_icon_sprite.texture = tex
+	_overhead_icon_sprite.offset = (vis.get("offset", Vector2.ZERO) as Vector2) + Vector2(20.0 - tex.get_width() * 0.5, -56.0 - tex.get_height() * 0.5)
+	_overhead_icon_sprite.visible = true
+	_has_overhead_icon_tex = true
+
+
+func _sync_attached_bomber_effects() -> void:
+	for sp: Sprite2D in _attached_fx_sprites:
 		if sp != null:
 			sp.visible = false
+	if _cur_is_dead or _bomber_effects_list.is_empty() or catalog == null:
+		return
+	while _attached_fx_sprites.size() < _bomber_effects_list.size():
+		_attached_fx_sprites.append(_make_layer_sprite(5))
+	for i in range(_bomber_effects_list.size()):
+		var fd: Variant = _bomber_effects_list[i]
+		if not (fd is Dictionary):
+			continue
+		var d: Dictionary = fd as Dictionary
+		var tpl: String = str(d.get("template", ""))
+		if tpl.is_empty():
+			continue
+		var st_i: int = int(d.get("state", 0))
+		var fr_i: int = int(d.get("anim_index", 0))
+		var vis: Dictionary = catalog.get_frame_visual(tpl, st_i, fr_i)
+		if vis.is_empty() or vis.get("texture", null) == null:
+			vis = catalog.get_sprite_frame_direct(tpl, fr_i)
+		if vis.is_empty() or vis.get("texture", null) == null:
+			vis = catalog.get_default_visual(tpl, "Default")
+		var tex: Texture2D = vis.get("texture", null) as Texture2D
+		if tex == null:
+			continue
+		var sp: Sprite2D = _attached_fx_sprites[i]
+		sp.texture = tex
+		sp.offset = vis.get("offset", Vector2.ZERO) as Vector2
+		sp.visible = true
+
+
+func _sync_mode_overlay_sprite() -> void:
+	_has_mode_overlay_tex = false
+	_has_boss_gauge_tex = false
+	if _boss_gauge_sprite != null:
+		if not _cur_is_dead and catalog != null and bool(_mode_extras.get("is_boss", false)) and bool(_mode_extras.get("show_gauge", false)):
+			var gtpl: String = str(_mode_extras.get("gauge_texture", "IamBoss/B01_gaugebar"))
+			var gvis: Dictionary = catalog.get_frame_visual(gtpl, 0, 0)
+			if gvis.is_empty() or gvis.get("texture", null) == null:
+				gvis = catalog.get_sprite_frame_direct(gtpl, 0)
+			var gtex: Texture2D = gvis.get("texture", null) as Texture2D
+			if gtex != null:
+				var gw: int = int(_mode_extras.get("gauge_width", 86))
+				var ratio: float = clampf(float(gw) / float(GOIamBossBomber.GAUGE_BAR_MAX_WIDTH), 0.0, 1.0)
+				var rw: float = maxf(1.0, float(gtex.get_width()) * ratio)
+				_boss_gauge_sprite.texture = gtex
+				_boss_gauge_sprite.region_enabled = true
+				_boss_gauge_sprite.region_rect = Rect2(0.0, 0.0, rw, float(gtex.get_height()))
+				_boss_gauge_sprite.offset = (gvis.get("offset", Vector2.ZERO) as Vector2) + Vector2(20.0 - float(gtex.get_width()) * 0.5, -58.0)
+				_boss_gauge_sprite.visible = true
+				_has_boss_gauge_tex = true
+			else:
+				_boss_gauge_sprite.visible = false
+		else:
+			_boss_gauge_sprite.visible = false
+
+	if _mode_overlay_sprite == null:
+		return
+	if _cur_is_dead or catalog == null:
+		_mode_overlay_sprite.visible = false
+		return
+	var cand_tpl: String = ""
+	var extra_off := Vector2.ZERO
+	var tb_roulette: Dictionary = _mode_extras.get("roulette", {}) as Dictionary
+	if bool(tb_roulette.get("visible", false)):
+		cand_tpl = str(tb_roulette.get("template", "Game/TimebombRoulette"))
+		extra_off = Vector2(20.0, -68.0 if _cur_is_mounted else -52.0)
+	elif bool(_mode_extras.get("has_timebomb", false)):
+		cand_tpl = "Game/TimebombIndicator"
+		extra_off = Vector2(20.0, -56.0)
+	elif bool(_mode_extras.get("is_captain", false)):
+		cand_tpl = "Game/CaptainFlag"
+		extra_off = Vector2(20.0, -54.0)
+	elif not str(_mode_extras.get("zombie_effect_template", "")).is_empty():
+		cand_tpl = str(_mode_extras.get("zombie_effect_template", ""))
+		extra_off = Vector2(20.0, -18.0)
+	if cand_tpl.is_empty():
+		_mode_overlay_sprite.visible = false
+		return
+	var vis: Dictionary = catalog.get_frame_visual(cand_tpl, 0, int(_cur_anim_tick / 4) % 4)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_sprite_frame_direct(cand_tpl, 0)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex == null:
+		_mode_overlay_sprite.visible = false
+		return
+	_mode_overlay_sprite.texture = tex
+	_mode_overlay_sprite.offset = (vis.get("offset", Vector2.ZERO) as Vector2) + extra_off - Vector2(tex.get_width() * 0.5, tex.get_height() * 0.5)
+	_mode_overlay_sprite.visible = true
+	_has_mode_overlay_tex = true
+
+
+func _hide_aux_layers() -> void:
+	for sp in [_shield_sprite, _curse_sprite, _back_deco_sprite, _cloth_sprite, _face_sprite, _head_sprite, _overhead_icon_sprite, _mode_overlay_sprite, _boss_gauge_sprite]:
+		if sp != null:
+			sp.visible = false
+	for fx_sp: Sprite2D in _attached_fx_sprites:
+		if fx_sp != null:
+			fx_sp.visible = false
 	if _chat_label != null:
 		_chat_label.visible = false
 	if _back_cosmetic_drawer != null:
@@ -188,7 +341,20 @@ func _sync_cosmetic_sprites() -> void:
 	_has_cloth_tex = _apply_cosmetic_sprite(_cloth_sprite, _cur_loadout.get("cloth", {}) as Dictionary, false, show_cos)
 	_has_face_tex = _apply_cosmetic_sprite(_face_sprite, _cur_loadout.get("face", {}) as Dictionary, false, show_cos)
 	_has_head_tex = _apply_cosmetic_sprite(_head_sprite, _cur_loadout.get("head", {}) as Dictionary, false, show_cos)
-	var need_fx_draw: bool = show_cos or (not _cur_is_dead and ((_cur_shield_active or _cur_team_shield) and not _has_shield_tex or (_cur_devil_active and not _has_curse_tex) or bool(_cur_overhead_icon.get("visible", false))))
+	var has_mode_overlay_draw: bool = (
+		(bool(_mode_extras.get("is_zombie", false)) and not _has_mode_overlay_tex)
+		or (bool(_mode_extras.get("is_boss", false)) and not _has_boss_gauge_tex)
+		or (bool(_mode_extras.get("is_captain", false)) and not _has_mode_overlay_tex)
+		or (bool(_mode_extras.get("has_timebomb", false)) and not _has_mode_overlay_tex)
+		or int(_mode_extras.get("snow_max_hp", 0)) > 0
+		or bool(_mode_extras.get("hero_active", false))
+	)
+	var need_fx_draw: bool = show_cos or (not _cur_is_dead and (
+		((_cur_shield_active or _cur_team_shield) and not _has_shield_tex)
+		or (_cur_devil_active and not _has_curse_tex)
+		or (bool(_cur_overhead_icon.get("visible", false)) and not _has_overhead_icon_tex)
+		or has_mode_overlay_draw
+	))
 	if _back_cosmetic_drawer != null:
 		_back_cosmetic_drawer.visible = show_cos
 		if show_cos:
@@ -209,24 +375,36 @@ func _apply_cosmetic_sprite(sp: Sprite2D, spec: Dictionary, directional: bool, e
 	if tpl.is_empty():
 		sp.visible = false
 		return false
-	var entry: Dictionary = catalog.get_by_name(tpl)
-	var states: Array = entry.get("states", []) as Array
-	if states.is_empty():
-		sp.visible = false
-		return false
-	var st_idx: int = clampi(_cur_facing_dir, 0, states.size() - 1) if directional and states.size() >= 4 else 0
-	var st_d: Dictionary = states[st_idx] as Dictionary
-	var frames: Array = st_d.get("frames", []) as Array
-	var f_idx: int = int(_cur_anim_tick / 4) % maxi(frames.size(), 1)
-	var vis: Dictionary = catalog.get_frame_visual(tpl, st_idx, f_idx)
-	var tex: Texture2D = vis.get("texture", null) as Texture2D
-	if tex == null:
-		sp.visible = false
-		return false
-	sp.texture = tex
-	sp.offset = vis.get("offset", Vector2.ZERO) as Vector2
-	sp.visible = true
-	return true
+	var dir_names: Array[String] = ["Left", "Up", "Right", "Down"]
+	var face_name: String = dir_names[clampi(_cur_facing_dir, 0, 3)]
+	var cands: Array[String] = CosmeticRegistry.expand_sprite_candidates(tpl, face_name)
+	for cand: String in cands:
+		var entry: Dictionary = catalog.get_by_name(cand)
+		var states: Array = entry.get("states", []) as Array
+		if not states.is_empty():
+			var st_idx: int = clampi(_cur_facing_dir, 0, states.size() - 1) if directional and states.size() >= 4 else 0
+			var st_d: Dictionary = states[st_idx] as Dictionary
+			var frames: Array = st_d.get("frames", []) as Array
+			var f_idx: int = int(_cur_anim_tick / 4) % maxi(frames.size(), 1)
+			var vis: Dictionary = catalog.get_frame_visual(cand, st_idx, f_idx)
+			var tex: Texture2D = vis.get("texture", null) as Texture2D
+			if tex != null:
+				sp.texture = tex
+				sp.offset = vis.get("offset", Vector2.ZERO) as Vector2
+				sp.visible = true
+				return true
+		var fc: int = catalog.get_sprite_frame_count(cand)
+		if fc > 0:
+			var df_idx: int = int(_cur_anim_tick / 4) % fc
+			var dvis: Dictionary = catalog.get_sprite_frame_direct(cand, df_idx)
+			var dtex: Texture2D = dvis.get("texture", null) as Texture2D
+			if dtex != null:
+				sp.texture = dtex
+				sp.offset = dvis.get("offset", Vector2.ZERO) as Vector2
+				sp.visible = true
+				return true
+	sp.visible = false
+	return false
 
 
 func _draw_back_cosmetics() -> void:
@@ -310,8 +488,36 @@ func _draw_front_cosmetics() -> void:
 		_front_cosmetic_drawer.draw_circle(Vector2(18.0, dy), 1.2, Color(1.0, 0.92, 0.28))
 		_front_cosmetic_drawer.draw_circle(Vector2(22.0, dy), 1.2, Color(1.0, 0.92, 0.28))
 
-	if bool(_cur_overhead_icon.get("visible", false)):
+	if bool(_cur_overhead_icon.get("visible", false)) and not _has_overhead_icon_tex:
 		_front_cosmetic_drawer.draw_circle(Vector2(20.0, -52.0 + shift_y), 4.0, Color(1.0, 0.88, 0.22, 0.95))
+
+	# Mode-specific overlays when subclass active (fallback when sprite not unpacked)
+	if bool(_mode_extras.get("is_zombie", false)) and not _has_mode_overlay_tex:
+		_front_cosmetic_drawer.draw_arc(Vector2(20.0, -18.0 + shift_y), 19.0, 0.0, TAU, 20, Color(0.45, 0.92, 0.24, 0.82), 2.0)
+	if bool(_mode_extras.get("is_boss", false)) and not _has_boss_gauge_tex:
+		var b_max: int = maxi(1, int(_mode_extras.get("boss_max_hp", 10)))
+		var b_hp: int = clampi(int(_mode_extras.get("boss_hp", b_max)), 0, b_max)
+		var bar_r := Rect2(Vector2(-2.0, -58.0 + shift_y), Vector2(44.0, 6.0))
+		_front_cosmetic_drawer.draw_rect(bar_r, Color(0.08, 0.08, 0.12, 0.85), true)
+		_front_cosmetic_drawer.draw_rect(Rect2(bar_r.position + Vector2(1.0, 1.0), Vector2(42.0 * float(b_hp) / float(b_max), 4.0)), Color(0.96, 0.24, 0.20, 0.95), true)
+	if bool(_mode_extras.get("is_captain", false)) and not _has_mode_overlay_tex:
+		var cy: float = -48.0 + shift_y
+		var cpts := PackedVector2Array([
+			Vector2(13.0, cy + 4.0), Vector2(12.0, cy - 3.0), Vector2(17.0, cy),
+			Vector2(20.0, cy - 5.0), Vector2(23.0, cy), Vector2(28.0, cy - 3.0), Vector2(27.0, cy + 4.0),
+		])
+		_front_cosmetic_drawer.draw_colored_polygon(cpts, Color(1.0, 0.84, 0.18, 0.96))
+	if bool(_mode_extras.get("has_timebomb", false)) and not _has_mode_overlay_tex:
+		var ty: float = -50.0 + shift_y + sin(float(_cur_anim_tick) * 0.45) * 2.0
+		_front_cosmetic_drawer.draw_circle(Vector2(20.0, ty), 6.0, Color(0.95, 0.22, 0.18, 0.95))
+		_front_cosmetic_drawer.draw_arc(Vector2(20.0, ty), 7.5, 0.0, TAU, 14, Color(1.0, 0.88, 0.25, 0.95), 1.5)
+	var s_max: int = int(_mode_extras.get("snow_max_hp", 0))
+	if s_max > 0:
+		var s_hp: int = clampi(int(_mode_extras.get("snow_hp", s_max)), 0, s_max)
+		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(4.0, -50.0 + shift_y), Vector2(32.0, 5.0)), Color(0.08, 0.16, 0.26, 0.85), true)
+		_front_cosmetic_drawer.draw_rect(Rect2(Vector2(5.0, -49.0 + shift_y), Vector2(30.0 * float(s_hp) / float(s_max), 3.0)), Color(0.32, 0.86, 1.0, 0.95), true)
+	if bool(_mode_extras.get("hero_active", false)):
+		_front_cosmetic_drawer.draw_arc(Vector2(20.0, -16.0 + shift_y), 20.0, 0.0, TAU, 22, Color(1.0, 0.82, 0.24, 0.78), 1.8)
 
 	if _cur_loadout.is_empty():
 		return

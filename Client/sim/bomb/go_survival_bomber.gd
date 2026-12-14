@@ -20,3 +20,10 @@ func step_anim() -> int:
 	if survival_timer > 0:
 		survival_timer = s32(survival_timer - 1)
 	return r
+
+
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "survival",
+		"survival_timer": survival_timer,
+	}

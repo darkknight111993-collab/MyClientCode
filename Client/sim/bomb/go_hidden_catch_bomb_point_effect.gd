@@ -4,6 +4,7 @@ class_name GOHiddenCatchBombPointEffect
 extends GOBomberEffect
 
 const EFFECT_PATH: String = "HiddenCatch/HC_BomberPoint"
+const MANIFEST_EFFECT_PATH: String = "HiddenCatch/HC_Point"
 
 
 # @orig_method: 0x00576D04 CGOHiddenCatchBombPointEffect::CGOHiddenCatchBombPointEffect

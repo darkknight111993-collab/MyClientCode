@@ -1408,6 +1408,18 @@ static func mode_name(mode_id: int) -> String:
 	return CAOrigUI.get_mode_vn_name(mode_id)
 
 
+func _resolve_blur_visual(tpl: String, st_idx: int, frame_idx: int) -> Dictionary:
+	if catalog == null or tpl.is_empty():
+		return {}
+	var vis: Dictionary = catalog.get_frame_visual(tpl, st_idx, frame_idx)
+	if not vis.is_empty() and vis.get("texture", null) != null:
+		return vis
+	var direct: Dictionary = catalog.get_sprite_frame_direct(tpl, frame_idx)
+	if not direct.is_empty() and direct.get("texture", null) != null:
+		return direct
+	return {}
+
+
 func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 	if b == null or _dynamic_overlay_drawer == null:
 		return
@@ -1422,7 +1434,7 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 		var fpos := Vector2(mb.pos_x + 20, mb.pos_y - 10)
 		var drew_tex: bool = false
 		if catalog != null and not mb.template_name.is_empty():
-			var vis: Dictionary = catalog.get_frame_visual(mb.template_name, mb.state, mb.anim_index)
+			var vis: Dictionary = _resolve_blur_visual(mb.template_name, mb.state, mb.anim_index)
 			var tex: Texture2D = vis.get("texture", null) as Texture2D
 			if tex != null:
 				var off: Vector2 = vis.get("offset", Vector2.ZERO) as Vector2
@@ -1455,7 +1467,7 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 	var base_c1: Color = binfo.get("c1", Color(0.42, 0.86, 1.0)) as Color
 	var base_c2: Color = binfo.get("c2", Color(0.95, 0.98, 1.0)) as Color
 	var fdir: int = b.get_facing_dir()
-	var part_tpl: String = GOMotionBlur.get_particle_template(b.blur_type, fdir, b.adv_motion_blur, eff_spd)
+	var part_tpl: String = GOMotionBlur.get_manifest_template(b.blur_type, fdir, b.adv_motion_blur, eff_spd)
 
 	for idx in range(trail_pts.size()):
 		var pt: Vector2i = trail_pts[idx]
@@ -1464,22 +1476,44 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 		var tpos := Vector2(pt.x + 20, pt.y - 19)
 
 		if b.blur_type == GOMotionBlur.BLUR_RAINBOW:
-			var rcol: Color = GOMotionBlur.RAINBOW_COLORS[(idx + int(b.anim_tick / 2)) % GOMotionBlur.RAINBOW_COLORS.size()]
-			rcol.a = alpha
-			_dynamic_overlay_drawer.draw_circle(tpos, 13.5 * (0.72 + 0.28 * decay), rcol)
-			if b.adv_motion_blur:
-				_dynamic_overlay_drawer.draw_arc(tpos, 14.5 * (0.72 + 0.28 * decay), 0.0, TAU, 16, Color(1.0, 1.0, 1.0, alpha * 0.7), 1.4)
+			var drew_rb: bool = false
+			if catalog != null:
+				for rb_tpl: String in ["MotionBlur/RainbowBlur", "MotionBlur/RainbowBlurAdjust", "MotionBlur/RainbowBlurStatic"]:
+					var rvis: Dictionary = _resolve_blur_visual(rb_tpl, 0, (idx + int(b.anim_tick / 2)) % 8)
+					var rtex: Texture2D = rvis.get("texture", null) as Texture2D
+					if rtex != null:
+						var roff: Vector2 = rvis.get("offset", Vector2.ZERO) as Vector2
+						_dynamic_overlay_drawer.draw_texture(rtex, Vector2(pt.x, pt.y) + roff, Color(1.0, 1.0, 1.0, alpha))
+						drew_rb = true
+						break
+			if not drew_rb:
+				var rcol: Color = GOMotionBlur.RAINBOW_COLORS[(idx + int(b.anim_tick / 2)) % GOMotionBlur.RAINBOW_COLORS.size()]
+				rcol.a = alpha
+				_dynamic_overlay_drawer.draw_circle(tpos, 13.5 * (0.72 + 0.28 * decay), rcol)
+				if b.adv_motion_blur:
+					_dynamic_overlay_drawer.draw_arc(tpos, 14.5 * (0.72 + 0.28 * decay), 0.0, TAU, 16, Color(1.0, 1.0, 1.0, alpha * 0.7), 1.4)
 			continue
 		if b.blur_type == GOMotionBlur.BLUR_STRIPE:
-			var scol: Color = GOMotionBlur.STRIPE_COLORS[idx % GOMotionBlur.STRIPE_COLORS.size()]
-			scol.a = alpha
-			_dynamic_overlay_drawer.draw_rect(Rect2(tpos - Vector2(10.0, 12.0), Vector2(20.0, 24.0)), scol, true)
-			_dynamic_overlay_drawer.draw_line(tpos + Vector2(-12.0, -4.0), tpos + Vector2(12.0, -4.0), Color(1.0, 1.0, 1.0, alpha), 1.5)
-			_dynamic_overlay_drawer.draw_line(tpos + Vector2(-10.0, 4.0), tpos + Vector2(10.0, 4.0), Color(0.8, 0.94, 1.0, alpha * 0.8), 1.2)
+			var drew_st: bool = false
+			if catalog != null:
+				for st_tpl: String in ["MotionBlur/StripeBlur", "MotionBlur/StripeBlurAdjust", "MotionBlur/StripeBlurStatic"]:
+					var svis: Dictionary = _resolve_blur_visual(st_tpl, 0, idx % 6)
+					var stex: Texture2D = svis.get("texture", null) as Texture2D
+					if stex != null:
+						var soff: Vector2 = svis.get("offset", Vector2.ZERO) as Vector2
+						_dynamic_overlay_drawer.draw_texture(stex, Vector2(pt.x, pt.y) + soff, Color(1.0, 1.0, 1.0, alpha))
+						drew_st = true
+						break
+			if not drew_st:
+				var scol: Color = GOMotionBlur.STRIPE_COLORS[idx % GOMotionBlur.STRIPE_COLORS.size()]
+				scol.a = alpha
+				_dynamic_overlay_drawer.draw_rect(Rect2(tpos - Vector2(10.0, 12.0), Vector2(20.0, 24.0)), scol, true)
+				_dynamic_overlay_drawer.draw_line(tpos + Vector2(-12.0, -4.0), tpos + Vector2(12.0, -4.0), Color(1.0, 1.0, 1.0, alpha), 1.5)
+				_dynamic_overlay_drawer.draw_line(tpos + Vector2(-10.0, 4.0), tpos + Vector2(10.0, 4.0), Color(0.8, 0.94, 1.0, alpha * 0.8), 1.2)
 			continue
 
 		if catalog != null and not part_tpl.is_empty():
-			var pvis: Dictionary = catalog.get_frame_visual(part_tpl, 0, idx % 4)
+			var pvis: Dictionary = _resolve_blur_visual(part_tpl, 0, idx % 4)
 			var ptex: Texture2D = pvis.get("texture", null) as Texture2D
 			if ptex != null:
 				var poff: Vector2 = pvis.get("offset", Vector2.ZERO) as Vector2
@@ -1668,9 +1702,16 @@ func _build_mode_status_line() -> String:
 	if match_ctrl.monster_component.enabled:
 		return "Quái vật còn: %d%s" % [match_ctrl.monster_component.get_alive_monster_count(), freeze_tag]
 	if match_ctrl.zombie_component.enabled:
-		return "Chế độ Zombie" + freeze_tag
+		return "Chế độ Zombie (S:%d Z:%d)%s" % [match_ctrl.zombie_component.display.human_count, match_ctrl.zombie_component.display.zombie_count, freeze_tag]
 	if match_ctrl.iam_boss_component.enabled:
-		return "Boss: Ô P%d" % (match_ctrl.iam_boss_component.boss_slot + 1)
+		return "Boss P%d (HP %d/%d)" % [match_ctrl.iam_boss_component.boss_slot + 1, match_ctrl.iam_boss_component.display.boss_hp, match_ctrl.iam_boss_component.display.boss_max_hp]
+	if match_ctrl.captain_component.enabled:
+		return "Đội trưởng (Đ:P%d - X:P%d)" % [match_ctrl.captain_component.red_captain_slot + 1, match_ctrl.captain_component.blue_captain_slot + 1]
+	if match_ctrl._timebomb_active:
+		var tb_h: int = match_ctrl.timebomb_component.get_holder_slot()
+		return "Bom hẹn giờ (%s)" % (("P%d giữ bom" % (tb_h + 1)) if tb_h >= 0 else "Đang quay")
+	if match_ctrl.survival_component.enabled:
+		return "Sinh tồn (Còn %d)" % match_ctrl.survival_component.headcount.alive_players
 	if match_ctrl.gold_flag_component.enabled:
 		var hold: int = int(match_ctrl.gold_flag_component.hold_ticks_by_slot.get(0, 0))
 		return "Cờ Vàng: %d/%d" % [hold, match_ctrl.gold_flag_component.target_hold_ticks]
@@ -2009,6 +2050,8 @@ func _on_rpg_skill_cast(skill_id: String, level: int) -> void:
 	if player != null and not player.is_dead and match_ctrl.local_skill_char != null:
 		var skill_idx: int = 0 if skill_id in ["power_up", "dodge", "big_snowball"] else 1
 		match_ctrl.local_skill_char.use_skill_with_sp(skill_idx, 20, player)
+		if player is GORPGBomber:
+			(player as GORPGBomber).use_rpg_skill(skill_idx, 20, 3000)
 	if _ui_fx_overlay != null:
 		var center: Vector2 = BOARD_OFFSET + (Vector2(player.pos_x + 20, player.pos_y - 19) if player != null else Vector2(300.0, 260.0))
 		_ui_fx_overlay.spawn_burst(center, Color(1.0, 0.84, 0.22), 54.0)

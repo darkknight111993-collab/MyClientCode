@@ -152,14 +152,22 @@ func step_anim() -> int:
 	return super.step_anim()
 
 
+func get_mode_render_extras() -> Dictionary:
+	var gw: int = compute_hp_gauge_width() if (is_boss() and show_gauge) else 0
+	return {
+		"mode_kind": "iam_boss",
+		"is_boss": is_boss(),
+		"boss_hp": hp,
+		"boss_max_hp": max_hp,
+		"show_gauge": is_boss() and show_gauge and gw > 0,
+		"gauge_width": gw,
+		"gauge_texture": GAUGE_TEX_BAR,
+	}
+
+
 # @orig_method: 0x004A30F8 CGOIamBossBomber::Render
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 	var rs: Dictionary = super.get_render_state(elapsed_ms)
-	var gw: int = compute_hp_gauge_width() if (is_boss() and show_gauge) else 0
-	rs["is_boss"] = is_boss()
-	rs["show_gauge"] = is_boss() and show_gauge and gw > 0
-	rs["gauge_width"] = gw
-	rs["gauge_texture"] = GAUGE_TEX_BAR
 	rs["ui_pos"] = get_ui_pos()
 	rs["center_offset"] = get_center_offset()
 	return rs

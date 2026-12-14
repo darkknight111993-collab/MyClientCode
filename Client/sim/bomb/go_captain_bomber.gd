@@ -13,8 +13,8 @@ var crown_effect_visible: bool = true
 
 
 # @orig_method: 0x00748C72 CGOCaptainBomber::CGOCaptainBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	is_captain = true
 	captain_hp = 3
 	captain_max_hp = 3
@@ -38,3 +38,17 @@ func apply_captain_damage(amount: int) -> bool:
 func tick_crown_timer(delta_ms: int) -> void:
 	if crown_effect_timer_ms > 0 and delta_ms > 0:
 		crown_effect_timer_ms = maxi(crown_effect_timer_ms - delta_ms, 0)
+
+
+func step_anim() -> int:
+	tick_crown_timer(GameObject.TICK_MS)
+	return super.step_anim()
+
+
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "captain",
+		"is_captain": is_captain and crown_effect_visible,
+		"captain_hp": captain_hp,
+		"captain_max_hp": captain_max_hp,
+	}

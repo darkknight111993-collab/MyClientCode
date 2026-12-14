@@ -17,8 +17,8 @@ var ai_decision_timer_ms: int = 0
 
 
 # @orig_method: 0x0078727A CGOAIBattleBomber::CGOAIBattleBomber
-func _init(p_controller_state: int = 0) -> void:
-	super._init()
+func _init(p_controller_state: int = 0, p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	ai_mode_flags = 0
 	ai_difficulty = 0
 	ai_target_id = -1

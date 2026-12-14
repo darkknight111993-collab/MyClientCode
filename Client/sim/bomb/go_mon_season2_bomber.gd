@@ -12,8 +12,8 @@ var combo_counter: int = 0
 
 
 # @orig_method: 0x007D5847 CGOMonSeason2Bomber::CGOMonSeason2Bomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	game_mode = GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
 	season2_skill_ids = []
 	season2_skill_cooldowns = {}
@@ -46,3 +46,18 @@ func update_skill_cooldowns(delta_ms: int) -> void:
 		var rem: int = int(season2_skill_cooldowns[skill_id])
 		if rem > 0:
 			season2_skill_cooldowns[skill_id] = maxi(rem - delta_ms, 0)
+
+
+func step_anim() -> int:
+	update_skill_cooldowns(GameObject.TICK_MS)
+	return super.step_anim()
+
+
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "monster_s2",
+		"monster_hp": monster_mode_hp,
+		"monster_max_hp": monster_mode_max_hp,
+		"season2_phase": season2_phase,
+		"combo_counter": combo_counter,
+	}

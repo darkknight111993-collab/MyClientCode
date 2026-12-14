@@ -9,8 +9,8 @@ var clover_timers_ms: Array[int] = [-1, -1, -1, -1]
 
 
 # @orig_method: 0x007AF04E CGOCloverBomber::CGOCloverBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	clover_count = 0
 	clover_buff_state = 0
 	clover_timers_ms = [-1, -1, -1, -1]
@@ -38,3 +38,15 @@ func update_clover_timers(delta_ms: int) -> void:
 	for i: int in range(clover_timers_ms.size()):
 		if clover_timers_ms[i] > 0:
 			clover_timers_ms[i] = maxi(clover_timers_ms[i] - delta_ms, 0)
+
+
+func step_anim() -> int:
+	update_clover_timers(GameObject.TICK_MS)
+	return super.step_anim()
+
+
+func get_mode_render_extras() -> Dictionary:
+	return {
+		"mode_kind": "clover",
+		"clover_count": clover_count,
+	}

@@ -10,8 +10,8 @@ var stage_step_index: int = 0
 
 
 # @orig_method: 0x0076A0BA CGOStageClearBomber::CGOStageClearBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	stage_clear_state = 0
 	portal_entered = false
 	stage_clear_bonus = 0

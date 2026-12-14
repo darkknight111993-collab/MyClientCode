@@ -50,7 +50,32 @@ func set_role_state(role_idx: int) -> bool:
 	if role_idx < 0 or role_idx >= states.size():
 		return false
 	cur_state = states[role_idx]
+	role_flag_a = 1 if role_idx == ZombieBomberState.ROLE_HUMAN else 0
+	role_flag_b = 1 if role_idx != ZombieBomberState.ROLE_HUMAN else 0
+	if role_idx == ZombieBomberState.ROLE_SEED_ZOMBIE and eff_seed_zombie != null:
+		eff_seed_zombie.bind_template("Game/ZombieSeedEffect")
+		eff_seed_zombie.set_pos(pos_x, pos_y)
+		eff_seed_zombie.set_valid(true)
+	elif role_idx == ZombieBomberState.ROLE_ZOMBIE and eff_infection != null:
+		eff_infection.bind_template("Game/ZombieInfectionEffect_Transform")
+		eff_infection.set_pos(pos_x, pos_y)
+		eff_infection.set_valid(true)
+	elif role_idx == ZombieBomberState.ROLE_HUMAN:
+		if eff_seed_zombie != null:
+			eff_seed_zombie.set_valid(false)
+		if eff_infection != null:
+			eff_infection.set_valid(false)
 	return true
+
+
+func get_mode_render_extras() -> Dictionary:
+	var role_idx: int = cur_state.role_index if cur_state != null else ZombieBomberState.ROLE_HUMAN
+	var is_zom: bool = role_idx != ZombieBomberState.ROLE_HUMAN or int(buff_timers.get("zombie_role", 0)) > 0
+	return {
+		"mode_kind": "zombie",
+		"is_zombie": is_zom,
+		"zombie_role": role_idx,
+	}
 
 
 # @orig_method: 0x007ABBF9 CGOZombieBomber::StepAnim
@@ -79,19 +104,26 @@ func step_anim() -> int:
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 	var rs: Dictionary = super.get_render_state(elapsed_ms)
 	var active_effect: String = ""
+	var effect_template: String = ""
 	var effect_pos: Vector2i = Vector2i(pos_x, pos_y)
 	if eff_liquid_medicine != null and eff_liquid_medicine.is_valid:
 		active_effect = "liquid_medicine"
+		effect_template = "Game/ZombieImg"
 	elif eff_directional != null and eff_directional.is_valid:
 		if state != 2:
 			active_effect = "directional"
+			effect_template = "Game/ZombieInfectionEffect_Ing"
 			if state == 12 or state == 20:
 				effect_pos.x = s32(pos_x - 10)
 			elif state == 14 or state == 22:
 				effect_pos.x = s32(pos_x + 10)
 	elif eff_infection != null and eff_infection.is_valid:
 		active_effect = "infection"
+		effect_template = "Game/ZombieInfectionEffect_Transform"
+	elif eff_seed_zombie != null and eff_seed_zombie.is_valid:
+		effect_template = "Game/ZombieSeedEffect"
 	rs["active_zombie_effect"] = active_effect
+	rs["zombie_effect_template"] = effect_template
 	rs["zombie_effect_pos"] = effect_pos
 	rs["seed_zombie_effect_visible"] = eff_seed_zombie != null and eff_seed_zombie.is_valid
 	return rs

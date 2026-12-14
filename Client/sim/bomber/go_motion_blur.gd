@@ -115,6 +115,78 @@ func reset_blur() -> void:
 	loop_anim = false
 
 
+const DIR_SUFFIXES: Array[String] = ["Left", "Up", "Right", "Down"]
+
+const MANIFEST_BLUR_PREFIXES: Dictionary = {
+	4: "MotionBlur/Speed_Twinkle",
+	5: "MotionBlur/Speed_Heart",
+	6: "MotionBlur/Blur_Clover",
+	7: "MotionBlur/Blur_Star",
+	8: "MotionBlur/Blur_BigStar",
+	9: "MotionBlur/Blur_Rose",
+	10: "MotionBlur/Blur_Fire",
+	11: "MotionBlur/Blur_Snow",
+	12: "MotionBlur/Blur_FortuneStar",
+	13: "MotionBlur/Blur_FireKing",
+	14: "MotionBlur/Blur_Bublefish",
+	15: "MotionBlur/Blur_Sfighter",
+	16: "MotionBlur/Blur_dust",
+	17: "MotionBlur/Blur_Buble",
+	18: "MotionBlur/Blur_Binggle",
+	19: "MotionBlur/Blur_MaridBubble",
+	20: "MotionBlur/Blur_BazziBubble",
+	21: "MotionBlur/Blur_UniBubble",
+	22: "MotionBlur/Blur_Galaga",
+}
+
+const _BLUR_CODE_MATCH_ORDER: Array = [
+	["rainbowblur", BLUR_RAINBOW],
+	["stripeblur", BLUR_STRIPE],
+	["flooreffect101", BLUR_FLOOR_FOOTPRINT],
+	["blur_footprint", BLUR_FLOOR_FOOTPRINT],
+	["footprint", BLUR_FLOOR_FOOTPRINT],
+	["flooreffect102", BLUR_FLOOR_SHINING_STAR],
+	["blur_shiningstar", BLUR_FLOOR_SHINING_STAR],
+	["shiningstar", BLUR_FLOOR_SHINING_STAR],
+	["blur_maridbubble", 19],
+	["maridbubble", 19],
+	["blur_bazzibubble", 20],
+	["bazzibubble", 20],
+	["blur_unibubble", 21],
+	["unibubble", 21],
+	["blur_fortunestar", 12],
+	["fortunestar", 12],
+	["blur_bublefish", 14],
+	["bublefish", 14],
+	["blur_fireking", 13],
+	["fireking", 13],
+	["blur_sfighter", 15],
+	["legendaryblur", 15],
+	["sfighter", 15],
+	["blur_bigstar", 8],
+	["bigstar", 8],
+	["blur_binggle", 18],
+	["binggle", 18],
+	["speed_twinkle", 4],
+	["shinyblur", 4],
+	["twinkle", 4],
+	["speed_heart", 5],
+	["heartblur", 5],
+	["blur_clover", 6],
+	["clover", 6],
+	["blur_galaga", 22],
+	["galaga", 22],
+	["blur_buble", 17],
+	["bubbleblur", 17],
+	["blur_dust", 16],
+	["darkdust", 16],
+	["blur_rose", 9],
+	["blur_fire", 10],
+	["blur_snow", 11],
+	["blur_star", 7],
+]
+
+
 # @orig_method: 0x004C6A25 CMotionBlurFloorEffect::FormatName
 static func format_floor_effect_name(style_id: int, variant_idx: int) -> String:
 	return "MotionBlur/FloorEffect%d_%d" % [style_id, variant_idx]
@@ -133,14 +205,9 @@ static func get_blur_id_from_code(code_or_tpl: String) -> int:
 	var low: String = code_or_tpl.strip_edges().to_lower()
 	if low.is_empty():
 		return BLUR_NONE
-	if "rainbowblur" in low:
-		return BLUR_RAINBOW
-	if "stripeblur" in low:
-		return BLUR_STRIPE
-	if "flooreffect101" in low or "footprint" in low:
-		return BLUR_FLOOR_FOOTPRINT
-	if "flooreffect102" in low or "shiningstar" in low:
-		return BLUR_FLOOR_SHINING_STAR
+	for pair in _BLUR_CODE_MATCH_ORDER:
+		if str(pair[0]) in low:
+			return int(pair[1])
 	for bid in MOTION_BLUR_PATTERNS.keys():
 		var pat: String = str(MOTION_BLUR_PATTERNS[bid]).replace("%02d", "").to_lower()
 		if pat in low:
@@ -148,18 +215,31 @@ static func get_blur_id_from_code(code_or_tpl: String) -> int:
 	return BLUR_NONE
 
 
-static func get_particle_template(blur_id: int, facing_dir: int, adv_flag: bool, eff_speed: int) -> String:
-	if is_floor_effect_type(blur_id):
-		return format_floor_effect_name(blur_id, clampi(facing_dir, 0, 3))
+static func get_manifest_template(
+	blur_id: int,
+	facing_dir: int,
+	adv_flag: bool,
+	eff_speed: int,
+	floor_variant: int = 1
+) -> String:
+	var dir_name: String = DIR_SUFFIXES[clampi(facing_dir, 0, DIR_SUFFIXES.size() - 1)]
 	if blur_id == BLUR_RAINBOW:
 		return "MotionBlur/RainbowBlur"
 	if blur_id == BLUR_STRIPE:
 		return "MotionBlur/StripeBlur"
-	var pat: String = get_motion_blur_pattern(blur_id)
-	if pat.is_empty():
+	if blur_id == BLUR_FLOOR_FOOTPRINT:
+		return "MotionBlur/Blur_FootPrint%d_%s" % [clampi(floor_variant, 1, 2), dir_name]
+	if blur_id == BLUR_FLOOR_SHINING_STAR:
+		return "MotionBlur/Blur_ShiningStar_%s" % dir_name
+	var prefix: String = str(MANIFEST_BLUR_PREFIXES.get(blur_id, ""))
+	if prefix.is_empty():
 		return ""
-	var tier_idx: int = clampi(facing_dir, 0, 3) + (4 if adv_flag else 0) + (4 if eff_speed >= 8 else 0)
-	return pat % tier_idx
+	var tier_num: int = 3 if (adv_flag and eff_speed >= 8) else (2 if (adv_flag or eff_speed >= 8) else 1)
+	return "%s%02d_%s" % [prefix, tier_num, dir_name]
+
+
+static func get_particle_template(blur_id: int, facing_dir: int, adv_flag: bool, eff_speed: int) -> String:
+	return get_manifest_template(blur_id, facing_dir, adv_flag, eff_speed, 1)
 
 
 static func get_blur_style_info(blur_id: int) -> Dictionary:

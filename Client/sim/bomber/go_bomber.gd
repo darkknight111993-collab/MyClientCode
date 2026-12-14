@@ -743,10 +743,11 @@ func _step_motion_blur_trail(eff_speed: int, moved_this_tick: bool) -> void:
 	var mb: GOMotionBlur = floor_blur_effects[_floor_blur_pool_cursor]
 	_floor_blur_pool_cursor = (_floor_blur_pool_cursor + 1) % floor_blur_effects.size()
 	var fdir: int = get_facing_dir()
-	var tpl: String = GOMotionBlur.format_floor_effect_name(blur_type, clampi(fdir, 0, 3))
+	var floor_var: int = (_floor_blur_pool_cursor % 2) + 1
+	var tpl: String = GOMotionBlur.get_manifest_template(blur_type, fdir, adv_motion_blur, eff_spd, floor_var)
 	mb.fade_speed = 12 if adv_motion_blur else 18
 	mb.trigger(pos_x, pos_y, tpl, [], true)
-	mb.state = clampi(fdir, 0, 3)
+	mb.state = 0
 	_floor_blur_step_cd = 2 if eff_speed >= 8 else 3
 
 
@@ -865,12 +866,26 @@ func get_recent_trail_positions(max_count: int) -> Array[Vector2i]:
 	return out
 
 
+func get_mode_render_extras() -> Dictionary:
+	return {}
+
+
 # @orig_method: 0x005A700B CGOBomber::Draw
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 	var trail_count: int = get_motion_blur_trail_count(last_eff_speed)
 	var sh_ticks: int = int(buff_timers.get("shield", 0))
 	var tsh_ticks: int = int(buff_timers.get("team_shield", 0))
-	return {
+	var fx_list: Array = []
+	for bfx: GOBomberEffect in bomber_effects:
+		if bfx != null and bfx.is_valid:
+			fx_list.append({
+				"template": bfx.effect_template,
+				"state": bfx.state,
+				"anim_index": bfx.anim_index,
+				"x": bfx.pos_x,
+				"y": bfx.pos_y,
+			})
+	var out: Dictionary = {
 		"visible": is_valid and not overlay_hidden,
 		"pos": get_interpolated_pos(elapsed_ms),
 		"jump_z_offset": get_jump_z_offset(),
@@ -905,5 +920,11 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"adv_motion_blur": adv_motion_blur,
 		"effective_speed": last_eff_speed,
 		"blur_trail_count": trail_count,
+		"bomber_effects": fx_list,
 		"overhead_icon": overhead_icon_fx.get_icon_draw_pos(elapsed_ms) if overhead_icon_fx != null else {},
 	}
+	var extras: Dictionary = get_mode_render_extras()
+	if not extras.is_empty():
+		for ek in extras.keys():
+			out[ek] = extras[ek]
+	return out
