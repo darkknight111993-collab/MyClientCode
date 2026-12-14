@@ -90,9 +90,9 @@ func refresh_assets() -> void:
 		CAUISkinRegistry.bind_button(_btn_back, img_lib, "square_back", "VỀ SẢNH CHỜ", Vector2(124.0, 30.0), "gold")
 		if _spot_buttons.size() >= 3:
 			CAUISkinRegistry.bind_button(_spot_buttons[2], img_lib, "square_play", "Cổng Vào Phòng Nhanh", Vector2(124.0, 30.0), "blue")
-		if _global_bar != null:
-			_global_bar.bind_assets(img_lib)
-			_global_bar.configure_for_stage("lobby_square")
+	if _global_bar != null:
+		_global_bar.bind_assets(img_lib)
+		_global_bar.configure_for_stage("lobby_square")
 	_sync_square_bomber_from_ctx()
 	queue_redraw()
 
@@ -326,7 +326,7 @@ func _on_global_bar_action(action_key: String) -> void:
 	match action_key:
 		"option":
 			feature_dialog_requested.emit("option")
-		"back":
+		"back", "toggle_ui":
 			back_to_lobby_requested.emit()
 		"exit":
 			back_to_server_requested.emit()
@@ -334,6 +334,12 @@ func _on_global_bar_action(action_key: String) -> void:
 			open_shop_stage_requested.emit()
 		"market":
 			feature_dialog_requested.emit("special_market")
+		"quest":
+			feature_dialog_requested.emit("quest")
+		"profile":
+			feature_dialog_requested.emit("profile")
+		"guild":
+			feature_dialog_requested.emit("guild")
 		"myitem":
 			feature_dialog_requested.emit("inventory")
 		"guide":

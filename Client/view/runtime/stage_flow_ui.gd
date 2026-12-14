@@ -909,6 +909,12 @@ func _build_prepare_screen() -> void:
 			"back", "exit":
 				if router != null:
 					router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
+			"quest":
+				open_feature_dialog("quest")
+			"profile":
+				open_feature_dialog("profile")
+			"guild":
+				open_feature_dialog("guild")
 			"myitem":
 				open_feature_dialog("inventory")
 			"guide":

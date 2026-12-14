@@ -6,7 +6,7 @@ extends CAStageBaseView
 # Authentic 800x600 Crazy Arcade Shop Stage View mirroring CShopStageNew:
 #   - Left catalog pane (x=14..518, y=10..522): Category tabs + Search (470,46) + 4x2 grid + Paginator
 #   - Right preview pane (x=526..788, y=10..522): Avatar try-on + item icon/details + balances + Buy/Gift/Rent/Reset
-#   - Bottom CACtrlGlobalBar ("shop") at y=528..600
+#   - Bottom CACtrlGlobalBar ("shop") at y=566..600
 
 signal buy_item_requested(shop_item: ShopItem)
 signal gift_item_requested(shop_item: ShopItem)
@@ -106,9 +106,9 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 			_cash_icon.bind_sprite(img_lib, ["Shop/S_BtCash", "Shop/S_BtRechaCash"], Vector2.ZERO, false, Vector2(18.0, 18.0), false)
 		if _paginator != null:
 			_paginator.bind_compact_sprites(img_lib)
-		if _global_bar != null:
-			_global_bar.bind_assets(img_lib)
-			_global_bar.configure_for_stage("shop")
+	if _global_bar != null:
+		_global_bar.bind_assets(img_lib)
+		_global_bar.configure_for_stage("shop")
 	if ctx != null:
 		ctx.ensure_manifest_and_events_loaded()
 		ctx.ensure_shop_catalog_loaded()
@@ -699,6 +699,12 @@ func _on_global_bar_action(action_key: String) -> void:
 			back_to_lobby_requested.emit()
 		"market":
 			open_special_shop_requested.emit()
+		"quest":
+			feature_dialog_requested.emit("quest")
+		"profile":
+			feature_dialog_requested.emit("profile")
+		"guild":
+			feature_dialog_requested.emit("guild")
 		"myitem":
 			open_inventory_requested.emit()
 		"guide":

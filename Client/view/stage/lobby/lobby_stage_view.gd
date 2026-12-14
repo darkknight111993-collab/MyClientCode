@@ -110,13 +110,8 @@ var _chat_edit: CACtrlChatEdit = null
 var _ignore_chat: bool = false
 var _chat_history_all: Array[Dictionary] = []
 
-# Global Bar + Middle Slot Community/Mode Launcher
+# Shared Global Navigation Bar (CGlobalButtonDlg, 9 fixed core buttons)
 var _global_bar: CACtrlGlobalBar = null
-var _btn_mid_square: CACtrlButton = null
-var _btn_mid_event: CACtrlButton = null
-var _btn_mid_myinfo: CACtrlButton = null
-var _btn_mid_menu: CACtrlButton = null
-var _comm_menu_panel: PanelContainer = null
 var _channel_type: int = StageEnums.EChannelType.CHANNEL_FREE
 
 # Room Detail Inspector Modal (CGameSessionSlot RoomInfo button 2600+i)
@@ -194,14 +189,10 @@ func refresh_assets() -> void:
 
 		if _chat_scroll != null:
 			_chat_scroll.bind_sprites(img_lib)
-		if _global_bar != null:
-			_global_bar.bind_assets(img_lib)
-			_global_bar.configure_for_stage("lobby")
 
-		CAUISkinRegistry.bind_button(_btn_mid_square, img_lib, "lobby_square", "Quảng trường", Vector2(78.0, 28.0), "green", false)
-		CAUISkinRegistry.bind_button(_btn_mid_event, img_lib, "lobby_event", "Sự kiện", Vector2(72.0, 28.0), "orange", false)
-		CAUISkinRegistry.bind_button(_btn_mid_myinfo, img_lib, "lobby_inven", "Hồ sơ", Vector2(68.0, 28.0), "blue", false)
-		_relayout_mid_global_bar()
+	if _global_bar != null:
+		_global_bar.bind_assets(img_lib)
+		_global_bar.configure_for_stage("lobby")
 
 	if _msg_view != null:
 		_msg_view.set_transparent_over_sprite(has_bg, 11)
@@ -311,7 +302,7 @@ func _build_ui() -> void:
 	# 5. Chat Filter Tabs + CCtrlMsgView + ScrollBar + Ignore + Edit + Speaker
 	_build_chat_area()
 
-	# 6. Global Navigation Bar (y=560) + Middle Empty-Slot Community/Mode Shortcuts
+	# 6. Global Navigation Bar (y=566) + Middle Empty-Slot Community/Mode Shortcuts
 	_build_global_and_community_bar()
 
 	# 7. Room Detail Popup (for LB_Bt_RoomInfo 2600+i)
@@ -699,94 +690,6 @@ func _build_global_and_community_bar() -> void:
 	_global_bar.action_triggered.connect(_on_global_bar_action)
 	add_child(_global_bar)
 
-	# Original empty middle span on GlobalBar (x=282..622, y=566):
-	_btn_mid_square = CACtrlButton.new(6003, Vector2(286.0, 566.0))
-	_btn_mid_square.click_sound_wave = "Bt_c_Pop"
-	_btn_mid_square.tooltip_text = "Vào Quảng trường Boom"
-	_btn_mid_square.bind_sprite(null, [], Vector2(286.0, 566.0), "Quảng trường", Vector2(82.0, 28.0), "green", false)
-	_btn_mid_square.pressed.connect(func() -> void: open_square_requested.emit())
-	add_child(_btn_mid_square)
-
-	_btn_mid_event = CACtrlButton.new(6020, Vector2(374.0, 566.0))
-	_btn_mid_event.click_sound_wave = "Bt_c_Pop"
-	_btn_mid_event.tooltip_text = "Sự kiện & Điểm danh"
-	_btn_mid_event.bind_sprite(null, [], Vector2(374.0, 566.0), "Sự kiện", Vector2(72.0, 28.0), "orange", false)
-	_btn_mid_event.pressed.connect(func() -> void: feature_dialog_requested.emit("event"))
-	add_child(_btn_mid_event)
-
-	_btn_mid_myinfo = CACtrlButton.new(6021, Vector2(452.0, 566.0))
-	_btn_mid_myinfo.click_sound_wave = "Bt_c_Pop"
-	_btn_mid_myinfo.tooltip_text = "Hồ sơ & Thành tích"
-	_btn_mid_myinfo.bind_sprite(null, [], Vector2(452.0, 566.0), "Hồ sơ", Vector2(66.0, 28.0), "blue", false)
-	_btn_mid_myinfo.pressed.connect(func() -> void: feature_dialog_requested.emit("profile"))
-	add_child(_btn_mid_myinfo)
-
-	_btn_mid_menu = CACtrlButton.new(6022, Vector2(524.0, 566.0))
-	_btn_mid_menu.click_sound_wave = "Bt_c_Pop"
-	_btn_mid_menu.tooltip_text = "Mở danh mục Cộng đồng & Chế độ chơi"
-	_btn_mid_menu.bind_sprite(null, [], Vector2(524.0, 566.0), "Cộng đồng ▲", Vector2(96.0, 28.0), "purple", false)
-	_btn_mid_menu.add_theme_font_size_override("font_size", 10)
-	_btn_mid_menu.pressed.connect(func() -> void:
-		if _comm_menu_panel != null:
-			_comm_menu_panel.visible = not _comm_menu_panel.visible
-	)
-	add_child(_btn_mid_menu)
-
-	_comm_menu_panel = PanelContainer.new()
-	_comm_menu_panel.position = Vector2(438.0, 260.0)
-	_comm_menu_panel.size = Vector2(188.0, 296.0)
-	_comm_menu_panel.visible = false
-	_comm_menu_panel.z_index = 25
-	CAOrigUI.style_dialog_panel(_comm_menu_panel)
-	add_child(_comm_menu_panel)
-
-	var mvb := VBoxContainer.new()
-	mvb.add_theme_constant_override("separation", 4)
-	_comm_menu_panel.add_child(mvb)
-
-	var mtitle := CACtrlLabel.new(6029, "CỘNG ĐỒNG & CHẾ ĐỘ")
-	mtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CAOrigUI.style_label_title(mtitle, 11, Color(1.0, 0.94, 0.65))
-	mvb.add_child(mtitle)
-
-	var menu_items: Array = [
-		{"text": "Bang hội", "action": "guild", "var": "purple"},
-		{"text": "Cặp đôi", "action": "couple", "var": "orange"},
-		{"text": "Xếp hạng", "action": "ranking", "var": "gold"},
-		{"text": "Nhiệm vụ", "action": "quest", "var": "green"},
-		{"text": "MiniGame", "action": "minigame", "var": "purple"},
-		{"text": "Tiện ích & VIP", "action": "utility", "var": "blue"},
-		{"text": "Truy Tìm Ẩn Số", "action": "_hc", "var": "orange"},
-		{"text": "Mạng LAN (UDP :27015)", "action": "_lan", "var": "blue"},
-		{"text": "Cửa hàng (Popup)", "action": "_shop_dlg", "var": "blue"},
-		{"text": "Kho đồ (Popup)", "action": "_inv_dlg", "var": "blue"},
-	]
-	var mi_idx: int = 0
-	for raw_mi in menu_items:
-		var mi: Dictionary = raw_mi as Dictionary
-		var mbtn := CACtrlButton.new(6030 + mi_idx)
-		mbtn.bind_sprite(null, [], Vector2.ZERO, str(mi["text"]), Vector2(0.0, 22.0), str(mi["var"]), false)
-		mbtn.add_theme_font_size_override("font_size", 10)
-		mi_idx += 1
-		var act: String = str(mi["action"])
-		mbtn.pressed.connect(func() -> void:
-			_comm_menu_panel.visible = false
-			match act:
-				"_hc":
-					hidden_catch_requested.emit()
-				"_lan":
-					open_lan_requested.emit()
-				"_shop_dlg":
-					open_shop_requested.emit()
-				"_inv_dlg":
-					open_myroom_requested.emit()
-				_:
-					feature_dialog_requested.emit(act)
-		)
-		mvb.add_child(mbtn)
-
-	_relayout_mid_global_bar()
-
 
 func _build_room_detail_popup() -> void:
 	_room_detail_panel = PanelContainer.new()
@@ -830,18 +733,6 @@ func _build_room_detail_popup() -> void:
 	close_btn.bind_sprite(null, [], Vector2.ZERO, "Đóng", Vector2(76.0, 26.0), "blue", false)
 	close_btn.pressed.connect(func() -> void: _room_detail_panel.visible = false)
 	dhb.add_child(close_btn)
-
-
-func _relayout_mid_global_bar() -> void:
-	# Fit BtSquare, BtEvent, BtMyInfo, and Comm Menu neatly inside x=282..622 at y=566
-	var cur_x: float = 286.0
-	for btn: CACtrlButton in [_btn_mid_square, _btn_mid_event, _btn_mid_myinfo, _btn_mid_menu]:
-		if btn == null:
-			continue
-		var bw: float = maxf(32.0, btn.size.x)
-		var by: float = 560.0 + maxf(2.0, (40.0 - btn.size.y) * 0.5)
-		btn.set_orig_pos(cur_x, by)
-		cur_x += bw + 6.0
 
 
 func _bind_waitroom_button() -> void:
@@ -1048,9 +939,9 @@ func _on_room_info_pressed(slot_idx: int) -> void:
 
 
 func _on_global_bar_action(action_key: String) -> void:
-	if _comm_menu_panel != null:
-		_comm_menu_panel.visible = false
 	match action_key:
+		"toggle_ui":
+			open_square_requested.emit()
 		"option":
 			feature_dialog_requested.emit("option")
 		"back", "exit":
@@ -1059,6 +950,12 @@ func _on_global_bar_action(action_key: String) -> void:
 			open_shop_stage_requested.emit()
 		"market":
 			feature_dialog_requested.emit("special_market")
+		"quest":
+			feature_dialog_requested.emit("quest")
+		"profile":
+			feature_dialog_requested.emit("profile")
+		"guild":
+			feature_dialog_requested.emit("guild")
 		"myitem":
 			feature_dialog_requested.emit("inventory")
 		"guide":

@@ -228,6 +228,12 @@ func _on_global_bar_action(action_key: String) -> void:
 			feature_dialog_requested.emit("option")
 		"back", "exit":
 			leave_room_requested.emit()
+		"quest":
+			feature_dialog_requested.emit("quest")
+		"profile":
+			feature_dialog_requested.emit("profile")
+		"guild":
+			feature_dialog_requested.emit("guild")
 		"myitem":
 			feature_dialog_requested.emit("inventory")
 		"guide":

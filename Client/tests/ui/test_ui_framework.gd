@@ -151,10 +151,53 @@ func run() -> Array[String]:
 	_check(msg_edit.text == "", "UIEdit WM_KEYDOWN backspace", failures)
 
 	var gbar: CACtrlGlobalBar = CACtrlGlobalBar.new("server")
+	_check(gbar.position == Vector2(0.0, 566.0) and gbar.size == Vector2(800.0, 34.0), "CACtrlGlobalBar init rect (0,566,800,34)", failures)
+	_check(gbar.get_visible_bar_buttons().size() == CACtrlGlobalBar.CORE_BUTTON_COUNT, "CACtrlGlobalBar always shows 9 core buttons on server", failures)
+	_check(gbar.get_button("toggle_ui") != null and gbar.get_button("toggle_ui").position == Vector2(2.0, 4.0) and gbar.get_button("toggle_ui").disabled, "CACtrlGlobalBar 6035 ToggleUI at (2,4) disabled on server", failures)
 	_check(gbar.get_button("option") != null and not gbar.get_button("option").disabled, "CACtrlGlobalBar option enabled", failures)
 	_check(gbar.get_button("shop") != null and gbar.get_button("shop").disabled, "CACtrlGlobalBar server disables shop", failures)
+	_check(gbar.get_button("market") != null and gbar.get_button("market").position == Vector2(212.0, 6.0) and gbar.get_button("market").disabled, "CACtrlGlobalBar 6005 UserMarket at (212,6) disabled on server", failures)
+	_check(gbar.get_button("quest") != null and gbar.get_button("quest").position == Vector2(551.0, 6.0) and gbar.get_button("quest").disabled, "CACtrlGlobalBar 6011 Quest at (551,6) disabled on server", failures)
+	_check(gbar.get_button("myitem") != null and gbar.get_button("myitem").disabled, "CACtrlGlobalBar server disables myitem", failures)
+	_check(gbar.get_button("square") == null, "CACtrlGlobalBar omits dead-code 6003/6004 square/lobby", failures)
+	_check(gbar.get_button("guide") == null, "CACtrlGlobalBar omits overlapping 6009 guide from bar", failures)
+
+	# Bind mock CAImageLib with real 2x14 GlobalUI/GlobalBar and authentic 9-button sprites
+	var mock_lib: CAImageLib = _make_mock_global_bar_lib()
+	gbar.bind_assets(mock_lib)
+	_check(gbar.position == Vector2(0.0, 566.0) and gbar.size == Vector2(800.0, 34.0), "CACtrlGlobalBar keeps (0,566,800,34) after bind_assets", failures)
+
+	for st_key: String in ["server", "lobby", "lobby_square", "prepare", "shop"]:
+		gbar.configure_for_stage(st_key)
+		_check(gbar.get_visible_bar_buttons().size() == CACtrlGlobalBar.CORE_BUTTON_COUNT, "CACtrlGlobalBar[%s] visible button count == 9" % st_key, failures)
+		_check_global_bar_layout(gbar, [], "CACtrlGlobalBar[" + st_key + "]", failures)
+
 	gbar.configure_for_stage("lobby")
-	_check(not gbar.get_button("shop").disabled, "CACtrlGlobalBar lobby enables shop", failures)
+	_check(not gbar.get_button("toggle_ui").disabled and gbar.get_button("toggle_ui").control_id == CACtrlGlobalBar.ID_TOGGLE_UI, "CACtrlGlobalBar lobby enables 6035 ToggleUI", failures)
+	_check(not gbar.get_button("shop").disabled and not gbar.get_button("market").disabled and not gbar.get_button("quest").disabled and not gbar.get_button("myitem").disabled, "CACtrlGlobalBar lobby enables shop/market/quest/myitem", failures)
+	gbar.configure_for_stage("lobby_square")
+	_check(not gbar.get_button("toggle_ui").disabled, "CACtrlGlobalBar lobby_square enables 6035 ToggleUI", failures)
+	gbar.configure_for_stage("prepare")
+	_check(gbar.get_button("toggle_ui").disabled and gbar.get_button("shop").disabled and gbar.get_button("market").disabled and not gbar.get_button("quest").disabled and not gbar.get_button("myitem").disabled, "CACtrlGlobalBar prepare disables toggle_ui/shop/market & enables quest/myitem", failures)
+	gbar.configure_for_stage("shop")
+	_check(gbar.get_button("toggle_ui").disabled and gbar.get_button("shop").disabled and not gbar.get_button("market").disabled and not gbar.get_button("quest").disabled and not gbar.get_button("myitem").disabled, "CACtrlGlobalBar shop disables toggle_ui/shop & enables market/quest/myitem", failures)
+
+	# CGlobalButtonMenuDlg popup toggle via 6000 (BtMenu) with exact 11 menu entries
+	_check(CACtrlGlobalBar.MENU_ITEM_SPECS.size() == 11, "CGlobalButtonMenuDlg has 11 entries", failures)
+	for mkey: String in ["shop", "myitem", "profile", "guild", "quest", "market", "messenger", "option", "guide", "back", "exit"]:
+		_check(gbar.get_menu_button(mkey) != null, "CGlobalButtonMenuDlg contains %s" % mkey, failures)
+	var menu_hits: Array[String] = []
+	gbar.action_triggered.connect(func(ak: String) -> void: menu_hits.append(ak))
+	gbar.get_button("option").pressed.emit()
+	_check(gbar.is_menu_open() and menu_hits.is_empty(), "CACtrlGlobalBar 6000 toggles menu popup", failures)
+	gbar.get_menu_button("guide").pressed.emit()
+	_check(not gbar.is_menu_open() and menu_hits.size() == 1 and menu_hits[0] == "guide", "CACtrlGlobalBar menu dispatches guide", failures)
+	gbar.get_button("option").pressed.emit()
+	gbar.get_menu_button("profile").pressed.emit()
+	_check(not gbar.is_menu_open() and menu_hits.size() == 2 and menu_hits[1] == "profile", "CACtrlGlobalBar menu dispatches profile", failures)
+	gbar.get_button("option").pressed.emit()
+	gbar.get_menu_button("option").pressed.emit()
+	_check(not gbar.is_menu_open() and menu_hits.size() == 3 and menu_hits[2] == "option", "CACtrlGlobalBar menu dispatches option", failures)
 
 	var pag5: CACtrlPaginator = CACtrlPaginator.new(100, CACtrlPaginator.EPaginatorMode.MODE_NUMBERED_5)
 	pag5.set_pagination(0, 56, 8)
@@ -174,6 +217,9 @@ func run() -> Array[String]:
 	var srv_view: SelectServerStageView = SelectServerStageView.new()
 	var test_ctx: AppContext = AppContext.new()
 	srv_view.ctx = test_ctx
+	srv_view.img_lib = mock_lib
+	srv_view._bind_static_buttons()
+	_check_global_bar_layout(srv_view._global_bar, [], "SelectServerStageView._global_bar", failures)
 	srv_view.channel_defs = [
 		{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "name": "Nov1", "users": 10, "max_users": 200},
 		{"id": 2, "channel_id": 2, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "Free1", "users": 10, "max_users": 200},
@@ -193,7 +239,7 @@ func run() -> Array[String]:
 	srv_view._apply_recommended_channel()
 	_check(srv_view._recommended_channel_id == -1 and srv_view._active_tab == 1, "SelectServer recommend lv>30 none", failures)
 
-	var hits: Dictionary = {"exit": 0, "back": 0, "hc": 0}
+	var hits: Dictionary = {"exit": 0, "back": 0, "hc": 0, "square": 0, "quest": 0}
 	srv_view.exit_requested.connect(func() -> void: hits["exit"] = int(hits["exit"]) + 1)
 	srv_view.back_to_login_requested.connect(func() -> void: hits["back"] = int(hits["back"]) + 1)
 	srv_view._on_global_bar_action("exit")
@@ -214,9 +260,76 @@ func run() -> Array[String]:
 	_check(int(hits["hc"]) == 1, "SelectServer HC enters lobby via channel_entered", failures)
 	srv_view.free()
 
+	var lobby_view: LobbyStageView = LobbyStageView.new()
+	lobby_view.img_lib = mock_lib
+	lobby_view.refresh_assets()
+	_check_global_bar_layout(lobby_view._global_bar, [], "LobbyStageView._global_bar", failures)
+	lobby_view.open_square_requested.connect(func() -> void: hits["square"] = int(hits["square"]) + 1)
+	lobby_view.feature_dialog_requested.connect(func(dk: String) -> void:
+		if dk == "quest":
+			hits["quest"] = int(hits["quest"]) + 1
+	)
+	lobby_view._global_bar.get_button("toggle_ui").pressed.emit()
+	lobby_view._global_bar.get_button("quest").pressed.emit()
+	_check(int(hits["square"]) == 1 and int(hits["quest"]) == 1, "LobbyStageView global bar 6035 toggle_ui & 6011 quest dispatch", failures)
+	lobby_view.free()
+
+	var shop_view: ShopStageView = ShopStageView.new()
+	shop_view._global_bar.bind_assets(mock_lib)
+	shop_view._global_bar.configure_for_stage("shop")
+	_check_global_bar_layout(shop_view._global_bar, [], "ShopStageView._global_bar", failures)
+	shop_view.free()
+
 	gbar.free()
 	pag5.free()
 	pag_c.free()
 	vbar.free()
 
 	return failures
+
+
+func _make_mock_sprite(w: float, h: float, off: Vector2 = Vector2.ZERO) -> CAImageResource:
+	var res := CAImageResource.new()
+	var tex := PlaceholderTexture2D.new()
+	tex.size = Vector2(w, h)
+	res.append_frame(tex, off, 100)
+	return res
+
+
+func _make_mock_global_bar_lib() -> CAImageLib:
+	var lib := CAImageLib.new()
+	lib._put_sprite_cache("GlobalUI/GlobalBar", _make_mock_sprite(2.0, 14.0, Vector2(4.0, 6.0)))
+	lib._put_sprite_cache("LobbySquare/GlobalButtonDlg_Img_BG", _make_mock_sprite(800.0, 34.0))
+	lib._put_sprite_cache("LobbySquare/GlobalButtonDlg_Bt_ToggleUI", _make_mock_sprite(14.0, 26.0))
+	lib._put_sprite_cache("GlobalUI/BtMenu", _make_mock_sprite(72.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtBack", _make_mock_sprite(31.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtShop", _make_mock_sprite(66.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtUserMarket", _make_mock_sprite(38.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtQuest", _make_mock_sprite(66.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtMyitem", _make_mock_sprite(67.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtMessenger", _make_mock_sprite(31.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtExit", _make_mock_sprite(31.0, 24.0))
+	return lib
+
+
+func _check_global_bar_layout(bar: CACtrlGlobalBar, extra_screen_btns: Array[CACtrlButton], label: String, failures: Array[String]) -> void:
+	_check(bar != null and bar.position == Vector2(0.0, 566.0) and bar.size == Vector2(800.0, 34.0), "%s rect == (0,566,800,34)" % label, failures)
+	if bar == null:
+		return
+	var rects: Array[Rect2] = []
+	var names: Array[String] = []
+	for b: CACtrlButton in bar.get_visible_bar_buttons():
+		var sr := Rect2(bar.position + b.position, b.size)
+		rects.append(sr)
+		names.append("bar:%d" % b.control_id)
+	for eb: CACtrlButton in extra_screen_btns:
+		if eb != null and eb.visible:
+			rects.append(Rect2(eb.position, eb.size))
+			names.append("mid:%d" % eb.control_id)
+
+	for i: int in range(rects.size()):
+		var r: Rect2 = rects[i]
+		var in_bounds: bool = r.position.x >= 0.0 and (r.position.x + r.size.x) <= 800.0 and r.position.y >= 566.0 and (r.position.y + r.size.y) <= 600.0
+		_check(in_bounds, "%s %s screen rect %s inside (0,566,800,34)" % [label, names[i], str(r)], failures)
+		for j: int in range(i + 1, rects.size()):
+			_check(not r.intersects(rects[j]), "%s %s %s overlaps %s %s" % [label, names[i], str(r), names[j], str(rects[j])], failures)
