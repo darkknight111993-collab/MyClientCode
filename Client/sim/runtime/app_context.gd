@@ -966,8 +966,6 @@ func register_default_sound_table() -> int:
 		sound_man.register_wave(int(sid_k), str(default_waves[sid_k]))
 		count += 1
 	var extra_numeric_waves: Dictionary = {
-		AssetEnums.ESoundId.SOUND_CLOSE: "Wave/Cha_BombExplode",
-		AssetEnums.ESoundId.SOUND_CONNECT: "Wave/Cha_BombExplodeMulti",
 		7: "Wave/Cha_BombExplode",
 		8: "Wave/Cha_BombExplodeMulti",
 		9: "Wave/Cha_BombIgnite",
