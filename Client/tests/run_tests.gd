@@ -109,6 +109,7 @@ func _bomber_suites() -> Array:
 		TestGOSquareBomber.new(),
 		TestGOAvatarCParity.new(),
 		TestBomberManifestWiring.new(),
+		TestBomberAllCharactersAssets.new(),
 	]
 
 

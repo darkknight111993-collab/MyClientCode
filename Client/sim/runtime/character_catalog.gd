@@ -10,6 +10,8 @@ extends RefCounted
 #   - IamBoss mode               : 42     (B01)
 
 const CHAR_C00: int = 0
+const CHAR_DAO: int = 0
+const CHAR_BAZZI: int = 1
 const CHAR_C07: int = 7
 const CHAR_C08: int = 8
 const CHAR_C18: int = 18

@@ -104,25 +104,25 @@ func _test_13_slot_overrides_and_char_defaults() -> void:
 func _test_character_folder_parser_and_adjust_derivation() -> void:
 	var p1: Dictionary = CatalogDB.parse_character_folder_name("B01-AttackB_Down_ALayerStatic")
 	_expect_eq(p1.get("char_code", ""), "B01", "parse.b01_code")
-	_expect_eq(p1.get("state", ""), "AttackB_Down", "parse.b01_state")
+	_expect_eq(p1.get("state_key", ""), "AttackB_Down", "parse.b01_state")
 	_expect_eq(p1.get("part", ""), "A", "parse.b01_part")
-	_expect_eq(p1.get("pass", ""), "Static", "parse.b01_pass")
+	_expect_eq(p1.get("pass", ""), "static", "parse.b01_pass")
 
 	var p2: Dictionary = CatalogDB.parse_character_folder_name("C00-WalkDown_BLayerAdjust")
 	_expect_eq(p2.get("char_code", ""), "C00", "parse.c00_code")
-	_expect_eq(p2.get("state", ""), "WalkDown", "parse.c00_state")
+	_expect_eq(p2.get("state_key", ""), "WalkDown", "parse.c00_state")
 	_expect_eq(p2.get("part", ""), "B", "parse.c00_part")
-	_expect_eq(p2.get("pass", ""), "Adjust", "parse.c00_pass")
+	_expect_eq(p2.get("pass", ""), "adjust", "parse.c00_pass")
 
 	var p3: Dictionary = CatalogDB.parse_character_folder_name("C00-DieLayerStatic")
 	_expect_eq(p3.get("char_code", ""), "C00", "parse.die_code")
-	_expect_eq(p3.get("state", ""), "Die", "parse.die_state")
-	_expect_eq(p3.get("part", ""), "A", "parse.die_default_part_A")
-	_expect_eq(p3.get("pass", ""), "Static", "parse.die_pass")
+	_expect_eq(p3.get("state_key", ""), "Die", "parse.die_state")
+	_expect_eq(p3.get("part", ""), "", "parse.die_shared_part")
+	_expect_eq(p3.get("pass", ""), "static", "parse.die_pass")
 
 	var p4: Dictionary = CatalogDB.parse_character_folder_name("N18-AttackLayerStatic")
 	_expect_eq(p4.get("char_code", ""), "N18", "parse.n18_code")
-	_expect_eq(p4.get("state", ""), "Attack", "parse.n18_state")
+	_expect_eq(p4.get("state_key", ""), "Attack", "parse.n18_state")
 
 	_expect_eq(
 		CatalogDB.derive_adjust_sprite_rel("Character/B01-AttackB_Down_ALayerStatic"),
@@ -136,20 +136,20 @@ func _test_bomber_c_render_helpers() -> void:
 	b.set_char_id_and_avatar(CharacterCatalog.CHAR_B01)
 	_expect_eq(b.avatar_prefix, "Character/B01", "bomber.b01_prefix")
 	_expect_eq(b.avatar_layer_paths[0], "Character/B01_A", "bomber.b01_slot0")
+	_expect_eq(b.template_name, "Character/B01_A", "bomber.b01_template_name")
 	_expect_eq(b.bubble_fx != null and b.bubble_fx.template_name == "Bomb/Bubble", true, "bomber.bubble_fx_template")
-	_expect_eq(b.is_char_deco_behind_dir(0, GOBomberBase.DIR_DOWN), true, "bomber.char_deco_behind_down")
-	_expect_eq(b.is_char_deco_behind_dir(0, GOBomberBase.DIR_UP), false, "bomber.char_deco_front_up")
+	_expect_eq(b.is_char_deco_behind_dir(GOBomberBase.DIR_DOWN), true, "bomber.char_deco_behind_down")
+	_expect_eq(b.is_char_deco_behind_dir(GOBomberBase.DIR_UP), false, "bomber.char_deco_front_up")
 
-	# Ship low-fuel blink helper (0x0059923A)
+	# Ship invulnerability blink helper (0x0059923A)
 	b.is_mounted_ship = true
-	b.ship_fuel = 100
-	b.anim_tick = 1
-	_expect_eq(b.is_ship_blink_visible(), false, "bomber.ship_low_fuel_blink_off")
-	b.anim_tick = 2
-	_expect_eq(b.is_ship_blink_visible(), true, "bomber.ship_low_fuel_blink_on")
-	b.ship_fuel = 300
-	b.anim_tick = 1
-	_expect_eq(b.is_ship_blink_visible(), true, "bomber.ship_full_fuel_always_on")
+	b.ship.set_valid(true)
+	b.invuln_timer = 5
+	_expect_eq(b.is_ship_blink_visible(), false, "bomber.ship_invuln_blink_off")
+	b.invuln_timer = 2
+	_expect_eq(b.is_ship_blink_visible(), true, "bomber.ship_invuln_blink_on")
+	b.invuln_timer = 0
+	_expect_eq(b.is_ship_blink_visible(), true, "bomber.ship_no_invuln_always_on")
 
 
 func _test_shop_bomber_preview_state() -> void:

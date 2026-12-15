@@ -376,6 +376,8 @@ func set_char_id_and_avatar(p_char_id: int, p_team_color: int = -1) -> void:
 		avatar_color_id = p_team_color
 	var code: String = CharacterCatalog.get_char_code(char_id)
 	set_character_prefix("Character/%s" % code, char_id)
+	if not avatar_layer_paths.is_empty():
+		template_name = avatar_layer_paths[0]
 	if not cosmetic_loadout.is_empty():
 		apply_cosmetic_loadout_to_avatar_slots(cosmetic_loadout, char_id)
 

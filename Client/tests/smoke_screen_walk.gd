@@ -1,6 +1,6 @@
 extends SceneTree
 
-const MAX_WALL_MS: int = 25000
+const MAX_WALL_MS: int = 90000
 
 var _main_node: Node = null
 var _step: int = -1

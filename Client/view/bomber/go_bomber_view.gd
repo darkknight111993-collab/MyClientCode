@@ -496,11 +496,15 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 	var dir_names: Array[String] = ["Left", "Up", "Right", "Down"]
 	var face_name: String = dir_names[clampi(_cur_facing_dir, 0, 3)]
 	var fallback_tpl: String = bomber.template_name if bomber.has_template() else CharacterCatalog.get_template_name(bomber.char_id)
+	var base_a_tpl: String = ""
+	var any_slot_rendered: bool = false
 
 	for slot_i in range(GOAvatar.AVATAR_SLOT_COUNT):
 		var slot_tpl: String = str(slots[slot_i]) if slot_i < slots.size() else ""
-		if slot_i == GOAvatar.SLOT_BASE_A and slot_tpl.is_empty():
-			slot_tpl = fallback_tpl
+		if slot_i == GOAvatar.SLOT_BASE_A:
+			if slot_tpl.is_empty():
+				slot_tpl = fallback_tpl
+			base_a_tpl = slot_tpl
 
 		var sp_static: Sprite2D = _avatar_static_sprites[slot_i]
 		var sp_adjust: Sprite2D = _avatar_adjust_sprites[slot_i]
@@ -515,8 +519,6 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 		var vis_pair: Dictionary = {}
 		if slot_tpl.begins_with("Character/"):
 			vis_pair = catalog.get_character_layer_visuals(slot_tpl, bomber.state, bomber.anim_index, custom_st, _cur_anim_tick)
-			if vis_pair.is_empty() and slot_i == GOAvatar.SLOT_BASE_A and bomber.state != 0:
-				vis_pair = catalog.get_character_layer_visuals(slot_tpl, 0, bomber.anim_index, "", _cur_anim_tick)
 		else:
 			vis_pair = catalog.get_avatar_deco_layer_visuals(slot_tpl, face_name, _cur_anim_tick, bomber.state, bomber.anim_index)
 
@@ -524,6 +526,9 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 		var vis_a: Dictionary = vis_pair.get("adjust", {}) as Dictionary
 		var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
 		var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
+
+		if tex_s != null or tex_a != null:
+			any_slot_rendered = true
 
 		if sp_static != null:
 			sp_static.texture = tex_s
@@ -538,6 +543,29 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 			sp_adjust.modulate = Color.WHITE
 			sp_adjust.material = team_mat
 			sp_adjust.visible = (tex_a != null)
+
+	# Fallback SLOT_BASE_A to state 0 ONLY when no composite slot produced a texture for the current state
+	# (never overwrite an intentionally blank UP-facing _A face slot on 3-part characters when _B/_C rendered).
+	if not any_slot_rendered and bomber.state != 0 and not base_a_tpl.is_empty() and base_a_tpl.begins_with("Character/"):
+		var fb_pair: Dictionary = catalog.get_character_layer_visuals(base_a_tpl, 0, bomber.anim_index, "", _cur_anim_tick)
+		var fb_s: Dictionary = fb_pair.get("static", {}) as Dictionary
+		var fb_a: Dictionary = fb_pair.get("adjust", {}) as Dictionary
+		var fb_tex_s: Texture2D = fb_s.get("texture", null) as Texture2D
+		var fb_tex_a: Texture2D = fb_a.get("texture", null) as Texture2D
+		var sp_a_s: Sprite2D = _avatar_static_sprites[GOAvatar.SLOT_BASE_A]
+		var sp_a_a: Sprite2D = _avatar_adjust_sprites[GOAvatar.SLOT_BASE_A]
+		if sp_a_s != null:
+			sp_a_s.texture = fb_tex_s
+			sp_a_s.offset = fb_s.get("offset", Vector2.ZERO) as Vector2 if fb_tex_s != null else Vector2.ZERO
+			sp_a_s.modulate = Color.WHITE
+			sp_a_s.material = null
+			sp_a_s.visible = (fb_tex_s != null)
+		if sp_a_a != null:
+			sp_a_a.texture = fb_tex_a
+			sp_a_a.offset = fb_a.get("offset", Vector2.ZERO) as Vector2 if fb_tex_a != null else Vector2.ZERO
+			sp_a_a.modulate = Color.WHITE
+			sp_a_a.material = team_mat
+			sp_a_a.visible = (fb_tex_a != null)
 
 
 func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
