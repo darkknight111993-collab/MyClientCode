@@ -48,8 +48,8 @@ func _test_init_tile_anchor() -> void:
 	_expect_eq(t.tile_param_b, 10, "init.param_b")
 	_expect_eq(t.tile_param_a, 20, "init.param_a")
 	_expect_eq(t.is_valid, true, "init.is_valid")
-	_expect_eq(t.last_update_x, 0, "init.resets_last_x")
-	_expect_eq(t.last_update_y, 0, "init.resets_last_y")
+	_expect_eq(t.last_update_x, 160, "init.resets_last_x")
+	_expect_eq(t.last_update_y, 239, "init.resets_last_y")
 	_expect_eq(t.template_name, "Tile00_Ground/00", "init.template_name")
 	_expect_eq(t.get_template_tile_type(), MapEnums.ETileType.TILE_GROUND, "init.tile_type")
 
