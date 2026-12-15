@@ -40,6 +40,54 @@ const COL_NICK_DEAD: Color = Color(0.56, 0.60, 0.66)      # dword_EEEBE4
 const COL_COUNT_GOLD: Color = Color(1.0, 0.77, 0.0)       # sub_7EAE1D RGB(255,196,0)
 const COL_COUNT_OUTLINE: Color = Color(0.0, 0.235, 0.537) # sub_7EAE1D RGB(0,60,137)
 
+# Exact C multi-glyph banner coordinates (CGOStartGlyph 0x58D084, CGOLoseGlyph 0x584EC1, CGODrawGlyph 0x5851FE, CGOPerfectGlyph 0x5854EE, CGOHurryUpGlyph 0x586C2C)
+const GLYPH_POS_START: Array[Vector2] = [
+	Vector2(140.0, 249.0),
+	Vector2(185.0, 249.0),
+	Vector2(231.0, 249.0),
+	Vector2(291.0, 249.0),
+	Vector2(345.0, 249.0),
+	Vector2(397.0, 249.0),
+	Vector2(463.0, 249.0),
+]
+const GLYPH_POS_LOSE: Array[Vector2] = [
+	Vector2(90.0, 249.0),
+	Vector2(132.0, 249.0),
+	Vector2(181.0, 249.0),
+	Vector2(244.0, 249.0),
+	Vector2(295.0, 249.0),
+	Vector2(349.0, 249.0),
+	Vector2(404.0, 249.0),
+	Vector2(462.0, 249.0),
+]
+const GLYPH_POS_DRAW: Array[Vector2] = [
+	Vector2(178.0, 249.0),
+	Vector2(244.0, 249.0),
+	Vector2(309.0, 249.0),
+	Vector2(374.0, 249.0),
+]
+const GLYPH_POS_PERFECT: Array[Vector2] = [
+	Vector2(91.0, 249.0),
+	Vector2(141.0, 249.0),
+	Vector2(194.0, 249.0),
+	Vector2(243.0, 249.0),
+	Vector2(307.0, 249.0),
+	Vector2(357.0, 249.0),
+	Vector2(405.0, 249.0),
+	Vector2(470.0, 249.0),
+]
+const GLYPH_POS_HURRY_UP: Array[Vector2] = [
+	Vector2(162.0, 253.0),
+	Vector2(202.0, 253.0),
+	Vector2(241.0, 253.0),
+	Vector2(281.0, 253.0),
+	Vector2(321.0, 253.0),
+	Vector2(371.0, 253.0),
+	Vector2(403.0, 253.0),
+	Vector2(437.0, 253.0),
+	Vector2(485.0, 253.0),
+]
+
 var match_ctrl: MatchController = null
 var catalog: CatalogDB = null
 
@@ -100,12 +148,12 @@ var _quick_key_res: CAImageResource = null      # Game/GameStageItem (0xC6BD98)
 var _chat_log_label: Label = null
 
 # Authentic in-game stage event banner (Game/Start, Game/HurryUp, Game/Win, Game/Lose, Game/Draw, Game/Perfect)
-var _event_banner_sprite: Sprite2D = null
+var _event_banner_holder: Node2D = null
+var _event_banner_glyphs: Array[Sprite2D] = []
+var _event_banner_base_pos: Array[Vector2] = []
 var _event_banner_res: CAImageResource = null
 var _event_banner_timer: float = 0.0
 var _event_banner_duration: float = 0.0
-var _event_banner_frame_timer: float = 0.0
-var _event_banner_frame_idx: int = 0
 
 var _img_lib: CAImageLib = null
 var _ui_fx_overlay: CAUiFxOverlayView = null
@@ -173,17 +221,20 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
-	if _event_banner_sprite != null and _event_banner_sprite.visible and _event_banner_res != null:
+	if _event_banner_holder != null and _event_banner_holder.visible and _event_banner_res != null:
 		_event_banner_timer += delta
-		_event_banner_frame_timer += delta
-		if _event_banner_frame_timer >= 0.07:
-			_event_banner_frame_timer = 0.0
-			var fcnt: int = _event_banner_res.get_frame_count()
-			if fcnt > 1 and _event_banner_frame_idx < fcnt - 1:
-				_event_banner_frame_idx += 1
-				_apply_event_banner_frame(_event_banner_frame_idx)
+		for gi in range(_event_banner_glyphs.size()):
+			var spr: Sprite2D = _event_banner_glyphs[gi]
+			if not spr.visible or gi >= _event_banner_base_pos.size():
+				continue
+			var base_p: Vector2 = _event_banner_base_pos[gi]
+			var local_t: float = _event_banner_timer - float(gi) * 0.035
+			var dy: float = 0.0
+			if local_t > 0.0 and local_t < 0.24:
+				dy = -sin((local_t / 0.24) * PI) * 8.0
+			spr.position = Vector2(base_p.x, base_p.y + dy)
 		if _event_banner_duration > 0.0 and _event_banner_timer >= _event_banner_duration:
-			_event_banner_sprite.visible = false
+			_event_banner_holder.visible = false
 
 
 func set_view_active(active: bool) -> void:
@@ -195,8 +246,8 @@ func set_view_active(active: bool) -> void:
 		_result_dlg_opened = false
 		if _result_dlg_view != null:
 			_result_dlg_view.close_result()
-		if _event_banner_sprite != null:
-			_event_banner_sprite.visible = false
+		if _event_banner_holder != null:
+			_event_banner_holder.visible = false
 		if _ui_fx_overlay != null:
 			_ui_fx_overlay.clear_all_fx()
 
@@ -469,13 +520,10 @@ func _build_hud() -> void:
 	_ui_fx_overlay = CAUiFxOverlayView.new()
 	_hud_layer.add_child(_ui_fx_overlay)
 
-	# --- Authentic Stage Event Banner (Game/Start, Game/HurryUp, Game/Win, Game/Lose, Game/Draw) ---
-	_event_banner_sprite = Sprite2D.new()
-	_event_banner_sprite.centered = true
-	_event_banner_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_event_banner_sprite.position = Vector2(320.0, 280.0)
-	_event_banner_sprite.visible = false
-	_hud_layer.add_child(_event_banner_sprite)
+	# --- Authentic Stage Event Banner (Game/Start, Game/HurryUp, Game/Win, Game/Lose, Game/Draw, Game/Perfect) ---
+	_event_banner_holder = Node2D.new()
+	_event_banner_holder.visible = false
+	_hud_layer.add_child(_event_banner_holder)
 
 	# --- RPG / Monster / SnowFight Skill Bar ---
 	_rpg_skill_bar = RpgSkillBarView.new()
@@ -577,7 +625,7 @@ func _load_stage_hud_skins() -> void:
 	_item_count_res = _img_lib.load_sprite_candidates(["Game/ItemCount"])
 	_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItem"])     # 0x7E979D (0xC6BD98)
 
-	# 4. Top-left map mode & theme icons (sub_6E3AFE @ L597483, CGameStage::DrawMapTitle sub_70D6BE @ L634196-634201)
+	# 4. Top-left map mode & theme icons (sub_6E3AFE @ L597483, CGameStage::DrawMapTitle sub_70D6BE @ 0x70D75A-0x70D78F)
 	if _map_icon_sprite != null:
 		var m_icon_res: CAImageResource = _img_lib.load_sprite_candidates(["Game/GameStage_Type_icon"])
 		if m_icon_res != null and m_icon_res.is_valid():
@@ -585,6 +633,7 @@ func _load_stage_hud_skins() -> void:
 			m_frame = clampi(m_frame, 0, maxi(m_icon_res.get_frame_count() - 1, 0))
 			_map_icon_sprite.texture = m_icon_res.get_frame_texture(m_frame)
 			_map_icon_sprite.offset = m_icon_res.get_frame_offset(m_frame)
+			_map_icon_sprite.position = Vector2(23.0, 5.0)
 			_map_icon_sprite.visible = (_map_icon_sprite.texture != null)
 		else:
 			_map_icon_sprite.texture = null
@@ -595,8 +644,11 @@ func _load_stage_hud_skins() -> void:
 		var theme_cands: Array[String] = _build_theme_icon_candidates(map_str)
 		var t_res: CAImageResource = _img_lib.load_sprite_candidates(theme_cands) if not theme_cands.is_empty() else null
 		if t_res != null and t_res.is_valid():
-			_map_theme_sprite.texture = t_res.get_frame_texture(0)
-			_map_theme_sprite.offset = t_res.get_frame_offset(0)
+			# IDA sub_70D6BE (0x70D75A-0x70D78F): frame 1 is 12x12 mini theme icon (frame 0 is 148x128 preview)
+			var tf: int = 1 if t_res.get_frame_count() > 1 else 0
+			_map_theme_sprite.texture = t_res.get_frame_texture(tf)
+			_map_theme_sprite.offset = t_res.get_frame_offset(tf)
+			_map_theme_sprite.position = Vector2(46.0, 7.0)
 			_map_theme_sprite.visible = (_map_theme_sprite.texture != null)
 		else:
 			_map_theme_sprite.texture = null
@@ -641,29 +693,77 @@ func _build_theme_icon_candidates(map_str: String) -> Array[String]:
 	return cands
 
 
+func _resolve_event_banner_positions(cands: Array[String], res: CAImageResource) -> Array[Vector2]:
+	var fcnt: int = res.get_frame_count()
+	if fcnt <= 1:
+		var single_pos: Array[Vector2] = [Vector2(320.0, 280.0)]
+		return single_pos
+	var primary_key: String = res.resource_path if not res.resource_path.is_empty() else (cands[0] if not cands.is_empty() else "")
+	if primary_key == "Game/Start" and fcnt == GLYPH_POS_START.size():
+		return GLYPH_POS_START
+	if primary_key == "Game/Lose" and fcnt == GLYPH_POS_LOSE.size():
+		return GLYPH_POS_LOSE
+	if (primary_key == "Game/Draw" or primary_key == "Game/Tie") and fcnt == GLYPH_POS_DRAW.size():
+		return GLYPH_POS_DRAW
+	if primary_key == "Game/Perfect" and fcnt == GLYPH_POS_PERFECT.size():
+		return GLYPH_POS_PERFECT
+	if primary_key == "Game/HurryUp" and fcnt == GLYPH_POS_HURRY_UP.size():
+		return GLYPH_POS_HURRY_UP
+	# Horizontal centered layout fallback for multi-glyph banners (e.g. Game/Win)
+	var gap: float = 4.0
+	var total_w: float = 0.0
+	for i in range(fcnt):
+		var t: Texture2D = res.get_frame_texture(i)
+		total_w += float(t.get_width()) if t != null else 42.0
+		if i > 0:
+			total_w += gap
+	var out_pos: Array[Vector2] = []
+	var cur_x: float = 320.0 - total_w * 0.5
+	for i in range(fcnt):
+		var t: Texture2D = res.get_frame_texture(i)
+		var w: float = float(t.get_width()) if t != null else 42.0
+		out_pos.append(Vector2(cur_x, 249.0))
+		cur_x += w + gap
+	return out_pos
+
+
 func _play_event_banner(cands: Array[String], duration_sec: float = 1.6) -> void:
-	if _event_banner_sprite == null or _img_lib == null:
+	if _event_banner_holder == null or _img_lib == null:
 		return
 	var res: CAImageResource = _img_lib.load_sprite_candidates(cands)
 	if res == null or not res.is_valid():
-		_event_banner_sprite.visible = false
+		_event_banner_holder.visible = false
 		return
 	_event_banner_res = res
 	_event_banner_timer = 0.0
 	_event_banner_duration = duration_sec
-	_event_banner_frame_timer = 0.0
-	_event_banner_frame_idx = 0
-	_apply_event_banner_frame(0)
-	_event_banner_sprite.visible = true
 
+	var fcnt: int = res.get_frame_count()
+	var is_single: bool = (fcnt <= 1)
+	var positions: Array[Vector2] = _resolve_event_banner_positions(cands, res)
+	_event_banner_base_pos.clear()
 
-func _apply_event_banner_frame(fidx: int) -> void:
-	if _event_banner_sprite == null or _event_banner_res == null or not _event_banner_res.is_valid():
-		return
-	var tex: Texture2D = _event_banner_res.get_frame_texture(fidx)
-	if tex != null:
-		_event_banner_sprite.texture = tex
-		_event_banner_sprite.offset = _event_banner_res.get_frame_offset(fidx)
+	while _event_banner_glyphs.size() < fcnt:
+		var g_spr := Sprite2D.new()
+		g_spr.centered = false
+		g_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_event_banner_holder.add_child(g_spr)
+		_event_banner_glyphs.append(g_spr)
+
+	for i in range(_event_banner_glyphs.size()):
+		var spr: Sprite2D = _event_banner_glyphs[i]
+		if i < fcnt:
+			var tex: Texture2D = res.get_frame_texture(i)
+			var pos: Vector2 = positions[i] if i < positions.size() else Vector2(320.0, 249.0)
+			_event_banner_base_pos.append(pos)
+			spr.centered = is_single
+			spr.texture = tex
+			spr.offset = Vector2.ZERO if is_single else res.get_frame_offset(i)
+			spr.position = pos
+			spr.visible = (tex != null)
+		else:
+			spr.visible = false
+	_event_banner_holder.visible = true
 
 
 func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
@@ -1229,30 +1329,43 @@ func _sync_portraits_hud() -> void:
 		# Resolve authentic Character portrait: PortraitDie when dead, Portrait when alive (0x738630 @ L670071-670075)
 		if catalog != null:
 			var base_tpl: String = b.template_name if not b.template_name.is_empty() else CharacterCatalog.get_template_name(b.char_id)
-			var state_key: String = "PortraitDie" if b.is_dead else "Portrait"
-			var p_vis: Dictionary = catalog.get_character_layer_visuals(base_tpl, 0, 0, state_key, 0)
+			var resolved_portrait_state: String = "PortraitDie" if b.is_dead else "Portrait"
+			var p_vis: Dictionary = catalog.get_character_layer_visuals(base_tpl, 0, 0, resolved_portrait_state, 0)
 			var s_dict: Dictionary = p_vis.get("static", {}) as Dictionary
 			var a_dict: Dictionary = p_vis.get("adjust", {}) as Dictionary
 			if b.is_dead and s_dict.get("texture", null) == null and a_dict.get("texture", null) == null:
-				p_vis = catalog.get_character_layer_visuals(base_tpl, 0, 0, "Portrait", 0)
+				resolved_portrait_state = "Portrait"
+				p_vis = catalog.get_character_layer_visuals(base_tpl, 0, 0, resolved_portrait_state, 0)
 				s_dict = p_vis.get("static", {}) as Dictionary
 				a_dict = p_vis.get("adjust", {}) as Dictionary
+			var used_fullbody_fallback: bool = false
 			if s_dict.get("texture", null) == null and a_dict.get("texture", null) == null:
 				p_vis = catalog.get_character_layer_visuals(base_tpl, GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN, 0)
 				s_dict = p_vis.get("static", {}) as Dictionary
 				a_dict = p_vis.get("adjust", {}) as Dictionary
+				used_fullbody_fallback = true
+			elif a_dict.get("texture", null) == null:
+				# Characters like C02 store portrait LayerAdjust on part _C (C02-Portrait_CLayerAdjust) or _B
+				var us_pos: int = base_tpl.rfind("_")
+				var tpl_prefix: String = base_tpl.substr(0, us_pos) if us_pos > 0 else base_tpl
+				for alt_part: String in ["C", "B"]:
+					var alt_vis: Dictionary = catalog.get_character_layer_visuals("%s_%s" % [tpl_prefix, alt_part], 0, 0, resolved_portrait_state, 0)
+					var alt_a: Dictionary = alt_vis.get("adjust", {}) as Dictionary
+					if alt_a.get("texture", null) != null:
+						a_dict = alt_a
+						break
 			var stex: Texture2D = s_dict.get("texture", null) as Texture2D
 			var atex: Texture2D = a_dict.get("texture", null) as Texture2D
 			var s_off: Vector2 = s_dict.get("offset", Vector2.ZERO) as Vector2 if stex != null else Vector2.ZERO
 			var a_off: Vector2 = a_dict.get("offset", Vector2.ZERO) as Vector2 if atex != null else Vector2.ZERO
 			var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(b.team_color)
 
-			# Exact C anchor from sub_738630 (ca_part1.c:670071-670075): (slot_x + 1, slot_y + 40) with native sprite offset, scale 1:1
-			const PORTRAIT_ANCHOR := Vector2(1.0, 40.0)
+			# Portrait/PortraitDie (30x29) uses top-left relative offset (1, 1); full-body StopDown fallback uses feet anchor (1, 40)
+			var portrait_anchor: Vector2 = Vector2(1.0, 40.0) if used_fullbody_fallback else Vector2(1.0, 1.0)
 			if stex != null:
 				spr_static.texture = stex
 				spr_static.offset = s_off
-				spr_static.position = PORTRAIT_ANCHOR
+				spr_static.position = portrait_anchor
 				spr_static.scale = Vector2.ONE
 				spr_static.modulate = Color.WHITE
 				spr_static.material = null
@@ -1263,7 +1376,7 @@ func _sync_portraits_hud() -> void:
 			if atex != null:
 				spr_adjust.texture = atex
 				spr_adjust.offset = a_off
-				spr_adjust.position = PORTRAIT_ANCHOR
+				spr_adjust.position = portrait_anchor
 				spr_adjust.scale = Vector2.ONE
 				spr_adjust.modulate = Color.WHITE
 				spr_adjust.material = team_mat
@@ -1608,6 +1721,8 @@ func _sync_hud() -> void:
 	# 2. Top-right notice ticker (sub_700F05 @ (647, 38, 140, 12))
 	if _notice_ticker_label != null:
 		var notice: String = match_ctrl.game_wnd.notice_banner
+		if notice == "START!":
+			notice = ""
 		_notice_ticker_label.text = notice
 		_notice_ticker_label.visible = not notice.is_empty()
 

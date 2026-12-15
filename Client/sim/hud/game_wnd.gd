@@ -47,7 +47,7 @@ func init_for_match(player_count: int, grid_cols: int, grid_rows: int, time_limi
 	lose_glyph.set_valid(false)
 	draw_glyph.set_valid(false)
 	perfect_glyph.set_valid(false)
-	notice_banner = "START!"
+	notice_banner = ""
 
 
 func step_hud(bombers: Array[GOBomber], bomber_stats: Array[Dictionary], bombs: Array[GOBomb], items: Array[Dictionary], rem_ms: int) -> void:

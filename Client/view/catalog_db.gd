@@ -445,7 +445,11 @@ func _register_character_folder(folder_name: String) -> void:
 	var part_map: Dictionary = states_map[sk] as Dictionary
 	if not part_map.has(part):
 		part_map[part] = {}
-	(part_map[part] as Dictionary)[pass_name] = rel
+	var pass_map: Dictionary = part_map[part] as Dictionary
+	var existing: String = str(pass_map.get(pass_name, ""))
+	if not existing.is_empty() and has_sprite(existing) and not has_sprite(rel):
+		return
+	pass_map[pass_name] = rel
 
 
 func _index_character_folders() -> void:
@@ -801,7 +805,10 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 	# 1. Custom/extended state name directly resolved against full Assets/fx/Character index (e.g. B01 AttackB_Down, BeforeAttackB, Portrait, Ghost, Hedgehog).
 	if not custom_state_name.is_empty():
 		var st_rel: String = get_character_state_folder(ccode, custom_state_name, part, "static")
-		if st_rel.is_empty():
+		if not st_rel.is_empty() and not has_sprite(st_rel) and has_sprite(st_rel + "LayerStatic"):
+			st_rel = st_rel + "LayerStatic"
+		if st_rel.is_empty() or not has_sprite(st_rel):
+			st_rel = ""
 			var direct_cands: Array[String] = [
 				"Character/%s-%s_%sLayerStatic" % [ccode, custom_state_name, part],
 			]
@@ -812,8 +819,23 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 					st_rel = dc
 					break
 		var adj_rel: String = get_character_state_folder(ccode, custom_state_name, part, "adjust")
-		if adj_rel.is_empty() and not st_rel.is_empty():
-			adj_rel = derive_adjust_sprite_rel(st_rel)
+		if not adj_rel.is_empty() and not has_sprite(adj_rel) and has_sprite(adj_rel + "LayerAdjust"):
+			adj_rel = adj_rel + "LayerAdjust"
+		if adj_rel.is_empty() or not has_sprite(adj_rel):
+			var derived_adj: String = derive_adjust_sprite_rel(st_rel) if not st_rel.is_empty() else ""
+			if not derived_adj.is_empty() and has_sprite(derived_adj):
+				adj_rel = derived_adj
+			else:
+				adj_rel = ""
+				var direct_adj_cands: Array[String] = [
+					"Character/%s-%s_%sLayerAdjust" % [ccode, custom_state_name, part],
+				]
+				if part == "A":
+					direct_adj_cands.append("Character/%s-%sLayerAdjust" % [ccode, custom_state_name])
+				for da: String in direct_adj_cands:
+					if has_sprite(da):
+						adj_rel = da
+						break
 		var fcount: int = get_sprite_frame_count(st_rel) if not st_rel.is_empty() else get_sprite_frame_count(adj_rel)
 		if fcount <= 0:
 			return {}
@@ -847,10 +869,15 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 	var sprite_rel: String = str(st.get("sprite", ""))
 	if sprite_rel.is_empty():
 		return {}
+	var static_rel: String = sprite_rel
+	if not has_sprite(static_rel) and has_sprite(sprite_rel + "LayerStatic"):
+		static_rel = sprite_rel + "LayerStatic"
 	var sprite_frame_idx: int = int(frames[clamped_anim].get("index", 0))
-	var vis_static: Dictionary = _load_sprite_frame(sprite_rel, sprite_frame_idx)
+	var vis_static: Dictionary = _load_sprite_frame(static_rel, sprite_frame_idx)
 	var vis_adjust: Dictionary = {}
-	var adjust_rel: String = derive_adjust_sprite_rel(sprite_rel)
+	var adjust_rel: String = derive_adjust_sprite_rel(static_rel)
+	if (adjust_rel.is_empty() or not has_sprite(adjust_rel)) and has_sprite(sprite_rel + "LayerAdjust"):
+		adjust_rel = sprite_rel + "LayerAdjust"
 	if not adjust_rel.is_empty():
 		var adj_count: int = get_sprite_frame_count(adjust_rel)
 		if adj_count > 0:
@@ -858,7 +885,7 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 	return {
 		"static": vis_static,
 		"adjust": vis_adjust,
-		"sprite_static": sprite_rel,
+		"sprite_static": static_rel,
 		"sprite_adjust": adjust_rel,
 		"state_name": str(st.get("state", "")),
 	}
@@ -877,17 +904,22 @@ func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_ti
 			var frames: Array = st.get("frames", [])
 			var srel: String = str(st.get("sprite", ""))
 			if not srel.is_empty() and not frames.is_empty():
+				var static_srel: String = srel
+				if not has_sprite(static_srel) and has_sprite(srel + "LayerStatic"):
+					static_srel = srel + "LayerStatic"
 				var ai: int = posmod(maxi(anim_index, 0), frames.size())
 				var fi: int = int(frames[ai].get("index", 0))
-				var vs: Dictionary = _load_sprite_frame(srel, fi)
-				var arel: String = derive_adjust_sprite_rel(srel)
+				var vs: Dictionary = _load_sprite_frame(static_srel, fi)
+				var arel: String = derive_adjust_sprite_rel(static_srel)
+				if (arel.is_empty() or not has_sprite(arel)) and has_sprite(srel + "LayerAdjust"):
+					arel = srel + "LayerAdjust"
 				var va: Dictionary = {}
 				if not arel.is_empty():
 					var ac: int = get_sprite_frame_count(arel)
 					if ac > 0:
 						va = _load_sprite_frame(arel, mini(fi, ac - 1))
 				if not vs.is_empty() or not va.is_empty():
-					return {"static": vs, "adjust": va, "sprite_static": srel, "sprite_adjust": arel}
+					return {"static": vs, "adjust": va, "sprite_static": static_srel, "sprite_adjust": arel}
 
 	# 2. Direct AvatarDeco folder probing (exact _0LayerStatic/_0LayerAdjust and directional variants).
 	var static_cands: Array[String] = [
