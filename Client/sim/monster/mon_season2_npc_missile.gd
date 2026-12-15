@@ -26,8 +26,8 @@ func launch(col: int, row: int, p_dir: int, p_damage: int = 1, p_range_cells: in
 	remaining_px = maxi(p_range_cells, 1) * TileGrid.TILE_SIZE
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(move_dir)
 
 

@@ -23,8 +23,8 @@ func stamp(x: int, y: int, p_dir: int, ttl_ticks: int = 20) -> void:
 	max_ticks = maxi(ttl_ticks, 1)
 	remaining_ticks = max_ticks
 	set_pos(x, y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(facing_dir)
 
 

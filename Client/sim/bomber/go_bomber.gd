@@ -490,28 +490,48 @@ func get_active_state_name() -> String:
 
 func _step_attached_effects() -> void:
 	if bubble_fx != null:
-		bubble_fx.set_valid(is_trapped and not is_dead)
-		if bubble_fx.is_valid:
-			bubble_fx.set_pos(pos_x, pos_y)
+		var want_bubble: bool = is_trapped and not is_dead
+		if want_bubble:
+			if not bubble_fx.is_valid:
+				bubble_fx.set_valid(true)
+				bubble_fx.set_pos(pos_x, pos_y)
+				bubble_fx.sync_last_update_pos()
+			else:
+				bubble_fx.sync_last_update_pos()
+				bubble_fx.set_pos(pos_x, pos_y)
 			bubble_fx.state = clampi(trap_bubble_state, 0, 2)
 			bubble_fx.step_anim()
+		elif bubble_fx.is_valid:
+			bubble_fx.set_valid(false)
 	var sh_ticks: int = int(buff_timers.get("shield", 0))
 	var tsh_ticks: int = int(buff_timers.get("team_shield", 0))
 	if shield_fx.size() >= 4:
 		var use_flash: bool = sh_ticks > 0 and sh_ticks <= 15
 		var use_team_flash: bool = tsh_ticks > 0 and tsh_ticks <= 15
-		shield_fx[0].set_valid(sh_ticks > 0 and not use_flash)
-		shield_fx[1].set_valid(use_flash)
-		shield_fx[2].set_valid(tsh_ticks > 0 and not use_team_flash)
-		shield_fx[3].set_valid(use_team_flash)
-		for sfx: GameObject in shield_fx:
-			if sfx.is_valid:
-				sfx.set_pos(pos_x, pos_y)
+		var want_shields: Array[bool] = [
+			sh_ticks > 0 and not use_flash,
+			use_flash,
+			tsh_ticks > 0 and not use_team_flash,
+			use_team_flash,
+		]
+		for si in range(4):
+			var sfx: GameObject = shield_fx[si]
+			if want_shields[si]:
+				if not sfx.is_valid:
+					sfx.set_valid(true)
+					sfx.set_pos(pos_x, pos_y)
+					sfx.sync_last_update_pos()
+				else:
+					sfx.sync_last_update_pos()
+					sfx.set_pos(pos_x, pos_y)
 				sfx.step_anim()
+			elif sfx.is_valid:
+				sfx.set_valid(false)
 	var kept: Array[GOBomberEffect] = []
 	for bfx: GOBomberEffect in bomber_effects:
 		if bfx == null:
 			continue
+		bfx.sync_last_update_pos()
 		bfx.step_anim()
 		if bfx.is_valid:
 			kept.append(bfx)

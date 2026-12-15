@@ -119,6 +119,7 @@ func add_flame(
 	is_end = (stored_state >= 15 and stored_state < 75 and (stored_state % 15) == 0)
 	do_not_repeat_flag = 1
 	set_valid(true)
+	sync_last_update_pos()
 	var active: Dictionary = get_active_layer()
 	if int(active["state"]) != -1:
 		set_state(int(active["state"]))

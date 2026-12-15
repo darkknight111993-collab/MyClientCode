@@ -31,8 +31,8 @@ func attach_to_bomber(bomber: GOBomber, p_duration: int = 150) -> void:
 	is_popped = false
 	is_rescued = false
 	set_pos(bomber.pos_x, bomber.pos_y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(0) # 00 Lock
 
 

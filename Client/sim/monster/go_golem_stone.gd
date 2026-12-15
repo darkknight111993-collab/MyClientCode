@@ -27,8 +27,8 @@ func drop_at_cell(col: int, row: int, delay_ticks: int = 25) -> void:
 	just_landed = false
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

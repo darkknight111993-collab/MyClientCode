@@ -86,6 +86,7 @@ func init_item_effect(
 	anim_index = 0
 	anim_counter = 0
 	set_valid(true)
+	sync_last_update_pos()
 	return true
 
 

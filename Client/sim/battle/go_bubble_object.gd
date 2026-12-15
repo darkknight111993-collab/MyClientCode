@@ -29,8 +29,8 @@ func spawn_at_cell(col: int, row: int, item_code: int = -1, duration_ticks: int 
 	lifetime_ticks = maxi(duration_ticks, 1)
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 
 
 func take_hit() -> int:

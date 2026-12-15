@@ -39,6 +39,7 @@ func init_effect(
 		return false
 	set_pos(owner.pos_x, owner.pos_y)
 	set_valid(true)
+	sync_last_update_pos()
 	return true
 
 

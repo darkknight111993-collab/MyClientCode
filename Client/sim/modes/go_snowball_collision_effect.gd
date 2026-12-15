@@ -15,9 +15,9 @@ func _init() -> void:
 
 func burst_at(x: int, y: int, ttl_ticks: int = 12) -> void:
 	set_pos(x, y)
-	sync_last_update_pos()
 	remaining_ticks = maxi(ttl_ticks, 1)
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

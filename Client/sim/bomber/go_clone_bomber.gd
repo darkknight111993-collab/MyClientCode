@@ -47,11 +47,11 @@ func init_clone(
 	if not p_template_name.is_empty():
 		bind_template(p_template_name, -1, [])
 	set_pos(p_pos_x, p_pos_y)
-	sync_last_update_pos()
 	move_dir = clone_dir
 	move_input_dir = clone_dir
 	set_state_and_reset(STATE_WALK_BASE + clone_dir)
 	set_valid(true)
+	sync_last_update_pos()
 
 
 func step_clone() -> bool:

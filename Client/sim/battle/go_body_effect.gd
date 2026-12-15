@@ -23,8 +23,8 @@ func attach(bomber: GOBomber, duration_ticks: int = 120) -> void:
 	target_slot = bomber.player_slot
 	remaining_ticks = maxi(duration_ticks, 1)
 	set_pos(bomber.pos_x, bomber.pos_y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

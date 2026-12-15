@@ -1015,6 +1015,16 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	_expect(saw_center_p3, "Center flame at power=3 uses state=2 (FireC03) frame=0")
 	_expect(saw_left_step0_hidden, "Ray step0=1 at (0,3) uses state=16 and start_frame=-1 (hidden until next tick)")
 	_expect(not saw_box_flame, "Destroyed box cell (4,3) does NOT spawn GOFlame on top of box")
+	for tick_i in range(4):
+		for wfl_chk: GOFlame in mc_wave.flames:
+			if wfl_chk != null and wfl_chk.is_valid:
+				_expect(wfl_chk.get_interpolated_pos(0) == wfl_chk.get_pos(), "GOFlame tick %d interpolated(0) == pos" % tick_i)
+				_expect(wfl_chk.get_interpolated_pos(15) == wfl_chk.get_pos(), "GOFlame tick %d interpolated(15) == pos" % tick_i)
+		if tick_i < 3:
+			mc_wave.step_tick()
+	var fx_interp_test := GOSimpleShowEffect.new("Effect/BubbleEffect")
+	fx_interp_test.play_at(160, 199)
+	_expect(fx_interp_test.get_interpolated_pos(15) == Vector2i(160, 199), "GOSimpleShowEffect.play_at(160, 199) keeps get_interpolated_pos(15) == (160, 199)")
 
 	# 5. Mock accounts 2P mode carries P2's own cosmetics & BombDeco independently
 	var json_path: String = "res://data/mock_accounts.json"

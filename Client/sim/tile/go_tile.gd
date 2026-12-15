@@ -60,6 +60,7 @@ func init_tile(
 	tile_param_a = s32(param_a)
 	tile_param_b = s32(param_b)
 	set_valid(true)
+	sync_last_update_pos()
 
 
 # @orig_method: 0x005BEDDF CGOTile::GetTemplateTileType

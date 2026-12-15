@@ -22,6 +22,7 @@ func init_stop_effect(p_target: GameObject = null, states: Array = []) -> bool:
 	set_pos(target_object.pos_x + 20, target_object.pos_y + 40)
 	set_state_and_reset(0)
 	set_valid(true)
+	sync_last_update_pos()
 	return true
 
 

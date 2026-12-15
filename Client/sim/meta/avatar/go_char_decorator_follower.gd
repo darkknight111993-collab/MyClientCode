@@ -28,6 +28,9 @@ func follow_bomber(bomber: GOBomber) -> void:
 		return
 	var tx: int = bomber.pos_x + offset_x
 	var ty: int = bomber.pos_y + offset_y
+	if not is_valid:
+		set_valid(true)
+		_initialized_pos = false
 	if not _initialized_pos:
 		lag_x = tx
 		lag_y = ty
@@ -35,6 +38,7 @@ func follow_bomber(bomber: GOBomber) -> void:
 		set_pos(lag_x, lag_y)
 		sync_last_update_pos()
 	else:
+		sync_last_update_pos()
 		lag_x += int((tx - lag_x) / trail_delay)
 		lag_y += int((ty - lag_y) / trail_delay)
 		set_pos(lag_x, lag_y)
@@ -43,4 +47,3 @@ func follow_bomber(bomber: GOBomber) -> void:
 		if state != dir_idx:
 			set_state_and_reset(dir_idx)
 	step_anim()
-	set_valid(true)

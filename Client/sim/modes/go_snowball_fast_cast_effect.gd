@@ -16,9 +16,9 @@ func _init() -> void:
 # @orig_method: 0x005747AC CGOSnowBallFastCastEffect::TriggerCast
 func trigger_cast(x: int, y: int, ttl_ticks: int = 15) -> void:
 	set_pos(x, y)
-	sync_last_update_pos()
 	remaining_ticks = maxi(ttl_ticks, 1)
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

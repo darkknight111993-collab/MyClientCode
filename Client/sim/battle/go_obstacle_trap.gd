@@ -33,8 +33,8 @@ func place_at(col: int, row: int) -> void:
 	set_draw_z_bias(-10)
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 
 
 func trigger_destroy(duration_ticks: int = 0) -> void:

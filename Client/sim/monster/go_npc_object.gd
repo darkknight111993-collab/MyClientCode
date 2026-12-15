@@ -37,10 +37,10 @@ func _init(p_id: int = 0, p_name: String = "Monster", p_max_hp: int = 1, p_speed
 func spawn_at_cell(col: int, row: int) -> void:
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
-	sync_last_update_pos()
 	hp = max_hp
 	invuln_ticks = 0
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(9) # 09 Stop Down
 
 

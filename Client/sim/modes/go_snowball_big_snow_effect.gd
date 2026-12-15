@@ -18,9 +18,9 @@ func _init() -> void:
 # @orig_method: 0x005763D7 CGOSnowBallBigSnowEffect::PlayAt
 func play_at(x: int, y: int, ttl_ticks: int = 24) -> void:
 	set_pos(x, y)
-	sync_last_update_pos()
 	remaining_ticks = maxi(ttl_ticks, 1)
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

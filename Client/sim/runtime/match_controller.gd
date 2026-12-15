@@ -497,8 +497,8 @@ func _spawn_bombers(bot_count: int) -> void:
 		b.speed_cap = max_speed
 		var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(sp.x, sp.y)
 		b.clamp_pos_and_set_bound(anchor.x, anchor.y, tile_grid.rows)
-		b.sync_last_update_pos()
 		b.set_valid(true)
+		b.sync_last_update_pos()
 		b.move_dir = GOBomberBase.DIR_DOWN
 		var intro_ticks: int = 75 if AIBattleUtil.is_special_entrance_event_npc(b.char_id) else 48
 		b.play_action_state(GOBomber.STATE_START, intro_ticks) # 24 = Match Start / Event NPC 75-tick intro
@@ -769,6 +769,42 @@ func step_tick() -> void:
 		for mon: GONpcObject in monster_component.monsters:
 			if mon != null and mon.is_valid:
 				mon.sync_last_update_pos()
+	for fl: GOFlame in flames:
+		if fl != null and fl.is_valid:
+			fl.sync_last_update_pos()
+	for bex: GOBombExplosionEffect in bomb_explosion_effects:
+		if bex != null and bex.is_valid:
+			bex.sync_last_update_pos()
+	for fx: GOSimpleShowEffect in active_effects:
+		if fx != null and fx.is_valid:
+			fx.sync_last_update_pos()
+	for item_obj: GOItem in field_item_objs:
+		if item_obj != null and item_obj.is_valid:
+			item_obj.sync_last_update_pos()
+	for mlfx: GOMovingLucciEffect in moving_lucci_effects:
+		if mlfx != null and mlfx.is_valid:
+			mlfx.sync_last_update_pos()
+	for fb_v in fixed_boxes.values():
+		var fb: GOTileBoxFixed = fb_v as GOTileBoxFixed
+		if fb != null and fb.is_valid:
+			fb.sync_last_update_pos()
+	for mb_v in movable_boxes.values():
+		var mb: GOTileMoveAbleBox = mb_v as GOTileMoveAbleBox
+		if mb != null and mb.is_valid:
+			mb.sync_last_update_pos()
+	for bb: GOTileBox in breaking_boxes:
+		if bb != null and bb.is_valid:
+			bb.sync_last_update_pos()
+	for cb: GOCloneBomber in clone_bombers:
+		if cb != null and cb.is_valid:
+			cb.sync_last_update_pos()
+	for t_rec: Dictionary in active_traps:
+		var tobj: GOObstacleTrap = t_rec.get("obj", null) as GOObstacleTrap
+		if tobj != null and tobj.is_valid:
+			tobj.sync_last_update_pos()
+	for dt: GOTileDecorator in decorator_tiles:
+		if dt != null and dt.is_valid:
+			dt.sync_last_update_pos()
 
 	if game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT:
 		if game_stage.game_result < 0:
@@ -3186,8 +3222,8 @@ func _init_local_pet_and_cosmetics() -> void:
 						pet_cell = cand
 						break
 			local_pet.teleport_to_grid(pet_cell.x, pet_cell.y)
-			local_pet.sync_last_update_pos()
 			local_pet.set_valid(true)
+			local_pet.sync_last_update_pos()
 			local_pet.set_state_and_reset(8) # 08 StopDown
 			local_pet_ai = PetAIFollowOwner.new(PetOwnerPlayer.new(player), 4)
 			local_pet.behavior_proxy = local_pet_ai

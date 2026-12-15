@@ -25,8 +25,8 @@ func place_at(col: int, row: int, uses: int = 3) -> void:
 	remaining_uses = maxi(uses, 1)
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 
 
 func trigger_on_bomber(bomber: GOBomber) -> bool:

@@ -126,3 +126,4 @@ func init_ground(
 		if frames is Array and (frames as Array).size() <= 1:
 			is_single_static_frame = true
 	set_valid(true)
+	sync_last_update_pos()

@@ -20,8 +20,8 @@ func popup_at(x: int, y: int, p_points: int = 10, ttl_ticks: int = 24) -> void:
 	points = p_points
 	remaining_ticks = maxi(ttl_ticks, 1)
 	set_pos(x, y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

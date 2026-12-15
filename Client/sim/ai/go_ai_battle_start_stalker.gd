@@ -18,9 +18,9 @@ func _init(p_variant: int = 0) -> void:
 # @orig_method: 0x005766D4 CGOAIBattleStartStalker::PlayIntro
 func play_intro(x: int, y: int, duration_ticks: int = 50) -> void:
 	set_pos(x, y)
-	sync_last_update_pos()
 	intro_ticks_left = maxi(duration_ticks, 1)
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

@@ -25,8 +25,8 @@ func spawn(x: int, y: int, amount: int, critical: bool = false, ttl_ticks: int =
 	is_critical = critical
 	remaining_ticks = maxi(ttl_ticks, 1)
 	set_pos(x, y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(2 if critical else 1)
 
 

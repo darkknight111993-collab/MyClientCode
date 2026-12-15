@@ -18,9 +18,9 @@ func _init() -> void:
 # @orig_method: 0x0057655C CGOAIBattleHurrahGirl::StartHurrah
 func start_hurrah(x: int, y: int, duration_ticks: int = 60) -> void:
 	set_pos(x, y)
-	sync_last_update_pos()
 	anim_ticks_left = maxi(duration_ticks, 1)
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(1)
 
 

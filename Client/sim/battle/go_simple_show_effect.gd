@@ -24,8 +24,8 @@ func play_at(x: int, y: int, p_name: String = "", ttl_ticks: int = 16, p_state: 
 		bind_template(p_name, -1, [])
 	remaining_ticks = maxi(ttl_ticks, 1)
 	set_pos(x, y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(p_state)
 
 

@@ -28,7 +28,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		visible = false
 		return
 	visible = sim_obj.is_valid
-	var ipos: Vector2i = sim_obj.get_interpolated_pos(elapsed_ms)
+	var ipos: Vector2i = Vector2i(sim_obj.pos_x, sim_obj.pos_y) if sim_obj is GOFlame else sim_obj.get_interpolated_pos(elapsed_ms)
 	var visual_state: int = sim_obj.state
 	if sim_obj is GOItem:
 		var item_o: GOItem = sim_obj as GOItem

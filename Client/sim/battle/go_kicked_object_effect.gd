@@ -21,8 +21,8 @@ func trigger_kick(x: int, y: int, p_dir: int, ttl_ticks: int = 10) -> void:
 	kick_dir = clampi(p_dir, 0, 3)
 	remaining_ticks = maxi(ttl_ticks, 1)
 	set_pos(x, y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 	set_state_and_reset(kick_dir)
 
 

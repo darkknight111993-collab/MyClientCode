@@ -80,6 +80,7 @@ func spawn(
 	set_pos(s32(TILE_SIZE * col), s32(TILE_SIZE * row + TILE_BOTTOM_OFFSET))
 	set_state_and_reset(dir)
 	set_valid(true)
+	sync_last_update_pos()
 
 
 # @orig_method: 0x007B45F9 CGOSkillBombMissile::GetCenterTile

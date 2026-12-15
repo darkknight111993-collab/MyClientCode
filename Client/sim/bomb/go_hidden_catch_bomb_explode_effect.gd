@@ -23,6 +23,7 @@ func init_at(x: int, y: int, states: Array = []) -> bool:
 		return false
 	set_pos(x, y)
 	set_valid(true)
+	sync_last_update_pos()
 	return true
 
 

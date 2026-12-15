@@ -356,6 +356,7 @@ func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan 
 
 	set_pos(s32(TILE_SIZE * grid_col), s32(TILE_SIZE * grid_row + TILE_BOTTOM_OFFSET))
 	set_valid(true)
+	sync_last_update_pos()
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_ACTIVE
 	sensor_registered = owner_slot != -17
 	var tpl: String = resolve_bomb_template(deco_man)

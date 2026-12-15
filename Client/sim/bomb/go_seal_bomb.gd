@@ -65,6 +65,7 @@ func spawn_from_packet(
 	set_pos(target_x, s32(target_y - SPAWN_ALTITUDE_OFFSET))
 	set_state_and_reset(0)
 	set_valid(true)
+	sync_last_update_pos()
 
 
 # @orig_method: 0x00769A7B CGOSealBomb::Render

@@ -142,6 +142,7 @@ func init_item(
 	anim_index = 0
 	anim_counter = 0
 	set_valid(true)
+	sync_last_update_pos()
 
 
 # @orig_method: 0x005B63DE CGOItem::BindIcon

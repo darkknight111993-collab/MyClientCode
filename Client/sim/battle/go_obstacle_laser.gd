@@ -38,8 +38,8 @@ func configure(col: int, row: int, p_dir: int, p_length: int = 5, p_cycle: int =
 	is_firing = false
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
-	sync_last_update_pos()
 	set_valid(true)
+	sync_last_update_pos()
 
 
 func step_laser() -> bool:

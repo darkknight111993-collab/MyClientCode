@@ -16,6 +16,7 @@ func init_at(x: int, y: int, cam_offset: Vector2i = Vector2i.ZERO, states: Array
 	bind_template(effect_template, -1, states)
 	set_pos(s32(cam_offset.x + x), s32(cam_offset.y + y))
 	set_valid(true)
+	sync_last_update_pos()
 	return has_template()
 
 

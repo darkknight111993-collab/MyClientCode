@@ -23,5 +23,10 @@ func attach_to_bomber(bomber: GOBomber) -> void:
 		set_valid(false)
 		return
 	owner_slot = bomber.player_slot
+	sync_last_update_pos()
 	set_pos(bomber.pos_x + offset_x, bomber.pos_y + offset_y)
-	set_valid(not bomber.is_dead)
+	if bomber.is_dead:
+		set_valid(false)
+	elif not is_valid:
+		set_valid(true)
+		sync_last_update_pos()

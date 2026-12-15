@@ -53,6 +53,7 @@ func init_target(col: int, row: int, p_power: int) -> void:
 	fall_speed = 0
 	set_state_and_reset(0)
 	set_valid(true)
+	sync_last_update_pos()
 
 
 # @orig_method: 0x007B3EF5 CGOFallingNuclearBomb::Tick
