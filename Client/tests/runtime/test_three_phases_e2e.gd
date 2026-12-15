@@ -993,9 +993,9 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 			var obj_o: int = 3 if (cc_o == 4 and rr_o == 3) else -1
 			row_c.append({"ground": 1, "object": obj_o})
 		open_grid_rows.append(row_c)
-	var mc_wave := MatchController.new(ctx)
+	var mc_wave := MatchController.new(AppContext.new())
 	mc_wave.load_map({"cols": 7, "rows": 7, "spawns": [[2, 3], [5, 5]], "grid": open_grid_rows}, _sample_id_map(), "WaveTest", 1, 9001)
-	mc_wave.bomber_stats[0]["power"] = 3
+	mc_wave.bomber_stats[0]["bomb_power"] = 3
 	mc_wave.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
 	_expect(mc_wave.try_place_bomb(0), "Wave test bomber places power=3 normal bomb at (2,3)")
 	var wchain: Array[int] = []

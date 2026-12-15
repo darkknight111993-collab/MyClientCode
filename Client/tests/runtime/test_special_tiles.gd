@@ -250,7 +250,8 @@ func _test_hole_chain_explosion(failures: Array[String]) -> void:
 
 	_check(mc._has_blast_at_cell(2, 1), "Primary bomb blast reaches Hole00 at (2,1)", failures)
 	_check(mc._has_blast_at_cell(5, 5), "Hole00 chains water blast to paired Hole00 at (5,5)", failures)
-	_check(mc._has_blast_at_cell(4, 5), "Chained Hole00 radiates 1-tile blast to adjacent cell (4,5)", failures)
+	_check(mc._has_blast_at_cell(5, 4), "Chained Hole00 radiates 1-tile blast to adjacent open cell (5,4)", failures)
+	_check(not mc._has_blast_at_cell(4, 5), "Destroyed BoxGray cell (4,5) does not spawn GOFlame on top of box", failures)
 	_check(not mc.tile_grid.is_box_blocked(4, 5), "Chained Hole00 blast destroys adjacent BoxGray", failures)
 
 
@@ -390,6 +391,7 @@ func _test_box_lifecycle_passable_layering_and_tile_animations(failures: Array[S
 	# 4. First bomb hit on 2-HP fixed box decrements damage_count to 1, sets break_timer=14, keeps box intact
 	mc.bombers[0].clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 1).x, TileGrid.grid_to_pixel_anchor(2, 1).y, mc.tile_grid.rows)
 	mc.bombers[0].action_state_ticks = 0
+	mc.bombers[0].invuln_timer = 10
 	_check(mc.try_place_bomb(0), "Placed bomb above multi-hit box", failures)
 	mc.bombs[0].detonation_pending = true
 	mc._step_bombs()
@@ -397,6 +399,7 @@ func _test_box_lifecycle_passable_layering_and_tile_animations(failures: Array[S
 	_check(not mc._has_blast_at_cell(2, 2) and mc.flames.all(func(fl: GOFlame) -> bool: return fl.grid_col != 2 or fl.grid_row != 2), "Blast stops at hit box without spawning GOFlame on top of box cell", failures)
 
 	# Second bomb hit breaks the box, clears TileGrid, transitions fb to state=0 break animation while still valid
+	mc.bombers[0].invuln_timer = 10
 	_check(mc.try_place_bomb(0), "Placed second bomb above multi-hit box", failures)
 	mc.bombs[0].detonation_pending = true
 	mc._step_bombs()
