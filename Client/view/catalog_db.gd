@@ -14,6 +14,13 @@ var _texture_cache: Dictionary = {}
 var _manifest_indexer: ManifestAssetIndexer = null
 var _character_index: Dictionary = {} # char_code -> { state_key -> { part ("A"/"B"/"C"/"") -> { pass ("static"/"adjust"/"color") -> "Character/..." } } }
 var _character_state_lookup: Dictionary = {} # char_code -> { lower_state_key -> canonical_state_key }
+var _shared_img_lib: CAImageLib = null
+
+
+func get_shared_image_lib() -> CAImageLib:
+	if _shared_img_lib == null:
+		_shared_img_lib = CAImageLib.new(self)
+	return _shared_img_lib
 
 
 func bind_manifest_indexer(indexer: ManifestAssetIndexer) -> void:

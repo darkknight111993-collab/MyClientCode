@@ -238,7 +238,7 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 	ctx = p_ctx
 	router = p_router
 	catalog = p_catalog
-	img_lib = CAImageLib.new(catalog)
+	img_lib = catalog.get_shared_image_lib() if catalog != null else CAImageLib.new(null)
 	available_maps = p_maps.duplicate()
 	if ctx != null and ctx.map_select_dlg != null:
 		ctx.map_select_dlg.load_catalog(available_maps)

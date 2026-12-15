@@ -156,6 +156,7 @@ var _event_banner_timer: float = 0.0
 var _event_banner_duration: float = 0.0
 
 var _img_lib: CAImageLib = null
+var _static_hud_skins_lib: CAImageLib = null
 var _ui_fx_overlay: CAUiFxOverlayView = null
 var _rpg_skill_bar: RpgSkillBarView = null
 var _result_dlg_view: GameResultDlgView = null
@@ -611,24 +612,25 @@ func _load_stage_hud_skins() -> void:
 			_stage_bg_sprite.texture = null
 			_stage_bg_sprite.visible = false
 
-	# 2. Authentic CCtrlButton skins (sub_7EA6C9)
-	if _btn_messenger != null:
-		_btn_messenger.bind_sprite(_img_lib, ["GlobalUI/BtMessenger", "Game/BtMessenger"], Vector2(764.0, 5.0), "", Vector2(30.0, 26.0), "blue", true)
-	if _btn_exit != null:
-		_btn_exit.bind_sprite(_img_lib, ["Game/BtExit", "GlobalUI/BtExit"], Vector2(647.0, 561.0), "Thoát", Vector2(140.0, 32.0), "red", true)
+	# 2. Authentic CCtrlButton skins (sub_7EA6C9) + 3. Invariant Timer, Portrait overlays, Active Item Box, Quick-Item Keys
+	if _static_hud_skins_lib != _img_lib:
+		_static_hud_skins_lib = _img_lib
+		if _btn_messenger != null:
+			_btn_messenger.bind_sprite(_img_lib, ["GlobalUI/BtMessenger", "Game/BtMessenger"], Vector2(764.0, 5.0), "", Vector2(30.0, 26.0), "blue", true)
+		if _btn_exit != null:
+			_btn_exit.bind_sprite(_img_lib, ["Game/BtExit", "GlobalUI/BtExit"], Vector2(647.0, 561.0), "Thoát", Vector2(140.0, 32.0), "red", true)
 
-	# 3. Timer, Portrait overlays, Active Item Box, Quick-Item Keys (exact binary strings)
-	_timer_res = _img_lib.load_sprite_candidates(["Game/Timer"])
-	_portrait_hand_res = _img_lib.load_sprite_candidates(["Etc/PortraitHandle"]) # 0x73A747 (0xC57088)
-	_portrait_heart_res = _img_lib.load_sprite_candidates(["Game/HeartMark"])    # 0x73A747
-	_portrait_dead_res = _img_lib.load_sprite_candidates(["ConfusedFight/PortraitDieSkelton"]) # 0x73A747 (0xC57038)
+		_timer_res = _img_lib.load_sprite_candidates(["Game/Timer"])
+		_portrait_hand_res = _img_lib.load_sprite_candidates(["Etc/PortraitHandle"]) # 0x73A747 (0xC57088)
+		_portrait_heart_res = _img_lib.load_sprite_candidates(["Game/HeartMark"])    # 0x73A747
+		_portrait_dead_res = _img_lib.load_sprite_candidates(["ConfusedFight/PortraitDieSkelton"]) # 0x73A747 (0xC57038)
 
-	_item_box_1p_res = _img_lib.load_sprite_candidates(["Game/ItemBox00"])
-	_item_box_2p_res = _img_lib.load_sprite_candidates(["Game/ItemBox01", "Game/ItemBox00"])
-	_user_item_box_res = _img_lib.load_sprite_candidates(["Game/UserItemBox00"])
-	_user_item_key_res = _img_lib.load_sprite_candidates(["Game/UserItemkey00"]) # 0x7EA6C9 (ca_part1.c:829542)
-	_item_count_res = _img_lib.load_sprite_candidates(["Game/ItemCount"])
-	_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItem"])     # 0x7E979D (0xC6BD98)
+		_item_box_1p_res = _img_lib.load_sprite_candidates(["Game/ItemBox00"])
+		_item_box_2p_res = _img_lib.load_sprite_candidates(["Game/ItemBox01", "Game/ItemBox00"])
+		_user_item_box_res = _img_lib.load_sprite_candidates(["Game/UserItemBox00"])
+		_user_item_key_res = _img_lib.load_sprite_candidates(["Game/UserItemkey00"]) # 0x7EA6C9 (ca_part1.c:829542)
+		_item_count_res = _img_lib.load_sprite_candidates(["Game/ItemCount"])
+		_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItem"])     # 0x7E979D (0xC6BD98)
 
 	# 4. Top-left map mode & theme icons (sub_6E3AFE @ L597483, CGameStage::DrawMapTitle sub_70D6BE @ 0x70D75A-0x70D78F)
 	if _map_icon_sprite != null:
@@ -778,7 +780,7 @@ func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
 		_result_dlg_view.close_result()
 	match_ctrl = p_match
 	catalog = p_catalog
-	_img_lib = CAImageLib.new(catalog)
+	_img_lib = catalog.get_shared_image_lib() if catalog != null else (_img_lib if _img_lib != null else CAImageLib.new(null))
 	_active_blink_ticks = [0, 0]
 	_last_active_item_sig = ["", ""]
 	_last_blink_sim_tick = -1

@@ -328,6 +328,19 @@ func run() -> Array[String]:
 
 	shop_view.free()
 
+	var shared_cat := CatalogDB.new()
+	var shared_lib: CAImageLib = shared_cat.get_shared_image_lib()
+	var flow_ui := StageFlowUI.new()
+	var meta_ui := MetaOverlayUI.new()
+	var stage_view := GameStageView.new()
+	flow_ui.bind_runtime(null, null, [], shared_cat)
+	meta_ui.bind_runtime(null, null, shared_cat)
+	stage_view.bind_match(null, shared_cat)
+	_check(shared_lib != null and flow_ui.img_lib == shared_lib and meta_ui.img_lib == shared_lib and stage_view._img_lib == shared_lib, "StageFlowUI, MetaOverlayUI, and GameStageView share exact same CatalogDB CAImageLib instance", failures)
+	flow_ui.free()
+	meta_ui.free()
+	stage_view.free()
+
 	gbar.free()
 	pag5.free()
 	pag_c.free()

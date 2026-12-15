@@ -121,7 +121,7 @@ func bind_runtime(p_ctx: AppContext, p_net: LanNetBridge, p_catalog: CatalogDB =
 	ctx = p_ctx
 	net_bridge = p_net
 	catalog = p_catalog
-	img_lib = CAImageLib.new(catalog)
+	img_lib = catalog.get_shared_image_lib() if catalog != null else CAImageLib.new(null)
 	if _panel != null:
 		CAOrigUI.style_dialog_panel(_panel, catalog, "MyInfo/Dlg_MI-Dialog")
 	CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
