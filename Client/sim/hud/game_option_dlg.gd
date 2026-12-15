@@ -26,6 +26,8 @@ func _init() -> void:
 func apply_to_audio(sound_man: SoundManRenew) -> void:
 	if sound_man == null:
 		return
+	sound_man.bgm_muted = bgm_muted
+	sound_man.sfx_muted = sfx_muted
 	sound_man.muted = bgm_muted and sfx_muted
 	sound_man.bgm_volume = 0.0 if bgm_muted else float(clampi(bgm_volume, 0, 100)) / 100.0
 	sound_man.sfx_volume = 0.0 if sfx_muted else float(clampi(sfx_volume, 0, 100)) / 100.0

@@ -103,6 +103,7 @@ var char_id: int = 255
 var custom_state_name: String = ""
 var cosmetic_loadout: Dictionary = {}
 var bomb_deco_id: int = 0
+var exp_deco_id: int = 0
 var char_deco_type: int = 0
 var blur_type: int = GOMotionBlur.BLUR_NONE
 var adv_motion_blur: bool = false
@@ -238,6 +239,8 @@ func reset_attrs() -> void:
 
 	char_id = 255
 	custom_state_name = ""
+	bomb_deco_id = 0
+	exp_deco_id = 0
 	char_deco_type = 0
 	char_speed_bonus = false
 	ghost_flag = false
@@ -385,6 +388,7 @@ func set_char_id_and_avatar(p_char_id: int, p_team_color: int = -1) -> void:
 func apply_cosmetic_loadout(loadout: Dictionary) -> void:
 	cosmetic_loadout = loadout
 	bomb_deco_id = int(loadout.get("bomb_deco_id", 0))
+	exp_deco_id = int(loadout.get("exp_deco_id", CosmeticRegistry.resolve_exp_deco_id_for_bomb_deco(bomb_deco_id, loadout)))
 	char_deco_type = int(loadout.get("char_deco_type", 0))
 	blur_type = int(loadout.get("blur_type", GOMotionBlur.BLUR_NONE))
 	adv_motion_blur = bool(loadout.get("adv_motion_blur", false))
@@ -1044,6 +1048,7 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"facing_dir": fdir,
 		"anim_tick": anim_tick,
 		"bomb_deco_id": bomb_deco_id,
+		"exp_deco_id": exp_deco_id,
 		"cosmetic_loadout": cosmetic_loadout,
 		"blur_type": blur_type,
 		"adv_motion_blur": adv_motion_blur,

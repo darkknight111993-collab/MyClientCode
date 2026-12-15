@@ -188,13 +188,20 @@ func test_templates_and_bgm_management() -> void:
 	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_SPACE)
 	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_DOWN)
 	var saw_flame_tpl: bool = false
+	var saw_normal_exp_fx: bool = false
 	for t in range(100):
 		router.step_tick(150 + t * 30)
 		for fl: GOFlame in mc.flames:
 			if fl.template_name == "Flame/Flame":
 				saw_flame_tpl = true
+		for sfx: GOSimpleShowEffect in mc.active_effects:
+			if sfx.template_name.find("BombExplosion") >= 0:
+				saw_normal_exp_fx = true
+		if not mc.bomb_explosion_effects.is_empty():
+			saw_normal_exp_fx = true
 	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_DOWN)
 	_expect(saw_flame_tpl, "Blast flames bind Flame/Flame objecttable template")
+	_expect(not saw_normal_exp_fx, "Normal bombs spawn only GOFlame water streams and zero BombExplosion001")
 	_expect(not mc.field_item_objs.is_empty() and not mc.field_item_objs[0].template_name.is_empty(), "Dropped field items spawn GOItem with template_name")
 
 	# Verify Pet + Monster templates + Monster mode BGM override
@@ -382,6 +389,11 @@ func test_bomb_kick_and_movable_box_push() -> void:
 	_expect(mc.tile_grid.is_box_movable(3, 2), "Movable box moved into destination cell (3,2)")
 	var box_evs: Array[Dictionary] = mc.drain_box_move_events()
 	_expect(box_evs.size() == 1 and box_evs[0]["from"] == Vector2i(2, 2) and box_evs[0]["to"] == Vector2i(3, 2), "MatchController emits box move event for GameStageView")
+	var pushed_mb: GOTileMoveAbleBox = mc.movable_boxes.get(Vector2i(3, 2), null) as GOTileMoveAbleBox
+	_expect(pushed_mb != null and pushed_mb.pos_x > 80 and pushed_mb.pos_x < 120, "GOTileMoveAbleBox slides smoothly at SLIDE_STEP_PX=4 px/tick toward target cell")
+	for extra_t in range(6):
+		router.step_tick((MatchController.PUSH_BOX_HOLD_TICKS + 4 + extra_t) * 30)
+	_expect(pushed_mb != null and pushed_mb.pos_x == 120, "GOTileMoveAbleBox snaps to destination cell anchor after 10 slide ticks")
 
 	# 2. Kick bomb using Shoe item: place bomb at (2, 4), move player to (1, 4), pick up Shoe, press RIGHT
 	mc.bombers[0].clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 4).x, TileGrid.grid_to_pixel_anchor(2, 4).y, mc.tile_grid.rows)
@@ -967,10 +979,42 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 
 	_expect(mc.try_place_bomb(0), "P1 places custom BombDeco water balloon")
 	var placed_bomb: GOBomb = mc.bombs[0]
-	_expect(placed_bomb.deco_id == 18 and placed_bomb.template_name == "BombDeco/Bomb018", "Placed GOBomb binds BombDeco/Bomb018")
+	_expect(placed_bomb.deco_id == 18 and placed_bomb.get_exp_deco_id() == 4 and placed_bomb.template_name == "BombDeco/Bomb018", "Placed GOBomb binds BombDeco/Bomb018 and exp_deco_id == 4")
 	var det_chain: Array[int] = []
 	mc._detonate_bomb(0, det_chain)
 	_expect(not mc.flames.is_empty() and mc.flames[0].bomb_deco_id == 18, "Detonated BombDeco passes bomb_deco_id == 18 to spawned GOFlame blasts")
+	_expect(mc.bomb_explosion_effects.size() == 1 and mc.bomb_explosion_effects[0].template_name == "BombExplosion/BombExplosion004", "Detonated BombDeco spawns GOBombExplosionEffect BombExplosion004")
+
+	# 4b. Verify ray flame C states/wave delays and breakable box stopping without GOFlame overlay
+	var open_grid_rows: Array = []
+	for rr_o in range(7):
+		var row_c: Array = []
+		for cc_o in range(7):
+			var obj_o: int = 3 if (cc_o == 4 and rr_o == 3) else -1
+			row_c.append({"ground": 1, "object": obj_o})
+		open_grid_rows.append(row_c)
+	var mc_wave := MatchController.new(ctx)
+	mc_wave.load_map({"cols": 7, "rows": 7, "spawns": [[2, 3], [5, 5]], "grid": open_grid_rows}, _sample_id_map(), "WaveTest", 1, 9001)
+	mc_wave.bomber_stats[0]["power"] = 3
+	mc_wave.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	_expect(mc_wave.try_place_bomb(0), "Wave test bomber places power=3 normal bomb at (2,3)")
+	var wchain: Array[int] = []
+	mc_wave._detonate_bomb(0, wchain)
+	_expect(mc_wave.bomb_explosion_effects.is_empty() and mc_wave.active_effects.is_empty(), "Normal power=3 detonation spawns no BombExplosion effect")
+	_expect(mc_wave.tile_grid.get_tile_type(4, 3) == MapEnums.ETileType.TILE_GROUND, "Ray destroys breakable box at (4,3)")
+	var saw_center_p3: bool = false
+	var saw_left_step0_hidden: bool = false
+	var saw_box_flame: bool = false
+	for wfl: GOFlame in mc_wave.flames:
+		if wfl.grid_col == 2 and wfl.grid_row == 3:
+			saw_center_p3 = (int(wfl.get_active_layer()["state"]) == 2 and int(wfl.get_active_layer()["frame"]) == 0)
+		elif wfl.grid_col == 0 and wfl.grid_row == 3:
+			saw_left_step0_hidden = (int(wfl.get_active_layer()["state"]) == -1 and wfl.layers_state[0] == 15 + 1 and wfl.layers_frame[0] == -1)
+		elif wfl.grid_col == 4 and wfl.grid_row == 3:
+			saw_box_flame = true
+	_expect(saw_center_p3, "Center flame at power=3 uses state=2 (FireC03) frame=0")
+	_expect(saw_left_step0_hidden, "Ray step0=1 at (0,3) uses state=16 and start_frame=-1 (hidden until next tick)")
+	_expect(not saw_box_flame, "Destroyed box cell (4,3) does NOT spawn GOFlame on top of box")
 
 	# 5. Mock accounts 2P mode carries P2's own cosmetics & BombDeco independently
 	var json_path: String = "res://data/mock_accounts.json"

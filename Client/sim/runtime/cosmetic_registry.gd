@@ -604,6 +604,35 @@ static func get_spec_by_bomb_deco_id(deco_id: int) -> Dictionary:
 	}
 
 
+static func resolve_exp_deco_id_for_bomb_deco(deco_id: int, loadout: Dictionary = {}) -> int:
+	var eff_deco: int = deco_id
+	if eff_deco <= 0 and loadout.has("bomb_deco_id"):
+		eff_deco = int(loadout.get("bomb_deco_id", 0))
+	if eff_deco <= 0:
+		return 0
+	var exp_tpl: String = ""
+	var bspec: Variant = loadout.get("bomb_spec", loadout.get("bomb", {}))
+	if bspec is Dictionary:
+		var bd: Dictionary = bspec as Dictionary
+		if int(bd.get("exp_deco_id", 0)) > 0:
+			return int(bd.get("exp_deco_id", 0))
+		exp_tpl = str(bd.get("explosion_tpl", ""))
+	if exp_tpl.is_empty():
+		var spec: Dictionary = get_spec_by_bomb_deco_id(eff_deco)
+		exp_tpl = str(spec.get("explosion_tpl", ""))
+	if not exp_tpl.is_empty():
+		var digits: String = ""
+		for i in range(exp_tpl.length() - 1, -1, -1):
+			var ch: String = exp_tpl.substr(i, 1)
+			if ch.is_valid_int():
+				digits = ch + digits
+			elif not digits.is_empty():
+				break
+		if not digits.is_empty():
+			return maxi(1, int(digits))
+	return 1
+
+
 static func get_char_body_group(char_id: int) -> String:
 	match char_id:
 		GameplayEnums.ECharacterId.CHAR_C00, GameplayEnums.ECharacterId.CHAR_C01, GameplayEnums.ECharacterId.CHAR_C02:
@@ -790,6 +819,7 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 		"blur_type": GOMotionBlur.BLUR_NONE,
 		"adv_motion_blur": false,
 		"bomb_deco_id": 0,
+		"exp_deco_id": 0,
 		"bomb_spec": {},
 		"pet_id": 0,
 	}
@@ -838,6 +868,7 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 		"blur_type": GOMotionBlur.BLUR_NONE,
 		"adv_motion_blur": false,
 		"bomb_deco_id": 0,
+		"exp_deco_id": 0,
 		"bomb_spec": {},
 		"pet_id": 0,
 	}
@@ -894,7 +925,9 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 				bid = GOMotionBlur.get_blur_id_from_code(str(spec.get("template", "")))
 			out["blur_type"] = bid
 		KIND_BOMB:
-			out["bomb_deco_id"] = int(spec.get("bomb_deco_id", 0))
+			var b_deco_id: int = int(spec.get("bomb_deco_id", 0))
+			out["bomb_deco_id"] = b_deco_id
+			out["exp_deco_id"] = resolve_exp_deco_id_for_bomb_deco(b_deco_id, {"bomb_spec": spec})
 			out["bomb_spec"] = spec
 		KIND_PET:
 			out["pet_id"] = item_id

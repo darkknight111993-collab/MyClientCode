@@ -845,10 +845,11 @@ func sync_active_account_snapshot() -> void:
 
 
 func emit_sound(sound_id: int) -> void:
-	if sound_id < 0:
+	if sound_id < 0 or sound_man == null:
 		return
-	_pending_sounds.append(sound_id)
-	sound_man.play_wave_id(sound_id)
+	if sound_man.play_wave_id(sound_id, false, 0):
+		var dispatched_id: int = sound_man.last_dispatched_wave_id if sound_man.last_dispatched_wave_id >= 0 else sound_id
+		_pending_sounds.append(dispatched_id)
 
 
 func drain_sounds() -> Array[int]:
@@ -858,9 +859,13 @@ func drain_sounds() -> Array[int]:
 
 
 func emit_sound_path(rel_or_res_path: String) -> void:
-	var clean: String = rel_or_res_path.strip_edges()
+	var clean: String = rel_or_res_path.replace("\\", "/").strip_edges()
 	if clean.is_empty():
 		return
+	if sound_man != null:
+		sound_man.play_wave_by_name(clean, false, 0)
+		if sound_man.last_dispatched_wave_id >= 0:
+			_pending_sounds.append(sound_man.last_dispatched_wave_id)
 	_pending_sound_paths.append(clean)
 
 
@@ -896,12 +901,15 @@ func request_stage_bgm(bgm_name: String) -> void:
 	var low: String = norm.to_lower()
 	if not low.begins_with("fx/") and not low.begins_with("mp3/") and not low.begins_with("res://"):
 		norm = "MP3/" + norm
-	if norm == _active_bgm_path:
+	if norm == _active_bgm_path and sound_man != null and sound_man.bgm_track == norm:
 		return
-	_active_bgm_path = norm
-	_pending_bgm_path = norm
 	if sound_man != null:
 		sound_man.play_bgm(norm)
+		_active_bgm_path = sound_man.bgm_track
+		_pending_bgm_path = sound_man.bgm_track
+	else:
+		_active_bgm_path = norm
+		_pending_bgm_path = norm
 
 
 func consume_pending_bgm() -> String:
@@ -951,6 +959,8 @@ func register_default_sound_table() -> int:
 		sound_man.register_wave(int(sid_k), str(default_waves[sid_k]))
 		count += 1
 	var extra_numeric_waves: Dictionary = {
+		AssetEnums.ESoundId.SOUND_CLOSE: "Wave/Cha_BombExplode",
+		AssetEnums.ESoundId.SOUND_CONNECT: "Wave/Cha_BombExplodeMulti",
 		48: "Wave/Obj_FlowStart",
 		49: "Wave/Obj_FlowStart",
 		69: "Wave/Itm_ItemPop",
@@ -1104,3 +1114,6 @@ func dispose() -> void:
 	if udp_peer_man != null:
 		udp_peer_man.dispose()
 	_pending_sounds.clear()
+	_pending_sound_paths.clear()
+	_active_bgm_path = ""
+	_pending_bgm_path = ""

@@ -1763,6 +1763,7 @@ func _build_feature_modal_hub() -> void:
 			var muted: bool = bool(settings.get("mute", false))
 			var bgm_v: float = 0.0 if muted else float(settings.get("bgm_volume", 0.8))
 			var sfx_v: float = 0.0 if muted else float(settings.get("sfx_volume", 0.85))
+			ctx.sound_man.muted = muted
 			ctx.sound_man.bgm_volume = bgm_v
 			if "sfx_volume" in ctx.sound_man:
 				ctx.sound_man.set("sfx_volume", sfx_v)

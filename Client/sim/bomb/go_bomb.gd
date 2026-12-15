@@ -63,6 +63,11 @@ var slide_blocked: bool = false
 var reserved_74: int = 0
 var deco_id: int = -1
 var sub_id_78: int = 0
+var exp_deco_id: int:
+	get:
+		return sub_id_78
+	set(v):
+		sub_id_78 = s32(v)
 var param_82: int = 0
 var param_85: int = 0
 var param_88: int = -1
@@ -233,6 +238,11 @@ func get_deco_id() -> int:
 	return deco_id
 
 
+# @orig_method: 0x005910B4 CGOBomb::GetExpDecoId
+func get_exp_deco_id() -> int:
+	return sub_id_78
+
+
 # @orig_method: 0x005910FB CGOBomb::GetBombFlags
 func get_bomb_flags() -> int:
 	return bomb_flags
@@ -333,6 +343,7 @@ func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan 
 	grid_col = s32(int(desc.get("col", grid_col)))
 	bomb_type = u8(int(desc.get("bomb_type", bomb_type)))
 	deco_id = s32(int(desc.get("deco_id", deco_id)))
+	sub_id_78 = s32(int(desc.get("exp_deco_id", desc.get("sub_id_78", sub_id_78))))
 	bomb_flags = u8(int(desc.get("flags", bomb_flags)))
 	fuse_state_42 = s32(int(desc.get("fuse", fuse_state_42)))
 	kick_dir = s32(int(desc.get("dir", kick_dir)))

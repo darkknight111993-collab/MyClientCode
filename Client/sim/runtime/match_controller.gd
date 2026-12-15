@@ -9,7 +9,6 @@ const DEFAULT_BOMB_POWER: int = 1
 const MAX_BOMB_LIMIT: int = 8
 const MAX_POWER_LIMIT: int = 7
 const PUSH_BOX_HOLD_TICKS: int = 12
-const BOX_SLIDE_TICKS: int = 5
 const WILD_GINSENG_TICKS: int = 333
 const MYRIAD_GINSENG_TICKS: int = 600
 const REMOTE_BOMB_FUSE_TICKS: int = 900
@@ -160,6 +159,7 @@ var bombs: Array[GOBomb] = []
 var bomb_fuses: Array[int] = []
 var blasts: Array[Dictionary] = []
 var flames: Array[GOFlame] = []
+var bomb_explosion_effects: Array[GOBombExplosionEffect] = []
 var bubbles: Dictionary = {}
 var active_effects: Array[GOSimpleShowEffect] = []
 var id_tags: Array[GOIdTag] = []
@@ -171,8 +171,13 @@ var active_traps: Array[Dictionary] = []
 var clone_bombers: Array[GOCloneBomber] = []
 var monster_stop_ticks: int = 0
 var scanner_ticks: int = 0
-var active_box_pushes: Array[Dictionary] = []
 var _box_move_events: Array[Dictionary] = []
+var fixed_boxes: Dictionary = {} # Vector2i -> GOTileBoxFixed
+var movable_boxes: Dictionary = {} # Vector2i -> GOTileMoveAbleBox
+var breaking_boxes: Array[GOTileBox] = [] # Boxes playing state 0 break animation
+var ground_tiles: Dictionary = {} # Vector2i -> GOTileGround
+var static_tiles: Dictionary = {} # Vector2i -> GOTileStatic
+var decorator_tiles: Array[GOTileDecorator] = []
 var passable_tiles: Dictionary = {} # Vector2i -> GOTilePassable
 var lucci_tiles: Dictionary = {} # Vector2i -> GOTileStaticLucci
 var moving_lucci_effects: Array[GOMovingLucciEffect] = []
@@ -273,6 +278,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	bomb_fuses.clear()
 	blasts.clear()
 	flames.clear()
+	bomb_explosion_effects.clear()
 	bubbles.clear()
 	active_effects.clear()
 	id_tags.clear()
@@ -283,8 +289,13 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	clone_bombers.clear()
 	monster_stop_ticks = 0
 	scanner_ticks = 0
-	active_box_pushes.clear()
 	_box_move_events.clear()
+	fixed_boxes.clear()
+	movable_boxes.clear()
+	breaking_boxes.clear()
+	ground_tiles.clear()
+	static_tiles.clear()
+	decorator_tiles.clear()
 	passable_tiles.clear()
 	lucci_tiles.clear()
 	moving_lucci_effects.clear()
@@ -432,8 +443,7 @@ func _spawn_bombers(bot_count: int) -> void:
 	for slot in range(total_players):
 		var sp: Vector2i = spawn_list[slot]
 		# Ensure spawn tile itself is clear so the bomber never spawns inside a wall/box.
-		if tile_grid.is_box_blocked(sp.x, sp.y):
-			tile_grid.destroy_box(sp.x, sp.y)
+		_remove_box_for_spawn(sp.x, sp.y)
 
 		var is_local_p2: bool = is_2p and slot == 1
 		var is_ai_slot: bool = (slot > 0) and (not is_local_p2)
@@ -677,7 +687,7 @@ func _is_cell_blocked_for_sliding_bomb(col: int, row: int, self_bomb: GOBomb) ->
 
 func _has_blast_at_cell(col: int, row: int) -> bool:
 	for bl: Dictionary in blasts:
-		if int(bl["col"]) == col and int(bl["row"]) == row:
+		if int(bl["col"]) == col and int(bl["row"]) == row and int(bl.get("delay_ticks", 0)) <= 0:
 			return true
 	return false
 
@@ -825,6 +835,7 @@ func step_tick() -> void:
 		_process_bomber_events(i)
 		_check_item_pickup_for_bomber(i)
 
+	_step_box_and_tile_objects()
 	_step_passable_tiles()
 	_step_lucci_tiles()
 	_step_spike_hazards()
@@ -834,10 +845,10 @@ func step_tick() -> void:
 
 	_step_active_items()
 	_check_trap_overlaps()
-	_step_bombs()
 	_step_blasts()
-	_step_monsters()
 	_step_battle_effects()
+	_step_bombs()
+	_step_monsters()
 	if not bombers.is_empty():
 		local_skill_char.skill_addon.step_all(bombers[0])
 		if sim_tick_index % 15 == 0:
@@ -1225,6 +1236,7 @@ func try_place_bomb(
 		"row": cell.y,
 		"bomb_type": bomb_type,
 		"deco_id": b.bomb_deco_id,
+		"exp_deco_id": b.exp_deco_id,
 		"flags": extra_flags,
 	}, tile_grid, ctx.bomb_deco_man)
 	if int(b.buff_timers.get("snow_bomb", 0)) > 0:
@@ -1291,8 +1303,11 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 
 	# 2. Push adjacent movable box into free ground tile after sustained press.
 	if tile_grid.is_box_movable(adj.x, adj.y):
+		var mbox: GOTileMoveAbleBox = movable_boxes.get(adj, null) as GOTileMoveAbleBox
+		var box_mid_slide: bool = mbox != null and (mbox.get_pos() != mbox.get_target_pixel_pos())
 		var dest_free: bool = (
-			tile_grid.is_in_bounds(dest.x, dest.y)
+			not box_mid_slide
+			and tile_grid.is_in_bounds(dest.x, dest.y)
 			and tile_grid.get_tile_type(dest.x, dest.y) == MapEnums.ETileType.TILE_GROUND
 			and find_bomb_at_cell(dest.x, dest.y) < 0
 			and not _is_cell_occupied_by_actor(dest.x, dest.y, -1)
@@ -1309,15 +1324,18 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 				_clear_item_at_cell(dest.x, dest.y)
 				_destroy_traps_at_cell(dest.x, dest.y, false)
 				if tile_grid.move_box(adj.x, adj.y, dest.x, dest.y):
-					var ev: Dictionary = {
+					if mbox != null:
+						movable_boxes.erase(adj)
+						movable_boxes[dest] = mbox
+						mbox.grid_col = GOTile.s32(dest.x)
+						mbox.grid_row = GOTile.s32(dest.y)
+						mbox.target_col = GOTile.s32(dest.x)
+						mbox.target_row = GOTile.s32(dest.y)
+					_box_move_events.append({
 						"from": adj,
 						"to": dest,
 						"obj_id": oid,
-						"ticks_left": BOX_SLIDE_TICKS,
-						"total_ticks": BOX_SLIDE_TICKS,
-					}
-					active_box_pushes.append(ev)
-					_box_move_events.append(ev.duplicate())
+					})
 					ctx.emit_sound(AssetEnums.ESoundId.SOUND_BLOCK_DOWN)
 				_reset_push_state(st)
 			return
@@ -1387,29 +1405,46 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 	var col: int = bomb.grid_col
 	var row: int = bomb.grid_row
 	var reach: int = maxi(bomb.power, 1)
+	var owner_slot: int = bomb.owner_slot
+	var owner_team: int = -1
+	if owner_slot >= 0 and owner_slot < bombers.size():
+		owner_team = bombers[owner_slot].team_color
+	var b_time64: int = (bomb.spawn_time_hi << 32) | (bomb.spawn_time_lo & 0xFFFFFFFF)
 
 	game_stage.shake_ticks = 10 if bomb.bomb_type == 9 else 6
 	game_stage.shake_amplitude = 4 if bomb.bomb_type == 9 else 2
 
 	var is_snow: bool = snowball_component.enabled or bomb.snow_flag != 0
 	var b_deco: int = bomb.deco_id
+	var b_exp_deco: int = bomb.get_exp_deco_id()
+	if b_exp_deco <= 0 and b_deco > 0:
+		b_exp_deco = CosmeticRegistry.resolve_exp_deco_id_for_bomb_deco(b_deco)
 	var exp_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
-	var exp_tpl: String = "Bomb/BombExplosion001"
-	if b_deco > 0:
-		var bspec: Dictionary = CosmeticRegistry.get_spec_by_bomb_deco_id(b_deco)
-		exp_tpl = str(bspec.get("explosion_tpl", "Bomb/BombExplosion001"))
-		if exp_tpl.is_empty():
-			exp_tpl = "Bomb/BombExplosion001"
-		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, exp_tpl, BLAST_DURATION_TICKS, b_deco)
-	elif is_snow:
+
+	# CGameStage::DetonateBomb (0x00731176):
+	# Normal bombs (exp_deco_id <= 0) spawn ONLY GOFlame water streams (no BombExplosion001).
+	# Only bombs with cosmetic exp_deco_id > 0 spawn CGOBombExplosionEffect (or nuclear/snow specials).
+	var spawned_exp_deco: int = 0
+	if is_snow:
 		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, "Bomb/SnowBallEx1", BLAST_DURATION_TICKS, 0)
 	elif bomb.bomb_type == 9:
-		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, "Bomb/BombExplosion004", BLAST_DURATION_TICKS + 4, 18)
-	else:
-		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, "Bomb/BombExplosion001", BLAST_DURATION_TICKS, 0)
-	_emit_bomb_explosion_sound(bomb, is_snow, b_deco, exp_tpl, is_chain)
-	_spawn_blast_cell(col, row, -1, false, true, chain_queue, is_snow, b_deco)
-	# Nuclear Skill Bomb (bomb_type == 9): blasts 3x3 core area in addition to 4 rays.
+		spawned_exp_deco = b_exp_deco if b_exp_deco > 0 else 4
+		var nbex := GOBombExplosionEffect.new(spawned_exp_deco)
+		nbex.activate_at(exp_anchor.x, exp_anchor.y)
+		bomb_explosion_effects.append(nbex)
+	elif b_exp_deco > 0:
+		spawned_exp_deco = b_exp_deco
+		var bex := GOBombExplosionEffect.new(spawned_exp_deco)
+		bex.activate_at(exp_anchor.x, exp_anchor.y)
+		bomb_explosion_effects.append(bex)
+
+	_emit_bomb_explosion_sound(bomb, is_snow, spawned_exp_deco, is_chain)
+
+	# Center cell (0x00730E9A..0x00730EB6): state = clampi(power - 1, 0, 14), start_frame = 0.
+	var center_state: int = clampi(reach - 1, 0, 14)
+	_spawn_blast_cell(col, row, -1, false, true, chain_queue, is_snow, b_deco, center_state, 0, owner_slot, owner_team, reach, b_time64)
+
+	# Nuclear Skill Bomb (bomb_type == 9, 0x0072DC13): 3x3 area flame cells use state = 75, start_frame = -dist.
 	if bomb.bomb_type == 9:
 		for dr in range(-1, 2):
 			for dc in range(-1, 2):
@@ -1420,18 +1455,25 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 				if not tile_grid.is_in_bounds(nc0, nr0) or tile_grid.is_static_blocked(nc0, nr0):
 					continue
 				if tile_grid.is_box_blocked(nc0, nr0):
-					tile_grid.destroy_box(nc0, nr0)
-					_maybe_spawn_item_at(nc0, nr0)
-				_spawn_blast_cell(nc0, nr0, -1, false, true, chain_queue, is_snow, b_deco)
+					if _hit_box_at_cell(nc0, nr0):
+						_maybe_spawn_item_at(nc0, nr0)
+					continue
+				var dist: int = maxi(absi(dc), absi(dr))
+				if dist == reach and absi(dc) == absi(dr):
+					dist += 1
+				_spawn_blast_cell(nc0, nr0, -1, false, false, chain_queue, is_snow, b_deco, 75, -dist, owner_slot, owner_team, reach, b_time64)
 
+	# 4 rays (0x0072DAA2..0x0072DAED + 0x0072AB7A):
+	# step0 = 0..reach-1 -> state = 15*(dir+1) + clampi(power - 1 - step0, 0, 14), start_frame = -step0.
+	# On breakable box hit: destroy box and stop WITHOUT spawning GOFlame on the box cell.
 	var center_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
 	for d in range(4):
 		if center_pt != null and not center_pt.can_blast_pass_dir(d):
 			continue
 		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-		for step in range(1, reach + 1):
-			var nc: int = col + delta.x * step
-			var nr: int = row + delta.y * step
+		for step0 in range(reach):
+			var nc: int = col + delta.x * (step0 + 1)
+			var nr: int = row + delta.y * (step0 + 1)
 			if not tile_grid.is_in_bounds(nc, nr):
 				break
 			if tile_grid.is_static_blocked(nc, nr):
@@ -1442,34 +1484,78 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 				if not next_pt.can_blast_pass_dir(incoming_face):
 					break
 			if tile_grid.is_box_blocked(nc, nr):
-				tile_grid.destroy_box(nc, nr)
-				_spawn_blast_cell(nc, nr, d, true, false, chain_queue, is_snow, b_deco)
-				_maybe_spawn_item_at(nc, nr)
+				if _hit_box_at_cell(nc, nr):
+					_maybe_spawn_item_at(nc, nr)
 				break
-			_spawn_blast_cell(nc, nr, d, step == reach, false, chain_queue, is_snow, b_deco)
+			var arm_state: int = 15 * (d + 1) + clampi(reach - 1 - step0, 0, 14)
+			var arm_start_frame: int = -step0
+			var is_arm_end: bool = (step0 == reach - 1)
+			_spawn_blast_cell(nc, nr, d, is_arm_end, false, chain_queue, is_snow, b_deco, arm_state, arm_start_frame, owner_slot, owner_team, reach, b_time64)
 			if next_pt != null and not next_pt.can_blast_pass_dir(d):
 				break
 
 
-func _emit_bomb_explosion_sound(bomb: GOBomb, is_snow: bool, b_deco: int, exp_tpl: String, is_chain: bool) -> void:
+func _emit_bomb_explosion_sound(bomb: GOBomb, is_snow: bool, exp_deco_id: int, is_chain: bool) -> void:
 	if bomb.bomb_type == 9:
 		ctx.emit_ui_sound("IamBossNuclearBomb")
 	elif is_snow:
 		ctx.emit_ui_sound("Cha_BombExplode_SnowBall")
-	elif b_deco > 0:
-		if exp_tpl.find("BombExplosion004") >= 0:
-			ctx.emit_ui_sound("BombExplosion004")
-		elif exp_tpl.find("BombExplosion002") >= 0:
-			ctx.emit_ui_sound("BombExplosion002")
-		else:
-			ctx.emit_ui_sound("BombExplosion001")
+	elif exp_deco_id > 0:
+		ctx.emit_ui_sound("BombExplosion%03d" % exp_deco_id)
 	elif is_chain:
 		ctx.emit_ui_sound("Cha_BombExplodeMulti")
 	else:
 		ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_EXPLODE)
 
 
-func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bool, chain_queue: Array[int], is_snow: bool = false, bomb_deco_id: int = 0) -> void:
+func _get_or_create_flame_at_cell(col: int, row: int, is_snow: bool, bomb_deco_id: int) -> GOFlame:
+	for existing: GOFlame in flames:
+		if existing != null and existing.is_valid and existing.grid_col == col and existing.grid_row == row:
+			if is_snow or snowball_component.enabled:
+				existing.template_name = "Flame/FlameSnow"
+			return existing
+	var fl := GOFlame.new()
+	fl.grid_col = col
+	fl.grid_row = row
+	fl.bomb_deco_id = bomb_deco_id
+	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+	fl.set_pos(anchor.x, anchor.y)
+	fl.sync_last_update_pos()
+	if is_snow or snowball_component.enabled:
+		fl.template_name = "Flame/FlameSnow"
+	flames.append(fl)
+	return fl
+
+
+func _spawn_blast_cell(
+	col: int,
+	row: int,
+	dir: int,
+	is_end: bool,
+	is_center: bool,
+	chain_queue: Array[int],
+	is_snow: bool = false,
+	bomb_deco_id: int = 0,
+	flame_state_override: int = -1,
+	start_frame: int = 0,
+	owner_slot: int = -1,
+	team_color: int = -1,
+	power: int = 1,
+	time64: int = 0
+) -> void:
+	var fl: GOFlame = _get_or_create_flame_at_cell(col, row, is_snow, bomb_deco_id)
+	var eff_power: int = maxi(power, 1)
+	var eff_state: int = flame_state_override
+	if eff_state < 0:
+		if is_center:
+			eff_state = clampi(eff_power - 1, 0, 14)
+		else:
+			var base_state: int = 15 * (1 + clampi(dir, 0, 3))
+			eff_state = base_state if is_end else (base_state + clampi(eff_power - 1, 1, 14))
+	fl.add_flame(eff_state, start_frame, owner_slot, team_color, eff_power, dir, time64)
+
+	var delay_ticks: int = maxi(-start_frame, 0)
+	var state_dur: int = fl.get_state_frame_count(eff_state)
 	blasts.append({
 		"col": col,
 		"row": row,
@@ -1477,15 +1563,11 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 		"is_end": is_end,
 		"is_center": is_center,
 		"is_snow": is_snow,
-		"remaining_ticks": BLAST_DURATION_TICKS,
+		"delay_ticks": delay_ticks,
+		"remaining_ticks": state_dur,
 		"bomb_deco_id": bomb_deco_id,
+		"flame_state": eff_state,
 	})
-	var fl: GOFlame = GOFlame.new()
-	fl.bomb_deco_id = bomb_deco_id
-	if is_snow or snowball_component.enabled:
-		fl.template_name = "Flame/FlameSnow"
-	fl.spawn_flame(col, row, dir, is_end, is_center, BLAST_DURATION_TICKS)
-	flames.append(fl)
 	# Chain-react any bomb sitting in the blast path.
 	var hit_bomb: int = find_bomb_at_cell(col, row)
 	if hit_bomb >= 0:
@@ -1493,9 +1575,9 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 		chain_queue.append(hit_bomb)
 	# Clear exposed field items and deployed ground traps hit by water stream.
 	_clear_item_at_cell(col, row)
-	_destroy_traps_at_cell(col, row, true)
-	# Trap any bomber hit by this blast cell.
-	_apply_blast_to_bombers(col, row)
+	if delay_ticks == 0:
+		_destroy_traps_at_cell(col, row, true)
+		_apply_blast_to_bombers(col, row)
 	# Damage any active PvE monsters caught in the water stream.
 	if monster_component.enabled:
 		var mon_kills: int = monster_component.apply_blast_at_cell(col, row, 1)
@@ -1519,7 +1601,7 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 				continue
 			var l_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(linked.x, linked.y)
 			_spawn_simple_fx(l_anchor.x, l_anchor.y, "Effect/BubbleEffect", 14)
-			_spawn_blast_cell(linked.x, linked.y, -1, false, true, chain_queue, is_snow, bomb_deco_id)
+			_spawn_blast_cell(linked.x, linked.y, -1, false, true, chain_queue, is_snow, bomb_deco_id, 0, 0, owner_slot, team_color, eff_power, time64)
 			for ld in range(4):
 				var ldelta: Vector2i = GOBomb.BOMB_DIR_DELTAS[ld]
 				var lnc: int = linked.x + ldelta.x
@@ -1527,16 +1609,24 @@ func _spawn_blast_cell(col: int, row: int, dir: int, is_end: bool, is_center: bo
 				if not tile_grid.is_in_bounds(lnc, lnr) or tile_grid.is_static_blocked(lnc, lnr):
 					continue
 				if tile_grid.is_box_blocked(lnc, lnr):
-					tile_grid.destroy_box(lnc, lnr)
-					_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id)
-					_maybe_spawn_item_at(lnc, lnr)
+					if _hit_box_at_cell(lnc, lnr):
+						_maybe_spawn_item_at(lnc, lnr)
 				else:
-					_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id)
+					_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id, 15 * (ld + 1), 0, owner_slot, team_color, eff_power, time64)
 
 
 func _step_blasts() -> void:
 	var remaining: Array[Dictionary] = []
 	for bl: Dictionary in blasts:
+		var dly: int = int(bl.get("delay_ticks", 0))
+		if dly > 0:
+			dly -= 1
+			bl["delay_ticks"] = dly
+			if dly == 0:
+				_destroy_traps_at_cell(int(bl["col"]), int(bl["row"]), true)
+				_apply_blast_to_bombers(int(bl["col"]), int(bl["row"]))
+			remaining.append(bl)
+			continue
 		var t: int = int(bl["remaining_ticks"]) - 1
 		if t > 0:
 			bl["remaining_ticks"] = t
@@ -1632,6 +1722,14 @@ func _step_battle_effects() -> void:
 			next_fx.append(fx)
 	active_effects = next_fx
 
+	var next_bex: Array[GOBombExplosionEffect] = []
+	for bex: GOBombExplosionEffect in bomb_explosion_effects:
+		if bex != null and bex.is_valid:
+			bex.step_anim()
+			if bex.is_valid:
+				next_bex.append(bex)
+	bomb_explosion_effects = next_bex
+
 	for item_obj: GOItem in field_item_objs:
 		if item_obj != null and item_obj.is_valid:
 			item_obj.step_anim()
@@ -1641,14 +1739,6 @@ func _step_battle_effects() -> void:
 		if mlfx != null and mlfx.step_effect():
 			next_lucci_fx.append(mlfx)
 	moving_lucci_effects = next_lucci_fx
-
-	var next_pushes: Array[Dictionary] = []
-	for bp: Dictionary in active_box_pushes:
-		var rem: int = int(bp["ticks_left"]) - 1
-		if rem > 0:
-			bp["ticks_left"] = rem
-			next_pushes.append(bp)
-	active_box_pushes = next_pushes
 
 
 func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16, fx_state: int = 0) -> void:
@@ -2761,8 +2851,8 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			var target_c: Vector2i = cell + delta
 			if not tile_grid.is_in_bounds(target_c.x, target_c.y) or not tile_grid.is_box_blocked(target_c.x, target_c.y):
 				return false
-			tile_grid.destroy_box(target_c.x, target_c.y)
-			_maybe_spawn_item_at(target_c.x, target_c.y)
+			if _hit_box_at_cell(target_c.x, target_c.y, true):
+				_maybe_spawn_item_at(target_c.x, target_c.y)
 			var d_anc: Vector2i = TileGrid.grid_to_pixel_anchor(target_c.x, target_c.y)
 			b.play_action_state(GOBomber.STATE_DRILL_BASE + facing, 14) # 35..38 = Drill
 			_spawn_simple_fx(d_anc.x, d_anc.y, "Effect/SnowDust", 16)
@@ -3251,8 +3341,7 @@ func _init_special_mode() -> void:
 
 
 func _clear_cell_for_spawn(col: int, row: int) -> void:
-	if tile_grid.is_in_bounds(col, row) and tile_grid.is_box_blocked(col, row):
-		tile_grid.destroy_box(col, row)
+	_remove_box_for_spawn(col, row)
 
 
 func _apply_bomber_character_transform(slot: int, new_char_id: int) -> void:
@@ -3859,17 +3948,118 @@ static func _fallback_pin_pillar_mask(tile_name: String) -> PackedByteArray:
 	return PackedByteArray([1, 1, 1, 1])
 
 
+func _make_default_box_states(hp: int = 1) -> Array:
+	var out: Array = [{"frames": _make_delay_frames(2, 2)}] # state 0: break animation
+	var intact_states: int = maxi(1, hp * 2 - 1)
+	for _i in range(intact_states):
+		out.append({"frames": _make_delay_frames(1, 1)})
+	return out
+
+
+func _get_passable_tile_rc(row: int, col: int) -> GOTilePassable:
+	return passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+
+
+func _remove_box_for_spawn(col: int, row: int) -> void:
+	if tile_grid.is_in_bounds(col, row) and tile_grid.is_box_blocked(col, row):
+		tile_grid.destroy_box(col, row)
+	var cp := Vector2i(col, row)
+	if fixed_boxes.has(cp):
+		var fb: GOTileBoxFixed = fixed_boxes[cp] as GOTileBoxFixed
+		if fb != null:
+			fb.set_valid(false)
+		fixed_boxes.erase(cp)
+	if movable_boxes.has(cp):
+		var mb: GOTileMoveAbleBox = movable_boxes[cp] as GOTileMoveAbleBox
+		if mb != null:
+			mb.set_valid(false)
+		movable_boxes.erase(cp)
+
+
+func _hit_box_at_cell(col: int, row: int, immediate_break: bool = false) -> bool:
+	if not tile_grid.is_in_bounds(col, row) or not tile_grid.is_box_blocked(col, row):
+		return false
+	var cp := Vector2i(col, row)
+	var box: GOTileBox = fixed_boxes.get(cp, null) as GOTileBox
+	var from_fixed: bool = box != null
+	if box == null:
+		box = movable_boxes.get(cp, null) as GOTileBox
+	if box == null:
+		return tile_grid.destroy_box(col, row)
+	var hit_res: int = box.hit(immediate_break)
+	if hit_res == 0:
+		return false
+	if from_fixed:
+		fixed_boxes.erase(cp)
+	else:
+		movable_boxes.erase(cp)
+	if box.is_valid and not breaking_boxes.has(box):
+		breaking_boxes.append(box)
+	return true
+
+
+func get_all_box_objects() -> Array[GOTileBox]:
+	var out: Array[GOTileBox] = []
+	for fb_v in fixed_boxes.values():
+		var fb: GOTileBox = fb_v as GOTileBox
+		if fb != null and fb.is_valid:
+			out.append(fb)
+	for mb_v in movable_boxes.values():
+		var mb: GOTileBox = mb_v as GOTileBox
+		if mb != null and mb.is_valid:
+			out.append(mb)
+	for bb: GOTileBox in breaking_boxes:
+		if bb != null and bb.is_valid and not out.has(bb):
+			out.append(bb)
+	return out
+
+
 func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 	var portal_candidates: Array[Vector2i] = []
 	for r in range(tile_grid.rows):
 		for c in range(tile_grid.cols):
+			var idx: int = r * tile_grid.cols + c
+			var gid: int = tile_grid.ground_ids[idx]
+			var oid: int = tile_grid.object_ids[idx]
 			var gname: String = tile_grid.get_ground_name(c, r)
 			var oname: String = tile_grid.get_object_name(c, r)
+			var ginfo: Dictionary = tile_grid.ground_infos[idx] if idx < tile_grid.ground_infos.size() else {}
 			var oinfo: Dictionary = tile_grid.get_object_info(c, r)
 			var ttype: int = tile_grid.get_tile_type(c, r)
 			var cp := Vector2i(c, r)
 
-			if ttype == MapEnums.ETileType.TILE_PASSABLE:
+			if gid >= 0 or not gname.is_empty():
+				var g_states: Array = ginfo.get("states", []) if ginfo.get("states", null) is Array else []
+				var gt := GOTileGround.new()
+				gt.init_ground(ctx, gname, r, c, 0, 0, g_states, ginfo)
+				gt.sync_last_update_pos()
+				ground_tiles[cp] = gt
+
+			if ttype == MapEnums.ETileType.TILE_BOX:
+				var box_hp: int = maxi(1, int(oinfo.get("damage_count", oinfo.get("hp", 1))))
+				var raw_box_states: Variant = oinfo.get("states", null)
+				var b_states: Array = raw_box_states as Array if (raw_box_states is Array and not (raw_box_states as Array).is_empty()) else _make_default_box_states(box_hp)
+				if tile_grid.is_box_movable(c, r):
+					var mb := GOTileMoveAbleBox.new()
+					mb.set_passable_lookup(Callable(self, "_get_passable_tile_rc"))
+					mb.init_move_able_box(ctx, oname, r, c, 0, 0, oid, b_states, oinfo, tile_grid)
+					mb.sync_last_update_pos()
+					movable_boxes[cp] = mb
+				else:
+					var fb := GOTileBoxFixed.new()
+					fb.init_box_fixed(ctx, oname, r, c, 0, 0, b_states, oinfo, tile_grid)
+					fb.sync_last_update_pos()
+					fixed_boxes[cp] = fb
+			elif ttype == MapEnums.ETileType.TILE_DECORATOR:
+				var raw_deco_states: Variant = oinfo.get("states", null)
+				var d_states: Array = raw_deco_states as Array if raw_deco_states is Array else []
+				var d_anc: Vector2i = TileGrid.grid_to_pixel_anchor(c, r)
+				var dt := GOTileDecorator.new(oname, 0, 0, d_anc.x, d_anc.y, d_states)
+				dt.set_pos(d_anc.x, d_anc.y)
+				dt.set_valid(true)
+				dt.sync_last_update_pos()
+				decorator_tiles.append(dt)
+			elif ttype == MapEnums.ETileType.TILE_PASSABLE:
 				var pt := GOTilePassable.new()
 				var lower_o: String = oname.to_lower()
 				var default_states: Array = [
@@ -3941,6 +4131,13 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 				lt.init_lucci(ctx, oname, r, c, 0, 0, lt_states, lt_info)
 				lt.set_state_and_reset(1)
 				lucci_tiles[cp] = lt
+			elif ttype == MapEnums.ETileType.TILE_STATIC:
+				var raw_st_states: Variant = oinfo.get("states", null)
+				var s_states: Array = raw_st_states as Array if raw_st_states is Array else []
+				var st_tile := GOTileStatic.new()
+				st_tile.init_static_tile(ctx, oname, r, c, 0, 0, s_states, oinfo)
+				st_tile.sync_last_update_pos()
+				static_tiles[cp] = st_tile
 
 			var lower_g: String = gname.to_lower()
 			if "pinground" in lower_g:
@@ -3964,6 +4161,24 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 				(hole_group_cells[gname] as Array).append(cp)
 			elif "teleport" in lower_g or "portal" in lower_g:
 				portal_candidates.append(cp)
+
+	var raw_decos: Variant = map_data.get("decorators", [])
+	if raw_decos is Array:
+		for raw_d in (raw_decos as Array):
+			if not (raw_d is Dictionary):
+				continue
+			var dd: Dictionary = raw_d as Dictionary
+			var d_tpl: String = str(dd.get("template", dd.get("name", "")))
+			if d_tpl.is_empty():
+				continue
+			var d_x: int = int(dd.get("x", int(dd.get("col", 0)) * TileGrid.TILE_SIZE))
+			var d_y: int = int(dd.get("y", int(dd.get("row", 0)) * TileGrid.TILE_SIZE + GOTile.TILE_ANCHOR_Y_OFFSET))
+			var d_st: Array = dd.get("states", []) if dd.get("states", null) is Array else []
+			var dec := GOTileDecorator.new(d_tpl, 0, 0, d_x, d_y, d_st)
+			dec.set_pos(d_x, d_y)
+			dec.set_valid(true)
+			dec.sync_last_update_pos()
+			decorator_tiles.append(dec)
 
 	var raw_teleports: Variant = map_data.get("teleports", [])
 	if raw_teleports is Array:
@@ -4090,6 +4305,53 @@ func _step_passable_tiles() -> void:
 			for sid: int in pt.emitted_sounds:
 				ctx.emit_sound(sid)
 			pt.emitted_sounds.clear()
+
+
+func _has_multi_frame_state(obj: GameObject, check_state: int = 0) -> bool:
+	if obj == null or check_state < 0 or check_state >= obj._template_states.size():
+		return false
+	var st_entry: Variant = obj._template_states[check_state]
+	if not (st_entry is Dictionary):
+		return false
+	var frs: Variant = (st_entry as Dictionary).get("frames", [])
+	return (frs is Array) and (frs as Array).size() > 1
+
+
+func _step_box_and_tile_objects() -> void:
+	for cp in fixed_boxes.keys():
+		var fb: GOTileBoxFixed = fixed_boxes[cp] as GOTileBoxFixed
+		if fb == null:
+			continue
+		fb.sync_last_update_pos()
+		fb.step_anim()
+
+	for cp in movable_boxes.keys():
+		var mb: GOTileMoveAbleBox = movable_boxes[cp] as GOTileMoveAbleBox
+		if mb != null:
+			mb.step_anim()
+
+	var next_breaking: Array[GOTileBox] = []
+	for bb: GOTileBox in breaking_boxes:
+		if bb == null or not bb.is_valid:
+			continue
+		bb.step_anim()
+		if bb.is_valid:
+			next_breaking.append(bb)
+	breaking_boxes = next_breaking
+
+	for gt_v in ground_tiles.values():
+		var gt: GOTileGround = gt_v as GOTileGround
+		if gt != null and gt.is_valid and _has_multi_frame_state(gt, gt.state):
+			gt.step_anim()
+
+	for st_v in static_tiles.values():
+		var st: GOTileStatic = st_v as GOTileStatic
+		if st != null and st.is_valid and _has_multi_frame_state(st, st.state):
+			st.step_fixed_anim()
+
+	for dt: GOTileDecorator in decorator_tiles:
+		if dt != null and dt.is_valid and _has_multi_frame_state(dt, dt.state):
+			dt.step_anim()
 
 
 func _step_lucci_tiles() -> void:

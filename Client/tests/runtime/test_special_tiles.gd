@@ -63,6 +63,7 @@ func run() -> Array[String]:
 	_test_pin_ground_and_pin_pillar(failures)
 	_test_hole_chain_explosion(failures)
 	_test_ice_conveyor_teleport_and_dynamic_map(failures)
+	_test_box_lifecycle_passable_layering_and_tile_animations(failures)
 	return failures
 
 
@@ -306,3 +307,115 @@ func _test_ice_conveyor_teleport_and_dynamic_map(failures: Array[String]) -> voi
 	ctx.dynamic_map_man.running = true
 	mc.step_tick()
 	_check(ctx.dynamic_map_man.elapsed_ms > 0 and act.elapsed_ms > 0, "MatchController.step_tick advances DynamicMapMan", failures)
+
+
+func _test_box_lifecycle_passable_layering_and_tile_animations(failures: Array[String]) -> void:
+	var ctx: AppContext = _setup_ctx_with_xml()
+	var id_to_name: Dictionary = _base_id_to_name()
+	id_to_name[5] = "Tile00_Ground/WaterAnim00"
+	id_to_name[12] = "Tile00_Static/TorchAnim00"
+	id_to_name[21] = "Tile00_Box/ToughBox"
+	ctx.tile_info_by_name[id_to_name[5]] = {
+		"tile_type": MapEnums.ETileType.TILE_GROUND,
+		"states": [{"frames": [{"delay": 2}, {"delay": 2}]}],
+	}
+	ctx.tile_info_by_name[id_to_name[12]] = {
+		"tile_type": MapEnums.ETileType.TILE_STATIC,
+		"states": [{"frames": [{"delay": 2}, {"delay": 2}]}],
+	}
+	ctx.tile_info_by_name[id_to_name[21]] = {
+		"tile_type": MapEnums.ETileType.TILE_BOX,
+		"hp": 2,
+		"states": [
+			{"frames": [{"delay": 2}, {"delay": 2}]}, # state 0: break (4 ticks)
+			{"frames": [{"delay": 1}]}, # state 1: intact
+			{"frames": [{"delay": 1}]}, # state 2: hit1
+			{"frames": [{"delay": 1}]}, # state 3: damaged
+			{"frames": [{"delay": 1}]}, # state 4: hit2
+		],
+	}
+
+	var grid: Array = _make_empty_grid(9, 7)
+	grid[1][2]["ground"] = 5 # Animated ground
+	grid[1][4]["object"] = 12 # Animated static
+	grid[2][2]["object"] = 21 # Multi-hit fixed box (hp=2)
+	grid[4][2]["object"] = 35 # Flat floor passable: Pass_Right
+	grid[4][4]["object"] = 30 # Opaque cover passable: Herb00
+	grid[3][3]["object"] = 20 # Movable box at (3,3)
+	grid[3][3]["movable"] = true
+	var map_data: Dictionary = {
+		"cols": 9,
+		"rows": 7,
+		"spawns": [[1, 1], [7, 5]],
+		"grid": grid,
+		"decorators": [
+			{
+				"template": "Tile00_Deco/Sparkle",
+				"col": 5,
+				"row": 5,
+				"states": [{"frames": [{"delay": 2}, {"delay": 2}]}],
+			},
+		],
+		"item_drop_rate": 0,
+	}
+	var mc: MatchController = MatchController.new(ctx)
+	mc.load_map(map_data, id_to_name, "TileStep2Test", 1, 55)
+
+	# 1. Fixed box initialized in state 1 with damage_count=2
+	var fb: GOTileBoxFixed = mc.fixed_boxes.get(Vector2i(2, 2), null) as GOTileBoxFixed
+	_check(fb != null and fb.state == 1 and fb.damage_count == 2, "GOTileBoxFixed spawns intact in state 1 with hp=2", failures)
+
+	# 2. Verify GameStageView passable layering (flat z=-50 in _entity_layer, cover in _overlay_layer) & _box_views
+	var gsv := GameStageView.new()
+	gsv._ready()
+	gsv.bind_match(mc, null)
+	var flat_node: Node2D = gsv._object_sprites.get(Vector2i(2, 4), null) as Node2D
+	var cover_node: Node2D = gsv._object_sprites.get(Vector2i(4, 4), null) as Node2D
+	_check(flat_node != null and flat_node.get_parent() == gsv._entity_layer and flat_node.z_index == -50, "Flat floor GOTilePassable renders below entities at z_index=-50", failures)
+	_check(cover_node != null and cover_node.get_parent() == gsv._overlay_layer and cover_node.z_index == 4 * 40 + 39, "Opaque cover GOTilePassable renders above entities in cover layer", failures)
+	_check(not gsv._object_sprites.has(Vector2i(2, 2)) and gsv._box_views.has(fb.get_instance_id()), "GameStageView tracks boxes in _box_views instead of _object_sprites", failures)
+
+	# 3. Animated ground, static, and decorator tiles step cleanly across ticks
+	var gt: GOTileGround = mc.ground_tiles.get(Vector2i(2, 1), null) as GOTileGround
+	var st_tile: GOTileStatic = mc.static_tiles.get(Vector2i(4, 1), null) as GOTileStatic
+	var dt: GOTileDecorator = mc.decorator_tiles[0] if not mc.decorator_tiles.is_empty() else null
+	_check(gt != null and gt.anim_index == 0, "GOTileGround starts at frame 0", failures)
+	_check(st_tile != null and st_tile.anim_index == 0, "GOTileStatic starts at frame 0", failures)
+	_check(dt != null and dt.anim_index == 0, "GOTileDecorator starts at frame 0", failures)
+	mc.step_tick()
+	mc.step_tick()
+	gsv.sync_from_sim(0)
+	_check(gt.anim_index == 1 and st_tile.anim_index == 1 and dt.anim_index == 1, "Animated ground, static, and decorator tiles advance frames on sim ticks", failures)
+
+	# 4. First bomb hit on 2-HP fixed box decrements damage_count to 1, sets break_timer=14, keeps box intact
+	mc.bombers[0].clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 1).x, TileGrid.grid_to_pixel_anchor(2, 1).y, mc.tile_grid.rows)
+	mc.bombers[0].action_state_ticks = 0
+	_check(mc.try_place_bomb(0), "Placed bomb above multi-hit box", failures)
+	mc.bombs[0].detonation_pending = true
+	mc._step_bombs()
+	_check(fb.damage_count == 1 and fb.break_timer == 14 and mc.tile_grid.is_box_blocked(2, 2), "First hit on 2-HP box sets break_timer=14 and preserves TILE_BOX", failures)
+	_check(not mc._has_blast_at_cell(2, 2) and mc.flames.all(func(fl: GOFlame) -> bool: return fl.grid_col != 2 or fl.grid_row != 2), "Blast stops at hit box without spawning GOFlame on top of box cell", failures)
+
+	# Second bomb hit breaks the box, clears TileGrid, transitions fb to state=0 break animation while still valid
+	_check(mc.try_place_bomb(0), "Placed second bomb above multi-hit box", failures)
+	mc.bombs[0].detonation_pending = true
+	mc._step_bombs()
+	gsv.sync_from_sim(0)
+	_check(fb.broken and not mc.tile_grid.is_box_blocked(2, 2) and fb.state == 0 and fb.is_valid, "Second hit clears TileGrid and starts GOTileBoxFixed state 0 break anim", failures)
+	var fb_view: GameObjectView = gsv._box_views.get(fb.get_instance_id(), null) as GameObjectView
+	_check(fb_view != null and fb_view.visible, "GameObjectView stays visible during state 0 break animation", failures)
+	for _bt in range(4):
+		mc.step_tick()
+	gsv.sync_from_sim(0)
+	_check(not fb.is_valid and not gsv._box_views.has(fb.get_instance_id()), "GOTileBoxFixed invalidates and GameObjectView frees after state 0 break anim ends", failures)
+
+	# 5. GOTileMoveAbleBox passable occlusion (sub_5C0C2E)
+	var mb: GOTileMoveAbleBox = mc.movable_boxes.get(Vector2i(3, 3), null) as GOTileMoveAbleBox
+	_check(mb != null and not mb.is_occluded_by_passable(), "Movable box on ground tile is not occluded", failures)
+	mb.target_col = 4
+	mb.target_row = 4 # Herb00 passable tile cell
+	gsv.sync_from_sim(0)
+	var mb_view: GameObjectView = gsv._box_views.get(mb.get_instance_id(), null) as GameObjectView
+	_check(mb.is_occluded_by_passable() and mb_view != null and not mb_view.visible, "Movable box under valid passable tile is occluded per sub_5C0C2E", failures)
+	gsv.free()
+

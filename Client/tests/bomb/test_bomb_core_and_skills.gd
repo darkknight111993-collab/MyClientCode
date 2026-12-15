@@ -69,7 +69,14 @@ func run() -> Array[String]:
 	_check(seal_bomb != null and snow_bomb != null and throw_bomb != null, "Special bomb subclasses instantiation", failures)
 
 	var fx_exp: GOEffectBombExplosion = GOEffectBombExplosion.new()
-	var bomb_fx: GOBombExplosionEffect = GOBombExplosionEffect.new()
+	var bomb_fx: GOBombExplosionEffect = GOBombExplosionEffect.new(4)
+	_check(bomb_fx.template_name == "BombExplosion/BombExplosion004" and bomb_fx.activate_at(80, 119) and bomb_fx.is_valid, "GOBombExplosionEffect binds BombExplosion004 and activates", failures)
+	var finished_fx: bool = false
+	for _bf in range(20):
+		if bomb_fx.step_anim() == 3:
+			finished_fx = true
+			break
+	_check(finished_fx and not bomb_fx.is_valid, "GOBombExplosionEffect auto-invalidates on step_anim return 3", failures)
 	var shark_fx: GOShipEffectSharkEatBomb = GOShipEffectSharkEatBomb.new()
 	var nuclear: GOFallingNuclearBomb = GOFallingNuclearBomb.new()
 	var npc_missile: GONpcBombMissile = GONpcBombMissile.new()

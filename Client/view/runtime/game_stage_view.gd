@@ -174,12 +174,17 @@ var _bomber_views: Array[GOBomberView] = []
 var _bomber_bound_templates: Dictionary = {}    # slot -> String
 var _bomb_views: Dictionary = {}                # instance_id -> GOBombView
 var _flame_views: Dictionary = {}               # instance_id -> GameObjectView
+var _bomb_explosion_views: Dictionary = {}      # instance_id -> GameObjectView
 var _item_views: Dictionary = {}                # instance_id -> GameObjectView
 var _monster_views: Dictionary = {}             # instance_id -> GameObjectView
 var _fx_views: Dictionary = {}                  # instance_id -> GameObjectView
 var _dart_views: Dictionary = {}                # instance_id -> GameObjectView
 var _trap_views: Dictionary = {}                # instance_id -> GameObjectView
 var _clone_views: Dictionary = {}               # instance_id -> GameObjectView
+var _box_views: Dictionary = {}                 # instance_id -> GameObjectView
+var _decorator_views: Dictionary = {}           # instance_id -> GameObjectView
+var _ground_anim_keys: Dictionary = {}          # Vector2i -> Vector2i(state, anim_index)
+var _static_anim_keys: Dictionary = {}          # Vector2i -> Vector2i(state, anim_index)
 var _pet_view: GameObjectView = null
 
 
@@ -849,12 +854,17 @@ func _rebuild_scene_nodes() -> void:
 	_bomber_bound_templates.clear()
 	_bomb_views.clear()
 	_flame_views.clear()
+	_bomb_explosion_views.clear()
 	_item_views.clear()
 	_monster_views.clear()
 	_fx_views.clear()
 	_dart_views.clear()
 	_trap_views.clear()
 	_clone_views.clear()
+	_box_views.clear()
+	_decorator_views.clear()
+	_ground_anim_keys.clear()
+	_static_anim_keys.clear()
 	_pet_view = null
 
 	if match_ctrl == null or match_ctrl.tile_grid == null:
@@ -869,6 +879,23 @@ func _rebuild_scene_nodes() -> void:
 			var lt: GOTileStaticLucci = match_ctrl.lucci_tiles[lt_key] as GOTileStaticLucci
 			if lt != null and not lt.template_name.is_empty():
 				catalog.bind_game_object(lt, lt.template_name)
+		for gt_key in match_ctrl.ground_tiles.keys():
+			var gt: GOTileGround = match_ctrl.ground_tiles[gt_key] as GOTileGround
+			if gt != null and not gt.template_name.is_empty():
+				catalog.bind_game_object(gt, gt.template_name)
+				gt.is_single_static_frame = _get_obj_state_frame_count(gt, 0) <= 1
+		for st_key in match_ctrl.static_tiles.keys():
+			var st: GOTileStatic = match_ctrl.static_tiles[st_key] as GOTileStatic
+			if st != null and not st.template_name.is_empty():
+				catalog.bind_game_object(st, st.template_name)
+		for fb_key in match_ctrl.fixed_boxes.keys():
+			var fb: GOTileBoxFixed = match_ctrl.fixed_boxes[fb_key] as GOTileBoxFixed
+			if fb != null and not fb.template_name.is_empty():
+				catalog.bind_game_object(fb, fb.template_name)
+		for mb_key in match_ctrl.movable_boxes.keys():
+			var mb: GOTileMoveAbleBox = match_ctrl.movable_boxes[mb_key] as GOTileMoveAbleBox
+			if mb != null and not mb.template_name.is_empty():
+				catalog.bind_game_object(mb, mb.template_name)
 
 	var grid: TileGrid = match_ctrl.tile_grid
 	for r in range(grid.rows):
@@ -886,12 +913,18 @@ func _rebuild_scene_nodes() -> void:
 			_ground_nodes[cp] = g_node
 			_ground_tile_names[cp] = gname
 
-			if oid >= 0 and ttype != MapEnums.ETileType.TILE_GROUND:
+			if oid >= 0 and ttype != MapEnums.ETileType.TILE_GROUND and ttype != MapEnums.ETileType.TILE_BOX and ttype != MapEnums.ETileType.TILE_DECORATOR:
 				var o_node: Node2D = _create_tile_visual(oid, c, r)
-				o_node.z_index = (r * TILE_PX + 39) if ttype != MapEnums.ETileType.TILE_PASSABLE else 1800
 				if ttype == MapEnums.ETileType.TILE_PASSABLE:
-					_overlay_layer.add_child(o_node)
+					var pt_layer: GOTilePassable = match_ctrl.passable_tiles.get(cp, null) as GOTilePassable
+					if pt_layer != null and pt_layer.has_opaque_cover:
+						o_node.z_index = r * TILE_PX + 39
+						_overlay_layer.add_child(o_node)
+					else:
+						o_node.z_index = -50
+						_entity_layer.add_child(o_node)
 				else:
+					o_node.z_index = r * TILE_PX + 39
 					_entity_layer.add_child(o_node)
 				_object_sprites[cp] = o_node
 				_object_tile_names[cp] = oname
@@ -914,6 +947,16 @@ func _rebuild_scene_nodes() -> void:
 
 	if match_ctrl.local_pet != null and match_ctrl.local_pet.is_valid:
 		_ensure_pet_view()
+
+
+func _get_obj_state_frame_count(obj: GameObject, st_idx: int) -> int:
+	if obj == null or st_idx < 0 or st_idx >= obj._template_states.size():
+		return 0
+	var st_entry: Variant = obj._template_states[st_idx]
+	if not (st_entry is Dictionary):
+		return 0
+	var frs: Variant = (st_entry as Dictionary).get("frames", [])
+	return (frs as Array).size() if (frs is Array) else 0
 
 
 func _create_tile_visual(oid: int, col: int, row: int) -> Node2D:
@@ -961,9 +1004,9 @@ func _sync_object_view_pool(pool: Dictionary, objects: Array, elapsed_ms: int) -
 			continue
 		var oid: int = obj.get_instance_id()
 		active_ids[oid] = true
+		if catalog != null and not obj.template_name.is_empty() and (not pool.has(oid) or obj._template_states.is_empty()):
+			catalog.bind_game_object(obj, obj.template_name)
 		if not pool.has(oid):
-			if catalog != null and not obj.template_name.is_empty():
-				catalog.bind_game_object(obj, obj.template_name)
 			var gv := GameObjectView.new()
 			_entity_layer.add_child(gv)
 			gv.bind(obj, catalog)
@@ -985,28 +1028,18 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	var shake: Vector2i = match_ctrl.game_stage.shake_offset
 	_board_root.position = BOARD_OFFSET + Vector2(shake.x, shake.y)
 
-	# 1. Movable box push events & tile state sync
+	# 1. Boxes (GOTileBoxFixed / GOTileMoveAbleBox) + Decorators + Static/Passable tiles
+	var box_objs: Array[GOTileBox] = match_ctrl.get_all_box_objects()
+	_sync_object_view_pool(_box_views, box_objs, elapsed_ms)
+	for box_obj: GOTileBox in box_objs:
+		if box_obj is GOTileMoveAbleBox:
+			var mb: GOTileMoveAbleBox = box_obj as GOTileMoveAbleBox
+			var bv: GameObjectView = _box_views.get(mb.get_instance_id(), null) as GameObjectView
+			if bv != null and mb.is_valid and mb.is_occluded_by_passable():
+				bv.visible = false
+	_sync_object_view_pool(_decorator_views, match_ctrl.decorator_tiles, elapsed_ms)
+
 	var grid: TileGrid = match_ctrl.tile_grid
-	var moved_boxes: Array[Dictionary] = match_ctrl.drain_box_move_events()
-	for mv: Dictionary in moved_boxes:
-		var from_c: Vector2i = mv["from"] as Vector2i
-		var to_c: Vector2i = mv["to"] as Vector2i
-		var oid: int = int(mv.get("obj_id", -1))
-		var box_node: Node2D = null
-		if _object_sprites.has(from_c):
-			box_node = _object_sprites[from_c] as Node2D
-			_object_sprites.erase(from_c)
-		if box_node == null:
-			box_node = _create_tile_visual(oid, to_c.x, to_c.y)
-			_entity_layer.add_child(box_node)
-		box_node.z_index = to_c.y * TILE_PX + 39
-		box_node.visible = true
-		_object_sprites[to_c] = box_node
-
-	var sliding_targets: Dictionary = {}
-	for bp: Dictionary in match_ctrl.active_box_pushes:
-		sliding_targets[bp["to"] as Vector2i] = bp
-
 	for cell_pos in _object_sprites.keys():
 		var cp: Vector2i = cell_pos as Vector2i
 		var node: Node2D = _object_sprites[cp] as Node2D
@@ -1038,32 +1071,50 @@ func sync_from_sim(elapsed_ms: int) -> void:
 					if not pvis2.is_empty() and pvis2.get("texture", null) != null:
 						(node as Sprite2D).texture = pvis2.get("texture", null) as Texture2D
 						(node as Sprite2D).offset = pvis2.get("offset", Vector2.ZERO) as Vector2
+				else:
+					var st_obj: GOTileStatic = match_ctrl.static_tiles.get(cp, null) as GOTileStatic
+					if st_obj != null and not st_obj.template_name.is_empty() and _get_obj_state_frame_count(st_obj, st_obj.state) > 1:
+						var sk := Vector2i(st_obj.state, st_obj.anim_index)
+						if _static_anim_keys.get(cp, Vector2i(-1, -1)) != sk:
+							_static_anim_keys[cp] = sk
+							var svis: Dictionary = catalog.get_frame_visual(st_obj.template_name, st_obj.state, st_obj.anim_index)
+							if not svis.is_empty() and svis.get("texture", null) != null:
+								(node as Sprite2D).texture = svis.get("texture", null) as Texture2D
+								(node as Sprite2D).offset = svis.get("offset", Vector2.ZERO) as Vector2
 
 		var anc: Vector2i = TileGrid.grid_to_pixel_anchor(cp.x, cp.y)
-		if sliding_targets.has(cp):
-			var bp_d: Dictionary = sliding_targets[cp] as Dictionary
-			var f_c: Vector2i = bp_d["from"] as Vector2i
-			var t_c: Vector2i = bp_d["to"] as Vector2i
-			var total_t: float = maxf(float(int(bp_d.get("total_ticks", 5))), 1.0)
-			var prog: float = clampf(1.0 - float(int(bp_d.get("ticks_left", 0))) / total_t, 0.0, 1.0)
-			var fa: Vector2i = TileGrid.grid_to_pixel_anchor(f_c.x, f_c.y)
-			var ta: Vector2i = TileGrid.grid_to_pixel_anchor(t_c.x, t_c.y)
-			node.position = Vector2(fa.x, fa.y).lerp(Vector2(ta.x, ta.y), prog)
-		else:
-			node.position = Vector2(anc.x, anc.y)
+		node.position = Vector2(anc.x, anc.y)
 
-	# 2. PinGround animated floor spikes
+	# 2. PinGround animated floor spikes & multi-frame GOTileGround animations
 	if catalog != null:
+		var pin_ground_cells: Dictionary = {}
 		for hz: Dictionary in match_ctrl.spike_hazards:
 			if str(hz.get("kind", "")) != "pin_ground":
 				continue
 			var hp := Vector2i(int(hz["col"]), int(hz["row"]))
+			pin_ground_cells[hp] = true
 			var gnode: Node2D = _ground_nodes.get(hp, null) as Node2D
 			if gnode is Sprite2D:
 				var gvis: Dictionary = catalog.get_frame_visual(str(hz["tile_name"]), 0, int(hz["frame_idx"]))
 				if not gvis.is_empty() and gvis.get("texture", null) != null:
 					(gnode as Sprite2D).texture = gvis.get("texture", null) as Texture2D
 					(gnode as Sprite2D).offset = gvis.get("offset", Vector2.ZERO) as Vector2
+		for gt_key in match_ctrl.ground_tiles.keys():
+			var gp: Vector2i = gt_key as Vector2i
+			if pin_ground_cells.has(gp):
+				continue
+			var gt_obj: GOTileGround = match_ctrl.ground_tiles[gp] as GOTileGround
+			if gt_obj == null or gt_obj.is_single_static_frame or gt_obj.template_name.is_empty():
+				continue
+			var gnode2: Node2D = _ground_nodes.get(gp, null) as Node2D
+			if gnode2 is Sprite2D:
+				var gk := Vector2i(gt_obj.state, gt_obj.anim_index)
+				if _ground_anim_keys.get(gp, Vector2i(-1, -1)) != gk:
+					_ground_anim_keys[gp] = gk
+					var gt_vis: Dictionary = catalog.get_frame_visual(gt_obj.template_name, gt_obj.state, gt_obj.anim_index)
+					if not gt_vis.is_empty() and gt_vis.get("texture", null) != null:
+						(gnode2 as Sprite2D).texture = gt_vis.get("texture", null) as Texture2D
+						(gnode2 as Sprite2D).offset = gt_vis.get("offset", Vector2.ZERO) as Vector2
 
 	# 3. Sync Bombers (GOBomberView owns mounted GOShip, trapped GOBubble, CharDeco, and GOIdTag in exact C sub_5A700B order!)
 	for i in range(mini(match_ctrl.bombers.size(), _bomber_views.size())):
@@ -1112,8 +1163,19 @@ func sync_from_sim(elapsed_ms: int) -> void:
 				old_view.queue_free()
 			_bomb_views.erase(bid)
 
-	# 5. Sync Flames, Items, FX, Darts, Traps, Clones, Monsters, Pet
+	# 5. Sync Flames, BombExplosions, Items, FX, Darts, Traps, Clones, Monsters, Pet
+	var is_rpg_mode: bool = (match_ctrl.ctx != null and match_ctrl.ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG)
+	for fl: GOFlame in match_ctrl.flames:
+		if fl != null and fl.is_valid:
+			fl.prepare_render(is_rpg_mode, not match_ctrl.is_cell_hidden_from_local_viewer(fl.grid_col, fl.grid_row))
 	_sync_object_view_pool(_flame_views, match_ctrl.flames, elapsed_ms)
+	for fl2: GOFlame in match_ctrl.flames:
+		if fl2 == null or not fl2.is_valid:
+			continue
+		var fv: GameObjectView = _flame_views.get(fl2.get_instance_id(), null) as GameObjectView
+		if fv != null:
+			fv.visible = fl2.has_active_visible_layer() and not match_ctrl.is_cell_hidden_from_local_viewer(fl2.grid_col, fl2.grid_row)
+	_sync_object_view_pool(_bomb_explosion_views, match_ctrl.bomb_explosion_effects, elapsed_ms)
 	_sync_object_view_pool(_item_views, match_ctrl.field_item_objs, elapsed_ms)
 	for it_dict: Dictionary in match_ctrl.field_items:
 		var it_o: GOItem = it_dict.get("obj", null) as GOItem

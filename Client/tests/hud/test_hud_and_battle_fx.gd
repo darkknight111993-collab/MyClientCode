@@ -185,8 +185,24 @@ func run() -> Array[String]:
 	_check(hit_box, "GODart travels and stops on TILE_BOX at (4,2)", failures)
 
 	var fl: GOFlame = GOFlame.new()
-	fl.spawn_flame(2, 2, -1, false, true, 2)
-	_check(fl.step_flame() and not fl.step_flame(), "GOFlame expires after TTL ticks", failures)
+	fl.spawn_flame(2, 2, -1, false, true, 1, 0, 0, -1)
+	var center_alive: int = 0
+	while fl.step_flame():
+		center_alive += 1
+	_check(center_alive == 8, "GOFlame center FireC01 finishes in 9 ticks (8 active steps)", failures)
+
+	var fl_wave: GOFlame = GOFlame.new()
+	fl_wave.grid_col = 3
+	fl_wave.grid_row = 2
+	fl_wave.add_flame(15, -2, 0, 12, 2, 0, 0)
+	_check(int(fl_wave.get_active_layer()["state"]) == -1 and not fl_wave.prepare_render(true, true), "GOFlame hides negative start_frame wave layer until frame >= 0", failures)
+	fl_wave.step_flame()
+	_check(int(fl_wave.get_active_layer()["state"]) == -1, "GOFlame still hidden after 1st tick of -2 delay", failures)
+	fl_wave.step_flame()
+	_check(fl_wave.prepare_render(true, true) and fl_wave.template_name == "Flame/FlameRPGM" and fl_wave.anim_index == 0, "GOFlame reveals wave layer at frame 0 and switches RPG template", failures)
+	for _l in range(20):
+		fl_wave.add_flame(30, 0, 0, 0, 1, 1, _l)
+	_check(fl_wave.layer_count == GOFlame.MAX_LAYERS, "GOFlame caps stack at 15 layers cleanly", failures)
 
 	# 5. Map obstacles: Gum, Trap, TrapV, Laser, Laser1, Laser2.
 	p1.trap_bubble_state = -1

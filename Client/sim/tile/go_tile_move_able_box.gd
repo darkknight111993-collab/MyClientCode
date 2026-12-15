@@ -148,6 +148,7 @@ func _snap_on_arrive(tx: int, ty: int) -> void:
 
 # @orig_method: 0x005C0A24 CGOTileMoveAbleBox::StepAnim
 func step_anim() -> int:
+	sync_last_update_pos()
 	var v22: int = super.step_anim()
 	_step_break_timer()
 	prev_snapped = just_snapped

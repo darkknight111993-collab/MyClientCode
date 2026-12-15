@@ -125,11 +125,73 @@ func run() -> Array[String]:
 	_check(dyn.current_index == 1, "DynamicMapMan advances after action completes", failures)
 
 	var sound_man: SoundMan = SoundMan.new()
+	sound_man.set_clock_override_ms(1000)
 	sound_man.play_bgm("village")
-	_check(sound_man.current_bgm == "village" and sound_man.play_sfx(10), "SoundMan BGM & SFX", failures)
+	_check(sound_man.channels.size() == 16 and sound_man.current_bgm == "village" and sound_man.play_sfx(10), "SoundMan 16 channels, BGM & SFX", failures)
+	sound_man.set_clock_override_ms(1050)
+	_check(sound_man.count_active_within_window(10, 200) == 1, "SoundMan CountActiveWithinWindow within 200ms", failures)
+	sound_man.set_clock_override_ms(1250)
+	_check(sound_man.count_active_within_window(10, 200) == 0, "SoundMan CountActiveWithinWindow expires after 200ms", failures)
+	sound_man.stop_wave_by_id(10)
+	_check(sound_man.count_active_within_window(10, 500) == 0, "SoundMan StopWaveById stops active sample", failures)
+	sound_man.stop_bgm()
+	_check(sound_man.current_bgm.is_empty(), "SoundMan StopBgm clears current_bgm", failures)
+
 	var sound_renew: SoundManRenew = SoundManRenew.new()
-	sound_renew.register_wave(1, "wave/boom.wav")
-	_check(sound_renew.play_wave_id(1) and sound_renew.get_wave_path(1) == "wave/boom.wav", "SoundManRenew wave lookup", failures)
+	sound_renew.set_clock_override_ms(1000)
+	sound_renew.register_wave(1, "Wave/Boom.wav")
+	sound_renew.register_wave(7, "Wave/Cha_BombExplode")
+	sound_renew.register_wave(8, "Wave/Cha_BombExplodeMulti")
+	sound_renew.register_mp3(1, "MP3/Village")
+	sound_renew.register_mp3(15, "MP3/Override")
+	_check(sound_renew.find_wave_id_by_name("wave\\boom.wav") == 1, "IWaveTable normalized FindWaveIdByName", failures)
+	_check(sound_renew.play_wave_id(1) and sound_renew.get_wave_path(1) == "Wave/Boom.wav", "SoundManRenew wave lookup", failures)
+	var dyn_id: int = sound_renew.play_wave_by_name("emote/Wave/Fanfare000")
+	_check(dyn_id >= 1000 and sound_renew.get_wave_path(dyn_id) == "emote/Wave/Fanfare000", "SoundManRenew PlayWaveByName dynamic allocate & register", failures)
+	# Case 7/8 bomb 200ms alternation
+	sound_renew.set_clock_override_ms(2000)
+	sound_renew.play_wave_id(7)
+	var b1: int = sound_renew.last_dispatched_wave_id
+	sound_renew.set_clock_override_ms(2050)
+	sound_renew.play_wave_id(7)
+	var b2: int = sound_renew.last_dispatched_wave_id
+	sound_renew.set_clock_override_ms(2100)
+	sound_renew.play_wave_id(7)
+	var b3: int = sound_renew.last_dispatched_wave_id
+	_check(b1 == 8 and b2 == 7 and b3 == 8, "SoundManRenew Case 7/8 200ms bomb alternation", failures)
+	# Case 49/48 looping warning refcount
+	sound_renew.play_wave_id(49)
+	sound_renew.play_wave_id(49)
+	_check(sound_renew.sound_driver.count_active_within_window(49, 1000, 2100) == 1, "SoundManRenew Case 49 refcounted loop starts once", failures)
+	sound_renew.play_wave_id(48)
+	_check(sound_renew.sound_driver.count_active_within_window(49, 1000, 2100) == 1, "SoundManRenew Case 48 keeps loop while refcount > 0", failures)
+	sound_renew.play_wave_id(48)
+	_check(sound_renew.sound_driver.count_active_within_window(49, 1000, 2100) == 0, "SoundManRenew Case 48 stops wave 49 at refcount 0", failures)
+	# Case 40/39 temporary BGM stack + Case 117 StopBgm
+	sound_renew.play_bgm_id(1)
+	sound_renew.play_wave_id(40)
+	_check(sound_renew.bgm_track == "MP3/Override", "SoundManRenew Case 40 switches BGM to MP3 15", failures)
+	sound_renew.play_wave_id(39)
+	_check(sound_renew.bgm_track == "MP3/Village", "SoundManRenew Case 39 restores saved BGM", failures)
+	sound_renew.play_wave_id(117)
+	_check(sound_renew.bgm_track.is_empty(), "SoundManRenew Case 117 stops BGM", failures)
+	# Case 203..207 / 209..211 voice gate
+	sound_renew.voice_enabled = false
+	_check(not sound_renew.play_wave_id(203) and not sound_renew.play_wave_id(210), "SoundManRenew gates voice waves when voice_enabled=false", failures)
+	sound_renew.voice_enabled = true
+	_check(sound_renew.play_wave_id(203) and sound_renew.play_wave_id(210), "SoundManRenew allows voice waves when voice_enabled=true", failures)
+	# Case 325, 327..332 90ms throttle
+	sound_renew.set_clock_override_ms(3000)
+	_check(sound_renew.play_wave_id(325) and not sound_renew.play_wave_id(325, false, 0, 3040) and sound_renew.play_wave_id(325, false, 0, 3100), "SoundManRenew throttles waves 325/327..332 within 90ms", failures)
+
+	# Unified AppContext -> SoundManRenew -> AudioBridge / CAFlagAudioPlayer delegation
+	var uctx: AppContext = AppContext.new()
+	uctx.emit_ui_sound("Bt_c_Pop")
+	var cmds: Array[Dictionary] = uctx.sound_man.consume_commands()
+	_check(cmds.size() == 1 and str(cmds[0].get("path", "")) == "fx/Wave/Bt_c_Pop" and AudioBridge._build_audio_candidates("Mp3/boss").has("res://Assets/fx/MP3/Boss/sound.ogg"), "Unified AppContext UI sound & AudioBridge Mp3/boss candidates", failures)
+	var flag_del: CAFlagAudioPlayer = CAFlagAudioPlayer.new()
+	_check(flag_del.get_child_count() == 0, "CAFlagAudioPlayer owns zero duplicate AudioStreamPlayer children", failures)
+
 	var sf_local: SoundFileInLocal = SoundFileInLocal.new("a.wav", "/sfx")
 	var sf_pack: SoundFileInPack = SoundFileInPack.new("main.pak", "a.wav", 64)
 	_check(sf_local.get_resolved_path() == "/sfx/a.wav" and sf_pack.entry_offset == 64, "SoundFile subclasses", failures)
