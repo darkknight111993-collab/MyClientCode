@@ -55,14 +55,20 @@ func run() -> Array[String]:
 	_check(match_ctrl.bombers.size() == 2, "MatchController spawns local player + 1 bot", failures)
 	_check(match_ctrl.tile_grid.is_box_blocked(2, 1), "MatchController marks box tile as TILE_BOX", failures)
 	_check(match_ctrl.tile_grid.is_static_blocked(0, 0), "MatchController marks wall tile as TILE_STATIC", failures)
-	_check(ctx.drain_sounds().has(AssetEnums.ESoundId.SOUND_GAME_START_0), "Match start emits SOUND_GAME_START_0", failures)
+	var start_sounds: Array[int] = ctx.drain_sounds()
+	var has_start_sfx: bool = false
+	for sfx_id: int in [425, 426, 427, 428]:
+		if start_sounds.has(sfx_id):
+			has_start_sfx = true
+			break
+	_check(has_start_sfx, "Match start emits Ntc_GameStart1..4 (425..428)", failures)
 
 	# Place bomb at (1,1) via Win32 WM_KEYDOWN VK_SPACE, then walk down out of danger.
 	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_SPACE)
 	router.step_tick(230)
 	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_SPACE)
 	_check(match_ctrl.bombs.size() == 1, "Space key places GOBomb at player tile", failures)
-	_check(ctx.drain_sounds().has(AssetEnums.ESoundId.SOUND_BOMB_IGNITE), "Placing bomb emits SOUND_BOMB_IGNITE", failures)
+	_check(ctx.drain_sounds().has(9), "Placing bomb emits Wave/Cha_BombIgnite (9)", failures)
 
 	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_DOWN)
 	for t in range(18):
@@ -75,7 +81,8 @@ func run() -> Array[String]:
 	for t in range(MatchController.DEFAULT_FUSE_TICKS):
 		router.step_tick(800 + t * GameObject.TICK_MS)
 	_check(not match_ctrl.tile_grid.is_box_blocked(2, 1), "Bomb blast destroys adjacent TILE_BOX", failures)
-	_check(ctx.drain_sounds().has(AssetEnums.ESoundId.SOUND_BOMB_EXPLODE), "Bomb detonation emits SOUND_BOMB_EXPLODE", failures)
+	var det_sounds: Array[int] = ctx.drain_sounds()
+	_check(det_sounds.has(7) or det_sounds.has(8), "Bomb detonation emits Cha_BombExplode (7) or Cha_BombExplodeMulti (8)", failures)
 	_check(match_ctrl.field_items.size() >= 1, "Destroyed box spawns field pickup item", failures)
 
 	# Simulate trapping bot and overlapping it to pop and win the match.

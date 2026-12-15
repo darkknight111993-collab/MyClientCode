@@ -122,7 +122,7 @@ func stop_bgm() -> void:
 
 
 # @orig_method: 0x00A3D360 CSoundMan::PlaySample
-func play_sample(wave_id: int, loop_flag: bool = false, priority_flag: int = 0, now_ms: int = -1, wave_path: String = "") -> int:
+func play_sample(wave_id: int, loop_flag: bool = false, priority_flag: int = 0, now_ms: int = -1, wave_path: String = "", wave_volume: float = 1.0) -> int:
 	if wave_id == -1 or muted or sfx_muted:
 		return 0
 	if loop_flag:
@@ -167,6 +167,7 @@ func play_sample(wave_id: int, loop_flag: bool = false, priority_flag: int = 0, 
 		"channel": chosen_idx,
 		"wave_id": wave_id,
 		"path": wave_path,
+		"volume": clampf(wave_volume, 0.0, 1.0),
 		"loop": loop_flag,
 		"priority": priority_flag,
 		"start_ms": ts,

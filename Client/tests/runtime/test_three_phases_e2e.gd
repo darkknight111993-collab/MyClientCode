@@ -1040,6 +1040,60 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 			_expect(mc2.bombers[1].bomb_deco_id == 5, "2P P2 (test02 DizniLove) carries Pink Heart BombDeco (5)")
 			_expect(int((mc2.bombers[1].cosmetic_loadout.get("frame", {}) as Dictionary).get("item_id", 0)) == 6004, "2P P2 carries Galaxy Frame (6004)")
 
+	# 6. Verify bomber_attr.json C01 (Dao) stats, partial-overlap flame hitbox, and authentic action/chain SFX IDs
+	var c01_ctx := AppContext.new()
+	c01_ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C01
+	var mc_c01 := MatchController.new(c01_ctx)
+	mc_c01.load_map(_sample_map(), _sample_id_map(), "StatTest", 1, 9101)
+	_expect(mc_c01.bombers[0].base_speed == 4 and int(mc_c01.bomber_stats[0]["max_bombs"]) == 2, "C01 starts with bomber_attr.json speed=4 & max_bombs=2")
+
+	# Partial overlap on cell (3,3) -> Rect2i(120,120,40,40): center at (2,3) but right edge of hitbox (pos_x+4+32=126) enters cell 3
+	mc_c01.bombers[1].set_pos(90, 159)
+	mc_c01.bombers[1].trap_bubble_state = -1
+	mc_c01.bombers[1].invuln_timer = 0
+	mc_c01._apply_blast_to_bombers(3, 3)
+	_expect(mc_c01.bombers[1].is_trapped, "Partial hitbox overlap (pos_x=90 -> hitbox x=94..126 vs cell 3 x=120..160) traps bomber")
+
+	# Kick (76), Throw (159), Revival (131) SFX IDs + single (7) vs rapid chain (8) explode SFX
+	c01_ctx.drain_sounds()
+	mc_c01.bomber_stats[0]["can_punch"] = true
+	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 3).x, TileGrid.grid_to_pixel_anchor(1, 3).y)
+	mc_c01.bombers[0].move_dir = GOBomberBase.DIR_RIGHT
+	mc_c01.try_place_bomb(0)
+	_expect(mc_c01.try_punch_bomb(0) and c01_ctx.drain_sounds().has(159), "Punching/throwing bomb emits Cha_ThrowBomb (159)")
+	mc_c01.bombs.clear()
+	mc_c01.bomb_fuses.clear()
+	mc_c01.bomber_stats[0]["can_kick"] = true
+	mc_c01.bomber_stats[0]["max_bombs"] = 3
+	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 3).x + 19, TileGrid.grid_to_pixel_anchor(1, 3).y)
+	var b_kick := GOBomb.new()
+	b_kick.set_stage(mc_c01.game_stage)
+	b_kick.spawn_init({"owner_slot": 0, "power": 1, "col": 2, "row": 3}, mc_c01.tile_grid, c01_ctx.bomb_deco_man)
+	mc_c01.bombs.append(b_kick)
+	mc_c01.bomb_fuses.append(90)
+	mc_c01.bombers[0].move_input_dir = GOBomberBase.DIR_RIGHT
+	c01_ctx.drain_sounds()
+	mc_c01._try_kick_or_push_for_bomber(0)
+	_expect(c01_ctx.drain_sounds().has(76), "Kicking bomb emits Cha_KickBomb (76)")
+	mc_c01.bombs.clear()
+	mc_c01.bomb_fuses.clear()
+	c01_ctx.sound_man.set_clock_override_ms(5000)
+	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y)
+	mc_c01.try_place_bomb(0)
+	c01_ctx.drain_sounds()
+	var ch_s: Array[int] = []
+	mc_c01._detonate_bomb(0, ch_s)
+	var det1: Array[int] = c01_ctx.drain_sounds()
+	_expect(det1.has(7) and not det1.has(8), "Single bomb detonation emits Cha_BombExplode (7) only")
+	mc_c01.flames.clear()
+	c01_ctx.sound_man.set_clock_override_ms(5050)
+	mc_c01.try_place_bomb(0)
+	c01_ctx.drain_sounds()
+	var ch_m: Array[int] = []
+	mc_c01._detonate_bomb(0, ch_m)
+	var det2: Array[int] = c01_ctx.drain_sounds()
+	_expect(det2.has(8), "Second bomb within 200ms emits Cha_BombExplodeMulti (8)")
+
 
 func run() -> Array[String]:
 	_failures.clear()

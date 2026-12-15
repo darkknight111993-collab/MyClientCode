@@ -337,6 +337,50 @@ func run() -> Array[String]:
 	meta_ui.bind_runtime(null, null, shared_cat)
 	stage_view.bind_match(null, shared_cat)
 	_check(shared_lib != null and flow_ui.img_lib == shared_lib and meta_ui.img_lib == shared_lib and stage_view._img_lib == shared_lib, "StageFlowUI, MetaOverlayUI, and GameStageView share exact same CatalogDB CAImageLib instance", failures)
+	_check(stage_view._portrait_slots.size() == 8, "GameStageView builds 8 portrait slots", failures)
+	if not stage_view._portrait_slots.is_empty():
+		var clip0: Control = stage_view._portrait_slots[0].get("clip", null) as Control
+		var s0_spr: Sprite2D = stage_view._portrait_slots[0].get("static", null) as Sprite2D
+		var hand0_spr: Sprite2D = stage_view._portrait_slots[0].get("hand", null) as Sprite2D
+		_check(clip0 != null and clip0.clip_contents and clip0.position == Vector2(1.0, 1.0) and clip0.size == Vector2(34.0, 34.0), "CPortraitWnd clips portrait inside 34x34 frame at (1,1)", failures)
+		_check(s0_spr != null and s0_spr.get_parent() == clip0 and hand0_spr != null and hand0_spr.get_parent() == stage_view._portrait_slots[0].get("holder", null), "CPortraitWnd clips static layer while keeping hand overlay outside clip", failures)
+
+	var res_lib := CAImageLib.new()
+	res_lib._put_sprite_cache("Game/RewResultDlg01_1p", _make_mock_sprite(560.0, 161.0))
+	var win_res := CAImageResource.new()
+	for wi in range(4):
+		var wtex := PlaceholderTexture2D.new()
+		wtex.size = Vector2(40.0, 44.0)
+		win_res.append_frame(wtex, Vector2.ZERO, 100)
+	res_lib._put_sprite_cache("Game/Win", win_res)
+	var bar_res := CAImageResource.new()
+	for bi in range(4):
+		var btex := PlaceholderTexture2D.new()
+		btex.size = Vector2(356.0, 18.0)
+		bar_res.append_frame(btex, Vector2.ZERO, 100)
+	res_lib._put_sprite_cache("Game/ResultInfoBar", bar_res)
+
+	var res_dlg := GameResultDlgView.new()
+	res_dlg.bind_image_lib(res_lib)
+	res_dlg.open_result({
+		"mode": GameResultDlgView.EResultMode.MODE_NORMAL,
+		"outcome": "WIN",
+		"exp_gain": 120,
+		"lucci_gain": 250,
+		"rows": [
+			{"name": "Bazzi", "kills": 2, "exp": 120, "lucci": 250, "is_self": true},
+			{"name": "Dao", "kills": 0, "exp": 20, "lucci": 40, "is_self": false},
+		],
+	})
+	_check(res_dlg.bg_image == null and res_dlg._bottom_bg_img != null and res_dlg._bottom_bg_img.visible and res_dlg._bottom_bg_img.position == Vector2(0.0, 283.0) and res_dlg._bottom_bg_img.size == Vector2(560.0, 161.0), "GameResultDlgView anchors RewResultDlg01_1p (560x161) at bottom without stretching across 560x444", failures)
+	var vis_glyphs: int = 0
+	for og: CACtrlImage in res_dlg._outcome_glyphs:
+		if og.visible:
+			vis_glyphs += 1
+	_check(vis_glyphs == 4 and not res_dlg._headline_lbl.visible, "GameResultDlgView renders multi-glyph Game/Win banner and hides fallback headline", failures)
+	_check(res_dlg._rows_box.get_child_count() == 2 and (res_dlg._rows_box.get_child(0) as Control).size == Vector2(356.0, 18.0), "GameResultDlgView populates 356x18 ResultInfoBar rows", failures)
+	res_dlg.free()
+
 	flow_ui.free()
 	meta_ui.free()
 	stage_view.free()

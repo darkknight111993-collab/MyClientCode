@@ -329,6 +329,11 @@ func get_tile_hitbox() -> Rect2i:
 	return Rect2i(pos_x, pos_y - TILE_BOTTOM_OFFSET, TILE_SIZE, TILE_SIZE)
 
 
+# @orig_method: 0x00594B2D CGOBomber::GetFlameHitbox
+func get_body_hitbox() -> Rect2i:
+	return Rect2i(pos_x + 4, pos_y - 15, 32, 15)
+
+
 # @orig_method: 0x0059979F CGOBomber::IsReverseControlCurse
 func is_reverse_control_curse() -> bool:
 	return int(buff_timers.get("reverse_curse", 0)) > 0 or int(buff_timers.get("devil", 0)) > 0

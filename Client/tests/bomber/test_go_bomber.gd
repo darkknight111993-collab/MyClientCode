@@ -208,6 +208,8 @@ func _test_trap_overlap_pickup_snapshot_and_slow_sfx() -> void:
 	_expect_eq(snap.get("trap_protected", true), false, "snapshot.trap_protected_false_until_popped")
 	a.is_popped = true
 	_expect_eq(a.capture_state_snapshot().get("trap_protected", false), true, "snapshot.trap_protected_true_when_popped")
+	a.set_pos(80, 119)
+	_expect_eq(a.get_body_hitbox(), Rect2i(84, 104, 32, 15), "hitbox.sub_594B2D_32x15")
 
 	# Slow-tile SFX: 49 on enter, 48 on exit
 	a.is_popped = false

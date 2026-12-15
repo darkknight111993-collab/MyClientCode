@@ -77,37 +77,47 @@ const CHAR_BASE_STATS: Array[Dictionary] = [
 	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 9, "power_init": 2, "power_max": 8},  # 7: C07 (Mos)
 ]
 
+const DATA_BOMBER_ATTR_PATH: String = "res://data/bomber_attr.json"
 const BOMBER_ATTR_PATH: String = "res://Assets/fx/Attr/BomberAttr/bomber_attr.json"
 static var _bomber_attr_by_name: Dictionary = {}
 static var _bomber_attr_loaded: bool = false
 
 
+static func _parse_bomber_attr_file(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		return
+	var raw_txt: String = FileAccess.get_file_as_string(path)
+	var parsed: Variant = JSON.parse_string(raw_txt)
+	if not (parsed is Dictionary):
+		return
+	var chars_v: Variant = (parsed as Dictionary).get("characters", [])
+	if not (chars_v is Array):
+		return
+	for raw_c in (chars_v as Array):
+		if not (raw_c is Dictionary):
+			continue
+		var cd: Dictionary = raw_c as Dictionary
+		var cname: String = str(cd.get("name", ""))
+		var cid_val: int = int(cd.get("id", -1))
+		var stat_entry: Dictionary = {
+			"speed_init": int(cd.get("speed_start", cd.get("speed_init", 5))),
+			"speed_max": int(cd.get("speed_max", 8)),
+			"bombs_init": int(cd.get("bomb_start", cd.get("bombs_init", 1))),
+			"bombs_max": int(cd.get("bomb_max", cd.get("bombs_max", 8))),
+			"power_init": int(cd.get("power_start", cd.get("power_init", 1))),
+			"power_max": int(cd.get("power_max", 7)),
+		}
+		if cid_val >= 20:
+			_bomber_attr_by_name["#id:%d" % cid_val] = stat_entry
+		if not cname.is_empty():
+			_bomber_attr_by_name[cname] = stat_entry
+
+
 static func _get_char_base_stats(char_id: int) -> Dictionary:
 	if not _bomber_attr_loaded:
 		_bomber_attr_loaded = true
-		if FileAccess.file_exists(BOMBER_ATTR_PATH):
-			var raw_txt: String = FileAccess.get_file_as_string(BOMBER_ATTR_PATH)
-			var parsed: Variant = JSON.parse_string(raw_txt)
-			if parsed is Dictionary:
-				var chars_v: Variant = (parsed as Dictionary).get("characters", [])
-				if chars_v is Array:
-					for raw_c in (chars_v as Array):
-						if raw_c is Dictionary:
-							var cd: Dictionary = raw_c as Dictionary
-							var cname: String = str(cd.get("name", ""))
-							var cid_val: int = int(cd.get("id", -1))
-							var stat_entry: Dictionary = {
-								"speed_init": int(cd.get("speed_init", 5)),
-								"speed_max": int(cd.get("speed_max", 8)),
-								"bombs_init": int(cd.get("bombs_init", 1)),
-								"bombs_max": int(cd.get("bombs_max", 8)),
-								"power_init": int(cd.get("power_init", 1)),
-								"power_max": int(cd.get("power_max", 7)),
-							}
-							if cid_val >= 20:
-								_bomber_attr_by_name["#id:%d" % cid_val] = stat_entry
-							if not cname.is_empty() and not _bomber_attr_by_name.has(cname):
-								_bomber_attr_by_name[cname] = stat_entry
+		_parse_bomber_attr_file(DATA_BOMBER_ATTR_PATH)
+		_parse_bomber_attr_file(BOMBER_ATTR_PATH)
 	var id_key: String = "#id:%d" % char_id
 	if char_id >= 20 and _bomber_attr_by_name.has(id_key):
 		return _bomber_attr_by_name[id_key] as Dictionary
@@ -372,7 +382,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	game_stage.game_mode = ctx.selected_game_mode
 	game_stage.set_match_end_callback(Callable(self, "_on_stage_timeout"))
 	game_stage.start_match(180000, 0)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_GAME_START_0)
+	ctx.emit_sound(425 + (_next_rand(4) % 4)) # Wave/Ntc_GameStart1..4
 	var match_bgm: String = _resolve_match_bgm()
 	if not match_bgm.is_empty():
 		game_stage.active_bgm = match_bgm
@@ -1093,7 +1103,7 @@ func _step_ai_bombers() -> void:
 				st["trap_timer"] = 0
 				b.invuln_timer = 20
 				b.set_state_and_reset(26) # Release
-				ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+				ctx.emit_sound(128) # Wave/Cha_Release
 			b.move_input_dir = -1
 			continue
 
@@ -1220,7 +1230,7 @@ func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
 	bomb.set_draw_z_bias(40)
 	b.play_action_state(GOBomber.STATE_THROW_BASE + facing, 10)
 	_spawn_simple_fx(bomb.pos_x, bomb.pos_y, "Effect/SnowDust", 12)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+	ctx.emit_sound(159) # Wave/Cha_ThrowBomb
 	return true
 
 
@@ -1283,7 +1293,7 @@ func try_place_bomb(
 	if snowball_component.enabled or bomb.snow_flag != 0:
 		ctx.emit_ui_sound("Cha_BombIgnite_SnowBall")
 	else:
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_IGNITE)
+		ctx.emit_sound(9) # Wave/Cha_BombIgnite
 	return true
 
 
@@ -1333,7 +1343,7 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 			if bomb.slide_state == GOBomb.SLIDE_IDLE or bomb.slide_state == GOBomb.SLIDE_LANDED:
 				if tile_grid.is_in_bounds(dest.x, dest.y) and not tile_grid.is_blocked(dest.x, dest.y, true) and not _is_cell_blocked_for_sliding_bomb(dest.x, dest.y, bomb):
 					bomb.start_kick_slide(eff_dir)
-					ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+					ctx.emit_sound(76) # Wave/Cha_KickBomb
 					_reset_push_state(st)
 					return
 
@@ -1539,9 +1549,9 @@ func _emit_bomb_explosion_sound(bomb: GOBomb, is_snow: bool, exp_deco_id: int, i
 	elif exp_deco_id > 0:
 		ctx.emit_ui_sound("BombExplosion%03d" % exp_deco_id)
 	elif is_chain:
-		ctx.emit_ui_sound("Cha_BombExplodeMulti")
+		ctx.emit_sound(8) # Wave/Cha_BombExplodeMulti
 	else:
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_BOMB_EXPLODE)
+		ctx.emit_sound(7) # Wave/Cha_BombExplode (SoundManRenew Case 7 -> 7 single or 8 multi within 200ms)
 
 
 func _get_or_create_flame_at_cell(col: int, row: int, is_snow: bool, bomb_deco_id: int) -> GOFlame:
@@ -1731,7 +1741,7 @@ func _step_monsters() -> void:
 					var bub: GOBubble = GOIceBubble.new(slot, TRAP_DURATION_TICKS) if act == NpcCollideStrategy.ACT_FREEZE_PLAYER else GOBubble.new(slot, TRAP_DURATION_TICKS)
 					bub.attach_to_bomber(b, TRAP_DURATION_TICKS)
 					bubbles[slot] = bub
-					ctx.emit_sound(AssetEnums.ESoundId.SOUND_LOCKED_IN)
+					ctx.emit_sound(77) # Wave/Cha_LockedIn
 		elif kind == "npc_missile_hit":
 			var mslot: int = int(ev.get("slot", -1))
 			if mslot >= 0 and mslot < bombers.size() and not bombers[mslot].is_trapped:
@@ -1784,14 +1794,14 @@ func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16, fx_state: 
 
 
 func _apply_blast_to_bombers(col: int, row: int) -> void:
+	var flame_rect := Rect2i(col * TileGrid.TILE_SIZE, row * TileGrid.TILE_SIZE, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE)
 	for i in range(bombers.size()):
 		var b: GOBomber = bombers[i]
 		if b.is_dead or b.is_trapped or b.invuln_timer > 0:
 			continue
 		if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
 			continue
-		var bcell: Vector2i = b.get_grid_cell()
-		if bcell.x == col and bcell.y == row:
+		if b.get_body_hitbox().intersects(flame_rect):
 			# Auto-Shield (Group 53/54) automatically triggers from belt to negate water blast.
 			if i < item_belts.size():
 				var as_slot: int = item_belts[i].find_auto_shield_slot()
@@ -1832,8 +1842,7 @@ func _apply_blast_to_bombers(col: int, row: int) -> void:
 			_trap_bomber_in_bubble(i)
 	for cb: GOCloneBomber in clone_bombers:
 		if cb != null and cb.is_valid:
-			var ccell: Vector2i = cb.get_grid_cell()
-			if ccell.x == col and ccell.y == row:
+			if cb.get_body_hitbox().intersects(flame_rect):
 				cb.set_valid(false)
 				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/BubbleEffect", 14, 0)
 				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/SnowDust", 14, 0)
@@ -1860,7 +1869,7 @@ func _trap_bomber_in_bubble(slot: int) -> void:
 	bub.attach_to_bomber(b, trap_dur)
 	bubbles[slot] = bub
 	game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_TRAPPED, -1, slot, {}, sim_tick_index))
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_LOCKED_IN)
+	ctx.emit_sound(77) # Wave/Cha_LockedIn
 
 
 func _escape_bubble_for_bomber(slot: int) -> void:
@@ -1875,7 +1884,7 @@ func _escape_bubble_for_bomber(slot: int) -> void:
 	if bubbles.has(slot):
 		(bubbles[slot] as GOBubble).rescue()
 		bubbles.erase(slot)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+	ctx.emit_sound(128) # Wave/Cha_Release
 
 
 func _check_trap_overlaps() -> void:
@@ -1900,7 +1909,7 @@ func _check_trap_overlaps() -> void:
 					saver_slot.record_rescue()
 				_spawn_simple_fx(other.pos_x, other.pos_y, "Effect/BubbleEffect", 16)
 				game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_RESCUED, i, j, {}, sim_tick_index))
-				ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+				ctx.emit_sound(128) # Wave/Cha_Release
 			elif res == 2:
 				other.action_state_ticks = 0
 				other.set_state_and_reset(GOBomber.STATE_DIE) # 01 = Die
@@ -1922,7 +1931,7 @@ func _check_trap_overlaps() -> void:
 					confused_fight_component.add_points(i, 10, other.pos_x, other.pos_y)
 				game_wnd.on_kill(i, killer_slot.kills if killer_slot != null else 1)
 				game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_KILLED, i, j, {}, sim_tick_index))
-				ctx.emit_sound(AssetEnums.ESoundId.SOUND_DIE)
+				ctx.emit_sound(42) # Wave/Cha_Die
 		a.emitted_events.clear()
 
 
@@ -1943,7 +1952,7 @@ func _kill_bomber(slot: int) -> void:
 		victim_slot.record_death()
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 18)
 	game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_KILLED, -1, slot, {}, sim_tick_index))
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_DIE)
+	ctx.emit_sound(42) # Wave/Cha_Die
 
 
 func _create_field_item_obj(col: int, row: int, item_code: int, raw_name: String) -> GOItem:
@@ -2184,7 +2193,7 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 			_apply_item_effect(slot, code)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 14)
 			game_context.push_event(GameEvent.new(GameEvent.EV_ITEM_PICKUP, slot, -1, {"item_code": code}, sim_tick_index))
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_EATEN)
+			ctx.emit_sound(68) # Wave/Itm_ItemEaten
 
 
 func get_belt(slot: int) -> ActiveItemMan:
@@ -2298,7 +2307,7 @@ func _award_coin_lucci(slot: int, amount: int) -> void:
 		var fx := GOMovingLucciEffect.new()
 		fx.launch(b.pos_x, b.pos_y, b.pos_x, maxi(b.pos_y - 48, 24), amount, 22)
 		moving_lucci_effects.append(fx)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_SPIT_OUT_LUCCI)
+	ctx.emit_ui_sound("Obj_SpitOutLucci")
 
 
 func _apply_item_effect(slot: int, item_code: int) -> void:
@@ -2700,7 +2709,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 		belt.consume_slot(belt_idx, 1)
 		_sync_belt_to_bomber(slot)
 		_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ResurrectionCardEffect", 24)
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RESURRECTION)
+		ctx.emit_sound(131) # Wave/Cha_Revive
 		return true
 
 	if b.is_dead:
@@ -2724,7 +2733,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 		belt.consume_slot(belt_idx, 1)
 		_sync_belt_to_bomber(slot)
 		_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 14)
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+		ctx.emit_sound(128) # Wave/Cha_Release
 		return true
 
 	# Rescue Coin (Group 47): rescues all trapped teammates (or self).
@@ -2812,7 +2821,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			mount_ship(slot, target_sid, true)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_REFUEL)
+			ctx.emit_ui_sound("Ntc_KartRefuel")
 			return true
 
 		ActiveItemMan.GRP_SHIP_MOTOR:
@@ -2844,7 +2853,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			b.play_action_state(GOBomber.STATE_THROW_BASE + facing, 10) # 16..19 = Throw
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+			ctx.emit_sound(159) # Wave/Cha_ThrowBomb
 			return true
 
 		ActiveItemMan.GRP_SCANNER, ActiveItemMan.GRP_HC_HINT:
@@ -2862,7 +2871,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+			ctx.emit_sound(128) # Wave/Cha_Release
 			return true
 
 		ActiveItemMan.GRP_SPRING:
@@ -3283,7 +3292,7 @@ func _step_local_pet_and_cosmetics() -> void:
 		player.invuln_timer = 20
 		player.set_state_and_reset(26)
 		local_pet_save_fx.trigger_on_owner(0, player.pos_x, player.pos_y, 24)
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+		ctx.emit_sound(128) # Wave/Cha_Release
 
 
 func _init_special_mode() -> void:
@@ -3750,12 +3759,14 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 
 	ctx.on_match_completed(result, total_exp, total_lucci)
 	if result == GameplayEnums.EGameResult.RESULT_WIN or (is_two_player_match() and match_winner_slot == 1):
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_WIN)
+		var win_waves: Array[int] = [173, 438, 439, 440, 441, 442]
+		ctx.emit_sound(win_waves[_next_rand(win_waves.size())]) # Wave/Ntc_Win + Ntc_Win1..5
 		ctx.emit_flag_fanfare()
 	elif result == GameplayEnums.EGameResult.RESULT_LOSE:
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_LOSE)
+		var lose_waves: Array[int] = [78, 432, 433, 434, 435, 436, 437]
+		ctx.emit_sound(lose_waves[_next_rand(lose_waves.size())]) # Wave/Ntc_Lose + Ntc_Lose1..6
 	else:
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_DRAW)
+		ctx.emit_sound(413 + (_next_rand(2) % 2)) # Wave/Ntc_Draw1..2
 
 
 func _check_match_result() -> void:

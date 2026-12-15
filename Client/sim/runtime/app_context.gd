@@ -41,7 +41,10 @@ var event_config: EventConfigManager = null
 var tile_info_by_name: Dictionary = {}
 var shop_catalog: Array[ShopItem] = []
 var shop_groups: Array[Dictionary] = []
+const SOUND_TABLE_PATH: String = "res://Assets/fx/SoundTable/sound_table.json"
+
 var shop_catalog_loaded_from_json: bool = false
+var sound_table_loaded_from_json: bool = false
 var manifest_catalog_hydrated: bool = false
 var manifest_audio_registered: bool = false
 var manifest_waves_by_name: Dictionary = {}
@@ -135,6 +138,8 @@ func _init() -> void:
 	_register_default_character_names()
 	_register_default_bomb_decos()
 	_register_default_shop_catalog()
+	register_default_sound_table()
+	load_sound_table_file()
 
 
 func _register_default_bomb_decos() -> void:
@@ -327,6 +332,8 @@ func ensure_manifest_and_events_loaded() -> Dictionary:
 		event_config = EventConfigManager.new()
 	if not event_config.loaded:
 		event_config.load_config()
+	if not sound_table_loaded_from_json:
+		load_sound_table_file()
 	if not manifest_audio_registered:
 		register_manifest_audio_catalog()
 	return manifest_indexer.get_coverage_summary()
@@ -961,15 +968,44 @@ func register_default_sound_table() -> int:
 	var extra_numeric_waves: Dictionary = {
 		AssetEnums.ESoundId.SOUND_CLOSE: "Wave/Cha_BombExplode",
 		AssetEnums.ESoundId.SOUND_CONNECT: "Wave/Cha_BombExplodeMulti",
+		7: "Wave/Cha_BombExplode",
+		8: "Wave/Cha_BombExplodeMulti",
+		9: "Wave/Cha_BombIgnite",
+		42: "Wave/Cha_Die",
 		48: "Wave/Obj_FlowStart",
 		49: "Wave/Obj_FlowStart",
+		62: "Wave/Cha_HedgehogStruggle",
+		68: "Wave/Itm_ItemEaten",
 		69: "Wave/Itm_ItemPop",
+		76: "Wave/Cha_KickBomb",
+		77: "Wave/Cha_LockedIn",
+		78: "Wave/Ntc_Lose",
+		128: "Wave/Cha_Release",
+		131: "Wave/Cha_Revive",
 		158: "Wave/Obj_Tent",
+		159: "Wave/Cha_ThrowBomb",
+		173: "Wave/Ntc_Win",
+		413: "Wave/Ntc_Draw1",
+		414: "Wave/Ntc_Draw2",
+		425: "Wave/Ntc_GameStart1",
+		426: "Wave/Ntc_GameStart2",
+		427: "Wave/Ntc_GameStart3",
+		428: "Wave/Ntc_GameStart4",
+		432: "Wave/Ntc_Lose1",
+		433: "Wave/Ntc_Lose2",
+		434: "Wave/Ntc_Lose3",
+		435: "Wave/Ntc_Lose4",
+		436: "Wave/Ntc_Lose5",
+		437: "Wave/Ntc_Lose6",
+		438: "Wave/Ntc_Win1",
+		439: "Wave/Ntc_Win2",
+		440: "Wave/Ntc_Win3",
+		441: "Wave/Ntc_Win4",
+		442: "Wave/Ntc_Win5",
 	}
 	for extra_id in extra_numeric_waves.keys():
-		if not default_waves.has(extra_id):
-			sound_man.register_wave(int(extra_id), str(extra_numeric_waves[extra_id]))
-			count += 1
+		sound_man.register_wave(int(extra_id), str(extra_numeric_waves[extra_id]), 100)
+		count += 1
 	var default_mp3s: Array[String] = [
 		"MP3/StageLogin",
 		"MP3/StageChannel",
@@ -1003,8 +1039,35 @@ func drain_sound_paths() -> Array[String]:
 	return out
 
 
+func load_sound_table_file(path: String = SOUND_TABLE_PATH) -> int:
+	if not FileAccess.file_exists(path):
+		return 0
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary:
+		var loaded: int = load_sound_table_dict(parsed as Dictionary)
+		if loaded > 0:
+			sound_table_loaded_from_json = true
+		return loaded
+	return 0
+
+
+static func _resolve_entry_volume(entry: Dictionary, volume_table: Array) -> int:
+	var raw_vol: Variant = entry.get("volume", null)
+	if raw_vol != null:
+		return clampi(int(raw_vol), 0, 100)
+	var raw_level: Variant = entry.get("vol_level", null)
+	if raw_level != null and not volume_table.is_empty():
+		var idx: int = clampi(int(raw_level), 0, volume_table.size() - 1)
+		return clampi(int(volume_table[idx]), 0, 100)
+	return 100
+
+
 func load_sound_table_dict(raw_table: Dictionary) -> int:
 	var count: int = 0
+	var volume_table: Array = []
+	var vt_v: Variant = raw_table.get("volume_table", [])
+	if vt_v is Array:
+		volume_table = vt_v as Array
 	var has_sections: bool = raw_table.has("wave") or raw_table.has("mp3")
 	if has_sections:
 		var raw_wave: Variant = raw_table.get("wave", {})
@@ -1012,9 +1075,11 @@ func load_sound_table_dict(raw_table: Dictionary) -> int:
 			for k in (raw_wave as Dictionary).keys():
 				var val: Variant = (raw_wave as Dictionary)[k]
 				if val is Dictionary:
-					var path: String = str((val as Dictionary).get("path", ""))
+					var entry: Dictionary = val as Dictionary
+					var path: String = str(entry.get("path", ""))
 					if not path.is_empty():
-						sound_man.register_wave(int(str(k)), path)
+						var vol: int = _resolve_entry_volume(entry, volume_table)
+						sound_man.register_wave(int(str(k)), path, vol)
 						count += 1
 		var raw_mp3: Variant = raw_table.get("mp3", {})
 		if raw_mp3 is Dictionary:
@@ -1035,7 +1100,8 @@ func load_sound_table_dict(raw_table: Dictionary) -> int:
 		var sid: int = int(str(k))
 		var path: String = str(entry.get("path", ""))
 		if not path.is_empty():
-			sound_man.register_wave(sid, path)
+			var vol: int = _resolve_entry_volume(entry, volume_table)
+			sound_man.register_wave(sid, path, vol)
 			count += 1
 	return count
 

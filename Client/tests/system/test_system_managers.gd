@@ -144,11 +144,13 @@ func run() -> Array[String]:
 	sound_renew.register_wave(8, "Wave/Cha_BombExplodeMulti")
 	sound_renew.register_mp3(1, "MP3/Village")
 	sound_renew.register_mp3(15, "MP3/Override")
+	sound_renew.register_wave(42, "Wave/Cha_Die", 75)
 	_check(sound_renew.find_wave_id_by_name("wave\\boom.wav") == 1, "IWaveTable normalized FindWaveIdByName", failures)
+	_check(sound_renew.find_wave_id_by_name("fx/Wave/Cha_Die") == 42 and absf(sound_renew.get_wave_volume(42) - 0.75) < 0.01, "IWaveTable strips fx/ prefix & preserves per-wave volume", failures)
 	_check(sound_renew.play_wave_id(1) and sound_renew.get_wave_path(1) == "Wave/Boom.wav", "SoundManRenew wave lookup", failures)
 	var dyn_id: int = sound_renew.play_wave_by_name("emote/Wave/Fanfare000")
 	_check(dyn_id >= 1000 and sound_renew.get_wave_path(dyn_id) == "emote/Wave/Fanfare000", "SoundManRenew PlayWaveByName dynamic allocate & register", failures)
-	# Case 7/8 bomb 200ms alternation
+	# Case 7/8 bomb 200ms single (7) -> rapid chain (8) rule (sub_675175)
 	sound_renew.set_clock_override_ms(2000)
 	sound_renew.play_wave_id(7)
 	var b1: int = sound_renew.last_dispatched_wave_id
@@ -158,7 +160,10 @@ func run() -> Array[String]:
 	sound_renew.set_clock_override_ms(2100)
 	sound_renew.play_wave_id(7)
 	var b3: int = sound_renew.last_dispatched_wave_id
-	_check(b1 == 8 and b2 == 7 and b3 == 8, "SoundManRenew Case 7/8 200ms bomb alternation", failures)
+	sound_renew.set_clock_override_ms(2350)
+	sound_renew.play_wave_id(7)
+	var b4: int = sound_renew.last_dispatched_wave_id
+	_check(b1 == 7 and b2 == 8 and b3 == 8 and b4 == 7, "SoundManRenew Case 7/8 200ms single(7)->chain(8)->expired(7)", failures)
 	# Case 49/48 looping warning refcount
 	sound_renew.play_wave_id(49)
 	sound_renew.play_wave_id(49)

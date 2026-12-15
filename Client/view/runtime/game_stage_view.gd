@@ -362,15 +362,23 @@ func _build_hud() -> void:
 		holder.visible = false
 		_hud_layer.add_child(holder)
 
+		var clip_box := Control.new()
+		clip_box.name = "PortraitClip"
+		clip_box.position = Vector2(1.0, 1.0)
+		clip_box.size = Vector2(34.0, 34.0)
+		clip_box.clip_contents = true
+		clip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(clip_box)
+
 		var spr_static := Sprite2D.new()
 		spr_static.centered = false
 		spr_static.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		holder.add_child(spr_static)
+		clip_box.add_child(spr_static)
 
 		var spr_adjust := Sprite2D.new()
 		spr_adjust.centered = false
 		spr_adjust.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		holder.add_child(spr_adjust)
+		clip_box.add_child(spr_adjust)
 
 		var spr_heart := Sprite2D.new()
 		spr_heart.centered = false
@@ -398,7 +406,7 @@ func _build_hud() -> void:
 		nick.clip_text = true
 		nick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		nick.visible = false
-		_style_hud_label(nick, 11, COL_NICK_ALIVE)
+		_style_hud_label(nick, 11, COL_NICK_ALIVE, Color(0.0, 0.0, 0.0), 1)
 		_hud_layer.add_child(nick)
 
 		# sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229): player level/rank at (slot_x + 76, slot_y + 2)
@@ -412,6 +420,7 @@ func _build_hud() -> void:
 
 		_portrait_slots.append({
 			"holder": holder,
+			"clip": clip_box,
 			"static": spr_static,
 			"adjust": spr_adjust,
 			"heart": spr_heart,
@@ -1424,8 +1433,8 @@ func _sync_portraits_hud() -> void:
 			var a_off: Vector2 = a_dict.get("offset", Vector2.ZERO) as Vector2 if atex != null else Vector2.ZERO
 			var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(b.team_color)
 
-			# Portrait/PortraitDie (30x29) uses top-left relative offset (1, 1); full-body StopDown fallback uses feet anchor (1, 40)
-			var portrait_anchor: Vector2 = Vector2(1.0, 40.0) if used_fullbody_fallback else Vector2(1.0, 1.0)
+			# Portrait/PortraitDie (30x29) sits at (0,0) inside PortraitClip(1,1,34x34); full-body StopDown fallback anchors feet at (0, 39)
+			var portrait_anchor: Vector2 = Vector2(0.0, 39.0) if used_fullbody_fallback else Vector2.ZERO
 			if stex != null:
 				spr_static.texture = stex
 				spr_static.offset = s_off

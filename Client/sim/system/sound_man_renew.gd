@@ -88,8 +88,8 @@ func set_clock_override_ms(now_ms: int) -> void:
 		sound_driver.set_clock_override_ms(now_ms)
 
 
-func register_wave(wave_id: int, path: String) -> void:
-	super.register_wave(wave_id, path)
+func register_wave(wave_id: int, path: String, volume: int = 100) -> void:
+	super.register_wave(wave_id, path, volume)
 	var norm: String = _normalize_wave_key(path)
 	if not norm.is_empty():
 		_name_to_wave_id[norm] = wave_id
@@ -168,8 +168,9 @@ func _dispatch_sample(target_id: int, loop_flag: bool, priority_flag: int, now_m
 	if muted or sfx_muted or target_id == -1:
 		return false
 	var wpath: String = get_wave_path(target_id)
+	var wvol: float = get_wave_volume(target_id)
 	if sound_driver != null:
-		var seq: int = sound_driver.play_sample(target_id, loop_flag, priority_flag, now_ms, wpath)
+		var seq: int = sound_driver.play_sample(target_id, loop_flag, priority_flag, now_ms, wpath, wvol)
 		if seq <= 0:
 			return false
 	played_waves.append(target_id)
@@ -226,17 +227,13 @@ func play_wave_id(wave_id: int = AssetEnums.ESoundId.SOUND_BOMB_EXPLODE, loop_fl
 				return true
 			7:
 				var c7: int = sound_driver.count_active_within_window(7, BOMB_WINDOW_MS, now_ms) if sound_driver != null else 0
-				if c7 <= 0:
-					var c8: int = sound_driver.count_active_within_window(8, BOMB_WINDOW_MS, now_ms) if sound_driver != null else 0
-					if c8 > 0:
-						target_id = 7
-					else:
-						return _dispatch_sample(8, false, 0, now_ms)
-				else:
+				var c8: int = sound_driver.count_active_within_window(8, BOMB_WINDOW_MS, now_ms) if sound_driver != null else 0
+				if c7 > 0 or c8 > 0:
 					if sound_driver != null:
 						sound_driver.stop_wave_by_id(7)
 						sound_driver.stop_wave_by_id(8)
 					return _dispatch_sample(8, false, 0, now_ms)
+				return _dispatch_sample(7, false, 0, now_ms)
 			40:
 				if _bgm_override_refcount == 0:
 					_saved_bgm_track = bgm_track

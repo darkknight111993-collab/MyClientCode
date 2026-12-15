@@ -15,6 +15,7 @@ var played_history: Array[int] = []
 var _channel_wave_ids: Array[int] = []
 var _channel_start_ms: Array[int] = []
 var _channel_started_stream: Array[bool] = []
+var _channel_wave_volumes: Array[float] = []
 var _next_steal_idx: int = 0
 
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_channel_wave_ids.clear()
 	_channel_start_ms.clear()
 	_channel_started_stream.clear()
+	_channel_wave_volumes.clear()
 	for i in range(MAX_SFX_CHANNELS):
 		var p := AudioStreamPlayer.new()
 		p.name = "SfxCh%d" % i
@@ -34,6 +36,7 @@ func _ready() -> void:
 		_channel_wave_ids.append(-1)
 		_channel_start_ms.append(0)
 		_channel_started_stream.append(false)
+		_channel_wave_volumes.append(1.0)
 
 
 func bind_context(p_ctx: AppContext) -> void:
@@ -59,6 +62,7 @@ func sync_audio() -> void:
 			_channel_started_stream[i] = false
 			_channel_wave_ids[i] = -1
 			_channel_start_ms[i] = 0
+			_channel_wave_volumes[i] = 1.0
 			ctx.sound_man.mark_channel_idle(i)
 
 	# 2. Drain unified SoundManRenew / SoundMan playback command queue
@@ -79,11 +83,12 @@ func sync_audio() -> void:
 				var wpath: String = str(cmd.get("path", ""))
 				if wpath.is_empty():
 					wpath = ctx.sound_man.get_wave_path(wid)
+				var wave_vol: float = float(cmd.get("volume", ctx.sound_man.get_wave_volume(wid)))
 				var ch_idx: int = int(cmd.get("channel", -1))
 				var loop_flag: bool = bool(cmd.get("loop", false))
 				var start_ms: int = int(cmd.get("start_ms", 0))
 				_record_history(wid)
-				_play_sfx_on_channel(ch_idx, wid, wpath, loop_flag, start_ms)
+				_play_sfx_on_channel(ch_idx, wid, wpath, loop_flag, start_ms, wave_vol)
 			"play_bgm":
 				var track: String = str(cmd.get("track", ""))
 				if track != _active_bgm_path or (_bgm_player != null and not _bgm_player.playing):
@@ -155,6 +160,7 @@ func _stop_wave_on_channels(wave_id: int) -> void:
 			_channel_started_stream[i] = false
 			_channel_wave_ids[i] = -1
 			_channel_start_ms[i] = 0
+			_channel_wave_volumes[i] = 1.0
 
 
 func _acquire_channel_idx(preferred_idx: int) -> int:
@@ -170,7 +176,7 @@ func _acquire_channel_idx(preferred_idx: int) -> int:
 	return chosen
 
 
-func _play_sfx_on_channel(preferred_idx: int, sound_id: int, rel_path: String, loop_flag: bool, start_ms: int) -> bool:
+func _play_sfx_on_channel(preferred_idx: int, sound_id: int, rel_path: String, loop_flag: bool, start_ms: int, wave_vol: float = 1.0) -> bool:
 	if _is_sfx_muted():
 		return false
 	if rel_path.is_empty():
@@ -183,15 +189,18 @@ func _play_sfx_on_channel(preferred_idx: int, sound_id: int, rel_path: String, l
 	var ch_idx: int = _acquire_channel_idx(preferred_idx)
 	if ch_idx < 0:
 		return false
+	var clamped_wvol: float = clampf(wave_vol, 0.0, 1.0)
 	var p: AudioStreamPlayer = _sfx_players[ch_idx]
 	if p.playing:
 		p.stop()
-	p.volume_db = _get_sfx_volume_db()
+	p.volume_db = _get_sfx_volume_db(clamped_wvol)
 	p.stream = stream
 	p.play()
 	_channel_wave_ids[ch_idx] = sound_id
 	_channel_start_ms[ch_idx] = start_ms
 	_channel_started_stream[ch_idx] = true
+	if ch_idx < _channel_wave_volumes.size():
+		_channel_wave_volumes[ch_idx] = clamped_wvol
 	return true
 
 
@@ -234,22 +243,22 @@ func _get_bgm_volume_db() -> float:
 	return -80.0 if bgm_v <= 0.001 else linear_to_db(bgm_v)
 
 
-func _get_sfx_volume_db() -> float:
-	if ctx == null or ctx.sound_man == null:
-		return 0.0
+func _get_sfx_volume_db(wave_vol: float = 1.0) -> float:
 	if _is_sfx_muted():
 		return -80.0
-	var sfx_v: float = clampf(ctx.sound_man.sfx_volume, 0.0, 1.0)
+	var base_sfx: float = clampf(ctx.sound_man.sfx_volume, 0.0, 1.0) if (ctx != null and ctx.sound_man != null) else 1.0
+	var sfx_v: float = base_sfx * clampf(wave_vol, 0.0, 1.0)
 	return -80.0 if sfx_v <= 0.001 else linear_to_db(sfx_v)
 
 
 func _sync_volumes() -> void:
 	if _bgm_player != null:
 		_bgm_player.volume_db = _get_bgm_volume_db()
-	var sfx_db: float = _get_sfx_volume_db()
-	for p: AudioStreamPlayer in _sfx_players:
+	for i in range(_sfx_players.size()):
+		var p: AudioStreamPlayer = _sfx_players[i]
 		if p.playing:
-			p.volume_db = sfx_db
+			var wv: float = _channel_wave_volumes[i] if i < _channel_wave_volumes.size() else 1.0
+			p.volume_db = _get_sfx_volume_db(wv)
 
 
 static func _normalize_audio_key(raw_key: String) -> String:
