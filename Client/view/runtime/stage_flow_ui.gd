@@ -2167,7 +2167,9 @@ class _CreateDlgOverlay:
 
 		var lb_res: CAImageResource = _owner._create_lb_img_res
 		var has_lb_img: bool = (lb_res != null and lb_res.is_valid())
-		var icon_xs: Array[float] = [252.0, 423.0, 559.0, 252.0] if is_mon else [191.0, 326.0, 461.0, 191.0]
+		var icon_xs: Array[float] = [191.0, 326.0, 461.0, 191.0]
+		if is_mon:
+			icon_xs = [252.0, 423.0, 559.0, 252.0]
 		var icon_ys: Array[float] = [304.0, 304.0, 304.0, 331.0]
 		var icon_frames: Array[int] = [1, 2, 22, 0]
 		if has_lb_img:
@@ -2178,7 +2180,9 @@ class _CreateDlgOverlay:
 					draw_texture_rect(itex, Rect2(Vector2(icon_xs[ii], icon_ys[ii]), itex.get_size()), false)
 
 		var txt_shift: float = 20.0 if has_lb_img else 0.0
-		var rule_txt_xs: Array[float] = [254.0 + txt_shift, 426.0 + txt_shift, 562.0 + txt_shift] if is_mon else [192.0 + txt_shift, 329.0 + txt_shift, 465.0 + txt_shift]
+		var rule_txt_xs: Array[float] = [192.0 + txt_shift, 329.0 + txt_shift, 465.0 + txt_shift]
+		if is_mon:
+			rule_txt_xs = [254.0 + txt_shift, 426.0 + txt_shift, 562.0 + txt_shift]
 		var rule_names: Array[String] = ["Lịch sự", "Tự do", "Ngẫu nhiên"]
 		for ri2: int in range(3):
 			draw_string_outline(font, Vector2(rule_txt_xs[ri2], 317.0), rule_names[ri2], HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, 2, col_out)

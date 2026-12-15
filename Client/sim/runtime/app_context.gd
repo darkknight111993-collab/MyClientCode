@@ -621,7 +621,9 @@ func get_privilege_summary() -> Dictionary:
 	if prem:
 		exp_mult *= 1.5
 
-	var tags: Array[String] = permission_man.get_active_labels() if permission_man != null else []
+	var tags: Array[String] = []
+	if permission_man != null:
+		tags = permission_man.get_active_labels()
 	if clover_lucci and not tags.has("Cỏ may mắn +20%"):
 		tags.append("Cỏ may mắn +20%")
 

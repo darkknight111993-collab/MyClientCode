@@ -99,7 +99,9 @@ func close_dialog() -> void:
 func refresh_lists() -> void:
 	if _friend_list != null:
 		_friend_list.clear_items()
-		var flist: Array[String] = ctx.active_friends if ctx != null else []
+		var flist: Array[String] = []
+		if ctx != null:
+			flist = ctx.active_friends
 		if flist.is_empty():
 			_friend_list.add_entry("test02 (Online — Sảnh Chờ)")
 			_friend_list.add_entry("test03 (Online — Phòng 04)")

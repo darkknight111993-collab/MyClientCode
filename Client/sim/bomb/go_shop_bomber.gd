@@ -55,7 +55,7 @@ func play_custom_preview_state(state_name: String, duration_ticks: int = 36) -> 
 	custom_state_name = state_name
 	action_state_ticks = maxi(duration_ticks, 0)
 	anim_index = 0
-	anim_delay = 0
+	anim_counter = 0
 
 
 func get_bomb_deco_template() -> String:
