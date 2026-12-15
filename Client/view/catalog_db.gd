@@ -447,8 +447,11 @@ func _register_character_folder(folder_name: String) -> void:
 		part_map[part] = {}
 	var pass_map: Dictionary = part_map[part] as Dictionary
 	var existing: String = str(pass_map.get(pass_name, ""))
-	if not existing.is_empty() and has_sprite(existing) and not has_sprite(rel):
-		return
+	if not existing.is_empty():
+		var existing_has_layer: bool = existing.ends_with("LayerStatic") or existing.ends_with("LayerAdjust") or existing.ends_with("LayerColor")
+		var rel_has_layer: bool = rel.ends_with("LayerStatic") or rel.ends_with("LayerAdjust") or rel.ends_with("LayerColor")
+		if existing_has_layer or not rel_has_layer:
+			return
 	pass_map[pass_name] = rel
 
 
