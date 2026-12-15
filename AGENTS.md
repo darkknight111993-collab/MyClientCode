@@ -18,6 +18,7 @@
 ## AI Studio Assistant & GitHub Sync Workflow
 
 - **AI Studio App URL:** https://aistudio.google.com/apps/0ccacdc6-48b6-4ee2-9698-6675fa61038c?showAssistant=true&showPreview=true
+- **AI Studio Asset Reference:** When instructing the AI Studio Assistant, remind it that it can read/reference original unpacked asset folders and sprite names directly from Google Drive: https://drive.google.com/drive/folders/1c5JaZBb3dtOpDeSaGTJNq4Do98GTtX6o?usp=drive_link
 - **Local C / Binary Reference (Fast Lookup):** On the local machine, use the **IDA Pro MCP** (`ida-pro`) with `AnalizeVNClient\ca_unpacked.exe.i64` and `AnalizeVNClient\ca.exe.c` (alongside `ca_part1.c` / `ca_part2.c` and `GameStage/` screenshots) to cross-check exact C logic, coordinates, and asset paths quickly.
 - **Original Class Hierarchy Registry:** Use `Client/Assets/ca_class_registry_traced.json` (1,684 traced C++ classes) to trace the original C++ class tree, inheritance relationships, and family mappings—always verify which ported class already exists in `Client/sim/` before instructing AI Studio so it never invents duplicate classes.
 - **Compare & Instruct Only (Do Not Edit Directly):** Compare the app on AI Studio against `GameStage` and the local C source code / IDB on this machine, then use **Playwright** to control the web Assistant on the AI Studio page and tell it exactly what needs to be fixed to match the local C code. Do **not** modify the project files directly yourself.
