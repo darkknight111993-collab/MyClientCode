@@ -3,11 +3,13 @@
 class_name GOTilePassable
 extends GOTileFixed
 
+const SFX_PASS_HERB: int = 63
 const SFX_PASS_TENT: int = 158
 
 var pass_in_mask: PackedByteArray = PackedByteArray([1, 1, 1, 1])
 var pass_out_mask: PackedByteArray = PackedByteArray([1, 1, 1, 1])
 var blast_pass_mask: PackedByteArray = PackedByteArray([1, 1, 1, 1])
+var blast_gate: bool = true
 var has_opaque_cover: bool = false
 var is_conveyor_pass: bool = false
 var conveyor_dir: int = -1
@@ -60,6 +62,7 @@ func _init() -> void:
 	pass_in_mask = PackedByteArray([1, 1, 1, 1])
 	pass_out_mask = PackedByteArray([1, 1, 1, 1])
 	blast_pass_mask = PackedByteArray([1, 1, 1, 1])
+	blast_gate = true
 	has_opaque_cover = false
 	is_conveyor_pass = false
 	conveyor_dir = -1
@@ -101,7 +104,7 @@ func init_passable(
 	tile_name = tpl_name
 	var lower: String = tpl_name.to_lower()
 	has_opaque_cover = is_name_opaque_cover(tpl_name)
-	is_spike_tile = "pintile" in lower
+	is_spike_tile = ("pintile" in lower) or ("pin tile" in lower)
 	conveyor_dir = -1
 	if "pass_left" in lower:
 		conveyor_dir = GOBomberBase.DIR_LEFT
@@ -155,6 +158,7 @@ func init_passable(
 	else:
 		blast_pass_mask = pass_out_mask.duplicate()
 
+	blast_gate = (int(p_tile_info.get("dw6", 1)) != 0)
 	tile_attr_19 = u8(int(p_tile_info.get("tile_attr_19", p_tile_info.get("u8_19", p_tile_info.get("tpl_19", 0)))))
 	tile_attr_32 = s32(int(p_tile_info.get("tile_attr_32", p_tile_info.get("u32_8", 0))))
 	tile_sub_type = s32(int(p_tile_info.get("tile_sub_type", p_tile_info.get("u32_9", 0))))
@@ -197,6 +201,8 @@ func can_exit_dir(dir: int) -> bool:
 func can_blast_pass_dir(dir: int) -> bool:
 	if dir < 0 or dir >= 4:
 		return false
+	if not blast_gate:
+		return true
 	return blast_pass_mask[dir] != 0
 
 
@@ -219,7 +225,7 @@ func set_pass_state(new_state: int, play_sfx: bool = true) -> bool:
 			or tile_name.contains("MonS2_Pass")
 			or tile_name.contains("Shower")
 		):
-			emitted_sounds.append(AssetEnums.ESoundId.SOUND_HEDGEHOG_STRUGGLE)
+			emitted_sounds.append(SFX_PASS_HERB)
 	return true
 
 

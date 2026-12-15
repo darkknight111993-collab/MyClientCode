@@ -1273,6 +1273,15 @@ func try_place_bomb(
 		return false
 	if tile_grid.is_static_blocked(cell.x, cell.y) or tile_grid.is_box_blocked(cell.x, cell.y):
 		return false
+	var cell_pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
+	if (
+		cell_pt != null
+		and not cell_pt.can_pass_in_raw(0)
+		and not cell_pt.can_pass_in_raw(1)
+		and not cell_pt.can_pass_in_raw(2)
+		and not cell_pt.can_pass_in_raw(3)
+	):
+		return false
 	if find_bomb_at_cell(cell.x, cell.y) >= 0:
 		return false
 
@@ -4277,6 +4286,16 @@ func _can_bomber_cross_tile(from_col: int, from_row: int, to_col: int, to_row: i
 		return false
 	var dst_pt: GOTilePassable = passable_tiles.get(Vector2i(to_col, to_row), null) as GOTilePassable
 	if dst_pt != null and not dst_pt.can_enter_dir(eff_dir):
+		if eff_dir >= 0 and eff_dir < 4 and dst_pt.can_pass_out_raw(eff_dir) and dst_pt.can_exit_dir(eff_dir):
+			var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[eff_dir]
+			var beyond_col: int = to_col + delta.x
+			var beyond_row: int = to_row + delta.y
+			if (
+				tile_grid.is_in_bounds(beyond_col, beyond_row)
+				and not tile_grid.is_static_blocked(beyond_col, beyond_row)
+				and not tile_grid.is_box_blocked(beyond_col, beyond_row)
+			):
+				return true
 		return false
 	return true
 
@@ -4619,14 +4638,19 @@ func _step_spike_hazards() -> void:
 		for tc: Vector2i in target_cells:
 			if just_activated and monster_component.enabled:
 				monster_component.apply_blast_at_cell(tc.x, tc.y, 1)
+			var cell_rect := Rect2i(
+				tc.x * TileGrid.TILE_SIZE,
+				tc.y * TileGrid.TILE_SIZE,
+				TileGrid.TILE_SIZE,
+				TileGrid.TILE_SIZE
+			)
 			for i in range(bombers.size()):
 				var b: GOBomber = bombers[i]
 				if b.is_dead or b.invuln_timer > 0 or b.is_flying_mount() or b.get_jump_z_offset() > 8:
 					continue
 				if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
 					continue
-				var bc: Vector2i = b.get_grid_cell()
-				if bc.x != tc.x or bc.y != tc.y:
+				if not b.get_body_hitbox().intersects(cell_rect):
 					continue
 				if b.is_trapped:
 					_kill_bomber(i)
@@ -4635,5 +4659,12 @@ func _step_spike_hazards() -> void:
 				else:
 					_trap_bomber_in_bubble(i)
 					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 16)
-					ctx.emit_sound(AssetEnums.ESoundId.SOUND_SJNEEDLE1)
+					ctx.emit_sound(137) # Wave/Itm_SJNeedle1
+			for bomb: GOBomb in bombs:
+				if bomb == null or not bomb.is_valid:
+					continue
+				if bomb.slide_state != GOBomb.SLIDE_IDLE and bomb.slide_state != GOBomb.SLIDE_LANDED:
+					continue
+				if bomb.grid_col == tc.x and bomb.grid_row == tc.y:
+					bomb.detonation_pending = true
 

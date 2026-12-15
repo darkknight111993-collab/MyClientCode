@@ -72,6 +72,25 @@ func _test_direction_mapping() -> void:
 	_expect_eq(p.can_blast_pass_dir(2), false, "blast.raw2")
 	_expect_eq(p.can_blast_pass_dir(3), true, "blast.raw3")
 
+	var ungated := GOTilePassable.new()
+	ungated.init_passable(
+		null,
+		"Tile16_Passble/Herb01",
+		1,
+		1,
+		0,
+		0,
+		_make_states(4),
+		{"blast_pass_mask": [0, 0, 0, 0], "dw6": 0}
+	)
+	_expect_eq(ungated.blast_gate, false, "herb.dw6_zero_disables_blast_gate")
+	for d in range(4):
+		_expect_eq(ungated.can_blast_pass_dir(d), true, "herb.dw6_zero_allows_blast_%d" % d)
+
+	var spike_spaced := GOTilePassable.new()
+	spike_spaced.init_passable(null, "Tile16_Passble/Pin Tile01", 2, 2, 0, 0, _make_states(1))
+	_expect_eq(spike_spaced.is_spike_tile, true, "pin_tile_space.detected")
+
 
 func _test_set_pass_state_and_sfx() -> void:
 	var tent := GOTilePassable.new()

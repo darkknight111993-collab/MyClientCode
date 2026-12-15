@@ -78,6 +78,7 @@ static func decode_tile_info_hex(hex_str: String) -> Dictionary:
 		"tile_type": ttype,
 		"u32_1": u32_1,
 		"u32_2": u32_2,
+		"damage_count": u32_1 if ttype == MapEnums.ETileType.TILE_BOX else 0,
 		"movable": ttype == MapEnums.ETileType.TILE_BOX and u32_2 == MapEnums.EBoxMovability.BOX_MOVABLE,
 		"pass_in_mask": pass_in_mask,
 		"pass_out_mask": pass_out_mask,

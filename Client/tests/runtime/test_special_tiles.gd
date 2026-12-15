@@ -22,12 +22,20 @@ func _setup_ctx_with_xml() -> AppContext:
 	var xml: String = "<TileInfo>" \
 		+ '<Tile Name="Tile00_Ground/Grass00" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
 		+ '<Tile Name="Tile00_Box/BoxGray" Data="02000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
+		+ '<Tile Name="Tile16_Box/StrongBox01" Data="02000000050000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
+		+ '<Tile Name="Tile30_Box/PinBlock01" Data="02000000ff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
 		+ '<Tile Name="Tile00_Passable/Herb00" Data="0300000001010101010101010101010100000000000000000000000000000000e8cc1d018e374100e8cc1d010000000000000000" />' \
 		+ '<Tile Name="Tile16_Passble/ArmyTent01" Data="03000000000100010001000100010001000000000000000001000000000000000a39d27700000000ffffffff0000000000000000" />' \
 		+ '<Tile Name="Tile16_Passble/BombProof01" Data="03000000000000010000000100000001000000000000000001000000000000000000e30000000000000000000000000000000000" />' \
 		+ '<Tile Name="Tile16_Passble/Line01" Data="03000000000000000100010001010101010000010100000001000000000000000031f8770000000018fb12000000000000000000" />' \
 		+ '<Tile Name="Tile16_Passble/PinTile01" Data="03000000010101010101010101010101010101010100000001000000000000000000e30000000000000000000000000000000000" />' \
+		+ '<Tile Name="Tile16_Passble/Herb01" Data="03000000010101010101010100000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
+		+ '<Tile Name="Tile16_Static/PinPillar01" Data="01000000010000000100000000000000000000000101010100000000000000000000000000000000000000000000000000000000" />' \
 		+ '<Tile Name="Tile16_Static/PinPillar02" Data="010000000100000001000000000000000000000000010000000000006499f8770000e300f06ae300000000000000000000000000" />' \
+		+ '<Tile Name="Tile16_Ground/Army01" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile16_Ground/Army02" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile16_Ground/Army03" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile16_Ground/Army04" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
 		+ '<Tile Name="Tile16_Ground/PinGround01" Data="0000000001000000010000000000000000000000ffffffff00000000000000000000000000000000009010270000000000000000" />' \
 		+ '<Tile Name="Tile18_Ground/Hole00" Data="0000000001000000010000000000000000000000ffffffff00000000000000000000000000000000000000000000000000000000" />' \
 		+ '<Tile Name="Tile02_Ground/Ice00" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
@@ -43,15 +51,23 @@ func _base_id_to_name() -> Dictionary:
 		2: "Tile16_Ground/PinGround01",
 		3: "Tile18_Ground/Hole00",
 		4: "Tile02_Ground/Ice00",
+		6: "Tile16_Ground/Army01",
+		7: "Tile16_Ground/Army02",
+		8: "Tile16_Ground/Army03",
+		9: "Tile16_Ground/Army04",
 		10: "Tile00_Static/HouseBlue",
 		11: "Tile16_Static/PinPillar02",
+		13: "Tile16_Static/PinPillar01",
 		20: "Tile00_Box/BoxGray",
+		22: "Tile16_Box/StrongBox01",
+		23: "Tile30_Box/PinBlock01",
 		30: "Tile00_Passable/Herb00",
 		31: "Tile16_Passble/ArmyTent01",
 		32: "Tile16_Passble/BombProof01",
 		33: "Tile16_Passble/Line01",
 		34: "Tile16_Passble/PinTile01",
 		35: "Tile33_Passble/Pass_Right",
+		36: "Tile16_Passble/Herb01",
 	}
 
 
@@ -64,6 +80,7 @@ func run() -> Array[String]:
 	_test_hole_chain_explosion(failures)
 	_test_ice_conveyor_teleport_and_dynamic_map(failures)
 	_test_box_lifecycle_passable_layering_and_tile_animations(failures)
+	_test_camp_tile16_special_tiles(failures)
 	return failures
 
 
@@ -83,6 +100,16 @@ func _test_tile_info_52_byte_decoding(failures: Array[String]) -> void:
 	var pp: Dictionary = ctx.tile_info_by_name.get("Tile16_Static/PinPillar02", {})
 	_check(int(pp.get("tile_type", -1)) == MapEnums.ETileType.TILE_STATIC, "PinPillar02 decodes as TILE_STATIC", failures)
 	_check((pp.get("pin_dir_mask", PackedByteArray()) as PackedByteArray) == PackedByteArray([0, 1, 0, 0]), "PinPillar02 pin_dir_mask=[0,1,0,0]", failures)
+
+	var sb: Dictionary = ctx.tile_info_by_name.get("Tile16_Box/StrongBox01", {})
+	_check(int(sb.get("tile_type", -1)) == MapEnums.ETileType.TILE_BOX, "StrongBox01 decodes as TILE_BOX", failures)
+	_check(int(sb.get("damage_count", -1)) == 5, "StrongBox01 decodes damage_count == 5", failures)
+	_check(bool(sb.get("movable", false)), "StrongBox01 decodes movable == true", failures)
+
+	var pb: Dictionary = ctx.tile_info_by_name.get("Tile30_Box/PinBlock01", {})
+	_check(int(pb.get("tile_type", -1)) == MapEnums.ETileType.TILE_BOX, "PinBlock01 decodes as TILE_BOX", failures)
+	_check(int(pb.get("damage_count", -1)) == 255, "PinBlock01 decodes damage_count == 255 (indestructible)", failures)
+	_check(not bool(pb.get("movable", true)), "PinBlock01 decodes movable == false", failures)
 
 
 func _test_cover_hiding_fading_and_sfx(failures: Array[String]) -> void:
@@ -421,4 +448,119 @@ func _test_box_lifecycle_passable_layering_and_tile_animations(failures: Array[S
 	var mb_view: GameObjectView = gsv._box_views.get(mb.get_instance_id(), null) as GameObjectView
 	_check(mb.is_occluded_by_passable() and mb_view != null and not mb_view.visible, "Movable box under valid passable tile is occluded per sub_5C0C2E", failures)
 	gsv.free()
+
+
+func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
+	var ctx: AppContext = _setup_ctx_with_xml()
+	var wave_63: String = ctx.sound_man.get_wave_path(63)
+	var wave_137: String = ctx.sound_man.get_wave_path(137)
+	_check(wave_63 == "Wave/Obj_Herb", "Wave 63 maps to Wave/Obj_Herb", failures)
+	_check(wave_137 == "Wave/Itm_SJNeedle1", "Wave 137 maps to Wave/Itm_SJNeedle1", failures)
+
+	var grid: Array = _make_empty_grid(9, 7, 6)
+	for r in range(7):
+		for c in range(9):
+			grid[r][c]["ground"] = 6 + ((r + c) % 4) # Tile16_Ground/Army01..04
+	grid[1][1]["object"] = 36 # Herb01 (dw6=0, blast_pass_mask=[0,0,0,0])
+	grid[1][3]["object"] = 31 # ArmyTent01
+	grid[2][7]["object"] = 32 # BombProof01
+	grid[3][3]["object"] = 33 # Line01
+	grid[5][7]["object"] = 34 # PinTile01
+	grid[5][1]["ground"] = 2 # PinGround01
+	grid[4][5]["object"] = 13 # PinPillar01 -> targets neighbors
+	grid[3][1]["object"] = 22 # StrongBox01 (5 HP, movable)
+	grid[3][5]["object"] = 23 # PinBlock01 (255 HP, indestructible)
+
+	var map_data: Dictionary = {
+		"cols": 9,
+		"rows": 7,
+		"spawns": [[1, 2], [7, 1]],
+		"grid": grid,
+	}
+	var mc: MatchController = MatchController.new(ctx)
+	mc.load_map(map_data, _base_id_to_name(), "CampTile16", 1, 77)
+	var p1: GOBomber = mc.bombers[0]
+	var bot: GOBomber = mc.bombers[1]
+	p1.action_state_ticks = 0
+	bot.action_state_ticks = 0
+	mc.bomber_stats[0]["bomb_power"] = 3
+
+	# 1. Herb01: dw6=0 allows blast in all 4 dirs despite blast_pass_mask=[0,0,0,0], plus emits SFX 63
+	ctx.drain_sounds()
+	var herb_pt: GOTilePassable = mc.passable_tiles.get(Vector2i(1, 1), null) as GOTilePassable
+	_check(herb_pt != null and not herb_pt.blast_gate, "Camp Herb01 decodes dw6=0 (blast_gate=false)", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y)
+	mc.try_place_bomb(0)
+	mc.bombs[0].detonation_pending = true
+	p1.invuln_timer = 10
+	mc._step_bombs()
+	_check(mc._has_blast_at_cell(0, 1) and mc._has_blast_at_cell(2, 1) and mc._has_blast_at_cell(1, 0) and mc._has_blast_at_cell(1, 2), "Herb01 dw6=0 lets flames pass in all 4 directions", failures)
+	mc.flames.clear()
+	mc.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(0, 1).x + 36, TileGrid.grid_to_pixel_anchor(0, 1).y)
+	p1.prev_cell_x = 0
+	p1.prev_cell_y = 1
+	p1.move_in_direction(GOBomberBase.DIR_RIGHT, 6)
+	mc.step_tick()
+	_check(ctx.drain_sounds().has(63), "Stepping into Camp Herb01 emits SFX 63", failures)
+
+	# 2. ArmyTent01: blocks LEFT/RIGHT walk & blast, allows UP/DOWN
+	_check(not mc._can_bomber_cross_tile(2, 1, 3, 1, GOBomberBase.DIR_RIGHT, 0), "ArmyTent01 blocks LEFT/RIGHT walk", failures)
+	_check(mc._can_bomber_cross_tile(3, 0, 3, 1, GOBomberBase.DIR_DOWN, 0), "ArmyTent01 allows TOP/DOWN walk", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 1).x, TileGrid.grid_to_pixel_anchor(2, 1).y)
+	p1.invuln_timer = 10
+	mc.try_place_bomb(0)
+	mc.bombs[0].detonation_pending = true
+	mc._step_bombs()
+	_check(not mc._has_blast_at_cell(3, 1), "ArmyTent01 blocks horizontal flame entry", failures)
+	mc.flames.clear()
+
+	# 3. Line01 (Police Line): allows LEFT/RIGHT crossing when cell beyond is walkable, blocks UP/DOWN and bomb placement
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	_check(mc._can_bomber_cross_tile(2, 3, 3, 3, GOBomberBase.DIR_RIGHT, 0), "Line01 allows crossing RIGHT when (4,3) is open", failures)
+	_check(not mc._can_bomber_cross_tile(3, 2, 3, 3, GOBomberBase.DIR_DOWN, 0), "Line01 blocks crossing DOWN", failures)
+	for _step_i in range(18):
+		p1.move_in_direction(GOBomberBase.DIR_RIGHT, 5)
+	_check(p1.get_grid_cell() == Vector2i(4, 3), "Bomber walks cleanly across Line01 from (2,3) to (4,3)", failures)
+	# Placing a bomb on Line01 is disallowed
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y)
+	_check(not mc.try_place_bomb(0), "Cannot place bomb on Line01 (pass_in=[0,0,0,0])", failures)
+	# Blocking (4,3) beyond Line01 prevents crossing from (2,3) into (3,3)
+	mc.tile_grid.set_cell(4, 3, MapEnums.ETileType.TILE_STATIC, 10, 6, false, "Tile00_Static/HouseBlue", "Tile16_Ground/Army01")
+	_check(not mc._can_bomber_cross_tile(2, 3, 3, 3, GOBomberBase.DIR_RIGHT, 0), "Line01 blocks crossing RIGHT when cell beyond is static-blocked", failures)
+
+	# 4. BombProof01 at (7,2): only bottom opening allows entry & flames
+	_check(mc._can_bomber_cross_tile(7, 3, 7, 2, GOBomberBase.DIR_UP, 0), "BombProof01 allows entry UP from bottom", failures)
+	_check(not mc._can_bomber_cross_tile(7, 1, 7, 2, GOBomberBase.DIR_DOWN, 0), "BombProof01 blocks entry DOWN from top", failures)
+
+	# 5. PinTile01 partial hitbox overlap traps bomber & emits SFX 137; PinGround01 pops stationary bomb on activation
+	ctx.drain_sounds()
+	bot.invuln_timer = 0
+	bot.move_input_dir = -1
+	# Place bot at (6, 5) with right hitbox edge extending into PinTile01 at (7, 5)
+	bot.set_pos(6 * TileGrid.TILE_SIZE + 12, 5 * TileGrid.TILE_SIZE + 39)
+	_check(bot.get_grid_cell() == Vector2i(6, 5), "Bot center cell is still (6,5)", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 5).x, TileGrid.grid_to_pixel_anchor(1, 5).y)
+	p1.invuln_timer = 10
+	_check(mc.try_place_bomb(0), "Placed bomb on retracted PinGround01 at (1,5)", failures)
+	var pg: Dictionary = mc.get_spike_visual_info(1, 5, "pin_ground")
+	pg["cycle_tick"] = 49
+	mc.step_tick()
+	_check(bot.is_trapped, "Partial hitbox overlap with PinTile01 traps bomber", failures)
+	_check(ctx.drain_sounds().has(137), "Spike trap emits Wave/Itm_SJNeedle1 sound 137", failures)
+	_check(mc._has_blast_at_cell(1, 5) and mc.bombs.is_empty(), "Active PinGround01 detonates stationary bomb on spike cell", failures)
+	var pp1: Dictionary = mc.get_spike_visual_info(5, 4, "pin_pillar")
+	_check(not pp1.is_empty() and mc.get_spike_hazard_cells(pp1).size() == 4, "PinPillar01 targets all 4 adjacent open cells", failures)
+
+	# 6. StrongBox01 requires 5 hits to break and PinBlock01 (damage_count=255) is indestructible
+	var strong_box: GOTileMoveAbleBox = mc.movable_boxes.get(Vector2i(1, 3), null) as GOTileMoveAbleBox
+	_check(strong_box != null and strong_box.damage_count == 5, "StrongBox01 spawns with damage_count=5", failures)
+	for hit_i in range(4):
+		_check(not mc._hit_box_at_cell(1, 3), "StrongBox01 survives hit %d/5" % (hit_i + 1), failures)
+		_check(mc.tile_grid.is_box_blocked(1, 3), "StrongBox01 remains blocked after hit %d/5" % (hit_i + 1), failures)
+	_check(mc._hit_box_at_cell(1, 3) and not mc.tile_grid.is_box_blocked(1, 3), "StrongBox01 breaks on 5th hit", failures)
+
+	var pin_block: GOTileBoxFixed = mc.fixed_boxes.get(Vector2i(5, 3), null) as GOTileBoxFixed
+	_check(pin_block != null and pin_block.damage_count == 255 and pin_block.is_max_damage(), "PinBlock01 spawns with damage_count=255 (indestructible)", failures)
+	_check(not mc._hit_box_at_cell(5, 3) and mc.tile_grid.is_box_blocked(5, 3) and pin_block.damage_count == 255, "PinBlock01 does not break or lose HP when hit", failures)
+
 

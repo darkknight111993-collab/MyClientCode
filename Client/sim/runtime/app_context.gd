@@ -42,6 +42,9 @@ var tile_info_by_name: Dictionary = {}
 var shop_catalog: Array[ShopItem] = []
 var shop_groups: Array[Dictionary] = []
 const SOUND_TABLE_PATH: String = "res://Assets/fx/SoundTable/sound_table.json"
+const TILE_INFO_XML_PATH: String = "res://Assets/fx/TileInfo/TileInfoList/data.xml"
+static var _cached_default_tile_info: Dictionary = {}
+static var _attempted_default_tile_info_load: bool = false
 
 var shop_catalog_loaded_from_json: bool = false
 var sound_table_loaded_from_json: bool = false
@@ -939,7 +942,7 @@ func register_default_sound_table() -> int:
 		AssetEnums.ESoundId.SOUND_FLASH: "Wave/Itm_ShieldFlash",
 		AssetEnums.ESoundId.SOUND_GAME_START_0: "Wave/Ntc_GameStart",
 		AssetEnums.ESoundId.SOUND_GREEN_DEVIL: "Wave/Itm_GreenDevil",
-		AssetEnums.ESoundId.SOUND_HEDGEHOG_STRUGGLE: "Wave/Cha_HedgehogStruggle",
+		63: "Wave/Obj_Herb",
 		AssetEnums.ESoundId.SOUND_ITEM_EATEN: "Wave/Itm_ItemEaten",
 		AssetEnums.ESoundId.SOUND_ITEM_POP: "Wave/Itm_ItemPop",
 		AssetEnums.ESoundId.SOUND_ITEM_SHIP00: "Wave/Obj_ItemShip00",
@@ -954,7 +957,8 @@ func register_default_sound_table() -> int:
 		AssetEnums.ESoundId.SOUND_RESURRECTION: "Wave/Itm_Resurrection",
 		AssetEnums.ESoundId.SOUND_SHIELD_FLASH: "Wave/Itm_ShieldFlash",
 		AssetEnums.ESoundId.SOUND_SHIELD_ON: "Wave/Itm_ShieldOn",
-		AssetEnums.ESoundId.SOUND_SJNEEDLE1: "Wave/Itm_SJNeedle1",
+		AssetEnums.ESoundId.SOUND_SJNEEDLE1: "Wave/Itm_ShieldFlash",
+		137: "Wave/Itm_SJNeedle1",
 		AssetEnums.ESoundId.SOUND_SPIT_OUT_LUCCI: "Wave/Obj_SpitOutLucci",
 		AssetEnums.ESoundId.SOUND_SPRING: "Wave/Itm_Spring",
 		AssetEnums.ESoundId.SOUND_SUPER_MAN: "Wave/Itm_Superman_Start",
@@ -1148,7 +1152,24 @@ static func infer_tile_info_from_name(obj_name: String) -> Dictionary:
 	}
 
 
+func ensure_tile_info_loaded() -> int:
+	if not tile_info_by_name.is_empty():
+		return tile_info_by_name.size()
+	if not _attempted_default_tile_info_load:
+		_attempted_default_tile_info_load = true
+		if FileAccess.file_exists(TILE_INFO_XML_PATH):
+			var xml_text: String = FileAccess.get_file_as_string(TILE_INFO_XML_PATH)
+			if not xml_text.is_empty():
+				load_tile_info_xml(xml_text)
+				_cached_default_tile_info = tile_info_by_name.duplicate(true)
+				return tile_info_by_name.size()
+	if not _cached_default_tile_info.is_empty():
+		tile_info_by_name = _cached_default_tile_info.duplicate(true)
+	return tile_info_by_name.size()
+
+
 func build_tile_info_by_id(id_to_name: Dictionary) -> Dictionary:
+	ensure_tile_info_loaded()
 	var out: Dictionary = {}
 	for raw_id in id_to_name.keys():
 		var oid: int = int(raw_id)
