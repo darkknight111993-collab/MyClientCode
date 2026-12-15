@@ -465,10 +465,15 @@ func _spawn_bombers(bot_count: int) -> void:
 			b.set_char_id_and_avatar((ctx.selected_character_id + slot) % CHAR_TEMPLATES.size(), b.team_color)
 		b.bind_template(CharacterCatalog.get_template_name(b.char_id), -1, [])
 		if b is GOGameBomber:
+			var gb_ind: GOGameBomber = b as GOGameBomber
 			if is_2p and (slot == 0 or slot == 1):
-				(b as GOGameBomber).set_overhead_indicator_state(0 if slot == 0 else 1, false)
+				if gb_ind.overhead_indicator != null:
+					gb_ind.overhead_indicator.bind_template("Game/SelfIndicator00" if slot == 0 else "Game/SelfIndicator01", -1, [])
+				gb_ind.set_overhead_indicator_state(0 if slot == 0 else 1, false)
 			elif not is_2p and slot == 0:
-				(b as GOGameBomber).set_overhead_indicator_state(0, false)
+				if gb_ind.overhead_indicator != null:
+					gb_ind.overhead_indicator.bind_template("Game/SelfIndicator", -1, [])
+				gb_ind.set_overhead_indicator_state(0, false)
 		var cstats: Dictionary = _get_char_base_stats(b.char_id)
 		if is_ai_battle_enemy and b.char_id >= CharacterCatalog.CHAR_N01 and b.char_id <= CharacterCatalog.CHAR_C15_EVENT:
 			cstats = AIBattleUtil.apply_ai_battle_stat_override(cstats, b.char_id, clampi(ctx.ai_battle_tier - 1, 0, 6))
@@ -499,10 +504,15 @@ func _spawn_bombers(bot_count: int) -> void:
 				CharacterCatalog.get_char_name_vn(b.char_id) if is_ai_battle_enemy else ("BOT%d" % (slot - 1 if is_2p else slot))
 			)
 		)
+		var base_lv: int = maxi(ctx.profile_mgr.level, 1) if (ctx != null and ctx.profile_mgr != null) else 1
+		var slot_lv: int = base_lv if (slot == 0 or is_local_p2) else (
+			maxi(1, ctx.ai_battle_tier * 12 + slot * 4) if is_ai_battle_enemy else maxi(1, base_lv + slot * 3)
+		)
 		bomber_stats.append({
 			"is_ai": is_ai_slot,
 			"is_human": not is_ai_slot,
 			"display_name": label_name,
+			"level": slot_lv,
 			"init_bombs": init_bombs,
 			"max_bombs_cap": max_bombs_cap,
 			"max_bombs": init_bombs,

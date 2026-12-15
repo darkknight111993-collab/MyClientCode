@@ -29,6 +29,7 @@ const PORTRAIT_SLOT_POS: Array[Vector2] = [
 ]
 
 const PORTRAIT_NICK_OFFSET: Vector2 = Vector2(44.0, 21.0) # sub_7383B0 (ca_part1.c:669954)
+const PORTRAIT_LEVEL_OFFSET: Vector2 = Vector2(76.0, 2.0) # sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229)
 const QUICK_SLOT_COUNT: int = 6
 const QUICK_SLOT_STEP_X: float = 40.0                     # sub_7E979D this[557]=40 (ca_part1.c:828819)
 const ACTIVE_ITEM_BOX_POS: Vector2 = Vector2(648.0, 468.0) # sub_7E979D (ca_part1.c:828812)
@@ -51,8 +52,8 @@ var _dynamic_overlay_drawer: Node2D = null
 var _hud_layer: CanvasLayer = null
 
 # CGameStage / CNormalGameStrategy authentic HUD nodes
-var _map_icon_sprite: Sprite2D = null           # sub_70D6BE @ (23, 5)
-var _map_theme_sprite: Sprite2D = null          # sub_70D6BE @ (46, 7)
+var _map_icon_sprite: Sprite2D = null           # sub_70D6BE @ (23, 5), Game/GameStage_Type_icon (0x6E3AFE)
+var _map_theme_sprite: Sprite2D = null          # sub_70D6BE @ (46, 7), Theme/<ThemeKey>
 var _map_title_label: Label = null              # sub_70D6BE @ (64, 8)
 var _notice_ticker_label: Label = null          # sub_700F05 @ (647, 38, 140, 12)
 var _btn_messenger: CACtrlButton = null         # sub_7EA6C9 ID 4003 @ (764, 5)
@@ -64,31 +65,36 @@ var _timer_colon: Sprite2D = null               # SuperFighter colon frame 10 @ 
 var _timer_fallback_label: Label = null         # Text-only fallback when Game/Timer PNG absent
 var _timer_res: CAImageResource = null
 
-# 8 CPortraitWnd sidebar slots (sub_7382DE, sub_7383B0, sub_7386C0)
+# 8 CPortraitWnd sidebar slots (sub_7382DE, sub_7383B0, sub_738630, sub_7386C0, sub_73A747)
 var _portrait_slots: Array[Dictionary] = []
-var _portrait_hand_res: CAImageResource = null
-var _portrait_heart_res: CAImageResource = null
-var _portrait_dead_res: CAImageResource = null
+var _portrait_hand_res: CAImageResource = null  # Etc/PortraitHandle (0x73A747)
+var _portrait_heart_res: CAImageResource = null # Game/HeartMark (0x73A747)
+var _portrait_dead_res: CAImageResource = null  # ConfusedFight/PortraitDieSkelton (0x73A747)
 
-# Active Item Box (Game/ItemBox00/01 @ (648, 468), Game/UserItemBox00, Game/UserItemKey, Game/ItemCount)
+# Active Item Box (Game/ItemBox00/01 @ (648, 468), Game/UserItemBox00, Game/UserItemkey00, Game/ItemCount)
 var _active_box_bg: Sprite2D = null
-var _active_slot_frames: Array[Sprite2D] = []   # [P1, P2]
-var _active_slot_icons: Array[Sprite2D] = []    # [P1, P2]
-var _active_key_bgs: Array[Sprite2D] = []       # [P1, P2] frame 3
-var _active_key_labels: Array[Sprite2D] = []    # [P1, P2] frame 0/1/2
+var _active_slot_frames: Array[Sprite2D] = []   # [P1, P2] blink highlight Game/UserItemBox00
+var _active_slot_icons: Array[Sprite2D] = []    # [P1, P2] centered=false @ (674,548)/(667,549)/(731,549)
+var _active_key_bgs: Array[Sprite2D] = []       # [P1, P2] Game/UserItemkey00 frame 3
+var _active_key_labels: Array[Sprite2D] = []    # [P1, P2] Game/UserItemkey00 frame 0/1/2
 var _active_count_x: Array[Sprite2D] = []       # [P1, P2] Game/ItemCount frame 12 ('x')
 var _active_count_digits: Array[Array] = []     # [[tens, ones], [tens, ones]]
 var _active_count_fallback: Array[Label] = []   # text-only when Game/ItemCount absent
+var _active_blink_ticks: Array[int] = [0, 0]    # sub_7EB1CB this[492 + pidx] = 100, blink (v6/20)%2 == 0
+var _last_active_item_sig: Array[String] = ["", ""]
+var _last_blink_sim_tick: int = -1
 var _item_box_1p_res: CAImageResource = null
 var _item_box_2p_res: CAImageResource = null
 var _user_item_box_res: CAImageResource = null
 var _user_item_key_res: CAImageResource = null
 var _item_count_res: CAImageResource = null
 
-# Bottom Quick-Item Bar (1~6 keys, 1P & 2P: sub_7EAE1D)
+# Bottom Quick-Item Bar (Game/GameStageItem: sub_7EB0F3 bg frames 0/1/2 + sub_7EAE1D keys 1~6)
+var _quick_bar_bg_p1: Sprite2D = null           # 1P frame 0 @ (153, 564); 2P frame 1 @ (24, 564)
+var _quick_bar_bg_p2: Sprite2D = null           # 2P frame 2 @ (324, 564)
 var _quick_slots_p1: Array[Dictionary] = []     # 6 slots
 var _quick_slots_p2: Array[Dictionary] = []     # 6 slots (visible in 2P)
-var _quick_key_res: CAImageResource = null
+var _quick_key_res: CAImageResource = null      # Game/GameStageItem (0xC6BD98)
 
 # In-game transparent chat overlay (sub_700F05 @ (25, 463, 442, 66))
 var _chat_log_label: Label = null
@@ -338,6 +344,15 @@ func _build_hud() -> void:
 		_style_hud_label(nick, 11, COL_NICK_ALIVE)
 		_hud_layer.add_child(nick)
 
+		# sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229): player level/rank at (slot_x + 76, slot_y + 2)
+		var level_lbl := Label.new()
+		level_lbl.position = ppos + PORTRAIT_LEVEL_OFFSET
+		level_lbl.size = Vector2(44.0, 16.0)
+		level_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		level_lbl.visible = false
+		_style_hud_label(level_lbl, 10, COL_NICK_ALIVE, Color(0.0, 0.0, 0.0), 1)
+		_hud_layer.add_child(level_lbl)
+
 		_portrait_slots.append({
 			"holder": holder,
 			"static": spr_static,
@@ -346,9 +361,10 @@ func _build_hud() -> void:
 			"hand": spr_hand,
 			"dead": spr_dead,
 			"nick": nick,
+			"level": level_lbl,
 		})
 
-	# --- Active Item Box (sub_7E979D @ L828812, sub_7EAAA1 @ L829624) ---
+	# --- Active Item Box (sub_7E979D @ L828812, sub_7EAAA1 @ L829624, sub_7EB1F2 @ L830096) ---
 	_active_box_bg = Sprite2D.new()
 	_active_box_bg.centered = false
 	_active_box_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -364,6 +380,7 @@ func _build_hud() -> void:
 	_active_count_fallback.clear()
 
 	for pidx in range(2):
+		# sub_7EAAA1 draw order: ItemBox -> UserItemBox00 (blink) -> Icon + ItemCount (sub_7EB1F2) -> UserItemkey00 (blink)
 		var f_spr := Sprite2D.new()
 		f_spr.centered = false
 		f_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -372,25 +389,11 @@ func _build_hud() -> void:
 		_active_slot_frames.append(f_spr)
 
 		var i_spr := Sprite2D.new()
-		i_spr.centered = true
+		i_spr.centered = false # sub_7EB1F2 @ L830096: sub_A26F80(a2, v6, v7, v30, 0) with native sprite offset
 		i_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		i_spr.visible = false
 		_hud_layer.add_child(i_spr)
 		_active_slot_icons.append(i_spr)
-
-		var k_bg := Sprite2D.new()
-		k_bg.centered = false
-		k_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		k_bg.visible = false
-		_hud_layer.add_child(k_bg)
-		_active_key_bgs.append(k_bg)
-
-		var k_lbl := Sprite2D.new()
-		k_lbl.centered = false
-		k_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		k_lbl.visible = false
-		_hud_layer.add_child(k_lbl)
-		_active_key_labels.append(k_lbl)
 
 		var cx_spr := Sprite2D.new()
 		cx_spr.centered = false
@@ -418,7 +421,33 @@ func _build_hud() -> void:
 		_hud_layer.add_child(c_lbl)
 		_active_count_fallback.append(c_lbl)
 
-	# --- Bottom Quick-Item Bar (Keys 1~6, 1P & 2P: sub_7EAE1D @ L829836-829908) ---
+		var k_bg := Sprite2D.new()
+		k_bg.centered = false
+		k_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		k_bg.visible = false
+		_hud_layer.add_child(k_bg)
+		_active_key_bgs.append(k_bg)
+
+		var k_lbl := Sprite2D.new()
+		k_lbl.centered = false
+		k_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		k_lbl.visible = false
+		_hud_layer.add_child(k_lbl)
+		_active_key_labels.append(k_lbl)
+
+	# --- Bottom Quick-Item Bar (sub_7EB0F3 @ L829950 bg frames 0/1/2 BEFORE sub_7EAE1D 6 slots) ---
+	_quick_bar_bg_p1 = Sprite2D.new()
+	_quick_bar_bg_p1.centered = false
+	_quick_bar_bg_p1.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_quick_bar_bg_p1.visible = false
+	_hud_layer.add_child(_quick_bar_bg_p1)
+
+	_quick_bar_bg_p2 = Sprite2D.new()
+	_quick_bar_bg_p2.centered = false
+	_quick_bar_bg_p2.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_quick_bar_bg_p2.visible = false
+	_hud_layer.add_child(_quick_bar_bg_p2)
+
 	_quick_slots_p1.clear()
 	_quick_slots_p2.clear()
 	for qi in range(QUICK_SLOT_COUNT):
@@ -535,24 +564,25 @@ func _load_stage_hud_skins() -> void:
 	if _btn_exit != null:
 		_btn_exit.bind_sprite(_img_lib, ["Game/BtExit", "GlobalUI/BtExit"], Vector2(647.0, 561.0), "Thoát", Vector2(140.0, 32.0), "red", true)
 
-	# 3. Timer, Portrait overlays, Active Item Box, Quick-Item Keys
+	# 3. Timer, Portrait overlays, Active Item Box, Quick-Item Keys (exact binary strings)
 	_timer_res = _img_lib.load_sprite_candidates(["Game/Timer"])
-	_portrait_hand_res = _img_lib.load_sprite_candidates(["Etc/PortraitHand", "Game/PortraitHand"])
-	_portrait_heart_res = _img_lib.load_sprite_candidates(["Game/HeartMark"])
-	_portrait_dead_res = _img_lib.load_sprite_candidates(["Game/PortraitDead", "ConfusedFight/PortraitDead"])
+	_portrait_hand_res = _img_lib.load_sprite_candidates(["Etc/PortraitHandle"]) # 0x73A747 (0xC57088)
+	_portrait_heart_res = _img_lib.load_sprite_candidates(["Game/HeartMark"])    # 0x73A747
+	_portrait_dead_res = _img_lib.load_sprite_candidates(["ConfusedFight/PortraitDieSkelton"]) # 0x73A747 (0xC57038)
 
 	_item_box_1p_res = _img_lib.load_sprite_candidates(["Game/ItemBox00"])
 	_item_box_2p_res = _img_lib.load_sprite_candidates(["Game/ItemBox01", "Game/ItemBox00"])
 	_user_item_box_res = _img_lib.load_sprite_candidates(["Game/UserItemBox00"])
-	_user_item_key_res = _img_lib.load_sprite_candidates(["Game/UserItemKey"])
+	_user_item_key_res = _img_lib.load_sprite_candidates(["Game/UserItemkey00"]) # 0x7EA6C9 (ca_part1.c:829542)
 	_item_count_res = _img_lib.load_sprite_candidates(["Game/ItemCount"])
-	_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItemKey"])
+	_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItem"])     # 0x7E979D (0xC6BD98)
 
-	# 4. Top-left map mode & theme icons (CGameStage::DrawMapTitle sub_70D6BE @ L634196-634201)
+	# 4. Top-left map mode & theme icons (sub_6E3AFE @ L597483, CGameStage::DrawMapTitle sub_70D6BE @ L634196-634201)
 	if _map_icon_sprite != null:
-		var m_icon_res: CAImageResource = _img_lib.load_sprite_candidates(["Game/GameStage_ThemeIcon", "Game/GameStageTheme", "Game/ModeIcon"])
+		var m_icon_res: CAImageResource = _img_lib.load_sprite_candidates(["Game/GameStage_Type_icon"])
 		if m_icon_res != null and m_icon_res.is_valid():
-			var m_frame: int = clampi(1 if mode_id == GameplayEnums.EGameMode.MODE_NORMAL else mode_id, 0, maxi(m_icon_res.get_frame_count() - 1, 0))
+			var m_frame: int = _resolve_map_type_icon_frame(mode_id)
+			m_frame = clampi(m_frame, 0, maxi(m_icon_res.get_frame_count() - 1, 0))
 			_map_icon_sprite.texture = m_icon_res.get_frame_texture(m_frame)
 			_map_icon_sprite.offset = m_icon_res.get_frame_offset(m_frame)
 			_map_icon_sprite.visible = (_map_icon_sprite.texture != null)
@@ -562,9 +592,7 @@ func _load_stage_hud_skins() -> void:
 
 	if _map_theme_sprite != null:
 		var map_str: String = match_ctrl.map_name if match_ctrl != null else ""
-		var theme_cands: Array[String] = []
-		if not map_str.is_empty():
-			theme_cands.append("Theme/%s" % map_str)
+		var theme_cands: Array[String] = _build_theme_icon_candidates(map_str)
 		var t_res: CAImageResource = _img_lib.load_sprite_candidates(theme_cands) if not theme_cands.is_empty() else null
 		if t_res != null and t_res.is_valid():
 			_map_theme_sprite.texture = t_res.get_frame_texture(0)
@@ -573,6 +601,44 @@ func _load_stage_hud_skins() -> void:
 		else:
 			_map_theme_sprite.texture = null
 			_map_theme_sprite.visible = false
+
+
+func _resolve_map_type_icon_frame(mode_id: int) -> int:
+	# Exact C mapping from sub_6E3AFE (ca_part1.c:597489-597535):
+	# default 1; 10->2, 11->3, 12->4, 13->5, 16/32->6, 18/21/25->7
+	match mode_id:
+		10:
+			return 2
+		11:
+			return 3
+		12:
+			return 4
+		13:
+			return 5
+		16, 32:
+			return 6
+		18, 21, 25:
+			return 7
+		_:
+			return 1
+
+
+func _build_theme_icon_candidates(map_str: String) -> Array[String]:
+	var cands: Array[String] = []
+	if not map_str.is_empty():
+		var minfo: Dictionary = CAOrigUI.get_map_vn_info(map_str)
+		var tkey: String = str(minfo.get("theme_key", "")).strip_edges()
+		if not tkey.is_empty():
+			cands.append("Theme/%s" % tkey)
+			var tcap: String = tkey.capitalize()
+			if tcap != tkey:
+				cands.append("Theme/%s" % tcap)
+		var preview: String = str(minfo.get("preview", "")).strip_edges()
+		if preview.begins_with("Theme/") and not cands.has(preview):
+			cands.append(preview)
+	if not cands.has("Theme/ThemeDefault"):
+		cands.append("Theme/ThemeDefault")
+	return cands
 
 
 func _play_event_banner(cands: Array[String], duration_sec: float = 1.6) -> void:
@@ -608,6 +674,9 @@ func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
 	match_ctrl = p_match
 	catalog = p_catalog
 	_img_lib = CAImageLib.new(catalog)
+	_active_blink_ticks = [0, 0]
+	_last_active_item_sig = ["", ""]
+	_last_blink_sim_tick = -1
 
 	_load_stage_hud_skins()
 
@@ -1134,9 +1203,11 @@ func _sync_portraits_hud() -> void:
 		var rec: Dictionary = _portrait_slots[pi]
 		var holder: Node2D = rec["holder"] as Node2D
 		var nick: Label = rec["nick"] as Label
+		var level_lbl: Label = rec["level"] as Label
 		if pi >= match_ctrl.bombers.size():
 			holder.visible = false
 			nick.visible = false
+			level_lbl.visible = false
 			continue
 
 		var b: GOBomber = match_ctrl.bombers[pi]
@@ -1147,18 +1218,27 @@ func _sync_portraits_hud() -> void:
 		var nick_col: Color = COL_NICK_DEAD if b.is_dead else (COL_NICK_SELF if pi == 0 else COL_NICK_ALIVE)
 		nick.add_theme_color_override("font_color", nick_col)
 
+		# sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229): player level/rank at (slot_x + 76, slot_y + 2)
+		var slot_lv: int = _resolve_slot_level(pi)
+		level_lbl.text = str(slot_lv)
+		level_lbl.visible = (slot_lv > 0)
+
 		var spr_static: Sprite2D = rec["static"] as Sprite2D
 		var spr_adjust: Sprite2D = rec["adjust"] as Sprite2D
 		var spr_hand: Sprite2D = rec["hand"] as Sprite2D
 		var spr_dead: Sprite2D = rec["dead"] as Sprite2D
 
-		# Resolve authentic Character portrait (Character/Cxx-Portrait_ALayerStatic/Adjust via custom_state_name="Portrait" -> StopDown fallback)
-		var p_vis: Dictionary = {}
+		# Resolve authentic Character portrait: PortraitDie when dead, Portrait when alive (0x738630 @ L670071-670075)
 		if catalog != null:
 			var base_tpl: String = b.template_name if not b.template_name.is_empty() else CharacterCatalog.get_template_name(b.char_id)
-			p_vis = catalog.get_character_layer_visuals(base_tpl, 0, 0, "Portrait", 0)
+			var state_key: String = "PortraitDie" if b.is_dead else "Portrait"
+			var p_vis: Dictionary = catalog.get_character_layer_visuals(base_tpl, 0, 0, state_key, 0)
 			var s_dict: Dictionary = p_vis.get("static", {}) as Dictionary
 			var a_dict: Dictionary = p_vis.get("adjust", {}) as Dictionary
+			if b.is_dead and s_dict.get("texture", null) == null and a_dict.get("texture", null) == null:
+				p_vis = catalog.get_character_layer_visuals(base_tpl, 0, 0, "Portrait", 0)
+				s_dict = p_vis.get("static", {}) as Dictionary
+				a_dict = p_vis.get("adjust", {}) as Dictionary
 			if s_dict.get("texture", null) == null and a_dict.get("texture", null) == null:
 				p_vis = catalog.get_character_layer_visuals(base_tpl, GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN, 0)
 				s_dict = p_vis.get("static", {}) as Dictionary
@@ -1167,37 +1247,16 @@ func _sync_portraits_hud() -> void:
 			var atex: Texture2D = a_dict.get("texture", null) as Texture2D
 			var s_off: Vector2 = s_dict.get("offset", Vector2.ZERO) as Vector2 if stex != null else Vector2.ZERO
 			var a_off: Vector2 = a_dict.get("offset", Vector2.ZERO) as Vector2 if atex != null else Vector2.ZERO
-			var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(b.team_color) if not b.is_dead else null
-			var dead_mod: Color = Color(0.45, 0.48, 0.52, 0.85) if b.is_dead else Color.WHITE
+			var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(b.team_color)
 
-			# Preserve exact relative pivot alignment between cropped LayerStatic and LayerAdjust (CPortraitWnd @ L670071)
-			var uni_scale: float = 1.0
-			var pivot_pos := Vector2(19.0, 40.0)
-			var has_bounds: bool = false
-			var bmin := Vector2(1e9, 1e9)
-			var bmax := Vector2(-1e9, -1e9)
-			if stex != null:
-				bmin = Vector2(minf(bmin.x, s_off.x), minf(bmin.y, s_off.y))
-				bmax = Vector2(maxf(bmax.x, s_off.x + float(stex.get_width())), maxf(bmax.y, s_off.y + float(stex.get_height())))
-				has_bounds = true
-			if atex != null:
-				bmin = Vector2(minf(bmin.x, a_off.x), minf(bmin.y, a_off.y))
-				bmax = Vector2(maxf(bmax.x, a_off.x + float(atex.get_width())), maxf(bmax.y, a_off.y + float(atex.get_height())))
-				has_bounds = true
-			if has_bounds:
-				var bw: float = maxf(bmax.x - bmin.x, 1.0)
-				var bh: float = maxf(bmax.y - bmin.y, 1.0)
-				if bw > 40.0 or bh > 40.0:
-					uni_scale = minf(38.0 / bw, 38.0 / bh)
-				var bcenter_x: float = (bmin.x + bmax.x) * 0.5
-				pivot_pos = Vector2(19.0 - bcenter_x * uni_scale, 40.0 - bmax.y * uni_scale)
-
+			# Exact C anchor from sub_738630 (ca_part1.c:670071-670075): (slot_x + 1, slot_y + 40) with native sprite offset, scale 1:1
+			const PORTRAIT_ANCHOR := Vector2(1.0, 40.0)
 			if stex != null:
 				spr_static.texture = stex
 				spr_static.offset = s_off
-				spr_static.position = pivot_pos
-				spr_static.scale = Vector2(uni_scale, uni_scale)
-				spr_static.modulate = dead_mod
+				spr_static.position = PORTRAIT_ANCHOR
+				spr_static.scale = Vector2.ONE
+				spr_static.modulate = Color.WHITE
 				spr_static.material = null
 				spr_static.visible = true
 			else:
@@ -1206,9 +1265,9 @@ func _sync_portraits_hud() -> void:
 			if atex != null:
 				spr_adjust.texture = atex
 				spr_adjust.offset = a_off
-				spr_adjust.position = pivot_pos
-				spr_adjust.scale = Vector2(uni_scale, uni_scale)
-				spr_adjust.modulate = dead_mod
+				spr_adjust.position = PORTRAIT_ANCHOR
+				spr_adjust.scale = Vector2.ONE
+				spr_adjust.modulate = Color.WHITE
 				spr_adjust.material = team_mat
 				spr_adjust.visible = true
 			else:
@@ -1233,9 +1292,22 @@ func _sync_portraits_hud() -> void:
 			spr_dead.visible = false
 
 
-func _resolve_belt_item_texture(item_code: int, slot_tpl: String = "") -> Texture2D:
+func _resolve_slot_level(slot_idx: int) -> int:
+	if match_ctrl == null:
+		return 1
+	if slot_idx >= 0 and slot_idx < match_ctrl.bomber_stats.size():
+		var st_lv: int = int(match_ctrl.bomber_stats[slot_idx].get("level", 0))
+		if st_lv > 0:
+			return st_lv
+	if match_ctrl.ctx != null and match_ctrl.ctx.profile_mgr != null:
+		if slot_idx == 0 or (slot_idx == 1 and match_ctrl.is_two_player_match()):
+			return maxi(match_ctrl.ctx.profile_mgr.level, 1)
+	return maxi(1, slot_idx * 5 + 1)
+
+
+func _resolve_belt_item_visual(item_code: int, slot_tpl: String = "") -> Dictionary:
 	if _img_lib == null or (item_code <= 0 and slot_tpl.is_empty()):
-		return null
+		return {}
 	var tpl: String = slot_tpl.strip_edges()
 	if tpl.is_empty() and match_ctrl != null and match_ctrl.has_method("_resolve_item_template_name"):
 		tpl = match_ctrl._resolve_item_template_name(item_code, "")
@@ -1267,13 +1339,14 @@ func _resolve_belt_item_texture(item_code: int, slot_tpl: String = "") -> Textur
 				tpl = "Item/ItemIcon"
 	if catalog != null:
 		var vis: Dictionary = catalog.get_default_visual(tpl, "Default")
-		var tex: Texture2D = vis.get("texture", null) as Texture2D
-		if tex != null:
-			return tex
+		if vis.get("texture", null) != null:
+			return vis
 	var res: CAImageResource = _img_lib.load_sprite_candidates([tpl])
 	if res != null and res.is_valid():
-		return res.get_frame_texture(0)
-	return null
+		var ftex: Texture2D = res.get_frame_texture(0)
+		if ftex != null:
+			return {"texture": ftex, "offset": res.get_frame_offset(0)}
+	return {}
 
 
 func _is_belt_slot_usable(player_idx: int, sl: Dictionary) -> bool:
@@ -1302,6 +1375,15 @@ func _sync_active_item_box(is_2p: bool) -> void:
 			_active_box_bg.visible = true
 		else:
 			_active_box_bg.visible = false
+
+	# Step active highlight blink timers (this[492 + pidx], sub_7EAAA1 / sub_7EB1CB)
+	var tick_delta: int = 0
+	if match_ctrl != null:
+		if _last_blink_sim_tick < 0:
+			_last_blink_sim_tick = match_ctrl.sim_tick_index
+		elif match_ctrl.sim_tick_index > _last_blink_sim_tick:
+			tick_delta = mini(match_ctrl.sim_tick_index - _last_blink_sim_tick, 10)
+			_last_blink_sim_tick = match_ctrl.sim_tick_index
 
 	var p_count: int = 2 if is_2p else 1
 	for pidx in range(2):
@@ -1332,10 +1414,24 @@ func _sync_active_item_box(is_2p: bool) -> void:
 		var slot_tpl: String = str(sel_slot.get("template", "")) if not sel_slot.is_empty() else ""
 		var has_active: bool = (count_val > 0)
 
-		# sub_7EAAA1 @ ca_part1.c:829624-829708: UserItemBox00 & UserItemKey highlight overlay only when slot active
+		# Trigger sub_7EB1CB blink (100 ticks) when active item changes / is picked up (not on initial empty state)
+		var sig: String = "%d:%d:%d" % [belt.selected_slot if belt != null else -1, item_code, count_val]
+		if _last_active_item_sig[pidx].is_empty():
+			_last_active_item_sig[pidx] = sig
+		elif sig != _last_active_item_sig[pidx]:
+			_last_active_item_sig[pidx] = sig
+			if has_active:
+				_active_blink_ticks[pidx] = 100
+			else:
+				_active_blink_ticks[pidx] = 0
+		if tick_delta > 0 and _active_blink_ticks[pidx] > 0:
+			_active_blink_ticks[pidx] = maxi(_active_blink_ticks[pidx] - tick_delta, 0)
+
+		# sub_7EAAA1 @ ca_part1.c:829637-829708: UserItemBox00 & UserItemkey00 flash ONLY while blink > 0 & (v6 / 20) % 2 == 0
+		var blink_on: bool = has_active and _active_blink_ticks[pidx] > 0 and (int(_active_blink_ticks[pidx] / 20) % 2) == 0
 		var box_pos: Vector2 = Vector2(662.0, 481.0) if not is_2p else (Vector2(653.0, 480.0) if pidx == 0 else Vector2(719.0, 480.0))
 		var frame_idx: int = 0 if not is_2p else (1 if pidx == 0 else 2)
-		if has_active and _user_item_box_res != null and _user_item_box_res.is_valid():
+		if blink_on and _user_item_box_res != null and _user_item_box_res.is_valid():
 			f_spr.texture = _user_item_box_res.get_frame_texture(frame_idx)
 			f_spr.offset = _user_item_box_res.get_frame_offset(frame_idx)
 			f_spr.position = box_pos
@@ -1343,8 +1439,8 @@ func _sync_active_item_box(is_2p: bool) -> void:
 		else:
 			f_spr.visible = false
 
-		if has_active and _user_item_key_res != null and _user_item_key_res.is_valid():
-			var key_pos: Vector2 = box_pos + Vector2(48.0, 48.0) # sub_7EAAA1 @ L829674
+		if blink_on and _user_item_key_res != null and _user_item_key_res.is_valid():
+			var key_pos: Vector2 = box_pos + Vector2(48.0, 48.0) # sub_7EAAA1 @ L829700-829703
 			if _user_item_key_res.get_frame_count() > 3:
 				k_bg.texture = _user_item_key_res.get_frame_texture(3)
 				k_bg.offset = _user_item_key_res.get_frame_offset(3)
@@ -1360,13 +1456,16 @@ func _sync_active_item_box(is_2p: bool) -> void:
 			k_bg.visible = false
 			k_lbl.visible = false
 
-		# Active item icon coords (sub_7E979D this[537]/this[539], ca_part1.c:830025): 1P (674, 548), 2P P1 (667, 549), P2 (731, 549)
+		# sub_7EB1F2 @ ca_part1.c:830096: sub_A26F80(a2, v6, v7, v30, 0) at exact C coords this[537] with native sprite offset
+		# 1P: (674, 548), 2P P1: (667, 549), 2P P2: (731, 549)
 		if has_active:
-			var itex: Texture2D = _resolve_belt_item_texture(item_code, slot_tpl)
+			var ivis: Dictionary = _resolve_belt_item_visual(item_code, slot_tpl)
+			var itex: Texture2D = ivis.get("texture", null) as Texture2D
 			if itex != null:
-				var icon_anchor: Vector2 = Vector2(695.0, 518.0) if not is_2p else (Vector2(688.0, 519.0) if pidx == 0 else Vector2(752.0, 519.0))
+				var icon_pos: Vector2 = Vector2(674.0, 548.0) if not is_2p else (Vector2(667.0, 549.0) if pidx == 0 else Vector2(731.0, 549.0))
 				i_spr.texture = itex
-				i_spr.position = icon_anchor
+				i_spr.offset = ivis.get("offset", Vector2.ZERO) as Vector2
+				i_spr.position = icon_pos
 				i_spr.visible = true
 			else:
 				i_spr.visible = false
@@ -1409,6 +1508,31 @@ func _sync_active_item_box(is_2p: bool) -> void:
 
 
 func _sync_quick_item_bar(is_2p: bool) -> void:
+	# sub_7EB0F3 (ca_part1.c:828817-828828, 829950): Draw Game/GameStageItem backdrop BEFORE 6 slots:
+	# 1P: frame 0 @ (153, 564); 2P: frame 1 @ (24, 564) and frame 2 @ (324, 564)
+	if _quick_bar_bg_p1 != null and _quick_bar_bg_p2 != null:
+		if _quick_key_res != null and _quick_key_res.is_valid():
+			if is_2p:
+				var f1: int = clampi(1, 0, maxi(_quick_key_res.get_frame_count() - 1, 0))
+				var f2: int = clampi(2, 0, maxi(_quick_key_res.get_frame_count() - 1, 0))
+				_quick_bar_bg_p1.texture = _quick_key_res.get_frame_texture(f1)
+				_quick_bar_bg_p1.offset = _quick_key_res.get_frame_offset(f1)
+				_quick_bar_bg_p1.position = Vector2(24.0, 564.0)
+				_quick_bar_bg_p1.visible = true
+				_quick_bar_bg_p2.texture = _quick_key_res.get_frame_texture(f2)
+				_quick_bar_bg_p2.offset = _quick_key_res.get_frame_offset(f2)
+				_quick_bar_bg_p2.position = Vector2(324.0, 564.0)
+				_quick_bar_bg_p2.visible = true
+			else:
+				_quick_bar_bg_p1.texture = _quick_key_res.get_frame_texture(0)
+				_quick_bar_bg_p1.offset = _quick_key_res.get_frame_offset(0)
+				_quick_bar_bg_p1.position = Vector2(153.0, 564.0)
+				_quick_bar_bg_p1.visible = true
+				_quick_bar_bg_p2.visible = false
+		else:
+			_quick_bar_bg_p1.visible = false
+			_quick_bar_bg_p2.visible = false
+
 	# sub_7E979D / sub_7EAE1D (ca_part1.c:829831-829903):
 	# 1P key badges at (243 + i*40, 568); 2P P1 (68 + i*40, 568), P2 (368 + i*40, 568).
 	# v24 = (a3 != 0) ? 9 : 3 -> P1 active frames 3..8 (disabled 15..20), P2 active frames 9..14 (disabled 21..26).
@@ -1453,7 +1577,8 @@ func _sync_quick_belt_row(widgets: Array[Dictionary], belt: ActiveItemMan, playe
 			key_spr.visible = false
 
 		if has_item:
-			var itex: Texture2D = _resolve_belt_item_texture(int(sl.get("code", 0)), str(sl.get("template", "")))
+			var ivis: Dictionary = _resolve_belt_item_visual(int(sl.get("code", 0)), str(sl.get("template", "")))
+			var itex: Texture2D = ivis.get("texture", null) as Texture2D
 			if itex != null:
 				# sub_7EAE1D @ L829855: icon 25x25 at (kx+4, 591 bottom -> center (kx+16.5, 578.5)), 128/255 alpha when unusable
 				icon_spr.texture = itex

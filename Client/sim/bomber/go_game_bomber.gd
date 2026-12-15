@@ -15,7 +15,7 @@ var guide_ctrl: RefCounted = null
 func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
 	super._init(p_stage, p_ctx)
 	overhead_indicator = GameObject.new()
-	overhead_indicator.bind_template("Game/MyMark", -1, [])
+	overhead_indicator.bind_template("Game/SelfIndicator", -1, [])
 	overhead_indicator.set_valid(false)
 	overhead_ttl_ticks = 0
 	game_state_flags = 0

@@ -694,31 +694,68 @@ func _sync_overhead_indicator_sprite() -> void:
 	if _cur_is_dead or catalog == null or not bool(_cur_overhead_indicator.get("visible", false)):
 		_overhead_indicator_sprite.visible = false
 		return
-	var tpl: String = str(_cur_overhead_indicator.get("template", "Game/MyMark"))
+	var tpl: String = str(_cur_overhead_indicator.get("template", "Game/SelfIndicator"))
 	if tpl.is_empty():
-		_overhead_indicator_sprite.visible = false
-		return
+		tpl = "Game/SelfIndicator"
 	var st_i: int = int(_cur_overhead_indicator.get("state", 0))
 	var fr_i: int = int(_cur_overhead_indicator.get("anim_index", 0))
+	var is_intro: bool = (bomber != null and bomber.state == GOBomber.STATE_START)
+
+	# Build authentic C binary candidate chain (0x7E6D8A / ca_part1.c:338880-338912, 337123-337137, 344076):
+	# During match start intro (STATE_START), prefer Game/StartIndicator (pulsing red arrow) -> Game/SelfIndicator*.
+	var cands: Array[String] = []
+	if is_intro:
+		if tpl == "Game/SelfIndicator01":
+			cands.append("Game/StartIndicator01")
+		elif tpl == "Game/SelfIndicator00":
+			cands.append("Game/StartIndicator00")
+		cands.append("Game/StartIndicator")
+	cands.append(tpl)
+	if tpl != "Game/SelfIndicator":
+		cands.append("Game/SelfIndicator")
+	if not is_intro:
+		cands.append("Game/StartIndicator")
+
+	var vis: Dictionary = {}
+	var matched_tpl: String = ""
+	for cand: String in cands:
+		var cand_fr: int = fr_i
+		var fcnt: int = catalog.get_sprite_frame_count(cand)
+		if cand.begins_with("Game/StartIndicator") and fcnt > 0:
+			cand_fr = int(_cur_anim_tick / 3) % fcnt # sub_595F46 @ L337132: ~60ms/frame
+		var try_vis: Dictionary = catalog.get_frame_visual(cand, st_i, cand_fr)
+		if try_vis.is_empty() or try_vis.get("texture", null) == null:
+			try_vis = catalog.get_frame_visual(cand, 0, cand_fr)
+		if try_vis.is_empty() or try_vis.get("texture", null) == null:
+			try_vis = catalog.get_sprite_frame_direct(cand, cand_fr)
+		if not try_vis.is_empty() and try_vis.get("texture", null) != null:
+			vis = try_vis
+			matched_tpl = cand
+			break
+
 	var used_fallback: bool = false
-	var vis: Dictionary = catalog.get_frame_visual(tpl, st_i, fr_i)
-	if vis.is_empty() or vis.get("texture", null) == null:
-		vis = catalog.get_sprite_frame_direct(tpl, fr_i)
 	if vis.is_empty() or vis.get("texture", null) == null:
 		used_fallback = true
-		var fb_tpl: String = "Game/Player02" if st_i == 1 else "Game/Player01"
+		var fb_tpl: String = "Game/Player02" if (st_i == 1 or tpl == "Game/SelfIndicator01") else "Game/Player01"
 		vis = catalog.get_sprite_frame_direct(fb_tpl, 0)
+
 	var tex: Texture2D = vis.get("texture", null) as Texture2D
 	if tex == null:
 		_overhead_indicator_sprite.visible = false
 		return
 	_overhead_indicator_sprite.texture = tex
+	var native_off: Vector2 = vis.get("offset", Vector2.ZERO) as Vector2
 	if used_fallback:
-		_overhead_indicator_sprite.offset = (vis.get("offset", Vector2.ZERO) as Vector2) + Vector2(20.0 - float(tex.get_width()) * 0.5, -56.0 - float(tex.get_height()))
+		_overhead_indicator_sprite.offset = native_off + Vector2(20.0 - float(tex.get_width()) * 0.5, -56.0 - float(tex.get_height()))
+	elif matched_tpl.begins_with("Game/StartIndicator"):
+		# ca_part1.c:337126: StartIndicator drawn at (bomber_x, max(bomber_y - 50, 19)) with native sprite offset
+		var y_off: float = -50.0
+		if position.y + y_off < 19.0:
+			y_off = 19.0 - position.y
+		_overhead_indicator_sprite.offset = native_off + Vector2(0.0, y_off)
 	else:
-		var ox: float = float(_cur_overhead_indicator.get("offset_x", 0))
-		var oy: float = float(_cur_overhead_indicator.get("offset_y", 0))
-		_overhead_indicator_sprite.offset = (vis.get("offset", Vector2.ZERO) as Vector2) + Vector2(ox, oy)
+		# ca_part1.c:344076: SelfIndicator drawn at (bomber_x, bomber_y - 62) with native sprite offset
+		_overhead_indicator_sprite.offset = native_off + Vector2(0.0, -62.0)
 	_overhead_indicator_sprite.visible = true
 
 
