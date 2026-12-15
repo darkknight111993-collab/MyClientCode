@@ -1298,16 +1298,23 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 	var status_text: String = "Pet: %s  |  Lucci: %d  |  %s%s" % [pet_name, ctx.item_inventory.lucci_balance, mode_summary, priv_txt]
 
 	var active_char_id: int = ctx.selected_character_id_p2 if (is_2p and _prepare_char_edit_slot == 1) else ctx.selected_character_id
+	var p2_team_id: int = ctx.room_slot_teams[1] if ctx.room_slot_teams.size() > 1 else GameplayEnums.ETeamColor.TEAM_BLUE
 	if _prepare_view != null:
 		_prepare_view.apply_mode_state({
 			"mode_id": ctx.selected_game_mode,
+			"room_id": rid,
+			"room_title": rtitle,
+			"is_master": true,
 			"header_text": header_text,
 			"status_text": status_text,
 			"map_name": ctx.selected_map_name,
 			"is_2p": is_2p,
 			"char_edit_slot": _prepare_char_edit_slot,
 			"active_char_id": active_char_id,
+			"p1_char_id": ctx.selected_character_id,
+			"p2_char_id": ctx.selected_character_id_p2,
 			"host_team": ctx.room_slot_teams[0] if not ctx.room_slot_teams.is_empty() else GameplayEnums.ETeamColor.TEAM_RED,
+			"p2_team": p2_team_id,
 			"ai_battle_tier": ctx.ai_battle_tier,
 			"pve_difficulty": ctx.pve_difficulty,
 			"practice_dummy_enabled": ctx.practice_dummy_enabled,

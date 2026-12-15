@@ -1,94 +1,41 @@
-# `CGameStage` (Core Lifecycle & Round State)
+# Spec đối chiếu C gốc: `CGameStage` + `CNormalGameStrategy` + `CPortraitWnd` + `CGOBomber`
 
-## Behavior summary
-`CGameStage` (`0x0070CBAF` ctor, `0x0070D0FC` dtor, inherits `CSessionStage` -> `CStage`) drives an active gameplay match.
-In `CGameStage::OnUpdate` (`0x0070572A`), it delegates base stage updates to `CStage::OnUpdate` (`0x006A32F1`), then branches on its `CGameClock` (`this[5342]`):
-1. **Intro (`ROUND_INTRO`, `!clock.active` at `0x00705752`):** Runs `OnIntroWait` (`0x007027B0`), sending the client-ready signal once (`this+19576`).
-2. **Active Match (`ROUND_PLAYING` / `ROUND_SUDDEN_DEATH`, `clock.elapsed_ms > 0` at `0x0070578C`):** Runs `OnMatchTick(ticks, total_ticks - ticks + 1)` (`0x0071BF9A`), stepping simulation sub-ticks unless paused (`this+5343`). When remaining time is in `1001..9999 ms` (`0x007057DE..0x00705811`), emits countdown SFX ID `165`.
-3. **Result (`ROUND_RESULT`, `0x00705797`):** Runs `OnMatchEnd` (`0x00704837`).
+Tài liệu đối chiếu 100% từ code C giải dịch (`ca_part1.c` / `ca_part2.c`) cho màn hình trận đấu (`GameStageView`, `GameStageHudView`, `GameResultDlgView`) và nhân vật đặt bóng (`GOBomberView`, `GOBomber`, `MatchController`).
 
-## Class / state (`CGameStage` -> `GameStage` in `Client/sim/game_stage.gd`)
+---
 
-Extends `Stage` (`Client/sim/stage.gd`) with `stage_id = StageEnums.EStageId.STAGE_GAME` (`4`).
+## 1. Bố cục & Node UI của `CGameStage` (`800×600`)
 
-| Offset | Original Field | Type | Default (`0x0070CBAF`) | Godot Property | Evidence |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `this+0x5378` (`this[5342]`) | `m_pMatchClock` | `CGameClock*` | `null` | `match_clock: GameClock` | `0x00705744` |
-| `this+0x537C` (`this[5343]`) | `m_bMatchPaused` | `SecureInt` (`bool`) | `0` | `match_paused: bool` | `0x0071BFF0` |
-| `this+0x55F0` (`this[5500]`) | `m_nMatchTickCount` | `SecureInt` (`int32`) | `0` | `match_tick_count: int` | `0x0071BFB9` |
-| `this+0x4C78` (`+19576`) | `m_bIntroReadySent` | `uint8_t` (`bool`) | `0` | `intro_ready_sent: bool` | `0x007027C1`, `0x007027D3` |
-| *(CGameContext+1962072)* | `m_dwTimeLimitMs` | `uint32_t` | `180000` (from mode) | `time_limit_ms: int` | `0x006E1F46` |
-| *(CGameClock+0x30)* | `m_dwPausedMs` | `uint32_t` | `0` (`match_clock.get_paused_ms()`) | *(delegated to `match_clock.paused_ms`)* | `0x006E1AD0`, `0x006E1F44` |
-| *(logical)* | `m_roundState` | `EGameRoundState` | `ROUND_INTRO` (`0`) | `round_state: int` | `StageEnums.EGameRoundState` |
-| *(logical)* | `m_gameMode` | `EGameMode` | `MODE_NORMAL` (`0`) | `game_mode: int` | `GameplayEnums.EGameMode` |
-| *(logical)* | `m_result` | `EGameResult` | `-1` (unset) | `game_result: int` | `GameplayEnums.EGameResult` |
+| Dòng spec | Node GDScript (`GameStageView`) | Tọa độ / Kích thước gốc | Asset / Sprite gốc | Âm thanh | Bằng chứng C (`ca_part1.c`) |
+| --- | --- | --- | --- | --- | --- |
+| GS-01 | `_stage_bg_sprite` | `(0, 0)` (800×600, `z=-200` sau playfield) | `Game/CAStage`, `Game/CAStage_SuperFighter`, `RPG/CAStage`, `Game/CAStage_M2` | — | `sub_7E9A90 @L828906`, `sub_7E6D57 @L826467` |
+| GS-02 | `_board_root`, `_dynamic_overlay_drawer` | `(20, 40)` (`15×13` ô × `40px` = `600×520`); `_dynamic_overlay_drawer` tại `z=-10` (trên mặt đất `-100`, dưới nhân vật/tường `>=0`) | Tile map `CatalogDB` (`Default`), `MotionBlur/*` | — | `sub_78BB75(20, 40) @L744346, L745021` |
+| GS-03 | `_map_icon_sprite` | `(23, 5)` | `Game/GameStage_ThemeIcon` / `Game/GameStageTheme` / `Game/ModeIcon` | — | `CGameStage::DrawMapTitle sub_70D6BE @L634196-634197`, `sub_6E20D4 @L597483` |
+| GS-04 | `_map_theme_sprite` | `(46, 7)` | `Theme/<map_name>` | — | `sub_70D6BE @L634198-634201` |
+| GS-05 | `_map_title_label` | `(64, 8)` | Text tên bản đồ / chủ đề (nền trong suốt) | — | `sub_70D6BE @L634224` |
+| GS-06 | `_notice_ticker_label` | `(647, 38, 140, 12)` | Dòng thông báo phía trên thanh phải | — | `sub_700F05 @L623441` |
+| GS-07 | `_btn_messenger` (`ID 4003`) | `(764, 5)` (`MODE_CA_PUSH`) | `GlobalUI/BtMessenger` | Hover `Bt_r_Default`, Click `Bt_c_Pop` | `CNormalGameStrategy::CreateCtrl sub_7EA6C9 @L829470-829485` |
+| GS-08 | `_btn_exit` (`ID 4002`) | `(647, 561)` (`MODE_CA_PUSH`) | `Game/BtExit` | Hover `Bt_r_Default`, Click `Bt_c_Out` (sound 16) | `sub_7EA6C9 @L829486-829500` |
+| GS-09 | `_timer_digits[0..3]`, `_timer_colon` | Normal: `(715,77), (729,77), (747,77), (761,77)` (bước 14px); SF: `(691,62), (711,62), (731,62), (739,62), (759,62)` | `Game/Timer` (frame `0..9`, colon `10`) | `SOUND_HURRY_UP` khi còn 30s / 10s | `sub_7E979D @L828800-828811`, `sub_7E8FC9 @L828399` |
+| GS-10 | `_portrait_slots[0..7]` (`holder`, `static`, `adjust`, `heart`, `hand`, `dead`, `nick`) | 8 ô cột phải `(661, 103 + i*43)` (`i=0..7`); nạp qua `custom_state_name="Portrait"` giữ nguyên `offset` tương đối giữa `LayerStatic` & `LayerAdjust` trong khung hợp nhất `38×38` neo đáy `y+40`; nickname `(x+44, y+21)`; heart `(x-1, y-1)`; dead `(x-5, y-3)` | `Character/Cxx-Portrait_ALayerStatic` + `LayerAdjust` (shader HLS màu đội), `Etc/PortraitHand`, `Game/HeartMark`, `Game/PortraitDead` | — | `sub_7E979D @L828851-828866`, `CPortraitWnd sub_7382DE @L669867`, `sub_7383B0 @L669954-669997`, `sub_738630 @L670071`, `sub_7386C0 @L670105` |
+| GS-11 | `_active_box_bg`, `_active_slot_frames`, `_active_slot_icons`, `_active_key_bgs`, `_active_key_labels`, `_active_count_x`, `_active_count_digits` | Box nền `(648, 468)`; `UserItemBox00` & `UserItemKey` chỉ hiện khi đang cầm item: 1P `(662, 481)` frame 0, 2P `(653, 480)` frame 1 & `(719, 480)` frame 2, key `(box+48, box+48)` frame 3 + label; icon 1P `(674, 548)` / 2P `(667, 549)` & `(731, 549)`; `Game/ItemCount` ký tự `x` frame `12` tại `(729, 520)` / `(667, 536)` / `(732, 536)` + 2 chữ số tại `x+12` bước `14px` | `Game/ItemBox00`, `Game/ItemBox01`, `Game/UserItemBox00`, `Game/UserItemKey`, `Game/ItemCount` (frame `0..9`, `12='x'`) | — | `sub_7E979D @L828812-828818, L828875-828894`, `sub_7EAAA1 @L829624-829708`, `L830025-830097` |
+| GS-12 | `_quick_slots_p1[0..5]`, `_quick_slots_p2[0..5]` | 6 ô phím `1~6` bước `40px`: 1P `(243 + i*40, 568)`; 2P P1 `(68 + i*40, 568)`, P2 `(368 + i*40, 568)`; icon `25×25` tâm `(kx+16.5, 578.5)`, mờ `alpha=0.5` & đổi frame tắt khi không dùng được (VD kim khi chưa bị nhốt); số lượng `(kx+20, 572)` màu vàng `(255,196,0)` viền xanh `(0,60,137)` | `Game/GameStageItemKey` (P1 bật `3..8`, tắt `15..20`; P2 bật `9..14`, tắt `21..26`), icon item từ `ActiveItemMan` (`code`/`charges`/`template`) | Hover `Bt_r_Default`, Click `Bt_p_Default` | `sub_7E979D @L828819-828850`, `sub_7EAE1D @L829831-829908` |
+| GS-13 | `_chat_log_label` | `(25, 463, 442, 66)` (nền trong suốt, ẩn khi rỗng) | Text chat trong trận | — | `sub_700F05 @L623440` |
+| GS-14 | `_event_banner_sprite`, `_ui_fx_overlay` | Tâm bàn cờ `(320, 280)`; `_ui_fx_overlay` chỉ vẽ sprite & text (gỡ bỏ `draw_rect`/`draw_circle`/`draw_arc` và `_battle_fx_view` giả lập) | `Game/Start`, `Game/HurryUp`, `Game/Win`, `Game/Lose`, `Game/Draw`, `Game/Perfect` | `SOUND_GAME_START_0`, `SOUND_HURRY_UP`, `SOUND_WIN`, `SOUND_LOSE`, `SOUND_DRAW` (từ `MatchController` & timer) | `CGameStage` glyph banners (`GOStartGlyph`..`GODrawGlyph`) |
+| GS-15 | `_result_dlg_view` (`GameResultDlgView`) | `(120, 76, 560, 444)` (gỡ bỏ toàn bộ `_result_panel` giả lập trùng lặp & gỡ bỏ `PanelContainer` fallback) | `Game/RewResultDlg01_1p`, `AIBattle/Dlg_Result_Back`, `Antarctic/Result_back`, `Game/SF_ResultImg`, `Game/BT_RewFinish_1P`, `Game/BT_RewChallenge` | Hover `Bt_r_Default`, Click `Bt_c_Out` / `Bt_p_Default` | `CGameResultRewardDlg @L620617-621058` |
+| GS-16 | `_rpg_skill_bar` (`RpgSkillBarView`) | `(24, 494, 430, 68)` (chỉ hiện ở RPG/Monster/Snowball; gỡ bỏ `PanelContainer` & `make_box` giả lập) | `RPG/SkillTable`, `RPG/SnowBallSkillTable`, `RPG/ZzolmanSkillTable`, `RPG/RPG_SkillEffect_*` | Hover `Bt_r_Default`, Click `Bt_p_Default` | `CSkillTable / CRpgSkill` |
 
-## Formulas and constants (with addresses)
-1. **Remaining Match Time (`0x006E1F27`):**
-   ```c
-   uint32_t v2 = sub_6E19F6(clock);      // match_clock.get_elapsed_ms()
-   uint32_t elapsed = v2 - sub_6E1AD0(clock); // - match_clock.get_paused_ms() (u32)
-   if (elapsed > time_limit_ms)
-       elapsed = time_limit_ms;          // 0x006E1F4E..50
-   return time_limit_ms - elapsed;       // 0x006E1F52
-   ```
-2. **Last-10-Seconds Countdown SFX Trigger (`0x007057DE..0x00705811`):**
-   ```c
-   uint32_t rem = get_remaining_match_ms();
-   if ((uint32_t)(rem - 1001u) <= 0x2326u) { // 1001 <= rem <= 9999 ms
-       emit_sound(165); // sub_6734D5(dword_E6083C, 165, 1, 0)
-   }
-   ```
-3. **Sub-Tick Simulation Loop (`0x0071BF9A`):**
-   - `start_tick = total_ticks - ticks + 1` (`0x007057C5`).
-   - Increments `match_tick_count += 1` (`0x0071BFB9`).
-   - Loops `i = 0 .. ticks - 1`: runs tick step; breaks early if `match_paused` (`0x0071BFF0`).
+---
 
-## Flow / state machine
-- **Init:** `GameStage.new()` sets `stage_id = STAGE_GAME` (`4`), `round_state = ROUND_INTRO` (`0`), `time_limit_ms = 180000`, `match_paused = false`, `intro_ready_sent = false`, `match_tick_count = 0`.
-- **Intro (`ROUND_INTRO`):** `on_update` marks `intro_ready_sent = true` (`0x007027D3`).
-- **Start Match (`start_match(duration_ms, rtt_ms)`):** Starts `match_clock` (`ROUND_PLAYING = 1`).
-- **Sudden Death (`enter_sudden_death()`):** Transitions `round_state = ROUND_SUDDEN_DEATH` (`2`).
-- **Playing (`ROUND_PLAYING` / `ROUND_SUDDEN_DEATH`):** `on_update` runs `on_match_tick(ticks, start_tick)` and emits SFX `165` when `1001 <= remaining_ms <= 9999`. When `remaining_ms == 0` (or explicit `finish_match(result)`), transitions to `ROUND_RESULT` (`3`).
-- **Leave (`on_leave` `0x00718C5A`):** Calls `Stage.on_leave()` and clears active match flags.
+## 2. Thứ tự vẽ, Màu đội & Vòng đời của `CGOBomber` (`GOBomberView` + `MatchController`)
 
-## Enum mappings
-- `EStageId`: `StageEnums.EStageId.STAGE_GAME` (`4`)
-- `EGameRoundState`: `StageEnums.EGameRoundState` (`ROUND_INTRO=0`, `ROUND_PLAYING=1`, `ROUND_SUDDEN_DEATH=2`, `ROUND_RESULT=3`)
-- `EGameMode`: `GameplayEnums.EGameMode` (`MODE_NORMAL=0`, ...)
-- `EGameResult`: `GameplayEnums.EGameResult` (`RESULT_WIN=0`, `RESULT_LOSE=1`, `RESULT_DRAW=2`)
-- `ESoundId`: countdown SFX ID `165` emitted as raw int / `ESoundId` event (`AssetEnums.ESoundId` only has 143 entries `0..142`; `165` is a higher `SoundTable` ID).
-
-## Test vectors (source: code-evidence)
-1. **Default Constructor:**
-   - `GameStage.new()` -> `stage_id == 4`, `round_state == ROUND_INTRO` (`0`), `match_tick_count == 0`, `match_paused == false`.
-2. **Intro Ready Flag (`0x00705752`, `0x007027D3`):**
-   - `stage.on_enter(1000)` -> `round_state == ROUND_INTRO`, `intro_ready_sent == false`.
-   - `stage.on_update(1, 1, 1030)` -> `intro_ready_sent == true`, `match_tick_count == 0`.
-3. **Active Match & Countdown SFX (`0x0070578C`, `0x007057DE`, `0x006E1F27`):**
-   - `time_limit_ms = 15000`, `start_match(15000, 0)` at `t = 1000` -> `round_state == ROUND_PLAYING`.
-   - At `t = 6000` (`elapsed = 5000`, `remaining = 10000`): `get_remaining_match_ms() == 10000`, no SFX `165` (`10000 - 1001 = 8999 > 8998`).
-   - At `t = 6001` (`elapsed = 5001`, `remaining = 9999`): `get_remaining_match_ms() == 9999`, emits SFX `165` (`9999 - 1001 = 8998 <= 0x2326`).
-   - At `t = 16000` (`elapsed = 15000`, `remaining = 0`): `get_remaining_match_ms() == 0`, transitions to `ROUND_RESULT` (`3`).
-4. **Pause Guard (`0x0071BFF0`):**
-   - `match_paused = true`, `on_update(3, 10, t)` -> `match_tick_count` increments by 1 per `on_update` (`0x0071BFB9`), but sub-tick simulation callbacks execute `0` times.
-
-## Functions covered (address list)
-- `0x0070CBAF` `CGameStage::CGameStage` (ctor)
-- `0x0070D0FC` `CGameStage::~CGameStage` (dtor)
-- `0x0071B519` / `0x0071A9EC` `CGameStage::OnEnter` (`vftable+0xB0`)
-- `0x0070572A` `CGameStage::OnUpdate` (`vftable+0xB8`)
-- `0x0071BF9A` `CGameStage::OnMatchTick` (`vftable+0x27C`)
-- `0x007027B0` `CGameStage::OnIntroWait` (`vftable+0x284`)
-- `0x00704837` `CGameStage::OnMatchEnd`
-- `0x00718C5A` `CGameStage::OnLeave` (`vftable+0xC0`)
-- `0x0070147B` `CGameStage::OnPacket` (`vftable+0xC4`)
-- `0x00704EA8` / `0x006E1F27` `GetRemainingMatchTimeMs`
-- `0x006E1AB7` `CGameClock::IsActive`, `0x006E19F6` `CGameClock::GetElapsedMs`, `0x006E1AD0` `CGameClock::GetPausedMs`
-
-- `0x0070151D` `CGameStage::StepScreenShake` (`this[5498]` ticks, `this[5499]` amplitude, 8-step pattern `(ticks / 3) & 7`)
-- `0x00701646` `CGameStage::StepMap` -> `CMap::Step` (`0x006E96DC`)
-
-## UNKNOWN
-1. *(Resolved for `sub_70151D`)* `0x0070151D` is the **camera screen-shake stepper** (`shake_ticks` at `this[5498]`, amplitude at `this[5499]`, cycles 8 offsets every 3 ticks `(ticks / 3) & 7`, resets to `(0, 0)` at `0`). `ROUND_SUDDEN_DEATH` (Hurry-Up) is driven by `CMap` (`0x006E96DC`) / server packet (`0x0070147B`), so `GameStage` exposes `enter_sudden_death()` for `Map`/`Network` callers. `0x0070271C` (`SyncMatchClockWithServer`) drives `CGameClock` `Freeze`/`Unfreeze`/`AdvanceStartMs` when client-server drift `>= 800 ms` (`0x320`).
-2. Entity/map update details inside `sub_718CF3` (`CGOBomber`), `sub_70B57D` (`CGOBomb`), `sub_708BF6` (`CGOTile`) — deferred to **M1** (`CGOTile`), **M3** (`CGOBomber`), and **M4** (`CGOBomb`).
+| Dòng spec | Thành phần (`GOBomberView` / `MatchController`) | Quy tắc đối chiếu C gốc | Bằng chứng C (`ca_part1.c` / `ca_part2.c`) |
+| --- | --- | --- | --- |
+| BM-01 | Thứ tự vẽ nguyên tử (tất cả child `z_index = 0`, `self.texture = null`) | Trình tự cây con từ dưới lên trên: `_shadow_sprite` -> `_ship_back_sprite` -> `_back_deco_*` -> `_avatar_static_sprites[0..12]` & `_avatar_adjust_sprites[0..12]` -> `_bubble_sprite` -> `_shield_sprite` -> `_curse_sprite` -> `_attached_fx_holder` -> `_front_deco_*` -> `_overhead_icon_sprite` -> `_mode_overlay_sprite` -> `_boss_gauge_sprite` -> `_overhead_indicator_sprite` -> `_id_tag_label` -> `_chat_balloon_sprite` / `_chat_label`. Chấm dứt hoàn toàn lỗi lệch Z toàn cục giữa 2 nhân vật/tường gần nhau. | `CGOBomber::Draw sub_5A700B @L349810-350080`, `CGOGameBomber::Draw sub_5AFA39 @L357495-357518` |
+| BM-02 | Đổi màu đội `LayerAdjust` bằng shader HLS (`get_team_adjust_material` + `team_color_allowed` + `should_apply_team_color`) | `LayerStatic` giữ `Color.WHITE` (`material = null`); `LayerAdjust` (và `CharDecoAdj`) đổi Hue trong không gian HLS và nhân đúng `v_modulate` từ `vertex()` (tránh nhân đè `COLOR` gốc làm đen mũ/áo); tôn trọng cờ `team_color_allowed` từ `GOAvatar` và tắt ở `TEAM_NONE`, `Die`, `Faint`, `Ghost`, `Hedgehog`, `Flash`. | `sub_8D5617 @ca_part2.c:118353`, `sub_A32B90 CWriteRLEModifyHLS @ca_part2.c:416337`, `CGOTAvatar::ShouldApplyTeamColor sub_5C9FF4 @L380194-380262` |
+| BM-03 | Thú cưỡi `GOShip` vẽ sau thân người cưỡi & chạy anim đúng 1 lần/tick | `_ship_back_sprite` vẽ trước 13 slot avatar trong `GOBomberView`, không spawn trùng `_ship_views` đè lên người; `MatchController` đồng bộ `ship.state = facing` còn `GOBomber.step_anim()` chịu trách nhiệm bước anim 1 lần/tick (không gọi lặp 2×). | `CGOBomber::Draw sub_5A700B @L349958-349993`, `CGOBomber::DrawShip sub_59923A @L339701-339715` |
+| BM-04 | Bong bóng nhốt (`GOBubble`) hợp nhất 1 lớp duy nhất | `GameStageView` truyền `bound_bubble` vào `GOBomberView` thay vì tạo `_bubble_views` thứ hai vẽ đè đôi; dùng đúng `Bomb/Bubble` state `0=Lock / 1=ExpLive / 2=ExpKill`. | `CGOBomber::Draw sub_5A700B`, `CGOBubble @0x00574370` |
+| BM-05 | Bò chậm khi bị nhốt bóng nước (`is_trapped`) | Khi `b.is_trapped`, nhân vật giữ state `STATE_LOCKED_IN (25)` và vẫn bò chậm `1px` mỗi 2 tick theo phím điều hướng (`move_in_direction(dir, 1)`), vẫn flush âm thanh, không đặt bóng/nhặt đồ. | `CGOBomber::StepAnim sub_5A6244 @L349455-349477`, `sub_59D894 @L343247-343313` |
+| BM-06 | Kết thúc hoạt ảnh chết (`STATE_DIE`) không lặp vô hạn | Khi chết (`_kill_bomber` / pop bóng), đặt `do_not_repeat_flag = 1`; khi `step_anim() == GameObject.ANIM_FINISHED` (`3`) hoặc fallback hết ticks thì `set_valid(false)` ẩn xác gọn gàng. | `CGOBomber::StepAnim sub_5A6244`, `CGameObject::StepAnim` |
+| BM-07 | Mũi tên định vị `Game/MyMark` / `Player01` / `Player02` cho cả 1P & 2P + `GOIdTag` | `MatchController._spawn_bombers()` kích hoạt `set_overhead_indicator_state` cho P1 ở cả chế độ 1P và 2P; `GameStageView` bind `gb.overhead_indicator` vào `CatalogDB`; `GOGameBomber.step_anim()` tự tắt khi `step_anim() == 2/3` hoặc hết TTL dự phòng; fallback `Game/Player01`/`02` căn gọn trên đầu không bị bay cao `-170px`. | `sub_5AEE4F @L356835-356859`, `sub_5B1472 @L358775`, `sub_70058C @L622713-622726`, `CGOIdTag @0x009040EB` |
+| BM-08 | Bóng nước (`GOBombView`) chỉ dùng sprite gốc (`Bomb/*`, `Shadow/Shadow`) | Xóa bỏ toàn bộ `_deco_drawer` vẽ hình học giả lập (`draw_circle`, `draw_arc`, `draw_colored_polygon`, `draw_rect`); nếu thiếu sprite trang trí thì fallback về `Bomb/Normal` gốc. | `CGOBomb::Draw`, `Shadow/Shadow @0x00C16888` |

@@ -152,9 +152,13 @@ func _draw() -> void:
 
 		match kind:
 			EFxKind.FX_RING_BURST, EFxKind.FX_SNOW_BURST:
-				var rad: float = float(fx.get("radius", 40.0)) * (0.3 + t * 0.9)
-				draw_arc(pos, rad, 0.0, TAU, 28, col, 3.0 * (1.0 - t * 0.5))
-				draw_circle(pos, rad * 0.25, Color(col.r, col.g, col.b, col.a * 0.4))
+				var ring_res: CAImageResource = fx.get("sprite", null) as CAImageResource
+				if ring_res != null and ring_res.is_valid():
+					var rfc: int = maxi(1, ring_res.get_frame_count())
+					var rfidx: int = clampi(int(t * float(rfc)), 0, rfc - 1)
+					var rtex: Texture2D = ring_res.get_frame_texture(rfidx)
+					if rtex != null:
+						draw_texture(rtex, pos - rtex.get_size() * 0.5, Color(1.0, 1.0, 1.0, alpha))
 			EFxKind.FX_SPRITE:
 				var res: CAImageResource = fx.get("sprite", null) as CAImageResource
 				if res != null and res.is_valid():
@@ -166,9 +170,6 @@ func _draw() -> void:
 						draw_texture(tex, pos - sz * 0.5, Color(1.0, 1.0, 1.0, alpha))
 			EFxKind.FX_BANNER:
 				if font != null and not txt.is_empty():
-					var box := Rect2(Vector2(180.0, pos.y - 26.0), Vector2(440.0, 52.0))
-					draw_rect(box, Color(0.06, 0.16, 0.38, 0.82 * alpha), true)
-					draw_rect(box, col, false, 2.5)
 					draw_string_outline(font, Vector2(180.0, pos.y + 9.0), txt, HORIZONTAL_ALIGNMENT_CENTER, 440.0, fsize, 4, Color(0.05, 0.08, 0.16, alpha))
 					draw_string(font, Vector2(180.0, pos.y + 9.0), txt, HORIZONTAL_ALIGNMENT_CENTER, 440.0, fsize, col)
 			_:

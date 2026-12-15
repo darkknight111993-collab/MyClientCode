@@ -4,6 +4,7 @@ class_name GOGameBomber
 extends GOBomber
 
 var overhead_indicator: GameObject = null
+var overhead_ttl_ticks: int = 0
 var game_state_flags: int = 0
 var render_ready: bool = false
 var hide_bomber: bool = false
@@ -16,6 +17,7 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	overhead_indicator = GameObject.new()
 	overhead_indicator.bind_template("Game/MyMark", -1, [])
 	overhead_indicator.set_valid(false)
+	overhead_ttl_ticks = 0
 	game_state_flags = 0
 	render_ready = false
 	hide_bomber = false
@@ -32,6 +34,7 @@ func set_overhead_indicator_state(variant_flag: int, is_headless: bool = false) 
 	else:
 		overhead_indicator.set_pos(-55, -160)
 		overhead_indicator.set_state_and_reset(1)
+	overhead_ttl_ticks = 90
 	overhead_indicator.set_valid(true)
 
 
@@ -42,8 +45,14 @@ func step_anim() -> int:
 	if is_snapping and not is_normal_alive():
 		is_snapping = false
 	if overhead_indicator != null and overhead_indicator.is_valid:
-		if overhead_indicator.step_anim() == 2:
+		var oi_res: int = overhead_indicator.step_anim()
+		if oi_res == 2 or oi_res == GameObject.ANIM_FINISHED:
 			overhead_indicator.set_valid(false)
+			overhead_ttl_ticks = 0
+		elif overhead_indicator._template_states.is_empty():
+			overhead_ttl_ticks -= 1
+			if overhead_ttl_ticks <= 0:
+				overhead_indicator.set_valid(false)
 	if guide_ctrl != null:
 		if guide_ctrl.has_method("get_guide_pos"):
 			var pt: Variant = guide_ctrl.call("get_guide_pos", pos_x + 20, pos_y - 15)

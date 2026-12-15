@@ -50,12 +50,16 @@ func _init(
 
 func _build_arrows() -> void:
 	_btn_dec = CACtrlButton.new(control_id + 1, Vector2.ZERO)
+	_btn_dec.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_btn_dec.click_sound_wave = "Bt_c_Pop"
+	_btn_dec.hover_sound_wave = "Bt_r_Default"
 	_btn_dec.pressed.connect(func() -> void: scroll_by(-step_size))
 	add_child(_btn_dec)
 
 	_btn_inc = CACtrlButton.new(control_id + 2, Vector2.ZERO)
+	_btn_inc.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_btn_inc.click_sound_wave = "Bt_c_Pop"
+	_btn_inc.hover_sound_wave = "Bt_r_Default"
 	_btn_inc.pressed.connect(func() -> void: scroll_by(step_size))
 	add_child(_btn_inc)
 

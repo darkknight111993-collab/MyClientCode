@@ -227,7 +227,9 @@ func _build_buttons() -> void:
 		var cid: int = int(spec["id"])
 		var bpos := Vector2(float(spec["x"]), float(spec["y"]))
 		var btn := CACtrlButton.new(cid, bpos)
+		btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 		btn.click_sound_wave = str(spec["sound"])
+		btn.hover_sound_wave = "Bt_r_Default"
 		btn.tooltip_text = str(spec["tooltip"])
 		var fsize: Vector2 = spec["fallback_size"] as Vector2
 		btn.bind_sprite(

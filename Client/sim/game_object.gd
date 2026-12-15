@@ -5,6 +5,7 @@ extends RefCounted
 
 const INTERP_SNAP_SENTINEL: int = -2147483648 # 0x80000000
 const TICK_MS: int = 30
+const ANIM_FINISHED: int = 3 # step_anim() return value when do_not_repeat_flag != 0 reaches end of state
 
 var do_not_repeat_flag: int = 0
 var is_valid: bool = false

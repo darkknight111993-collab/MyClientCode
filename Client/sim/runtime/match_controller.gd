@@ -464,8 +464,11 @@ func _spawn_bombers(bot_count: int) -> void:
 		else:
 			b.set_char_id_and_avatar((ctx.selected_character_id + slot) % CHAR_TEMPLATES.size(), b.team_color)
 		b.bind_template(CharacterCatalog.get_template_name(b.char_id), -1, [])
-		if is_2p and (slot == 0 or slot == 1) and b is GOGameBomber:
-			(b as GOGameBomber).set_overhead_indicator_state(0 if slot == 0 else 1, false)
+		if b is GOGameBomber:
+			if is_2p and (slot == 0 or slot == 1):
+				(b as GOGameBomber).set_overhead_indicator_state(0 if slot == 0 else 1, false)
+			elif not is_2p and slot == 0:
+				(b as GOGameBomber).set_overhead_indicator_state(0, false)
 		var cstats: Dictionary = _get_char_base_stats(b.char_id)
 		if is_ai_battle_enemy and b.char_id >= CharacterCatalog.CHAR_N01 and b.char_id <= CharacterCatalog.CHAR_C15_EVENT:
 			cstats = AIBattleUtil.apply_ai_battle_stat_override(cstats, b.char_id, clampi(ctx.ai_battle_tier - 1, 0, 6))
@@ -771,19 +774,34 @@ func step_tick() -> void:
 			b.is_ice_sliding = false
 			st["ice_last_dir"] = -1
 			b.move_input_dir = -1
-			b.step_anim()
+			if b.is_valid:
+				if b.state != GOBomber.STATE_DIE:
+					b.set_state_and_reset(GOBomber.STATE_DIE)
+				b.do_not_repeat_flag = 1
+				var die_res: int = b.step_anim()
+				var die_ticks: int = int(st.get("dead_ticks", 0)) + 1
+				st["dead_ticks"] = die_ticks
+				if die_res == GameObject.ANIM_FINISHED or (b._template_states.is_empty() and die_ticks >= 36):
+					b.set_valid(false)
 			continue
 
 		if b.is_trapped:
 			b.is_ice_sliding = false
 			st["ice_last_dir"] = -1
+			var trap_move_dir: int = b.move_input_dir
 			b.move_input_dir = -1
 			var rem: int = int(st["trap_timer"]) - 1
 			st["trap_timer"] = rem
 			if rem <= 0:
 				_kill_bomber(i)
 			else:
+				if b.state != GOBomber.STATE_LOCKED_IN:
+					b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
 				b.step_anim()
+				# Authentic Crazy Arcade trapped slow crawl in water bubble (1px every 2 ticks)
+				if trap_move_dir >= 0 and (sim_tick_index % 2 == 0):
+					b.move_in_direction(trap_move_dir, 1)
+				_flush_bomber_sounds(b)
 			continue
 
 		_prepare_special_floor_movement(i)
@@ -1069,14 +1087,15 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 			b.set_state_and_reset(slide_state)
 		return
 
-	# 3. Mounted on Rideable Ship (states 4..7 Ride, 8..11 Stop Ride) — also drives GOShip.step_anim().
+	# 3. Mounted on Rideable Ship (states 4..7 Ride, 8..11 Stop Ride) — drives GOShip direction & animation every tick.
 	if b.is_mounted_ship:
 		b.idle_ticks = 0
 		var rstate: int = (GOBomber.STATE_RIDE_BASE + facing) if b.move_input_dir >= 0 else (GOBomber.STATE_STOP_RIDE_BASE + facing)
 		if b.state != rstate:
 			b.set_state_and_reset(rstate)
-			if b.ship != null and b.ship.is_valid:
-				b.ship.step_anim()
+		if b.ship != null and b.ship.is_valid:
+			if b.ship.state != facing:
+				b.ship.set_state_and_reset(facing)
 		return
 
 	# 4. On-foot Walk (20..23), Stop (12..15), or Idle Blink (0) after standing facing Down.
@@ -1749,6 +1768,8 @@ func _check_trap_overlaps() -> void:
 			elif res == 2:
 				other.action_state_ticks = 0
 				other.set_state_and_reset(GOBomber.STATE_DIE) # 01 = Die
+				other.do_not_repeat_flag = 1
+				bomber_stats[j]["dead_ticks"] = 0
 				if bubbles.has(j):
 					(bubbles[j] as GOBubble).pop()
 					bubbles.erase(j)
@@ -1776,6 +1797,8 @@ func _kill_bomber(slot: int) -> void:
 	b.is_dead = true
 	b.action_state_ticks = 0
 	b.set_state_and_reset(GOBomber.STATE_DIE) # 01 = Die
+	b.do_not_repeat_flag = 1
+	bomber_stats[slot]["dead_ticks"] = 0
 	if bubbles.has(slot):
 		(bubbles[slot] as GOBubble).pop()
 		bubbles.erase(slot)

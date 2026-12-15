@@ -27,6 +27,7 @@ var items_per_page: int = 8
 var page_group: int = 0
 var page_group_size: int = DEFAULT_GROUP_SIZE
 var num_y_offset: float = 3.0
+var no_fallback_draw: bool = false
 
 var compact_unit_label: String = ""
 var compact_btn_size: Vector2 = Vector2(88.0, 26.0)
@@ -75,6 +76,17 @@ func _init(
 	_build_inner()
 
 
+func set_no_fallback_draw(flag: bool) -> void:
+	no_fallback_draw = flag
+	if _btn_left != null:
+		_btn_left.no_fallback_draw = flag
+	if _btn_right != null:
+		_btn_right.no_fallback_draw = flag
+	for p_btn: CACtrlButton in _num_btns:
+		p_btn.no_fallback_draw = flag
+	_refresh_visuals()
+
+
 func _build_inner() -> void:
 	for ch: Node in get_children():
 		ch.queue_free()
@@ -88,7 +100,10 @@ func _build_inner() -> void:
 
 	if mode == EPaginatorMode.MODE_NUMBERED_5:
 		_btn_left = CACtrlButton.new(control_id + 1, Vector2(0.0, 0.0))
+		_btn_left.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
+		_btn_left.no_fallback_draw = no_fallback_draw
 		_btn_left.click_sound_wave = "Bt_c_Pop"
+		_btn_left.hover_sound_wave = "Bt_r_Default"
 		_btn_left.bind_sprite(null, [], Vector2(0.0, 0.0), "◀", Vector2(26.0, 24.0), "blue", true)
 		_btn_left.pressed.connect(func() -> void: shift_group(-page_group_size, true))
 		add_child(_btn_left)
@@ -97,7 +112,11 @@ func _build_inner() -> void:
 			var px: float = 31.0 + 30.0 * float(pi)
 			var py: float = num_y_offset
 			var p_btn := CACtrlButton.new(control_id + 10 + pi, Vector2(px, py))
+			# C++ ca_part2.c:11825 (v48 |= 0x40u) -> radio/tab style (selected = frame 3, hover = 4..N-1)
+			p_btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+			p_btn.no_fallback_draw = no_fallback_draw
 			p_btn.click_sound_wave = "Bt_c_Pop"
+			p_btn.hover_sound_wave = "Bt_r_Default"
 			var p_cap: int = pi
 			p_btn.pressed.connect(func() -> void: go_to_page(page_group + p_cap, true))
 			add_child(p_btn)
@@ -118,7 +137,10 @@ func _build_inner() -> void:
 			_num_lbls.append(p_lbl)
 
 		_btn_right = CACtrlButton.new(control_id + 2, Vector2(186.0, 0.0))
+		_btn_right.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
+		_btn_right.no_fallback_draw = no_fallback_draw
 		_btn_right.click_sound_wave = "Bt_c_Pop"
+		_btn_right.hover_sound_wave = "Bt_r_Default"
 		_btn_right.bind_sprite(null, [], Vector2(186.0, 0.0), "▶", Vector2(26.0, 24.0), "blue", true)
 		_btn_right.pressed.connect(func() -> void: shift_group(page_group_size, true))
 		add_child(_btn_right)
@@ -240,6 +262,8 @@ func set_page_state(p_current_page: int, p_total_pages: int) -> int:
 
 func go_to_page(page_idx: int, emit_sig: bool = true) -> void:
 	var target: int = clampi(page_idx, 0, maxi(0, total_pages - 1))
+	if mode == EPaginatorMode.MODE_NUMBERED_5 and target == current_page and emit_sig:
+		return
 	current_page = target
 	var max_group: int = maxi(0, floori(float(total_pages - 1) / float(page_group_size)) * page_group_size)
 	page_group = clampi(floori(float(current_page) / float(page_group_size)) * page_group_size, 0, max_group)
@@ -269,9 +293,9 @@ func reset_to_first(emit_sig: bool = false) -> void:
 func _refresh_visuals() -> void:
 	if mode == EPaginatorMode.MODE_NUMBERED_5:
 		if _btn_left != null:
-			_btn_left.disabled = (page_group <= 0)
+			_btn_left.enable_btn(page_group > 0)
 		if _btn_right != null:
-			_btn_right.disabled = ((page_group + page_group_size) >= total_pages)
+			_btn_right.enable_btn((page_group + page_group_size) < total_pages)
 
 		var has_digit_sprites: bool = _spr_digit_bg != null and _spr_digit_bg.is_valid() and _spr_digit_bg.get_frame_count() >= 10
 		for pi: int in range(_num_btns.size()):
@@ -287,15 +311,11 @@ func _refresh_visuals() -> void:
 
 			var px: float = 31.0 + 30.0 * float(pi)
 			var py: float = num_y_offset
+			p_btn.no_fallback_draw = no_fallback_draw
 			p_btn.bind_sprite(img_lib, _num_cands, Vector2(px, py), "", Vector2(24.0, 22.0), "gold" if is_cur else "blue", true)
-			if p_btn.has_orig_sprite and _spr_num_btn != null and _spr_num_btn.is_valid():
-				if is_cur:
-					var fidx: int = mini(4, _spr_num_btn.get_frame_count() - 1)
-					var ftex: Texture2D = _spr_num_btn.get_frame_texture(fidx)
-					if ftex != null:
-						var sb := CACtrlButton._make_tex_sb(ftex)
-						p_btn.add_theme_stylebox_override("normal", sb)
-						p_btn.add_theme_stylebox_override("hover", sb)
+			# C++ sub_A7A0CC(4) + sub_A7A804 (0x40 flag): Selected = frame 3, Hover = 4..N-1, Idle = 0
+			p_btn.set_selected(is_cur)
+			if p_btn.has_orig_sprite:
 				p_lbl.position = Vector2(p_btn.position.x, p_btn.position.y)
 				p_lbl.size = p_btn.size
 			else:
@@ -345,16 +365,17 @@ class _DigitOverlay:
 			var page_num: int = _owner_pag.page_group + pi + 1
 			var is_cur_p: bool = (_owner_pag.page_group + pi) == _owner_pag.current_page
 			if nu_spr.get_frame_count() >= 10:
+				# Mirrors CCtrlButtonWithNumber (ca_part2.c:11836-11842, sub_A7B0DE):
+				# base offset (+8, +3), digit cell 12x10
 				var num_str: String = str(page_num)
-				var total_w: float = float(num_str.length()) * 10.0
-				var cur_x: float = p_btn.position.x + (p_btn.size.x - total_w) * 0.5
-				var cur_y: float = p_btn.position.y + (p_btn.size.y - 10.0) * 0.5
-				var d_tint: Color = Color(1.0, 0.96, 0.45, 1.0) if is_cur_p else Color(1.0, 1.0, 1.0, 0.95)
+				var base_x: float = p_btn.position.x + (8.0 if num_str.length() == 1 else 2.0)
+				var base_y: float = p_btn.position.y + 3.0
 				for di: int in range(num_str.length()):
 					var digit: int = int(num_str.substr(di, 1))
-					var dtex: Texture2D = nu_spr.get_frame_texture(clampi(digit, 0, nu_spr.get_frame_count() - 1))
+					var f_dig: int = clampi(digit, 0, nu_spr.get_frame_count() - 1)
+					var dtex: Texture2D = nu_spr.get_frame_texture(f_dig)
 					if dtex != null:
-						draw_texture(dtex, Vector2(cur_x + 10.0 * float(di), cur_y), d_tint)
+						draw_texture(dtex, Vector2(base_x + 12.0 * float(di), base_y) + nu_spr.get_frame_offset(f_dig))
 			else:
 				var bg_f: int = 1 if (is_cur_p and nu_spr.get_frame_count() > 1) else 0
 				var ntex: Texture2D = nu_spr.get_frame_texture(bg_f)

@@ -149,17 +149,22 @@ func _resolve_sprite_frame() -> int:
 	if sprite_res == null or not sprite_res.is_valid():
 		return 0
 	var count: int = sprite_res.get_frame_count()
-	if count >= 5:
-		# CA CUICheckBox convention (sub_A7A0C5/sub_A7A0CC):
-		#   0..3 = Unchecked (normal, hover, pressed, disabled)
-		#   4..7 = Checked   (normal, hover, pressed, disabled)
+	if count >= 8:
+		# 8-frame CA CheckBox sheet: 0..3 unchecked (idle, pressed/hover, disabled, hover), 4..7 checked
 		var base: int = 4 if checked else 0
-		var sub: int = 0
 		if not enabled:
-			sub = 3
-		elif _hovered:
-			sub = 1
-		return mini(base + sub, count - 1)
+			return mini(base + 2, count - 1)
+		if _hovered:
+			return mini(base + 3, count - 1)
+		return base
+	if count >= 4:
+		# Authentic C++ CCtrlButton 0x10 CheckBox (ca_part2.c: sub_A7A804 L476656-476687):
+		#   0=Unchecked Idle, 1=Unchecked Active/Hover, 2=Checked Idle, 3=Checked Active/Hover, 4=Disabled
+		if not enabled and count >= 5:
+			return 4
+		if checked:
+			return 3 if _hovered else 2
+		return 1 if _hovered else 0
 	if count >= 2:
 		return 1 if checked else 0
 	return 0
@@ -172,10 +177,12 @@ func _draw() -> void:
 	if sprite_res != null and sprite_res.is_valid():
 		var fidx: int = _resolve_sprite_frame()
 		var tex: Texture2D = sprite_res.get_frame_texture(fidx)
+		if tex == null:
+			tex = sprite_res.get_frame_texture(0)
 		if tex != null:
 			var tsz: Vector2 = tex.get_size()
 			var off: Vector2 = sprite_res.get_frame_offset(fidx)
-			draw_texture_rect(tex, Rect2(Vector2(off.x, (size.y - tsz.y) * 0.5 + off.y), tsz), false)
+			draw_texture(tex, off)
 			box_sz = tsz.x
 			drawn_sprite = true
 
@@ -195,18 +202,12 @@ func _draw() -> void:
 				draw_line(br.position + Vector2(7.0, 12.0), br.position + Vector2(13.0, 4.0), Color(0.08, 0.56, 0.16), 2.4)
 
 	var font: Font = ThemeDB.fallback_font
-	if font != null:
-		if not drawn_sprite and no_fallback_draw:
-			var mark: String = ("(•)" if checked else "( )") if toggle_mode == EToggleMode.MODE_RADIO else ("[x]" if checked else "[ ]")
-			var mark_col: Color = Color(1.0, 0.86, 0.22) if (checked or _hovered) else Color(0.85, 0.94, 1.0)
-			if not enabled:
-				mark_col = Color(0.50, 0.56, 0.65)
-			draw_string_outline(font, Vector2(0.0, size.y * 0.72), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 2, Color(0.02, 0.16, 0.36))
-			draw_string(font, Vector2(0.0, size.y * 0.72), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, mark_col)
-			if not caption.is_empty():
-				var cap_col: Color = Color(0.95, 0.98, 1.0) if enabled else Color(0.52, 0.58, 0.68)
-				draw_string_outline(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 2, Color(0.02, 0.16, 0.36))
-				draw_string(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cap_col)
-		elif not caption.is_empty():
-			var text_col: Color = Color(0.08, 0.20, 0.44) if enabled else Color(0.50, 0.55, 0.62)
+	if font != null and not caption.is_empty():
+		var text_col: Color = Color(0.95, 0.98, 1.0) if no_fallback_draw else Color(0.08, 0.20, 0.44)
+		if not enabled:
+			text_col = Color(0.50, 0.55, 0.62)
+		if no_fallback_draw:
+			draw_string_outline(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 2, Color(0.02, 0.16, 0.36))
+			draw_string(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, text_col)
+		else:
 			draw_string(font, Vector2(box_sz + 6.0, size.y * 0.72), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, text_col)

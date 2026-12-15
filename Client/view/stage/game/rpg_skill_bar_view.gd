@@ -24,7 +24,6 @@ var img_lib: CAImageLib = null
 var skill_table: Dictionary = {} # skill_id -> {name, key, cooldown, level, max_lv, remaining, color, sprites}
 var skill_points: int = 3
 
-var _frame: PanelContainer = null
 var _table_bg_img: CACtrlImage = null
 var _slot_panels: Dictionary = {} # skill_id -> Dictionary{btn, cd_lbl, icon_img}
 var _active_vfx_lbl: CACtrlLabel = null
@@ -40,12 +39,8 @@ func _init() -> void:
 
 func bind_image_lib(p_img_lib: CAImageLib) -> void:
 	img_lib = p_img_lib
-	var has_bg: bool = false
 	if _table_bg_img != null:
-		has_bg = _table_bg_img.bind_sprite(img_lib, ["RPG/SkillTable", "RPG/SnowBallSkillTable", "RPG/ZzolmanSkillTable"], Vector2.ZERO, false, Vector2(430.0, 68.0), false)
-	if _frame != null:
-		var bg_alpha: float = 0.45 if has_bg else 0.88
-		_frame.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.16, 0.38, bg_alpha), Color(0.56, 0.86, 1.0), 8, 2, 6, 4, 2))
+		_table_bg_img.bind_sprite(img_lib, ["RPG/SkillTable", "RPG/SnowBallSkillTable", "RPG/ZzolmanSkillTable"], Vector2.ZERO, false, Vector2(430.0, 68.0), false)
 	for raw in DEFAULT_SKILLS:
 		var d: Dictionary = raw as Dictionary
 		var sid: String = str(d.get("id", ""))
@@ -140,23 +135,19 @@ func _show_vfx_banner(msg: String) -> void:
 
 func _build_bar() -> void:
 	_table_bg_img = CACtrlImage.new(8105, Vector2.ZERO, Vector2(430.0, 68.0))
-	_table_bg_img.fallback_fill = Color(0.05, 0.16, 0.38, 0.0)
+	_table_bg_img.fallback_fill = Color(0.0, 0.0, 0.0, 0.0)
 	_table_bg_img.fallback_border = Color(0.0, 0.0, 0.0, 0.0)
 	add_child(_table_bg_img)
 
-	_frame = PanelContainer.new()
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_frame.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.05, 0.16, 0.38, 0.88), Color(0.56, 0.86, 1.0), 8, 2, 6, 4, 2))
-	add_child(_frame)
-
 	var hb := HBoxContainer.new()
+	hb.position = Vector2(6.0, 4.0)
+	hb.size = Vector2(418.0, 60.0)
 	hb.add_theme_constant_override("separation", 5)
-	_frame.add_child(hb)
+	add_child(hb)
 
 	for idx in range(DEFAULT_SKILLS.size()):
 		var d: Dictionary = DEFAULT_SKILLS[idx] as Dictionary
 		var sid: String = str(d.get("id", ""))
-		var col: Color = d.get("color", Color(0.3, 0.7, 1.0)) as Color
 		var box := VBoxContainer.new()
 		box.custom_minimum_size = Vector2(58.0, 54.0)
 		box.add_theme_constant_override("separation", 1)
@@ -167,10 +158,12 @@ func _build_bar() -> void:
 		box.add_child(slot_head)
 
 		var btn := CACtrlButton.new(8110 + idx, Vector2.ZERO)
-		btn.bind_sprite(null, [], Vector2.ZERO, "[%s] %s" % [str(d.get("key", "")), str(d.get("name", sid)).left(5)], Vector2(58.0, 36.0), "blue", false)
+		btn.no_fallback_draw = true
+		btn.fixed_hitbox_size = Vector2(58.0, 36.0)
+		btn.hover_sound_wave = "Bt_r_Default"
+		btn.click_sound_wave = "Bt_p_Default"
+		btn.bind_sprite(null, [], Vector2.ZERO, "[%s]" % str(d.get("key", "")), Vector2(58.0, 36.0), "blue", true)
 		btn.add_theme_font_size_override("font_size", 9)
-		btn.add_theme_stylebox_override("normal", CAOrigUI.make_box(col.darkened(0.35), col.lightened(0.25), 5, 1, 2, 2, 0))
-		btn.add_theme_stylebox_override("hover", CAOrigUI.make_box(col.darkened(0.12), Color(1.0, 0.90, 0.30), 5, 1, 2, 2, 0))
 		btn.add_theme_color_override("font_color", Color(1.0, 0.98, 0.92))
 		var cap_sid: String = sid
 		btn.command_triggered.connect(func(_cid: int) -> void: trigger_skill(cap_sid))
@@ -178,8 +171,8 @@ func _build_bar() -> void:
 
 		var icon_img := CACtrlImage.new(8120 + idx, Vector2(2.0, 2.0), Vector2(22.0, 22.0))
 		icon_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_img.fallback_fill = Color(col.r, col.g, col.b, 0.25)
-		icon_img.fallback_border = Color(1.0, 1.0, 1.0, 0.0)
+		icon_img.fallback_fill = Color(0.0, 0.0, 0.0, 0.0)
+		icon_img.fallback_border = Color(0.0, 0.0, 0.0, 0.0)
 		slot_head.add_child(icon_img)
 
 		var cd_lbl := CACtrlLabel.new(8130 + idx, "Lv.1")
