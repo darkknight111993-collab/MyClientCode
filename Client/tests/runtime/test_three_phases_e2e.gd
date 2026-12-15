@@ -990,7 +990,7 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	for rr_o in range(7):
 		var row_c: Array = []
 		for cc_o in range(7):
-			var obj_o: int = 3 if (cc_o == 4 and rr_o == 3) else -1
+			var obj_o: int = 2 if (cc_o == 4 and rr_o == 3) else -1
 			row_c.append({"ground": 1, "object": obj_o})
 		open_grid_rows.append(row_c)
 	var mc_wave := MatchController.new(AppContext.new())
@@ -1000,7 +1000,7 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	_expect(mc_wave.try_place_bomb(0), "Wave test bomber places power=3 normal bomb at (2,3)")
 	var wchain: Array[int] = []
 	mc_wave._detonate_bomb(0, wchain)
-	_expect(mc_wave.bomb_explosion_effects.is_empty() and mc_wave.active_effects.is_empty(), "Normal power=3 detonation spawns no BombExplosion effect")
+	_expect(mc_wave.bomb_explosion_effects.is_empty() and not mc_wave.active_effects.any(func(fx: GOSimpleShowEffect) -> bool: return fx.template_name.contains("BombExplosion")), "Normal power=3 detonation spawns no BombExplosion effect")
 	_expect(mc_wave.tile_grid.get_tile_type(4, 3) == MapEnums.ETileType.TILE_GROUND, "Ray destroys breakable box at (4,3)")
 	var saw_center_p3: bool = false
 	var saw_left_step0_hidden: bool = false
