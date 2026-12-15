@@ -78,6 +78,7 @@ const CHAR_BASE_STATS: Array[Dictionary] = [
 ]
 
 const DATA_BOMBER_ATTR_PATH: String = "res://data/bomber_attr.json"
+const BOMBER_ATTR_DIR: String = "res://Assets/fx/Attr/BomberAttr"
 const BOMBER_ATTR_PATH: String = "res://Assets/fx/Attr/BomberAttr/bomber_attr.json"
 static var _bomber_attr_by_name: Dictionary = {}
 static var _bomber_attr_loaded: bool = false
@@ -118,6 +119,21 @@ static func _get_char_base_stats(char_id: int) -> Dictionary:
 		_bomber_attr_loaded = true
 		_parse_bomber_attr_file(DATA_BOMBER_ATTR_PATH)
 		_parse_bomber_attr_file(BOMBER_ATTR_PATH)
+		var attr_dir: DirAccess = DirAccess.open(BOMBER_ATTR_DIR)
+		if attr_dir != null:
+			var json_files: Array[String] = []
+			attr_dir.list_dir_begin()
+			var fname: String = attr_dir.get_next()
+			while not fname.is_empty():
+				if not attr_dir.current_is_dir() and fname.to_lower().ends_with(".json"):
+					json_files.append(fname)
+				fname = attr_dir.get_next()
+			attr_dir.list_dir_end()
+			json_files.sort()
+			for jf: String in json_files:
+				var jpath: String = "%s/%s" % [BOMBER_ATTR_DIR, jf]
+				if jpath != BOMBER_ATTR_PATH:
+					_parse_bomber_attr_file(jpath)
 	var id_key: String = "#id:%d" % char_id
 	if char_id >= 20 and _bomber_attr_by_name.has(id_key):
 		return _bomber_attr_by_name[id_key] as Dictionary

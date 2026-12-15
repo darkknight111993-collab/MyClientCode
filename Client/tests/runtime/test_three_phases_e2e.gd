@@ -1057,6 +1057,9 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	# Kick (76), Throw (159), Revival (131) SFX IDs + single (7) vs rapid chain (8) explode SFX
 	c01_ctx.drain_sounds()
 	mc_c01.bomber_stats[0]["can_punch"] = true
+	mc_c01.bombers[0].action_state_ticks = 0
+	mc_c01.bombers[0].trap_bubble_state = -1
+	mc_c01.bombers[0].is_dead = false
 	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 3).x, TileGrid.grid_to_pixel_anchor(1, 3).y)
 	mc_c01.bombers[0].move_dir = GOBomberBase.DIR_RIGHT
 	mc_c01.try_place_bomb(0)
@@ -1065,6 +1068,9 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	mc_c01.bomb_fuses.clear()
 	mc_c01.bomber_stats[0]["can_kick"] = true
 	mc_c01.bomber_stats[0]["max_bombs"] = 3
+	mc_c01.bombers[0].action_state_ticks = 0
+	mc_c01.bombers[0].trap_bubble_state = -1
+	mc_c01.bombers[0].is_dead = false
 	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 3).x + 19, TileGrid.grid_to_pixel_anchor(1, 3).y)
 	var b_kick := GOBomb.new()
 	b_kick.set_stage(mc_c01.game_stage)

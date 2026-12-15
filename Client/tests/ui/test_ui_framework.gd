@@ -373,13 +373,15 @@ func run() -> Array[String]:
 			{"name": "Dao", "kills": 0, "exp": 20, "lucci": 40, "is_self": false},
 		],
 	})
-	_check(res_dlg.bg_image == null and res_dlg._bottom_bg_img != null and res_dlg._bottom_bg_img.visible and res_dlg._bottom_bg_img.position == Vector2(0.0, 283.0) and res_dlg._bottom_bg_img.size == Vector2(560.0, 161.0), "GameResultDlgView anchors RewResultDlg01_1p (560x161) at bottom without stretching across 560x444", failures)
+	_check(res_dlg.position == Vector2(40.0, 68.0) and res_dlg.bg_image == null and res_dlg._bottom_bg_img != null and res_dlg._bottom_bg_img.visible and res_dlg._bottom_bg_img.position == Vector2(0.0, 283.0) and res_dlg._bottom_bg_img.size == Vector2(560.0, 161.0), "GameResultDlgView centers at (40,68) and anchors RewResultDlg01_1p (560x161) at bottom", failures)
 	var vis_glyphs: int = 0
 	for og: CACtrlImage in res_dlg._outcome_glyphs:
 		if og.visible:
 			vis_glyphs += 1
 	_check(vis_glyphs == 4 and not res_dlg._headline_lbl.visible, "GameResultDlgView renders multi-glyph Game/Win banner and hides fallback headline", failures)
-	_check(res_dlg._rows_box.get_child_count() == 2 and (res_dlg._rows_box.get_child(0) as Control).size == Vector2(356.0, 18.0), "GameResultDlgView populates 356x18 ResultInfoBar rows", failures)
+	var row0: Control = res_dlg._rows_box.get_child(0) as Control if res_dlg._rows_box.get_child_count() > 0 else null
+	_check(res_dlg._header_bar_img != null and res_dlg._header_bar_img.visible and res_dlg._header_bar_img.frame_idx == 0 and not res_dlg._header_fallback_labels[0].visible, "GameResultDlgView renders ResultInfoBar once in _rows_header and hides fallback labels", failures)
+	_check(res_dlg._rows_box.get_child_count() == 2 and row0 != null and row0.size == Vector2(356.0, 18.0) and row0.get_child_count() == 5 and row0.get_child(0) is CACtrlLabel, "GameResultDlgView populates clean 356x18 5-column player rows without ResultInfoBar bg", failures)
 	res_dlg.free()
 
 	flow_ui.free()

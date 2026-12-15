@@ -1901,6 +1901,8 @@ func _open_detailed_result_dlg() -> void:
 		})
 	var cur_lv: int = match_ctrl.ctx.profile_mgr.level if (match_ctrl.ctx != null and match_ctrl.ctx.profile_mgr != null) else 1
 	var mode_title: String = CAOrigUI.get_mode_vn_name(match_ctrl.ctx.selected_game_mode) if match_ctrl.ctx != null else "Classic Battle"
+	if _event_banner_holder != null:
+		_event_banner_holder.visible = false
 	_result_dlg_view.open_result({
 		"mode": mode_enum,
 		"outcome": outcome,

@@ -33,6 +33,8 @@ var _outcome_glyphs: Array[CACtrlImage] = []
 var _outcome_img: CACtrlImage = null
 var _headline_lbl: CACtrlLabel = null
 var _mode_badge_lbl: CACtrlLabel = null
+var _header_bar_img: CACtrlImage = null
+var _header_fallback_labels: Array[CACtrlLabel] = []
 var _rows_header: Control = null
 var _rows_box: VBoxContainer = null
 var _reward_icon_img: CACtrlImage = null
@@ -44,7 +46,7 @@ var _btn_replay: CACtrlButton = null
 
 
 func _init() -> void:
-	super._init(8500, Vector2(120.0, 76.0), RESULT_PANEL_SIZE)
+	super._init(8500, Vector2(40.0, 68.0), RESULT_PANEL_SIZE)
 	visible = false
 	draw_fallback_frame = false
 	_build_ui()
@@ -56,15 +58,23 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 	if img_lib != null:
 		var bg: CAImageResource = img_lib.load_sprite_candidates(_bg_candidates_for_mode(result_mode))
 		_apply_dialog_bg(bg)
-		if _btn_ok != null:
-			_btn_ok.bind_sprite(img_lib, ["Game/BT_RewFinish_1P", "Etc/BtOk", "GlobalUI/BtBack"], Vector2(304.0, 392.0), "VỀ PHÒNG", Vector2(124.0, 34.0), "gold", true)
-		if _btn_replay != null:
-			_btn_replay.bind_sprite(img_lib, ["Game/BT_RewChallenge", "Game/BT_RewChallenge_1P", "Etc/BtOk"], Vector2(132.0, 392.0), "CHƠI LẠI", Vector2(124.0, 34.0), "blue", true)
+		_bind_action_buttons()
 	else:
 		_apply_dialog_bg(null)
 	_refresh_result_sprites()
 	if not _last_rows.is_empty():
 		_populate_rows(_last_rows)
+
+
+func _bind_action_buttons() -> void:
+	if img_lib == null:
+		return
+	var ok_cands: Array[String] = ["Etc/BtOk", "GlobalUI/BtBack"] if result_mode == EResultMode.MODE_NORMAL else ["Game/BT_RewFinish_1P", "Etc/BtOk", "GlobalUI/BtBack"]
+	var replay_cands: Array[String] = ["Etc/BtOk", "GlobalUI/BtBack"] if result_mode == EResultMode.MODE_NORMAL else ["Game/BT_RewChallenge", "Game/BT_RewChallenge_1P", "Etc/BtOk"]
+	if _btn_ok != null:
+		_btn_ok.bind_sprite(img_lib, ok_cands, Vector2(304.0, 392.0), "VỀ PHÒNG", Vector2(124.0, 34.0), "gold", true)
+	if _btn_replay != null:
+		_btn_replay.bind_sprite(img_lib, replay_cands, Vector2(132.0, 392.0), "CHƠI LẠI", Vector2(124.0, 34.0), "blue", true)
 
 
 func _apply_dialog_bg(bg: CAImageResource) -> void:
@@ -104,6 +114,7 @@ func open_result(payload: Dictionary) -> void:
 	if img_lib != null:
 		var bg: CAImageResource = img_lib.load_sprite_candidates(_bg_candidates_for_mode(result_mode))
 		_apply_dialog_bg(bg)
+		_bind_action_buttons()
 
 	if _headline_lbl != null:
 		match _last_outcome:
@@ -198,6 +209,19 @@ func _refresh_result_sprites() -> void:
 		else:
 			if _headline_lbl != null:
 				_headline_lbl.visible = true
+	var bar_res: CAImageResource = img_lib.load_sprite_candidates(["Game/ResultInfoBar"]) if img_lib != null else null
+	var has_hdr_bar: bool = (bar_res != null and bar_res.is_valid())
+	if _header_bar_img != null:
+		if has_hdr_bar:
+			_header_bar_img.set_fit_size(RESULT_ROW_SIZE)
+			_header_bar_img.bind_image(bar_res, Vector2.ZERO, true, false)
+			_header_bar_img.set_frame(0)
+			_header_bar_img.visible = true
+		else:
+			_header_bar_img.bind_image(null)
+			_header_bar_img.visible = false
+	for h_lbl: CACtrlLabel in _header_fallback_labels:
+		h_lbl.visible = not has_hdr_bar
 	if img_lib != null and _reward_icon_img != null:
 		var rew_cands: Array[String] = ["Game/CoinEffImg", "Game/LucciPocketEffect"]
 		if _bonus_reward_tier > 0:
@@ -211,7 +235,6 @@ func _populate_rows(rows: Array) -> void:
 		return
 	for ch: Node in _rows_box.get_children():
 		ch.queue_free()
-	var row_bar_res: CAImageResource = img_lib.load_sprite_candidates(["Game/ResultInfoBar"]) if img_lib != null else null
 	for i in range(mini(rows.size(), 8)):
 		var r: Dictionary = rows[i] as Dictionary if rows[i] is Dictionary else {}
 		var is_self: bool = bool(r.get("is_self", i == 0))
@@ -223,20 +246,12 @@ func _populate_rows(rows: Array) -> void:
 		row_ctrl.size = RESULT_ROW_SIZE
 		row_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-		if row_bar_res != null and row_bar_res.is_valid():
-			var bar_img := CACtrlImage.new(8540 + i, Vector2.ZERO, RESULT_ROW_SIZE)
-			bar_img.use_frame_offset = false
-			bar_img.bind_image(row_bar_res, Vector2.ZERO, true, false)
-			var fcnt: int = maxi(row_bar_res.get_frame_count(), 1)
-			var bar_frame: int = 0 if is_self else clampi(i + 1, 0, fcnt - 1)
-			bar_img.set_frame(bar_frame)
-			row_ctrl.add_child(bar_img)
-
-		_add_row_cell(row_ctrl, 8560 + i * 5 + 0, "%d" % (i + 1), Rect2(6.0, 0.0, 28.0, 18.0), col, HORIZONTAL_ALIGNMENT_CENTER)
-		_add_row_cell(row_ctrl, 8560 + i * 5 + 1, str(r.get("name", "Player %d" % (i + 1))), Rect2(38.0, 0.0, 134.0, 18.0), col, HORIZONTAL_ALIGNMENT_LEFT, true)
-		_add_row_cell(row_ctrl, 8560 + i * 5 + 2, "%d" % int(r.get("kills", 0)), Rect2(176.0, 0.0, 48.0, 18.0), col, HORIZONTAL_ALIGNMENT_RIGHT)
-		_add_row_cell(row_ctrl, 8560 + i * 5 + 3, "+%d" % int(r.get("exp", 0)), Rect2(228.0, 0.0, 60.0, 18.0), col, HORIZONTAL_ALIGNMENT_RIGHT)
-		_add_row_cell(row_ctrl, 8560 + i * 5 + 4, "+%d" % int(r.get("lucci", 0)), Rect2(290.0, 0.0, 60.0, 18.0), col, HORIZONTAL_ALIGNMENT_RIGHT)
+		# Aligned strictly beneath Game/ResultInfoBar (356x18): NHÂN VẬT | BẬT | CỨU | EXP | VÀNG
+		_add_row_cell(row_ctrl, 8560 + i * 5 + 0, str(r.get("name", "Player %d" % (i + 1))), Rect2(8.0, 0.0, 128.0, 18.0), col, HORIZONTAL_ALIGNMENT_LEFT, true)
+		_add_row_cell(row_ctrl, 8560 + i * 5 + 1, "%d" % int(r.get("kills", 0)), Rect2(142.0, 0.0, 40.0, 18.0), col, HORIZONTAL_ALIGNMENT_CENTER)
+		_add_row_cell(row_ctrl, 8560 + i * 5 + 2, "%d" % int(r.get("rescues", r.get("bonus", 0))), Rect2(188.0, 0.0, 40.0, 18.0), col, HORIZONTAL_ALIGNMENT_CENTER)
+		_add_row_cell(row_ctrl, 8560 + i * 5 + 3, "+%d" % int(r.get("exp", 0)), Rect2(236.0, 0.0, 56.0, 18.0), col, HORIZONTAL_ALIGNMENT_RIGHT)
+		_add_row_cell(row_ctrl, 8560 + i * 5 + 4, "+%d" % int(r.get("lucci", 0)), Rect2(298.0, 0.0, 54.0, 18.0), col, HORIZONTAL_ALIGNMENT_RIGHT)
 		_rows_box.add_child(row_ctrl)
 
 
@@ -299,19 +314,24 @@ func _build_ui() -> void:
 
 	_rows_header = Control.new()
 	_rows_header.name = "RowsHeader"
-	_rows_header.position = Vector2(102.0, 68.0)
+	_rows_header.position = Vector2(102.0, 66.0)
 	_rows_header.size = RESULT_ROW_SIZE
 	_rows_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_rows_header)
+	_header_bar_img = CACtrlImage.new(8529, Vector2.ZERO, RESULT_ROW_SIZE)
+	_header_bar_img.use_frame_offset = false
+	_header_bar_img.visible = false
+	_rows_header.add_child(_header_bar_img)
+	_header_fallback_labels.clear()
 	var hdr_col := Color(0.84, 0.94, 1.0)
-	_add_row_cell(_rows_header, 8530, "#", Rect2(6.0, 0.0, 28.0, 16.0), hdr_col, HORIZONTAL_ALIGNMENT_CENTER)
-	_add_row_cell(_rows_header, 8531, "Player", Rect2(38.0, 0.0, 134.0, 16.0), hdr_col, HORIZONTAL_ALIGNMENT_LEFT)
-	_add_row_cell(_rows_header, 8532, "KO", Rect2(176.0, 0.0, 48.0, 16.0), hdr_col, HORIZONTAL_ALIGNMENT_RIGHT)
-	_add_row_cell(_rows_header, 8533, "EXP", Rect2(228.0, 0.0, 60.0, 16.0), hdr_col, HORIZONTAL_ALIGNMENT_RIGHT)
-	_add_row_cell(_rows_header, 8534, "Lucci", Rect2(290.0, 0.0, 60.0, 16.0), hdr_col, HORIZONTAL_ALIGNMENT_RIGHT)
+	_header_fallback_labels.append(_add_row_cell(_rows_header, 8530, "NHÂN VẬT", Rect2(8.0, 0.0, 128.0, 18.0), hdr_col, HORIZONTAL_ALIGNMENT_LEFT))
+	_header_fallback_labels.append(_add_row_cell(_rows_header, 8531, "BẬT", Rect2(142.0, 0.0, 40.0, 18.0), hdr_col, HORIZONTAL_ALIGNMENT_CENTER))
+	_header_fallback_labels.append(_add_row_cell(_rows_header, 8532, "CỨU", Rect2(188.0, 0.0, 40.0, 18.0), hdr_col, HORIZONTAL_ALIGNMENT_CENTER))
+	_header_fallback_labels.append(_add_row_cell(_rows_header, 8533, "EXP", Rect2(236.0, 0.0, 56.0, 18.0), hdr_col, HORIZONTAL_ALIGNMENT_RIGHT))
+	_header_fallback_labels.append(_add_row_cell(_rows_header, 8534, "VÀNG", Rect2(298.0, 0.0, 54.0, 18.0), hdr_col, HORIZONTAL_ALIGNMENT_RIGHT))
 
 	_rows_box = VBoxContainer.new()
-	_rows_box.position = Vector2(102.0, 86.0)
+	_rows_box.position = Vector2(102.0, 88.0)
 	_rows_box.size = Vector2(356.0, 180.0)
 	_rows_box.add_theme_constant_override("separation", 4)
 	add_child(_rows_box)
