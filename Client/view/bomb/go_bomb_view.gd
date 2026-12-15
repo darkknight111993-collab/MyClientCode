@@ -45,11 +45,15 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		visible = false
 		return
 
-	# If a cosmetic deco bomb template PNG is absent, fall back to authentic Bomb/Normal sprite (zero synthetic shapes per AGENTS.md).
+	# If a cosmetic deco bomb template PNG is absent, fall back to authentic Bomb/BasicBomb / Bomb/Bomb00 sprite (zero synthetic shapes per AGENTS.md).
 	if texture == null and catalog != null:
-		var fb: Dictionary = catalog.get_frame_visual("Bomb/Normal", sim_bomb.state, sim_bomb.anim_index)
+		var fb: Dictionary = catalog.get_frame_visual("Bomb/BasicBomb", sim_bomb.state, sim_bomb.anim_index)
 		if fb.is_empty() or fb.get("texture", null) == null:
-			fb = catalog.get_default_visual("Bomb/Normal", "Default")
+			fb = catalog.get_default_visual("Bomb/BasicBomb", "Default")
+		if fb.is_empty() or fb.get("texture", null) == null:
+			var fcount: int = catalog.get_sprite_frame_count("Bomb/Bomb00")
+			var fi: int = posmod(maxi(sim_bomb.anim_index, 0), maxi(fcount, 1)) if fcount > 0 else 0
+			fb = catalog.get_sprite_frame_direct("Bomb/Bomb00", fi)
 		if not fb.is_empty() and fb.get("texture", null) != null:
 			texture = fb.get("texture", null) as Texture2D
 			offset = fb.get("offset", Vector2.ZERO) as Vector2

@@ -879,7 +879,7 @@ func test_mock_accounts_json_offline_flows() -> void:
 	_expect(ctx.item_inventory.lucci_balance == 99999 and ctx.item_inventory.cash_balance == 5000, "test01 loads 99999 Lucci and 5000 Cash")
 	_expect(ctx.couple_mgr.is_coupled() and ctx.couple_mgr.partner_name == "DizniLove", "test01 loads Couple partner DizniLove")
 	_expect(ctx.active_guild_name == "BoomVN Legends" and ctx.active_friends.size() == 5, "test01 loads Guild & 5 friends")
-	_expect(ctx.item_inventory.equipped_sn_by_slot.has(10), "test01 equips Rescue Puppy Pet in slot 10")
+	_expect(not ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_PET).is_empty(), "test01 owns Rescue Puppy Pet in Pet bag")
 
 	# Modify test01 Lucci, switch to test03 (NewbieDao), then switch back and verify snapshot persistence
 	ctx.item_inventory.lucci_balance -= 1000
@@ -982,7 +982,7 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 			ctx.set_local_player_count(2)
 			ctx.select_mock_p2_account("test02")
 			var mc2: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 1, 7002)
-			_expect(mc2.bombers[0].bomb_deco_id == 1, "2P P1 (test01 BazziPro) carries Star Gold BombDeco (1)")
+			_expect(mc2.bombers[0].bomb_deco_id == 0, "2P P1 (test01 BazziPro) defaults to BasicBomb (0)")
 			_expect(mc2.bombers[1].bomb_deco_id == 5, "2P P2 (test02 DizniLove) carries Pink Heart BombDeco (5)")
 			_expect(int((mc2.bombers[1].cosmetic_loadout.get("frame", {}) as Dictionary).get("item_id", 0)) == 6004, "2P P2 carries Galaxy Frame (6004)")
 

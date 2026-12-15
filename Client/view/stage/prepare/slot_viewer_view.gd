@@ -85,7 +85,6 @@ func _init(p_slot_index: int = 0) -> void:
 	# 5. Ready / Master / AI status strip (Prepare/PRE_Img frames 0..3 at (2, 122); RPG: RPG_Pre_Img at (0, 151))
 	#    sub_6C2E81 L571515-571520 & sub_6CE9B8 L579651-579719
 	_status_img = CACtrlImage.new(3340 + slot_index, Vector2(2.0, 122.0), Vector2(96.0, 18.0))
-	_status_img.stretch_to_rect = false
 	_status_img.fallback_fill = Color(0.0, 0.0, 0.0, 0.0)
 	_status_img.fallback_border = Color(0.0, 0.0, 0.0, 0.0)
 	_status_img.visible = false

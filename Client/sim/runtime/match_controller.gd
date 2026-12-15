@@ -2,7 +2,7 @@ class_name MatchController
 extends RefCounted
 
 const DEFAULT_FUSE_TICKS: int = 90
-const BLAST_DURATION_TICKS: int = 14
+const BLAST_DURATION_TICKS: int = 20
 const TRAP_DURATION_TICKS: int = 150
 const DEFAULT_MAX_BOMBS: int = 1
 const DEFAULT_BOMB_POWER: int = 1
@@ -3088,7 +3088,14 @@ func _init_local_pet_and_cosmetics() -> void:
 			local_pet.bind_template("Pet/Pet_002" if pit.item_id == 4002 else "Pet/Pet_001", -1, [])
 			local_pet.bind_map(tile_grid)
 			var cell: Vector2i = player.get_grid_cell()
-			local_pet.teleport_to_grid(cell.x, cell.y)
+			var pet_cell: Vector2i = cell
+			if tile_grid != null:
+				for d: Vector2i in GOBomb.BOMB_DIR_DELTAS:
+					var cand: Vector2i = cell + d
+					if tile_grid.is_in_bounds(cand.x, cand.y) and not tile_grid.is_blocked(cand.x, cand.y, true):
+						pet_cell = cand
+						break
+			local_pet.teleport_to_grid(pet_cell.x, pet_cell.y)
 			local_pet.sync_last_update_pos()
 			local_pet.set_valid(true)
 			local_pet.set_state_and_reset(8) # 08 StopDown

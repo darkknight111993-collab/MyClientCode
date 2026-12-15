@@ -74,9 +74,6 @@ func run() -> Array[String]:
 		var cid: int = int(cid_v)
 		var meta: Dictionary = CharacterCatalog.CHAR_META[cid_v] as Dictionary
 		var code: String = str(meta.get("code", ""))
-		# Skip N19 whose unpacked sprite.json has "error": "undecodable pixel stream" on disk
-		if code == "N19":
-			continue
 
 		var expected_prefix: String = "Character/%s" % code
 		var expected_tpl: String = "Character/%s_A" % code

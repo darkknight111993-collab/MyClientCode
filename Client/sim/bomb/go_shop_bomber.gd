@@ -62,6 +62,12 @@ func get_bomb_deco_template() -> String:
 	var tpl: String = str(cosmetic_loadout.get("bomb_tpl", ""))
 	if not tpl.is_empty():
 		return tpl
+	var bomb_spec: Variant = cosmetic_loadout.get("bomb", null)
+	if bomb_spec is Dictionary:
+		var bdict: Dictionary = bomb_spec as Dictionary
+		var nested_tpl: String = str(bdict.get("resolved_template", bdict.get("template", "")))
+		if not nested_tpl.is_empty():
+			return nested_tpl
 	if bomb_deco_id > 0:
 		return "BombDeco/Bomb%03d" % bomb_deco_id
 	return "Bomb/BasicBomb"
