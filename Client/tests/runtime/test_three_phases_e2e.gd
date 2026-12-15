@@ -1060,7 +1060,7 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	mc_c01.bombers[0].action_state_ticks = 0
 	mc_c01.bombers[0].trap_bubble_state = -1
 	mc_c01.bombers[0].is_dead = false
-	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 3).x, TileGrid.grid_to_pixel_anchor(1, 3).y)
+	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 2).x, TileGrid.grid_to_pixel_anchor(1, 2).y)
 	mc_c01.bombers[0].move_dir = GOBomberBase.DIR_RIGHT
 	mc_c01.try_place_bomb(0)
 	_expect(mc_c01.try_punch_throw_bomb(0) and c01_ctx.drain_sounds().has(159), "Punching/throwing bomb emits Cha_ThrowBomb (159)")
@@ -1071,10 +1071,10 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	mc_c01.bombers[0].action_state_ticks = 0
 	mc_c01.bombers[0].trap_bubble_state = -1
 	mc_c01.bombers[0].is_dead = false
-	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 3).x + 19, TileGrid.grid_to_pixel_anchor(1, 3).y)
+	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 2).x + 19, TileGrid.grid_to_pixel_anchor(1, 2).y)
 	var b_kick := GOBomb.new()
 	b_kick.set_stage(mc_c01.game_stage)
-	b_kick.spawn_init({"owner_slot": 0, "power": 1, "col": 2, "row": 3}, mc_c01.tile_grid, c01_ctx.bomb_deco_man)
+	b_kick.spawn_init({"owner_slot": 0, "power": 1, "col": 2, "row": 2}, mc_c01.tile_grid, c01_ctx.bomb_deco_man)
 	mc_c01.bombs.append(b_kick)
 	mc_c01.bomb_fuses.append(90)
 	mc_c01.bombers[0].move_input_dir = GOBomberBase.DIR_RIGHT

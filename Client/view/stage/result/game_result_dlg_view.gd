@@ -69,8 +69,11 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 func _bind_action_buttons() -> void:
 	if img_lib == null:
 		return
-	var ok_cands: Array[String] = ["Etc/BtOk", "GlobalUI/BtBack"] if result_mode == EResultMode.MODE_NORMAL else ["Game/BT_RewFinish_1P", "Etc/BtOk", "GlobalUI/BtBack"]
-	var replay_cands: Array[String] = ["Etc/BtOk", "GlobalUI/BtBack"] if result_mode == EResultMode.MODE_NORMAL else ["Game/BT_RewChallenge", "Game/BT_RewChallenge_1P", "Etc/BtOk"]
+	var ok_cands: Array[String] = ["Etc/BtOk", "GlobalUI/BtBack"]
+	var replay_cands: Array[String] = ["Etc/BtOk", "GlobalUI/BtBack"]
+	if result_mode != EResultMode.MODE_NORMAL:
+		ok_cands = ["Game/BT_RewFinish_1P", "Etc/BtOk", "GlobalUI/BtBack"]
+		replay_cands = ["Game/BT_RewChallenge", "Game/BT_RewChallenge_1P", "Etc/BtOk"]
 	if _btn_ok != null:
 		_btn_ok.bind_sprite(img_lib, ok_cands, Vector2(304.0, 392.0), "VỀ PHÒNG", Vector2(124.0, 34.0), "gold", true)
 	if _btn_replay != null:
