@@ -699,7 +699,7 @@ func _sync_overhead_indicator_sprite() -> void:
 		tpl = "Game/SelfIndicator"
 	var st_i: int = int(_cur_overhead_indicator.get("state", 0))
 	var fr_i: int = int(_cur_overhead_indicator.get("anim_index", 0))
-	var is_intro: bool = (bomber != null and bomber.state == GOBomber.STATE_START)
+	var is_intro: bool = (sim_bomber is GOBomber and (sim_bomber as GOBomber).state == GOBomber.STATE_START)
 
 	# Build authentic C binary candidate chain (0x7E6D8A / ca_part1.c:338880-338912, 337123-337137, 344076):
 	# During match start intro (STATE_START), prefer Game/StartIndicator (pulsing red arrow) -> Game/SelfIndicator*.

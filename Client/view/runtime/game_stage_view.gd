@@ -1164,11 +1164,9 @@ func _sync_timer_hud() -> void:
 
 	if _timer_res != null and _timer_res.is_valid():
 		var digits: Array[int] = [int(mins / 10) % 10, mins % 10, int(secs / 10) % 10, secs % 10]
-		var positions: Array[Vector2] = [
-			Vector2(691.0, 62.0), Vector2(711.0, 62.0), Vector2(739.0, 62.0), Vector2(759.0, 62.0),
-		] if is_sf else [
-			Vector2(715.0, 77.0), Vector2(729.0, 77.0), Vector2(747.0, 77.0), Vector2(761.0, 77.0),
-		]
+		var positions: Array[Vector2] = [Vector2(715.0, 77.0), Vector2(729.0, 77.0), Vector2(747.0, 77.0), Vector2(761.0, 77.0)]
+		if is_sf:
+			positions = [Vector2(691.0, 62.0), Vector2(711.0, 62.0), Vector2(739.0, 62.0), Vector2(759.0, 62.0)]
 		for i in range(4):
 			var dspr: Sprite2D = _timer_digits[i]
 			var tex: Texture2D = _timer_res.get_frame_texture(digits[i])
@@ -1627,7 +1625,10 @@ func _sync_hud() -> void:
 			_fx_result_banner_shown = true
 			if res_code == GameplayEnums.EGameResult.RESULT_WIN:
 				var is_perf: bool = (match_ctrl.game_wnd.notice_banner == "PERFECT!")
-				_play_event_banner(["Game/Perfect", "Game/Win"] if is_perf else ["Game/Win"], 2.2)
+				var win_cands: Array[String] = ["Game/Win"]
+				if is_perf:
+					win_cands = ["Game/Perfect", "Game/Win"]
+				_play_event_banner(win_cands, 2.2)
 			elif res_code == GameplayEnums.EGameResult.RESULT_DRAW:
 				_play_event_banner(["Game/Draw", "Game/Tie"], 2.2)
 			else:
