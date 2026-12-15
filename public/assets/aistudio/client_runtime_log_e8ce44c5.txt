@@ -1,0 +1,101 @@
+=== CLIENT RUNTIME LOG === 
+Timestamp: Tue 12/15/2026 18:22:11.76 
+Godot EXE: C:\Users\Martin\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe 
+Client Dir: C:\Users\Martin\Documents\GitHub\MyClientCode\Client 
+ 
+[start_client] Running --headless --import to refresh .godot cache... 
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (20 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | GOGameBomber[39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | MatchController[39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | GameObject[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | GOBombView[39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | GOBomberView[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | CAUiFxOverlayView[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | GameStageView[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | StageFlowUI[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | GameStageHudView[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | RpgSkillBarView[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | PrepareStageView[39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | CASlotViewerView[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | GameResultDlgView[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | SelectServerStageView[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | CACtrlButton[39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | CACtrlGlobalBar[39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | CACtrlPaginator[39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | CACtrlScrollBar[39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | CACtrlToggle[39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | CAUISkinRegistry[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (8 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | cxuni.png[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | cxunibold.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | cxunibold_outline.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | cxunigulim.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | cxunigulimbold.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | cxunigulimbold_outline.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | cxunigulim_outline.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | cxuni_outline.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+SCRIPT ERROR: Parse Error: Cannot find member "ITEM_BANANA" in base "AssetEnums.EItemCode".
+   at: GDScript::reload (res://view/runtime/game_stage_view.gd:1250)
+SCRIPT ERROR: Parse Error: Cannot find member "ITEM_MINE" in base "AssetEnums.EItemCode".
+   at: GDScript::reload (res://view/runtime/game_stage_view.gd:1252)
+SCRIPT ERROR: Parse Error: Cannot find member "TEAM_SKY" in base "GameplayEnums.ETeamColor".
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:96)
+SCRIPT ERROR: Parse Error: Assigned value for constant "TEAM_IDS" isn't a constant expression.
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:88)
+SCRIPT ERROR: Parse Error: Static function "get_stage_bg_candidates()" not found in base "CAUISkinRegistry".
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:197)
+SCRIPT ERROR: Parse Error: Identifier "CAUILayout" not declared in the current scope.
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:730)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/stage_flow_ui.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/main.gd:0)
+ERROR: Failed to load script "res://view/runtime/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.91 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+SCRIPT ERROR: Parse Error: Cannot find member "ITEM_BANANA" in base "AssetEnums.EItemCode".
+   at: GDScript::reload (res://view/runtime/game_stage_view.gd:1250)
+SCRIPT ERROR: Parse Error: Cannot find member "ITEM_MINE" in base "AssetEnums.EItemCode".
+   at: GDScript::reload (res://view/runtime/game_stage_view.gd:1252)
+SCRIPT ERROR: Parse Error: Cannot find member "TEAM_SKY" in base "GameplayEnums.ETeamColor".
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:96)
+SCRIPT ERROR: Parse Error: Assigned value for constant "TEAM_IDS" isn't a constant expression.
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:88)
+SCRIPT ERROR: Parse Error: Static function "get_stage_bg_candidates()" not found in base "CAUISkinRegistry".
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:197)
+SCRIPT ERROR: Parse Error: Identifier "CAUILayout" not declared in the current scope.
+   at: GDScript::reload (res://view/stage/prepare/prepare_stage_view.gd:730)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/stage_flow_ui.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://view/runtime/main.gd:0)
+ERROR: Failed to load script "res://view/runtime/main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: MainRuntime._ready (res://view/runtime/main.gd:60)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://view/runtime/main.gd:60)
+ 
+[EXIT_CODE] 0 

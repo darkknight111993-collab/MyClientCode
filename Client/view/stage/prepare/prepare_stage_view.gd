@@ -93,7 +93,7 @@ const TEAM_IDS: Array[int] = [
 	GameplayEnums.ETeamColor.TEAM_PURPLE,
 	GameplayEnums.ETeamColor.TEAM_ORANGE,
 	GameplayEnums.ETeamColor.TEAM_PINK,
-	GameplayEnums.ETeamColor.TEAM_SKY,
+	GameplayEnums.ETeamColor.TEAM_CYAN,
 ]
 
 var _notice_lbl: CACtrlLabel = null
@@ -194,7 +194,7 @@ func refresh_assets() -> void:
 	# 1. Stage background via CAStageBaseView.load_stage_background (sub_6C3C22)
 	var bg_skin: String = _resolve_bg_skin_for_mode(_current_mode_id)
 	_current_bg_skin = bg_skin
-	load_stage_background(CAUISkinRegistry.get_stage_bg_candidates(bg_skin))
+	load_stage_background(CAUISkinRegistry.get_stage_backgrounds(bg_skin))
 
 	# 2. Shared sprite sheets (Etc/Room_Num, Prepare/PRE_Img)
 	_room_num_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates("prepare_room_num"))
@@ -202,7 +202,7 @@ func refresh_assets() -> void:
 
 	# 3. Room Info icons & RoomInfo button (ID 3003)
 	var is_rpg: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_RPG)
-	var pre_img_cands: Array[String] = CAUISkinRegistry.get_button_candidates("prepare_img")
+	var pre_img_cands: Array = CAUISkinRegistry.get_button_candidates("prepare_img")
 	if _room_icon_lock != null:
 		_room_icon_lock.bind_sprite(img_lib, pre_img_cands, Vector2(653.0, 50.0) if is_rpg else Vector2(277.0, 61.0), true, Vector2.ZERO, false, true)
 		_room_icon_lock.set_frame(13)
@@ -727,7 +727,7 @@ func _build_ui() -> void:
 	# 12. Foreground sprite glyph overlay (drawn ABOVE canvas & labels for Etc/Room_Num + PRE_Img frame 11)
 	_fg_overlay = Control.new()
 	_fg_overlay.position = Vector2.ZERO
-	_fg_overlay.size = CAUILayout.STAGE_SIZE
+	_fg_overlay.size = Vector2(800.0, 600.0)
 	_fg_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg_overlay.draw.connect(_draw_fg_overlay)
 	add_child(_fg_overlay)

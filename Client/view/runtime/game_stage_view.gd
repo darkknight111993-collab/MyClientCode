@@ -1247,10 +1247,20 @@ func _resolve_belt_item_texture(item_code: int, slot_tpl: String = "") -> Textur
 				tpl = "Item/Shield"
 			AssetEnums.EItemCode.ITEM_DART:
 				tpl = "Item/Dart"
-			AssetEnums.EItemCode.ITEM_BANANA:
-				tpl = "Item/Banana"
-			AssetEnums.EItemCode.ITEM_MINE:
-				tpl = "Item/Mine"
+			AssetEnums.EItemCode.ITEM_BANANA00, AssetEnums.EItemCode.ITEM_BANANA01, AssetEnums.EItemCode.ITEM_BANANA02, AssetEnums.EItemCode.ITEM_BANANA03:
+				tpl = "Item/Banana00"
+			AssetEnums.EItemCode.ITEM_TRAP:
+				tpl = "Item/Trap"
+			AssetEnums.EItemCode.ITEM_PUSHPIN:
+				tpl = "Item/Pushpin"
+			AssetEnums.EItemCode.ITEM_SENSOR:
+				tpl = "Item/Sensor"
+			AssetEnums.EItemCode.ITEM_RADIO_BOMB:
+				tpl = "Item/RadioBomb"
+			AssetEnums.EItemCode.ITEM_BOND:
+				tpl = "Item/Bond"
+			AssetEnums.EItemCode.ITEM_DRILL:
+				tpl = "Item/Drill"
 			AssetEnums.EItemCode.ITEM_SPRING:
 				tpl = "Item/Spring"
 			_:
