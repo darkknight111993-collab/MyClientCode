@@ -1060,7 +1060,7 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	mc_c01.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(1, 3).x, TileGrid.grid_to_pixel_anchor(1, 3).y)
 	mc_c01.bombers[0].move_dir = GOBomberBase.DIR_RIGHT
 	mc_c01.try_place_bomb(0)
-	_expect(mc_c01.try_punch_bomb(0) and c01_ctx.drain_sounds().has(159), "Punching/throwing bomb emits Cha_ThrowBomb (159)")
+	_expect(mc_c01.try_punch_throw_bomb(0) and c01_ctx.drain_sounds().has(159), "Punching/throwing bomb emits Cha_ThrowBomb (159)")
 	mc_c01.bombs.clear()
 	mc_c01.bomb_fuses.clear()
 	mc_c01.bomber_stats[0]["can_kick"] = true

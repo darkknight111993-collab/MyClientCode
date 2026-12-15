@@ -336,6 +336,7 @@ func run() -> Array[String]:
 	flow_ui.bind_runtime(null, null, [], shared_cat)
 	meta_ui.bind_runtime(null, null, shared_cat)
 	stage_view.bind_match(null, shared_cat)
+	stage_view._build_hud()
 	_check(shared_lib != null and flow_ui.img_lib == shared_lib and meta_ui.img_lib == shared_lib and stage_view._img_lib == shared_lib, "StageFlowUI, MetaOverlayUI, and GameStageView share exact same CatalogDB CAImageLib instance", failures)
 	_check(stage_view._portrait_slots.size() == 8, "GameStageView builds 8 portrait slots", failures)
 	if not stage_view._portrait_slots.is_empty():

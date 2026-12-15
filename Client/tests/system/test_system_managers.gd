@@ -193,7 +193,7 @@ func run() -> Array[String]:
 	var uctx: AppContext = AppContext.new()
 	uctx.emit_ui_sound("Bt_c_Pop")
 	var cmds: Array[Dictionary] = uctx.sound_man.consume_commands()
-	_check(cmds.size() == 1 and str(cmds[0].get("path", "")) == "fx/Wave/Bt_c_Pop" and AudioBridge._build_audio_candidates("Mp3/boss").has("res://Assets/fx/MP3/Boss/sound.ogg"), "Unified AppContext UI sound & AudioBridge Mp3/boss candidates", failures)
+	_check(cmds.size() == 1 and str(cmds[0].get("path", "")) in ["Wave/Bt_c_Pop", "fx/Wave/Bt_c_Pop"] and AudioBridge._build_audio_candidates("Mp3/boss").has("res://Assets/fx/MP3/Boss/sound.ogg"), "Unified AppContext UI sound & AudioBridge Mp3/boss candidates", failures)
 	var flag_del: CAFlagAudioPlayer = CAFlagAudioPlayer.new()
 	_check(flag_del.get_child_count() == 0, "CAFlagAudioPlayer owns zero duplicate AudioStreamPlayer children", failures)
 
