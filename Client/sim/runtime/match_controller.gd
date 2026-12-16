@@ -1032,7 +1032,7 @@ func _handle_local_input() -> void:
 		if not player.is_dead and local_skill_char.use_skill_with_sp(0, 30, player):
 			player.invuln_timer = maxi(player.invuln_timer, 45)
 			_spawn_simple_fx(player.pos_x, player.pos_y, "RPG/ContinueSkillEffect", 20)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 	_prev_skill_pressed = skill_down
 
 	# --- P2 Movement & Actions (2P local same-keyboard mode only) ---
@@ -1169,7 +1169,15 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 		else:
 			return
 
-	# 2b. Passive Ice Floor sliding pose.
+	# 2b. Ghost Cloak (states 44..47 Ghost Walk, 48..51 Ghost Stop) — allies see authentic C00-Ghost sprite.
+	if b.ghost_flag:
+		b.idle_ticks = 0
+		var gstate: int = (GOBomber.STATE_GHOST_WALK_BASE + facing) if b.move_input_dir >= 0 else (GOBomber.STATE_GHOST_STOP_BASE + facing)
+		if b.state != gstate:
+			b.set_state_and_reset(gstate)
+		return
+
+	# 2c. Passive Ice Floor sliding pose.
 	if b.is_ice_sliding:
 		b.idle_ticks = 0
 		var slide_state: int = (GOBomber.STATE_SLIDE_RIDE_BASE + facing) if b.is_mounted_ship else (GOBomber.STATE_SLIDE_BASE + facing)
@@ -1883,7 +1891,7 @@ func _apply_blast_to_bombers(col: int, row: int) -> void:
 					b.buff_timers["shield"] = dur_ticks
 					b.invuln_timer = maxi(b.invuln_timer, 30)
 					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ShieldFlash", 18)
-					ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_FLASH)
+					ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 					continue
 			# Mounted rideable ship absorbs 1 blast and dismounts bomber safely.
 			if b.is_mounted_ship:
@@ -2229,7 +2237,7 @@ func _destroy_traps_at_cell(col: int, row: int, with_fx: bool = true) -> bool:
 			t_rec["ttl_ticks"] = mini(int(t_rec.get("ttl_ticks", 13)), 13)
 			if with_fx:
 				_spawn_simple_fx(anchor.x, anchor.y, "Item/RedSpark", 12)
-				ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+				ctx.emit_sound(69) # Wave/Itm_ItemPop
 		else:
 			tobj.trigger_destroy(0)
 			if with_fx:
@@ -2239,7 +2247,7 @@ func _destroy_traps_at_cell(col: int, row: int, with_fx: bool = true) -> bool:
 					_spawn_simple_fx(anchor.x, anchor.y, "Effect/SnowDust", 12)
 				else:
 					_spawn_simple_fx(anchor.x, anchor.y, "Item/RedSpark", 12)
-				ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_POP)
+				ctx.emit_sound(69) # Wave/Itm_ItemPop
 	return hit_any
 
 
@@ -2327,7 +2335,7 @@ func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false) -> bool:
 	b.start_mount_hop(12)
 	b.play_action_state(GOBomber.STATE_JUMP_BASE + facing, 10)
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark" if is_upgrade else "Item/BlueSpark", 18)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_SHIP00)
+	ctx.emit_sound(70) # Wave/Obj_ItemShip00
 	return true
 
 
@@ -2347,7 +2355,7 @@ func dismount_ship(slot: int) -> bool:
 	b.play_action_state(GOBomber.STATE_RELEASE, 16) # Jump off mount animation
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 16)
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 16)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_ITEM_SHIP01)
+	ctx.emit_sound(71) # Wave/Obj_ItemShip01
 	return true
 
 
@@ -2450,7 +2458,7 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 			else:
 				st["bomb_power"] = power_cap
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 		AssetEnums.EItemCode.ITEM_ROLLER:
 			if ginseng_on:
 				st["ginseng_saved_speed"] = mini(int(st["ginseng_saved_speed"]) + 1, b.speed_cap)
@@ -2480,7 +2488,7 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 				b.base_speed = b.speed_cap
 			b.buff_timers["red_devil"] = 300
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 22)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 		AssetEnums.EItemCode.ITEM_SUPER_MAN:
 			b.clear_all_curses()
 			if ginseng_on:
@@ -2495,7 +2503,7 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24, 0)
 			if slot == 0 or (is_two_player_match() and slot == 1):
 				game_wnd.notice_banner = "★ SIÊU NHÂN! TỐI ĐA CHỈ SỐ ★"
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 		AssetEnums.EItemCode.ITEM_GREEN_DEVIL:
 			# Mặt quỷ xanh (GreenDevil): scatters collected upgrade items out onto surrounding free tiles and reduces each corresponding stat 1-to-1.
 			_scatter_items_for_green_devil(slot)
@@ -2505,29 +2513,31 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 			b.buff_timers["devil"] = 210
 			b.black_devil_ticks = 210
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+			ctx.emit_sound(60) # Wave/Itm_GreenDevil
 		AssetEnums.EItemCode.ITEM_MOON_WALK:
 			b.buff_timers["moonwalk"] = 240
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 20)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+			ctx.emit_sound(60) # Wave/Itm_GreenDevil
 		AssetEnums.EItemCode.ITEM_SKELETON0:
 			b.buff_timers["slow_curse"] = 210
 			b.slow_curse_active = true
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+			ctx.emit_sound(60) # Wave/Itm_GreenDevil
 		AssetEnums.EItemCode.ITEM_SKELETON1:
 			b.buff_timers["min_power_curse"] = 210
 			b.buff_timers["no_bomb_curse"] = 90
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+			ctx.emit_sound(60) # Wave/Itm_GreenDevil
 		AssetEnums.EItemCode.ITEM_HOLLOW:
 			b.buff_timers["ghost_cloak"] = 300
 			b.ghost_flag = true
+			b.play_action_state(GOBomber.STATE_GHOST_APPEAR, 10)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 		AssetEnums.EItemCode.ITEM_MASK:
 			b.buff_timers["ghost_cloak"] = 240
 			b.ghost_flag = true
+			b.play_action_state(GOBomber.STATE_GHOST_APPEAR, 10)
 			b.invuln_timer = maxi(b.invuln_timer, 90)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
 		AssetEnums.EItemCode.ITEM_ITEM_SNOW:
@@ -2544,7 +2554,7 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 			b.clear_all_curses()
 			b.invuln_timer = maxi(b.invuln_timer, 60)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/LiquidMedicine", 22, 1)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_RELEASE)
+			ctx.emit_sound(128) # Wave/Cha_Release
 		AssetEnums.EItemCode.ITEM_ITEM_CLOVER:
 			b.clear_all_curses()
 			_award_coin_lucci(slot, 100)
@@ -2563,18 +2573,18 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24, 0)
 			if slot == 0 or (is_two_player_match() and slot == 1):
 				game_wnd.notice_banner = "★ SIÊU SAO! TĂNG SỨC MẠNH ★"
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
+			ctx.emit_sound(134) # Wave/Itm_ShieldOn
 		AssetEnums.EItemCode.ITEM_CLONE_BOMBER:
 			_spawn_clone_bomber(slot)
 			b.buff_timers["clone_bomber"] = maxi(int(b.buff_timers.get("clone_bomber", 0)), GOCloneBomber.DEFAULT_CLONE_DURATION_TICKS)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18, 0)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 		AssetEnums.EItemCode.ITEM_LIFE_ITEM:
 			b.buff_timers["shield"] = maxi(int(b.buff_timers.get("shield", 0)), 150)
 			b.invuln_timer = maxi(b.invuln_timer, 90)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22, 0)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+			ctx.emit_sound(134) # Wave/Itm_ShieldOn
 		AssetEnums.EItemCode.ITEM_RANDOM_BOX, AssetEnums.EItemCode.ITEM_QUESTION_MARK:
 			var roll_pool: Array[int] = [
 				AssetEnums.EItemCode.ITEM_BOMB,
@@ -2742,7 +2752,7 @@ func _scatter_items_for_green_devil(slot: int) -> int:
 
 	b.play_action_state(GOBomber.STATE_FAINT, 16)
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 16)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+	ctx.emit_sound(60) # Wave/Itm_GreenDevil
 	return scattered_count
 
 
@@ -2819,7 +2829,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			return false
 		belt.consume_slot(belt_idx, 1)
 		_sync_belt_to_bomber(slot)
-		ctx.emit_sound(AssetEnums.ESoundId.SOUND_RESCUE_COIN_USE)
+		ctx.emit_sound(129) # Wave/Itm_RescueCoinUse
 		return true
 
 	if b.is_trapped:
@@ -2835,7 +2845,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/MonsterStopEffect", 24)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 			return true
 
 		ActiveItemMan.GRP_TRAP:
@@ -2874,7 +2884,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			})
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_MINE_SET)
+			ctx.emit_sound(112 if p3 == ActiveItemMan.TRAP_BANANA_SLIP else 114) # Wave/Itm_PutBanana / Wave/Itm_PutTrap
 			return true
 
 		ActiveItemMan.GRP_SHIP_UPGRADE:
@@ -2906,7 +2916,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 18)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_USE_MOTOR)
+			ctx.emit_sound(169) # Wave/Itm_UseMotor
 			return true
 
 		ActiveItemMan.GRP_DART, ActiveItemMan.GRP_JAVELIN:
@@ -2931,7 +2941,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 16)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 			return true
 
 		ActiveItemMan.GRP_POTION:
@@ -2959,7 +2969,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			b.start_spring_jump(land_cell.x, land_cell.y, hops, facing)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SPRING)
+			ctx.emit_sound(147) # Wave/Itm_Spring
 			return true
 
 		ActiveItemMan.GRP_DRILL:
@@ -2973,7 +2983,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			_spawn_simple_fx(d_anc.x, d_anc.y, "Effect/SnowDust", 16)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_DRILL)
+			ctx.emit_sound(44) # Wave/Itm_Drill
 			return true
 
 		ActiveItemMan.GRP_RADIO_BOMB:
@@ -2991,7 +3001,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ShieldOn", 18)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+			ctx.emit_sound(134) # Wave/Itm_ShieldOn
 			return true
 
 		ActiveItemMan.GRP_TEAM_SHIELD:
@@ -3003,7 +3013,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 					_spawn_simple_fx(ally.pos_x, ally.pos_y, "Item/TeamShieldOn", 18)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SHIELD_ON)
+			ctx.emit_sound(135) # Wave/Itm_TeamShieldOn
 			return true
 
 		ActiveItemMan.GRP_SENSOR_MINE, ActiveItemMan.GRP_SNOW_SENSOR:
@@ -3012,7 +3022,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 				return false
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_MINE_SET)
+			ctx.emit_sound(114) # Wave/Itm_PutTrap
 			return true
 
 		ActiveItemMan.GRP_NITRO, ActiveItemMan.GRP_COOKIE_ROLLER:
@@ -3020,7 +3030,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			b.speed_boost_active = true
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_KART_NITRO)
+			ctx.emit_sound(74) # Wave/Itm_KartNitro
 			return true
 
 		ActiveItemMan.GRP_ENERGY:
@@ -3030,7 +3040,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			b.speed_boost_active = true
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 			return true
 
 		ActiveItemMan.GRP_HOLLOW_BOMB:
@@ -3052,7 +3062,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 				return false
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 			return true
 
 		ActiveItemMan.GRP_GINSENG:
@@ -3069,7 +3079,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffect", 24)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 			return true
 
 		ActiveItemMan.GRP_RPG_STRENGTH:
@@ -3082,7 +3092,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 				local_skill_char.regen_sp(40)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_SUPER_MAN)
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 			return true
 
 		ActiveItemMan.GRP_SKILL_BOMB:
@@ -3099,7 +3109,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			st["fast_cast_ticks"] = maxi(int(st.get("fast_cast_ticks", 0)), 300)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 			return true
 
 		_:
@@ -3241,7 +3251,7 @@ func _step_active_items() -> void:
 				tgt.slow_curse_active = true
 				tgt.play_action_state(GOBomber.STATE_FAINT, 18) # Stumble/dizzy reaction when stepping into web
 				_spawn_simple_fx(tgt.pos_x, tgt.pos_y, "Item/BlackDevilEffect", 24)
-				ctx.emit_sound(AssetEnums.ESoundId.SOUND_GREEN_DEVIL)
+				ctx.emit_sound(60) # Wave/Itm_GreenDevil
 				consumed = true
 				break
 			elif subtype == ActiveItemMan.TRAP_CLAMP_LOCK:
@@ -3269,7 +3279,7 @@ func _step_active_items() -> void:
 				var slip_state: int = (GOBomber.STATE_SLIDE_RIDE_BASE + sdir) if tgt.is_mounted_ship else (GOBomber.STATE_SLIDE_BASE + sdir)
 				tgt.play_action_state(slip_state, 18) # 27..30 Slide or 39..42 Slide Ride
 				_spawn_simple_fx(tgt.pos_x, tgt.pos_y, "Effect/SnowDust", 16)
-				ctx.emit_sound(AssetEnums.ESoundId.SOUND_BANANA)
+				ctx.emit_sound(166) # Wave/Itm_UseBanana
 				consumed = true
 				break
 		if consumed:
@@ -4603,7 +4613,7 @@ func _check_teleport_for_bomber(slot: int) -> void:
 	st["teleport_cooldown"] = 25
 	_spawn_simple_fx(src_anchor.x, src_anchor.y, "Item/BlueSpark", 14)
 	_spawn_simple_fx(dst_anchor.x, dst_anchor.y, "Item/BlueSpark", 16)
-	ctx.emit_sound(AssetEnums.ESoundId.SOUND_FLASH)
+	ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 
 
 func _get_linked_holes(col: int, row: int) -> Array[Vector2i]:

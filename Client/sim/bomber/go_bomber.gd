@@ -31,6 +31,10 @@ const STATE_SLIDE_BASE: int = 27      # 27..30: Slide Left/Up/Right/Down (Banana
 const STATE_JUMP_BASE: int = 31       # 31..34: Jump Left/Up/Right/Down (Spring/Hop)
 const STATE_DRILL_BASE: int = 35      # 35..38: Drill Left/Up/Right/Down
 const STATE_SLIDE_RIDE_BASE: int = 39 # 39..42: Slide Ride Left/Up/Right/Down
+const STATE_GHOST_APPEAR: int = 43    # 43: Ghost Cloak Appear
+const STATE_GHOST_WALK_BASE: int = 44 # 44..47: Ghost Walk Left/Up/Right/Down
+const STATE_GHOST_STOP_BASE: int = 48 # 48..51: Ghost Stop Left/Up/Right/Down
+const STATE_GHOST_DISAPPEAR: int = 57 # 57: Ghost Cloak Disappear
 
 const SHIELD_FX_TEMPLATES: Array[String] = [
 	"Item/ShieldOn",
@@ -490,6 +494,14 @@ func get_active_state_name() -> String:
 		return "Dril_" + dirs[state - STATE_DRILL_BASE]
 	if state >= STATE_SLIDE_RIDE_BASE and state <= STATE_SLIDE_RIDE_BASE + 3:
 		return "SlideRide_" + dirs[state - STATE_SLIDE_RIDE_BASE]
+	if state == STATE_GHOST_APPEAR:
+		return "GhostAppear"
+	if state >= STATE_GHOST_WALK_BASE and state <= STATE_GHOST_WALK_BASE + 3:
+		return "GhostWalk" + dirs[state - STATE_GHOST_WALK_BASE]
+	if state >= STATE_GHOST_STOP_BASE and state <= STATE_GHOST_STOP_BASE + 3:
+		return "GhostStop" + dirs[state - STATE_GHOST_STOP_BASE]
+	if state == STATE_GHOST_DISAPPEAR:
+		return "GhostDisappear"
 	return "StopDown"
 
 
@@ -900,6 +912,8 @@ func _tick_buff_timers() -> void:
 					slow_curse_active = false
 				elif k == "ghost_cloak":
 					ghost_flag = false
+					if not is_dead and not is_trapped:
+						play_action_state(STATE_GHOST_DISAPPEAR, 8)
 				elif k == "superstar":
 					emitted_events.append({"type": "superstar_power_down"})
 	if black_devil_ticks > 0:
@@ -978,7 +992,7 @@ func step_anim() -> int:
 func get_facing_dir() -> int:
 	if move_dir >= 0 and move_dir <= 3:
 		return move_dir
-	for base_s in [STATE_WALK_BASE, STATE_STOP_BASE, STATE_RIDE_BASE, STATE_STOP_RIDE_BASE, STATE_THROW_BASE, STATE_SLIDE_BASE, STATE_JUMP_BASE, STATE_DRILL_BASE, STATE_SLIDE_RIDE_BASE]:
+	for base_s in [STATE_WALK_BASE, STATE_STOP_BASE, STATE_RIDE_BASE, STATE_STOP_RIDE_BASE, STATE_THROW_BASE, STATE_SLIDE_BASE, STATE_JUMP_BASE, STATE_DRILL_BASE, STATE_SLIDE_RIDE_BASE, STATE_GHOST_WALK_BASE, STATE_GHOST_STOP_BASE]:
 		if state >= base_s and state <= base_s + 3:
 			return state - base_s
 	return 3 # Down default

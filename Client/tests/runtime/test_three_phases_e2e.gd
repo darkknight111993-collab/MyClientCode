@@ -540,8 +540,10 @@ func test_character_state_animations_and_effects() -> void:
 		mc.step_tick()
 	_expect(p0.state == GOBomber.STATE_BLINK, "Standing idle facing Down triggers STATE_BLINK (0)")
 
-	# 3. Mount Ship hop + Ride / StopRide + Ship animation sync + Dismount hop + SnowDust/RedSpark.
+	# 3. Mount Ship hop + Ride / StopRide + Ship animation sync + Dismount hop + SnowDust/RedSpark + authentic SFX 70/71.
+	ctx.drain_sounds()
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_TURTLE0, false)
+	_expect(ctx.drain_sounds().has(70), "mount_ship emits authentic Obj_ItemShip00 (70)")
 	_expect(p0.is_mounted_ship and p0.mount_hop_ticks > 0 and p0.get_jump_z_offset() > 0, "Mounting ship triggers hop arc")
 	_expect(p0.state >= GOBomber.STATE_JUMP_BASE and p0.state <= GOBomber.STATE_JUMP_BASE + 3, "Mounting ship plays Jump animation")
 	for _m in range(14):
@@ -552,7 +554,9 @@ func test_character_state_animations_and_effects() -> void:
 	mc._update_bomber_visual_state(p0)
 	_expect(p0.state == GOBomber.STATE_RIDE_BASE + GOBomberBase.DIR_RIGHT, "Moving mounted bomber plays STATE_RIDE")
 	_expect(p0.ship.state == GOBomberBase.DIR_RIGHT, "GOShip animation syncs with mounted bomber STATE_RIDE")
+	ctx.drain_sounds()
 	mc.dismount_ship(0)
+	_expect(ctx.drain_sounds().has(71), "dismount_ship emits authentic Obj_ItemShip01 (71)")
 	_expect(not p0.is_mounted_ship and p0.state == GOBomber.STATE_RELEASE and p0.mount_hop_ticks > 0, "Dismount plays STATE_RELEASE and hop arc")
 	_expect(_has_active_fx(mc, "Effect/SnowDust") and _has_active_fx(mc, "Item/RedSpark"), "Dismount emits verified SnowDust + RedSpark FX")
 
@@ -707,6 +711,19 @@ func test_field_items_devils_and_glove_throw() -> void:
 	p0.clear_all_curses()
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_HOLLOW)
 	_expect(p0.ghost_flag and int(p0.buff_timers["ghost_cloak"]) > 0, "ITEM_HOLLOW enables ghost cloak")
+	_expect(p0.state == GOBomber.STATE_GHOST_APPEAR, "ITEM_HOLLOW plays STATE_GHOST_APPEAR (43) on activation")
+	p0.action_state_ticks = 0
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	p0.move_input_dir = GOBomberBase.DIR_RIGHT
+	mc._update_bomber_visual_state(p0)
+	_expect(p0.state == GOBomber.STATE_GHOST_WALK_BASE + GOBomberBase.DIR_RIGHT, "Active ghost_flag moving switches state to STATE_GHOST_WALK (44..47)")
+	p0.move_input_dir = -1
+	mc._update_bomber_visual_state(p0)
+	_expect(p0.state == GOBomber.STATE_GHOST_STOP_BASE + GOBomberBase.DIR_RIGHT, "Active ghost_flag idle switches state to STATE_GHOST_STOP (48..51)")
+	p0.buff_timers["ghost_cloak"] = 1
+	mc.step_tick()
+	_expect(not p0.ghost_flag and p0.state == GOBomber.STATE_GHOST_DISAPPEAR, "ghost_cloak expiry clears ghost_flag and plays STATE_GHOST_DISAPPEAR (57)")
+	p0.action_state_ticks = 0
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_MOON_WALK)
 	p0.action_state_ticks = 0
 	p0.move_dir = GOBomberBase.DIR_RIGHT
@@ -1099,6 +1116,23 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	mc_c01._detonate_bomb(0, ch_m)
 	var det2: Array[int] = c01_ctx.drain_sounds()
 	_expect(det2.has(8), "Second bomb within 200ms emits Cha_BombExplodeMulti (8)")
+
+	# 7. Verify ActiveItemMan dynamic item_attr.json loading (ships + passive items + coin non-active safety) and authentic item SFX IDs
+	ActiveItemMan.ensure_item_attr_loaded()
+	var airship_spec: Dictionary = ActiveItemMan.get_ship_spec(AssetEnums.EShipId.SHIP_AIRSHIP)
+	var owl_spec: Dictionary = ActiveItemMan.get_ship_spec(AssetEnums.EShipId.SHIP_OWL)
+	var bomb_spec: Dictionary = ActiveItemMan.get_item_spec(AssetEnums.EItemCode.ITEM_BOMB)
+	_expect(str(airship_spec.get("template", "")) == "Ship/Airship" and int(airship_spec.get("speed", 0)) == 10, "ActiveItemMan loads Ship/Airship speed == 10")
+	_expect(str(owl_spec.get("template", "")) == "Ship/Owl" and int(owl_spec.get("speed", 0)) == 5, "ActiveItemMan loads Ship/Owl speed == 5")
+	_expect(int(bomb_spec.get("group", 0)) == ActiveItemMan.GRP_STAT_PASSIVE and not ActiveItemMan.is_active_usable_item(AssetEnums.EItemCode.ITEM_BOMB), "ActiveItemMan loads ITEM_BOMB with GRP_STAT_PASSIVE (not active belt)")
+	_expect(not ActiveItemMan.is_active_usable_item(AssetEnums.EItemCode.ITEM_COIN_BRONZE), "Coins are never routed into the active item belt even when item_attr.json is loaded")
+	c01_ctx.drain_sounds()
+	var sh_slot: int = mc_c01.give_active_item(0, AssetEnums.EItemCode.ITEM_SHIELD, 1)
+	_expect(mc_c01.use_belt_slot(0, sh_slot) and c01_ctx.drain_sounds().has(134), "Shield emits authentic Itm_ShieldOn (134)")
+	var tsh_slot: int = mc_c01.give_active_item(0, AssetEnums.EItemCode.ITEM_TEAM_SHIELD, 1)
+	_expect(mc_c01.use_belt_slot(0, tsh_slot) and c01_ctx.drain_sounds().has(135), "TeamShield emits authentic Itm_TeamShieldOn (135)")
+	var ban_slot: int = mc_c01.give_active_item(0, AssetEnums.EItemCode.ITEM_BANANA00, 1)
+	_expect(mc_c01.use_belt_slot(0, ban_slot) and c01_ctx.drain_sounds().has(112), "Placing Banana emits authentic Itm_PutBanana (112)")
 
 
 func run() -> Array[String]:

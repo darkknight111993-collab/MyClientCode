@@ -47,11 +47,15 @@ const TRAP_CLAMP_LOCK: int = 2    # Bẫy kẹp trói chân / nhốt bóng
 const TRAP_BANANA_SLIP: int = 3   # Vỏ chuối trượt
 const TRAP_PUSHPIN_POP: int = 4   # Đinh bẫy chọc nổ / phá bóng
 
+const ITEM_ATTR_PATH: String = "res://Assets/fx/Attr/ItemAttr/item_attr.json"
+
 # Per-bomber belt: Array of 6 Dictionaries {code, group, charges, p3, p4, p5, p6, name_vn, template} or {}
 var slots: Array[Dictionary] = []
 var selected_slot: int = 0
 
 static var _custom_specs: Dictionary = {}
+static var _ship_specs: Dictionary = {}
+static var _item_attr_loaded: bool = false
 
 
 func _init() -> void:
@@ -94,7 +98,136 @@ static func register_from_item_attr_dict(raw_items: Dictionary) -> int:
 	return count
 
 
-static func get_ship_spec(ship_id: int) -> Dictionary:
+static func _normalize_attr_token(raw: String) -> String:
+	var s: String = raw.strip_edges()
+	var slash: int = s.rfind("/")
+	if slash >= 0:
+		s = s.substr(slash + 1)
+	return s.replace("_", "").to_lower()
+
+
+static func _build_enum_item_lookup() -> Dictionary:
+	var by_norm: Dictionary = {}
+	var idx_to_norm_key: Dictionary = {}
+	for k in AssetEnums.EItemCode.keys():
+		var ks: String = str(k)
+		var cid: int = int(AssetEnums.EItemCode[k])
+		var body: String = ks.substr(5) if ks.begins_with("ITEM_") else ks
+		var norm_body: String = body.replace("_", "").to_lower()
+		var norm_full: String = ks.replace("_", "").to_lower()
+		idx_to_norm_key[cid] = norm_full
+		if not by_norm.has(norm_body):
+			by_norm[norm_body] = cid
+		if not by_norm.has(norm_full):
+			by_norm[norm_full] = cid
+	return {"by_norm": by_norm, "idx_to_norm_key": idx_to_norm_key}
+
+
+static func _resolve_item_attr_entry_code(entry: Dictionary, idx: int, total_items: int, lookup: Dictionary) -> int:
+	var code_str: String = str(entry.get("code", "")).strip_edges()
+	var name_str: String = str(entry.get("name", "")).strip_edges()
+	var norm_code: String = _normalize_attr_token(code_str)
+	var norm_name: String = _normalize_attr_token(name_str)
+	var norm_full_name: String = name_str.replace("/", "").replace("_", "").to_lower()
+	var by_norm: Dictionary = lookup["by_norm"] as Dictionary
+	var idx_to_norm_key: Dictionary = lookup["idx_to_norm_key"] as Dictionary
+
+	if total_items == AssetEnums.EItemCode.size() and idx_to_norm_key.has(idx):
+		var expected_key: String = str(idx_to_norm_key[idx])
+		if (not norm_name.is_empty() and expected_key.find(norm_name) >= 0) \
+			or (not norm_code.is_empty() and expected_key.find(norm_code) >= 0) \
+			or (not norm_full_name.is_empty() and expected_key.find(norm_full_name) >= 0):
+			return idx
+
+	if not norm_code.is_empty() and by_norm.has(norm_code):
+		return int(by_norm[norm_code])
+	if not norm_full_name.is_empty() and by_norm.has(norm_full_name):
+		return int(by_norm[norm_full_name])
+	if not norm_name.is_empty() and by_norm.has(norm_name):
+		return int(by_norm[norm_name])
+	var fallback_code: int = resolve_code_from_string(code_str)
+	if fallback_code >= 0:
+		return fallback_code
+	return resolve_code_from_string(name_str)
+
+
+static func load_item_attr_dict(parsed: Dictionary) -> Dictionary:
+	var ship_count: int = 0
+	var item_count: int = 0
+	var ships_v: Variant = parsed.get("ships", [])
+	if ships_v is Array:
+		for s_v in (ships_v as Array):
+			if not (s_v is Dictionary):
+				continue
+			var s: Dictionary = s_v as Dictionary
+			var sid: int = int(s.get("id", 0))
+			if sid <= 0:
+				continue
+			var base_spec: Dictionary = _get_default_ship_spec(sid)
+			var sname: String = str(s.get("name", "")).strip_edges()
+			if not sname.is_empty():
+				base_spec["template"] = sname
+			var svals_v: Variant = s.get("values", [])
+			if svals_v is Array:
+				var svals: Array = svals_v as Array
+				if svals.size() >= 1:
+					base_spec["type"] = int(svals[0])
+					base_spec["fly_over_boxes"] = (int(svals[0]) == 2)
+				if svals.size() >= 2:
+					base_spec["speed"] = int(svals[1])
+			_ship_specs[sid] = base_spec
+			ship_count += 1
+
+	var items_v: Variant = parsed.get("items", [])
+	if items_v is Array:
+		var items_arr: Array = items_v as Array
+		var total_items: int = items_arr.size()
+		var lookup: Dictionary = _build_enum_item_lookup()
+		for i in range(total_items):
+			var it_v: Variant = items_arr[i]
+			if not (it_v is Dictionary):
+				continue
+			var d: Dictionary = it_v as Dictionary
+			var vals_v: Variant = d.get("values", [])
+			if not (vals_v is Array) or (vals_v as Array).size() < 7:
+				continue
+			var code: int = _resolve_item_attr_entry_code(d, i, total_items, lookup)
+			if code < 0:
+				continue
+			var vals: Array = vals_v as Array
+			var tpl: String = str(d.get("name", "")).strip_edges()
+			var grp: int = int(vals[2])
+			_custom_specs[code] = {
+				"code": code,
+				"weight": int(vals[0]),
+				"group": grp,
+				"charges": int(vals[1]),
+				"p3": int(vals[3]),
+				"p4": int(vals[4]),
+				"p5": int(vals[5]),
+				"p6": int(vals[6]),
+				"template": tpl,
+				"name_vn": _infer_vn_name(grp, int(vals[3]), int(vals[5]), tpl),
+			}
+			item_count += 1
+	return {"ships": ship_count, "items": item_count}
+
+
+static func ensure_item_attr_loaded() -> void:
+	if _item_attr_loaded:
+		return
+	_item_attr_loaded = true
+	if not FileAccess.file_exists(ITEM_ATTR_PATH):
+		return
+	var raw_txt: String = FileAccess.get_file_as_string(ITEM_ATTR_PATH)
+	if raw_txt.is_empty():
+		return
+	var parsed: Variant = JSON.parse_string(raw_txt)
+	if parsed is Dictionary:
+		load_item_attr_dict(parsed as Dictionary)
+
+
+static func _get_default_ship_spec(ship_id: int) -> Dictionary:
 	match ship_id:
 		AssetEnums.EShipId.SHIP_AIRSHIP:
 			return {"ship_id": ship_id, "speed": 10, "fly_over_boxes": true, "template": "Ship/Airship", "name_vn": "Đĩa bay"}
@@ -115,19 +248,26 @@ static func get_ship_spec(ship_id: int) -> Dictionary:
 		AssetEnums.EShipId.SHIP_CHICKEN:
 			return {"ship_id": ship_id, "speed": 10, "fly_over_boxes": true, "template": "Ship/Chicken", "name_vn": "Gà bay"}
 		AssetEnums.EShipId.SHIP_KART, AssetEnums.EShipId.SHIP_KART_11:
-			return {"ship_id": ship_id, "speed": 6, "fly_over_boxes": false, "template": "Ship/Kart", "name_vn": "Xe Kart"}
+			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Kart", "name_vn": "Xe Kart"}
 		AssetEnums.EShipId.SHIP_TANK:
 			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Tank", "name_vn": "Xe tăng"}
 		AssetEnums.EShipId.SHIP_LARVA:
 			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Larva", "name_vn": "Sâu Larva"}
 		AssetEnums.EShipId.SHIP_MON_S2_TANK:
-			return {"ship_id": ship_id, "speed": 3, "fly_over_boxes": false, "template": "Ship/MonS2Tank", "name_vn": "Xe tăng S2"}
+			return {"ship_id": ship_id, "speed": 2, "fly_over_boxes": false, "template": "Ship/MonS2Tank", "name_vn": "Xe tăng S2"}
 		AssetEnums.EShipId.SHIP_MON_S2_UPGRADE_TANK:
 			return {"ship_id": ship_id, "speed": 7, "fly_over_boxes": false, "template": "Ship/MonS2UpgradeTank", "name_vn": "Xe tăng nâng cấp"}
 		AssetEnums.EShipId.SHIP_SHARK:
 			return {"ship_id": ship_id, "speed": 7, "fly_over_boxes": false, "template": "Ship/Shark", "name_vn": "Cá mập"}
 		_:
 			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Owl", "name_vn": "Thú cưỡi"}
+
+
+static func get_ship_spec(ship_id: int) -> Dictionary:
+	ensure_item_attr_loaded()
+	if _ship_specs.has(ship_id):
+		return (_ship_specs[ship_id] as Dictionary).duplicate()
+	return _get_default_ship_spec(ship_id)
 
 
 static func _make_spec(code: int, grp: int, charges: int, p3: int, p4: int, p5: int, p6: int, tpl: String, vn: String) -> Dictionary:
@@ -233,6 +373,7 @@ static func _infer_vn_name(grp: int, p3: int, p5: int, tpl: String) -> String:
 
 # Resolves ANY of the 269 AssetEnums.EItemCode entries to its exact effect group & parameters.
 static func get_item_spec(item_code: int) -> Dictionary:
+	ensure_item_attr_loaded()
 	if _custom_specs.has(item_code):
 		return (_custom_specs[item_code] as Dictionary).duplicate()
 
@@ -421,16 +562,74 @@ static func get_item_spec(item_code: int) -> Dictionary:
 		AssetEnums.EItemCode.ITEM_HCHINT:
 			return _make_spec(item_code, GRP_HC_HINT, 1, 0, 0, 0, 0, "Item/HCHint", "Gợi ý soi đồ")
 
+		# Group 1: Passive stats, curses, and instant buffs (fallback when item_attr.json is absent)
+		AssetEnums.EItemCode.ITEM_BOMB:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 1, 0, 0, 0, "Item/Bomb", "Bóng nước")
+		AssetEnums.EItemCode.ITEM_FIRE:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 2, 0, 0, 0, "Item/Fire", "Thuốc nổ")
+		AssetEnums.EItemCode.ITEM_ROLLER:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 3, 0, 0, 0, "Item/Roller", "Giày trượt")
+		AssetEnums.EItemCode.ITEM_SHOE:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 4, 0, 0, 0, "Item/Shoe", "Giày đá bóng")
+		AssetEnums.EItemCode.ITEM_PUNCH:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 5, 0, 0, 0, "Item/Punch", "Găng tay ném")
+		AssetEnums.EItemCode.ITEM_MAX_POWER:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 6, 0, 0, 0, "Item/MaxPower", "Lửa tối đa")
+		AssetEnums.EItemCode.ITEM_HOLLOW:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 7, 0, 0, 0, "Item/Hollow", "Tàng hình")
+		AssetEnums.EItemCode.ITEM_SKELETON0:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 8, 0, 0, 0, "Item/Skeleton0", "Đầu lâu chậm")
+		AssetEnums.EItemCode.ITEM_SKELETON1:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 9, 0, 0, 0, "Item/Skeleton1", "Đầu lâu khóa bom")
+		AssetEnums.EItemCode.ITEM_MOON_WALK:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 10, 0, 0, 0, "Item/MoonWalk", "Đi giật lùi")
+		AssetEnums.EItemCode.ITEM_SUPER_MAN:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 11, 0, 0, 0, "Item/SuperMan", "Siêu nhân")
+		AssetEnums.EItemCode.ITEM_GREEN_DEVIL:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 12, 0, 0, 0, "Item/GreenDevil", "Mặt quỷ xanh")
+		AssetEnums.EItemCode.ITEM_RANDOM_BOX:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 13, 0, 0, 0, "Item/RandomBox", "Hộp bí ẩn")
+		AssetEnums.EItemCode.ITEM_LIFE_ITEM:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 14, 0, 0, 0, "Item/LifeItem", "Mạng sống")
+		AssetEnums.EItemCode.ITEM_RED_DEVIL:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 4, 15, 0, 0, "Item/RedDevil", "Mặt quỷ đỏ")
+		AssetEnums.EItemCode.ITEM_SKATE:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 15, 0, 0, 0, "Item/Skate", "Ván trượt")
+		AssetEnums.EItemCode.ITEM_MASK:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 19, 0, 0, 0, "Item/Mask", "Mặt nạ tàng hình")
+		AssetEnums.EItemCode.ITEM_BLACK_DEVIL:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 0, 0, 0, 0, "Item/BlackDevil", "Mặt quỷ tím")
+		AssetEnums.EItemCode.ITEM_SUPER_STAR:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 0, 0, 0, 0, "Item/SuperStar", "Siêu sao")
+		AssetEnums.EItemCode.ITEM_CLONE_BOMBER:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 28, 0, 0, 0, "Item/CloneBomber", "Phân thân")
+		AssetEnums.EItemCode.ITEM_LIQUID_MEDICINE:
+			return _make_spec(item_code, GRP_STAT_PASSIVE, 0, 25, 0, 0, 0, "Item/LiquidMedicine", "Thuốc giải")
+
 		_:
 			return {}
+
+
+static func is_active_group(grp: int) -> bool:
+	match grp:
+		GRP_MONSTER_STOP, GRP_TRAP, GRP_SHIP_UPGRADE, GRP_SHIP_MOTOR, \
+		GRP_DART, GRP_OXYGEN, GRP_NEEDLE, GRP_SCANNER, GRP_POTION, GRP_SPRING, \
+		GRP_DRILL, GRP_RADIO_BOMB, GRP_SHIELD, GRP_SENSOR_MINE, GRP_NITRO, \
+		GRP_ENERGY, GRP_HOLLOW_BOMB, GRP_COOKIE_ROLLER, GRP_FAKE_HEDGEHOG, \
+		GRP_SUPER_HEDGEHOG, GRP_CP_NEEDLE, GRP_SJ_NEEDLE, GRP_RESCUE_COIN, \
+		GRP_GINSENG, GRP_RESURRECTION, GRP_RPG_STRENGTH, GRP_TEAM_SHIELD, \
+		GRP_SNOW_SENSOR, GRP_AUTO_SHIELD, GRP_COUPLE_AUTO_SHIELD, GRP_JAVELIN, \
+		GRP_SKILL_BOMB, GRP_FAST_CAST, GRP_HC_HINT:
+			return true
+		_:
+			return false
 
 
 static func is_active_usable_item(item_code: int) -> bool:
 	var spec: Dictionary = get_item_spec(item_code)
 	if spec.is_empty():
 		return false
-	var grp: int = int(spec.get("group", 0))
-	return grp >= 3 and grp != GRP_STAT_PASSIVE
+	return is_active_group(int(spec.get("group", 0)))
 
 
 static func is_mount_item(item_code: int) -> bool:
