@@ -708,6 +708,13 @@ func _is_cell_blocked_for_sliding_bomb(col: int, row: int, self_bomb: GOBomb) ->
 	for b: GOBomb in bombs:
 		if b.is_valid and b != self_bomb and b.grid_col == col and b.grid_row == row:
 			return true
+	if self_bomb != null and self_bomb.slide_state == GOBomb.SLIDE_KICK:
+		var src_pt: GOTilePassable = passable_tiles.get(Vector2i(self_bomb.grid_col, self_bomb.grid_row), null) as GOTilePassable
+		if src_pt != null and not src_pt.can_pass_out_raw(self_bomb.kick_dir):
+			return true
+		var dst_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+		if dst_pt != null and not dst_pt.can_exit_dir(self_bomb.kick_dir):
+			return true
 	return _is_cell_occupied_by_actor(col, row, -1)
 
 
@@ -1402,6 +1409,13 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 						mbox.grid_row = GOTile.s32(dest.y)
 						mbox.target_col = GOTile.s32(dest.x)
 						mbox.target_row = GOTile.s32(dest.y)
+					if passable_tiles.has(dest):
+						var dest_pt: GOTilePassable = passable_tiles[dest] as GOTilePassable
+						if dest_pt != null:
+							dest_pt.set_pass_state(1 if (eff_dir == 0 or eff_dir == 2) else 2, true)
+							for sid: int in dest_pt.emitted_sounds:
+								ctx.emit_sound(sid)
+							dest_pt.emitted_sounds.clear()
 					_box_move_events.append({
 						"from": adj,
 						"to": dest,
@@ -1420,7 +1434,22 @@ func _step_bombs() -> void:
 		if not bombs[i].is_valid:
 			continue
 		var bm: GOBomb = bombs[i]
+		var prev_col: int = bm.grid_col
+		var prev_row: int = bm.grid_row
+		var prev_slide: int = bm.slide_state
 		bm.step_anim()
+		if (
+			(bm.slide_state == GOBomb.SLIDE_KICK and (bm.grid_col != prev_col or bm.grid_row != prev_row))
+			or (prev_slide != GOBomb.SLIDE_LANDED and bm.slide_state == GOBomb.SLIDE_LANDED)
+		):
+			var pt: GOTilePassable = passable_tiles.get(Vector2i(bm.grid_col, bm.grid_row), null) as GOTilePassable
+			if pt != null and pt.tile_attr_32 != 100:
+				var dir: int = bm.kick_dir if (bm.slide_state == GOBomb.SLIDE_KICK or prev_slide == GOBomb.SLIDE_KICK) else bm.throw_dir
+				var shake_state: int = 1 if (dir == GOBomberBase.DIR_LEFT or dir == GOBomberBase.DIR_RIGHT) else 2
+				pt.set_pass_state(shake_state, true)
+				for sid: int in pt.emitted_sounds:
+					ctx.emit_sound(sid)
+				pt.emitted_sounds.clear()
 		if bm.is_sliding_or_thrown() and _has_blast_at_cell(bm.grid_col, bm.grid_row):
 			bm.detonation_pending = true
 		# Proximity Sensor Mine (FLAG_EXTRA_32): arms after 25 ticks and detonates when an enemy approaches within 1 tile.
@@ -1523,7 +1552,12 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 					continue
 				var nc0: int = col + dc
 				var nr0: int = row + dr
-				if not tile_grid.is_in_bounds(nc0, nr0) or tile_grid.is_static_blocked(nc0, nr0):
+				if not tile_grid.is_in_bounds(nc0, nr0):
+					continue
+				if tile_grid.is_static_blocked(nc0, nr0):
+					var reactive_st0: Variant = static_tiles.get(Vector2i(nc0, nr0), null)
+					if reactive_st0 is GOTileStaticReactive:
+						(reactive_st0 as GOTileStaticReactive).set_state_and_reset(3)
 					continue
 				if tile_grid.is_box_blocked(nc0, nr0):
 					if _hit_box_at_cell(nc0, nr0):
@@ -1548,6 +1582,9 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 			if not tile_grid.is_in_bounds(nc, nr):
 				break
 			if tile_grid.is_static_blocked(nc, nr):
+				var reactive_st: Variant = static_tiles.get(Vector2i(nc, nr), null)
+				if reactive_st is GOTileStaticReactive:
+					(reactive_st as GOTileStaticReactive).set_state_and_reset(3)
 				break
 			var next_pt: GOTilePassable = passable_tiles.get(Vector2i(nc, nr), null) as GOTilePassable
 			if next_pt != null:
@@ -1659,6 +1696,9 @@ func _spawn_blast_cell(
 					pslot.record_kill()
 			var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 			_spawn_simple_fx(anchor.x, anchor.y, "Monster2nd/Effect_MonExplosion00", 18)
+	var blast_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+	if blast_pt != null:
+		blast_pt.set_pass_state(2 if (dir == GOBomberBase.DIR_UP or dir == GOBomberBase.DIR_DOWN) else 1, false)
 	_trigger_lucci_tiles_adjacent_to(col, row)
 	# Chain-explosion Hole ground tiles (Hole00 / Hole01).
 	var hpos := Vector2i(col, row)
@@ -1677,7 +1717,12 @@ func _spawn_blast_cell(
 				var ldelta: Vector2i = GOBomb.BOMB_DIR_DELTAS[ld]
 				var lnc: int = linked.x + ldelta.x
 				var lnr: int = linked.y + ldelta.y
-				if not tile_grid.is_in_bounds(lnc, lnr) or tile_grid.is_static_blocked(lnc, lnr):
+				if not tile_grid.is_in_bounds(lnc, lnr):
+					continue
+				if tile_grid.is_static_blocked(lnc, lnr):
+					var reactive_stl: Variant = static_tiles.get(Vector2i(lnc, lnr), null)
+					if reactive_stl is GOTileStaticReactive:
+						(reactive_stl as GOTileStaticReactive).set_state_and_reset(3)
 					continue
 				if tile_grid.is_box_blocked(lnc, lnr):
 					if _hit_box_at_cell(lnc, lnr):
@@ -4206,7 +4251,7 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 			elif ttype == MapEnums.ETileType.TILE_STATIC:
 				var raw_st_states: Variant = oinfo.get("states", null)
 				var s_states: Array = raw_st_states as Array if raw_st_states is Array else []
-				var st_tile := GOTileStatic.new()
+				var st_tile: GOTileStatic = GOTileStaticReactive.new(sim_tick_index * 30) if s_states.size() >= 4 else GOTileStatic.new()
 				st_tile.init_static_tile(ctx, oname, r, c, 0, 0, s_states, oinfo)
 				st_tile.sync_last_update_pos()
 				static_tiles[cp] = st_tile
@@ -4426,9 +4471,18 @@ func _step_box_and_tile_objects() -> void:
 		if gt != null and gt.is_valid and _has_multi_frame_state(gt, gt.state):
 			gt.step_anim()
 
+	var bomber_cells: Array[Vector2i] = []
+	for b: GOBomber in bombers:
+		if b != null and b.is_valid and not b.is_dead:
+			bomber_cells.append(b.get_grid_cell())
+
 	for st_v in static_tiles.values():
 		var st: GOTileStatic = st_v as GOTileStatic
-		if st != null and st.is_valid and _has_multi_frame_state(st, st.state):
+		if st == null or not st.is_valid:
+			continue
+		if st is GOTileStaticReactive:
+			(st as GOTileStaticReactive).step_reactive(sim_tick_index * 30, bomber_cells)
+		elif _has_multi_frame_state(st, st.state):
 			st.step_fixed_anim()
 
 	for dt: GOTileDecorator in decorator_tiles:

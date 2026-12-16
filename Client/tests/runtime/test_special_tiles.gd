@@ -81,6 +81,7 @@ func run() -> Array[String]:
 	_test_ice_conveyor_teleport_and_dynamic_map(failures)
 	_test_box_lifecycle_passable_layering_and_tile_animations(failures)
 	_test_camp_tile16_special_tiles(failures)
+	_test_tile_collision_events(failures)
 	return failures
 
 
@@ -468,8 +469,8 @@ func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
 	grid[5][7]["object"] = 34 # PinTile01
 	grid[5][1]["ground"] = 2 # PinGround01
 	grid[4][5]["object"] = 13 # PinPillar01 -> targets neighbors
-	grid[3][1]["object"] = 22 # StrongBox01 (5 HP, movable)
-	grid[3][5]["object"] = 23 # PinBlock01 (255 HP, indestructible)
+	grid[5][3]["object"] = 22 # StrongBox01 (5 HP, movable)
+	grid[1][5]["object"] = 23 # PinBlock01 (255 HP, indestructible)
 
 	var map_data: Dictionary = {
 		"cols": 9,
@@ -541,6 +542,7 @@ func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
 	_check(bot.get_grid_cell() == Vector2i(6, 5), "Bot center cell is still (6,5)", failures)
 	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 5).x, TileGrid.grid_to_pixel_anchor(1, 5).y)
 	p1.invuln_timer = 10
+	mc.bomber_stats[0]["bomb_power"] = 1
 	_check(mc.try_place_bomb(0), "Placed bomb on retracted PinGround01 at (1,5)", failures)
 	var pg: Dictionary = mc.get_spike_visual_info(1, 5, "pin_ground")
 	pg["cycle_tick"] = 49
@@ -552,15 +554,108 @@ func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
 	_check(not pp1.is_empty() and mc.get_spike_hazard_cells(pp1).size() == 4, "PinPillar01 targets all 4 adjacent open cells", failures)
 
 	# 6. StrongBox01 requires 5 hits to break and PinBlock01 (damage_count=255) is indestructible
-	var strong_box: GOTileMoveAbleBox = mc.movable_boxes.get(Vector2i(1, 3), null) as GOTileMoveAbleBox
+	var strong_box: GOTileMoveAbleBox = mc.movable_boxes.get(Vector2i(3, 5), null) as GOTileMoveAbleBox
 	_check(strong_box != null and strong_box.damage_count == 5, "StrongBox01 spawns with damage_count=5", failures)
 	for hit_i in range(4):
-		_check(not mc._hit_box_at_cell(1, 3), "StrongBox01 survives hit %d/5" % (hit_i + 1), failures)
-		_check(mc.tile_grid.is_box_blocked(1, 3), "StrongBox01 remains blocked after hit %d/5" % (hit_i + 1), failures)
-	_check(mc._hit_box_at_cell(1, 3) and not mc.tile_grid.is_box_blocked(1, 3), "StrongBox01 breaks on 5th hit", failures)
+		_check(not mc._hit_box_at_cell(3, 5), "StrongBox01 survives hit %d/5" % (hit_i + 1), failures)
+		_check(mc.tile_grid.is_box_blocked(3, 5), "StrongBox01 remains blocked after hit %d/5" % (hit_i + 1), failures)
+	_check(mc._hit_box_at_cell(3, 5) and not mc.tile_grid.is_box_blocked(3, 5), "StrongBox01 breaks on 5th hit", failures)
 
-	var pin_block: GOTileBoxFixed = mc.fixed_boxes.get(Vector2i(5, 3), null) as GOTileBoxFixed
+	var pin_block: GOTileBoxFixed = mc.fixed_boxes.get(Vector2i(5, 1), null) as GOTileBoxFixed
 	_check(pin_block != null and pin_block.damage_count == 255 and pin_block.is_max_damage(), "PinBlock01 spawns with damage_count=255 (indestructible)", failures)
-	_check(not mc._hit_box_at_cell(5, 3) and mc.tile_grid.is_box_blocked(5, 3) and pin_block.damage_count == 255, "PinBlock01 does not break or lose HP when hit", failures)
+	_check(not mc._hit_box_at_cell(5, 1) and mc.tile_grid.is_box_blocked(5, 1) and pin_block.damage_count == 255, "PinBlock01 does not break or lose HP when hit", failures)
 
 
+func _test_tile_collision_events(failures: Array[String]) -> void:
+	var ctx: AppContext = _setup_ctx_with_xml()
+	var id_to_name: Dictionary = _base_id_to_name()
+	id_to_name[14] = "Tile00_Static/ReactiveTree00"
+	ctx.tile_info_by_name[id_to_name[14]] = {
+		"tile_type": MapEnums.ETileType.TILE_STATIC,
+		"states": [
+			{"frames": [{"delay": 2}]}, # state 0: idle
+			{"frames": [{"delay": 2}]}, # state 1: variant
+			{"frames": [{"delay": 2}, {"delay": 2}]}, # state 2: periodic idle
+			{"frames": [{"delay": 3}, {"delay": 3}]}, # state 3: reactive proximity/blast
+		],
+	}
+
+	var grid: Array = _make_empty_grid(9, 7)
+	grid[2][2]["object"] = 36 # Herb01 at (2, 2)
+	grid[2][4]["object"] = 31 # ArmyTent01 at (4, 2) (left/right closed)
+	grid[5][5]["object"] = 14 # ReactiveTree00 at (5, 5) (4 states -> GOTileStaticReactive)
+	var map_data: Dictionary = {
+		"cols": 9,
+		"rows": 7,
+		"spawns": [[1, 2]],
+		"grid": grid,
+		"item_drop_rate": 0,
+	}
+	var mc: MatchController = MatchController.new(ctx)
+	mc.load_map(map_data, id_to_name, "TileCollisionEventsTest", 0, 99)
+	var p1: GOBomber = mc.bombers[0]
+	p1.action_state_ticks = 0
+
+	# (a) Kicked bomb sliding through Herb01 shakes it (state == 1) and emits SFX 63,
+	#     and is blocked by the closed side of ArmyTent01 at (4, 2).
+	var herb: GOTilePassable = mc.passable_tiles.get(Vector2i(2, 2), null) as GOTilePassable
+	_check(herb != null and herb.state == 0, "Herb01 starts idle in state 0", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 2).x, TileGrid.grid_to_pixel_anchor(1, 2).y)
+	_check(mc.try_place_bomb(0), "Placed bomb left of Herb01 for kick test", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 4).x, TileGrid.grid_to_pixel_anchor(1, 4).y)
+	var kicked_bomb: GOBomb = mc.bombs[0]
+	ctx.drain_sounds()
+	kicked_bomb.start_kick_slide(GOBomberBase.DIR_RIGHT)
+	mc._step_bombs()
+	_check(kicked_bomb.grid_col == 2 and kicked_bomb.grid_row == 2, "Kicked bomb slides into Herb01 cell (2,2)", failures)
+	_check(herb.state == 1, "Kicked bomb sliding horizontally through Herb01 shakes it (state == 1)", failures)
+	_check(ctx.drain_sounds().has(63), "Kicked bomb sliding into Herb01 emits SFX 63", failures)
+	for _slide_tick in range(12):
+		if not mc.bomb_fuses.is_empty():
+			mc.bomb_fuses[0] = 90
+		mc._step_bombs()
+	_check(
+		kicked_bomb.grid_col == 3 and kicked_bomb.grid_row == 2 and kicked_bomb.slide_state == GOBomb.SLIDE_LANDED and kicked_bomb.slide_blocked,
+		"Kicked bomb is blocked by closed left side of ArmyTent01 at (4,2) and stops at (3,2)",
+		failures
+	)
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+
+	# (b) Bomb flame sweeping through Herb01 shakes it.
+	herb.set_state_and_reset(0)
+	mc.bomber_stats[0]["bomb_power"] = 2
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	p1.invuln_timer = 10
+	_check(mc.try_place_bomb(0), "Placed bomb below Herb01 for vertical flame shake test", failures)
+	mc.bombs[0].detonation_pending = true
+	mc._step_bombs()
+	_check(mc._has_blast_at_cell(2, 2) and herb.state == 2, "Vertical bomb flame sweeping through Herb01 shakes it (state == 2)", failures)
+
+	herb.set_state_and_reset(0)
+	mc.blasts.clear()
+	mc.flames.clear()
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 2).x, TileGrid.grid_to_pixel_anchor(1, 2).y)
+	p1.invuln_timer = 10
+	_check(mc.try_place_bomb(0), "Placed bomb left of Herb01 for horizontal flame shake test", failures)
+	mc.bombs[0].detonation_pending = true
+	mc._step_bombs()
+	_check(mc._has_blast_at_cell(2, 2) and herb.state == 1, "Horizontal bomb flame sweeping through Herb01 shakes it (state == 1)", failures)
+
+	# (c) GOTileStaticReactive enters state 3 on bomber proximity and on bomb blast.
+	var reactive_st: GOTileStaticReactive = mc.static_tiles.get(Vector2i(5, 5), null) as GOTileStaticReactive
+	_check(reactive_st != null and reactive_st.state == 0, "4-state TILE_STATIC instantiates as GOTileStaticReactive in state 0", failures)
+	mc._step_box_and_tile_objects()
+	_check(reactive_st != null and reactive_st.state == 0, "GOTileStaticReactive stays idle when bomber is far", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(4, 5).x, TileGrid.grid_to_pixel_anchor(4, 5).y)
+	mc._step_box_and_tile_objects()
+	_check(reactive_st != null and reactive_st.state == 3, "GOTileStaticReactive enters state 3 on bomber proximity", failures)
+
+	reactive_st.set_state_and_reset(0)
+	mc.blasts.clear()
+	mc.flames.clear()
+	p1.invuln_timer = 10
+	_check(mc.try_place_bomb(0), "Placed bomb adjacent to GOTileStaticReactive", failures)
+	mc.bombs[0].detonation_pending = true
+	mc._step_bombs()
+	_check(reactive_st.state == 3, "GOTileStaticReactive enters state 3 when hit by bomb blast", failures)
