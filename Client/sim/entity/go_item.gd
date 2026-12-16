@@ -42,6 +42,7 @@ var dest_col: int = 0
 var drop_param: int = -1
 var expire_timer: int = -1
 var default_idle_state: int = 0
+var idle_bob_tick: int = 0
 var map_cols: int = 15
 var map_rows: int = 13
 
@@ -79,6 +80,7 @@ func _init() -> void:
 	drop_param = -1
 	expire_timer = -1
 	default_idle_state = 0
+	idle_bob_tick = 0
 
 
 func set_map_grid(p_grid: TileGrid) -> void:
@@ -141,6 +143,7 @@ func init_item(
 	state = -1
 	anim_index = 0
 	anim_counter = 0
+	idle_bob_tick = 0
 	set_valid(true)
 	sync_last_update_pos()
 
@@ -335,6 +338,7 @@ func step_anim() -> int:
 	if not is_animated_template:
 		if anim_counter < 0:
 			anim_counter = 0
+		idle_bob_tick = s32(idle_bob_tick + 1)
 		return 4
 	var res: int = super.step_anim()
 	if res == 2:
@@ -343,6 +347,14 @@ func step_anim() -> int:
 		elif default_idle_state == 0 and template_name != "Item/Lucci" and (_rng.randi() % 100) < 30:
 			set_state_and_reset(1)
 	return res
+
+
+# @orig_method: 0x005B5940 CGOItem::Draw (bobbing Y offset)
+func get_bob_y_offset() -> int:
+	if state == -1 or is_bouncing or is_animated_template:
+		return 0
+	var phase: int = int(int(maxi(idle_bob_tick, 0) % 60) / 5)
+	return (9 - phase) if phase > 5 else (phase - 3)
 
 
 # @orig_method: 0x005B5940 CGOItem::Draw

@@ -129,6 +129,19 @@ func _test_step_anim_delay_arc_and_idle() -> void:
 	_expect_eq(item.step_anim(), 4, "step.non_anim_idle_ret_4")
 	_expect_eq(item.anim_counter, 0, "step.non_anim_clamps_neg_counter")
 
+	# Bobbing Y offset cycles between -3 and +3 over 60 ticks (sub_5B5940)
+	item.idle_bob_tick = 0
+	var min_bob: int = item.get_bob_y_offset()
+	var max_bob: int = min_bob
+	for _bt in range(60):
+		item.step_anim()
+		var by: int = item.get_bob_y_offset()
+		min_bob = mini(min_bob, by)
+		max_bob = maxi(max_bob, by)
+	_expect_eq(min_bob, -3, "bob.min_minus_3")
+	_expect_eq(max_bob, 3, "bob.max_plus_3")
+	_expect_eq(item.get_bob_y_offset(), -3, "bob.wraps_60_ticks")
+
 
 func _test_step_bounce_phases_and_wall_stop() -> void:
 	# Path 1: Clear path phase 0 -> 1 -> 3 -> 4 -> stop on dest cell

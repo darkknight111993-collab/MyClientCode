@@ -442,7 +442,9 @@ func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:
 		return
 	if not _last_shadow_loaded:
 		_last_shadow_loaded = true
-		var svis: Dictionary = catalog.get_default_visual("ExtensionShadow/Shadow", "Default")
+		var svis: Dictionary = catalog.get_sprite_frame_direct("Shadow/Shadow", 0)
+		if svis.is_empty() or svis.get("texture", null) == null:
+			svis = catalog.get_default_visual("ExtensionShadow/Shadow", "Default")
 		if svis.is_empty() or svis.get("texture", null) == null:
 			svis = catalog.get_sprite_frame_direct("ExtensionShadow/Shadow", 0)
 		if svis.is_empty() or svis.get("texture", null) == null:

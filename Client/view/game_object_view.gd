@@ -7,6 +7,10 @@ var catalog: CatalogDB = null
 var _last_template: String = ""
 var _last_state: int = -1
 var _last_anim_index: int = -1
+var _base_offset: Vector2 = Vector2.ZERO
+var _base_shadow_flag: int = -1
+var _item_shadow_sprite: Sprite2D = null
+var _last_item_shadow_idx: int = -1
 
 
 func _ready() -> void:
@@ -20,40 +24,96 @@ func bind(obj: GameObject, db: CatalogDB) -> void:
 	_last_template = ""
 	_last_state = -1
 	_last_anim_index = -1
+	_base_offset = Vector2.ZERO
+	_base_shadow_flag = -1
+	_last_item_shadow_idx = -1
+	if _item_shadow_sprite != null:
+		_item_shadow_sprite.visible = false
 	sync_from_sim(0)
 
 
 func sync_from_sim(elapsed_ms: int) -> void:
 	if sim_obj == null:
 		visible = false
+		if _item_shadow_sprite != null:
+			_item_shadow_sprite.visible = false
 		return
 	visible = sim_obj.is_valid
 	var ipos: Vector2i = Vector2i(sim_obj.pos_x, sim_obj.pos_y) if sim_obj is GOFlame else sim_obj.get_interpolated_pos(elapsed_ms)
 	var visual_state: int = sim_obj.state
-	if sim_obj is GOItem:
-		var item_o: GOItem = sim_obj as GOItem
+	var visual_anim_index: int = sim_obj.anim_index
+	var is_item: bool = sim_obj is GOItem
+	var bob_y: int = 0
+	var item_o: GOItem = null
+	if is_item:
+		item_o = sim_obj as GOItem
 		modulate.a = float(item_o.alpha) / 255.0
 		if item_o.state == -1:
 			ipos = item_o.get_arc_draw_pos()
 			visual_state = item_o.default_idle_state
+		bob_y = item_o.get_bob_y_offset()
+		if not item_o.is_animated_template and catalog != null and sim_obj.has_template():
+			var fcnt: int = catalog.get_sprite_frame_count(sim_obj.template_name)
+			if fcnt > 1:
+				visual_anim_index = int(int(maxi(item_o.idle_bob_tick, 0) / 3)) % fcnt
 	position = Vector2(ipos.x, ipos.y)
 	z_index = ipos.y + sim_obj.draw_z_bias
 
 	if catalog == null or not sim_obj.has_template():
+		if _item_shadow_sprite != null:
+			_item_shadow_sprite.visible = false
 		return
 	if (
 		_last_template != sim_obj.template_name
 		or _last_state != visual_state
-		or _last_anim_index != sim_obj.anim_index
+		or _last_anim_index != visual_anim_index
 	):
 		_last_template = sim_obj.template_name
 		_last_state = visual_state
-		_last_anim_index = sim_obj.anim_index
-		var visual: Dictionary = catalog.get_frame_visual(sim_obj.template_name, visual_state, sim_obj.anim_index)
+		_last_anim_index = visual_anim_index
+		var visual: Dictionary = {}
+		if is_item and not item_o.is_animated_template and catalog.get_sprite_frame_count(sim_obj.template_name) > 1:
+			visual = catalog.get_sprite_frame_direct(sim_obj.template_name, visual_anim_index)
+		if visual.is_empty():
+			visual = catalog.get_frame_visual(sim_obj.template_name, visual_state, visual_anim_index)
 		if visual.is_empty() and sim_obj is GOTileBox and visual_state > 1:
 			visual = catalog.get_frame_visual(sim_obj.template_name, 1, 0)
 		if visual.is_empty() and visual_state != 0:
-			visual = catalog.get_frame_visual(sim_obj.template_name, 0, sim_obj.anim_index)
+			visual = catalog.get_frame_visual(sim_obj.template_name, 0, visual_anim_index)
 		if not visual.is_empty():
 			texture = visual.get("texture", null) as Texture2D
-			offset = visual.get("offset", Vector2.ZERO) as Vector2
+			_base_offset = visual.get("offset", Vector2.ZERO) as Vector2
+			_base_shadow_flag = int(visual.get("flag", -1))
+
+	if is_item:
+		offset = _base_offset + Vector2(0.0, float(bob_y))
+		_sync_item_shadow(item_o, bob_y)
+	else:
+		offset = _base_offset
+		if _item_shadow_sprite != null:
+			_item_shadow_sprite.visible = false
+
+
+func _sync_item_shadow(item_o: GOItem, bob_y: int) -> void:
+	if catalog == null or item_o == null or not item_o.is_valid or item_o.state == -1 or item_o.spawn_delay_ticks > 0:
+		if _item_shadow_sprite != null:
+			_item_shadow_sprite.visible = false
+		return
+	if _item_shadow_sprite == null:
+		_item_shadow_sprite = Sprite2D.new()
+		_item_shadow_sprite.centered = false
+		_item_shadow_sprite.show_behind_parent = true
+		_item_shadow_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_item_shadow_sprite)
+		_last_item_shadow_idx = -1
+	var base_flag: int = _base_shadow_flag if _base_shadow_flag >= 0 else 7
+	var shadow_idx: int = base_flag + (1 if bob_y > 0 else 0)
+	if _last_item_shadow_idx != shadow_idx:
+		_last_item_shadow_idx = shadow_idx
+		var svis: Dictionary = catalog.get_sprite_frame_direct("Shadow/Shadow", shadow_idx)
+		if not svis.is_empty() and svis.get("texture", null) != null:
+			_item_shadow_sprite.texture = svis.get("texture", null) as Texture2D
+			_item_shadow_sprite.offset = svis.get("offset", Vector2.ZERO) as Vector2
+		else:
+			_item_shadow_sprite.texture = null
+	_item_shadow_sprite.visible = (_item_shadow_sprite.texture != null)
