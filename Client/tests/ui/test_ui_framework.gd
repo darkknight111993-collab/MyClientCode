@@ -343,7 +343,7 @@ func run() -> Array[String]:
 		var clip0: Control = stage_view._portrait_slots[0].get("clip", null) as Control
 		var s0_spr: Sprite2D = stage_view._portrait_slots[0].get("static", null) as Sprite2D
 		var hand0_spr: Sprite2D = stage_view._portrait_slots[0].get("hand", null) as Sprite2D
-		_check(clip0 != null and clip0.clip_contents and clip0.position == Vector2(1.0, 1.0) and clip0.size == Vector2(34.0, 34.0), "CPortraitWnd clips portrait inside 34x34 frame at (1,1)", failures)
+		_check(clip0 != null and clip0.clip_contents and clip0.position == Vector2(1.0, 1.0) and clip0.size == Vector2(42.0, 30.0), "CPortraitWnd clips portrait inside 42x30 frame at (1,1)", failures)
 		_check(s0_spr != null and s0_spr.get_parent() == clip0 and hand0_spr != null and hand0_spr.get_parent() == stage_view._portrait_slots[0].get("holder", null), "CPortraitWnd clips static layer while keeping hand overlay outside clip", failures)
 
 	var res_lib := CAImageLib.new()
