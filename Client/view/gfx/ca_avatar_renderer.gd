@@ -240,7 +240,9 @@ func rebuild_layers() -> void:
 	if ship_res != null and ship_res.is_valid():
 		_layers.append(_make_layer("ship", ship_res, false))
 
-	var back_slots: Array[String] = ["accessory"] if skip_slot_decorators else ["effect", "accessory"]
+	var back_slots: Array[String] = ["accessory"]
+	if not skip_slot_decorators:
+		back_slots = ["effect", "accessory"]
 	for back_slot: String in back_slots:
 		var b_spec: Dictionary = cosmetic_loadout.get(back_slot, {}) as Dictionary
 		var b_res: CAImageResource = _load_cosmetic_res(b_spec, face_key)
