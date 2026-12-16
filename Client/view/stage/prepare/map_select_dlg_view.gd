@@ -307,7 +307,10 @@ func _rebuild_filtered_list(refresh_themes: bool) -> void:
 			_theme_opt.add_item("Tất cả chủ đề (%d)" % mode_pool.size(), 0)
 			for i: int in range(_theme_entries.size()):
 				var te: Dictionary = _theme_entries[i]
-				_theme_opt.add_item("%s (%d)" % [str(te.get("theme_vn", "")), int(te.get("count", 0))], i + 1)
+				var t_label: String = str(te.get("sub_category_vi", te.get("theme_vn", ""))).strip_edges()
+				if t_label.is_empty():
+					t_label = str(te.get("theme_key", ""))
+				_theme_opt.add_item("%s (%d)" % [t_label, int(te.get("count", 0))], i + 1)
 			_theme_opt.select(0)
 
 	_filtered.clear()
@@ -388,11 +391,13 @@ func _refresh_rows() -> void:
 
 		rbtn.visible = true
 		var vn_name: String = str(m_info.get("name_vn", map_id))
-		var th_vn: String = str(m_info.get("theme_vn", ""))
+		var sub_cat_vi: String = str(m_info.get("sub_category_vi", m_info.get("theme_vn", ""))).strip_edges()
+		var cat_vi: String = str(m_info.get("category_vi", "")).strip_edges()
+		var group_vn: String = sub_cat_vi if not sub_cat_vi.is_empty() else cat_vi
 		var prefix_mark: String = "▶ " if is_sel else "  "
 		var row_label: String = "%s%s" % [prefix_mark, vn_name]
-		if not th_vn.is_empty() and not vn_name.contains(th_vn):
-			row_label = "%s%s [%s]" % [prefix_mark, vn_name, th_vn]
+		if not group_vn.is_empty() and not vn_name.contains(group_vn):
+			row_label = "%s%s [%s]" % [prefix_mark, vn_name, group_vn]
 		rbtn.text = row_label
 		rbtn.add_theme_color_override("font_color", Color(1.0, 0.92, 0.25) if is_sel else Color(0.92, 0.97, 1.0))
 
@@ -443,13 +448,23 @@ func _refresh_preview_visual() -> void:
 			_preview_img.bind_image(null)
 		return
 	var m_info: Dictionary = CAOrigUI.get_map_vn_info(_selected_map)
+	var vn_name: String = str(m_info.get("name_vn", _selected_map))
+	var cat_vi: String = str(m_info.get("category_vi", "")).strip_edges()
+	var sub_cat_vi: String = str(m_info.get("sub_category_vi", m_info.get("theme_vn", ""))).strip_edges()
+	var group_txt: String = sub_cat_vi
+	if not cat_vi.is_empty() and not sub_cat_vi.is_empty() and cat_vi.to_lower() != sub_cat_vi.to_lower():
+		group_txt = "%s · %s" % [cat_vi, sub_cat_vi]
+	elif group_txt.is_empty():
+		group_txt = cat_vi
 	if _preview_lbl != null:
-		_preview_lbl.text = "%s\n[%s]" % [str(m_info.get("name_vn", _selected_map)), str(m_info.get("theme_vn", ""))]
+		_preview_lbl.text = "%s\n[%s]" % [vn_name, group_txt] if not group_txt.is_empty() else vn_name
 	if _desc_lbl != null:
 		var max_p: int = int(m_info.get("max_players", 8))
-		_desc_lbl.text = "%s\nTối đa: %d người\nMã map: %s" % [
+		var teams_cnt: int = int(m_info.get("w1_teams", 8))
+		_desc_lbl.text = "%s\nTối đa: %d người (%d đội)\nMã map: %s" % [
 			str(m_info.get("desc_vn", "Bản đồ thi đấu Boom Online.")),
 			max_p,
+			teams_cnt,
 			_selected_map,
 		]
 	if _preview_img != null:

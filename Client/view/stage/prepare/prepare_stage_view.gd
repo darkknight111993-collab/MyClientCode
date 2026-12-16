@@ -73,8 +73,10 @@ const CHAR_CELL_POSITIONS: Array[Vector2] = [
 const CHAR_RAND_POS: Vector2 = Vector2(631.0, 207.0)
 const CHAR_CELL_SIZE: Vector2 = Vector2(72.0, 47.0)
 
-# Exact 10 character slots in CPrepareStage (sub_6528F6 / L483579-483618)
-const CHAR_ROSTER_IDS: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 14, 15]
+# Exact 10 character slots in CPrepareStage from vn_locale.json -> prepare_char_slots (matches GameStage/Room.png)
+# [0:C00, 1:C01, 2:C03, 3:C05, 4:C04, 5:C06, 6:C02, 7:C07, 8:C08, 9:C09]
+const CHAR_ROSTER_IDS: Array[int] = [0, 1, 3, 5, 4, 6, 2, 7, 8, 9]
+var _roster_char_ids: Array[int] = [0, 1, 3, 5, 4, 6, 2, 7, 8, 9]
 
 # Team select strip below char grid (sub_6CA170 L576993-577060, sub_6C1063 L570355-570438)
 const TEAM8_ORIGIN: Vector2 = Vector2(487.0, 294.0)
@@ -218,8 +220,9 @@ func refresh_assets() -> void:
 		CAUISkinRegistry.bind_button(_btn_roominfo, img_lib, "prepare_roominfo", "", Vector2(88.0, 22.0), "blue", true)
 
 	# 4. Character Select Buttons (ID 3100..3109) + Random (ID 3200) + Check Overlays (3050..3052)
+	_refresh_roster_from_locale()
 	for i: int in range(_char_btns.size()):
-		var cid: int = CHAR_ROSTER_IDS[i]
+		var cid: int = _get_roster_char_id(i)
 		var pos: Vector2 = CHAR_CELL_POSITIONS[i]
 		var cbtn: CACtrlButton = _char_btns[i]
 		cbtn.set_orig_pos(pos.x, pos.y)
@@ -228,8 +231,19 @@ func refresh_assets() -> void:
 
 	if _char_rand_btn != null:
 		_char_rand_btn.set_orig_pos(CHAR_RAND_POS.x, CHAR_RAND_POS.y)
-		var rand_skin: String = "prepare_char_rand_sf" if _current_mode_id == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT else "prepare_char_rand"
-		CAUISkinRegistry.bind_button(_char_rand_btn, img_lib, rand_skin, "", CHAR_CELL_SIZE, "gold", true)
+		var rand_cands: Array[String] = []
+		if _current_mode_id == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			for rc: Variant in CAUISkinRegistry.get_button_candidates("prepare_char_rand_sf"):
+				rand_cands.append(str(rc))
+		else:
+			var loc_rand_btn: String = CAOrigUI.get_prepare_char_button_sprite(-1)
+			if not loc_rand_btn.is_empty():
+				rand_cands.append(loc_rand_btn)
+			for rc: Variant in CAUISkinRegistry.get_button_candidates("prepare_char_rand"):
+				var rs: String = str(rc)
+				if not rand_cands.has(rs):
+					rand_cands.append(rs)
+		_char_rand_btn.bind_sprite(img_lib, rand_cands, CHAR_RAND_POS, "", CHAR_CELL_SIZE, "gold", true)
 
 	_bind_check_overlay(_char_check_1p, 4, Vector2(40.0, 48.0))
 	_bind_check_overlay(_char_check_2p, 5, Vector2(40.0, 48.0))
@@ -338,14 +352,38 @@ func _bind_check_overlay(img: CACtrlImage, frame_idx: int, _sz: Vector2) -> void
 		img.set_frame(frame_idx)
 
 
+func _refresh_roster_from_locale() -> void:
+	var slots: Array[Dictionary] = CAOrigUI.get_prepare_char_slots()
+	var parsed: Array[int] = []
+	for entry: Dictionary in slots:
+		var cid: int = int(entry.get("char_id", -1))
+		if cid >= 0 and parsed.size() < CHAR_CELL_POSITIONS.size():
+			parsed.append(cid)
+	if parsed.size() == CHAR_CELL_POSITIONS.size():
+		_roster_char_ids = parsed
+	else:
+		_roster_char_ids = CHAR_ROSTER_IDS.duplicate()
+
+
+func _get_roster_char_id(slot_idx: int) -> int:
+	if slot_idx >= 0 and slot_idx < _roster_char_ids.size():
+		return _roster_char_ids[slot_idx]
+	if slot_idx >= 0 and slot_idx < CHAR_ROSTER_IDS.size():
+		return CHAR_ROSTER_IDS[slot_idx]
+	return 0
+
+
 func _char_button_candidates(cid: int) -> Array[String]:
-	var cands: Array[String] = [
-		"Shop/S_SelChara%02d" % cid,
-		"Etc/SelChara%02d" % cid,
-	]
+	var cands: Array[String] = []
+	var slot_btn: String = CAOrigUI.get_prepare_char_button_sprite(cid)
+	if not slot_btn.is_empty():
+		cands.append(slot_btn)
 	var cat_sel: String = CAOrigUI.get_char_select_sprite(cid)
 	if not cat_sel.is_empty() and not cands.has(cat_sel):
 		cands.append(cat_sel)
+	for fb: String in ["Shop/S_SelChara%02d" % cid, "Etc/SelChara%02d" % cid]:
+		if not cands.has(fb):
+			cands.append(fb)
 	return cands
 
 
@@ -353,13 +391,25 @@ func _char_info_candidates(cid: int) -> Array[String]:
 	if cid < 0:
 		var sf: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT)
 		var out: Array[String] = []
+		if not sf:
+			var rand_banner: String = CAOrigUI.get_char_banner_sprite(-1)
+			if not rand_banner.is_empty():
+				out.append(rand_banner)
 		for cand: Variant in CAUISkinRegistry.get_button_candidates("prepare_chainfo_random_sf" if sf else "prepare_chainfo_random"):
-			out.append(str(cand))
+			var cs: String = str(cand)
+			if not cs.is_empty() and not out.has(cs):
+				out.append(cs)
 		return out
-	return [
-		"Etc/ChaInfo_Char%02d" % cid,
-		"Etc/ChaInfo_Random",
-	]
+	var cands: Array[String] = []
+	var banner: String = CAOrigUI.get_char_banner_sprite(cid)
+	if not banner.is_empty():
+		cands.append(banner)
+	var num_fb: String = "Etc/ChaInfo_Char%02d" % cid
+	if not cands.has(num_fb):
+		cands.append(num_fb)
+	if not cands.has("Etc/ChaInfo_Random"):
+		cands.append("Etc/ChaInfo_Random")
+	return cands
 
 
 func _refresh_char_info_sprite() -> void:
@@ -583,8 +633,8 @@ func _build_ui() -> void:
 
 	# 7. Character Selection Grid (ID 3100..3109 + Random ID 3200, sub_6CA170 L577127-577269)
 	#    MODE_CA_RADIO_TAB + hover_hold_last_frame = true (sub_A7A177(1))
+	_refresh_roster_from_locale()
 	for i: int in range(CHAR_CELL_POSITIONS.size()):
-		var cid: int = CHAR_ROSTER_IDS[i]
 		var pos: Vector2 = CHAR_CELL_POSITIONS[i]
 		var cb := CACtrlButton.new(3100 + i, pos)
 		cb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
@@ -593,8 +643,8 @@ func _build_ui() -> void:
 		cb.no_fallback_draw = true
 		cb.click_sound_wave = "Bt_c_Pop"
 		cb.hover_sound_wave = "Bt_r_Default"
-		var cap_cid: int = cid
-		cb.pressed.connect(func() -> void: char_selected.emit(cap_cid))
+		var cap_slot: int = i
+		cb.pressed.connect(func() -> void: char_selected.emit(_get_roster_char_id(cap_slot)))
 		add_child(cb)
 		_char_btns.append(cb)
 
@@ -901,28 +951,43 @@ func apply_mode_state(state: Dictionary) -> void:
 	_refresh_char_info_sprite()
 	_update_char_selection_visuals()
 
-	# Team bar visibility (sub_6CA170 L576993, sub_6C1063):
-	# Hidden in Ladder, RPG, Monster, Practice, Bonus, Square;
-	# AI Battle shows 4-team bar with team 0 (Red) enabled & selected, teams 1..3 disabled.
-	var show_teams: bool = (not is_ladder and not is_rpg and not is_monster and not is_practice and not is_bonus and not is_square)
-	_use_4_team_bar = is_hc or is_ai or bool(state.get("use_4_team", false))
-	if is_ai:
-		_p1_team_id = GameplayEnums.ETeamColor.TEAM_RED
-	for tb8: CACtrlButton in _team_btns_8:
-		tb8.visible = show_teams and not _use_4_team_bar
-	for ti4: int in range(_team_btns_4.size()):
-		var tb4: CACtrlButton = _team_btns_4[ti4]
-		tb4.visible = show_teams and _use_4_team_bar
-		tb4.enable_btn((ti4 == 0) if is_ai else true)
-	_update_team_selection_visuals()
-
-	# Map Preview & Info (sub_6D0E43; RPG shifts preview/labels/stars by (-12, -7))
+	# Resolve Map Metadata early so w1_teams drives team bar layout (sub_6C1063)
 	var mname: String = str(state.get("map_name", "")).strip_edges()
 	var map_changed: bool = (mname != _current_map_name)
 	_current_map_name = mname
 	if map_changed or mode_changed_flag:
 		_refresh_map_preview_sprite()
 	var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname) if not mname.is_empty() else {}
+	var w1_teams: int = int(state.get("w1_teams", minfo.get("w1_teams", 8)))
+
+	# Team bar visibility (sub_6CA170 L576993, sub_6C1063):
+	# Hidden in Ladder, RPG, Monster, Practice, Bonus, Square;
+	# AI Battle shows 4-team bar with team 0 (Red) enabled & selected, teams 1..3 disabled.
+	# Maps with w1_teams in [1..4] automatically switch to 4-team bar & enable first w1_teams teams.
+	var show_teams: bool = (not is_ladder and not is_rpg and not is_monster and not is_practice and not is_bonus and not is_square)
+	var map_uses_4_team: bool = (not mname.is_empty() and w1_teams >= 1 and w1_teams <= 4)
+	_use_4_team_bar = is_hc or is_ai or bool(state.get("use_4_team", false)) or map_uses_4_team
+	var enabled_teams4: int = 4
+	if is_ai:
+		enabled_teams4 = 1
+		_p1_team_id = GameplayEnums.ETeamColor.TEAM_RED
+	elif map_uses_4_team:
+		enabled_teams4 = clampi(w1_teams, 1, 4)
+		var cur_tidx: int = TEAM_IDS.find(_p1_team_id)
+		if cur_tidx < 0 or cur_tidx >= enabled_teams4:
+			_p1_team_id = TEAM_IDS[0]
+	var enabled_teams8: int = clampi(w1_teams, 1, 8) if (not mname.is_empty() and w1_teams > 0) else 8
+	for ti8: int in range(_team_btns_8.size()):
+		var tb8: CACtrlButton = _team_btns_8[ti8]
+		tb8.visible = show_teams and not _use_4_team_bar
+		tb8.enable_btn(ti8 < enabled_teams8)
+	for ti4: int in range(_team_btns_4.size()):
+		var tb4: CACtrlButton = _team_btns_4[ti4]
+		tb4.visible = show_teams and _use_4_team_bar
+		tb4.enable_btn(ti4 < enabled_teams4)
+	_update_team_selection_visuals()
+
+	# Map Preview & Info (sub_6D0E43; RPG shifts preview/labels/stars by (-12, -7))
 	var max_p: int = int(state.get("max_players", minfo.get("max_players", positions.size())))
 	var map_lv: String = str(state.get("map_level", minfo.get("level", "All")))
 	_current_map_diff = clampi(int(state.get("map_difficulty", state.get("pve_difficulty", 2))), 1, 5)
@@ -962,8 +1027,8 @@ func apply_mode_state(state: Dictionary) -> void:
 
 func _update_char_selection_visuals() -> void:
 	var show_chars: bool = (_current_mode_id != GameplayEnums.EGameMode.MODE_RPG)
-	var p1_idx: int = CHAR_ROSTER_IDS.find(_p1_char_id)
-	var p2_idx: int = CHAR_ROSTER_IDS.find(_p2_char_id) if _is_2p else -1
+	var p1_idx: int = _roster_char_ids.find(_p1_char_id)
+	var p2_idx: int = _roster_char_ids.find(_p2_char_id) if _is_2p else -1
 	for i: int in range(_char_btns.size()):
 		var selected: bool = (i == p1_idx) or (_is_2p and i == p2_idx)
 		_char_btns[i].set_selected(selected)

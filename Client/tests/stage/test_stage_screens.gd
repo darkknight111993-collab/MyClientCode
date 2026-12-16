@@ -213,6 +213,56 @@ func run() -> Array[String]:
 	gs_std.free()
 	gs_id.free()
 
+	# Verify 10-slot character roster order (Room.png / prepare_char_slots), C08/C09 button sprites, and C02/C03/C08/C09 banners
+	_check(PrepareStageView.CHAR_ROSTER_IDS == [0, 1, 3, 5, 4, 6, 2, 7, 8, 9], "PrepareStageView CHAR_ROSTER_IDS matches Room.png prepare_char_slots order", failures)
+	_check(prep_view._char_button_candidates(8)[0] == "Shop/S_SelChara14" and prep_view._char_button_candidates(9)[0] == "Shop/S_SelChara15", "PrepareStageView maps C08->S_SelChara14 and C09->S_SelChara15", failures)
+	_check(prep_view._char_info_candidates(2)[0] == "Etc/ChaInfo_Char06" and prep_view._char_info_candidates(3)[0] == "Etc/ChaInfo_Char02" and prep_view._char_info_candidates(8)[0] == "Etc/ChaInfo_Char08" and prep_view._char_info_candidates(-1)[0] == "Etc/ChaInfo_Random", "PrepareStageView resolves authentic ChaInfo banners via vn_locale/defaults", failures)
+
+	# Verify vn_locale.json & maps_vi.json parsing (spawns, w1_teams, w2_teamsize, category_vi, sub_category_vi) + PrepareStageView & MapSelectDlgView
+	CAOrigUI.override_locale_for_test({
+		"characters": {
+			"Character/C02": {"name_vn": "Bé Bỏng", "banner_sprite": "Etc/ChaInfo_Char06"},
+			"Character/C08": {"name_vn": "Thiên Sứ", "banner_sprite": "Etc/ChaInfo_Char08"},
+		},
+		"prepare_char_slots": [
+			{"slot": 0, "char_id": 0, "code": "C00", "button_sprite": "Shop/S_SelChara00", "banner_sprite": "Etc/ChaInfo_Char00"},
+			{"slot": 1, "char_id": 1, "code": "C01", "button_sprite": "Shop/S_SelChara01", "banner_sprite": "Etc/ChaInfo_Char01"},
+			{"slot": 2, "char_id": 3, "code": "C03", "button_sprite": "Shop/S_SelChara03", "banner_sprite": "Etc/ChaInfo_Char02"},
+			{"slot": 3, "char_id": 5, "code": "C05", "button_sprite": "Shop/S_SelChara05", "banner_sprite": "Etc/ChaInfo_Char03"},
+			{"slot": 4, "char_id": 4, "code": "C04", "button_sprite": "Shop/S_SelChara04", "banner_sprite": "Etc/ChaInfo_Char04"},
+			{"slot": 5, "char_id": 6, "code": "C06", "button_sprite": "Shop/S_SelChara06", "banner_sprite": "Etc/ChaInfo_Char05"},
+			{"slot": 6, "char_id": 2, "code": "C02", "button_sprite": "Shop/S_SelChara02", "banner_sprite": "Etc/ChaInfo_Char06"},
+			{"slot": 7, "char_id": 7, "code": "C07", "button_sprite": "Shop/S_SelChara07", "banner_sprite": "Etc/ChaInfo_Char07"},
+			{"slot": 8, "char_id": 8, "code": "C08", "button_sprite": "Shop/S_SelChara14", "banner_sprite": "Etc/ChaInfo_Char08"},
+			{"slot": 9, "char_id": 9, "code": "C09", "button_sprite": "Shop/S_SelChara15", "banner_sprite": "Etc/ChaInfo_Char09"},
+			{"slot": 10, "char_id": -1, "code": "Random", "button_sprite": "Prepare/S_Selrandom", "banner_sprite": "Etc/ChaInfo_Random"},
+		],
+	}, [
+		{"map": "Camp01", "theme": "Camp", "spawns": 4, "w1_teams": 2, "w2_teamsize": 2, "name_vi": "Doanh trại 01", "category_vi": "Đấu đội", "sub_category_vi": "Doanh trại"},
+		{"map": "Patrit01", "theme": "Patrit", "spawns": 8, "w1_teams": 8, "w2_teamsize": 1, "name_vi": "Cướp biển 01", "category_vi": "Thường", "sub_category_vi": "Cướp biển"},
+	])
+
+	var camp_info: Dictionary = CAOrigUI.get_map_vn_info("Camp01")
+	_check(int(camp_info.get("max_players", 0)) == 4 and int(camp_info.get("w1_teams", 0)) == 2 and int(camp_info.get("w2_teamsize", 0)) == 2, "CAOrigUI reads spawns/w1_teams/w2_teamsize from maps_vi.json", failures)
+	_check(str(camp_info.get("name_vn", "")) == "Doanh trại 01" and str(camp_info.get("category_vi", "")) == "Đấu đội" and str(camp_info.get("sub_category_vi", "")) == "Doanh trại" and str(camp_info.get("theme_vn", "")) == "Doanh trại", "CAOrigUI prioritizes sub_category_vi & returns category_vi", failures)
+	var th_list: Array[Dictionary] = CAOrigUI.get_themes_for_maps(["Camp01", "Patrit01"])
+	_check(th_list.size() == 2 and str(th_list[0].get("theme_key", "")) == "Camp" and str(th_list[0].get("sub_category_vi", "")) == "Doanh trại" and int(th_list[0].get("count", 0)) == 1, "CAOrigUI.get_themes_for_maps returns MapSelectDlgView schema", failures)
+
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_NORMAL, "map_name": "Camp01", "slots": []})
+	_check(prep_view._use_4_team_bar and not prep_view._team_btns_8[0].visible and prep_view._team_btns_4[0].visible, "PrepareStageView auto-switches to 4-team bar when w1_teams in 1..4", failures)
+	_check(not prep_view._team_btns_4[0].disabled and not prep_view._team_btns_4[1].disabled and prep_view._team_btns_4[2].disabled and prep_view._team_btns_4[3].disabled, "PrepareStageView enables first w1_teams=2 team buttons & disables rest", failures)
+	_check(prep_view._map_name_lbl.text == "Doanh trại 01" and prep_view._map_max_lbl.text == "Người : 4", "PrepareStageView displays maps_vi name_vi & spawns count", failures)
+
+	var map_dlg := MapSelectDlgView.new()
+	map_dlg.set_map_catalog(["Camp01", "Patrit01"])
+	map_dlg.open_dialog("Camp01", GameplayEnums.EGameMode.MODE_NORMAL)
+	_check(map_dlg._theme_opt.get_item_count() >= 3 and map_dlg._theme_opt.get_item_text(1) == "Doanh trại (1)", "MapSelectDlgView populates theme dropdown with sub_category_vi & count", failures)
+	_check(map_dlg._row_btns[0].text.contains("Doanh trại 01") and map_dlg._row_btns[0].text.contains("Doanh trại"), "MapSelectDlgView row displays Vietnamese map name & group", failures)
+	_check(map_dlg._preview_lbl.text.contains("Doanh trại 01") and map_dlg._preview_lbl.text.contains("Đấu đội · Doanh trại") and map_dlg._desc_lbl.text.contains("4 người (2 đội)"), "MapSelectDlgView preview displays category_vi, sub_category_vi, spawns, w1_teams", failures)
+	map_dlg.free()
+
+	CAOrigUI.reload_locale_from_files()
+
 	prep_view.free()
 
 	return failures

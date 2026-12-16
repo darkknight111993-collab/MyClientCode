@@ -31,6 +31,20 @@ const CHAR_COLORS: Array[Color] = [
 	Color(0.95, 0.52, 0.18), # C07 Kephi / Thịt Mỡ (Orange)
 ]
 
+const DEFAULT_PREPARE_CHAR_SLOTS: Array[Dictionary] = [
+	{"slot": 0, "char_id": 0, "code": "C00", "name_vn": "Nhanh Nhẩu", "button_sprite": "Shop/S_SelChara00", "banner_sprite": "Etc/ChaInfo_Char00"},
+	{"slot": 1, "char_id": 1, "code": "C01", "name_vn": "Mật Ngọt", "button_sprite": "Shop/S_SelChara01", "banner_sprite": "Etc/ChaInfo_Char01"},
+	{"slot": 2, "char_id": 3, "code": "C03", "name_vn": "Đầu Đinh", "button_sprite": "Shop/S_SelChara03", "banner_sprite": "Etc/ChaInfo_Char02"},
+	{"slot": 3, "char_id": 5, "code": "C05", "name_vn": "Mọt Sách", "button_sprite": "Shop/S_SelChara05", "banner_sprite": "Etc/ChaInfo_Char03"},
+	{"slot": 4, "char_id": 4, "code": "C04", "name_vn": "Mắt Xanh", "button_sprite": "Shop/S_SelChara04", "banner_sprite": "Etc/ChaInfo_Char04"},
+	{"slot": 5, "char_id": 6, "code": "C06", "name_vn": "Khò Khò", "button_sprite": "Shop/S_SelChara06", "banner_sprite": "Etc/ChaInfo_Char05"},
+	{"slot": 6, "char_id": 2, "code": "C02", "name_vn": "Bé Bỏng", "button_sprite": "Shop/S_SelChara02", "banner_sprite": "Etc/ChaInfo_Char06"},
+	{"slot": 7, "char_id": 7, "code": "C07", "name_vn": "Thịt Mỡ", "button_sprite": "Shop/S_SelChara07", "banner_sprite": "Etc/ChaInfo_Char07"},
+	{"slot": 8, "char_id": 8, "code": "C08", "name_vn": "Thiên Sứ", "button_sprite": "Shop/S_SelChara14", "banner_sprite": "Etc/ChaInfo_Char08"},
+	{"slot": 9, "char_id": 9, "code": "C09", "name_vn": "Tí Điệu", "button_sprite": "Shop/S_SelChara15", "banner_sprite": "Etc/ChaInfo_Char09"},
+	{"slot": 10, "char_id": -1, "code": "Random", "name_vn": "Ngẫu Nhiên", "button_sprite": "Prepare/S_Selrandom", "banner_sprite": "Etc/ChaInfo_Random"},
+]
+
 static var _locale_loaded: bool = false
 static var _vn_locale: Dictionary = {}
 static var _maps_meta_by_name: Dictionary = {}
@@ -41,7 +55,15 @@ static var _maps_catalog_order: Array[String] = []
 static func ensure_locale_loaded() -> void:
 	if _locale_loaded:
 		return
+	reload_locale_from_files()
+
+
+static func reload_locale_from_files() -> void:
 	_locale_loaded = true
+	_vn_locale = {}
+	_maps_meta_by_name.clear()
+	_maps_meta_lower.clear()
+	_maps_catalog_order.clear()
 	if FileAccess.file_exists(LOCALE_PATH):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LOCALE_PATH))
 		if parsed is Dictionary:
@@ -49,6 +71,17 @@ static func ensure_locale_loaded() -> void:
 	if FileAccess.file_exists(MAPS_VI_PATH):
 		var parsed_m: Variant = JSON.parse_string(FileAccess.get_file_as_string(MAPS_VI_PATH))
 		_ingest_maps_vi_data(parsed_m)
+
+
+static func override_locale_for_test(locale_dict: Dictionary, maps_data: Variant = null) -> void:
+	_locale_loaded = true
+	_vn_locale = locale_dict.duplicate(true)
+	if maps_data != null:
+		_ingest_maps_vi_data(maps_data)
+	else:
+		_maps_meta_by_name.clear()
+		_maps_meta_lower.clear()
+		_maps_catalog_order.clear()
 
 
 static func _ingest_maps_vi_data(parsed_m: Variant) -> void:
@@ -110,36 +143,145 @@ static func get_map_meta(map_name: String) -> Dictionary:
 	return {}
 
 
-static func get_char_vn_name(char_id: int) -> String:
+static func _get_locale_char_dict(char_id: int) -> Dictionary:
 	ensure_locale_loaded()
-	var code: String = CharacterCatalog.get_bomber_attr_key(char_id)
 	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
-	if chars.has(code):
-		var loc_name: String = str((chars[code] as Dictionary).get("name_vn", ""))
+	var key_full: String = CharacterCatalog.get_bomber_attr_key(char_id)
+	if chars.has(key_full) and chars[key_full] is Dictionary:
+		return chars[key_full] as Dictionary
+	var key_short: String = CharacterCatalog.get_char_code(char_id)
+	if chars.has(key_short) and chars[key_short] is Dictionary:
+		return chars[key_short] as Dictionary
+	return {}
+
+
+static func _normalize_prepare_slot_entry(raw: Dictionary, fallback_slot: int) -> Dictionary:
+	var slot_idx: int = int(raw.get("slot", raw.get("index", fallback_slot)))
+	var raw_code: String = str(raw.get("code", raw.get("character", raw.get("id_code", "")))).strip_edges()
+	var clean_code: String = raw_code.trim_prefix("Character/")
+	var cid: int = -1
+	if raw.has("char_id"):
+		cid = int(raw["char_id"])
+	elif clean_code.to_lower() == "random" or bool(raw.get("is_random", false)):
+		cid = -1
+	elif not clean_code.is_empty():
+		cid = CharacterCatalog.get_char_id_for_code(clean_code)
+	if clean_code.is_empty():
+		clean_code = "Random" if cid < 0 else CharacterCatalog.get_char_code(cid)
+	var btn_spr: String = str(raw.get("button_sprite", raw.get("select_sprite", raw.get("sprite", "")))).strip_edges()
+	var banner_spr: String = str(raw.get("banner_sprite", raw.get("char_info_sprite", raw.get("info_sprite", "")))).strip_edges()
+	var name_vn: String = str(raw.get("name_vn", raw.get("name_vi", ""))).strip_edges()
+	if cid >= 0:
+		var cdict: Dictionary = _get_locale_char_dict(cid)
+		if btn_spr.is_empty():
+			btn_spr = str(cdict.get("button_sprite", cdict.get("select_sprite", ""))).strip_edges()
+		if banner_spr.is_empty():
+			banner_spr = str(cdict.get("banner_sprite", "")).strip_edges()
+		if name_vn.is_empty():
+			name_vn = str(cdict.get("name_vn", CharacterCatalog.get_char_name_vn(cid))).strip_edges()
+	return {
+		"slot": slot_idx,
+		"char_id": cid,
+		"code": clean_code,
+		"name_vn": name_vn,
+		"button_sprite": btn_spr,
+		"banner_sprite": banner_spr,
+	}
+
+
+static func get_prepare_char_slots() -> Array[Dictionary]:
+	ensure_locale_loaded()
+	var raw_slots: Variant = _vn_locale.get("prepare_char_slots", null)
+	var out: Array[Dictionary] = []
+	if raw_slots is Array:
+		var arr: Array = raw_slots as Array
+		for idx: int in range(arr.size()):
+			var entry: Variant = arr[idx]
+			if entry is Dictionary:
+				out.append(_normalize_prepare_slot_entry(entry as Dictionary, idx))
+	elif raw_slots is Dictionary:
+		var d: Dictionary = raw_slots as Dictionary
+		var keys: Array = d.keys()
+		keys.sort_custom(func(a: Variant, b: Variant) -> bool:
+			var sa: String = str(a)
+			var sb: String = str(b)
+			if sa.is_valid_int() and sb.is_valid_int():
+				return int(sa) < int(sb)
+			return sa < sb
+		)
+		for idx: int in range(keys.size()):
+			var k: Variant = keys[idx]
+			var v: Variant = d[k]
+			if v is Dictionary:
+				var fb_slot: int = int(str(k)) if str(k).is_valid_int() else idx
+				out.append(_normalize_prepare_slot_entry(v as Dictionary, fb_slot))
+	if not out.is_empty():
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return int(a.get("slot", 0)) < int(b.get("slot", 0))
+		)
+		return out
+	var defaults_copy: Array[Dictionary] = []
+	for def_entry: Dictionary in DEFAULT_PREPARE_CHAR_SLOTS:
+		defaults_copy.append(def_entry.duplicate(true))
+	return defaults_copy
+
+
+static func get_prepare_char_button_sprite(char_id: int) -> String:
+	for s: Dictionary in get_prepare_char_slots():
+		if int(s.get("char_id", -999)) == char_id:
+			var bs: String = str(s.get("button_sprite", "")).strip_edges()
+			if not bs.is_empty():
+				return bs
+	return ""
+
+
+static func get_char_banner_sprite(char_id: int) -> String:
+	ensure_locale_loaded()
+	if char_id >= 0:
+		var cdict: Dictionary = _get_locale_char_dict(char_id)
+		var loc_banner: String = str(cdict.get("banner_sprite", "")).strip_edges()
+		if not loc_banner.is_empty():
+			return loc_banner
+	for s: Dictionary in get_prepare_char_slots():
+		if int(s.get("char_id", -999)) == char_id:
+			var sb: String = str(s.get("banner_sprite", "")).strip_edges()
+			if not sb.is_empty():
+				return sb
+	for def_s: Dictionary in DEFAULT_PREPARE_CHAR_SLOTS:
+		if int(def_s.get("char_id", -999)) == char_id:
+			return str(def_s.get("banner_sprite", "Etc/ChaInfo_Random"))
+	if char_id < 0:
+		return "Etc/ChaInfo_Random"
+	return "Etc/ChaInfo_Char%02d" % char_id
+
+
+static func get_char_vn_name(char_id: int) -> String:
+	var cdict: Dictionary = _get_locale_char_dict(char_id)
+	if not cdict.is_empty():
+		var loc_name: String = str(cdict.get("name_vn", ""))
 		if not loc_name.is_empty():
 			return loc_name
 	return CharacterCatalog.get_char_name_vn(char_id)
 
 
 static func get_char_vn_desc(char_id: int) -> String:
-	ensure_locale_loaded()
-	var code: String = CharacterCatalog.get_bomber_attr_key(char_id)
-	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
-	if chars.has(code):
-		var loc_desc: String = str((chars[code] as Dictionary).get("desc_vn", ""))
+	var cdict: Dictionary = _get_locale_char_dict(char_id)
+	if not cdict.is_empty():
+		var loc_desc: String = str(cdict.get("desc_vn", ""))
 		if not loc_desc.is_empty():
 			return loc_desc
 	return CharacterCatalog.get_char_desc_vn(char_id)
 
 
 static func get_char_select_sprite(char_id: int) -> String:
-	ensure_locale_loaded()
-	var code: String = CharacterCatalog.get_bomber_attr_key(char_id)
-	var chars: Dictionary = _vn_locale.get("characters", {}) as Dictionary
-	if chars.has(code):
-		var loc_sel: String = str((chars[code] as Dictionary).get("select_sprite", ""))
+	var cdict: Dictionary = _get_locale_char_dict(char_id)
+	if not cdict.is_empty():
+		var loc_sel: String = str(cdict.get("button_sprite", cdict.get("select_sprite", ""))).strip_edges()
 		if not loc_sel.is_empty():
 			return loc_sel
+	var slot_btn: String = get_prepare_char_button_sprite(char_id)
+	if not slot_btn.is_empty():
+		return slot_btn
 	return CharacterCatalog.get_char_select_sprite(char_id)
 
 
@@ -150,6 +292,11 @@ static func get_map_theme_key(map_name: String) -> String:
 		var t: String = str(meta.get("theme", meta.get("theme_key", meta.get("category", "")))).strip_edges()
 		if not t.is_empty():
 			return t
+	var maps_dict: Dictionary = _vn_locale.get("maps", {}) as Dictionary
+	if maps_dict.has(map_name) and maps_dict[map_name] is Dictionary:
+		var mt: String = str((maps_dict[map_name] as Dictionary).get("theme", (maps_dict[map_name] as Dictionary).get("theme_key", ""))).strip_edges()
+		if not mt.is_empty():
+			return mt
 	var letters: String = ""
 	for i in range(map_name.length()):
 		var ch: String = map_name.substr(i, 1)
@@ -164,39 +311,59 @@ static func get_map_vn_info(map_name: String) -> Dictionary:
 	ensure_locale_loaded()
 	var meta: Dictionary = get_map_meta(map_name)
 	var maps_dict: Dictionary = _vn_locale.get("maps", {}) as Dictionary
+	var md: Dictionary = {}
+	if maps_dict.has(map_name) and maps_dict[map_name] is Dictionary:
+		md = maps_dict[map_name] as Dictionary
 	var themes_dict: Dictionary = _vn_locale.get("map_themes", {}) as Dictionary
 	var theme_key: String = get_map_theme_key(map_name)
+
+	var category_vi: String = str(meta.get("category_vi", md.get("category_vi", ""))).strip_edges()
+	var sub_cat_raw: String = str(meta.get("sub_category_vi", md.get("sub_category_vi", ""))).strip_edges()
 	var theme_vn: String = str(meta.get("theme_vn", meta.get("theme_vi", ""))).strip_edges()
+	if theme_vn.is_empty() and not sub_cat_raw.is_empty():
+		theme_vn = sub_cat_raw
+
 	var desc_vn: String = str(meta.get("desc_vn", meta.get("desc_vi", meta.get("desc", meta.get("description", ""))))).strip_edges()
 	if desc_vn.is_empty():
 		desc_vn = "Bản đồ thi đấu Boom Online."
-	if themes_dict.has(theme_key):
+	if themes_dict.has(theme_key) and themes_dict[theme_key] is Dictionary:
 		var td: Dictionary = themes_dict[theme_key] as Dictionary
 		if theme_vn.is_empty():
-			theme_vn = str(td.get("name_vn", theme_key))
+			theme_vn = str(td.get("name_vn", td.get("name_vi", theme_key))).strip_edges()
 		if desc_vn == "Bản đồ thi đấu Boom Online.":
-			desc_vn = str(td.get("desc_vn", desc_vn))
+			desc_vn = str(td.get("desc_vn", td.get("desc_vi", desc_vn)))
 	if theme_vn.is_empty():
 		theme_vn = theme_key if not theme_key.is_empty() else "Cổ điển"
 
+	var sub_category_vi: String = sub_cat_raw if not sub_cat_raw.is_empty() else theme_vn
+
 	var display_name: String = str(meta.get("name_vn", meta.get("name_vi", meta.get("title", meta.get("name", ""))))).strip_edges()
-	if display_name.is_empty() and maps_dict.has(map_name):
-		var md: Dictionary = maps_dict[map_name] as Dictionary
-		display_name = str(md.get("name_vn", map_name))
-		var mdesc: String = str(md.get("desc_vn", ""))
+	if display_name.is_empty() and not md.is_empty():
+		display_name = str(md.get("name_vn", md.get("name_vi", map_name))).strip_edges()
+		var mdesc: String = str(md.get("desc_vn", md.get("desc_vi", ""))).strip_edges()
 		if not mdesc.is_empty() and desc_vn == "Bản đồ thi đấu Boom Online.":
 			desc_vn = mdesc
 	if display_name.is_empty():
 		display_name = map_name
+
+	var max_players: int = int(meta.get("spawns", meta.get("max_players", md.get("spawns", md.get("max_players", 8)))))
+	if max_players <= 0:
+		max_players = 8
+	var w1_teams: int = int(meta.get("w1_teams", md.get("w1_teams", 8)))
+	var w2_teamsize: int = int(meta.get("w2_teamsize", md.get("w2_teamsize", 1)))
 
 	return {
 		"map": map_name,
 		"name_vn": display_name,
 		"theme_key": theme_key,
 		"theme_vn": theme_vn,
+		"category_vi": category_vi,
+		"sub_category_vi": sub_category_vi,
 		"desc_vn": desc_vn,
-		"max_players": int(meta.get("max_players", 8)),
-		"preview": str(meta.get("preview", meta.get("thumbnail", ""))),
+		"max_players": max_players,
+		"w1_teams": w1_teams,
+		"w2_teamsize": w2_teamsize,
+		"preview": str(meta.get("preview", meta.get("thumbnail", md.get("preview", "")))),
 	}
 
 
@@ -415,20 +582,36 @@ static func get_default_map_for_mode(mode_id: int, disk_maps: Array[String] = []
 
 static func get_themes_for_maps(maps: Array[String]) -> Array[Dictionary]:
 	ensure_locale_loaded()
-	var out: Array[Dictionary] = [{"key": "", "label": "Tất cả chủ đề"}]
-	var seen: Dictionary = {}
+	var out: Array[Dictionary] = []
+	var by_key: Dictionary = {}
+	var order: Array[String] = []
 	for m: String in maps:
 		var info: Dictionary = get_map_vn_info(m)
 		var tk: String = str(info.get("theme_key", "")).strip_edges()
 		if tk.is_empty():
 			continue
 		var tlow: String = tk.to_lower()
-		if seen.has(tlow):
-			continue
-		seen[tlow] = true
-		var tvn: String = str(info.get("theme_vn", tk))
-		var lbl: String = tvn if tvn.to_lower() == tlow else "%s (%s)" % [tvn, tk]
-		out.append({"key": tk, "label": lbl})
+		if not by_key.has(tlow):
+			var tvn: String = str(info.get("sub_category_vi", info.get("theme_vn", tk))).strip_edges()
+			if tvn.is_empty():
+				tvn = str(info.get("theme_vn", tk))
+			var cat_vi: String = str(info.get("category_vi", "")).strip_edges()
+			var lbl: String = tvn if tvn.to_lower() == tlow else "%s (%s)" % [tvn, tk]
+			by_key[tlow] = {
+				"theme_key": tk,
+				"theme_vn": tvn,
+				"category_vi": cat_vi,
+				"sub_category_vi": tvn,
+				"count": 1,
+				"key": tk,
+				"label": lbl,
+			}
+			order.append(tlow)
+		else:
+			var entry: Dictionary = by_key[tlow] as Dictionary
+			entry["count"] = int(entry.get("count", 0)) + 1
+	for k: String in order:
+		out.append(by_key[k] as Dictionary)
 	return out
 
 
