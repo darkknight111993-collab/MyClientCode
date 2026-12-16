@@ -346,7 +346,7 @@ func run() -> Array[String]:
 		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
 		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and not sv_ai._ai_lv_lbl.visible, "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down and hides text label on bot slot in mode %d" % ai_m, failures)
 		_check(sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 3 and CASlotViewerView.get_ai_badge_level(5) == 163 and CASlotViewerView.AI_LEVEL_ICON_POS == Vector2(72.0, 60.0), "CASlotViewerView draws 3-layer Etc/LevelIcons badge at (72,60) via 0x00E54644 table for AI level 1..5", failures)
-		_check(sv_ai._btn_lv_up.position == Vector2(70.0, 32.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(70.0, 76.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (70,32) and Lev_Bt-Down (70,76) 19x18 matching 0x00E3E198", failures)
+		_check(sv_ai._btn_lv_up.position == Vector2(70.0, 26.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(70.0, 76.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (70,26) and Lev_Bt-Down (70,76) 19x18", failures)
 		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Etc/LevelIcons, and CGradeIconTab flag+grade", failures)
 		if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			var sv_ally: CASlotViewerView = prep_view.get_slot_view(1)

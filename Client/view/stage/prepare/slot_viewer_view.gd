@@ -157,8 +157,8 @@ func _init(p_slot_index: int = 0) -> void:
 	)
 	add_child(_heart_btn)
 
-	# 7. Practice / AI Battle LevelUp (4008+i) & LevelDown (4000+i) — exact 0x00E3E198 / sub_6D6A76 L585759-585780
-	_btn_lv_up = CACtrlButton.new(4008 + slot_index, Vector2(70.0, 32.0))
+	# 7. Practice / AI Battle LevelUp (4008+i) & LevelDown (4000+i) — aligned flush above/below LEVEL banner
+	_btn_lv_up = CACtrlButton.new(4008 + slot_index, Vector2(70.0, 26.0))
 	_btn_lv_up.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_btn_lv_up.no_fallback_draw = true
 	_btn_lv_up.fixed_hitbox_size = Vector2(19.0, 18.0)
@@ -493,7 +493,7 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	if _btn_lv_up != null:
 		_btn_lv_up.visible = show_ai_lv
 		if show_ai_lv:
-			_btn_lv_up.set_orig_pos(70.0, 32.0)
+			_btn_lv_up.set_orig_pos(70.0, 26.0)
 			_btn_lv_up.fixed_hitbox_size = Vector2(19.0, 18.0)
 			if _last_img_lib != null:
 				CAUISkinRegistry.bind_button(_btn_lv_up, _last_img_lib, "prepare_practice_level_up", "", Vector2(19.0, 18.0), "gold", true)
