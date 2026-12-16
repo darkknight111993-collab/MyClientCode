@@ -28,8 +28,8 @@ const PORTRAIT_SLOT_POS: Array[Vector2] = [
 	Vector2(661.0, 404.0),
 ]
 
-const PORTRAIT_NICK_OFFSET: Vector2 = Vector2(44.0, 21.0) # sub_7383B0 (ca_part1.c:669954)
-const PORTRAIT_LEVEL_OFFSET: Vector2 = Vector2(76.0, 2.0) # sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229)
+const PORTRAIT_NICK_OFFSET: Vector2 = Vector2(45.0, 17.0) # sub_7383B0 (ca_part1.c:669954)
+const PORTRAIT_LEVEL_OFFSET: Vector2 = Vector2(71.0, 0.0) # sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229)
 const QUICK_SLOT_COUNT: int = 6
 const QUICK_SLOT_STEP_X: float = 40.0                     # sub_7E979D this[557]=40 (ca_part1.c:828819)
 const ACTIVE_ITEM_BOX_POS: Vector2 = Vector2(648.0, 468.0) # sub_7E979D (ca_part1.c:828812)
@@ -365,7 +365,7 @@ func _build_hud() -> void:
 		var clip_box := Control.new()
 		clip_box.name = "PortraitClip"
 		clip_box.position = Vector2(1.0, 1.0)
-		clip_box.size = Vector2(34.0, 34.0)
+		clip_box.size = Vector2(42.0, 30.0)
 		clip_box.clip_contents = true
 		clip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holder.add_child(clip_box)
@@ -402,20 +402,24 @@ func _build_hud() -> void:
 
 		var nick := Label.new()
 		nick.position = ppos + PORTRAIT_NICK_OFFSET
-		nick.size = Vector2(92.0, 18.0)
+		nick.size = Vector2(72.0, 16.0)
+		nick.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nick.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		nick.clip_text = true
 		nick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		nick.visible = false
-		_style_hud_label(nick, 11, COL_NICK_ALIVE, Color(0.0, 0.0, 0.0), 1)
+		_style_hud_label(nick, 11, COL_NICK_ALIVE, Color(0.0, 0.0, 0.0), 2)
 		_hud_layer.add_child(nick)
 
-		# sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229): player level/rank at (slot_x + 76, slot_y + 2)
+		# sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229): player level/rank at (slot_x + 71, slot_y + 0)
 		var level_lbl := Label.new()
 		level_lbl.position = ppos + PORTRAIT_LEVEL_OFFSET
-		level_lbl.size = Vector2(44.0, 16.0)
+		level_lbl.size = Vector2(45.0, 16.0)
+		level_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		level_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		level_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		level_lbl.visible = false
-		_style_hud_label(level_lbl, 10, COL_NICK_ALIVE, Color(0.0, 0.0, 0.0), 1)
+		_style_hud_label(level_lbl, 10, COL_NICK_ALIVE, Color(0.0, 0.0, 0.0), 2)
 		_hud_layer.add_child(level_lbl)
 
 		_portrait_slots.append({

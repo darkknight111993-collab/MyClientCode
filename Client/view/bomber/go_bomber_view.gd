@@ -274,17 +274,17 @@ func _ensure_layer_nodes() -> void:
 	_boss_gauge_sprite = _make_layer_sprite()
 	_overhead_indicator_sprite = _make_layer_sprite()
 
-	# 10. GOIdTag player nickname label
+	# 10. GOIdTag player nickname label (CGOGameId sub_5B273E/sub_5B27C6: centered above head at x=+20, y=-75/-95)
 	_id_tag_label = Label.new()
 	_id_tag_label.visible = false
 	_id_tag_label.z_index = 0
-	_id_tag_label.position = Vector2(-36.0, 2.0)
+	_id_tag_label.position = Vector2(-36.0, -75.0)
 	_id_tag_label.size = Vector2(112.0, 16.0)
 	_id_tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_id_tag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_id_tag_label.add_theme_font_size_override("font_size", 10)
+	_id_tag_label.add_theme_font_size_override("font_size", 11)
 	_id_tag_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-	_id_tag_label.add_theme_color_override("font_outline_color", Color(0.02, 0.12, 0.28))
+	_id_tag_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
 	_id_tag_label.add_theme_constant_override("outline_size", 2)
 	add_child(_id_tag_label)
 
@@ -782,8 +782,9 @@ func _sync_overhead_indicator_sprite() -> void:
 			y_off = 19.0 - position.y
 		_overhead_indicator_sprite.offset = native_off + Vector2(0.0, y_off)
 	else:
-		# ca_part1.c:344076: SelfIndicator drawn at (bomber_x, bomber_y - 62) with native sprite offset
-		_overhead_indicator_sprite.offset = native_off + Vector2(0.0, -62.0)
+		# sub_59EA9D (ca.exe.c:344071-344076): SelfIndicator centered at (bomber_x + 20, bomber_y - 62 / -76 mounted)
+		var ind_y: float = -76.0 if _cur_is_mounted else -62.0
+		_overhead_indicator_sprite.offset = native_off + Vector2(20.0, ind_y)
 	_overhead_indicator_sprite.visible = true
 
 
@@ -882,6 +883,7 @@ func _sync_id_tag(bomber: GOBomber) -> void:
 	if bound_id_tag == null or not bound_id_tag.is_valid or _cur_is_dead or bound_id_tag.nickname.is_empty():
 		_id_tag_label.visible = false
 		return
+	_id_tag_label.position = Vector2(-36.0, -95.0 if _cur_is_mounted else -75.0)
 	_id_tag_label.text = bound_id_tag.nickname
 	_id_tag_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.36) if bomber.player_slot == 0 else Color(1.0, 1.0, 1.0))
 	_id_tag_label.visible = true
