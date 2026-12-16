@@ -1017,6 +1017,8 @@ static func _layout_summary_text(mode_id: int) -> String:
 			return "Tổ đội PvE 4 ô + Bảng Boss & Độ khó"
 		PrepareStage.LAYOUT_AI_BATTLE:
 			return "Đấu Máy AI 2 phe (Đỏ vs Xanh)"
+		PrepareStage.LAYOUT_LADDER:
+			return "Đấu Hạng Ladder 3 ô"
 		PrepareStage.LAYOUT_PRACTICE:
 			return "Phòng Tập Luyện cá nhân + Bot tập"
 		PrepareStage.LAYOUT_HIDDEN_CATCH:
@@ -1115,6 +1117,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 	if stage == null or ctx == null:
 		return
 	var layout: int = stage.configure_for_mode(ctx.selected_game_mode)
+	if not stage.active_bgm.is_empty():
+		ctx.request_stage_bgm(stage.active_bgm)
 	_sync_mode_map_catalog(stage)
 	var is_2p: bool = ctx.is_two_player_mode()
 	var human_count: int = 2 if is_2p else 1
@@ -1165,6 +1169,17 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			if (e_idx - 4) < ctx.ai_enemy_count:
 				stage.occupy_slot(e_idx, 200 + e_idx, GameplayEnums.ETeamColor.TEAM_BLUE)
 				stage.set_slot_ready(e_idx, true)
+	elif layout == PrepareStage.LAYOUT_LADDER:
+		ctx.room_bot_count = clampi(ctx.room_bot_count, 0 if is_2p else 1, 3 - human_count)
+		stage.occupy_slot(0, 1, GameplayEnums.ETeamColor.TEAM_RED)
+		stage.set_slot_ready(0, true)
+		if is_2p:
+			stage.occupy_slot(1, 2, GameplayEnums.ETeamColor.TEAM_BLUE)
+			stage.set_slot_ready(1, true)
+		for s_idx in range(human_count, 3):
+			if (s_idx - human_count) < ctx.room_bot_count:
+				stage.occupy_slot(s_idx, 100 + s_idx, GameplayEnums.ETeamColor.TEAM_RED)
+				stage.set_slot_ready(s_idx, true)
 	elif layout == PrepareStage.LAYOUT_PRACTICE:
 		stage.occupy_slot(0, 1, GameplayEnums.ETeamColor.TEAM_RED)
 		stage.set_slot_ready(0, true)
@@ -1399,6 +1414,12 @@ func _on_prepare_slot_toggle(slot_idx: int) -> void:
 				ctx.room_bot_count = maxi(slot_idx - human_count, 0)
 			else:
 				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0, 4 - human_count)
+	elif layout == PrepareStage.LAYOUT_LADDER:
+		if slot_idx >= human_count and slot_idx < 3:
+			if occupied:
+				ctx.room_bot_count = maxi(slot_idx - human_count, 0 if is_2p else 1)
+			else:
+				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0 if is_2p else 1, 3 - human_count)
 	elif layout == PrepareStage.LAYOUT_PRACTICE:
 		if slot_idx == 1 and not is_2p:
 			ctx.practice_dummy_enabled = not ctx.practice_dummy_enabled

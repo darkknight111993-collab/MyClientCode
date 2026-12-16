@@ -84,6 +84,8 @@ func enter_stage(stage_id: int, now_ms: int = 0) -> Stage:
 		active_match = null
 
 	var next_stage: Stage = create_stage(stage_id)
+	if next_stage is PrepareStage and ctx != null:
+		(next_stage as PrepareStage).configure_for_mode(ctx.selected_game_mode)
 	next_stage.set_transition_callback(Callable(self, "_on_stage_transition_requested"))
 	current_stage = next_stage
 	current_stage.on_enter(now_ms)

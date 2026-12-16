@@ -16,6 +16,8 @@ signal practice_level_delta(slot_index: int, delta: int)
 
 const STD_SLOT_SIZE: Vector2 = Vector2(102.0, 140.0)
 const RPG_SLOT_SIZE: Vector2 = Vector2(178.0, 178.0)
+const BTN_SIZE_STD: Vector2 = Vector2(98.0, 98.0)
+const BTN_SIZE_RPG: Vector2 = Vector2(131.0, 110.0)
 
 var slot_index: int = 0
 var slot_skin_mode: String = "normal" # normal | rpg | ai_battle | hc | practice
@@ -54,7 +56,7 @@ func _init(p_slot_index: int = 0) -> void:
 	_toggle_btn.no_fallback_draw = true
 	_toggle_btn.click_sound_wave = "Bt_c_Pop"
 	_toggle_btn.hover_sound_wave = "Bt_r_Default"
-	_toggle_btn.fixed_hitbox_size = STD_SLOT_SIZE
+	_toggle_btn.fixed_hitbox_size = BTN_SIZE_STD
 	_toggle_btn.visible = false
 	_toggle_btn.pressed.connect(func() -> void:
 		slot_toggle_requested.emit(slot_index)
@@ -137,10 +139,11 @@ func set_skin_mode(p_mode: String) -> void:
 	slot_skin_mode = p_mode
 	var is_rpg: bool = (slot_skin_mode == "rpg")
 	var target_sz: Vector2 = RPG_SLOT_SIZE if is_rpg else STD_SLOT_SIZE
+	var btn_sz: Vector2 = BTN_SIZE_RPG if is_rpg else BTN_SIZE_STD
 	custom_minimum_size = target_sz
 	size = target_sz
 	if _toggle_btn != null:
-		_toggle_btn.fixed_hitbox_size = target_sz
+		_toggle_btn.fixed_hitbox_size = btn_sz
 	if is_rpg:
 		_avatar.position = Vector2(51.0, 34.0)
 		_name_lbl.set_orig_rect(50.0, 4.0, 120.0, 16.0)
@@ -155,14 +158,18 @@ func set_skin_mode(p_mode: String) -> void:
 
 
 func _slot_btn_skin_key(is_closed_slot: bool) -> String:
-	# sub_6C36C7 L571938-571945: (flags & 1) != 0 -> Slot-Close sprite; else Slot-Open sprite
-	match slot_skin_mode:
-		"rpg":
-			return "prepare_slot_rpg_close" if is_closed_slot else "prepare_slot_rpg_open"
-		"ai_battle":
-			return "prepare_slot_ai_close" if is_closed_slot else "prepare_slot_ai_open"
-		_:
-			return "prepare_slot_close" if is_closed_slot else "prepare_slot_open"
+	# Authentic PNGs & sub_6C36C7 / sub_6D37D7 / sub_6D57C9:
+	# PRE_Bt_Slot-Open has the X (slot is CLOSED -> click to open);
+	# PRE_Bt_Slot-Close is the empty box (slot is OPEN/EMPTY -> click to close).
+	if is_closed_slot:
+		match slot_skin_mode:
+			"rpg":
+				return "prepare_slot_rpg_open"
+			"ai_battle":
+				return "prepare_slot_ai_open" if slot_index >= 4 else "prepare_slot_open"
+			_:
+				return "prepare_slot_open"
+	return "prepare_slot_rpg_close" if slot_skin_mode == "rpg" else "prepare_slot_close"
 
 
 func _ensure_pre_img(img_lib: CAImageLib) -> void:
@@ -303,15 +310,15 @@ func set_empty(closed: bool = false, locked: bool = false) -> void:
 		_toggle_btn.visible = show_btn
 		_toggle_btn.enable_btn(not locked)
 		if show_btn:
-			var target_sz: Vector2 = RPG_SLOT_SIZE if slot_skin_mode == "rpg" else STD_SLOT_SIZE
+			var btn_sz: Vector2 = BTN_SIZE_RPG if slot_skin_mode == "rpg" else BTN_SIZE_STD
 			_toggle_btn.set_orig_pos(0.0, 0.0)
-			_toggle_btn.fixed_hitbox_size = target_sz
+			_toggle_btn.fixed_hitbox_size = btn_sz
 			CAUISkinRegistry.bind_button(
 				_toggle_btn,
 				_last_img_lib,
 				_slot_btn_skin_key(closed or locked),
 				"",
-				target_sz,
+				btn_sz,
 				"blue",
 				true
 			)

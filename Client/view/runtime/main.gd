@@ -202,7 +202,12 @@ func _sync_bgm_for_stage(stage: Stage) -> void:
 		StageEnums.EStageId.STAGE_LOBBY_SQUARE, StageEnums.EStageId.STAGE_SQUARE:
 			ctx.request_stage_bgm("MP3/StageSquare")
 		StageEnums.EStageId.STAGE_PREPARE:
-			ctx.request_stage_bgm("Mp3/Prepare")
+			var prep_bgm: String = stage.get_bgm_name()
+			if prep_bgm.is_empty():
+				prep_bgm = stage.active_bgm if not stage.active_bgm.is_empty() else "Mp3/Prepare"
+			ctx.request_stage_bgm(prep_bgm)
+		StageEnums.EStageId.STAGE_HIDDEN_CATCH_PREPARE, StageEnums.EStageId.STAGE_HIDDEN_CATCH_SINGLE_PREPARE:
+			ctx.request_stage_bgm("Mp3/hiddencatch_prepare")
 		StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME:
 			ctx.request_stage_bgm("MP3/hiddencatch_Normalmode")
 		StageEnums.EStageId.STAGE_EXCHANGE, StageEnums.EStageId.STAGE_MAGIC_BOOK_MARKET, StageEnums.EStageId.STAGE_USER_MARKET:

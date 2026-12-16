@@ -148,7 +148,7 @@ var _chat_edit: CACtrlChatEdit = null
 var _btn_speaker: CACtrlButton = null
 
 # Authentic Mode-Specific Overlays
-var _ai_stage_overlay: CACtrlImage = null
+var _bonus_banner_img: CACtrlImage = null
 var _practice_banner_img: CACtrlImage = null
 var _sf_chara_img: CACtrlImage = null
 var _sf_logo_img: CACtrlImage = null
@@ -216,7 +216,7 @@ func refresh_assets() -> void:
 	if _btn_roominfo != null:
 		var ri_pos: Vector2 = Vector2(674.0, 49.0) if is_rpg else Vector2(344.0, 61.0)
 		_btn_roominfo.set_orig_pos(ri_pos.x, ri_pos.y)
-		CAUISkinRegistry.bind_button(_btn_roominfo, img_lib, "prepare_rpg_roominfo" if is_rpg else "prepare_roominfo", "", Vector2(88.0, 22.0), "blue", true)
+		CAUISkinRegistry.bind_button(_btn_roominfo, img_lib, "prepare_roominfo", "", Vector2(88.0, 22.0), "blue", true)
 
 	# 4. Character Select Buttons (ID 3100..3109) + Random (ID 3200) + Check Overlays (3050..3052)
 	for i: int in range(_char_btns.size()):
@@ -267,14 +267,14 @@ func refresh_assets() -> void:
 	if _btn_map != null:
 		var mpos: Vector2 = Vector2(636.0, 421.0) if is_rpg else Vector2(646.0, 428.0)
 		_btn_map.set_orig_pos(mpos.x, mpos.y)
-		CAUISkinRegistry.bind_button(_btn_map, img_lib, "prepare_rpg_map" if is_rpg else "prepare_map", "", Vector2(124.0, 48.0), "blue", true)
+		CAUISkinRegistry.bind_button(_btn_map, img_lib, "prepare_map", "", Vector2(124.0, 48.0), "blue", true)
 
 	_refresh_start_button_sprite()
 
 	if _chk_autoready != null:
 		var ar_pos: Vector2 = Vector2(708.0, 516.0) if is_rpg else Vector2(719.0, 525.0)
 		_chk_autoready.set_orig_pos(ar_pos.x, ar_pos.y)
-		_chk_autoready.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("prepare_rpg_autoready" if is_rpg else "prepare_autoready"))
+		_chk_autoready.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("prepare_autoready"))
 
 	# 8. Chat ScrollBar & Speaker (398, 520)
 	if _chat_view != null:
@@ -289,8 +289,8 @@ func refresh_assets() -> void:
 		CAUISkinRegistry.bind_button(_btn_speaker, img_lib, "lobby_speaker", "", Vector2(28.0, 24.0), "blue", true)
 
 	# 9. Mode-specific authentic overlays
-	if _ai_stage_overlay != null:
-		_ai_stage_overlay.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("prepare_ai_stage_overlay"), Vector2(129.0, 301.0), true, Vector2.ZERO, false, true)
+	if _bonus_banner_img != null:
+		_bonus_banner_img.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("prepare_bonus_banner"), Vector2(26.0, 58.0), true, Vector2.ZERO, false, true)
 	if _practice_banner_img != null:
 		_practice_banner_img.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("prepare_practice_banner"), Vector2(26.0, 58.0), true, Vector2.ZERO, false, true)
 	if _sf_chara_img != null:
@@ -374,16 +374,9 @@ func _refresh_start_button_sprite() -> void:
 	if _btn_start == null:
 		return
 	var is_rpg: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_RPG)
-	var is_hc: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH or _current_mode_id == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE)
 	var pos: Vector2 = Vector2(500.0, 485.0) if is_rpg else Vector2(512.0, 494.0)
 	_btn_start.set_orig_pos(pos.x, pos.y)
-	var sk: String = "prepare_start"
-	if is_rpg:
-		sk = "prepare_rpg_start" if _is_master else "prepare_rpg_ready"
-	elif is_hc:
-		sk = "prepare_hc_start" if _is_master else "prepare_hc_ready"
-	else:
-		sk = "prepare_start" if _is_master else "prepare_ready"
+	var sk: String = "prepare_start" if _is_master else "prepare_ready"
 	_btn_start.click_sound_wave = "Bt_c_GameStart" if _is_master else "Bt_c_Pop"
 	CAUISkinRegistry.bind_button(_btn_start, img_lib, sk, "", Vector2(186.0, 56.0), "gold", true)
 
@@ -438,7 +431,7 @@ func _resolve_slot_positions(mode_id: int) -> Array[Vector2]:
 			return SLOT_POS_MONSTER_4
 		GameplayEnums.EGameMode.MODE_LADDER:
 			return SLOT_POS_LADDER_3
-		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_SQUARE:
+		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_SQUARE, GameplayEnums.EGameMode.MODE_BONUS:
 			return SLOT_POS_PRACTICE_2
 		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
 			return SLOT_POS_SINGLE_1
@@ -473,7 +466,7 @@ func _apply_chat_layout_for_mode(mode_id: int) -> void:
 		GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			msg_rect = Rect2(28.0, 286.0, 392.0, 229.0)
 			scr_rect = Rect2(425.0, 285.0, 19.0, 228.0)
-		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_SQUARE, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_SQUARE, GameplayEnums.EGameMode.MODE_BONUS, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
 			msg_rect = Rect2(28.0, 288.0, 388.0, 227.0)
 			scr_rect = Rect2(425.0, 285.0, 19.0, 228.0)
 			edit_rect = Rect2(142.0, 526.0, 248.0, 16.0)
@@ -549,10 +542,10 @@ func _build_ui() -> void:
 		add_child(sv)
 		_slot_views.append(sv)
 
-	# 5. AI Battle center stage overlay (sub_6D25C2 L581886: Prepare/CAStage at (129, 301))
-	_ai_stage_overlay = CACtrlImage.new(2209, Vector2(129.0, 301.0), Vector2.ZERO)
-	_ai_stage_overlay.visible = false
-	add_child(_ai_stage_overlay)
+	# 5. Bonus banner overlay (BonusPrepare/Practice_Title_Bonus at (26, 58))
+	_bonus_banner_img = CACtrlImage.new(2209, Vector2(26.0, 58.0), Vector2.ZERO)
+	_bonus_banner_img.visible = false
+	add_child(_bonus_banner_img)
 
 	# 6. Character Info Banner (sub_6BF406 / sub_6D25C2 L581804: Etc/ChaInfo_* at (490, 22))
 	_char_info_img = CACtrlImage.new(2210, Vector2(490.0, 22.0), Vector2.ZERO)
@@ -811,6 +804,8 @@ func apply_mode_state(state: Dictionary) -> void:
 
 	var is_rpg: bool = (mode_id == GameplayEnums.EGameMode.MODE_RPG)
 	var is_practice: bool = (mode_id == GameplayEnums.EGameMode.MODE_PRACTICE)
+	var is_bonus: bool = (mode_id == GameplayEnums.EGameMode.MODE_BONUS)
+	var is_square: bool = (mode_id == GameplayEnums.EGameMode.MODE_SQUARE)
 	var is_ladder: bool = (mode_id == GameplayEnums.EGameMode.MODE_LADDER)
 	var is_ai: bool = (mode_id == GameplayEnums.EGameMode.MODE_AI_BATTLE)
 	var is_sf: bool = (mode_id == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT)
@@ -837,11 +832,11 @@ func apply_mode_state(state: Dictionary) -> void:
 	if _room_icon_lock != null:
 		_room_icon_lock.visible = _room_locked and _has_img_sprite(_room_icon_lock)
 	if _room_icon_mode != null:
-		_room_icon_mode.visible = (not is_rpg and not is_practice and _has_img_sprite(_room_icon_mode))
+		_room_icon_mode.visible = (not is_rpg and not is_practice and not is_bonus and _has_img_sprite(_room_icon_mode))
 	if _room_icon_team != null:
-		_room_icon_team.visible = (not is_rpg and not is_practice and _has_img_sprite(_room_icon_team))
+		_room_icon_team.visible = (not is_rpg and not is_practice and not is_bonus and _has_img_sprite(_room_icon_team))
 	if _btn_roominfo != null:
-		var ri_enabled: bool = _is_master and not is_practice and not is_hc and (mode_id != GameplayEnums.EGameMode.MODE_SQUARE)
+		var ri_enabled: bool = _is_master and not is_practice and not is_bonus and not is_hc and not is_square
 		_btn_roominfo.enable_btn(ri_enabled)
 
 	# Notice text (optional room announcement)
@@ -874,13 +869,19 @@ func apply_mode_state(state: Dictionary) -> void:
 	_refresh_char_info_sprite()
 	_update_char_selection_visuals()
 
-	# Team bar visibility (hidden in Ladder, RPG, Monster, Practice, AI Battle — sub_6CA170 L576993, sub_6C1063)
-	var show_teams: bool = (not is_ladder and not is_rpg and not is_monster and not is_practice and not is_ai)
-	_use_4_team_bar = is_hc or bool(state.get("use_4_team", false))
+	# Team bar visibility (sub_6CA170 L576993, sub_6C1063):
+	# Hidden in Ladder, RPG, Monster, Practice, Bonus, Square;
+	# AI Battle shows 4-team bar with team 0 (Red) enabled & selected, teams 1..3 disabled.
+	var show_teams: bool = (not is_ladder and not is_rpg and not is_monster and not is_practice and not is_bonus and not is_square)
+	_use_4_team_bar = is_hc or is_ai or bool(state.get("use_4_team", false))
+	if is_ai:
+		_p1_team_id = GameplayEnums.ETeamColor.TEAM_RED
 	for tb8: CACtrlButton in _team_btns_8:
 		tb8.visible = show_teams and not _use_4_team_bar
-	for tb4: CACtrlButton in _team_btns_4:
+	for ti4: int in range(_team_btns_4.size()):
+		var tb4: CACtrlButton = _team_btns_4[ti4]
 		tb4.visible = show_teams and _use_4_team_bar
+		tb4.enable_btn((ti4 == 0) if is_ai else true)
 	_update_team_selection_visuals()
 
 	# Map Preview & Info (sub_6D0E43)
@@ -896,11 +897,11 @@ func apply_mode_state(state: Dictionary) -> void:
 	if _map_name_lbl != null:
 		_map_name_lbl.text = str(minfo.get("name_vn", mname)) if not mname.is_empty() else ""
 	if _map_max_lbl != null:
-		_map_max_lbl.text = "Max : %d" % max_p if not mname.is_empty() else ""
+		_map_max_lbl.text = "Người : %d" % max_p if not mname.is_empty() else ""
 	if _map_lv_lbl != null:
-		_map_lv_lbl.text = "Lv  : %s" % map_lv if not mname.is_empty() else ""
+		_map_lv_lbl.text = "Cấp   : %s" % map_lv if not mname.is_empty() else ""
 	if _map_diff_lbl != null:
-		_map_diff_lbl.text = "Diff:" if not mname.is_empty() else ""
+		_map_diff_lbl.text = "Sao   :" if not mname.is_empty() else ""
 	if _btn_map != null:
 		_btn_map.enable_btn(_is_master and not is_practice)
 
@@ -908,8 +909,8 @@ func apply_mode_state(state: Dictionary) -> void:
 	_refresh_start_button_sprite()
 
 	# Authentic mode-specific overlays
-	if _ai_stage_overlay != null:
-		_ai_stage_overlay.visible = is_ai and _has_img_sprite(_ai_stage_overlay)
+	if _bonus_banner_img != null:
+		_bonus_banner_img.visible = is_bonus and _has_img_sprite(_bonus_banner_img)
 	if _practice_banner_img != null:
 		_practice_banner_img.visible = is_practice and _has_img_sprite(_practice_banner_img)
 	if _sf_chara_img != null:

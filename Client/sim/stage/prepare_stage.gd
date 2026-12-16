@@ -8,6 +8,7 @@ const LAYOUT_PVE_4: int = 1
 const LAYOUT_AI_BATTLE: int = 2
 const LAYOUT_PRACTICE: int = 3
 const LAYOUT_HIDDEN_CATCH: int = 4
+const LAYOUT_LADDER: int = 5
 
 var room_id: int = -1
 var room_title: String = ""
@@ -40,13 +41,23 @@ func _init() -> void:
 	map_select_dialog = MapSelectDialog.new(MapSelectNormalStrategy.new())
 
 
+func get_bgm_name() -> String:
+	# CPrepareStage::OnEnter (sub_6CBE14 -> sub_673773(..., 37, 1)): ALL modes play Mp3/Prepare;
+	# ONLY Hidden Catch (CHiddenCatchPrepareStage::OnEnter sub_475E21 -> 38) plays Mp3/hiddencatch_prepare.
+	if selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH or selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+		return "Mp3/hiddencatch_prepare"
+	return "Mp3/Prepare"
+
+
 static func get_layout_for_mode(mode_id: int) -> int:
 	match mode_id:
 		GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, GameplayEnums.EGameMode.MODE_RPG:
 			return LAYOUT_PVE_4
 		GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			return LAYOUT_AI_BATTLE
-		GameplayEnums.EGameMode.MODE_PRACTICE:
+		GameplayEnums.EGameMode.MODE_LADDER:
+			return LAYOUT_LADDER
+		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_SQUARE, GameplayEnums.EGameMode.MODE_BONUS:
 			return LAYOUT_PRACTICE
 		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
 			return LAYOUT_HIDDEN_CATCH
@@ -60,6 +71,8 @@ static func get_max_slots_for_mode(mode_id: int) -> int:
 	match get_layout_for_mode(mode_id):
 		LAYOUT_PVE_4, LAYOUT_HIDDEN_CATCH:
 			return 4
+		LAYOUT_LADDER:
+			return 3
 		LAYOUT_PRACTICE:
 			return 2
 		_:
@@ -70,6 +83,8 @@ func configure_for_mode(mode_id: int) -> int:
 	selected_game_mode = mode_id
 	room_layout = get_layout_for_mode(mode_id)
 	max_player_slots = get_max_slots_for_mode(mode_id)
+	if auto_load_bgm:
+		active_bgm = get_bgm_name()
 	for i: int in range(slots.size()):
 		set_slot_locked(i, i >= max_player_slots)
 	if map_select_dialog != null:

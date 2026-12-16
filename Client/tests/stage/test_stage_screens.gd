@@ -105,4 +105,63 @@ func run() -> Array[String]:
 	w_prep.care_points = 100
 	_check(w_prep.claim_reward(100), "Prepare event widget reward claim", failures)
 
+	# Prepare Stage C-parity checks (GameMode, BGM, Backgrounds, Slots, Real Asset Paths, Team Bar, Map Info)
+	_check(GameplayEnums.to_cpp_game_type(GameplayEnums.EGameMode.MODE_RPG) == 17 and GameplayEnums.to_cpp_game_type(GameplayEnums.EGameMode.MODE_AI_BATTLE) == 16 and GameplayEnums.to_cpp_game_type(GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT) == 18 and GameplayEnums.to_cpp_game_type(GameplayEnums.EGameMode.MODE_HIDDEN_CATCH) == 28, "GameplayEnums C++ GameType ID mapping", failures)
+
+	_check(PrepareStage.get_layout_for_mode(GameplayEnums.EGameMode.MODE_LADDER) == PrepareStage.LAYOUT_LADDER and PrepareStage.get_max_slots_for_mode(GameplayEnums.EGameMode.MODE_LADDER) == 3, "PrepareStage Ladder uses 3-slot layout", failures)
+	_check(PrepareStage.get_layout_for_mode(GameplayEnums.EGameMode.MODE_BONUS) == PrepareStage.LAYOUT_PRACTICE and PrepareStage.get_max_slots_for_mode(GameplayEnums.EGameMode.MODE_BONUS) == 2, "PrepareStage Bonus uses 2-slot layout", failures)
+	_check(PrepareStage.get_layout_for_mode(GameplayEnums.EGameMode.MODE_SQUARE) == PrepareStage.LAYOUT_PRACTICE and PrepareStage.get_max_slots_for_mode(GameplayEnums.EGameMode.MODE_SQUARE) == 2, "PrepareStage Square uses 2-slot layout", failures)
+	_check(PrepareStage.get_max_slots_for_mode(GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE) == 1 and PrepareStage.get_max_slots_for_mode(GameplayEnums.EGameMode.MODE_HIDDEN_CATCH) == 4, "PrepareStage HC Single=1 / HC=4 slots", failures)
+
+	var bgm_ctx := AppContext.new()
+	var bgm_router := StageRouter.new(bgm_ctx)
+	for m_id: int in [
+		GameplayEnums.EGameMode.MODE_NORMAL,
+		GameplayEnums.EGameMode.MODE_MONSTER,
+		GameplayEnums.EGameMode.MODE_AI_BATTLE,
+		GameplayEnums.EGameMode.MODE_LADDER,
+		GameplayEnums.EGameMode.MODE_RPG,
+		GameplayEnums.EGameMode.MODE_PRACTICE,
+		GameplayEnums.EGameMode.MODE_BONUS,
+	]:
+		bgm_ctx.selected_game_mode = m_id
+		var ps_m: PrepareStage = bgm_router.enter_stage(StageEnums.EStageId.STAGE_PREPARE, 0) as PrepareStage
+		_check(ps_m != null and ps_m.active_bgm == "Mp3/Prepare" and bgm_ctx.sound_man.bgm_track == "Mp3/Prepare", "PrepareStage mode %d uses Mp3/Prepare" % m_id, failures)
+	for hc_m: int in [GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE]:
+		bgm_ctx.selected_game_mode = hc_m
+		var ps_hc: PrepareStage = bgm_router.enter_stage(StageEnums.EStageId.STAGE_PREPARE, 0) as PrepareStage
+		_check(ps_hc != null and ps_hc.active_bgm == "Mp3/hiddencatch_prepare" and bgm_ctx.sound_man.bgm_track == "Mp3/hiddencatch_prepare", "PrepareStage HiddenCatch mode %d uses Mp3/hiddencatch_prepare" % hc_m, failures)
+	_check(hc_prep.get_bgm_name() == "Mp3/hiddencatch_prepare" and hc_single.get_bgm_name() == "Mp3/hiddencatch_prepare", "HiddenCatchPrepareStage uses Mp3/hiddencatch_prepare", failures)
+
+	_check(CAUISkinRegistry.get_stage_backgrounds("prepare") == ["Prepare/CAStage_1", "Prepare/CAStage"], "CAUISkinRegistry prepare bg", failures)
+	_check(CAUISkinRegistry.get_stage_backgrounds("prepare_ladder") == ["Prepare/CAStageLadder_1", "Prepare/CAStageLadder"], "CAUISkinRegistry prepare_ladder bg", failures)
+	_check(CAUISkinRegistry.get_stage_backgrounds("prepare_bonus") == ["Prepare/CAStageSquare_1", "Prepare/CAStageSquare"] and CAUISkinRegistry.get_stage_backgrounds("prepare_practice") == ["Prepare/CAStageSquare_1", "Prepare/CAStageSquare"], "CAUISkinRegistry prepare_bonus/practice bg", failures)
+	_check(CAUISkinRegistry.get_stage_backgrounds("prepare_rpg") == ["RPG/CAStagePrepare"] and CAUISkinRegistry.get_stage_backgrounds("prepare_hc") == ["Prepare_HC/CAStageHiddenCatch"], "CAUISkinRegistry prepare_rpg/hc bg", failures)
+	_check(CAUISkinRegistry.get_button_candidates("prepare_ai_stage_overlay").is_empty() and CAUISkinRegistry.get_button_candidates("prepare_slot_ai_close").is_empty(), "CAUISkinRegistry removes fake overlay & slot_ai_close", failures)
+	_check(CAUISkinRegistry.get_button_candidates("prepare_char_rand") == ["Prepare/S_Selrandom"] and CAUISkinRegistry.get_button_candidates("prepare_char_lock") == ["Etc/SelCharLocked"] and CAUISkinRegistry.get_button_candidates("prepare_sf_logo") == ["Lobby/Superfighterspicon"], "CAUISkinRegistry authentic Prepare/Etc/Lobby paths", failures)
+	_check(CAUISkinRegistry.get_button_candidates("prepare_practice_banner") == ["PraticePrepare/Practice_Title"] and CAUISkinRegistry.get_button_candidates("prepare_bonus_banner") == ["BonusPrepare/Practice_Title_Bonus"] and CAUISkinRegistry.get_button_candidates("prepare_heart") == ["Prepare/HeartPoint_Bt_Vote"], "CAUISkinRegistry authentic Practice/Bonus/Heart paths", failures)
+	_check(CAUISkinRegistry.get_button_candidates("prepare_slot_rpg_open") == ["RPG/RPG_PRE_Bt_Slot-Open"] and CAUISkinRegistry.get_button_candidates("prepare_slot_rpg_close") == ["RPG/RPG_PRE_Bt_Slot-Close"] and CAUISkinRegistry.get_button_candidates("prepare_rpg_img") == ["RPG/RPG_PRE_Img"], "CAUISkinRegistry authentic RPG_PRE casing", failures)
+
+	var sv0 := CASlotViewerView.new(0)
+	var sv5 := CASlotViewerView.new(5)
+	_check(sv0._toggle_btn.fixed_hitbox_size == Vector2(98.0, 98.0), "CASlotViewerView std slot button hitbox is 98x98", failures)
+	_check(sv0._slot_btn_skin_key(true) == "prepare_slot_open" and sv0._slot_btn_skin_key(false) == "prepare_slot_close", "CASlotViewerView closed->Open, open->Close", failures)
+	sv0.set_skin_mode("ai_battle")
+	sv5.set_skin_mode("ai_battle")
+	_check(sv0._slot_btn_skin_key(true) == "prepare_slot_open" and sv5._slot_btn_skin_key(true) == "prepare_slot_ai_open", "CASlotViewerView AI Battle uses AlBattle_Open only for slot_index >= 4", failures)
+	sv0.set_skin_mode("rpg")
+	_check(sv0._toggle_btn.fixed_hitbox_size == Vector2(131.0, 110.0) and sv0._slot_btn_skin_key(true) == "prepare_slot_rpg_open" and sv0._slot_btn_skin_key(false) == "prepare_slot_rpg_close", "CASlotViewerView RPG uses 131x110 hitbox and RPG_PRE_Bt_Slot-*", failures)
+	sv0.free()
+	sv5.free()
+
+	var prep_view := PrepareStageView.new()
+	_check(not ("_ai_stage_overlay" in prep_view) and prep_view._bonus_banner_img != null, "PrepareStageView removes _ai_stage_overlay and adds _bonus_banner_img", failures)
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "map_name": "Patrit01", "slots": []})
+	_check(prep_view._use_4_team_bar and prep_view._team_btns_4[0].visible and not prep_view._team_btns_4[0].disabled and prep_view._team_btns_4[1].disabled, "PrepareStageView AI Battle shows 4-team bar with team 0 enabled & 1..3 disabled", failures)
+	_check(prep_view._map_max_lbl.text.begins_with("Người :") and prep_view._map_lv_lbl.text.begins_with("Cấp") and prep_view._map_diff_lbl.text == "Sao   :", "PrepareStageView renders Vietnamese Map Info labels", failures)
+	for hide_m: int in [GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_RPG, GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_BONUS]:
+		prep_view.apply_mode_state({"mode_id": hide_m, "map_name": "Patrit01", "slots": []})
+		_check(not prep_view._team_btns_8[0].visible and not prep_view._team_btns_4[0].visible, "PrepareStageView hides team bar for mode %d" % hide_m, failures)
+	prep_view.free()
+
 	return failures

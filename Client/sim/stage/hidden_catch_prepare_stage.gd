@@ -20,6 +20,10 @@ func _init(p_stage_id: int = StageEnums.EStageId.STAGE_HIDDEN_CATCH_PREPARE) -> 
 	ready_to_launch = false
 
 
+func get_bgm_name() -> String:
+	return "Mp3/hiddencatch_prepare"
+
+
 # @orig_method: 0x00477BCA CHiddenCatchPrepareStage::~CHiddenCatchPrepareStage
 func on_leave() -> void:
 	ready_to_launch = false
