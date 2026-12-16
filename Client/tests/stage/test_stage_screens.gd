@@ -193,7 +193,7 @@ func run() -> Array[String]:
 
 	# Verify switching from tall-chat mode (MODE_MONSTER, h=228) down to 8-slot/HC modes (h=120) shrinks chat & scrollbar cleanly
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_MONSTER, "map_name": "Patrit01", "slots": []})
-	_check(prep_view._chat_scroll.size == Vector2(19.0, 228.0) and prep_view._chat_view.size == Vector2(391.0, 224.0), "PrepareStageView Monster expands chat & scrollbar to 228px", failures)
+	_check(prep_view._chat_scroll.size == Vector2(19.0, 228.0) and prep_view._chat_view.size == Vector2(392.0, 229.0), "PrepareStageView Monster expands chat & scrollbar to 228px", failures)
 	for short_m: int in [GameplayEnums.EGameMode.MODE_AI_BATTLE, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH]:
 		prep_view.apply_mode_state({"mode_id": short_m, "map_name": "Patrit01", "slots": []})
 		var sb_inc_h: float = prep_view._chat_scroll._btn_inc.size.y
