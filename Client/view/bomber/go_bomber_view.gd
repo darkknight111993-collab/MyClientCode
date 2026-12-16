@@ -182,6 +182,11 @@ static func get_team_adjust_material(team_color: int) -> ShaderMaterial:
 	return mat
 
 
+static func clear_shared_materials() -> void:
+	_team_hls_materials.clear()
+	_team_hls_shader = null
+
+
 static func get_team_adjust_color(team_color: int) -> Color:
 	match team_color:
 		GameplayEnums.ETeamColor.TEAM_RED:

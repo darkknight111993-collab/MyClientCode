@@ -23,6 +23,22 @@ func get_shared_image_lib() -> CAImageLib:
 	return _shared_img_lib
 
 
+func clear_caches() -> void:
+	_texture_cache.clear()
+	_sprite_cache.clear()
+	_by_table_id.clear()
+	_by_name.clear()
+	_item_code_to_sprite.clear()
+	_sprite_delays_by_rel.clear()
+	_character_index.clear()
+	_character_state_lookup.clear()
+	_manifest_indexer = null
+	if _shared_img_lib != null:
+		_shared_img_lib.clear_cache()
+		_shared_img_lib.catalog = null
+		_shared_img_lib = null
+
+
 func bind_manifest_indexer(indexer: ManifestAssetIndexer) -> void:
 	_manifest_indexer = indexer
 	_index_character_folders()

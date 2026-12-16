@@ -347,3 +347,14 @@ func _process(delta: float) -> void:
 		audio_bridge.sync_audio()
 	if flag_audio_player != null:
 		flag_audio_player.sync_audio()
+
+
+func _exit_tree() -> void:
+	if catalog != null:
+		catalog.clear_caches()
+		catalog = null
+	GOBomberView.clear_shared_materials()
+	if AppContext.active_instance == ctx:
+		AppContext.active_instance = null
+	ctx = null
+	router = null

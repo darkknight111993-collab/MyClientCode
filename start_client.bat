@@ -38,7 +38,7 @@ if not "%ERRORLEVEL%"=="0" (
 )
 
 echo [start_client] Dang khoi dong game... (log luu tai client_runtime_log.txt)
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Continue'; & $env:GODOT_EXE --path . 2>&1 | ForEach-Object { $line = $_.ToString(); Write-Host $line; Add-Content -Encoding UTF8 -Path $env:LOG_FILE -Value $line }; exit $LASTEXITCODE"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Continue'; & $env:GODOT_EXE --path . 2>&1 | Tee-Object -FilePath $env:LOG_FILE -Append; exit $LASTEXITCODE"
 set "EXIT_CODE=%ERRORLEVEL%"
 
 echo. >> "%LOG_FILE%"
