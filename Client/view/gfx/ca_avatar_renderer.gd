@@ -282,6 +282,10 @@ func rebuild_layers() -> void:
 
 	# 4b. Equipped Pet (CGOPet in CGameSlot::OnDraw sub_650712)
 	var pet_spec: Dictionary = cosmetic_loadout.get("pet", {}) as Dictionary
+	if pet_spec.is_empty():
+		var pet_iid: int = int(cosmetic_loadout.get("pet_id", 0))
+		if pet_iid > 0:
+			pet_spec = CosmeticRegistry.get_spec(pet_iid)
 	var pet_res: CAImageResource = _load_cosmetic_res(pet_spec, face_key)
 	if pet_res != null and pet_res.is_valid():
 		_layers.append(_make_layer("pet", pet_res, false))

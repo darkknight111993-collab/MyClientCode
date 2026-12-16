@@ -273,6 +273,8 @@ const DIRECT_SPRITE_ALIASES: Dictionary = {
 	"BombExplosion/BombExplosion002": "Bomb/BombExplosion002",
 	"BombExplosion/BombExplosion003": "Bomb/BombExplosion003",
 	"BombExplosion/BombExplosion004": "Bomb/BombExplosion004",
+	"Pet/Pet_001": "Pet/Pet001_blink",
+	"Pet/Pet_002": "Pet/Pet001_blink",
 }
 
 

@@ -127,9 +127,9 @@ static func _ensure_catalog() -> void:
 
 	# --- 7. Pet (SLOT_PET = 10) ---
 	_reg(4001, "Rescue Puppy Pet", UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
-		"Pet/Pet_001", "pet_puppy", Color(0.95, 0.76, 0.44), Color(1.0, 0.95, 0.85))
+		"Pet/Pet001_blink", "pet_puppy", Color(0.95, 0.76, 0.44), Color(1.0, 0.95, 0.85))
 	_reg(4002, "Baby Dragon Pet", UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
-		"Pet/Pet_002", "pet_dragon", Color(0.24, 0.76, 0.42), Color(1.0, 0.82, 0.24))
+		"Pet/Pet001_blink", "pet_dragon", Color(0.24, 0.76, 0.42), Color(1.0, 0.82, 0.24))
 
 
 static func _reg(
@@ -778,6 +778,13 @@ static func expand_sprite_candidates(tpl: String, facing: String = "Down") -> Ar
 			out.append("Fanfare/Fanfare000")
 		return out
 
+	if low.begins_with("pet/"):
+		out.append(clean)
+		for fb: String in ["Pet/Pet001_blink", "Pet/Pet001_AirshipDown"]:
+			if not out.has(fb):
+				out.append(fb)
+		return out
+
 	out.append(clean)
 	return out
 
@@ -931,6 +938,7 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["bomb_spec"] = spec
 		KIND_PET:
 			out["pet_id"] = item_id
+			out["pet"] = spec
 		KIND_EMOTE:
 			out["emote"] = spec
 		KIND_SHIP:

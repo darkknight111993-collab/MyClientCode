@@ -201,17 +201,51 @@ func run() -> Array[String]:
 		_check(prep_view._chat_scroll._btn_inc.orig_pos.y <= 120.0 - sb_inc_h + 1.0, "PrepareStageView repositions _chat_scroll down arrow inside 120px bounds in mode %d" % short_m, failures)
 		_check(prep_view._chat_view.custom_minimum_size == Vector2(391.0, 116.0) and prep_view._chat_view.size == Vector2(391.0, 116.0), "PrepareStageView shrinks _chat_view to 116px in mode %d" % short_m, failures)
 
-	# Verify unified CAGameSlotView (98x98, 3-tier CGameSlot order, CASlotViewerView integration)
+	# Verify unified CAGameSlotView (98x98, 3-tier CGameSlot order, GOBomberView Tier-2, CASlotViewerView integration)
 	var gs_std := CAGameSlotView.new("prepare", false)
 	var gs_id := CAGameSlotView.new("myinfo", true, "bottom")
 	_check(CAGameSlotView.SLOT_SIZE == Vector2(98.0, 98.0) and gs_std.size == Vector2(98.0, 98.0) and gs_id.size == Vector2(98.0, 118.0), "CAGameSlotView standard 98x98 and +20px CIDSlot dimensions", failures)
-	_check(gs_std._back_canvas.get_index() < gs_std._avatar_renderer.get_index() and gs_std._avatar_renderer.get_index() < gs_std._front_canvas.get_index(), "CAGameSlotView enforces 3-tier CGameSlot draw order (back -> avatar -> front)", failures)
-	_check(gs_std._avatar_renderer.skip_slot_decorators, "CAGameSlotView delegates slot decorators to 3-tier canvases", failures)
-	_check(prep_view._slot_views[0]._game_slot is CAGameSlotView and prep_view._slot_views[0]._game_slot.position == Vector2(0.0, 0.0), "CASlotViewerView hosts CAGameSlotView at (0,0) in standard mode", failures)
+	_check(gs_std._back_canvas.get_index() < gs_std._tier2_clip.get_index() and gs_std._tier2_clip.get_index() < gs_std._front_canvas.get_index(), "CAGameSlotView enforces 3-tier CGameSlot draw order (back -> tier2_clip -> front)", failures)
+	_check(gs_std._tier2_clip.clip_contents and gs_std._tier2_clip.size == Vector2(98.0, 98.0), "CAGameSlotView clips Tier 2 contents strictly to 98x98", failures)
+	_check(gs_std._bomber_view is GOBomberView and gs_std._bomber_view.get_parent() == gs_std._tier2_clip and gs_std._sim_bomber is GOBomber, "CAGameSlotView embeds real GOBomberView + GOBomber inside Tier 2", failures)
+	_check(gs_std._pet_sprite is Sprite2D and gs_std._pet_sprite.get_parent() == gs_std._tier2_clip and gs_std._avatar_renderer.get_parent() == gs_std._tier2_clip and gs_std._avatar_renderer.skip_slot_decorators, "CAGameSlotView hosts CGOPet Sprite2D and fallback CAAvatarRenderer inside Tier 2", failures)
+
+	var slot_cat := CatalogDB.new()
+	var slot_lib: CAImageLib = slot_cat.get_shared_image_lib()
+	var pet_spec_4001: Dictionary = CosmeticRegistry.get_spec(4001)
+	var pet_spec_4002: Dictionary = CosmeticRegistry.get_spec(4002)
+	var pet_cands: Array[String] = CosmeticRegistry.expand_sprite_candidates("Pet/Pet_001")
+	_check(str(pet_spec_4001.get("template", "")) == "Pet/Pet001_blink" and str(pet_spec_4002.get("template", "")) == "Pet/Pet001_blink" and pet_cands.has("Pet/Pet001_blink") and pet_cands.has("Pet/Pet001_AirshipDown"), "CosmeticRegistry resolves Pet items to Pet/Pet001_blink with fallback candidates", failures)
+
+	var vip_ld: Dictionary = CosmeticRegistry.build_bomber_loadout(null, 1)
+	CosmeticRegistry._apply_spec_to_loadout(vip_ld, 4001, 1)
+	CosmeticRegistry._apply_spec_to_loadout(vip_ld, 2001, 1)
+	CosmeticRegistry._apply_spec_to_loadout(vip_ld, 2002, 1)
+	CosmeticRegistry._apply_spec_to_loadout(vip_ld, 5001, 1)
+	_check(int((vip_ld.get("pet", {}) as Dictionary).get("item_id", 0)) == 4001 and int(vip_ld.get("pet_id", 0)) == 4001, "CosmeticRegistry._apply_spec_to_loadout populates pet spec dict", failures)
+
+	gs_std.bind_slot(slot_lib, null, 1, vip_ld, "BazziPro", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE)
+	_check(gs_std._bomber_view.visible and not gs_std._avatar_renderer.visible and gs_std._bomber_view.z_index == 0, "CAGameSlotView activates GOBomberView at z_index=0 when CatalogDB is bound", failures)
+	_check(gs_std._sim_bomber.pos_x == 29 and gs_std._sim_bomber.pos_y == 76 and (gs_std._sim_bomber as GOBomber).team_color == GameplayEnums.ETeamColor.TEAM_BLUE, "CAGameSlotView anchors GOBomber at (29,76) with forwarded team_color", failures)
+
+	var acc_json_path: String = "res://data/mock_accounts.json"
+	if FileAccess.file_exists(acc_json_path):
+		var acc_parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(acc_json_path))
+		if acc_parsed is Dictionary:
+			for acc_v: Variant in ((acc_parsed as Dictionary).get("accounts", []) as Array):
+				if acc_v is Dictionary and str((acc_v as Dictionary).get("account_id", "")) == "test01":
+					var t1_ld: Dictionary = CosmeticRegistry.build_loadout_from_account_dict(acc_v as Dictionary, 1)
+					_check(int(t1_ld.get("pet_id", 0)) == 4001 and not (t1_ld.get("head", {}) as Dictionary).is_empty() and not (t1_ld.get("cloth", {}) as Dictionary).is_empty() and not (t1_ld.get("face", {}) as Dictionary).is_empty() and not (t1_ld.get("slot_bg", {}) as Dictionary).is_empty() and not (t1_ld.get("id_deco", {}) as Dictionary).is_empty() and int(t1_ld.get("bomb_deco_id", 0)) == 0, "mock_accounts test01 (BazziPro) equips full VIP avatar+slot+pet loadout without breaking bomb_deco_id=0", failures)
+
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_NORMAL, "map_name": "Patrit01", "slots": [
+		{"occupied": true, "name": "BlueP", "char_id": 1, "team": GameplayEnums.ETeamColor.TEAM_BLUE, "loadout": vip_ld},
+	]})
+	_check(prep_view._slot_views[0]._game_slot is CAGameSlotView and prep_view._slot_views[0]._game_slot.position == Vector2(0.0, 0.0) and prep_view._slot_views[0]._game_slot.team_color == GameplayEnums.ETeamColor.TEAM_BLUE, "CASlotViewerView hosts CAGameSlotView at (0,0) and forwards team_color", failures)
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_RPG, "map_name": "Patrit01", "slots": []})
 	_check(prep_view._slot_views[0]._game_slot.position == Vector2(40.0, 25.0) and prep_view._slot_views[0].get_avatar_renderer() == prep_view._slot_views[0]._game_slot.get_avatar_renderer(), "CASlotViewerView centers CAGameSlotView at (40,25) in RPG mode", failures)
 	gs_std.free()
 	gs_id.free()
+	slot_cat.clear_caches()
 
 	# Verify 10-slot character roster order (Room.png / prepare_char_slots), C08/C09 button sprites, and C02/C03/C08/C09 banners
 	_check(PrepareStageView.CHAR_ROSTER_IDS == [0, 1, 3, 5, 4, 6, 2, 7, 8, 9], "PrepareStageView CHAR_ROSTER_IDS matches Room.png prepare_char_slots order", failures)

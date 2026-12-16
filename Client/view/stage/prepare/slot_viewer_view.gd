@@ -240,7 +240,7 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 		_game_slot.visible = true
 		var slot_ld_v: Variant = data.get("loadout", {})
 		var slot_ld: Dictionary = slot_ld_v as Dictionary if slot_ld_v is Dictionary else {}
-		_game_slot.bind_slot(_last_img_lib, null, cid, slot_ld, "", "prepare")
+		_game_slot.bind_slot(_last_img_lib, null, cid, slot_ld, "", "prepare", raw_team)
 
 	# Nickname (+ RPG Lv.X in RPG mode)
 	if _rpg_lv_lbl != null:

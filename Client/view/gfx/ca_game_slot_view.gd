@@ -6,17 +6,20 @@ extends Control
 # Unified 98x98 Crazy Arcade character slot widget shared across Prepare, MyInfo, Shop, and Inventory.
 # Mirrors CGameSlot (0x006500F4) 3-pass draw order & CGOSlotDecorator[9] + CGOAvatar + CGOPet + CIDSlot:
 #   1. sub_65056A: Back CGOSlotDecorators (slot_bg, flag, back_deco/effect)
-#   2. sub_650712: CGOAvatar 13-slot character + Shadow + Ship + CGOPet
+#   2. sub_650712: Real GOBomberView + GOBomber (13-slot CGOAvatar + HLS team shader + Shadow + Ship + CharDeco) + CGOPet
 #   3. sub_6500CE: Front CGOSlotDecorators (frame/border, fanfare, id_deco, emote, badge/front_effect)
 # Strictly zero synthetic StyleBoxFlat or draw_rect fallbacks.
 
 const SLOT_SIZE: Vector2 = Vector2(98.0, 98.0)
 const ID_SLOT_HEIGHT: float = 20.0
+const BOMBER_SLOT_POS: Vector2i = Vector2i(29, 76) # Bottom-center (29+20, 76) = (49, 76) inside 98x98
+const PET_SLOT_POS: Vector2 = Vector2(72.0, 74.0)
 
 var slot_mode: String = "prepare" # prepare | myinfo | shop | inventory | game
 var show_id_slot: bool = false
 var id_slot_position: String = "bottom" # bottom | top
 var display_name: String = ""
+var team_color: int = GameplayEnums.ETeamColor.TEAM_RED
 
 var img_lib: CAImageLib = null
 var sim_avatar: AvatarContextGame = null
@@ -31,6 +34,14 @@ var _back_layers: Array[Dictionary] = []
 var _front_layers: Array[Dictionary] = []
 
 var _back_canvas: Control = null
+var _tier2_clip: Control = null
+var _sim_bomber: GOBomberBase = null
+var _bomber_view: GOBomberView = null
+var _pet_sprite: Sprite2D = null
+var _pet_res: CAImageResource = null
+var _pet_frame_idx: int = 0
+var _pet_accum: float = 0.0
+var _sim_accum_ms: float = 0.0
 var _avatar_renderer: CAAvatarRenderer = null
 var _front_canvas: Control = null
 var _id_slot_lbl: CACtrlLabel = null
@@ -48,11 +59,27 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 	_back_canvas.draw.connect(_draw_back_decorators)
 	add_child(_back_canvas)
 
-	# Pass 2 (sub_650712): 13-slot CGOAvatar + Shadow + Ship + CGOPet
+	# Pass 2 (sub_650712): Clipped 98x98 Tier-2 container hosting real GOBomberView + CGOPet (+ fallback CAAvatarRenderer)
+	_tier2_clip = Control.new()
+	_tier2_clip.clip_contents = true
+	_tier2_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_tier2_clip)
+
+	_sim_bomber = GOBomber.new()
+	_bomber_view = GOBomberView.new()
+	_bomber_view.visible = false
+	_tier2_clip.add_child(_bomber_view)
+
+	_pet_sprite = Sprite2D.new()
+	_pet_sprite.centered = false
+	_pet_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pet_sprite.visible = false
+	_tier2_clip.add_child(_pet_sprite)
+
 	_avatar_renderer = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, SLOT_SIZE)
 	_avatar_renderer.skip_slot_decorators = true
 	_avatar_renderer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_avatar_renderer)
+	_tier2_clip.add_child(_avatar_renderer)
 
 	# Pass 3 (sub_6500CE): Front CGOSlotDecorator canvas (frame/border, fanfare, id_deco, emote, badge)
 	_front_canvas = Control.new()
@@ -90,8 +117,12 @@ func _sync_slot_geometry() -> void:
 	if _back_canvas != null:
 		_back_canvas.position = Vector2.ZERO
 		_back_canvas.size = total_sz
+	if _tier2_clip != null:
+		_tier2_clip.position = _slot_rect.position
+		_tier2_clip.custom_minimum_size = SLOT_SIZE
+		_tier2_clip.size = SLOT_SIZE
 	if _avatar_renderer != null:
-		_avatar_renderer.position = _slot_rect.position
+		_avatar_renderer.position = Vector2.ZERO
 		_avatar_renderer.custom_minimum_size = SLOT_SIZE
 		_avatar_renderer.size = SLOT_SIZE
 	if _front_canvas != null:
@@ -130,8 +161,22 @@ func set_facing(p_facing: String) -> void:
 	_rebuild_all_tiers()
 
 
+func set_team_color(p_team_color: int) -> void:
+	if p_team_color >= 0:
+		team_color = p_team_color
+	_rebuild_all_tiers()
+
+
 func get_avatar_renderer() -> CAAvatarRenderer:
 	return _avatar_renderer
+
+
+func get_bomber_view() -> GOBomberView:
+	return _bomber_view
+
+
+func get_sim_bomber() -> GOBomberBase:
+	return _sim_bomber
 
 
 func bind_slot(
@@ -140,10 +185,13 @@ func bind_slot(
 	p_char_id: int = -1,
 	p_loadout: Dictionary = {},
 	p_display_name: String = "",
-	p_slot_mode: String = ""
+	p_slot_mode: String = "",
+	p_team_color: int = -1
 ) -> void:
 	if not p_slot_mode.is_empty():
 		slot_mode = p_slot_mode
+	if p_team_color >= 0:
+		team_color = p_team_color
 	display_name = p_display_name
 	cosmetic_loadout = p_loadout.duplicate(true)
 	_apply_binding(p_img_lib, p_sim_avatar, p_char_id)
@@ -153,8 +201,11 @@ func bind_context(
 	p_img_lib: CAImageLib,
 	p_sim_avatar: AvatarContextGame = null,
 	p_char_id: int = -1,
-	p_loadout: Dictionary = {}
+	p_loadout: Dictionary = {},
+	p_team_color: int = -1
 ) -> void:
+	if p_team_color >= 0:
+		team_color = p_team_color
 	cosmetic_loadout = p_loadout.duplicate(true)
 	_apply_binding(p_img_lib, p_sim_avatar, p_char_id)
 
@@ -192,25 +243,122 @@ func _load_cosmetic_res(spec: Dictionary, face_key: String) -> CAImageResource:
 	return img_lib.load_sprite_candidates(cands)
 
 
+func _resolve_facing_dir(face_key: String) -> int:
+	match face_key:
+		"Left":
+			return GOBomberBase.DIR_LEFT
+		"Up":
+			return GOBomberBase.DIR_UP
+		"Right":
+			return GOBomberBase.DIR_RIGHT
+		_:
+			return GOBomberBase.DIR_DOWN
+
+
+func _sync_pet_sprite_frame() -> void:
+	if _pet_sprite == null:
+		return
+	if _pet_res == null or not _pet_res.is_valid():
+		_pet_sprite.texture = null
+		_pet_sprite.visible = false
+		return
+	var tex: Texture2D = _pet_res.get_frame_texture_wrapped(_pet_frame_idx)
+	if tex == null:
+		_pet_sprite.texture = null
+		_pet_sprite.visible = false
+		return
+	var off: Vector2 = _pet_res.get_frame_offset_wrapped(_pet_frame_idx)
+	if off == Vector2.ZERO:
+		var tsz: Vector2 = tex.get_size()
+		off = Vector2(-tsz.x * 0.5, -tsz.y)
+	_pet_sprite.texture = tex
+	_pet_sprite.offset = off
+	_pet_sprite.position = PET_SLOT_POS
+	_pet_sprite.z_index = 0
+	_pet_sprite.visible = true
+
+
 func _rebuild_all_tiers() -> void:
 	_back_layers.clear()
 	_front_layers.clear()
+	_pet_res = null
+	_pet_frame_idx = 0
+	_pet_accum = 0.0
+	_sim_accum_ms = 0.0
 
-	# Tier 2: CGOAvatar 13-slot + Shadow + Ship + CGOPet
-	if _avatar_renderer != null:
-		_avatar_renderer.context_mode = CAAvatarRenderer.EContextMode.MODE_GAME if slot_mode == "game" else CAAvatarRenderer.EContextMode.MODE_MY_INFO
-		_avatar_renderer.facing_state = facing_state
-		_avatar_renderer.custom_state_name = custom_state_name
-		_avatar_renderer.auto_animate = auto_animate
-		_avatar_renderer.skip_slot_decorators = true
-		_avatar_renderer.cosmetic_loadout = cosmetic_loadout.duplicate(true)
-		_avatar_renderer.bind_context(img_lib, sim_avatar, char_id, cosmetic_loadout)
+	var db: CatalogDB = img_lib.catalog if img_lib != null else null
+	var use_real_bomber: bool = (img_lib != null and db != null and char_id >= 0 and _sim_bomber is GOBomber and _bomber_view != null)
+	var face_key: String = facing_state if not facing_state.is_empty() else "Down"
+	var dir_val: int = _resolve_facing_dir(face_key)
+
+	# ------------------------------------------------------------------
+	# Tier 2 (sub_650712): Real GOBomberView + GOBomber + CGOPet
+	# ------------------------------------------------------------------
+	if use_real_bomber:
+		if _avatar_renderer != null:
+			_avatar_renderer.visible = false
+		var bomber: GOBomber = _sim_bomber as GOBomber
+		bomber.set_char_id_and_avatar(char_id, team_color)
+		bomber.set_valid(true)
+		bomber.set_pos(BOMBER_SLOT_POS.x, BOMBER_SLOT_POS.y)
+		bomber.sync_last_update_pos()
+		bomber.apply_cosmetic_loadout(cosmetic_loadout)
+		db.bind_game_object(bomber, CharacterCatalog.get_template_name(char_id))
+		bomber.custom_state_name = custom_state_name
+		bomber.anim_tick = 0
+
+		var ship_spec_v: Variant = cosmetic_loadout.get("ship", null)
+		var ship_tpl: String = ""
+		if ship_spec_v is Dictionary:
+			ship_tpl = str((ship_spec_v as Dictionary).get("resolved_template", (ship_spec_v as Dictionary).get("template", ""))).strip_edges()
+		if not ship_tpl.is_empty() and bomber.ship != null:
+			bomber.is_mounted_ship = true
+			bomber.ship.set_valid(true)
+			bomber.ship.set_pos(BOMBER_SLOT_POS.x, BOMBER_SLOT_POS.y)
+			bomber.ship.sync_last_update_pos()
+			db.bind_game_object(bomber.ship, ship_tpl)
+			bomber.ship.set_state_and_reset(dir_val)
+			bomber.set_state_and_reset(GOBomber.STATE_STOP_RIDE_BASE + dir_val)
+		else:
+			bomber.is_mounted_ship = false
+			if bomber.ship != null:
+				bomber.ship.set_valid(false)
+			if dir_val == GOBomberBase.DIR_DOWN and custom_state_name.is_empty():
+				bomber.set_state_and_reset(GOBomber.STATE_BLINK)
+			else:
+				bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + dir_val)
+
+		_bomber_view.bind_bomber(bomber, db)
+		_bomber_view.sync_from_sim(0)
+		_bomber_view.z_index = 0
+		_bomber_view.visible = true
+
+		var pet_spec: Dictionary = cosmetic_loadout.get("pet", {}) as Dictionary
+		if pet_spec.is_empty():
+			var pet_iid: int = int(cosmetic_loadout.get("pet_id", 0))
+			if pet_iid > 0:
+				pet_spec = CosmeticRegistry.get_spec(pet_iid)
+		_pet_res = _load_cosmetic_res(pet_spec, face_key)
+		_sync_pet_sprite_frame()
+	else:
+		if _bomber_view != null:
+			_bomber_view.visible = false
+		if _pet_sprite != null:
+			_pet_sprite.texture = null
+			_pet_sprite.visible = false
+		if _avatar_renderer != null:
+			_avatar_renderer.visible = (img_lib != null)
+			_avatar_renderer.context_mode = CAAvatarRenderer.EContextMode.MODE_GAME if slot_mode == "game" else CAAvatarRenderer.EContextMode.MODE_MY_INFO
+			_avatar_renderer.facing_state = facing_state
+			_avatar_renderer.custom_state_name = custom_state_name
+			_avatar_renderer.auto_animate = auto_animate
+			_avatar_renderer.skip_slot_decorators = true
+			_avatar_renderer.cosmetic_loadout = cosmetic_loadout.duplicate(true)
+			_avatar_renderer.bind_context(img_lib, sim_avatar, char_id, cosmetic_loadout)
 
 	if img_lib == null:
 		_queue_decorator_redraws()
 		return
-
-	var face_key: String = facing_state if not facing_state.is_empty() else "Down"
 
 	# ------------------------------------------------------------------
 	# Tier 1 (sub_65056A): Back CGOSlotDecorators (slot_bg, flag, back effect)
@@ -235,10 +383,18 @@ func _rebuild_all_tiers() -> void:
 		if flag_res != null and flag_res.is_valid():
 			_back_layers.append(_make_deco_layer("flag", flag_res, "flag_corner"))
 
-	var eff_spec: Dictionary = cosmetic_loadout.get("effect", {}) as Dictionary
-	var eff_res: CAImageResource = _load_cosmetic_res(eff_spec, face_key)
-	if eff_res != null and eff_res.is_valid():
-		_back_layers.append(_make_deco_layer("back_deco", eff_res, "center_slot"))
+	var acc_spec_v: Variant = cosmetic_loadout.get("accessory", null)
+	var has_accessory_deco: bool = false
+	if acc_spec_v is Dictionary:
+		var acc_d: Dictionary = acc_spec_v as Dictionary
+		has_accessory_deco = not str(acc_d.get("resolved_template", acc_d.get("template", ""))).is_empty()
+	# GOBomberView draws accessory first and skips effect; render aura in Tier 1 whenever GOBomberView didn't draw it.
+	var bomber_drew_effect: bool = use_real_bomber and not has_accessory_deco
+	if not bomber_drew_effect:
+		var eff_spec: Dictionary = cosmetic_loadout.get("effect", {}) as Dictionary
+		var eff_res: CAImageResource = _load_cosmetic_res(eff_spec, face_key)
+		if eff_res != null and eff_res.is_valid():
+			_back_layers.append(_make_deco_layer("back_deco", eff_res, "center_slot"))
 
 	# ------------------------------------------------------------------
 	# Tier 3 (sub_6500CE): Front CGOSlotDecorators (frame/border, emote, id_deco)
@@ -281,6 +437,38 @@ func _queue_decorator_redraws() -> void:
 func _process(delta: float) -> void:
 	if not visible or not auto_animate:
 		return
+
+	if _bomber_view != null and _bomber_view.visible and _sim_bomber is GOBomber:
+		var bomber: GOBomber = _sim_bomber as GOBomber
+		_sim_accum_ms += delta * 1000.0
+		var guard: int = 0
+		while _sim_accum_ms >= 30.0 and guard < 8:
+			_sim_accum_ms -= 30.0
+			bomber.step_anim()
+			guard += 1
+		if _sim_accum_ms >= 30.0:
+			_sim_accum_ms = fmod(_sim_accum_ms, 30.0)
+		_bomber_view.sync_from_sim(int(_sim_accum_ms))
+		_bomber_view.z_index = 0
+
+	if _pet_res != null and _pet_res.is_valid() and _pet_sprite != null:
+		var pf_count: int = _pet_res.get_frame_count()
+		if pf_count > 1:
+			var cur_pf: int = _pet_frame_idx % pf_count
+			_pet_accum += delta
+			var p_delay: float = maxf(0.02, _pet_res.get_frame_delay_sec(cur_pf))
+			var p_guard: int = 0
+			var p_changed: bool = false
+			while _pet_accum >= p_delay and p_guard < 8:
+				_pet_accum -= p_delay
+				cur_pf = (cur_pf + 1) % pf_count
+				p_delay = maxf(0.02, _pet_res.get_frame_delay_sec(cur_pf))
+				p_changed = true
+				p_guard += 1
+			if p_changed:
+				_pet_frame_idx = cur_pf
+				_sync_pet_sprite_frame()
+
 	if _step_deco_layers(_back_layers, delta) and _back_canvas != null:
 		_back_canvas.queue_redraw()
 	if _step_deco_layers(_front_layers, delta) and _front_canvas != null:
