@@ -7,7 +7,7 @@ extends Control
 # Mirrors CGameSlot (0x006500F4) exact 4-pass draw order (sub_650852 / sub_65089D):
 #   Pass 1 (sub_65056A): CGOSlotDecorator[0] (full-set Slot00 override) OR CGOSlotDecorator[1..3] (Slot01..03),
 #                        then CGOSlotDecorator[4] (Slot04) OR default shadow Prepare/PRE_Img frame 10 at (57, 46),
-#                        then CLevelIconEffector (Level/Rotate000) at (72, 60), plus back effect aura.
+#                        then CLevelIconEffector (Etc/LevelIcons 3-layer composite) at (72, 60), plus back effect aura.
 #   Pass 2 (sub_650712): Real GOBomberView + GOBomber (13-slot CGOAvatar + HLS team shader + Shadow + Ship + CharDeco), clipped 98x98.
 #   Pass 3 (sub_6500CE): CGOPet at (-8, 95) unclipped on left/bottom.
 #   Pass 4 (sub_650483): CGOSlotDecorator[5..8] (Slot05..08, skipped if Slot00 active), optional emote,
@@ -493,11 +493,14 @@ func _rebuild_all_tiers() -> void:
 			_back_layers.append(_make_deco_layer("pre_shadow", pre_res, "pre_shadow", 10, false))
 
 	if char_id >= 0 and not is_ai_npc:
-		var lv_res: CAImageResource = img_lib.load_sprite_candidates(["Level/Rotate000"])
+		var lv_res: CAImageResource = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
 		if lv_res != null and lv_res.is_valid():
 			var lv_fcount: int = maxi(1, lv_res.get_frame_count())
-			var lv_idx: int = clampi(LevelIconDrawer.get_icon_index(player_level), 0, lv_fcount - 1)
-			_back_layers.append(_make_deco_layer("level_icon", lv_res, "level_icon", lv_idx, false))
+			var comp_frames: Array[int] = LevelIconDrawer.get_composite_frames(player_level)
+			var comp_tags: Array[String] = ["level_icon_bg", "level_icon_pips", "level_icon_emblem"]
+			for ci: int in range(comp_frames.size()):
+				var lv_idx: int = clampi(comp_frames[ci], 0, lv_fcount - 1)
+				_back_layers.append(_make_deco_layer(comp_tags[ci], lv_res, "level_icon", lv_idx, false))
 
 	var acc_spec_v: Variant = cosmetic_loadout.get("accessory", null)
 	var has_accessory_deco: bool = false

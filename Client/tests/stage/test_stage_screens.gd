@@ -263,15 +263,15 @@ func run() -> Array[String]:
 	_add_mock_spr.call("GradeDeco/GradeDeco_S001_01", Vector2(14.0, 16.0), Vector2.ZERO, 1)
 	_add_mock_spr.call("LadderDeco/LadderDeco_A000", Vector2(20.0, 24.0), Vector2(-7.0, -3.0), 1)
 	_add_mock_spr.call("Prepare/PRE_Img", Vector2(40.0, 16.0), Vector2.ZERO, 12)
-	_add_mock_spr.call("Level/Rotate000", Vector2(22.0, 22.0), Vector2.ZERO, 20)
+	_add_mock_spr.call("Etc/LevelIcons", Vector2(18.0, 18.0), Vector2(-9.0, -9.0), 46)
 	_add_mock_spr.call("Slot/Slot00_0001", Vector2(98.0, 98.0), Vector2.ZERO, 1)
 	_add_mock_spr.call("Slot/Slot01_0001", Vector2(98.0, 98.0), Vector2.ZERO, 1)
 	_add_mock_spr.call("Slot/Slot04_0001", Vector2(42.0, 54.0), Vector2(54.0, 37.0), 1)
 	_add_mock_spr.call("Slot/Slot06_0001", Vector2(94.0, 21.0), Vector2(2.0, 75.0), 1)
 	_add_mock_spr.call("IDDeco/IDDeco_C001", Vector2(92.0, 18.0), Vector2.ZERO, 1)
-	_add_mock_spr.call("Prepare/AIBattle_Lev_Flag", Vector2(23.0, 66.0), Vector2(55.0, 20.0), 1)
+	_add_mock_spr.call("Prepare/AIBattle_Lev_Flag", Vector2(39.0, 68.0), Vector2(55.0, 20.0), 1)
 
-	# 1) Slot04 + Slot06 + GradeDeco + LadderDeco + Level/Rotate000 + IDDeco separation
+	# 1) Slot04 + Slot06 + GradeDeco + LadderDeco + 3-layer Etc/LevelIcons + IDDeco separation
 	var slot_ld_deco: Dictionary = {}
 	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6001, 1)
 	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6202, 1)
@@ -279,20 +279,22 @@ func run() -> Array[String]:
 	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6301, 1)
 	gs_std.bind_slot(mock_slot_lib, null, 1, slot_ld_deco, "DecoTest", "prepare", GameplayEnums.ETeamColor.TEAM_RED, 25, 1)
 	var b_tags: Array[String] = []
-	var has_lv_icon: bool = false
+	var lv_comp_frames: Array[int] = []
 	for bl_d: Dictionary in gs_std._back_layers:
 		var t_b: String = str(bl_d.get("tag", ""))
 		b_tags.append(t_b)
-		if t_b == "level_icon" and int(bl_d.get("frame_idx", -1)) == LevelIconDrawer.get_icon_index(25):
-			has_lv_icon = true
+		if str(bl_d.get("mode", "")) == "level_icon":
+			lv_comp_frames.append(int(bl_d.get("frame_idx", -1)))
+	var expected_lv25: Array[int] = LevelIconDrawer.get_composite_frames(25)
+	var has_lv_icon: bool = (lv_comp_frames == expected_lv25)
 	var f_tags: Array[String] = []
 	for fl_d: Dictionary in gs_std._front_layers:
 		f_tags.append(str(fl_d.get("tag", "")))
-	_check(b_tags.has("slot_deco_4") and not b_tags.has("pre_shadow") and has_lv_icon, "CAGameSlotView Pass 1 draws Slot04 (skipping PRE_Img shadow) and Level/Rotate000 frame for player_level", failures)
+	_check(b_tags.has("slot_deco_4") and not b_tags.has("pre_shadow") and has_lv_icon, "CAGameSlotView Pass 1 draws Slot04 (skipping PRE_Img shadow) and 3-layer Etc/LevelIcons for player_level", failures)
 	_check(f_tags.has("slot_deco_6") and f_tags.has("flag") and f_tags.has("grade_badge") and not f_tags.has("id_deco"), "CAGameSlotView Pass 4 draws Slot06 + CGradeIconTab (flag + grade_badge) while excluding IDDeco from 98x98", failures)
 	_check(gs_std._id_deco_res != null and gs_id.show_id_slot, "CAGameSlotView separates IDDeco into CIDSlot only when show_id_slot is true", failures)
 
-	# 2) Occupied slot with EMPTY loadout gets PRE_Img frame 10 shadow + Level/Rotate000 + default CGradeIconTab (flag + grade_badge)
+	# 2) Occupied slot with EMPTY loadout gets PRE_Img frame 10 shadow + 3-layer Etc/LevelIcons + default CGradeIconTab (flag + grade_badge)
 	gs_std.bind_slot(mock_slot_lib, null, 2, {}, "EmptyLoadout", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE, 10, 1)
 	var has_def_shadow: bool = false
 	for bl_d2: Dictionary in gs_std._back_layers:
@@ -343,9 +345,9 @@ func run() -> Array[String]:
 		var sv_ai: CASlotViewerView = prep_view.get_slot_view(bot_sidx)
 		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
 		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and not sv_ai._ai_lv_lbl.visible, "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down and hides text label on bot slot in mode %d" % ai_m, failures)
-		_check(sv_ai.get_ai_badge_frame_index() == LevelIconDrawer.get_icon_index(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 1 and CASlotViewerView.get_ai_badge_level(5) == 110, "CASlotViewerView draws Level/Rotate000 badge icon for AI level 1..5", failures)
-		_check(sv_ai._btn_lv_up.position == Vector2(70.0, 26.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(70.0, 70.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (70,26) and Lev_Bt-Down (70,70) 19x18 with AI flag dark box", failures)
-		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Level/Rotate000, and CGradeIconTab flag+grade", failures)
+		_check(sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 1 and CASlotViewerView.get_ai_badge_level(5) == 110, "CASlotViewerView draws 3-layer Etc/LevelIcons badge icon for AI level 1..5", failures)
+		_check(sv_ai._btn_lv_up.position == Vector2(72.0, 14.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(72.0, 71.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (72,14) and Lev_Bt-Down (72,71) 19x18 with AI flag dark box", failures)
+		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Etc/LevelIcons, and CGradeIconTab flag+grade", failures)
 		if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			var sv_ally: CASlotViewerView = prep_view.get_slot_view(1)
 			sv_ally.apply_slot_data(slots_cfg[1] as Dictionary, mock_slot_lib)
@@ -356,9 +358,9 @@ func run() -> Array[String]:
 		click_ev.button_index = MOUSE_BUTTON_LEFT
 		click_ev.pressed = true
 		sv_ai._on_ai_flag_gui_input(click_ev)
-		_check(sv_ai.ai_level == 5 and sv_ai.get_ai_badge_frame_index() == LevelIconDrawer.get_icon_index(110), "Clicking AIBattle_Lev_Flag advances AI level 4 -> 5 in mode %d" % ai_m, failures)
+		_check(sv_ai.ai_level == 5 and sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(110), "Clicking AIBattle_Lev_Flag advances AI level 4 -> 5 in mode %d" % ai_m, failures)
 		sv_ai._on_ai_flag_gui_input(click_ev)
-		_check(sv_ai.ai_level == 1 and sv_ai.get_ai_badge_frame_index() == LevelIconDrawer.get_icon_index(1), "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
+		_check(sv_ai.ai_level == 1 and sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(1), "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
 
 	# 5) Classic AI NPC Vietnamese names (N01..N04) & PrepareStage default closed slots + toggle
 	_check(CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N01) == "Tê Tê" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N03) == "Hồn Ma" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N04) == "Yêu Quái", "CharacterCatalog N01..N04 use authentic Vietnamese NPC names", failures)
@@ -375,6 +377,31 @@ func run() -> Array[String]:
 	_check(prep_st2.toggle_slot_closed(2) and not bool(prep_st2.slots[2].get("closed", true)) and prep_st2.toggle_slot_closed(2) and bool(prep_st2.slots[2].get("closed", false)), "PrepareStage.toggle_slot_closed toggles unoccupied slot closed <-> open", failures)
 	prep_st2.reset_room_slots()
 	_check(not bool(prep_st2.slots[0].get("occupied", true)) and bool(prep_st2.slots[0].get("closed", false)), "PrepareStage.reset_room_slots vacates and restores closed=true", failures)
+
+	# 6) LevelIconDrawer 3-layer composite frames & MatchController per-slot AI levels from AppContext
+	_check(LevelIconDrawer.get_sprite_key() == "Etc/LevelIcons" and LevelIconDrawer.get_composite_frames(1) == [3, 0, 8] and LevelIconDrawer.get_composite_frames(226) == [26, 23, 31], "LevelIconDrawer.get_composite_frames matches CLevelIconEffector::sub_905BC0", failures)
+	var ai_rows: Array = []
+	for r_i: int in range(7):
+		var ai_row: Array = []
+		for c_i: int in range(7):
+			ai_row.append({"ground": 0, "object": -1})
+		ai_rows.append(ai_row)
+	var ai_map: Dictionary = {"cols": 7, "rows": 7, "spawns": [[1, 1], [5, 1], [1, 5], [5, 5]], "grid": ai_rows, "items": [], "item_drop_rate": 0}
+	var ai_ctx := AppContext.new()
+	var ai_router := StageRouter.new(ai_ctx)
+	ai_ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_AI_BATTLE
+	ai_ctx.ai_battle_tier = 2
+	ai_ctx.ai_ally_count = 1
+	ai_ctx.ai_enemy_count = 2
+	ai_ctx.ai_slot_levels = [2, 3, 2, 2, 5, 1, 2, 2]
+	var mc_ai_lv: MatchController = ai_router.start_match_from_context(ai_map, {1: "Tile00_Static/Pillar"}, 0, 55)
+	_check(mc_ai_lv.ai_players.size() == 3 and mc_ai_lv.ai_players[0].ability.difficulty_level == 3 and mc_ai_lv.ai_players[1].ability.difficulty_level == 5 and mc_ai_lv.ai_players[2].ability.difficulty_level == 1, "MatchController preserves per-slot ai_slot_levels into AIBattlePlayer.ability.difficulty_level", failures)
+	_check(int(mc_ai_lv.bomber_stats[2].get("speed_max", 0)) == 9 and int(mc_ai_lv.bomber_stats[3].get("speed_max", 0)) == 4, "MatchController applies per-slot AIBattleUtil stat overrides for Lv.5 vs Lv.1 enemies", failures)
+	ai_ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_PRACTICE
+	ai_ctx.practice_dummy_enabled = true
+	ai_ctx.practice_bot_levels = [1, 4, 1, 1, 1, 1, 1, 1]
+	var mc_pr_lv: MatchController = ai_router.start_match_from_context(ai_map, {1: "Tile00_Static/Pillar"}, 0, 56)
+	_check(mc_pr_lv.ai_players.size() == 1 and mc_pr_lv.ai_players[0].ability.difficulty_level == 4, "MatchController applies AppContext.practice_bot_levels in MODE_PRACTICE", failures)
 
 	gs_std.free()
 	gs_id.free()

@@ -241,6 +241,12 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 	catalog = p_catalog
 	img_lib = catalog.get_shared_image_lib() if catalog != null else CAImageLib.new(null)
 	available_maps = p_maps.duplicate()
+	if ctx != null:
+		for i_ai: int in range(mini(_ai_slot_levels.size(), ctx.ai_slot_levels.size())):
+			_ai_slot_levels[i_ai] = clampi(ctx.ai_slot_levels[i_ai], 1, 5)
+		for i_pr: int in range(mini(_practice_bot_levels.size(), ctx.practice_bot_levels.size())):
+			_practice_bot_levels[i_pr] = clampi(ctx.practice_bot_levels[i_pr], 1, 5)
+		_sync_ai_levels_to_context()
 	if ctx != null and ctx.map_select_dlg != null:
 		ctx.map_select_dlg.load_catalog(available_maps)
 	if _login_view != null:
@@ -761,6 +767,7 @@ func _build_prepare_screen() -> void:
 			ctx.ai_battle_tier = clampi(tier, 1, 5)
 			for i_lv: int in range(_ai_slot_levels.size()):
 				_ai_slot_levels[i_lv] = ctx.ai_battle_tier
+			_sync_ai_levels_to_context()
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
@@ -776,6 +783,7 @@ func _build_prepare_screen() -> void:
 				_ai_slot_levels[slot_idx] = clampi(_ai_slot_levels[slot_idx] + delta, 1, 5)
 		elif slot_idx >= 0 and slot_idx < _practice_bot_levels.size():
 			_practice_bot_levels[slot_idx] = clampi(_practice_bot_levels[slot_idx] + delta, 1, 5)
+		_sync_ai_levels_to_context()
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
@@ -1119,9 +1127,19 @@ func _sync_mode_map_catalog(stage: PrepareStage = null) -> Array[String]:
 	return mode_maps
 
 
+func _sync_ai_levels_to_context() -> void:
+	if ctx == null:
+		return
+	for i_ai: int in range(mini(_ai_slot_levels.size(), ctx.ai_slot_levels.size())):
+		ctx.ai_slot_levels[i_ai] = clampi(_ai_slot_levels[i_ai], 1, 5)
+	for i_pr: int in range(mini(_practice_bot_levels.size(), ctx.practice_bot_levels.size())):
+		ctx.practice_bot_levels[i_pr] = clampi(_practice_bot_levels[i_pr], 1, 5)
+
+
 func _refresh_prepare_screen(stage: PrepareStage) -> void:
 	if stage == null or ctx == null:
 		return
+	_sync_ai_levels_to_context()
 	var layout: int = stage.configure_for_mode(ctx.selected_game_mode)
 	if not stage.active_bgm.is_empty():
 		ctx.request_stage_bgm(stage.active_bgm)
@@ -1783,6 +1801,7 @@ func _on_mode_selected_by_id(mode_id: int) -> void:
 
 
 func _on_start_match_pressed() -> void:
+	_sync_ai_levels_to_context()
 	if router != null and router.current_stage is PrepareStage:
 		var ps: PrepareStage = router.current_stage as PrepareStage
 		ps.start_room_match()

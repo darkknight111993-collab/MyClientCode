@@ -20,10 +20,10 @@ const RPG_SLOT_SIZE: Vector2 = Vector2(178.0, 178.0)
 const BTN_SIZE_STD: Vector2 = Vector2(98.0, 98.0)
 const BTN_SIZE_RPG: Vector2 = Vector2(131.0, 110.0)
 const AI_FLAG_DEFAULT_POS: Vector2 = Vector2(55.0, 20.0)
-const AI_FLAG_DEFAULT_SIZE: Vector2 = Vector2(23.0, 66.0)
+const AI_FLAG_DEFAULT_SIZE: Vector2 = Vector2(39.0, 68.0)
 const AI_LEVEL_BADGE_MAP: Array[int] = [1, 15, 35, 65, 110]
-const AI_FLAG_BADGE_OFFSET: Vector2 = Vector2(15.0, 32.0)
-const AI_FLAG_BADGE_BOX_SIZE: Vector2 = Vector2(19.0, 18.0)
+const AI_FLAG_BADGE_OFFSET: Vector2 = Vector2(17.0, 30.0)
+const AI_FLAG_BADGE_BOX_SIZE: Vector2 = Vector2(19.0, 19.0)
 
 var slot_index: int = 0
 var slot_skin_mode: String = "normal" # normal | rpg | ai_battle | hc | practice
@@ -103,9 +103,9 @@ func _init(p_slot_index: int = 0) -> void:
 	_ai_flag_hit.gui_input.connect(_on_ai_flag_gui_input)
 	_ai_flag_ctrl.add_child(_ai_flag_hit)
 
-	_ai_lv_lbl = CACtrlLabel.new(4016 + slot_index, "1", Vector2(70.0, 52.0))
-	_ai_lv_lbl.custom_minimum_size = Vector2(19.0, 18.0)
-	_ai_lv_lbl.set_orig_rect(70.0, 52.0, 19.0, 18.0)
+	_ai_lv_lbl = CACtrlLabel.new(4016 + slot_index, "1", Vector2(72.0, 50.0))
+	_ai_lv_lbl.custom_minimum_size = AI_FLAG_BADGE_BOX_SIZE
+	_ai_lv_lbl.set_orig_rect(72.0, 50.0, AI_FLAG_BADGE_BOX_SIZE.x, AI_FLAG_BADGE_BOX_SIZE.y)
 	_ai_lv_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ai_lv_lbl.apply_outline_style(11, Color.WHITE, Color.BLACK, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 	_ai_lv_lbl.visible = false
@@ -156,8 +156,8 @@ func _init(p_slot_index: int = 0) -> void:
 	)
 	add_child(_heart_btn)
 
-	# 7. Practice / AI Battle LevelUp (4008+i) & LevelDown (4000+i, +44px Y) — sub_6D6A76 L585744-585788
-	_btn_lv_up = CACtrlButton.new(4008 + slot_index, Vector2(70.0, 26.0))
+	# 7. Practice / AI Battle LevelUp (4008+i) & LevelDown (4000+i) — aligned with x=72..91 dark box column
+	_btn_lv_up = CACtrlButton.new(4008 + slot_index, Vector2(72.0, 14.0))
 	_btn_lv_up.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_btn_lv_up.no_fallback_draw = true
 	_btn_lv_up.fixed_hitbox_size = Vector2(19.0, 18.0)
@@ -169,7 +169,7 @@ func _init(p_slot_index: int = 0) -> void:
 	)
 	add_child(_btn_lv_up)
 
-	_btn_lv_down = CACtrlButton.new(4000 + slot_index, Vector2(70.0, 70.0))
+	_btn_lv_down = CACtrlButton.new(4000 + slot_index, Vector2(72.0, 71.0))
 	_btn_lv_down.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_btn_lv_down.no_fallback_draw = true
 	_btn_lv_down.fixed_hitbox_size = Vector2(19.0, 18.0)
@@ -228,13 +228,21 @@ static func get_ai_badge_level(p_ai_level: int) -> int:
 	return AI_LEVEL_BADGE_MAP[idx]
 
 
-func get_ai_badge_frame_index() -> int:
+func get_ai_badge_composite_frames() -> Array[int]:
 	var badge_lv: int = get_ai_badge_level(ai_level)
-	var raw_idx: int = LevelIconDrawer.get_icon_index(badge_lv)
+	var raw_frames: Array[int] = LevelIconDrawer.get_composite_frames(badge_lv)
 	if _ai_lv_icon_res != null and _ai_lv_icon_res.is_valid():
 		var lv_fcount: int = maxi(1, _ai_lv_icon_res.get_frame_count())
-		return clampi(raw_idx, 0, lv_fcount - 1)
-	return raw_idx
+		var clamped_frames: Array[int] = []
+		for raw_f: int in raw_frames:
+			clamped_frames.append(clampi(raw_f, 0, lv_fcount - 1))
+		return clamped_frames
+	return raw_frames
+
+
+func get_ai_badge_frame_index() -> int:
+	var comp: Array[int] = get_ai_badge_composite_frames()
+	return comp[2] if comp.size() >= 3 else 0
 
 
 func set_ai_level(p_lv: int) -> void:
@@ -271,7 +279,7 @@ func _ensure_pre_img(img_lib: CAImageLib) -> void:
 	_last_img_lib = img_lib
 	_pre_img_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates("prepare_img"))
 	_ai_lev_flag_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates("prepare_ai_lev_flag"))
-	_ai_lv_icon_res = img_lib.load_sprite_candidates(["Level/Rotate000"])
+	_ai_lv_icon_res = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
 
 
 func _sync_ai_flag_geometry() -> void:
@@ -304,19 +312,27 @@ func _draw_ai_flag() -> void:
 			if off_pos != Vector2.ZERO:
 				f_pos = off_pos
 			_ai_flag_ctrl.draw_texture_rect(tex, Rect2(f_pos, tex.get_size()), false)
-	# Authentic C++ CLevelIconEffector::Draw (sub_67AAA4 -> sub_96EF69 -> sub_64FB6D):
-	# draw Level/Rotate000 badge icon centered inside flag dark box (70, 52, 19, 18)
+	# Authentic C++ CLevelIconEffector::Draw (sub_67AAA4 -> sub_96EF69 -> sub_905BC0):
+	# draw 3-layer Etc/LevelIcons badge centered inside flag dark box (x=72..91, y=50..69) using sprite.json offsets
 	if _ai_lv_icon_res != null and _ai_lv_icon_res.is_valid():
-		var lv_idx: int = get_ai_badge_frame_index()
-		var lv_tex: Texture2D = _ai_lv_icon_res.get_frame_texture_wrapped(lv_idx)
-		if lv_tex != null:
-			var lv_sz: Vector2 = lv_tex.get_size()
-			var box_pos: Vector2 = f_pos + AI_FLAG_BADGE_OFFSET
-			var draw_pos := Vector2(
-				roundf(box_pos.x + (AI_FLAG_BADGE_BOX_SIZE.x - lv_sz.x) * 0.5),
-				roundf(box_pos.y + (AI_FLAG_BADGE_BOX_SIZE.y - lv_sz.y) * 0.5)
-			)
-			_ai_flag_ctrl.draw_texture_rect(lv_tex, Rect2(draw_pos, lv_sz), false)
+		var comp_frames: Array[int] = get_ai_badge_composite_frames()
+		if not comp_frames.is_empty():
+			var bg_idx: int = comp_frames[0]
+			var bg_tex: Texture2D = _ai_lv_icon_res.get_frame_texture_wrapped(bg_idx)
+			if bg_tex != null:
+				var bg_sz: Vector2 = bg_tex.get_size()
+				var bg_off: Vector2 = _ai_lv_icon_res.get_frame_offset_wrapped(bg_idx)
+				var box_pos: Vector2 = f_pos + AI_FLAG_BADGE_OFFSET
+				var bg_tl := Vector2(
+					roundf(box_pos.x + (AI_FLAG_BADGE_BOX_SIZE.x - bg_sz.x) * 0.5),
+					roundf(box_pos.y + (AI_FLAG_BADGE_BOX_SIZE.y - bg_sz.y) * 0.5)
+				)
+				var origin: Vector2 = bg_tl - bg_off
+				for f_idx: int in comp_frames:
+					var l_tex: Texture2D = _ai_lv_icon_res.get_frame_texture_wrapped(f_idx)
+					if l_tex != null:
+						var l_off: Vector2 = _ai_lv_icon_res.get_frame_offset_wrapped(f_idx)
+						_ai_flag_ctrl.draw_texture_rect(l_tex, Rect2(origin + l_off, l_tex.get_size()), false)
 
 
 func _on_ai_flag_gui_input(event: InputEvent) -> void:
@@ -488,14 +504,14 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	if _btn_lv_up != null:
 		_btn_lv_up.visible = show_ai_lv
 		if show_ai_lv:
-			_btn_lv_up.set_orig_pos(70.0, 26.0)
+			_btn_lv_up.set_orig_pos(72.0, 14.0)
 			_btn_lv_up.fixed_hitbox_size = Vector2(19.0, 18.0)
 			if _last_img_lib != null:
 				CAUISkinRegistry.bind_button(_btn_lv_up, _last_img_lib, "prepare_practice_level_up", "", Vector2(19.0, 18.0), "gold", true)
 	if _btn_lv_down != null:
 		_btn_lv_down.visible = show_ai_lv
 		if show_ai_lv:
-			_btn_lv_down.set_orig_pos(70.0, 70.0)
+			_btn_lv_down.set_orig_pos(72.0, 71.0)
 			_btn_lv_down.fixed_hitbox_size = Vector2(19.0, 18.0)
 			if _last_img_lib != null:
 				CAUISkinRegistry.bind_button(_btn_lv_down, _last_img_lib, "prepare_practice_level_down", "", Vector2(19.0, 18.0), "blue", true)

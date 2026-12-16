@@ -490,6 +490,7 @@ func _spawn_bombers(bot_count: int) -> void:
 			and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE
 			and b.team_color == GameplayEnums.ETeamColor.TEAM_BLUE
 		)
+		var cur_ai_enemy_idx: int = ai_battle_enemy_idx
 		if slot == 0:
 			b.set_char_id_and_avatar(CharacterCatalog.normalize_char_id(ctx.selected_character_id), b.team_color)
 		elif is_local_p2:
@@ -499,6 +500,21 @@ func _spawn_bombers(bot_count: int) -> void:
 			ai_battle_enemy_idx += 1
 		else:
 			b.set_char_id_and_avatar((ctx.selected_character_id + slot) % CHAR_TEMPLATES.size(), b.team_color)
+		var slot_ai_lv: int = ai_battle_component.stage_level
+		if is_ai_slot and ctx != null:
+			if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE:
+				slot_ai_lv = clampi(ctx.ai_battle_tier, 1, 5)
+				if is_ai_battle_enemy:
+					var prep_slot: int = 4 + cur_ai_enemy_idx
+					if prep_slot >= 0 and prep_slot < ctx.ai_slot_levels.size() and clampi(ctx.ai_slot_levels[prep_slot], 1, 5) != slot_ai_lv:
+						slot_ai_lv = clampi(ctx.ai_slot_levels[prep_slot], 1, 5)
+					elif slot >= 0 and slot < ctx.ai_slot_levels.size():
+						slot_ai_lv = clampi(ctx.ai_slot_levels[slot], 1, 5)
+				elif slot >= 0 and slot < ctx.ai_slot_levels.size():
+					slot_ai_lv = clampi(ctx.ai_slot_levels[slot], 1, 5)
+			elif ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_PRACTICE:
+				if slot >= 0 and slot < ctx.practice_bot_levels.size():
+					slot_ai_lv = clampi(ctx.practice_bot_levels[slot], 1, 5)
 		b.bind_template(CharacterCatalog.get_template_name(b.char_id), -1, [])
 		if b is GOGameBomber:
 			var gb_ind: GOGameBomber = b as GOGameBomber
@@ -512,7 +528,7 @@ func _spawn_bombers(bot_count: int) -> void:
 				gb_ind.set_overhead_indicator_state(0, false)
 		var cstats: Dictionary = _get_char_base_stats(b.char_id)
 		if is_ai_battle_enemy and b.char_id >= CharacterCatalog.CHAR_N01 and b.char_id <= CharacterCatalog.CHAR_C15_EVENT:
-			cstats = AIBattleUtil.apply_ai_battle_stat_override(cstats, b.char_id, clampi(ctx.ai_battle_tier - 1, 0, 6))
+			cstats = AIBattleUtil.apply_ai_battle_stat_override(cstats, b.char_id, clampi(slot_ai_lv - 1, 0, 6))
 		var init_speed: int = int(cstats["speed_init"])
 		var max_speed: int = int(cstats["speed_max"])
 		var init_bombs: int = int(cstats["bombs_init"])
@@ -542,7 +558,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		)
 		var base_lv: int = maxi(ctx.profile_mgr.level, 1) if (ctx != null and ctx.profile_mgr != null) else 1
 		var slot_lv: int = base_lv if (slot == 0 or is_local_p2) else (
-			maxi(1, ctx.ai_battle_tier * 12 + slot * 4) if is_ai_battle_enemy else maxi(1, base_lv + slot * 3)
+			maxi(1, slot_ai_lv * 12 + slot * 4) if is_ai_battle_enemy else maxi(1, base_lv + slot * 3)
 		)
 		bomber_stats.append({
 			"is_ai": is_ai_slot,
@@ -579,8 +595,8 @@ func _spawn_bombers(bot_count: int) -> void:
 			"teleport_cooldown": 0,
 		})
 		if is_ai_slot:
-			var ai_p: AIBattlePlayer = AIBattlePlayer.new(slot, b, tile_grid, ai_battle_component.stage_level)
-			ai_battle_component.register_ai_player(ai_p)
+			var ai_p: AIBattlePlayer = AIBattlePlayer.new(slot, b, tile_grid, slot_ai_lv)
+			ai_battle_component.register_ai_player(ai_p, true)
 			ai_players.append(ai_p)
 		game_context.register_slot(GameSessionSlot.new(slot, label_name, b.team_color, b.char_id, is_ai_slot))
 		var tag: GOIdTag = GOIdTag.new(label_name, slot)

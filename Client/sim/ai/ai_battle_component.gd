@@ -32,9 +32,10 @@ func init_battle(p_stage_level: int = 1, p_season: int = 2) -> void:
 	ai_players.clear()
 
 
-func register_ai_player(ai_p: AIBattlePlayer) -> void:
+func register_ai_player(ai_p: AIBattlePlayer, preserve_level: bool = false) -> void:
 	if ai_p != null and not ai_players.has(ai_p):
-		balancer.apply_to_player(ai_p)
+		if not preserve_level:
+			balancer.apply_to_player(ai_p)
 		ai_players.append(ai_p)
 
 

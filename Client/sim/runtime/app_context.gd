@@ -75,7 +75,9 @@ var pve_difficulty: int = 1 # 1=Easy, 2=Normal, 3=Hard
 var ai_battle_tier: int = 2 # 1..5
 var ai_ally_count: int = 1 # 0..3 ally bots on Red team in AI Battle
 var ai_enemy_count: int = 2 # 1..4 enemy bots on Blue team in AI Battle
+var ai_slot_levels: Array[int] = [2, 2, 2, 2, 2, 2, 2, 2]
 var practice_dummy_enabled: bool = true
+var practice_bot_levels: Array[int] = [1, 1, 1, 1, 1, 1, 1, 1]
 var player_name: String = "Player1"
 var player2_name: String = "Player2"
 var active_account_id: String = ""
