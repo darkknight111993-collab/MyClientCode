@@ -31,6 +31,7 @@ const SLIDE_LANDED: int = 4
 
 const RENDER_LAYER_NORMAL: int = 10010
 const RENDER_LAYER_MOVING: int = 10012
+const MAX_THROW_BOUNCES: int = 16
 
 const THROW_P1_SPD_NORMAL: Array[int] = [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]
 const THROW_P1_Z_NORMAL: Array[int] = [-33, -33, -33, -33, -33, -33, -33, -33, -33, -33, -32, -30, -27, -23, -18]
@@ -90,6 +91,7 @@ var throw_x: int = 0
 var throw_y: int = 0
 var throw_z_offset: int = 0
 var throw_dir: int = 0
+var throw_bounce_count: int = 0
 var last_z_bias: int = 0
 
 var sensor_registered: bool = false
@@ -156,6 +158,7 @@ func _init() -> void:
 	slide_state = SLIDE_IDLE
 	throw_phase = 0
 	throw_ticks = 0
+	throw_bounce_count = 0
 	throw_x = 0
 	throw_y = 0
 	throw_z_offset = 0
@@ -382,6 +385,7 @@ func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1) 
 	slide_state = SLIDE_THROW_FAR if far else SLIDE_THROW_NORMAL
 	throw_phase = 0
 	throw_ticks = 0
+	throw_bounce_count = 0
 	throw_x = pos_x
 	throw_y = pos_y
 	throw_z_offset = 0
@@ -397,6 +401,7 @@ func snap_to_grid(col: int, row: int) -> void:
 	slide_state = SLIDE_LANDED
 	throw_phase = 0
 	throw_ticks = 0
+	throw_bounce_count = 0
 	throw_z_offset = 0
 	set_draw_z_bias(0)
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_ACTIVE
@@ -463,13 +468,6 @@ func _step_throw_arc(is_far: bool) -> void:
 		throw_y = s32(throw_y + delta.y * spd)
 		_apply_throw_wrap_and_grid()
 		set_pos(throw_x, throw_y)
-		var on_passable: bool = (_passable_cell_cb.is_valid() and bool(_passable_cell_cb.call(grid_col, grid_row))) or (map_grid != null and map_grid.is_passable_tile(grid_col, grid_row))
-		if on_passable:
-			set_pos(s32(TILE_SIZE * grid_col), s32(TILE_SIZE * grid_row + TILE_BOTTOM_OFFSET))
-			last_update_y = s32(throw_y - 30)
-			throw_phase = 2
-			throw_ticks = 0
-			return
 		throw_ticks = s32(throw_ticks + 1)
 		var limit: int = 9 if is_far else 14
 		if throw_ticks > limit:
@@ -515,7 +513,12 @@ func _step_throw_arc(is_far: bool) -> void:
 		set_pos(throw_x, throw_y)
 		throw_ticks = s32(throw_ticks + 1)
 		if throw_ticks > 3:
-			snap_to_grid(grid_col, grid_row)
+			if check_landing_collision() and throw_bounce_count < MAX_THROW_BOUNCES:
+				throw_bounce_count = s32(throw_bounce_count + 1)
+				throw_phase = 3
+				throw_ticks = 0
+			else:
+				snap_to_grid(grid_col, grid_row)
 
 
 # @orig_method: 0x005905C1 CGOBomb::UpdateThrowArcNormal

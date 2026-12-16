@@ -560,6 +560,8 @@ func _spawn_bombers(bot_count: int) -> void:
 			"can_kick": false,
 			"can_punch": false,
 			"ship_id": 0,
+			"ship_fire_cd": 0,
+			"shark_eaten_bombs": 0,
 			"ginseng_ticks": 0,
 			"ginseng_saved_bombs": init_bombs,
 			"ginseng_saved_power": init_power,
@@ -856,6 +858,8 @@ func step_tick() -> void:
 		var st: Dictionary = bomber_stats[i]
 		if int(st["bomb_cooldown"]) > 0:
 			st["bomb_cooldown"] = int(st["bomb_cooldown"]) - 1
+		if int(st.get("ship_fire_cd", 0)) > 0:
+			st["ship_fire_cd"] = int(st["ship_fire_cd"]) - 1
 		if int(st.get("teleport_cooldown", 0)) > 0:
 			st["teleport_cooldown"] = int(st["teleport_cooldown"]) - 1
 
@@ -1192,8 +1196,9 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 		if b.state != rstate:
 			b.set_state_and_reset(rstate)
 		if b.ship != null and b.ship.is_valid:
-			if b.ship.state != facing:
-				b.ship.set_state_and_reset(facing)
+			if not b.ship.is_mount_anim() and not b.ship.is_shark_eat_anim() and not b.ship.is_special_mount_anim():
+				if b.ship.state != facing:
+					b.ship.set_state_and_reset(facing)
 		return
 
 	# 4. On-foot Walk (20..23), Stop (12..15), or Idle Blink (0) after standing facing Down.
@@ -1227,12 +1232,16 @@ func _process_bomber_events(slot: int) -> void:
 	for ev: Dictionary in events:
 		var ev_type: String = str(ev.get("type", ""))
 		if ev_type == "bomb_place":
-			if can_punch:
+			var is_special_ship: bool = false
+			if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
+				var stype: int = int(ActiveItemMan.get_ship_spec(b.ship.ship_id).get("special_type", 0))
+				is_special_ship = (stype == 5 or stype == 6)
+			if can_punch and not is_special_ship:
 				var cur_cell: Vector2i = b.get_grid_cell()
 				if find_bomb_at_cell(cur_cell.x, cur_cell.y) >= 0:
 					try_punch_throw_bomb(slot)
 					continue
-			if not try_place_bomb(slot) and can_punch:
+			if not try_place_bomb(slot) and can_punch and not is_special_ship:
 				try_punch_throw_bomb(slot)
 		elif ev_type == "superstar_power_down":
 			if not b.is_dead:
@@ -1265,41 +1274,16 @@ func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
 	return true
 
 
-func try_place_bomb(
+func _spawn_bomb_object_at(
 	slot: int,
+	cell: Vector2i,
 	extra_flags: int = 0,
 	bomb_type: int = 0,
 	power_override: int = -1,
-	fuse_override: int = -1,
-	ignore_limit: bool = false
-) -> bool:
-	if slot < 0 or slot >= bombers.size():
-		return false
+	fuse_override: int = -1
+) -> GOBomb:
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
-	if b.is_dead or not b.is_normal_alive():
-		return false
-	if not ignore_limit and int(b.buff_timers.get("no_bomb_curse", 0)) > 0:
-		return false
-	if not ignore_limit and count_active_bombs_for_slot(slot) >= int(st["max_bombs"]):
-		return false
-	var cell: Vector2i = b.get_grid_cell()
-	if not tile_grid.is_in_bounds(cell.x, cell.y):
-		return false
-	if tile_grid.is_static_blocked(cell.x, cell.y) or tile_grid.is_box_blocked(cell.x, cell.y):
-		return false
-	var cell_pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
-	if (
-		cell_pt != null
-		and not cell_pt.can_pass_in_raw(0)
-		and not cell_pt.can_pass_in_raw(1)
-		and not cell_pt.can_pass_in_raw(2)
-		and not cell_pt.can_pass_in_raw(3)
-	):
-		return false
-	if find_bomb_at_cell(cell.x, cell.y) >= 0:
-		return false
-
 	var eff_power: int = power_override if power_override > 0 else int(st["bomb_power"])
 	if power_override <= 0 and int(b.buff_timers.get("min_power_curse", 0)) > 0:
 		eff_power = 1
@@ -1330,6 +1314,102 @@ func try_place_bomb(
 	bomb.sync_last_update_pos()
 	bombs.append(bomb)
 	bomb_fuses.append(eff_fuse)
+	return bomb
+
+
+func try_place_bomb(
+	slot: int,
+	extra_flags: int = 0,
+	bomb_type: int = 0,
+	power_override: int = -1,
+	fuse_override: int = -1,
+	ignore_limit: bool = false
+) -> bool:
+	if slot < 0 or slot >= bombers.size():
+		return false
+	var b: GOBomber = bombers[slot]
+	var st: Dictionary = bomber_stats[slot]
+	if b.is_dead or not b.is_normal_alive():
+		return false
+	if (b.jump_duration > 0 and b.jump_step < b.jump_duration) or b.mount_hop_ticks > 0:
+		return false
+
+	var cell: Vector2i = b.get_grid_cell()
+	var facing: int = clampi(b.get_mount_dir(), 0, 3)
+
+	# Tank firing (special_type == 5) & Shark eat/throw (special_type == 6) per sub_5B19B3 (26-tick cooldown = 0x1A).
+	if extra_flags == 0 and bomb_type == 0 and not ignore_limit and b.is_mounted_ship and b.ship != null and b.ship.is_valid:
+		var sspec: Dictionary = ActiveItemMan.get_ship_spec(b.ship.ship_id)
+		var special_type: int = int(sspec.get("special_type", 0))
+		if special_type == 5:
+			if int(st.get("ship_fire_cd", 0)) > 0:
+				return false
+			if int(b.buff_timers.get("no_bomb_curse", 0)) > 0:
+				return false
+			if count_active_bombs_for_slot(slot) >= int(st["max_bombs"]):
+				return false
+			if not tile_grid.is_in_bounds(cell.x, cell.y):
+				return false
+			var tank_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, fuse_override)
+			tank_bomb.start_throw(facing, false, cell.x, cell.y)
+			tank_bomb.set_draw_z_bias(40)
+			b.ship.set_state_and_reset(8 + facing)
+			st["ship_fire_cd"] = 26
+			ctx.emit_sound(155) # Wave/Itm_SharkFire
+			return true
+		elif special_type == 6:
+			if int(st.get("ship_fire_cd", 0)) > 0:
+				return false
+			var eaten: int = int(st.get("shark_eaten_bombs", 0))
+			if eaten > 0:
+				if not tile_grid.is_in_bounds(cell.x, cell.y):
+					return false
+				var throw_cnt: int = mini(eaten, 2)
+				for _ti in range(throw_cnt):
+					var shark_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, fuse_override)
+					shark_bomb.start_throw(facing, false, cell.x, cell.y)
+					shark_bomb.set_draw_z_bias(40)
+				st["shark_eaten_bombs"] = 0
+				b.ship.set_state_and_reset(8 + facing)
+				st["ship_fire_cd"] = 26
+				ctx.emit_sound(157) # Wave/Itm_SharkThrowBomb
+				return true
+			var adj: Vector2i = cell + GOBomb.BOMB_DIR_DELTAS[facing]
+			var adj_idx: int = find_bomb_at_cell(adj.x, adj.y)
+			if adj_idx >= 0:
+				var adj_bomb: GOBomb = bombs[adj_idx]
+				if adj_bomb.slide_state == GOBomb.SLIDE_IDLE or adj_bomb.slide_state == GOBomb.SLIDE_LANDED:
+					adj_bomb.set_valid(false)
+					bombs.remove_at(adj_idx)
+					if adj_idx < bomb_fuses.size():
+						bomb_fuses.remove_at(adj_idx)
+					st["shark_eaten_bombs"] = eaten + 1
+					b.ship.set_state_and_reset(12 + facing)
+					st["ship_fire_cd"] = 26
+					ctx.emit_sound(156) # Wave/Itm_SharkEatBomb
+					return true
+
+	if not ignore_limit and int(b.buff_timers.get("no_bomb_curse", 0)) > 0:
+		return false
+	if not ignore_limit and count_active_bombs_for_slot(slot) >= int(st["max_bombs"]):
+		return false
+	if not tile_grid.is_in_bounds(cell.x, cell.y):
+		return false
+	if tile_grid.is_static_blocked(cell.x, cell.y) or tile_grid.is_box_blocked(cell.x, cell.y):
+		return false
+	var cell_pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
+	if (
+		cell_pt != null
+		and not cell_pt.can_pass_in_raw(0)
+		and not cell_pt.can_pass_in_raw(1)
+		and not cell_pt.can_pass_in_raw(2)
+		and not cell_pt.can_pass_in_raw(3)
+	):
+		return false
+	if find_bomb_at_cell(cell.x, cell.y) >= 0:
+		return false
+
+	var bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, fuse_override)
 	if snowball_component.enabled or bomb.snow_flag != 0:
 		ctx.emit_ui_sound("Cha_BombIgnite_SnowBall")
 	else:
@@ -2331,6 +2411,8 @@ func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false) -> bool:
 	b.ship_turbo_override = false
 	b.ship_fuel = 600
 	bomber_stats[slot]["ship_id"] = ship_id
+	bomber_stats[slot]["ship_fire_cd"] = 0
+	bomber_stats[slot]["shark_eaten_bombs"] = 0
 	var facing: int = clampi(b.get_mount_dir(), 0, 3)
 	b.start_mount_hop(12)
 	b.play_action_state(GOBomber.STATE_JUMP_BASE + facing, 10)
@@ -2350,6 +2432,8 @@ func dismount_ship(slot: int) -> bool:
 	if b.ship != null:
 		b.ship.set_valid(false)
 	bomber_stats[slot]["ship_id"] = 0
+	bomber_stats[slot]["ship_fire_cd"] = 0
+	bomber_stats[slot]["shark_eaten_bombs"] = 0
 	b.invuln_timer = maxi(b.invuln_timer, 45)
 	b.start_mount_hop(14)
 	b.play_action_state(GOBomber.STATE_RELEASE, 16) # Jump off mount animation

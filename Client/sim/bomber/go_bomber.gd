@@ -309,6 +309,7 @@ func is_flying_mount() -> bool:
 			ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP
 			or ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN
 			or ship.ship_id == AssetEnums.EShipId.SHIP_CHICKEN
+			or bool(ActiveItemMan.get_ship_spec(ship.ship_id).get("can_fly", false))
 		)
 	)
 

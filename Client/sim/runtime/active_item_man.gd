@@ -171,10 +171,15 @@ static func load_item_attr_dict(parsed: Dictionary) -> Dictionary:
 			if svals_v is Array:
 				var svals: Array = svals_v as Array
 				if svals.size() >= 1:
-					base_spec["type"] = int(svals[0])
-					base_spec["fly_over_boxes"] = (int(svals[0]) == 2)
+					var mtype: int = int(svals[0])
+					base_spec["type"] = mtype
+					base_spec["move_type"] = mtype
+					base_spec["can_fly"] = (mtype == 2)
+					base_spec["fly_over_boxes"] = (mtype == 2)
 				if svals.size() >= 2:
 					base_spec["speed"] = int(svals[1])
+				if svals.size() >= 4:
+					base_spec["special_type"] = int(svals[3])
 			_ship_specs[sid] = base_spec
 			ship_count += 1
 
@@ -230,37 +235,37 @@ static func ensure_item_attr_loaded() -> void:
 static func _get_default_ship_spec(ship_id: int) -> Dictionary:
 	match ship_id:
 		AssetEnums.EShipId.SHIP_AIRSHIP:
-			return {"ship_id": ship_id, "speed": 10, "fly_over_boxes": true, "template": "Ship/Airship", "name_vn": "Đĩa bay"}
+			return {"ship_id": ship_id, "move_type": 2, "can_fly": true, "special_type": 1, "speed": 10, "fly_over_boxes": true, "template": "Ship/Airship", "name_vn": "Đĩa bay"}
 		AssetEnums.EShipId.SHIP_OWL:
-			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Owl", "name_vn": "Cú mèo"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 5, "fly_over_boxes": false, "template": "Ship/Owl", "name_vn": "Cú mèo"}
 		AssetEnums.EShipId.SHIP_TURTLE0:
-			return {"ship_id": ship_id, "speed": 2, "fly_over_boxes": false, "template": "Ship/Turtle0", "name_vn": "Rùa chậm"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 2, "fly_over_boxes": false, "template": "Ship/Turtle0", "name_vn": "Rùa chậm"}
 		AssetEnums.EShipId.SHIP_TURTLE1:
-			return {"ship_id": ship_id, "speed": 9, "fly_over_boxes": false, "template": "Ship/Turtle1", "name_vn": "Rùa siêu tốc"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 9, "fly_over_boxes": false, "template": "Ship/Turtle1", "name_vn": "Rùa siêu tốc"}
 		AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN:
-			return {"ship_id": ship_id, "speed": 2, "fly_over_boxes": true, "template": "Ship/AirshipBroken", "name_vn": "Đĩa bay hỏng"}
+			return {"ship_id": ship_id, "move_type": 2, "can_fly": true, "special_type": 1, "speed": 2, "fly_over_boxes": true, "template": "Ship/AirshipBroken", "name_vn": "Đĩa bay hỏng"}
 		AssetEnums.EShipId.SHIP_OCTOPUS0:
-			return {"ship_id": ship_id, "speed": 2, "fly_over_boxes": false, "template": "Ship/Octopus0", "name_vn": "Bạch tuộc chậm"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 2, "fly_over_boxes": false, "template": "Ship/Octopus0", "name_vn": "Bạch tuộc chậm"}
 		AssetEnums.EShipId.SHIP_OCTOPUS1:
-			return {"ship_id": ship_id, "speed": 9, "fly_over_boxes": false, "template": "Ship/Octopus1", "name_vn": "Bạch tuộc nhanh"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 9, "fly_over_boxes": false, "template": "Ship/Octopus1", "name_vn": "Bạch tuộc nhanh"}
 		AssetEnums.EShipId.SHIP_RAIL_CAR:
-			return {"ship_id": ship_id, "speed": 2, "fly_over_boxes": false, "template": "Ship/RailCar", "name_vn": "Xe ray"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 2, "fly_over_boxes": false, "template": "Ship/RailCar", "name_vn": "Xe ray"}
 		AssetEnums.EShipId.SHIP_CHICKEN:
-			return {"ship_id": ship_id, "speed": 10, "fly_over_boxes": true, "template": "Ship/Chicken", "name_vn": "Gà bay"}
+			return {"ship_id": ship_id, "move_type": 2, "can_fly": true, "special_type": 1, "speed": 10, "fly_over_boxes": true, "template": "Ship/Chicken", "name_vn": "Gà bay"}
 		AssetEnums.EShipId.SHIP_KART, AssetEnums.EShipId.SHIP_KART_11:
-			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Kart", "name_vn": "Xe Kart"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 4, "speed": 5, "fly_over_boxes": false, "template": "Ship/Kart", "name_vn": "Xe Kart"}
 		AssetEnums.EShipId.SHIP_TANK:
-			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Tank", "name_vn": "Xe tăng"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 5, "speed": 5, "fly_over_boxes": false, "template": "Ship/Tank", "name_vn": "Xe tăng"}
 		AssetEnums.EShipId.SHIP_LARVA:
-			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Larva", "name_vn": "Sâu Larva"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 5, "fly_over_boxes": false, "template": "Ship/Larva", "name_vn": "Sâu Larva"}
 		AssetEnums.EShipId.SHIP_MON_S2_TANK:
-			return {"ship_id": ship_id, "speed": 2, "fly_over_boxes": false, "template": "Ship/MonS2Tank", "name_vn": "Xe tăng S2"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 5, "speed": 2, "fly_over_boxes": false, "template": "Ship/MonS2Tank", "name_vn": "Xe tăng S2"}
 		AssetEnums.EShipId.SHIP_MON_S2_UPGRADE_TANK:
-			return {"ship_id": ship_id, "speed": 7, "fly_over_boxes": false, "template": "Ship/MonS2UpgradeTank", "name_vn": "Xe tăng nâng cấp"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 5, "speed": 7, "fly_over_boxes": false, "template": "Ship/MonS2UpgradeTank", "name_vn": "Xe tăng nâng cấp"}
 		AssetEnums.EShipId.SHIP_SHARK:
-			return {"ship_id": ship_id, "speed": 7, "fly_over_boxes": false, "template": "Ship/Shark", "name_vn": "Cá mập"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 6, "speed": 7, "fly_over_boxes": false, "template": "Ship/Shark", "name_vn": "Cá mập"}
 		_:
-			return {"ship_id": ship_id, "speed": 5, "fly_over_boxes": false, "template": "Ship/Owl", "name_vn": "Thú cưỡi"}
+			return {"ship_id": ship_id, "move_type": 1, "can_fly": false, "special_type": 0, "speed": 5, "fly_over_boxes": false, "template": "Ship/Owl", "name_vn": "Thú cưỡi"}
 
 
 static func get_ship_spec(ship_id: int) -> Dictionary:

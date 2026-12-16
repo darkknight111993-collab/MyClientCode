@@ -1137,6 +1137,109 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	_expect(mc_c01.use_belt_slot(0, ban_slot) and c01_ctx.drain_sounds().has(112), "Placing Banana emits authentic Itm_PutBanana (112)")
 
 
+func test_ship_specials_airborne_lock_and_bomb_flight() -> void:
+	var ctx := AppContext.new()
+	var router := StageRouter.new(ctx)
+	var mc: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 1, 9090)
+	var p0: GOBomber = mc.bombers[0]
+	var p1: GOBomber = mc.bombers[1]
+	mc.set_slot_remote_controlled(1, true)
+
+	# 1. Dynamic Ship attributes from item_attr.json: Chicken (id=9) is a flying mount (move_type=2, can_fly=true).
+	ActiveItemMan.ensure_item_attr_loaded()
+	var chicken_spec: Dictionary = ActiveItemMan.get_ship_spec(AssetEnums.EShipId.SHIP_CHICKEN)
+	var tank_spec: Dictionary = ActiveItemMan.get_ship_spec(AssetEnums.EShipId.SHIP_TANK)
+	var shark_spec: Dictionary = ActiveItemMan.get_ship_spec(AssetEnums.EShipId.SHIP_SHARK)
+	_expect(int(chicken_spec.get("move_type", 0)) == 2 and bool(chicken_spec.get("can_fly", false)), "ActiveItemMan marks SHIP_CHICKEN (id=9) as move_type == 2 / can_fly == true")
+	_expect(int(tank_spec.get("special_type", 0)) == 5 and not bool(tank_spec.get("can_fly", false)), "ActiveItemMan marks SHIP_TANK as special_type == 5")
+	_expect(int(shark_spec.get("special_type", 0)) == 6 and not bool(shark_spec.get("can_fly", false)), "ActiveItemMan marks SHIP_SHARK as special_type == 6")
+	mc.mount_ship(0, AssetEnums.EShipId.SHIP_CHICKEN, false)
+	_expect(p0.is_flying_mount(), "Mounted SHIP_CHICKEN (id=9) reports is_flying_mount() == true")
+
+	# 2. Airborne bomb lock: mount_hop_ticks > 0 and Spring jump (jump_duration > 0) both block try_place_bomb() until landed.
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	mc.mount_ship(0, AssetEnums.EShipId.SHIP_TANK, false)
+	_expect(p0.mount_hop_ticks > 0 and p0.get_jump_z_offset() > 0, "Mounting Tank starts hop arc")
+	_expect(not mc.try_place_bomb(0), "try_place_bomb() returns false while mount_hop_ticks > 0")
+	for _mh in range(14):
+		mc.step_tick()
+	_expect(p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Mount hop finishes cleanly with jump_z_offset == 0")
+
+	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(4, 4).x, TileGrid.grid_to_pixel_anchor(4, 4).y, mc.tile_grid.rows)
+	p1.move_dir = GOBomberBase.DIR_RIGHT
+	var spr_slot: int = mc.give_active_item(1, AssetEnums.EItemCode.ITEM_SPRING, 1)
+	_expect(mc.use_belt_slot(1, spr_slot) and p1.jump_duration > 0 and p1.jump_step < p1.jump_duration, "Spring jump activates jump_duration > 0")
+	_expect(not mc.try_place_bomb(1), "try_place_bomb() returns false while airborne on Spring jump")
+	for _sj in range(p1.jump_duration + 2):
+		mc.step_tick()
+	_expect(p1.get_jump_z_offset() == 0 and mc.try_place_bomb(1), "try_place_bomb() returns true immediately once landed (jump_z_offset == 0)")
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+
+	# 3. Tank firing (special_type == 5): launches thrown bomb forward, sets state 8 + facing, 26-tick cooldown, SFX 155.
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	ctx.drain_sounds()
+	var tank_ok: bool = mc.try_place_bomb(0)
+	_expect(tank_ok and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Tank firing launches a thrown bomb forward")
+	_expect(ctx.drain_sounds().has(155), "Tank firing emits authentic Itm_SharkFire (155)")
+	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 26 and p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Tank firing sets 26-tick cooldown and ship state 8 + facing")
+	_expect(not mc.try_place_bomb(0), "Tank firing is blocked during 26-tick cooldown")
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+
+	# 4. Shark eat & throw (special_type == 6): eats adjacent stationary bomb (SFX 156, state 12 + facing), then throws after 26-tick cd (SFX 157, state 8 + facing).
+	mc.mount_ship(0, AssetEnums.EShipId.SHIP_SHARK, false)
+	p0.mount_hop_ticks = 0
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 2).x, TileGrid.grid_to_pixel_anchor(3, 2).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	var adj_bomb: GOBomb = mc._spawn_bomb_object_at(1, Vector2i(4, 2), 0, 0, 1, 200)
+	_expect(adj_bomb != null and mc.bombs.size() == 1, "Spawned stationary bomb adjacent to Shark at (4,2)")
+	ctx.drain_sounds()
+	var eat_ok: bool = mc.try_place_bomb(0)
+	_expect(eat_ok and mc.bombs.is_empty() and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 1, "Shark eats adjacent stationary bomb and increments shark_eaten_bombs")
+	_expect(ctx.drain_sounds().has(156), "Shark eat emits authentic Itm_SharkEatBomb (156)")
+	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 26 and p0.ship.state == 12 + GOBomberBase.DIR_RIGHT, "Shark eat sets 26-tick cooldown and ship state 12 + facing")
+	for _cd in range(26):
+		mc.step_tick()
+	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0, "Shark 26-tick cooldown decrements to 0 after 26 ticks")
+	ctx.drain_sounds()
+	var throw_ok: bool = mc.try_place_bomb(0)
+	_expect(throw_ok and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Shark throws eaten bomb forward")
+	_expect(int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0 and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26 and p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Shark throw resets shark_eaten_bombs, sets 26-tick cooldown and ship state 8 + facing")
+	_expect(ctx.drain_sounds().has(157), "Shark throw emits authentic Itm_SharkThrowBomb (157)")
+	mc.dismount_ship(0)
+	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0 and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0, "dismount_ship resets ship_fire_cd and shark_eaten_bombs")
+	_expect(p0.mount_hop_ticks > 0 and not mc.try_place_bomb(0), "try_place_bomb() returns false while hopping off ship")
+
+	# 5. Bomb flight over passable tile during phase 1 + repeated bounce at end of throw_phase 4 when landing cell is still blocked.
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+	p0.mount_hop_ticks = 0
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y, mc.tile_grid.rows)
+	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(13, 11).x, TileGrid.grid_to_pixel_anchor(13, 11).y, mc.tile_grid.rows)
+	mc.tile_grid.set_cell(2, 2, MapEnums.ETileType.TILE_PASSABLE, 0, 0, false)
+	mc.tile_grid.set_cell(6, 2, MapEnums.ETileType.TILE_STATIC, 1, 0, false)
+	mc.tile_grid.set_cell(10, 2, MapEnums.ETileType.TILE_BOX, 2, 0, false)
+	mc.tile_grid.set_cell(14, 2, MapEnums.ETileType.TILE_GROUND, -1, 0, false)
+	var fly_bomb: GOBomb = mc._spawn_bomb_object_at(0, Vector2i(0, 2), 0, 0, 1, 200)
+	fly_bomb.start_throw(GOBomberBase.DIR_RIGHT, false, 0, 2)
+	var saw_phase2: bool = false
+	for _f1 in range(18):
+		mc.step_tick()
+		if fly_bomb.throw_phase == 2:
+			saw_phase2 = true
+	_expect(not saw_phase2 and fly_bomb.throw_phase == 3 and fly_bomb.grid_col == 6, "Thrown bomb flies cleanly over passable tile at (2,2) without aborting into phase 2 and bounces off wall at (6,2)")
+	for _f2 in range(16):
+		mc.step_tick()
+	_expect(fly_bomb.slide_state == GOBomb.SLIDE_THROW_NORMAL and fly_bomb.throw_phase == 3 and fly_bomb.throw_bounce_count == 1, "Thrown bomb re-checks check_landing_collision() at end of phase 4 and bounces past blocked box at (10,2)")
+	for _f3 in range(16):
+		mc.step_tick()
+	_expect(fly_bomb.slide_state == GOBomb.SLIDE_LANDED and fly_bomb.grid_col == 14 and fly_bomb.grid_row == 2, "Thrown bomb lands cleanly on open tile (14,2) after second bounce")
+	_expect(not mc.tile_grid.is_static_blocked(fly_bomb.grid_col, fly_bomb.grid_row) and not mc.tile_grid.is_box_blocked(fly_bomb.grid_col, fly_bomb.grid_row), "Landed bomb never rests inside a blocked wall or box")
+
+
 func run() -> Array[String]:
 	_failures.clear()
 	test_phase1_vertical_slice_and_skill()
@@ -1152,4 +1255,5 @@ func run() -> Array[String]:
 	test_1p_vs_2p_keymaps_and_match_flow()
 	test_mock_accounts_json_offline_flows()
 	test_cosmetics_frames_groups_shared_and_bomb_deco()
+	test_ship_specials_airborne_lock_and_bomb_flight()
 	return _failures
