@@ -243,6 +243,34 @@ func run() -> Array[String]:
 	_check(prep_view._slot_views[0]._game_slot is CAGameSlotView and prep_view._slot_views[0]._game_slot.position == Vector2(0.0, 0.0) and prep_view._slot_views[0]._game_slot.team_color == GameplayEnums.ETeamColor.TEAM_BLUE, "CASlotViewerView hosts CAGameSlotView at (0,0) and forwards team_color", failures)
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_RPG, "map_name": "Patrit01", "slots": []})
 	_check(prep_view._slot_views[0]._game_slot.position == Vector2(40.0, 25.0) and prep_view._slot_views[0].get_avatar_renderer() == prep_view._slot_views[0]._game_slot.get_avatar_renderer(), "CASlotViewerView centers CAGameSlotView at (40,25) in RPG mode", failures)
+
+	var mock_slot_lib := CAImageLib.new()
+	var grade_res := CAImageResource.new()
+	var grade_tex := PlaceholderTexture2D.new()
+	grade_tex.size = Vector2(14.0, 16.0)
+	grade_res.append_frame(grade_tex, Vector2.ZERO, 100)
+	grade_res.resource_path = "GradeDeco/GradeDeco_S001_01"
+	mock_slot_lib._put_sprite_cache("GradeDeco/GradeDeco_S001_01", grade_res)
+	var slot04_res := CAImageResource.new()
+	var slot04_tex := PlaceholderTexture2D.new()
+	slot04_tex.size = Vector2(42.0, 54.0)
+	slot04_res.append_frame(slot04_tex, Vector2(54.0, 37.0), 100)
+	slot04_res.resource_path = "Slot/Slot04_0001"
+	mock_slot_lib._put_sprite_cache("Slot/Slot04_0001", slot04_res)
+	var slot_ld_deco: Dictionary = {}
+	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6001, 1)
+	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6202, 1)
+	gs_std.bind_slot(mock_slot_lib, null, 1, slot_ld_deco, "DecoTest", "prepare", GameplayEnums.ETeamColor.TEAM_RED)
+	var has_slot_native: bool = false
+	for bl_d: Dictionary in gs_std._back_layers:
+		if str(bl_d.get("tag", "")) == "slot_bg" and str(bl_d.get("mode", "")) == "slot_native":
+			has_slot_native = true
+	var has_grade_badge: bool = false
+	for fl_d: Dictionary in gs_std._front_layers:
+		if str(fl_d.get("tag", "")) == "border" and str(fl_d.get("mode", "")) == "grade_badge":
+			has_grade_badge = true
+	_check(has_slot_native and has_grade_badge, "CAGameSlotView renders Slot04 1:1 via slot_native and GradeDeco 14x16 via grade_badge without stretch_slot", failures)
+
 	gs_std.free()
 	gs_id.free()
 	slot_cat.clear_caches()

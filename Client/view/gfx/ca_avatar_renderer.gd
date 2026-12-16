@@ -207,9 +207,9 @@ func rebuild_layers() -> void:
 		var bg_spec: Dictionary = cosmetic_loadout.get("slot_bg", {}) as Dictionary
 		var bg_res: CAImageResource = _load_cosmetic_res(bg_spec, face_key)
 		if bg_res != null and bg_res.is_valid():
-			_layers.append(_make_layer("slot_bg", bg_res, true))
+			_layers.append(_make_layer("slot_bg", bg_res, false))
 
-	# 2. Character Frame (charte/GradeDeco/*) — skipped when hosted inside CAGameSlotView (Tier 3 draws this)
+	# 2. Character Frame / Grade Badge (charte/GradeDeco/*) — skipped when hosted inside CAGameSlotView (Tier 3 draws this)
 	if not skip_slot_decorators and context_mode == EContextMode.MODE_MY_INFO:
 		var frame_cands: Array[String] = []
 		var f_spec: Dictionary = cosmetic_loadout.get("frame", {}) as Dictionary
@@ -224,7 +224,7 @@ func rebuild_layers() -> void:
 		if not frame_cands.is_empty():
 			var frame_res: CAImageResource = img_lib.load_sprite_candidates(frame_cands)
 			if frame_res != null and frame_res.is_valid():
-				_layers.append(_make_layer("frame", frame_res, true))
+				_layers.append(_make_layer("frame", frame_res, false))
 
 	# 3. Ground shadow + Ship + Back CharDeco (effect / accessory)
 	var shadow_res: CAImageResource = img_lib.load_sprite_candidates([
@@ -338,8 +338,23 @@ func _draw() -> void:
 		if tex == null:
 			continue
 		var tag: String = str(layer_d.get("tag", ""))
-		if bool(layer_d.get("stretch", false)):
-			draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
+		if tag == "slot_bg":
+			var bg_sz: Vector2 = tex.get_size()
+			draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), bg_sz), false)
+		elif tag == "frame":
+			var fr_sz: Vector2 = tex.get_size()
+			if res.resource_path.to_lower().begins_with("slot/"):
+				draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), fr_sz), false)
+			elif fr_sz.x < 90.0 or fr_sz.y < 90.0:
+				draw_texture_rect(tex, Rect2(Vector2(4.0, 4.0), fr_sz), false)
+			else:
+				draw_texture_rect(tex, Rect2(Vector2.ZERO, fr_sz), false)
+		elif bool(layer_d.get("stretch", false)):
+			var st_sz: Vector2 = tex.get_size()
+			if st_sz.x >= 90.0 and st_sz.y >= 90.0:
+				draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
+			else:
+				draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), st_sz), false)
 		elif tag == "flag":
 			var fsz: Vector2 = tex.get_size()
 			var fw: float = minf(fsz.x, size.x * 0.34)

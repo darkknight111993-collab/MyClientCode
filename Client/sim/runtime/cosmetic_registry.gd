@@ -81,15 +81,16 @@ static func _ensure_catalog() -> void:
 	_reg(5003, "Vòng Cầu Vồng Sắc Màu (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_EFFECT, KIND_CHAR_DECO_AURA, GROUP_SHARED,
 		"CharDeco/CharDeco_A0016", "aura_rainbow", Color(1.0, 0.44, 0.78), Color(0.36, 0.92, 0.72))
 
-	# --- 5. GradeDeco & LadderDeco: Khung nhan vat & Co hieu (SLOT_FRAME = 7, SLOT_FLAG = 9) ---
-	_reg(6001, "Khung Hoàng Kim VIP", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
-		"GradeDeco/GradeDeco_S001_01", "frame_gold", Color(1.0, 0.82, 0.18), Color(0.72, 0.44, 0.04))
-	_reg(6002, "Khung Ngọc Bích Hải Dương", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
-		"GradeDeco/GradeDeco_S002_01", "frame_jade", Color(0.18, 0.88, 0.72), Color(0.06, 0.44, 0.56))
-	_reg(6003, "Khung Huyền Thoại Rực Lửa", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
-		"GradeDeco/GradeDeco_S003_01", "frame_flame", Color(1.0, 0.34, 0.16), Color(1.0, 0.82, 0.20))
-	_reg(6004, "Khung Ngân Hà Huyền Bí", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
-		"GradeDeco/GradeDeco_S004_01", "frame_galaxy", Color(0.58, 0.36, 0.98), Color(0.32, 0.90, 1.0))
+	# --- 5. GradeDeco & LadderDeco: Huy hieu cap 14x16 (SLOT_FRAME = 7) & Co hieu (SLOT_FLAG = 9) ---
+	# Note: GradeDeco/* are 14x16 corner rank badges drawn 1:1 at (4,4); full-slot Slot/* items are 6201..6204.
+	_reg(6001, "Huy Hiệu Hoàng Kim VIP", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
+		"GradeDeco/GradeDeco_S001_01", "grade_badge_gold", Color(1.0, 0.82, 0.18), Color(0.72, 0.44, 0.04))
+	_reg(6002, "Huy Hiệu Ngọc Bích Hải Dương", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
+		"GradeDeco/GradeDeco_S002_01", "grade_badge_jade", Color(0.18, 0.88, 0.72), Color(0.06, 0.44, 0.56))
+	_reg(6003, "Huy Hiệu Huyền Thoại Rực Lửa", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
+		"GradeDeco/GradeDeco_S003_01", "grade_badge_flame", Color(1.0, 0.34, 0.16), Color(1.0, 0.82, 0.20))
+	_reg(6004, "Huy Hiệu Ngân Hà Huyền Bí", UserItem.CATEGORY_DECO, SLOT_FRAME, KIND_FRAME, GROUP_SHARED,
+		"GradeDeco/GradeDeco_S004_01", "grade_badge_galaxy", Color(0.58, 0.36, 0.98), Color(0.32, 0.90, 1.0))
 	_reg(6101, "Cờ Đấu Hạng Cao Thủ", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
 		"LadderDeco/LadderDeco_A001", "flag_master", Color(1.0, 0.78, 0.16), Color(0.84, 0.18, 0.22), 0, "", "emote/Wave/Fanfare001")
 	_reg(6102, "Cờ Đấu Hạng Chiến Thần", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,

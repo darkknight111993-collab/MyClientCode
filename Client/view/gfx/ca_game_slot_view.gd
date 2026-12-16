@@ -366,7 +366,7 @@ func _rebuild_all_tiers() -> void:
 	var bg_spec: Dictionary = cosmetic_loadout.get("slot_bg", {}) as Dictionary
 	var bg_res: CAImageResource = _load_cosmetic_res(bg_spec, face_key)
 	if bg_res != null and bg_res.is_valid():
-		_back_layers.append(_make_deco_layer("slot_bg", bg_res, "stretch_slot"))
+		_back_layers.append(_make_deco_layer("slot_bg", bg_res, "slot_native"))
 
 	var flag_cands: Array[String] = []
 	var fl_spec: Dictionary = cosmetic_loadout.get("flag", {}) as Dictionary
@@ -412,7 +412,12 @@ func _rebuild_all_tiers() -> void:
 	if not frame_cands.is_empty():
 		var frame_res: CAImageResource = img_lib.load_sprite_candidates(frame_cands)
 		if frame_res != null and frame_res.is_valid():
-			_front_layers.append(_make_deco_layer("border", frame_res, "stretch_slot"))
+			var f_res_low: String = frame_res.resource_path.to_lower()
+			var f_sz0: Vector2 = frame_res.get_frame_size(0)
+			var frame_mode: String = "grade_badge"
+			if f_res_low.begins_with("slot/") or f_res_low.begins_with("emote/slot/") or (f_sz0.x >= 90.0 and f_sz0.y >= 90.0):
+				frame_mode = "slot_native"
+			_front_layers.append(_make_deco_layer("border", frame_res, frame_mode))
 
 	var em_spec: Dictionary = cosmetic_loadout.get("emote", {}) as Dictionary
 	var em_res: CAImageResource = _load_cosmetic_res(em_spec, face_key)
@@ -526,8 +531,19 @@ func _draw_deco_pass(canvas: Control, layers: Array[Dictionary]) -> void:
 			continue
 		var draw_mode: String = str(layer_d.get("mode", "center_slot"))
 		match draw_mode:
+			"slot_native":
+				var sn_sz: Vector2 = tex.get_size()
+				var sn_off: Vector2 = res.get_frame_offset_wrapped(f_idx)
+				canvas.draw_texture_rect(tex, Rect2(s_pos + sn_off, sn_sz), false)
+			"grade_badge":
+				var gb_sz: Vector2 = tex.get_size()
+				canvas.draw_texture_rect(tex, Rect2(s_pos + Vector2(4.0, 4.0), gb_sz), false)
 			"stretch_slot":
-				canvas.draw_texture_rect(tex, Rect2(s_pos, s_sz), false)
+				var st_sz: Vector2 = tex.get_size()
+				if st_sz.x >= 90.0 and st_sz.y >= 90.0:
+					canvas.draw_texture_rect(tex, Rect2(s_pos, s_sz), false)
+				else:
+					canvas.draw_texture_rect(tex, Rect2(s_pos + res.get_frame_offset_wrapped(f_idx), st_sz), false)
 			"flag_corner":
 				var fsz: Vector2 = tex.get_size()
 				var fw: float = minf(fsz.x, s_sz.x * 0.34)
