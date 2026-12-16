@@ -233,7 +233,7 @@ var _char_icon_btns: Dictionary = {} # char_id -> CACtrlButton
 var _btn_char_toggle: CACtrlButton = null
 
 var _portrait_click_area: Control = null
-var _preview_avatar: CAAvatarRenderer = null
+var _preview_avatar: CAGameSlotView = null
 var _play_wnd_box: Control = null
 var _preview_bomber_view: GOBomberView = null
 var _preview_bomb_drawer: Node2D = null
@@ -447,9 +447,8 @@ func _apply_preview_visuals() -> void:
 	var facing_str: String = PORTRAIT_FACINGS[preview_facing_idx % PORTRAIT_FACINGS.size()]
 	if _preview_avatar != null:
 		_preview_avatar.facing_state = facing_str
-		# Explicitly assign cosmetic_loadout so empty {} (Hide 6101) clears previous layers
-		_preview_avatar.cosmetic_loadout = preview_loadout.duplicate(true)
-		_preview_avatar.bind_context(img_lib, null, preview_char_id, preview_loadout)
+		# Explicitly assign cosmetic_loadout via bind_slot so empty {} (Hide 6101) clears previous layers
+		_preview_avatar.bind_slot(img_lib, null, preview_char_id, preview_loadout, "", "shop")
 	_bind_shop_preview_bomber(preview_char_id, preview_loadout)
 
 
@@ -1447,7 +1446,8 @@ func _build_right_pane() -> void:
 	_portrait_click_area.gui_input.connect(_on_portrait_gui_input)
 	add_child(_portrait_click_area)
 
-	_preview_avatar = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(108.0, 148.0))
+	_preview_avatar = CAGameSlotView.new("shop", false)
+	_preview_avatar.position = Vector2(5.0, 0.0)
 	_portrait_click_area.add_child(_preview_avatar)
 
 	# CShopPlayWnd at (643, 199, 128x135) — auto-plays item preview actions (sub_80537D)

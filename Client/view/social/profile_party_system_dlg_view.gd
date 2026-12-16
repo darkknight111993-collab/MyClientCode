@@ -76,7 +76,7 @@ var _frame: PanelContainer = null
 var _body: PanelContainer = null
 var _tabs: CACtrlTab = null
 # Tab 0: Personal Profile
-var _avatar_view: CAAvatarRenderer = null
+var _avatar_view: CAGameSlotView = null
 var _char_stats_lbl: CACtrlLabel = null
 var _memo_edit: CACtrlEdit = null
 var _identity_lbl: CACtrlLabel = null
@@ -87,7 +87,7 @@ var _equipped_summary_lbl: CACtrlLabel = null
 var _grade_badge_img: CACtrlImage = null
 var _couple_badge_img: CACtrlImage = null
 # Tab 1: Direct Equipment / Wardrobe
-var _equip_avatar_view: CAAvatarRenderer = null
+var _equip_avatar_view: CAGameSlotView = null
 var _equipped_list: ItemList = null
 var _equipped_list_sns: Array[int] = []
 var _cat_tabs: CACtrlTab = null
@@ -231,9 +231,9 @@ func _refresh_profile() -> void:
 	var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
 
 	if _avatar_view != null:
-		_avatar_view.bind_context(img_lib, null, char_id, loadout)
+		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo")
 	if _equip_avatar_view != null:
-		_equip_avatar_view.bind_context(img_lib, null, char_id, loadout)
+		_equip_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo")
 
 	# Character name + real BomberAttr base/max stats
 	var cname: String = CAOrigUI.get_char_vn_name(char_id)
@@ -552,7 +552,7 @@ func _build_ui() -> void:
 
 	var av_center := CenterContainer.new()
 	av_card.add_child(av_center)
-	_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(124.0, 140.0))
+	_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
 	av_center.add_child(_avatar_view)
 
 	var cstat_card := PanelContainer.new()
@@ -705,7 +705,7 @@ func _build_ui() -> void:
 
 	var eq_av_c := CenterContainer.new()
 	eq_av_box.add_child(eq_av_c)
-	_equip_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(114.0, 128.0))
+	_equip_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
 	eq_av_c.add_child(_equip_avatar_view)
 
 	var eq_list_lbl := CACtrlLabel.new(9989, "Các ô đang trang bị:")

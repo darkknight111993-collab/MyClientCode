@@ -24,7 +24,7 @@ var slot_skin_mode: String = "normal" # normal | rpg | ai_battle | hc | practice
 var no_fallback_draw: bool = true
 
 var _toggle_btn: CACtrlButton = null
-var _avatar: CAAvatarRenderer = null
+var _game_slot: CAGameSlotView = null
 var _name_lbl: CACtrlLabel = null
 var _rpg_lv_lbl: CACtrlLabel = null
 var _status_img: CACtrlImage = null
@@ -63,12 +63,12 @@ func _init(p_slot_index: int = 0) -> void:
 	)
 	add_child(_toggle_btn)
 
-	# 2. Occupied player avatar renderer (CGameSlot::OnDraw sub_650712 / sub_6CE9B8 L579647)
-	_avatar = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(76.0, 80.0))
-	_avatar.position = Vector2(13.0, 14.0)
-	_avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_avatar.visible = false
-	add_child(_avatar)
+	# 2. Shared CGameSlot (98x98 at (0, 0) for std; centered for RPG — sub_650712 / sub_6CE9B8)
+	_game_slot = CAGameSlotView.new("prepare", false)
+	_game_slot.position = Vector2.ZERO
+	_game_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_game_slot.visible = false
+	add_child(_game_slot)
 
 	# 3. RPG level label (sub_6CE9B8 L579534-579539: RGB(144, 255, 0), RPG mode only)
 	_rpg_lv_lbl = CACtrlLabel.new(3315 + slot_index, "", Vector2(8.0, 4.0))
@@ -145,16 +145,22 @@ func set_skin_mode(p_mode: String) -> void:
 	if _toggle_btn != null:
 		_toggle_btn.fixed_hitbox_size = btn_sz
 	if is_rpg:
-		_avatar.position = Vector2(51.0, 34.0)
+		if _game_slot != null:
+			_game_slot.position = Vector2(40.0, 25.0)
 		_name_lbl.set_orig_rect(50.0, 4.0, 120.0, 16.0)
 		_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_status_img.set_orig_pos(0.0, 151.0)
 	else:
-		_avatar.position = Vector2(13.0, 14.0)
+		if _game_slot != null:
+			_game_slot.position = Vector2.ZERO
 		_name_lbl.set_orig_rect(6.0, 107.0, 86.0, 15.0)
 		_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_status_img.set_orig_pos(2.0, 122.0)
 	queue_redraw()
+
+
+func get_avatar_renderer() -> CAAvatarRenderer:
+	return _game_slot.get_avatar_renderer() if _game_slot != null else null
 
 
 func _slot_btn_skin_key(is_closed_slot: bool) -> String:
@@ -229,12 +235,12 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	if _toggle_btn != null:
 		_toggle_btn.visible = false
 
-	# Avatar
-	if _avatar != null:
-		_avatar.visible = true
+	# Shared CGameSlot (98x98 3-pass CGOSlotDecorator + 13-slot CGOAvatar)
+	if _game_slot != null:
+		_game_slot.visible = true
 		var slot_ld_v: Variant = data.get("loadout", {})
 		var slot_ld: Dictionary = slot_ld_v as Dictionary if slot_ld_v is Dictionary else {}
-		_avatar.bind_context(_last_img_lib, null, cid, slot_ld)
+		_game_slot.bind_slot(_last_img_lib, null, cid, slot_ld, "", "prepare")
 
 	# Nickname (+ RPG Lv.X in RPG mode)
 	if _rpg_lv_lbl != null:
@@ -285,8 +291,8 @@ func set_empty(closed: bool = false, locked: bool = false) -> void:
 	_is_ready = false
 	_is_bot = false
 
-	if _avatar != null:
-		_avatar.visible = false
+	if _game_slot != null:
+		_game_slot.visible = false
 	if _name_lbl != null:
 		_name_lbl.text = ""
 		_name_lbl.visible = false

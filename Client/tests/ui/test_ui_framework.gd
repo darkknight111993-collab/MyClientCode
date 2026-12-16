@@ -322,9 +322,20 @@ func run() -> Array[String]:
 	# Verify Hide (6101) clears preview_loadout and Coupon (4002) toggles coupon_mode_enabled
 	shop_view.preview_loadout = {0: 12345}
 	shop_view._btn_hide.pressed.emit()
-	_check(shop_view.preview_loadout.is_empty(), "Shop 6101 Hide clears preview_loadout", failures)
+	_check(shop_view.preview_loadout.is_empty() and shop_view._preview_avatar.cosmetic_loadout.is_empty(), "Shop 6101 Hide clears preview_loadout and CAGameSlotView", failures)
+	_check(shop_view._preview_avatar is CAGameSlotView and shop_view._preview_avatar.size == Vector2(98.0, 98.0) and shop_view._preview_avatar.position == Vector2(5.0, 0.0), "ShopStageView uses unified 98x98 CAGameSlotView", failures)
 	shop_view._btn_coupon.pressed.emit()
 	_check(shop_view.coupon_mode_enabled and shop_view.shop_stage_sim.slot_wnd.coupon_mode_enabled, "Shop 4002 Coupon toggles state", failures)
+
+	var inv_wnd := InventoryWndView.new()
+	inv_wnd.bind_context(shop_ctx, mock_lib)
+	_check(inv_wnd._avatar_view is CAGameSlotView and inv_wnd._avatar_view.show_id_slot and inv_wnd._avatar_view.size == Vector2(98.0, 118.0), "InventoryWndView uses unified CAGameSlotView with CIDSlot", failures)
+	inv_wnd.free()
+
+	var prof_dlg := ProfilePartySystemDlgView.new()
+	prof_dlg.bind_context(shop_ctx, mock_lib)
+	_check(prof_dlg._avatar_view is CAGameSlotView and prof_dlg._equip_avatar_view is CAGameSlotView and prof_dlg._avatar_view.size == Vector2(98.0, 118.0) and prof_dlg._equip_avatar_view.size == Vector2(98.0, 118.0), "ProfilePartySystemDlgView uses unified CAGameSlotView on MyInfo & Equip tabs", failures)
+	prof_dlg.free()
 
 	shop_view.free()
 

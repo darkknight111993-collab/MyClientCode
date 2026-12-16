@@ -24,7 +24,8 @@ var frame_idx: int = 0
 var auto_animate: bool = true
 var anim_speed: float = 1.0
 var use_frame_offset: bool = true
-var _layers: Array[Dictionary] = [] # ordered bottom -> top: slot_bg, frame, shadow, ship, back deco, 13-slot CGOAvatar, front deco, emote, id_deco, flag
+var skip_slot_decorators: bool = false
+var _layers: Array[Dictionary] = [] # ordered bottom -> top: slot_bg, frame, shadow, ship, back deco, 13-slot CGOAvatar, pet, front deco, emote, id_deco, flag
 var cosmetic_loadout: Dictionary = {}
 var _go_avatar: GOAvatar = null
 
@@ -201,15 +202,15 @@ func rebuild_layers() -> void:
 				slot_loadout[k_map[1]] = t_str
 	_go_avatar.apply_cosmetic_loadout_to_avatar_slots(slot_loadout, char_id)
 
-	# 1. Slot Background (emote/Slot/*)
-	if context_mode == EContextMode.MODE_MY_INFO:
+	# 1. Slot Background (emote/Slot/*) — skipped when hosted inside CAGameSlotView (Tier 1 draws this)
+	if not skip_slot_decorators and context_mode == EContextMode.MODE_MY_INFO:
 		var bg_spec: Dictionary = cosmetic_loadout.get("slot_bg", {}) as Dictionary
 		var bg_res: CAImageResource = _load_cosmetic_res(bg_spec, face_key)
 		if bg_res != null and bg_res.is_valid():
 			_layers.append(_make_layer("slot_bg", bg_res, true))
 
-	# 2. Character Frame (charte/GradeDeco/*)
-	if context_mode == EContextMode.MODE_MY_INFO:
+	# 2. Character Frame (charte/GradeDeco/*) — skipped when hosted inside CAGameSlotView (Tier 3 draws this)
+	if not skip_slot_decorators and context_mode == EContextMode.MODE_MY_INFO:
 		var frame_cands: Array[String] = []
 		var f_spec: Dictionary = cosmetic_loadout.get("frame", {}) as Dictionary
 		if not f_spec.is_empty():
@@ -227,6 +228,7 @@ func rebuild_layers() -> void:
 
 	# 3. Ground shadow + Ship + Back CharDeco (effect / accessory)
 	var shadow_res: CAImageResource = img_lib.load_sprite_candidates([
+		"Shadow/Shadow",
 		"ExtensionShadow/Shadow",
 		"ExtensionShadow/Shadow_00",
 	])
@@ -238,7 +240,8 @@ func rebuild_layers() -> void:
 	if ship_res != null and ship_res.is_valid():
 		_layers.append(_make_layer("ship", ship_res, false))
 
-	for back_slot: String in ["effect", "accessory"]:
+	var back_slots: Array[String] = ["accessory"] if skip_slot_decorators else ["effect", "accessory"]
+	for back_slot: String in back_slots:
 		var b_spec: Dictionary = cosmetic_loadout.get(back_slot, {}) as Dictionary
 		var b_res: CAImageResource = _load_cosmetic_res(b_spec, face_key)
 		if b_res != null and b_res.is_valid():
@@ -275,34 +278,41 @@ func rebuild_layers() -> void:
 			if deco_a_res != null and deco_a_res.is_valid():
 				_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, deco_a_res, false))
 
-	# 5. Live Emote preview layer (emote/Character/*)
-	var em_spec: Dictionary = cosmetic_loadout.get("emote", {}) as Dictionary
-	var em_res: CAImageResource = _load_cosmetic_res(em_spec, face_key)
-	if em_res != null and em_res.is_valid():
-		_layers.append(_make_layer("emote", em_res, false))
+	# 4b. Equipped Pet (CGOPet in CGameSlot::OnDraw sub_650712)
+	var pet_spec: Dictionary = cosmetic_loadout.get("pet", {}) as Dictionary
+	var pet_res: CAImageResource = _load_cosmetic_res(pet_spec, face_key)
+	if pet_res != null and pet_res.is_valid():
+		_layers.append(_make_layer("pet", pet_res, false))
 
-	# 6. ID Frame Decoration banner at bottom (emote/IDDeco/*)
-	if context_mode == EContextMode.MODE_MY_INFO:
-		var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
-		var id_res: CAImageResource = _load_cosmetic_res(id_spec, face_key)
-		if id_res != null and id_res.is_valid():
-			_layers.append(_make_layer("id_deco", id_res, false))
+	if not skip_slot_decorators:
+		# 5. Live Emote preview layer (emote/Character/*)
+		var em_spec: Dictionary = cosmetic_loadout.get("emote", {}) as Dictionary
+		var em_res: CAImageResource = _load_cosmetic_res(em_spec, face_key)
+		if em_res != null and em_res.is_valid():
+			_layers.append(_make_layer("emote", em_res, false))
 
-	# 7. Equipped flag / ladder deco badge at top-right corner (charte/LadderDeco/*)
-	var flag_cands: Array[String] = []
-	var fl_spec: Dictionary = cosmetic_loadout.get("flag", {}) as Dictionary
-	if not fl_spec.is_empty():
-		var fl_tpl: String = str(fl_spec.get("resolved_template", fl_spec.get("template", "")))
-		for c: String in CosmeticRegistry.expand_sprite_candidates(fl_tpl, face_key):
-			flag_cands.append(c)
-	if sim_avatar != null and sim_avatar.equipped_flag_id >= 0:
-		var fl_num: int = clampi(sim_avatar.equipped_flag_id, 0, 8)
-		flag_cands.append("LadderDeco/LadderDeco_A%03d" % fl_num)
-		flag_cands.append("LadderDeco/LadderDeco_A")
-	if not flag_cands.is_empty():
-		var flag_res: CAImageResource = img_lib.load_sprite_candidates(flag_cands)
-		if flag_res != null and flag_res.is_valid():
-			_layers.append(_make_layer("flag", flag_res, false))
+		# 6. ID Frame Decoration banner at bottom (emote/IDDeco/*)
+		if context_mode == EContextMode.MODE_MY_INFO:
+			var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
+			var id_res: CAImageResource = _load_cosmetic_res(id_spec, face_key)
+			if id_res != null and id_res.is_valid():
+				_layers.append(_make_layer("id_deco", id_res, false))
+
+		# 7. Equipped flag / ladder deco badge at top-right corner (charte/LadderDeco/*)
+		var flag_cands: Array[String] = []
+		var fl_spec: Dictionary = cosmetic_loadout.get("flag", {}) as Dictionary
+		if not fl_spec.is_empty():
+			var fl_tpl: String = str(fl_spec.get("resolved_template", fl_spec.get("template", "")))
+			for c: String in CosmeticRegistry.expand_sprite_candidates(fl_tpl, face_key):
+				flag_cands.append(c)
+		if sim_avatar != null and sim_avatar.equipped_flag_id >= 0:
+			var fl_num: int = clampi(sim_avatar.equipped_flag_id, 0, 8)
+			flag_cands.append("LadderDeco/LadderDeco_A%03d" % fl_num)
+			flag_cands.append("LadderDeco/LadderDeco_A")
+		if not flag_cands.is_empty():
+			var flag_res: CAImageResource = img_lib.load_sprite_candidates(flag_cands)
+			if flag_res != null and flag_res.is_valid():
+				_layers.append(_make_layer("flag", flag_res, false))
 
 	queue_redraw()
 
@@ -351,4 +361,5 @@ func _draw() -> void:
 					var base_sz2: Vector2 = layer_d.get("base_sz", sz) as Vector2
 					var base_off2: Vector2 = layer_d.get("base_off", cur_off) as Vector2
 					pos = center - base_sz2 * 0.5 + (cur_off - base_off2)
-			draw_texture_rect(tex, Rect2(pos, sz), false)
+			var mod_c: Color = Color(1.0, 1.0, 1.0, 0.5) if tag == "shadow" else Color.WHITE
+			draw_texture_rect(tex, Rect2(pos, sz), false, mod_c)

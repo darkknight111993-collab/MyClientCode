@@ -190,6 +190,29 @@ func run() -> Array[String]:
 	for hide_m: int in [GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_RPG, GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_BONUS]:
 		prep_view.apply_mode_state({"mode_id": hide_m, "map_name": "Patrit01", "slots": []})
 		_check(not prep_view._team_btns_8[0].visible and not prep_view._team_btns_4[0].visible, "PrepareStageView hides team bar for mode %d" % hide_m, failures)
+
+	# Verify switching from tall-chat mode (MODE_MONSTER, h=228) down to 8-slot/HC modes (h=120) shrinks chat & scrollbar cleanly
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_MONSTER, "map_name": "Patrit01", "slots": []})
+	_check(prep_view._chat_scroll.size == Vector2(19.0, 228.0) and prep_view._chat_view.size == Vector2(391.0, 224.0), "PrepareStageView Monster expands chat & scrollbar to 228px", failures)
+	for short_m: int in [GameplayEnums.EGameMode.MODE_AI_BATTLE, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH]:
+		prep_view.apply_mode_state({"mode_id": short_m, "map_name": "Patrit01", "slots": []})
+		var sb_inc_h: float = prep_view._chat_scroll._btn_inc.size.y
+		_check(prep_view._chat_scroll.custom_minimum_size == Vector2(19.0, 120.0) and prep_view._chat_scroll.size == Vector2(19.0, 120.0), "PrepareStageView shrinks _chat_scroll to 120px when leaving Monster to mode %d" % short_m, failures)
+		_check(prep_view._chat_scroll._btn_inc.orig_pos.y <= 120.0 - sb_inc_h + 1.0, "PrepareStageView repositions _chat_scroll down arrow inside 120px bounds in mode %d" % short_m, failures)
+		_check(prep_view._chat_view.custom_minimum_size == Vector2(391.0, 116.0) and prep_view._chat_view.size == Vector2(391.0, 116.0), "PrepareStageView shrinks _chat_view to 116px in mode %d" % short_m, failures)
+
+	# Verify unified CAGameSlotView (98x98, 3-tier CGameSlot order, CASlotViewerView integration)
+	var gs_std := CAGameSlotView.new("prepare", false)
+	var gs_id := CAGameSlotView.new("myinfo", true, "bottom")
+	_check(CAGameSlotView.SLOT_SIZE == Vector2(98.0, 98.0) and gs_std.size == Vector2(98.0, 98.0) and gs_id.size == Vector2(98.0, 118.0), "CAGameSlotView standard 98x98 and +20px CIDSlot dimensions", failures)
+	_check(gs_std._back_canvas.get_index() < gs_std._avatar_renderer.get_index() and gs_std._avatar_renderer.get_index() < gs_std._front_canvas.get_index(), "CAGameSlotView enforces 3-tier CGameSlot draw order (back -> avatar -> front)", failures)
+	_check(gs_std._avatar_renderer.skip_slot_decorators, "CAGameSlotView delegates slot decorators to 3-tier canvases", failures)
+	_check(prep_view._slot_views[0]._game_slot is CAGameSlotView and prep_view._slot_views[0]._game_slot.position == Vector2(0.0, 0.0), "CASlotViewerView hosts CAGameSlotView at (0,0) in standard mode", failures)
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_RPG, "map_name": "Patrit01", "slots": []})
+	_check(prep_view._slot_views[0]._game_slot.position == Vector2(40.0, 25.0) and prep_view._slot_views[0].get_avatar_renderer() == prep_view._slot_views[0]._game_slot.get_avatar_renderer(), "CASlotViewerView centers CAGameSlotView at (40,25) in RPG mode", failures)
+	gs_std.free()
+	gs_id.free()
+
 	prep_view.free()
 
 	return failures

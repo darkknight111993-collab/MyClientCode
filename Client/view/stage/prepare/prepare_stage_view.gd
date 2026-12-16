@@ -508,12 +508,10 @@ func _apply_chat_layout_for_mode(mode_id: int) -> void:
 
 	if _chat_view != null:
 		_chat_view.position = msg_rect.position
-		_chat_view.size = msg_rect.size
 		_chat_view.custom_minimum_size = msg_rect.size
+		_chat_view.size = msg_rect.size
 	if _chat_scroll != null:
-		_chat_scroll.position = scr_rect.position
-		_chat_scroll.size = scr_rect.size
-		_chat_scroll.custom_minimum_size = scr_rect.size
+		_chat_scroll.set_bar_rect(scr_rect)
 	if _chat_edit != null:
 		_chat_edit.set_orig_rect(edit_rect.position.x, edit_rect.position.y, edit_rect.size.x, edit_rect.size.y)
 

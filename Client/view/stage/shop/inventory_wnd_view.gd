@@ -46,7 +46,7 @@ var _cat_tabs: CACtrlTab = null
 var _search_edit: CACtrlEdit = null
 var _grid: GridContainer = null
 var _scroll_bar: CACtrlScrollBar = null
-var _avatar_view: CAAvatarRenderer = null
+var _avatar_view: CAGameSlotView = null
 var _sel_icon_img: CACtrlImage = null
 var _equip_badge_img: CACtrlImage = null
 var _detail_lbl: CACtrlLabel = null
@@ -86,7 +86,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		if _scroll_bar != null:
 			_scroll_bar.bind_sprites(img_lib)
 	if _avatar_view != null and ctx != null:
-		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
+		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory")
 	refresh_inventory()
 
 
@@ -125,7 +125,7 @@ func refresh_inventory() -> void:
 				continue
 			visible_items.append(ui)
 	if _avatar_view != null and ctx != null:
-		_avatar_view.bind_context(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout())
+		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory")
 	_render_grid()
 	_refresh_detail()
 
@@ -257,7 +257,7 @@ func _build_ui() -> void:
 
 	var av_c := CenterContainer.new()
 	_av_box.add_child(av_c)
-	_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(132.0, 156.0))
+	_avatar_view = CAGameSlotView.new("inventory", true, "bottom")
 	av_c.add_child(_avatar_view)
 
 	_det_box = PanelContainer.new()

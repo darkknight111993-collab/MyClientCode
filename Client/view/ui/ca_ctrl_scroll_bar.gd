@@ -43,6 +43,7 @@ func _init(
 	orientation = p_orientation
 	size = p_size
 	custom_minimum_size = p_size
+	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_arrows()
 	_layout_arrows()
@@ -80,6 +81,18 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
+func set_bar_size(p_size: Vector2) -> void:
+	custom_minimum_size = p_size
+	size = p_size
+	_layout_arrows()
+	queue_redraw()
+
+
+func set_bar_rect(rect: Rect2) -> void:
+	position = rect.position
+	set_bar_size(rect.size)
+
+
 func _layout_arrows() -> void:
 	if _btn_dec == null or _btn_inc == null:
 		return
@@ -91,24 +104,26 @@ func _layout_arrows() -> void:
 			_btn_dec.add_theme_font_size_override("font_size", 8)
 		else:
 			_btn_dec.set_orig_pos(0.0, 0.0)
-		var inc_y: float = maxf(btn_dim, size.y - bsz.y)
+		var inc_y: float = maxf(0.0, size.y - bsz.y)
 		if not _btn_inc.has_orig_sprite:
 			_btn_inc.bind_sprite(null, [], Vector2(0.0, inc_y), "▼", bsz, "blue", true)
 			_btn_inc.add_theme_font_size_override("font_size", 8)
 		else:
-			_btn_inc.set_orig_pos(0.0, maxf(0.0, size.y - _btn_inc.size.y))
+			var inc_h: float = _btn_inc.size.y if _btn_inc.size.y > 0.0 else bsz.y
+			_btn_inc.set_orig_pos(0.0, maxf(0.0, size.y - inc_h))
 	else:
 		if not _btn_dec.has_orig_sprite:
 			_btn_dec.bind_sprite(null, [], Vector2(0.0, 0.0), "◀", bsz, "blue", true)
 			_btn_dec.add_theme_font_size_override("font_size", 8)
 		else:
 			_btn_dec.set_orig_pos(0.0, 0.0)
-		var inc_x: float = maxf(btn_dim, size.x - bsz.x)
+		var inc_x: float = maxf(0.0, size.x - bsz.x)
 		if not _btn_inc.has_orig_sprite:
 			_btn_inc.bind_sprite(null, [], Vector2(inc_x, 0.0), "▶", bsz, "blue", true)
 			_btn_inc.add_theme_font_size_override("font_size", 8)
 		else:
-			_btn_inc.set_orig_pos(maxf(0.0, size.x - _btn_inc.size.x), 0.0)
+			var inc_w: float = _btn_inc.size.x if _btn_inc.size.x > 0.0 else bsz.x
+			_btn_inc.set_orig_pos(maxf(0.0, size.x - inc_w), 0.0)
 
 
 func bind_sprites(img_lib: CAImageLib) -> void:
@@ -118,20 +133,17 @@ func bind_sprites(img_lib: CAImageLib) -> void:
 	var bsz := Vector2(btn_dim, btn_dim)
 	if orientation == EOrientation.VERTICAL:
 		_btn_dec.bind_sprite(img_lib, ["Etc/VScroll_BtUp", "Etc/VScroll_BtSmallUp"], Vector2.ZERO, "▲", bsz, "blue", true)
-		var inc_y: float = maxf(btn_dim, size.y - bsz.y)
+		var inc_y: float = maxf(0.0, size.y - bsz.y)
 		_btn_inc.bind_sprite(img_lib, ["Etc/VScroll_BtDown", "Etc/VScroll_BtSmallDown"], Vector2(0.0, inc_y), "▼", bsz, "blue", true)
-		if _btn_inc.has_orig_sprite:
-			_btn_inc.set_orig_pos(0.0, maxf(0.0, size.y - _btn_inc.size.y))
 		_spr_thumb = img_lib.load_sprite_candidates(["Etc/VScroll_Ball", "Etc/VScroll_SmallBall"])
 		_spr_track = img_lib.load_sprite_candidates(["NM/Scroll_Pattern", "Square/SQ_ChatScrollBg"])
 	else:
 		_btn_dec.bind_sprite(img_lib, ["Etc/HScroll_BtLeft"], Vector2.ZERO, "◀", bsz, "blue", true)
-		var inc_x: float = maxf(btn_dim, size.x - bsz.x)
+		var inc_x: float = maxf(0.0, size.x - bsz.x)
 		_btn_inc.bind_sprite(img_lib, ["Etc/HScroll_BtRight"], Vector2(inc_x, 0.0), "▶", bsz, "blue", true)
-		if _btn_inc.has_orig_sprite:
-			_btn_inc.set_orig_pos(maxf(0.0, size.x - _btn_inc.size.x), 0.0)
 		_spr_thumb = img_lib.load_sprite_candidates(["Etc/HScroll_Ball"])
 		_spr_track = img_lib.load_sprite_candidates(["NM/Scroll_Pattern"])
+	_layout_arrows()
 	queue_redraw()
 
 
