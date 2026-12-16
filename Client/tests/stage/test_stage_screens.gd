@@ -134,11 +134,13 @@ func run() -> Array[String]:
 	_check(hc_prep.get_bgm_name() == "Mp3/hiddencatch_prepare" and hc_single.get_bgm_name() == "Mp3/hiddencatch_prepare", "HiddenCatchPrepareStage uses Mp3/hiddencatch_prepare", failures)
 
 	_check(CAUISkinRegistry.get_stage_backgrounds("prepare") == ["Prepare/CAStage_1", "Prepare/CAStage"], "CAUISkinRegistry prepare bg", failures)
+	_check(CAUISkinRegistry.get_stage_backgrounds("prepare_ai_battle") == ["Prepare/CAStage_1", "Prepare/CAStage"], "CAUISkinRegistry prepare_ai_battle uses 8-slot Prepare/CAStage_1", failures)
 	_check(CAUISkinRegistry.get_stage_backgrounds("prepare_ladder") == ["Prepare/CAStageLadder_1", "Prepare/CAStageLadder"], "CAUISkinRegistry prepare_ladder bg", failures)
 	_check(CAUISkinRegistry.get_stage_backgrounds("prepare_bonus") == ["Prepare/CAStageSquare_1", "Prepare/CAStageSquare"] and CAUISkinRegistry.get_stage_backgrounds("prepare_practice") == ["Prepare/CAStageSquare_1", "Prepare/CAStageSquare"], "CAUISkinRegistry prepare_bonus/practice bg", failures)
 	_check(CAUISkinRegistry.get_stage_backgrounds("prepare_rpg") == ["RPG/CAStagePrepare"] and CAUISkinRegistry.get_stage_backgrounds("prepare_hc") == ["Prepare_HC/CAStageHiddenCatch"], "CAUISkinRegistry prepare_rpg/hc bg", failures)
 	_check(CAUISkinRegistry.get_button_candidates("prepare_ai_stage_overlay").is_empty() and CAUISkinRegistry.get_button_candidates("prepare_slot_ai_close").is_empty(), "CAUISkinRegistry removes fake overlay & slot_ai_close", failures)
 	_check(CAUISkinRegistry.get_button_candidates("prepare_char_rand") == ["Prepare/S_Selrandom"] and CAUISkinRegistry.get_button_candidates("prepare_char_lock") == ["Etc/SelCharLocked"] and CAUISkinRegistry.get_button_candidates("prepare_sf_logo") == ["Lobby/Superfighterspicon"], "CAUISkinRegistry authentic Prepare/Etc/Lobby paths", failures)
+	_check(CAUISkinRegistry.get_button_candidates("prepare_chainfo_random_sf") == ["Etc/ChaInfo_Random_SFS", "Etc/ChaInfo_Random"], "CAUISkinRegistry prepare_chainfo_random_sf uses ChaInfo_Random_SFS", failures)
 	_check(CAUISkinRegistry.get_button_candidates("prepare_practice_banner") == ["PraticePrepare/Practice_Title"] and CAUISkinRegistry.get_button_candidates("prepare_bonus_banner") == ["BonusPrepare/Practice_Title_Bonus"] and CAUISkinRegistry.get_button_candidates("prepare_heart") == ["Prepare/HeartPoint_Bt_Vote"], "CAUISkinRegistry authentic Practice/Bonus/Heart paths", failures)
 	_check(CAUISkinRegistry.get_button_candidates("prepare_slot_rpg_open") == ["RPG/RPG_PRE_Bt_Slot-Open"] and CAUISkinRegistry.get_button_candidates("prepare_slot_rpg_close") == ["RPG/RPG_PRE_Bt_Slot-Close"] and CAUISkinRegistry.get_button_candidates("prepare_rpg_img") == ["RPG/RPG_PRE_Img"], "CAUISkinRegistry authentic RPG_PRE casing", failures)
 
@@ -149,6 +151,10 @@ func run() -> Array[String]:
 	sv0.set_skin_mode("ai_battle")
 	sv5.set_skin_mode("ai_battle")
 	_check(sv0._slot_btn_skin_key(true) == "prepare_slot_open" and sv5._slot_btn_skin_key(true) == "prepare_slot_ai_open", "CASlotViewerView AI Battle uses AlBattle_Open only for slot_index >= 4", failures)
+	var tmp_img_lib := CAImageLib.new(null)
+	sv5._last_img_lib = tmp_img_lib
+	sv5.apply_slot_data({"occupied": true, "name": "AI_Bot", "bot": true, "ready": true, "master": false})
+	_check(not sv5._status_img.playing, "CASlotViewerView status strip never animates across PRE_Img frames", failures)
 	sv0.set_skin_mode("rpg")
 	_check(sv0._toggle_btn.fixed_hitbox_size == Vector2(131.0, 110.0) and sv0._slot_btn_skin_key(true) == "prepare_slot_rpg_open" and sv0._slot_btn_skin_key(false) == "prepare_slot_rpg_close", "CASlotViewerView RPG uses 131x110 hitbox and RPG_PRE_Bt_Slot-*", failures)
 	sv0.free()
@@ -156,9 +162,31 @@ func run() -> Array[String]:
 
 	var prep_view := PrepareStageView.new()
 	_check(not ("_ai_stage_overlay" in prep_view) and prep_view._bonus_banner_img != null, "PrepareStageView removes _ai_stage_overlay and adds _bonus_banner_img", failures)
-	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "map_name": "Patrit01", "slots": []})
+	_check(prep_view._char_info_candidates(1)[0] == "Etc/ChaInfo_Char01", "PrepareStageView uses Etc/ChaInfo_CharXX (not CharaXX)", failures)
+	_check(prep_view._map_preview_candidates("Patrit01")[0] == "Theme/Patrit" and prep_view._map_preview_candidates("Camp01")[0] == "Theme/Camp", "PrepareStageView strips digits for Theme/<BaseTheme> map preview", failures)
+
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "map_name": "Patrit01", "room_title": "AI Room", "slots": []})
 	_check(prep_view._use_4_team_bar and prep_view._team_btns_4[0].visible and not prep_view._team_btns_4[0].disabled and prep_view._team_btns_4[1].disabled, "PrepareStageView AI Battle shows 4-team bar with team 0 enabled & 1..3 disabled", failures)
+	_check(prep_view._slot_views[0].position == Vector2(27.0, 94.0) and prep_view._slot_views[4].position == Vector2(27.0, 239.0) and prep_view._slot_views[7].visible, "PrepareStageView AI Battle places 8 slots at y=94 & y=239", failures)
+	_check(prep_view._chat_view.position == Vector2(28.0, 396.0) and prep_view._chat_view.size == Vector2(391.0, 116.0) and prep_view._chat_scroll.position == Vector2(425.0, 393.0) and prep_view._chat_scroll.size == Vector2(19.0, 120.0), "PrepareStageView AI Battle uses 8-slot chat rect below bottom slots", failures)
 	_check(prep_view._map_max_lbl.text.begins_with("Người :") and prep_view._map_lv_lbl.text.begins_with("Cấp") and prep_view._map_diff_lbl.text == "Sao   :", "PrepareStageView renders Vietnamese Map Info labels", failures)
+	_check(prep_view._room_title_lbl.visible, "PrepareStageView Normal/AI shows room title label", failures)
+
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, "map_name": "Patrit01", "slots": []})
+	_check(prep_view._slot_views[0].position == Vector2(27.0, 94.0) and prep_view._slot_views[3].position == Vector2(345.0, 94.0) and not prep_view._slot_views[4].visible, "PrepareStageView HiddenCatch places 4 slots at y=94", failures)
+	_check(prep_view._chat_view.position == Vector2(28.0, 396.0) and prep_view._chat_scroll.position == Vector2(425.0, 393.0), "PrepareStageView HiddenCatch uses standard chat y=396", failures)
+
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE, "map_name": "Patrit01", "slots": []})
+	_check(prep_view._slot_views[0].position == Vector2(27.0, 94.0) and not prep_view._slot_views[1].visible and prep_view._chat_view.position == Vector2(28.0, 396.0), "PrepareStageView HiddenCatch Single places 1 slot at (27,94) and chat y=396", failures)
+
+	for hide_hdr_m: int in [GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_BONUS]:
+		prep_view.apply_mode_state({"mode_id": hide_hdr_m, "map_name": "Patrit01", "room_id": 119, "room_title": "Hidden Header", "slots": []})
+		_check(not prep_view._room_num_lbl.visible and not prep_view._room_title_lbl.visible, "PrepareStageView hides room num & title in Practice/Bonus mode %d" % hide_hdr_m, failures)
+
+	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_RPG, "map_name": "Patrit01", "slots": []})
+	_check(prep_view._map_preview_img.orig_pos == Vector2(477.0, 342.0) and prep_view._map_name_lbl.position == Vector2(631.0, 339.0) and prep_view._map_max_lbl.position == Vector2(635.0, 362.0) and prep_view._map_lv_lbl.position == Vector2(635.0, 381.0) and prep_view._map_diff_lbl.position == Vector2(635.0, 400.0), "PrepareStageView RPG offsets Map Preview & Info labels by (-12, -7)", failures)
+	_check(prep_view._chat_scroll.position == Vector2(425.0, 306.0) and prep_view._chat_scroll.size == Vector2(19.0, 207.0), "PrepareStageView RPG scrollbar aligned to (425, 306, 19, 207)", failures)
+
 	for hide_m: int in [GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_RPG, GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_BONUS]:
 		prep_view.apply_mode_state({"mode_id": hide_m, "map_name": "Patrit01", "slots": []})
 		_check(not prep_view._team_btns_8[0].visible and not prep_view._team_btns_4[0].visible, "PrepareStageView hides team bar for mode %d" % hide_m, failures)

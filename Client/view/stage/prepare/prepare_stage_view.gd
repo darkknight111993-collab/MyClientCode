@@ -57,12 +57,11 @@ const SLOT_POS_LADDER_3: Array[Vector2] = [
 const SLOT_POS_PRACTICE_2: Array[Vector2] = [
 	Vector2(54.0, 113.0), Vector2(318.0, 113.0),
 ]
-const SLOT_POS_SINGLE_1: Array[Vector2] = [
-	Vector2(54.0, 113.0),
+const SLOT_POS_HC_4: Array[Vector2] = [
+	Vector2(27.0, 94.0), Vector2(133.0, 94.0), Vector2(239.0, 94.0), Vector2(345.0, 94.0),
 ]
-const SLOT_POS_AI_BATTLE_8: Array[Vector2] = [
-	Vector2(27.0, 113.0), Vector2(133.0, 113.0), Vector2(239.0, 113.0), Vector2(345.0, 113.0),
-	Vector2(27.0, 239.0), Vector2(133.0, 239.0), Vector2(239.0, 239.0), Vector2(345.0, 239.0),
+const SLOT_POS_HC_1: Array[Vector2] = [
+	Vector2(27.0, 94.0),
 ]
 
 # CPrepareStage::CPrepareStage (sub_6CF82B L580236-580317): 10 character buttons (72x47) + Random (ID 3200)
@@ -353,9 +352,12 @@ func _char_button_candidates(cid: int) -> Array[String]:
 func _char_info_candidates(cid: int) -> Array[String]:
 	if cid < 0:
 		var sf: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT)
-		return CAUISkinRegistry.get_button_candidates("prepare_chainfo_random_sf" if sf else "prepare_chainfo_random")
+		var out: Array[String] = []
+		for cand: Variant in CAUISkinRegistry.get_button_candidates("prepare_chainfo_random_sf" if sf else "prepare_chainfo_random"):
+			out.append(str(cand))
+		return out
 	return [
-		"Etc/ChaInfo_Chara%02d" % cid,
+		"Etc/ChaInfo_Char%02d" % cid,
 		"Etc/ChaInfo_Random",
 	]
 
@@ -381,22 +383,52 @@ func _refresh_start_button_sprite() -> void:
 	CAUISkinRegistry.bind_button(_btn_start, img_lib, sk, "", Vector2(186.0, 56.0), "gold", true)
 
 
+func _map_preview_candidates(map_name: String) -> Array[String]:
+	var cands: Array[String] = []
+	if not map_name.is_empty():
+		var base_theme: String = map_name.strip_edges()
+		while base_theme.length() > 0 and base_theme.substr(base_theme.length() - 1, 1).is_valid_int():
+			base_theme = base_theme.substr(0, base_theme.length() - 1)
+		base_theme = base_theme.trim_suffix("_")
+		if not base_theme.is_empty():
+			var t_base: String = "Theme/%s" % base_theme
+			if not cands.has(t_base):
+				cands.append(t_base)
+			var t_cap: String = "Theme/%s" % base_theme.capitalize()
+			if not cands.has(t_cap):
+				cands.append(t_cap)
+		var tkey: String = CAOrigUI.get_map_theme_key(map_name).strip_edges()
+		if not tkey.is_empty():
+			var tk_path: String = "Theme/%s" % tkey
+			if not cands.has(tk_path):
+				cands.append(tk_path)
+		var info: Dictionary = CAOrigUI.get_map_vn_info(map_name)
+		var prev_str: String = str(info.get("preview", "")).strip_edges()
+		if not prev_str.is_empty() and not prev_str.begins_with("Map/") and not cands.has(prev_str):
+			cands.append(prev_str)
+		var t_full: String = "Theme/%s" % map_name
+		if not cands.has(t_full):
+			cands.append(t_full)
+	for rc: Variant in CAUISkinRegistry.get_button_candidates("prepare_map_random"):
+		var rc_s: String = str(rc)
+		if not cands.has(rc_s):
+			cands.append(rc_s)
+	if not cands.has("Theme/BookMarkRandom"):
+		cands.append("Theme/BookMarkRandom")
+	return cands
+
+
 func _refresh_map_preview_sprite() -> void:
-	if _map_preview_img == null or img_lib == null:
+	if _map_preview_img == null:
 		return
 	var is_rpg: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_RPG)
 	var mpos: Vector2 = Vector2(477.0, 342.0) if is_rpg else Vector2(489.0, 349.0)
-	var cands: Array[String] = []
-	if not _current_map_name.is_empty():
-		var info: Dictionary = CAOrigUI.get_map_vn_info(_current_map_name)
-		var prev_str: String = str(info.get("preview", "")).strip_edges()
-		if not prev_str.is_empty():
-			cands.append(prev_str)
-		cands.append("Map/%s" % _current_map_name)
-		cands.append("Theme/%s" % _current_map_name)
-	for rc: String in CAUISkinRegistry.get_button_candidates("prepare_map_random"):
-		cands.append(rc)
+	_map_preview_img.set_orig_pos(mpos.x, mpos.y)
+	if img_lib == null:
+		return
+	var cands: Array[String] = _map_preview_candidates(_current_map_name)
 	_map_preview_img.bind_sprite(img_lib, cands, mpos, true, Vector2(148.0, 128.0), false, false)
+	_map_preview_img.set_frame(0)
 
 
 func _resolve_bg_skin_for_mode(mode_id: int) -> String:
@@ -434,11 +466,11 @@ func _resolve_slot_positions(mode_id: int) -> Array[Vector2]:
 		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_SQUARE, GameplayEnums.EGameMode.MODE_BONUS:
 			return SLOT_POS_PRACTICE_2
 		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
-			return SLOT_POS_SINGLE_1
+			return SLOT_POS_HC_1
 		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH:
-			return SLOT_POS_MONSTER_4
+			return SLOT_POS_HC_4
 		GameplayEnums.EGameMode.MODE_AI_BATTLE:
-			return SLOT_POS_AI_BATTLE_8
+			return SLOT_POS_PVP_8
 		_:
 			return SLOT_POS_PVP_8
 
@@ -463,16 +495,16 @@ func _apply_chat_layout_for_mode(mode_id: int) -> void:
 	var scr_rect := Rect2(425.0, 393.0, 19.0, 120.0)
 	var edit_rect := Rect2(145.0, 526.0, 245.0, 16.0)
 	match mode_id:
-		GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, GameplayEnums.EGameMode.MODE_AI_BATTLE:
+		GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
 			msg_rect = Rect2(28.0, 286.0, 392.0, 229.0)
 			scr_rect = Rect2(425.0, 285.0, 19.0, 228.0)
-		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_SQUARE, GameplayEnums.EGameMode.MODE_BONUS, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
+		GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_LADDER, GameplayEnums.EGameMode.MODE_SQUARE, GameplayEnums.EGameMode.MODE_BONUS:
 			msg_rect = Rect2(28.0, 288.0, 388.0, 227.0)
 			scr_rect = Rect2(425.0, 285.0, 19.0, 228.0)
 			edit_rect = Rect2(142.0, 526.0, 248.0, 16.0)
 		GameplayEnums.EGameMode.MODE_RPG:
 			msg_rect = Rect2(28.0, 306.0, 392.0, 213.0)
-			scr_rect = Rect2(425.0, 301.0, 19.0, 212.0)
+			scr_rect = Rect2(425.0, 306.0, 19.0, 207.0)
 
 	if _chat_view != null:
 		_chat_view.position = msg_rect.position
@@ -820,13 +852,15 @@ func apply_mode_state(state: Dictionary) -> void:
 		if img_lib != null:
 			refresh_assets()
 
-	# Room Info header layout (normal vs RPG, sub_6C1B9E L570647-570852)
+	# Room Info header layout (normal vs RPG, sub_6C1B9E L570647-570852; hidden in Practice/Bonus)
+	var hide_room_header: bool = (is_practice or is_bonus)
 	if _room_num_lbl != null:
 		var has_num_spr: bool = (_room_num_res != null and _room_num_res.is_valid())
-		_room_num_lbl.visible = not has_num_spr
+		_room_num_lbl.visible = (not hide_room_header) and (not has_num_spr)
 		_room_num_lbl.set_orig_rect(29.0, 55.0 if is_rpg else 66.0, 44.0, 16.0)
 		_room_num_lbl.text = "%03d" % clampi(_room_id, 0, 999)
 	if _room_title_lbl != null:
+		_room_title_lbl.visible = not hide_room_header
 		_room_title_lbl.set_orig_rect(77.0, 55.0 if is_rpg else 66.0, 560.0 if is_rpg else 196.0, 16.0)
 		_room_title_lbl.text = _room_title
 	if _room_icon_lock != null:
@@ -884,23 +918,27 @@ func apply_mode_state(state: Dictionary) -> void:
 		tb4.enable_btn((ti4 == 0) if is_ai else true)
 	_update_team_selection_visuals()
 
-	# Map Preview & Info (sub_6D0E43)
+	# Map Preview & Info (sub_6D0E43; RPG shifts preview/labels/stars by (-12, -7))
 	var mname: String = str(state.get("map_name", "")).strip_edges()
 	var map_changed: bool = (mname != _current_map_name)
 	_current_map_name = mname
-	if map_changed:
+	if map_changed or mode_changed_flag:
 		_refresh_map_preview_sprite()
 	var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname) if not mname.is_empty() else {}
 	var max_p: int = int(state.get("max_players", minfo.get("max_players", positions.size())))
 	var map_lv: String = str(state.get("map_level", minfo.get("level", "All")))
 	_current_map_diff = clampi(int(state.get("map_difficulty", state.get("pve_difficulty", 2))), 1, 5)
 	if _map_name_lbl != null:
+		_map_name_lbl.set_orig_rect(631.0 if is_rpg else 643.0, 339.0 if is_rpg else 346.0, 128.0, 18.0)
 		_map_name_lbl.text = str(minfo.get("name_vn", mname)) if not mname.is_empty() else ""
 	if _map_max_lbl != null:
+		_map_max_lbl.set_orig_rect(635.0 if is_rpg else 647.0, 362.0 if is_rpg else 369.0, 124.0, 15.0)
 		_map_max_lbl.text = "Người : %d" % max_p if not mname.is_empty() else ""
 	if _map_lv_lbl != null:
+		_map_lv_lbl.set_orig_rect(635.0 if is_rpg else 647.0, 381.0 if is_rpg else 388.0, 124.0, 15.0)
 		_map_lv_lbl.text = "Cấp   : %s" % map_lv if not mname.is_empty() else ""
 	if _map_diff_lbl != null:
+		_map_diff_lbl.set_orig_rect(635.0 if is_rpg else 647.0, 400.0 if is_rpg else 407.0, 44.0, 15.0)
 		_map_diff_lbl.text = "Sao   :" if not mname.is_empty() else ""
 	if _btn_map != null:
 		_btn_map.enable_btn(_is_master and not is_practice)
@@ -1019,9 +1057,10 @@ func _update_team_selection_visuals() -> void:
 func _draw_fg_overlay() -> void:
 	if _fg_overlay == null:
 		return
-	# 1. Room Number digits via Etc/Room_Num (sub_6C1B9E L570680-570715: (29, 68) / RPG (29, 57))
-	if _room_num_res != null and _room_num_res.is_valid():
-		var is_rpg: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_RPG)
+	var is_rpg: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_RPG)
+	var hide_room_header: bool = (_current_mode_id == GameplayEnums.EGameMode.MODE_PRACTICE or _current_mode_id == GameplayEnums.EGameMode.MODE_BONUS)
+	# 1. Room Number digits via Etc/Room_Num (sub_6C1B9E L570680-570715: (29, 68) / RPG (29, 57), v25 = 13)
+	if not hide_room_header and _room_num_res != null and _room_num_res.is_valid():
 		var rx: float = 29.0
 		var ry: float = 57.0 if is_rpg else 68.0
 		var num_str: String = "%03d" % clampi(_room_id, 0, 999)
@@ -1032,15 +1071,17 @@ func _draw_fg_overlay() -> void:
 				var dtex: Texture2D = _room_num_res.get_frame_texture(d)
 				if dtex != null:
 					_fg_overlay.draw_texture(dtex, Vector2(rx, ry) + _room_num_res.get_frame_offset(d))
-					rx += dtex.get_width()
+					rx += 13.0
 
-	# 2. Map Difficulty stars via Prepare/PRE_Img frame 11 (sub_6D0E43 L581650+: (690 + 16*i, 405))
+	# 2. Map Difficulty stars via Prepare/PRE_Img frame 11 (sub_6D0E43 L581650+: (690 + 16*i, 405) / RPG (678 + 16*i, 398))
 	if not _current_map_name.is_empty() and _pre_img_res != null and _pre_img_res.is_valid() and _pre_img_res.get_frame_count() > 11:
 		var stex: Texture2D = _pre_img_res.get_frame_texture(11)
 		if stex != null:
 			var soff: Vector2 = _pre_img_res.get_frame_offset(11)
+			var star_x0: float = 678.0 if is_rpg else 690.0
+			var star_y: float = 398.0 if is_rpg else 405.0
 			for i: int in range(_current_map_diff):
-				_fg_overlay.draw_texture(stex, Vector2(690.0 + 16.0 * float(i), 405.0) + soff)
+				_fg_overlay.draw_texture(stex, Vector2(star_x0 + 16.0 * float(i), star_y) + soff)
 
 
 func append_chat(sender: String, body: String, kind: int = CACtrlMsgView.EMsgKind.MSG_NORMAL) -> void:

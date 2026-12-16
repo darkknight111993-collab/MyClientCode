@@ -193,7 +193,7 @@ func _bind_status_strip(frame_idx: int) -> void:
 		pos,
 		false,
 		Vector2(96.0, 18.0),
-		true,
+		false,
 		false
 	)
 	if ok:
@@ -245,12 +245,10 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 		_name_lbl.text = nick
 		_name_lbl.visible = not nick.is_empty()
 
-	# Authentic status strip (Prepare/PRE_Img frames: 0=Normal, 1=Ready, 2=Master, 3=AI/Special)
+	# Authentic status strip (Prepare/PRE_Img frames: 0=Unready, 1=Ready, 2=Master, 3=Shop)
 	var status_frame: int = 0
 	if _is_master:
 		status_frame = 2
-	elif _is_bot and (slot_skin_mode == "ai_battle" or slot_skin_mode == "practice"):
-		status_frame = 3
 	elif _is_ready:
 		status_frame = 1
 	_bind_status_strip(status_frame)
@@ -323,29 +321,6 @@ func set_empty(closed: bool = false, locked: bool = false) -> void:
 				true
 			)
 	queue_redraw()
-
-
-func _draw() -> void:
-	if not _occupied or slot_skin_mode == "rpg":
-		return
-	# Authentic team color badge inside occupied slot (sub_6CE9B8 L579590-579636):
-	# Prepare/PRE_Img frame 12 drawn at (slot_x + 12, slot_y + 94), sliced by team_idx.
-	if _pre_img_res != null and _pre_img_res.is_valid() and _pre_img_res.get_frame_count() > 12:
-		var tex12: Texture2D = _pre_img_res.get_frame_texture(12)
-		if tex12 != null:
-			var tw: float = tex12.get_width()
-			var th: float = tex12.get_height()
-			var off12: Vector2 = _pre_img_res.get_frame_offset(12)
-			var dst_pos := Vector2(12.0, 94.0) - off12
-			if tw >= 160.0:
-				# Multi-tile horizontal strip (8 teams + optional 9th AI tile, sub_6D679F L585654)
-				var num_tiles: int = 9 if (int(tw) % 9 == 0 and int(tw) % 8 != 0) else 8
-				var tile_w: float = tw / float(num_tiles)
-				var tidx: int = clampi(_team_idx, 0, num_tiles - 1)
-				var src_rect := Rect2(Vector2(float(tidx) * tile_w, 0.0), Vector2(tile_w, th))
-				draw_texture_rect_region(tex12, Rect2(dst_pos, Vector2(tile_w, th)), src_rect)
-			else:
-				draw_texture(tex12, dst_pos)
 
 
 func _gui_input(event: InputEvent) -> void:
