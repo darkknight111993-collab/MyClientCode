@@ -1127,6 +1127,8 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	_expect(int(bomb_spec.get("group", 0)) == ActiveItemMan.GRP_STAT_PASSIVE and not ActiveItemMan.is_active_usable_item(AssetEnums.EItemCode.ITEM_BOMB), "ActiveItemMan loads ITEM_BOMB with GRP_STAT_PASSIVE (not active belt)")
 	_expect(not ActiveItemMan.is_active_usable_item(AssetEnums.EItemCode.ITEM_COIN_BRONZE), "Coins are never routed into the active item belt even when item_attr.json is loaded")
 	c01_ctx.drain_sounds()
+	mc_c01.bombers[0].trap_bubble_state = -1
+	mc_c01.bombers[0].is_dead = false
 	var sh_slot: int = mc_c01.give_active_item(0, AssetEnums.EItemCode.ITEM_SHIELD, 1)
 	_expect(mc_c01.use_belt_slot(0, sh_slot) and c01_ctx.drain_sounds().has(134), "Shield emits authentic Itm_ShieldOn (134)")
 	var tsh_slot: int = mc_c01.give_active_item(0, AssetEnums.EItemCode.ITEM_TEAM_SHIELD, 1)
