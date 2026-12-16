@@ -536,37 +536,32 @@ static func is_cahero_boss(char_id: int) -> bool:
 static func get_ai_battle_tier_label(tier: int) -> String:
 	match clampi(tier, 1, 5):
 		1:
-			return "Mùa 1 (N01–N04)"
+			return "Mùa 1 Cổ Điển (N01–N04)"
 		2:
 			return "Nữ Thần Tượng (N09–N12)"
 		3:
 			return "Nam Thần Tượng (N13–N16)"
 		4:
-			return "NPC Sự Kiện (Mèo Ú / N05–N06 / Santa)"
+			return "Mùa 1 Tinh Anh (N01–N04)"
 		5:
-			return "Boss CAHero (DarkHero / WhiteAngel)"
-	return "Mùa 1 (N01–N04)"
+			return "Nữ Thần Tượng Tinh Anh (N09–N12)"
+	return "Mùa 1 Cổ Điển (N01–N04)"
 
 
-# 5-tier AI Battle preset squads grounded 100% in ca.exe:
-#   Tier 1: AI Battle Season 1 (N01, N02 Gorill, N03 KongKong, N04)
-#   Tier 2: AI Battle Season 2 — Girl Idols (N09..N12)
-#   Tier 3: AI Battle Season 3 — Boy Idols (N13..N16)
-#   Tier 4: Server Event NPCs (N17 FatStalker/Mèo Ú, N05, N06, C15 Santa)
-#   Tier 5: CAHero Special Bosses (N07 DarkHero, N08 FortuneStar, N18 FighterOfLegend, N19 WhiteAngel)
+# 5-tier AI Battle preset squads grounded 100% in selectable AI Battle NPCs (AIBattleUtil.SEASON_SELECTABLE_NPCS):
+#   Tier 1 & 4: AI Battle Season 1 Classic (N01, N02 Gorill, N03 KongKong, N04)
+#   Tier 2 & 5: AI Battle Season 2 — Girl Idols (N09..N12)
+#   Tier 3    : AI Battle Season 3 — Boy Idols (N13..N16)
+# NEVER place Event/Boss NPCs (N05..N08, N17..N19, C15 Santa) in Prepare AI opponent slots.
 static func get_ai_battle_tier_roster(tier: int) -> Array[int]:
 	var t: int = clampi(tier, 1, 5)
 	match t:
-		1:
+		1, 4:
 			return [CHAR_N01, CHAR_N02, CHAR_N03, CHAR_N04]
-		2:
+		2, 5:
 			return [CHAR_N09, CHAR_N10, CHAR_N11, CHAR_N12]
 		3:
 			return [CHAR_N13, CHAR_N14, CHAR_N15, CHAR_N16]
-		4:
-			return [CHAR_N17, CHAR_N05, CHAR_N06, CHAR_C15_EVENT]
-		5:
-			return [CHAR_N07, CHAR_N08, CHAR_N18, CHAR_N19]
 	return [CHAR_N01, CHAR_N02, CHAR_N03, CHAR_N04]
 
 
@@ -574,4 +569,7 @@ static func get_ai_battle_opponent_char_id(tier: int, enemy_index: int) -> int:
 	var roster: Array[int] = get_ai_battle_tier_roster(tier)
 	if roster.is_empty():
 		return CHAR_N01
-	return roster[posmod(enemy_index, roster.size())]
+	var cid: int = roster[posmod(enemy_index, roster.size())]
+	if not AIBattleUtil.is_selectable_ai_battle_npc(cid):
+		return CHAR_N01 + posmod(enemy_index, 4)
+	return cid

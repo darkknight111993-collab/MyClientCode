@@ -1249,6 +1249,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["name"] = ctx.player_name
 			entry["char_id"] = ctx.selected_character_id
 			entry["bot"] = false
+			entry["is_ai_npc"] = false
 			entry["level"] = p1_level
 			entry["grade"] = p1_grade
 			entry["loadout"] = ctx.get_active_cosmetic_loadout()
@@ -1258,6 +1259,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["name"] = ctx.player2_name
 			entry["char_id"] = ctx.selected_character_id_p2
 			entry["bot"] = false
+			entry["is_ai_npc"] = false
 			entry["level"] = p2_level
 			entry["grade"] = p2_grade
 			entry["loadout"] = ctx.get_p2_cosmetic_loadout()
@@ -1266,12 +1268,15 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 		elif layout == PrepareStage.LAYOUT_AI_BATTLE and slot_i >= 4:
 			var enemy_idx: int = slot_i - 4
 			var cid_ai: int = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, enemy_idx)
+			if not AIBattleUtil.is_selectable_ai_battle_npc(cid_ai):
+				cid_ai = CharacterCatalog.CHAR_N01 + (enemy_idx % 4)
 			var ai_lv: int = clampi(_ai_slot_levels[slot_i] if slot_i < _ai_slot_levels.size() else ctx.ai_battle_tier, 1, 5)
 			var name_parts: PackedStringArray = CAOrigUI.get_char_vn_name(cid_ai).split("·")
 			var short_ai: String = name_parts[name_parts.size() - 1].strip_edges().left(10) if name_parts.size() > 0 else CharacterCatalog.get_char_code(cid_ai)
 			entry["name"] = "%s (%s)" % [CharacterCatalog.get_char_code(cid_ai), short_ai]
 			entry["char_id"] = cid_ai
 			entry["bot"] = true
+			entry["is_ai_npc"] = true
 			entry["ai_level"] = ai_lv
 			entry["level"] = ai_lv * 6
 			entry["grade"] = clampi(ai_lv, 1, 8)
@@ -1284,6 +1289,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["name"] = "Bot Bia Tập"
 			entry["char_id"] = cid_p
 			entry["bot"] = true
+			entry["is_ai_npc"] = true
 			entry["badge"] = "MÁY TẬP"
 			entry["practice_level"] = p_lv
 			entry["ai_level"] = p_lv
@@ -1293,11 +1299,10 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			var cid_b: int = (ctx.selected_character_id + slot_i) % CHAR_IDS.size()
 			var bot_num: int = maxi(1, slot_i - human_count + 1)
 			var b_lv: int = clampi(4 + slot_i * 4, 1, 50)
-			var b_ai: int = clampi(_ai_slot_levels[slot_i] if slot_i < _ai_slot_levels.size() else ctx.ai_battle_tier, 1, 5)
 			entry["name"] = CAOrigUI.get_char_vn_name(cid_b)
 			entry["char_id"] = cid_b
 			entry["bot"] = true
-			entry["ai_level"] = b_ai
+			entry["is_ai_npc"] = false
 			entry["level"] = b_lv
 			entry["grade"] = clampi(int((b_lv - 1) / 10) + 1, 1, 8)
 			if layout == PrepareStage.LAYOUT_PVE_4:

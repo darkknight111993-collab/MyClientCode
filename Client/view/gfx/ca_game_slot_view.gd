@@ -17,7 +17,7 @@ extends Control
 
 const SLOT_SIZE: Vector2 = Vector2(98.0, 98.0)
 const ID_SLOT_HEIGHT: float = 20.0
-const BOMBER_SLOT_POS: Vector2i = Vector2i(29, 76) # Bottom-center (29+20, 76) = (49, 76) inside 98x98
+const BOMBER_SLOT_POS: Vector2i = Vector2i(12, 94) # Exact CGameSlot::SetPos (sub_64FFFE L480837)
 const PET_SLOT_POS: Vector2 = Vector2(-8.0, 95.0) # sub_64FFFE L480858 & sub_650998 L481365
 const SHADOW_POS: Vector2 = Vector2(57.0, 46.0) # sub_6504EC default PRE_Img frame 10 shadow
 const LEVEL_ICON_POS: Vector2 = Vector2(72.0, 60.0) # sub_64FFFE L480838 & sub_65056A L481100
@@ -25,6 +25,8 @@ const GRADE_BADGE_POS: Vector2 = Vector2(-3.0, 6.0) # CGradeIconTab::Draw sub_90
 
 var slot_mode: String = "prepare" # prepare | myinfo | shop | inventory | game
 var show_id_slot: bool = false
+var show_grade_tab: bool = true
+var is_ai_npc: bool = false
 var id_slot_position: String = "bottom" # bottom | top
 var display_name: String = ""
 var team_color: int = GameplayEnums.ETeamColor.TEAM_RED
@@ -45,6 +47,7 @@ var _front_layers: Array[Dictionary] = []
 var _has_slot00: bool = false
 
 var _back_canvas: Control = null
+var _id_deco_clip: Control = null
 var _tier2_clip: Control = null
 var _sim_bomber: GOBomberBase = null
 var _bomber_view: GOBomberView = null
@@ -67,11 +70,19 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 	id_slot_position = p_id_slot_position
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# Pass 1 (sub_65056A): Back CGOSlotDecorator canvas + optional CIDSlot IDDeco
+	# Pass 1 (sub_65056A): Back CGOSlotDecorator canvas
 	_back_canvas = Control.new()
 	_back_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back_canvas.draw.connect(_draw_back_decorators)
 	add_child(_back_canvas)
+
+	# CIDSlot IDDeco clip container (98x20, clipped strictly to slot width behind _id_slot_lbl)
+	_id_deco_clip = Control.new()
+	_id_deco_clip.clip_contents = true
+	_id_deco_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_id_deco_clip.draw.connect(_draw_id_deco_strip)
+	_id_deco_clip.visible = false
+	add_child(_id_deco_clip)
 
 	# Pass 2 (sub_650712): Clipped 98x98 Tier-2 container hosting real GOBomberView (+ fallback CAAvatarRenderer)
 	_tier2_clip = Control.new()
@@ -81,6 +92,7 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 
 	_sim_bomber = GOBomber.new()
 	_bomber_view = GOBomberView.new()
+	_bomber_view.scale = Vector2.ONE
 	_bomber_view.visible = false
 	_tier2_clip.add_child(_bomber_view)
 
@@ -114,14 +126,17 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 
 func _sync_slot_geometry() -> void:
 	var total_sz: Vector2 = SLOT_SIZE
+	var id_clip_pos: Vector2 = Vector2(0.0, SLOT_SIZE.y)
 	if show_id_slot:
 		total_sz = Vector2(SLOT_SIZE.x, SLOT_SIZE.y + ID_SLOT_HEIGHT)
 		if id_slot_position == "top":
 			_slot_rect = Rect2(Vector2(0.0, ID_SLOT_HEIGHT), SLOT_SIZE)
+			id_clip_pos = Vector2.ZERO
 			if _id_slot_lbl != null:
 				_id_slot_lbl.set_orig_rect(2.0, 2.0, SLOT_SIZE.x - 4.0, 16.0)
 		else:
 			_slot_rect = Rect2(Vector2.ZERO, SLOT_SIZE)
+			id_clip_pos = Vector2(0.0, SLOT_SIZE.y)
 			if _id_slot_lbl != null:
 				_id_slot_lbl.set_orig_rect(2.0, SLOT_SIZE.y + 1.0, SLOT_SIZE.x - 4.0, 16.0)
 	else:
@@ -132,6 +147,11 @@ func _sync_slot_geometry() -> void:
 	if _back_canvas != null:
 		_back_canvas.position = Vector2.ZERO
 		_back_canvas.size = total_sz
+	if _id_deco_clip != null:
+		_id_deco_clip.position = id_clip_pos
+		_id_deco_clip.custom_minimum_size = Vector2(SLOT_SIZE.x, ID_SLOT_HEIGHT)
+		_id_deco_clip.size = Vector2(SLOT_SIZE.x, ID_SLOT_HEIGHT)
+		_id_deco_clip.visible = show_id_slot and _id_deco_res != null and _id_deco_res.is_valid()
 	if _tier2_clip != null:
 		_tier2_clip.position = _slot_rect.position
 		_tier2_clip.custom_minimum_size = SLOT_SIZE
@@ -205,7 +225,8 @@ func bind_slot(
 	p_slot_mode: String = "",
 	p_team_color: int = -1,
 	p_player_level: int = -1,
-	p_player_grade: int = -1
+	p_player_grade: int = -1,
+	p_is_ai_npc: bool = false
 ) -> void:
 	if not p_slot_mode.is_empty():
 		slot_mode = p_slot_mode
@@ -217,6 +238,7 @@ func bind_slot(
 		player_grade = p_player_grade
 	elif p_player_level >= 1:
 		player_grade = clampi(int((player_level - 1) / 10) + 1, 1, 8)
+	is_ai_npc = p_is_ai_npc
 	display_name = p_display_name
 	cosmetic_loadout = p_loadout.duplicate(true)
 	_apply_binding(p_img_lib, p_sim_avatar, p_char_id)
@@ -229,7 +251,8 @@ func bind_context(
 	p_loadout: Dictionary = {},
 	p_team_color: int = -1,
 	p_player_level: int = -1,
-	p_player_grade: int = -1
+	p_player_grade: int = -1,
+	p_is_ai_npc: bool = false
 ) -> void:
 	if p_team_color >= 0:
 		team_color = p_team_color
@@ -239,6 +262,7 @@ func bind_context(
 		player_grade = p_player_grade
 	elif p_player_level >= 1:
 		player_grade = clampi(int((player_level - 1) / 10) + 1, 1, 8)
+	is_ai_npc = p_is_ai_npc
 	cosmetic_loadout = p_loadout.duplicate(true)
 	_apply_binding(p_img_lib, p_sim_avatar, p_char_id)
 
@@ -411,6 +435,7 @@ func _rebuild_all_tiers() -> void:
 				bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + dir_val)
 
 		_bomber_view.bind_bomber(bomber, db)
+		_bomber_view.scale = Vector2.ONE
 		_bomber_view.sync_from_sim(0)
 		_bomber_view.z_index = 0
 		_bomber_view.visible = true
@@ -462,12 +487,12 @@ func _rebuild_all_tiers() -> void:
 	var deco4_res: CAImageResource = _resolve_slot_deco_res(slot_decos.get(4, null), face_key)
 	if deco4_res != null and deco4_res.is_valid():
 		_back_layers.append(_make_deco_layer("slot_deco_4", deco4_res, "slot_native"))
-	elif char_id >= 0:
+	elif char_id >= 0 and not is_ai_npc:
 		var pre_res: CAImageResource = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates("prepare_img"))
 		if pre_res != null and pre_res.is_valid() and pre_res.get_frame_count() > 10:
 			_back_layers.append(_make_deco_layer("pre_shadow", pre_res, "pre_shadow", 10, false))
 
-	if char_id >= 0:
+	if char_id >= 0 and not is_ai_npc:
 		var lv_res: CAImageResource = img_lib.load_sprite_candidates(["Level/Rotate000"])
 		if lv_res != null and lv_res.is_valid():
 			var lv_fcount: int = maxi(1, lv_res.get_frame_count())
@@ -502,8 +527,8 @@ func _rebuild_all_tiers() -> void:
 	if em_res != null and em_res.is_valid():
 		_front_layers.append(_make_deco_layer("emote", em_res, "center_slot"))
 
-	# CGradeIconTab (sub_9049A5 / sub_904DEA): ALWAYS active for occupied slots (default LadderDeco_A000 + GradeDeco_S001_XX)
-	if char_id >= 0:
+	# CGradeIconTab (sub_9049A5 / sub_904DEA): active ONLY for real player slots (AI NPCs have no grade/ladder flag)
+	if char_id >= 0 and show_grade_tab and not is_ai_npc:
 		var flag_cands: Array[String] = []
 		var fl_spec: Dictionary = cosmetic_loadout.get("flag", {}) as Dictionary
 		if not fl_spec.is_empty():
@@ -558,6 +583,8 @@ func _rebuild_all_tiers() -> void:
 	# CIDSlot (sub_651BA7): IDDeco stored separately and drawn ONLY when show_id_slot = true
 	var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
 	_id_deco_res = _load_cosmetic_res(id_spec, face_key)
+	if _id_deco_clip != null:
+		_id_deco_clip.visible = show_id_slot and _id_deco_res != null and _id_deco_res.is_valid()
 
 	_queue_decorator_redraws()
 
@@ -565,6 +592,8 @@ func _rebuild_all_tiers() -> void:
 func _queue_decorator_redraws() -> void:
 	if _back_canvas != null:
 		_back_canvas.queue_redraw()
+	if _id_deco_clip != null:
+		_id_deco_clip.queue_redraw()
 	if _front_canvas != null:
 		_front_canvas.queue_redraw()
 
@@ -605,6 +634,7 @@ func _process(delta: float) -> void:
 				_sync_pet_sprite_frame()
 
 	var redraw_back: bool = _step_deco_layers(_back_layers, delta)
+	var redraw_id: bool = false
 	if show_id_slot and _id_deco_res != null and _id_deco_res.is_valid():
 		var id_fcount: int = _id_deco_res.get_frame_count()
 		if id_fcount > 1:
@@ -616,12 +646,14 @@ func _process(delta: float) -> void:
 				_id_deco_accum -= id_delay
 				cur_idf = (cur_idf + 1) % id_fcount
 				id_delay = maxf(0.02, _id_deco_res.get_frame_delay_sec(cur_idf))
-				redraw_back = true
+				redraw_id = true
 				id_guard += 1
 			_id_deco_frame_idx = cur_idf
 
 	if redraw_back and _back_canvas != null:
 		_back_canvas.queue_redraw()
+	if redraw_id and _id_deco_clip != null:
+		_id_deco_clip.queue_redraw()
 	if _step_deco_layers(_front_layers, delta) and _front_canvas != null:
 		_front_canvas.queue_redraw()
 
@@ -657,13 +689,17 @@ func _step_deco_layers(layers: Array[Dictionary], delta: float) -> bool:
 
 func _draw_back_decorators() -> void:
 	_draw_deco_pass(_back_canvas, _back_layers)
-	# CIDSlot (sub_651BA7): IDDeco drawn 1:1 behind _id_slot_lbl ONLY when show_id_slot = true
-	if show_id_slot and _back_canvas != null and _id_deco_res != null and _id_deco_res.is_valid():
+
+
+func _draw_id_deco_strip() -> void:
+	# CIDSlot (sub_651BA7): IDDeco drawn 1:1 clipped to 98px CIDSlot width behind _id_slot_lbl
+	if show_id_slot and _id_deco_clip != null and _id_deco_res != null and _id_deco_res.is_valid():
 		var id_tex: Texture2D = _id_deco_res.get_frame_texture_wrapped(_id_deco_frame_idx)
 		if id_tex != null:
-			var id_origin: Vector2 = Vector2(2.0, 2.0) if id_slot_position == "top" else Vector2(2.0, SLOT_SIZE.y + 1.0)
-			var id_off: Vector2 = _id_deco_res.get_frame_offset_wrapped(_id_deco_frame_idx)
-			_back_canvas.draw_texture_rect(id_tex, Rect2(id_origin + id_off, id_tex.get_size()), false)
+			var tsz: Vector2 = id_tex.get_size()
+			var dx: float = roundf((_id_deco_clip.size.x - tsz.x) * 0.5)
+			var dy: float = roundf((_id_deco_clip.size.y - tsz.y) * 0.5)
+			_id_deco_clip.draw_texture_rect(id_tex, Rect2(Vector2(dx, dy), tsz), false)
 
 
 func _draw_front_decorators() -> void:

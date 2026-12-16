@@ -225,8 +225,9 @@ func run() -> Array[String]:
 	_check(int((vip_ld.get("pet", {}) as Dictionary).get("item_id", 0)) == 4001 and int(vip_ld.get("pet_id", 0)) == 4001, "CosmeticRegistry._apply_spec_to_loadout populates pet spec dict", failures)
 
 	gs_std.bind_slot(slot_lib, null, 1, vip_ld, "BazziPro", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE, 45)
-	_check(gs_std._bomber_view.visible and not gs_std._avatar_renderer.visible and gs_std._bomber_view.z_index == 0, "CAGameSlotView activates GOBomberView at z_index=0 when CatalogDB is bound", failures)
-	_check(gs_std._sim_bomber.pos_x == 29 and gs_std._sim_bomber.pos_y == 76 and (gs_std._sim_bomber as GOBomber).team_color == GameplayEnums.ETeamColor.TEAM_BLUE and gs_std.player_level == 45, "CAGameSlotView anchors GOBomber at (29,76) with forwarded team_color and player_level", failures)
+	_check(gs_std._bomber_view.visible and not gs_std._avatar_renderer.visible and gs_std._bomber_view.z_index == 0 and gs_std._bomber_view.scale == Vector2.ONE, "CAGameSlotView activates GOBomberView at z_index=0 and 1:1 scale when CatalogDB is bound", failures)
+	_check(CAGameSlotView.BOMBER_SLOT_POS == Vector2i(12, 94) and gs_std._sim_bomber.pos_x == 12 and gs_std._sim_bomber.pos_y == 94 and (gs_std._sim_bomber as GOBomber).team_color == GameplayEnums.ETeamColor.TEAM_BLUE and gs_std.player_level == 45, "CAGameSlotView anchors GOBomber at C++ (12,94) with forwarded team_color and player_level", failures)
+	_check(gs_id._id_deco_clip.clip_contents and gs_id._id_deco_clip.size.x == 98.0, "CAGameSlotView clips CIDSlot IDDeco strictly to 98px width", failures)
 
 	var acc_json_path: String = "res://data/mock_accounts.json"
 	if FileAccess.file_exists(acc_json_path):
@@ -313,20 +314,38 @@ func run() -> Array[String]:
 		f00.append(str(fl00.get("tag", "")))
 	_check(gs_std._has_slot00 and b00.has("slot_deco_0") and not b00.has("slot_deco_1") and b00.has("slot_deco_4") and not f00.has("slot_deco_6"), "CAGameSlotView Slot00 overrides Slot01..03 and Slot05..08 while keeping Slot04", failures)
 
-	# 4) AI Battle & Practice AIBattle_Lev_Flag + LevelUp/Down + flag click cycling 1..5
+	# 4) AI Battle & Practice AIBattle_Lev_Flag + LevelUp/Down + flag click cycling 1..5 + is_ai_npc hides Grade/Level/PRE_Img + top slots never show AI flag
+	for tier_idx: int in range(1, 6):
+		var tier_roster: Array[int] = CharacterCatalog.get_ai_battle_tier_roster(tier_idx)
+		_check(tier_roster.size() == 4, "CharacterCatalog AI Battle tier %d returns 4 NPCs" % tier_idx, failures)
+		for t_cid: int in tier_roster:
+			_check(AIBattleUtil.is_selectable_ai_battle_npc(t_cid), "AI Battle tier %d NPC %d is strictly selectable (never Event/Boss)" % [tier_idx, t_cid], failures)
+	_check(CharacterCatalog.get_ai_battle_tier_roster(4) == [CharacterCatalog.CHAR_N01, CharacterCatalog.CHAR_N02, CharacterCatalog.CHAR_N03, CharacterCatalog.CHAR_N04], "AI Battle tier 4 uses Classic N01..N04 instead of Event/Boss NPCs", failures)
+
 	for ai_m: int in [GameplayEnums.EGameMode.MODE_AI_BATTLE, GameplayEnums.EGameMode.MODE_PRACTICE]:
 		var bot_sidx: int = 4 if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE else 1
 		var slots_cfg: Array = []
 		for si: int in range(bot_sidx + 1):
 			if si == 0:
-				slots_cfg.append({"occupied": true, "master": true, "name": "Host", "char_id": 0, "bot": false})
+				slots_cfg.append({"occupied": true, "master": true, "name": "Host", "char_id": 0, "bot": false, "is_ai_npc": false, "loadout": {"id_deco": "IDDeco/IDDeco_C001"}})
+			elif si == 1 and ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
+				slots_cfg.append({"occupied": true, "master": false, "name": "RedAlly", "char_id": 2, "bot": true, "is_ai_npc": false})
 			elif si == bot_sidx:
-				slots_cfg.append({"occupied": true, "master": false, "name": "AI Bot", "char_id": 2, "bot": true, "ai_level": 4})
+				slots_cfg.append({"occupied": true, "master": false, "name": "AI Bot", "char_id": 20, "bot": true, "is_ai_npc": true, "ai_level": 4})
 			else:
 				slots_cfg.append({"occupied": false})
 		prep_view.apply_mode_state({"mode_id": ai_m, "map_name": "Patrit01", "slots": slots_cfg})
 		var sv_ai: CASlotViewerView = prep_view.get_slot_view(bot_sidx)
+		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
 		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and sv_ai._ai_lv_lbl.text == "4", "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down on bot slot in mode %d" % ai_m, failures)
+		_check(sv_ai._ai_lv_lbl.position == Vector2(70.0, 54.0) and sv_ai._ai_lv_lbl.size == Vector2(19.0, 18.0), "CASlotViewerView centers AI level number in (70,54,19,18) dark box below LEVEL", failures)
+		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Level/Rotate000, and CGradeIconTab flag+grade", failures)
+		if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
+			var sv_ally: CASlotViewerView = prep_view.get_slot_view(1)
+			sv_ally.apply_slot_data(slots_cfg[1] as Dictionary, mock_slot_lib)
+			_check(not sv_ally._ai_flag_ctrl.visible and not sv_ally._btn_lv_up.visible and not sv_ally._btn_lv_down.visible and not sv_ally._game_slot.is_ai_npc, "AI Battle top slots 0..3 never show AIBattle_Lev_Flag or AI Up/Down arrows", failures)
+		var sv_host: CASlotViewerView = prep_view.get_slot_view(0)
+		_check(sv_host._id_deco_clip.clip_contents and sv_host._id_deco_clip.size.x == 98.0, "CASlotViewerView clips IDDeco strictly to 98px nickname strip", failures)
 		var click_ev := InputEventMouseButton.new()
 		click_ev.button_index = MOUSE_BUTTON_LEFT
 		click_ev.pressed = true
