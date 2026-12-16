@@ -225,22 +225,24 @@ func run() -> Array[String]:
 			"Character/C08": {"name_vn": "Thiên Sứ", "banner_sprite": "Etc/ChaInfo_Char08"},
 		},
 		"prepare_char_slots": [
-			{"slot": 0, "char_id": 0, "code": "C00", "button_sprite": "Shop/S_SelChara00", "banner_sprite": "Etc/ChaInfo_Char00"},
-			{"slot": 1, "char_id": 1, "code": "C01", "button_sprite": "Shop/S_SelChara01", "banner_sprite": "Etc/ChaInfo_Char01"},
-			{"slot": 2, "char_id": 3, "code": "C03", "button_sprite": "Shop/S_SelChara03", "banner_sprite": "Etc/ChaInfo_Char02"},
-			{"slot": 3, "char_id": 5, "code": "C05", "button_sprite": "Shop/S_SelChara05", "banner_sprite": "Etc/ChaInfo_Char03"},
-			{"slot": 4, "char_id": 4, "code": "C04", "button_sprite": "Shop/S_SelChara04", "banner_sprite": "Etc/ChaInfo_Char04"},
-			{"slot": 5, "char_id": 6, "code": "C06", "button_sprite": "Shop/S_SelChara06", "banner_sprite": "Etc/ChaInfo_Char05"},
-			{"slot": 6, "char_id": 2, "code": "C02", "button_sprite": "Shop/S_SelChara02", "banner_sprite": "Etc/ChaInfo_Char06"},
-			{"slot": 7, "char_id": 7, "code": "C07", "button_sprite": "Shop/S_SelChara07", "banner_sprite": "Etc/ChaInfo_Char07"},
-			{"slot": 8, "char_id": 8, "code": "C08", "button_sprite": "Shop/S_SelChara14", "banner_sprite": "Etc/ChaInfo_Char08"},
-			{"slot": 9, "char_id": 9, "code": "C09", "button_sprite": "Shop/S_SelChara15", "banner_sprite": "Etc/ChaInfo_Char09"},
-			{"slot": 10, "char_id": -1, "code": "Random", "button_sprite": "Prepare/S_Selrandom", "banner_sprite": "Etc/ChaInfo_Random"},
+			{"slot": 0, "char": "Character/C00", "button_sprite": "Shop/S_SelChara00", "banner_sprite": "Etc/ChaInfo_Char00"},
+			{"slot": 1, "char": "Character/C01", "button_sprite": "Shop/S_SelChara01", "banner_sprite": "Etc/ChaInfo_Char01"},
+			{"slot": 2, "char": "Character/C03", "button_sprite": "Shop/S_SelChara03", "banner_sprite": "Etc/ChaInfo_Char02"},
+			{"slot": 3, "char": "Character/C05", "button_sprite": "Shop/S_SelChara05", "banner_sprite": "Etc/ChaInfo_Char03"},
+			{"slot": 4, "char": "Character/C04", "button_sprite": "Shop/S_SelChara04", "banner_sprite": "Etc/ChaInfo_Char04"},
+			{"slot": 5, "char": "Character/C06", "button_sprite": "Shop/S_SelChara06", "banner_sprite": "Etc/ChaInfo_Char05"},
+			{"slot": 6, "char": "Character/C02", "button_sprite": "Shop/S_SelChara02", "banner_sprite": "Etc/ChaInfo_Char06"},
+			{"slot": 7, "char": "Character/C07", "button_sprite": "Shop/S_SelChara07", "banner_sprite": "Etc/ChaInfo_Char07"},
+			{"slot": 8, "char": "Character/C08", "button_sprite": "Shop/S_SelChara14", "banner_sprite": "Etc/ChaInfo_Char08"},
+			{"slot": 9, "char": "Character/C09", "button_sprite": "Shop/S_SelChara15", "banner_sprite": "Etc/ChaInfo_Char09"},
+			{"slot": 10, "char": "Random", "button_sprite": "Prepare/S_Selrandom", "banner_sprite": "Etc/ChaInfo_Random"},
 		],
 	}, [
 		{"map": "Camp01", "theme": "Camp", "spawns": 4, "w1_teams": 2, "w2_teamsize": 2, "name_vi": "Doanh trại 01", "category_vi": "Đấu đội", "sub_category_vi": "Doanh trại"},
 		{"map": "Patrit01", "theme": "Patrit", "spawns": 8, "w1_teams": 8, "w2_teamsize": 1, "name_vi": "Cướp biển 01", "category_vi": "Thường", "sub_category_vi": "Cướp biển"},
 	])
+	var loc_slots: Array[Dictionary] = CAOrigUI.get_prepare_char_slots()
+	_check(int(loc_slots[0].get("char_id", -1)) == 0 and int(loc_slots[6].get("char_id", -1)) == 2 and prep_view._char_info_candidates(-1)[0] == "Etc/ChaInfo_Random" and prep_view._char_info_candidates(2)[0] == "Etc/ChaInfo_Char06", "CAOrigUI parses prepare_char_slots \"char\" key cleanly", failures)
 
 	var camp_info: Dictionary = CAOrigUI.get_map_vn_info("Camp01")
 	_check(int(camp_info.get("max_players", 0)) == 4 and int(camp_info.get("w1_teams", 0)) == 2 and int(camp_info.get("w2_teamsize", 0)) == 2, "CAOrigUI reads spawns/w1_teams/w2_teamsize from maps_vi.json", failures)

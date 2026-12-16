@@ -157,7 +157,7 @@ static func _get_locale_char_dict(char_id: int) -> Dictionary:
 
 static func _normalize_prepare_slot_entry(raw: Dictionary, fallback_slot: int) -> Dictionary:
 	var slot_idx: int = int(raw.get("slot", raw.get("index", fallback_slot)))
-	var raw_code: String = str(raw.get("code", raw.get("character", raw.get("id_code", "")))).strip_edges()
+	var raw_code: String = str(raw.get("char", raw.get("code", raw.get("character", raw.get("id_code", ""))))).strip_edges()
 	var clean_code: String = raw_code.trim_prefix("Character/")
 	var cid: int = -1
 	if raw.has("char_id"):
