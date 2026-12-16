@@ -116,4 +116,5 @@ func _sync_item_shadow(item_o: GOItem, bob_y: int) -> void:
 			_item_shadow_sprite.offset = svis.get("offset", Vector2.ZERO) as Vector2
 		else:
 			_item_shadow_sprite.texture = null
+	_item_shadow_sprite.modulate.a = 0.5
 	_item_shadow_sprite.visible = (_item_shadow_sprite.texture != null)

@@ -455,7 +455,7 @@ func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:
 		else:
 			_shadow_sprite.texture = null
 	_shadow_sprite.position = Vector2(0.0, float(jump_z))
-	_shadow_sprite.modulate.a = float(rs.get("shadow_alpha", 1.0))
+	_shadow_sprite.modulate.a = float(rs.get("shadow_alpha", 1.0)) * 0.5
 	_shadow_sprite.visible = (_shadow_sprite.texture != null)
 
 
