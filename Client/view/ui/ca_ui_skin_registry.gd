@@ -107,6 +107,7 @@ const BUTTON_SKINS: Dictionary = {
 	"prepare_chainfo_random_sf": ["Etc/ChaInfo_Random_SFS", "Etc/ChaInfo_Random"],
 	"prepare_practice_level_up": ["PraticePrepare/Lev_Bt-Up"],
 	"prepare_practice_level_down": ["PraticePrepare/Lev_Bt-Down"],
+	"prepare_ai_lev_flag": ["Prepare/AIBattle_Lev_Flag"],
 	"prepare_practice_banner": ["PraticePrepare/Practice_Title"],
 	"prepare_bonus_banner": ["BonusPrepare/Practice_Title_Bonus"],
 	"prepare_hc_level": ["Prepare/HC_PreLevel"],

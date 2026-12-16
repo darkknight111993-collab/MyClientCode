@@ -821,6 +821,7 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 		"effect": {},
 		"slot_bg": {},
 		"frame": {},
+		"grade_deco": {},
 		"id_deco": {},
 		"flag": {},
 		"motion_blur": {},
@@ -870,6 +871,7 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 		"effect": {},
 		"slot_bg": {},
 		"frame": {},
+		"grade_deco": {},
 		"id_deco": {},
 		"flag": {},
 		"motion_blur": {},
@@ -901,12 +903,26 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 	return out
 
 
+static func _extract_slot_deco_index(tpl: String, default_idx: int = -1) -> int:
+	var clean: String = tpl.replace("\\", "/").strip_edges().to_lower()
+	var pos: int = clean.find("slot")
+	while pos >= 0:
+		var rest: String = clean.substr(pos + 4)
+		if rest.length() >= 2 and rest.substr(0, 2).is_valid_int():
+			var idx: int = int(rest.substr(0, 2))
+			if idx >= 0 and idx <= 8:
+				return idx
+		pos = clean.find("slot", pos + 4)
+	return default_idx
+
+
 static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) -> void:
 	var spec: Dictionary = get_spec(item_id)
 	if spec.is_empty():
 		return
 	spec["resolved_template"] = resolve_template_for_char(spec, char_id)
 	var kind: String = str(spec.get("kind", ""))
+	var tpl_str: String = str(spec.get("resolved_template", spec.get("template", "")))
 	match kind:
 		KIND_AVATAR_HEAD:
 			out["head"] = spec
@@ -920,8 +936,18 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["effect"] = spec
 		KIND_SLOT_BG:
 			out["slot_bg"] = spec
+			var bg_slot_idx: int = _extract_slot_deco_index(tpl_str, 1)
+			if bg_slot_idx >= 0 and bg_slot_idx <= 8:
+				out["slot_deco_%d" % bg_slot_idx] = spec
 		KIND_FRAME:
 			out["frame"] = spec
+			var fr_low: String = tpl_str.replace("\\", "/").strip_edges().to_lower()
+			if fr_low.begins_with("slot/") or fr_low.begins_with("emote/slot/"):
+				var fr_slot_idx: int = _extract_slot_deco_index(tpl_str, 6)
+				if fr_slot_idx >= 0 and fr_slot_idx <= 8:
+					out["slot_deco_%d" % fr_slot_idx] = spec
+			else:
+				out["grade_deco"] = spec
 		KIND_ID_DECO:
 			out["id_deco"] = spec
 		KIND_FLAG:

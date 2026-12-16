@@ -189,6 +189,7 @@ var _server_defs: Array[Dictionary] = [
 # Prepare Room state (rendered by authentic C-layout PrepareStageView)
 var _prepare_char_edit_slot: int = 0
 var _practice_bot_levels: Array[int] = [1, 1, 1, 1, 1, 1, 1, 1]
+var _ai_slot_levels: Array[int] = [2, 2, 2, 2, 2, 2, 2, 2]
 
 # Hidden Catch controls (legacy compatibility + HiddenCatchStageView)
 var _hc_status_label: Label = null
@@ -758,6 +759,8 @@ func _build_prepare_screen() -> void:
 	_prepare_view.ai_tier_selected.connect(func(tier: int) -> void:
 		if ctx != null:
 			ctx.ai_battle_tier = clampi(tier, 1, 5)
+			for i_lv: int in range(_ai_slot_levels.size()):
+				_ai_slot_levels[i_lv] = ctx.ai_battle_tier
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
@@ -768,8 +771,11 @@ func _build_prepare_screen() -> void:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
 	_prepare_view.practice_level_changed.connect(func(slot_idx: int, delta: int) -> void:
-		if slot_idx >= 0 and slot_idx < _practice_bot_levels.size():
-			_practice_bot_levels[slot_idx] = clampi(_practice_bot_levels[slot_idx] + delta, 1, 7)
+		if ctx != null and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE:
+			if slot_idx >= 0 and slot_idx < _ai_slot_levels.size():
+				_ai_slot_levels[slot_idx] = clampi(_ai_slot_levels[slot_idx] + delta, 1, 5)
+		elif slot_idx >= 0 and slot_idx < _practice_bot_levels.size():
+			_practice_bot_levels[slot_idx] = clampi(_practice_bot_levels[slot_idx] + delta, 1, 5)
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
@@ -1214,6 +1220,10 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 
 	# Build slot entries for PrepareStageView / CASlotViewerView
 	var slot_entries: Array[Dictionary] = []
+	var p1_level: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
+	var p1_grade: int = clampi(int((maxi(p1_level, 1) - 1) / 10) + 1, 1, 8)
+	var p2_level: int = maxi(1, p1_level - 3)
+	var p2_grade: int = clampi(int((p2_level - 1) / 10) + 1, 1, 8)
 	var hc_single: bool = (ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE)
 	for slot_i: int in range(8):
 		var sd: Dictionary = stage.slots[slot_i]
@@ -1239,6 +1249,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["name"] = ctx.player_name
 			entry["char_id"] = ctx.selected_character_id
 			entry["bot"] = false
+			entry["level"] = p1_level
+			entry["grade"] = p1_grade
 			entry["loadout"] = ctx.get_active_cosmetic_loadout()
 			entry["badge"] = "★ CHỦ (%s)" % str(td["short"])
 			entry["state_text"] = "★ P1 SẴN SÀNG" if is_2p else "★ SẴN SÀNG"
@@ -1246,34 +1258,48 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["name"] = ctx.player2_name
 			entry["char_id"] = ctx.selected_character_id_p2
 			entry["bot"] = false
+			entry["level"] = p2_level
+			entry["grade"] = p2_grade
 			entry["loadout"] = ctx.get_p2_cosmetic_loadout()
 			entry["badge"] = "P2 • %s ↻" % str(td["short"]) if layout == PrepareStage.LAYOUT_PVP_8 else "NGƯỜI CHƠI 2"
 			entry["state_text"] = "★ P2 SẴN SÀNG"
 		elif layout == PrepareStage.LAYOUT_AI_BATTLE and slot_i >= 4:
 			var enemy_idx: int = slot_i - 4
 			var cid_ai: int = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, enemy_idx)
+			var ai_lv: int = clampi(_ai_slot_levels[slot_i] if slot_i < _ai_slot_levels.size() else ctx.ai_battle_tier, 1, 5)
 			var name_parts: PackedStringArray = CAOrigUI.get_char_vn_name(cid_ai).split("·")
 			var short_ai: String = name_parts[name_parts.size() - 1].strip_edges().left(10) if name_parts.size() > 0 else CharacterCatalog.get_char_code(cid_ai)
 			entry["name"] = "%s (%s)" % [CharacterCatalog.get_char_code(cid_ai), short_ai]
 			entry["char_id"] = cid_ai
 			entry["bot"] = true
-			entry["badge"] = "AI ĐỊCH Lv.%d" % ctx.ai_battle_tier
+			entry["ai_level"] = ai_lv
+			entry["level"] = ai_lv * 6
+			entry["grade"] = clampi(ai_lv, 1, 8)
+			entry["badge"] = "AI ĐỊCH Lv.%d" % ai_lv
 			entry["state_text"] = "ĐỘI TRƯỞNG AI" if enemy_idx == 0 else "MÁY AI #%d" % (enemy_idx + 1)
 			entry["can_toggle"] = (enemy_idx > 0)
 		elif layout == PrepareStage.LAYOUT_PRACTICE:
 			var cid_p: int = (ctx.selected_character_id + 1) % CHAR_IDS.size()
-			var p_lv: int = _practice_bot_levels[slot_i] if slot_i < _practice_bot_levels.size() else 1
+			var p_lv: int = clampi(_practice_bot_levels[slot_i] if slot_i < _practice_bot_levels.size() else 1, 1, 5)
 			entry["name"] = "Bot Bia Tập"
 			entry["char_id"] = cid_p
 			entry["bot"] = true
 			entry["badge"] = "MÁY TẬP"
 			entry["practice_level"] = p_lv
+			entry["ai_level"] = p_lv
+			entry["level"] = p_lv * 5
+			entry["grade"] = clampi(p_lv, 1, 8)
 		else:
 			var cid_b: int = (ctx.selected_character_id + slot_i) % CHAR_IDS.size()
 			var bot_num: int = maxi(1, slot_i - human_count + 1)
+			var b_lv: int = clampi(4 + slot_i * 4, 1, 50)
+			var b_ai: int = clampi(_ai_slot_levels[slot_i] if slot_i < _ai_slot_levels.size() else ctx.ai_battle_tier, 1, 5)
 			entry["name"] = CAOrigUI.get_char_vn_name(cid_b)
 			entry["char_id"] = cid_b
 			entry["bot"] = true
+			entry["ai_level"] = b_ai
+			entry["level"] = b_lv
+			entry["grade"] = clampi(int((b_lv - 1) / 10) + 1, 1, 8)
 			if layout == PrepareStage.LAYOUT_PVE_4:
 				entry["badge"] = "ĐỒNG ĐỘI #%d" % bot_num
 			elif layout == PrepareStage.LAYOUT_AI_BATTLE:

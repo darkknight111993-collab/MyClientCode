@@ -201,14 +201,14 @@ func run() -> Array[String]:
 		_check(prep_view._chat_scroll._btn_inc.orig_pos.y <= 120.0 - sb_inc_h + 1.0, "PrepareStageView repositions _chat_scroll down arrow inside 120px bounds in mode %d" % short_m, failures)
 		_check(prep_view._chat_view.custom_minimum_size == Vector2(391.0, 116.0) and prep_view._chat_view.size == Vector2(391.0, 116.0), "PrepareStageView shrinks _chat_view to 116px in mode %d" % short_m, failures)
 
-	# Verify unified CAGameSlotView (98x98, 3-tier CGameSlot order, GOBomberView Tier-2, CASlotViewerView integration)
+	# Verify unified CAGameSlotView (98x98, 4-pass CGameSlot order, GOBomberView Tier-2, Pass-3 unclipped CGOPet, CGradeIconTab, CASlotViewerView)
 	var gs_std := CAGameSlotView.new("prepare", false)
 	var gs_id := CAGameSlotView.new("myinfo", true, "bottom")
 	_check(CAGameSlotView.SLOT_SIZE == Vector2(98.0, 98.0) and gs_std.size == Vector2(98.0, 98.0) and gs_id.size == Vector2(98.0, 118.0), "CAGameSlotView standard 98x98 and +20px CIDSlot dimensions", failures)
-	_check(gs_std._back_canvas.get_index() < gs_std._tier2_clip.get_index() and gs_std._tier2_clip.get_index() < gs_std._front_canvas.get_index(), "CAGameSlotView enforces 3-tier CGameSlot draw order (back -> tier2_clip -> front)", failures)
+	_check(gs_std._back_canvas.get_index() < gs_std._tier2_clip.get_index() and gs_std._tier2_clip.get_index() < gs_std._pet_sprite.get_index() and gs_std._pet_sprite.get_index() < gs_std._front_canvas.get_index(), "CAGameSlotView enforces 4-pass CGameSlot draw order (back -> tier2_clip -> pet -> front)", failures)
 	_check(gs_std._tier2_clip.clip_contents and gs_std._tier2_clip.size == Vector2(98.0, 98.0), "CAGameSlotView clips Tier 2 contents strictly to 98x98", failures)
 	_check(gs_std._bomber_view is GOBomberView and gs_std._bomber_view.get_parent() == gs_std._tier2_clip and gs_std._sim_bomber is GOBomber, "CAGameSlotView embeds real GOBomberView + GOBomber inside Tier 2", failures)
-	_check(gs_std._pet_sprite is Sprite2D and gs_std._pet_sprite.get_parent() == gs_std._tier2_clip and gs_std._avatar_renderer.get_parent() == gs_std._tier2_clip and gs_std._avatar_renderer.skip_slot_decorators, "CAGameSlotView hosts CGOPet Sprite2D and fallback CAAvatarRenderer inside Tier 2", failures)
+	_check(gs_std._pet_sprite is Sprite2D and gs_std._pet_sprite.get_parent() == gs_std and CAGameSlotView.PET_SLOT_POS == Vector2(-8.0, 95.0) and gs_std._avatar_renderer.get_parent() == gs_std._tier2_clip and gs_std._avatar_renderer.skip_slot_decorators, "CAGameSlotView hosts unclipped Pass-3 CGOPet Sprite2D at (-8, 95) and fallback CAAvatarRenderer inside Tier 2", failures)
 
 	var slot_cat := CatalogDB.new()
 	var slot_lib: CAImageLib = slot_cat.get_shared_image_lib()
@@ -224,9 +224,9 @@ func run() -> Array[String]:
 	CosmeticRegistry._apply_spec_to_loadout(vip_ld, 5001, 1)
 	_check(int((vip_ld.get("pet", {}) as Dictionary).get("item_id", 0)) == 4001 and int(vip_ld.get("pet_id", 0)) == 4001, "CosmeticRegistry._apply_spec_to_loadout populates pet spec dict", failures)
 
-	gs_std.bind_slot(slot_lib, null, 1, vip_ld, "BazziPro", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE)
+	gs_std.bind_slot(slot_lib, null, 1, vip_ld, "BazziPro", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE, 45)
 	_check(gs_std._bomber_view.visible and not gs_std._avatar_renderer.visible and gs_std._bomber_view.z_index == 0, "CAGameSlotView activates GOBomberView at z_index=0 when CatalogDB is bound", failures)
-	_check(gs_std._sim_bomber.pos_x == 29 and gs_std._sim_bomber.pos_y == 76 and (gs_std._sim_bomber as GOBomber).team_color == GameplayEnums.ETeamColor.TEAM_BLUE, "CAGameSlotView anchors GOBomber at (29,76) with forwarded team_color", failures)
+	_check(gs_std._sim_bomber.pos_x == 29 and gs_std._sim_bomber.pos_y == 76 and (gs_std._sim_bomber as GOBomber).team_color == GameplayEnums.ETeamColor.TEAM_BLUE and gs_std.player_level == 45, "CAGameSlotView anchors GOBomber at (29,76) with forwarded team_color and player_level", failures)
 
 	var acc_json_path: String = "res://data/mock_accounts.json"
 	if FileAccess.file_exists(acc_json_path):
@@ -238,38 +238,102 @@ func run() -> Array[String]:
 					_check(int(t1_ld.get("pet_id", 0)) == 4001 and not (t1_ld.get("head", {}) as Dictionary).is_empty() and not (t1_ld.get("cloth", {}) as Dictionary).is_empty() and not (t1_ld.get("face", {}) as Dictionary).is_empty() and not (t1_ld.get("slot_bg", {}) as Dictionary).is_empty() and not (t1_ld.get("id_deco", {}) as Dictionary).is_empty() and int(t1_ld.get("bomb_deco_id", 0)) == 0, "mock_accounts test01 (BazziPro) equips full VIP avatar+slot+pet loadout without breaking bomb_deco_id=0", failures)
 
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_NORMAL, "map_name": "Patrit01", "slots": [
-		{"occupied": true, "name": "BlueP", "char_id": 1, "team": GameplayEnums.ETeamColor.TEAM_BLUE, "loadout": vip_ld},
+		{"occupied": true, "name": "BlueP", "char_id": 1, "team": GameplayEnums.ETeamColor.TEAM_BLUE, "level": 32, "loadout": vip_ld},
 	]})
-	_check(prep_view._slot_views[0]._game_slot is CAGameSlotView and prep_view._slot_views[0]._game_slot.position == Vector2(0.0, 0.0) and prep_view._slot_views[0]._game_slot.team_color == GameplayEnums.ETeamColor.TEAM_BLUE, "CASlotViewerView hosts CAGameSlotView at (0,0) and forwards team_color", failures)
+	_check(prep_view._slot_views[0]._game_slot is CAGameSlotView and prep_view._slot_views[0]._game_slot.position == Vector2(0.0, 0.0) and prep_view._slot_views[0]._game_slot.team_color == GameplayEnums.ETeamColor.TEAM_BLUE and prep_view._slot_views[0]._game_slot.player_level == 32, "CASlotViewerView hosts CAGameSlotView at (0,0) and forwards team_color + player_level", failures)
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_RPG, "map_name": "Patrit01", "slots": []})
 	_check(prep_view._slot_views[0]._game_slot.position == Vector2(40.0, 25.0) and prep_view._slot_views[0].get_avatar_renderer() == prep_view._slot_views[0]._game_slot.get_avatar_renderer(), "CASlotViewerView centers CAGameSlotView at (40,25) in RPG mode", failures)
 
+	# Mock image library verifying all 6 CGameSlot / CASlotViewerView invariants
 	var mock_slot_lib := CAImageLib.new()
-	var grade_res := CAImageResource.new()
-	var grade_tex := PlaceholderTexture2D.new()
-	grade_tex.size = Vector2(14.0, 16.0)
-	grade_res.append_frame(grade_tex, Vector2.ZERO, 100)
-	grade_res.resource_path = "GradeDeco/GradeDeco_S001_01"
-	mock_slot_lib._put_sprite_cache("GradeDeco/GradeDeco_S001_01", grade_res)
-	var slot04_res := CAImageResource.new()
-	var slot04_tex := PlaceholderTexture2D.new()
-	slot04_tex.size = Vector2(42.0, 54.0)
-	slot04_res.append_frame(slot04_tex, Vector2(54.0, 37.0), 100)
-	slot04_res.resource_path = "Slot/Slot04_0001"
-	mock_slot_lib._put_sprite_cache("Slot/Slot04_0001", slot04_res)
+	var _add_mock_spr := func(rel_path: String, sz: Vector2, off: Vector2, frame_count: int) -> void:
+		var r := CAImageResource.new()
+		for fi: int in range(frame_count):
+			var t := PlaceholderTexture2D.new()
+			t.size = sz
+			r.append_frame(t, off, 100)
+		r.resource_path = rel_path
+		mock_slot_lib._put_sprite_cache(rel_path, r)
+	_add_mock_spr.call("GradeDeco/GradeDeco_S001_01", Vector2(14.0, 16.0), Vector2.ZERO, 1)
+	_add_mock_spr.call("LadderDeco/LadderDeco_A000", Vector2(20.0, 24.0), Vector2(-7.0, -3.0), 1)
+	_add_mock_spr.call("Prepare/PRE_Img", Vector2(40.0, 16.0), Vector2.ZERO, 12)
+	_add_mock_spr.call("Level/Rotate000", Vector2(22.0, 22.0), Vector2.ZERO, 20)
+	_add_mock_spr.call("Slot/Slot00_0001", Vector2(98.0, 98.0), Vector2.ZERO, 1)
+	_add_mock_spr.call("Slot/Slot01_0001", Vector2(98.0, 98.0), Vector2.ZERO, 1)
+	_add_mock_spr.call("Slot/Slot04_0001", Vector2(42.0, 54.0), Vector2(54.0, 37.0), 1)
+	_add_mock_spr.call("Slot/Slot06_0001", Vector2(94.0, 21.0), Vector2(2.0, 75.0), 1)
+	_add_mock_spr.call("IDDeco/IDDeco_C001", Vector2(92.0, 18.0), Vector2.ZERO, 1)
+	_add_mock_spr.call("Prepare/AIBattle_Lev_Flag", Vector2(23.0, 66.0), Vector2(55.0, 20.0), 1)
+
+	# 1) Slot04 + Slot06 + GradeDeco + LadderDeco + Level/Rotate000 + IDDeco separation
 	var slot_ld_deco: Dictionary = {}
 	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6001, 1)
 	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6202, 1)
-	gs_std.bind_slot(mock_slot_lib, null, 1, slot_ld_deco, "DecoTest", "prepare", GameplayEnums.ETeamColor.TEAM_RED)
-	var has_slot_native: bool = false
+	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6203, 1)
+	CosmeticRegistry._apply_spec_to_loadout(slot_ld_deco, 6301, 1)
+	gs_std.bind_slot(mock_slot_lib, null, 1, slot_ld_deco, "DecoTest", "prepare", GameplayEnums.ETeamColor.TEAM_RED, 25, 1)
+	var b_tags: Array[String] = []
+	var has_lv_icon: bool = false
 	for bl_d: Dictionary in gs_std._back_layers:
-		if str(bl_d.get("tag", "")) == "slot_bg" and str(bl_d.get("mode", "")) == "slot_native":
-			has_slot_native = true
-	var has_grade_badge: bool = false
+		var t_b: String = str(bl_d.get("tag", ""))
+		b_tags.append(t_b)
+		if t_b == "level_icon" and int(bl_d.get("frame_idx", -1)) == LevelIconDrawer.get_icon_index(25):
+			has_lv_icon = true
+	var f_tags: Array[String] = []
 	for fl_d: Dictionary in gs_std._front_layers:
-		if str(fl_d.get("tag", "")) == "border" and str(fl_d.get("mode", "")) == "grade_badge":
-			has_grade_badge = true
-	_check(has_slot_native and has_grade_badge, "CAGameSlotView renders Slot04 1:1 via slot_native and GradeDeco 14x16 via grade_badge without stretch_slot", failures)
+		f_tags.append(str(fl_d.get("tag", "")))
+	_check(b_tags.has("slot_deco_4") and not b_tags.has("pre_shadow") and has_lv_icon, "CAGameSlotView Pass 1 draws Slot04 (skipping PRE_Img shadow) and Level/Rotate000 frame for player_level", failures)
+	_check(f_tags.has("slot_deco_6") and f_tags.has("flag") and f_tags.has("grade_badge") and not f_tags.has("id_deco"), "CAGameSlotView Pass 4 draws Slot06 + CGradeIconTab (flag + grade_badge) while excluding IDDeco from 98x98", failures)
+	_check(gs_std._id_deco_res != null and gs_id.show_id_slot, "CAGameSlotView separates IDDeco into CIDSlot only when show_id_slot is true", failures)
+
+	# 2) Occupied slot with EMPTY loadout gets PRE_Img frame 10 shadow + Level/Rotate000 + default CGradeIconTab (flag + grade_badge)
+	gs_std.bind_slot(mock_slot_lib, null, 2, {}, "EmptyLoadout", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE, 10, 1)
+	var has_def_shadow: bool = false
+	for bl_d2: Dictionary in gs_std._back_layers:
+		if str(bl_d2.get("tag", "")) == "pre_shadow" and int(bl_d2.get("frame_idx", -1)) == 10 and str(bl_d2.get("mode", "")) == "pre_shadow":
+			has_def_shadow = true
+	var f_tags_def: Array[String] = []
+	for fl_d2: Dictionary in gs_std._front_layers:
+		f_tags_def.append(str(fl_d2.get("tag", "")))
+	_check(has_def_shadow and f_tags_def.has("flag") and f_tags_def.has("grade_badge"), "CAGameSlotView draws default PRE_Img frame 10 shadow and CGradeIconTab flag+grade on occupied slots with empty loadout", failures)
+
+	# 3) Slot00 full-set override skips Slot01..03 and Slot05..08
+	var ld_s00: Dictionary = {
+		"slot_deco_0": "Slot/Slot00_0001",
+		"slot_deco_1": "Slot/Slot01_0001",
+		"slot_deco_4": "Slot/Slot04_0001",
+		"slot_deco_6": "Slot/Slot06_0001",
+	}
+	gs_std.bind_slot(mock_slot_lib, null, 1, ld_s00, "Slot00Test", "prepare", GameplayEnums.ETeamColor.TEAM_RED, 45, 1)
+	var b00: Array[String] = []
+	for bl00: Dictionary in gs_std._back_layers:
+		b00.append(str(bl00.get("tag", "")))
+	var f00: Array[String] = []
+	for fl00: Dictionary in gs_std._front_layers:
+		f00.append(str(fl00.get("tag", "")))
+	_check(gs_std._has_slot00 and b00.has("slot_deco_0") and not b00.has("slot_deco_1") and b00.has("slot_deco_4") and not f00.has("slot_deco_6"), "CAGameSlotView Slot00 overrides Slot01..03 and Slot05..08 while keeping Slot04", failures)
+
+	# 4) AI Battle & Practice AIBattle_Lev_Flag + LevelUp/Down + flag click cycling 1..5
+	for ai_m: int in [GameplayEnums.EGameMode.MODE_AI_BATTLE, GameplayEnums.EGameMode.MODE_PRACTICE]:
+		var bot_sidx: int = 4 if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE else 1
+		var slots_cfg: Array = []
+		for si: int in range(bot_sidx + 1):
+			if si == 0:
+				slots_cfg.append({"occupied": true, "master": true, "name": "Host", "char_id": 0, "bot": false})
+			elif si == bot_sidx:
+				slots_cfg.append({"occupied": true, "master": false, "name": "AI Bot", "char_id": 2, "bot": true, "ai_level": 4})
+			else:
+				slots_cfg.append({"occupied": false})
+		prep_view.apply_mode_state({"mode_id": ai_m, "map_name": "Patrit01", "slots": slots_cfg})
+		var sv_ai: CASlotViewerView = prep_view.get_slot_view(bot_sidx)
+		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and sv_ai._ai_lv_lbl.text == "4", "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down on bot slot in mode %d" % ai_m, failures)
+		var click_ev := InputEventMouseButton.new()
+		click_ev.button_index = MOUSE_BUTTON_LEFT
+		click_ev.pressed = true
+		sv_ai._on_ai_flag_gui_input(click_ev)
+		_check(sv_ai.ai_level == 5 and sv_ai._ai_lv_lbl.text == "5", "Clicking AIBattle_Lev_Flag advances AI level 4 -> 5 in mode %d" % ai_m, failures)
+		sv_ai._on_ai_flag_gui_input(click_ev)
+		_check(sv_ai.ai_level == 1 and sv_ai._ai_lv_lbl.text == "1", "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
 
 	gs_std.free()
 	gs_id.free()

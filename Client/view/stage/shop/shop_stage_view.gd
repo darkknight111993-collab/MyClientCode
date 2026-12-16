@@ -447,8 +447,9 @@ func _apply_preview_visuals() -> void:
 	var facing_str: String = PORTRAIT_FACINGS[preview_facing_idx % PORTRAIT_FACINGS.size()]
 	if _preview_avatar != null:
 		_preview_avatar.facing_state = facing_str
+		var p_lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
 		# Explicitly assign cosmetic_loadout via bind_slot so empty {} (Hide 6101) clears previous layers
-		_preview_avatar.bind_slot(img_lib, null, preview_char_id, preview_loadout, "", "shop")
+		_preview_avatar.bind_slot(img_lib, null, preview_char_id, preview_loadout, "", "shop", -1, p_lv)
 	_bind_shop_preview_bomber(preview_char_id, preview_loadout)
 
 

@@ -346,25 +346,16 @@ func _draw() -> void:
 			if res.resource_path.to_lower().begins_with("slot/"):
 				draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), fr_sz), false)
 			elif fr_sz.x < 90.0 or fr_sz.y < 90.0:
-				draw_texture_rect(tex, Rect2(Vector2(4.0, 4.0), fr_sz), false)
+				draw_texture_rect(tex, Rect2(Vector2(-3.0, 6.0) + res.get_frame_offset_wrapped(l_idx), fr_sz), false)
 			else:
 				draw_texture_rect(tex, Rect2(Vector2.ZERO, fr_sz), false)
-		elif bool(layer_d.get("stretch", false)):
-			var st_sz: Vector2 = tex.get_size()
-			if st_sz.x >= 90.0 and st_sz.y >= 90.0:
-				draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
-			else:
-				draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), st_sz), false)
 		elif tag == "flag":
 			var fsz: Vector2 = tex.get_size()
-			var fw: float = minf(fsz.x, size.x * 0.34)
-			var fh: float = fw * (fsz.y / maxf(1.0, fsz.x))
-			draw_texture_rect(tex, Rect2(Vector2(size.x - fw - 3.0, 3.0), Vector2(fw, fh)), false)
+			draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), fsz), false)
 		elif tag == "id_deco":
 			var isz: Vector2 = tex.get_size()
-			var ih: float = clampf(isz.y, 14.0, size.y * 0.24)
-			var iw: float = minf(size.x - 4.0, ih * (isz.x / maxf(1.0, isz.y)))
-			draw_texture_rect(tex, Rect2(Vector2((size.x - iw) * 0.5, size.y - ih - 2.0), Vector2(iw, ih)), false)
+			var id_y: float = maxf(0.0, size.y - isz.y)
+			draw_texture_rect(tex, Rect2(Vector2(0.0, id_y) + res.get_frame_offset_wrapped(l_idx), isz), false)
 		else:
 			var sz: Vector2 = tex.get_size()
 			var pos: Vector2 = center - sz * 0.5

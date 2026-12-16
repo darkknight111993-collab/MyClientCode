@@ -35,6 +35,7 @@ signal pve_difficulty_selected(diff: int)
 signal ai_tier_selected(tier: int)
 signal practice_dummy_toggled
 signal practice_level_changed(slot_idx: int, delta: int)
+signal ai_level_changed(slot_idx: int, new_level: int)
 signal open_meta_tab_requested(tab_idx: int)
 signal prepare_chat_sent(channel: int, target: String, msg: String)
 signal feature_dialog_requested(dialog_key: String)
@@ -175,6 +176,7 @@ var _use_4_team_bar: bool = false
 var _current_map_name: String = ""
 var _current_map_diff: int = 2
 var _assets_logged_once: bool = false
+var _slot_data_cache: Array[Dictionary] = []
 
 
 func _init() -> void:
@@ -618,9 +620,10 @@ func _build_ui() -> void:
 		sv.slot_toggle_requested.connect(func(sidx: int) -> void: slot_toggle_requested.emit(sidx))
 		sv.team_cycle_requested.connect(func(sidx: int) -> void: slot_team_cycle_requested.emit(sidx))
 		sv.heart_clicked.connect(func(sidx: int) -> void: slot_heart_clicked.emit(sidx))
-		sv.practice_level_delta.connect(func(sidx: int, d: int) -> void: practice_level_changed.emit(sidx, d))
+		sv.practice_level_delta.connect(_on_slot_practice_level_delta)
 		add_child(sv)
 		_slot_views.append(sv)
+		_slot_data_cache.append({})
 
 	# 5. Bonus banner overlay (BonusPrepare/Practice_Title_Bonus at (26, 58))
 	_bonus_banner_img = CACtrlImage.new(2209, Vector2(26.0, 58.0), Vector2.ZERO)
@@ -936,10 +939,17 @@ func apply_mode_state(state: Dictionary) -> void:
 			sv.position = positions[i]
 			sv.set_skin_mode(skin_mode)
 			if i < slots_arr.size() and slots_arr[i] is Dictionary:
-				sv.apply_slot_data(slots_arr[i] as Dictionary, img_lib)
+				var s_dict: Dictionary = (slots_arr[i] as Dictionary).duplicate(true)
+				if i < _slot_data_cache.size():
+					_slot_data_cache[i] = s_dict
+				sv.apply_slot_data(s_dict, img_lib)
 			else:
+				if i < _slot_data_cache.size():
+					_slot_data_cache[i] = {}
 				sv.set_empty(false, false)
 		else:
+			if i < _slot_data_cache.size():
+				_slot_data_cache[i] = {}
 			sv.visible = false
 
 	# Character panel visibility (hidden in RPG, sub_6D25C2 L577188)
@@ -1145,6 +1155,18 @@ func _draw_fg_overlay() -> void:
 			var star_y: float = 398.0 if is_rpg else 405.0
 			for i: int in range(_current_map_diff):
 				_fg_overlay.draw_texture(stex, Vector2(star_x0 + 16.0 * float(i), star_y) + soff)
+
+
+func _on_slot_practice_level_delta(sidx: int, delta: int) -> void:
+	if sidx >= 0 and sidx < _slot_views.size():
+		var sv: CASlotViewerView = _slot_views[sidx]
+		var next_lv: int = clampi(sv.ai_level + delta, 1, 5)
+		sv.set_ai_level(next_lv)
+		if sidx < _slot_data_cache.size():
+			_slot_data_cache[sidx]["ai_level"] = next_lv
+			_slot_data_cache[sidx]["practice_level"] = next_lv
+		ai_level_changed.emit(sidx, next_lv)
+	practice_level_changed.emit(sidx, delta)
 
 
 func append_chat(sender: String, body: String, kind: int = CACtrlMsgView.EMsgKind.MSG_NORMAL) -> void:

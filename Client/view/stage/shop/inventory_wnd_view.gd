@@ -86,7 +86,8 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		if _scroll_bar != null:
 			_scroll_bar.bind_sprites(img_lib)
 	if _avatar_view != null and ctx != null:
-		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory")
+		var p_lv: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
+		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory", -1, p_lv)
 	refresh_inventory()
 
 
@@ -125,7 +126,8 @@ func refresh_inventory() -> void:
 				continue
 			visible_items.append(ui)
 	if _avatar_view != null and ctx != null:
-		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory")
+		var p_lv2: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
+		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory", -1, p_lv2)
 	_render_grid()
 	_refresh_detail()
 

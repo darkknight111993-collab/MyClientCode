@@ -229,11 +229,12 @@ func _refresh_profile() -> void:
 	var cash: int = ctx.item_inventory.cash_balance if ctx != null and ctx.item_inventory != null else 0
 	var char_id: int = ctx.selected_character_id if ctx != null else 0
 	var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
+	var p_lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
 
 	if _avatar_view != null:
-		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo")
+		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, p_lv)
 	if _equip_avatar_view != null:
-		_equip_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo")
+		_equip_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, p_lv)
 
 	# Character name + real BomberAttr base/max stats
 	var cname: String = CAOrigUI.get_char_vn_name(char_id)

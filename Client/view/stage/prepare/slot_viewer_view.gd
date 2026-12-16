@@ -5,28 +5,35 @@ extends Control
 
 # Authentic Crazy Arcade Prepare Room player slot mirroring CPrepareStage::DrawSlots (sub_6CE9B8),
 # CPrepareStage::DrawSlotStatus (sub_6C2E81), CreateControls slot Open/Close (sub_6CA170 L576955-576992),
-# CreateHeartButtons (sub_6C9F86 L576656-576719), and CPrepareStrategyTutorial (sub_6D6A76 L585744-585788).
-# Strictly zero-invented UI: no synthetic StyleBoxFlat frames, no invented Vietnamese badge clutter.
+# CreateHeartButtons (sub_6C9F86 L576656-576719), and CPrepareStrategyTutorial / AIBattle (sub_6D6A76 L585744-585788).
+# Strictly zero-invented UI: no synthetic StyleBoxFlat frames, no draw_rect fallbacks.
 
 signal slot_clicked(slot_index: int)
 signal slot_toggle_requested(slot_index: int)
 signal team_cycle_requested(slot_index: int)
 signal heart_clicked(slot_index: int)
 signal practice_level_delta(slot_index: int, delta: int)
+signal ai_level_cycle_requested(slot_index: int)
 
 const STD_SLOT_SIZE: Vector2 = Vector2(102.0, 140.0)
 const RPG_SLOT_SIZE: Vector2 = Vector2(178.0, 178.0)
 const BTN_SIZE_STD: Vector2 = Vector2(98.0, 98.0)
 const BTN_SIZE_RPG: Vector2 = Vector2(131.0, 110.0)
+const AI_FLAG_DEFAULT_POS: Vector2 = Vector2(55.0, 20.0)
+const AI_FLAG_DEFAULT_SIZE: Vector2 = Vector2(23.0, 66.0)
 
 var slot_index: int = 0
 var slot_skin_mode: String = "normal" # normal | rpg | ai_battle | hc | practice
 var no_fallback_draw: bool = true
+var ai_level: int = 1
 
 var _toggle_btn: CACtrlButton = null
 var _game_slot: CAGameSlotView = null
-var _name_lbl: CACtrlLabel = null
+var _ai_flag_ctrl: Control = null
+var _ai_flag_hit: Control = null
+var _ai_lv_lbl: CACtrlLabel = null
 var _rpg_lv_lbl: CACtrlLabel = null
+var _name_lbl: CACtrlLabel = null
 var _status_img: CACtrlImage = null
 var _heart_btn: CACtrlButton = null
 var _btn_lv_up: CACtrlButton = null
@@ -41,6 +48,10 @@ var _is_bot: bool = false
 var _team_idx: int = 0
 var _last_img_lib: CAImageLib = null
 var _pre_img_res: CAImageResource = null
+var _ai_lev_flag_res: CAImageResource = null
+var _id_deco_res: CAImageResource = null
+var _id_deco_frame_idx: int = 0
+var _id_deco_accum: float = 0.0
 
 
 func _init(p_slot_index: int = 0) -> void:
@@ -63,12 +74,34 @@ func _init(p_slot_index: int = 0) -> void:
 	)
 	add_child(_toggle_btn)
 
-	# 2. Shared CGameSlot (98x98 at (0, 0) for std; centered for RPG — sub_650712 / sub_6CE9B8)
+	# 2. Shared CGameSlot (98x98 at (0, 0) for std; centered for RPG — sub_650852 / sub_6CE9B8)
 	_game_slot = CAGameSlotView.new("prepare", false)
 	_game_slot.position = Vector2.ZERO
 	_game_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_game_slot.visible = false
 	add_child(_game_slot)
+
+	# 2b. AI Battle / Practice AI Level Flag overlay (Prepare/AIBattle_Lev_Flag at (0,0) + sprite.json offset -> (55, 20))
+	_ai_flag_ctrl = Control.new()
+	_ai_flag_ctrl.position = Vector2.ZERO
+	_ai_flag_ctrl.size = BTN_SIZE_STD
+	_ai_flag_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ai_flag_ctrl.draw.connect(_draw_ai_flag)
+	_ai_flag_ctrl.visible = false
+	add_child(_ai_flag_ctrl)
+
+	_ai_flag_hit = Control.new()
+	_ai_flag_hit.position = AI_FLAG_DEFAULT_POS
+	_ai_flag_hit.size = AI_FLAG_DEFAULT_SIZE
+	_ai_flag_hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	_ai_flag_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_ai_flag_hit.gui_input.connect(_on_ai_flag_gui_input)
+	_ai_flag_ctrl.add_child(_ai_flag_hit)
+
+	_ai_lv_lbl = CACtrlLabel.new(4016 + slot_index, "1", Vector2(55.0, 44.0))
+	_ai_lv_lbl.set_orig_rect(55.0, 44.0, 23.0, 18.0)
+	_ai_lv_lbl.apply_outline_style(11, Color.WHITE, Color.BLACK, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	_ai_flag_ctrl.add_child(_ai_lv_lbl)
 
 	# 3. RPG level label (sub_6CE9B8 L579534-579539: RGB(144, 255, 0), RPG mode only)
 	_rpg_lv_lbl = CACtrlLabel.new(3315 + slot_index, "", Vector2(8.0, 4.0))
@@ -84,7 +117,7 @@ func _init(p_slot_index: int = 0) -> void:
 	_name_lbl.visible = false
 	add_child(_name_lbl)
 
-	# 5. Ready / Master / AI status strip (Prepare/PRE_Img frames 0..3 at (2, 122); RPG: RPG_Pre_Img at (0, 151))
+	# 5. Ready / Master / Shop status strip (Prepare/PRE_Img frames 0..3 at (2, 122); RPG: RPG_Pre_Img at (0, 151))
 	#    sub_6C2E81 L571515-571520 & sub_6CE9B8 L579651-579719
 	_status_img = CACtrlImage.new(3340 + slot_index, Vector2(2.0, 122.0), Vector2(96.0, 18.0))
 	_status_img.fallback_fill = Color(0.0, 0.0, 0.0, 0.0)
@@ -104,7 +137,7 @@ func _init(p_slot_index: int = 0) -> void:
 	)
 	add_child(_heart_btn)
 
-	# 7. Practice AI LevelUp (4008+i) & LevelDown (4000+i, +44px Y) — sub_6D6A76 L585744-585788
+	# 7. Practice / AI Battle LevelUp (4008+i) & LevelDown (4000+i, +44px Y) — sub_6D6A76 L585744-585788
 	_btn_lv_up = CACtrlButton.new(4008 + slot_index, Vector2(78.0, 22.0))
 	_btn_lv_up.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_btn_lv_up.no_fallback_draw = true
@@ -159,6 +192,14 @@ func set_skin_mode(p_mode: String) -> void:
 	queue_redraw()
 
 
+func set_ai_level(p_lv: int) -> void:
+	ai_level = clampi(p_lv, 1, 5)
+	if _ai_lv_lbl != null:
+		_ai_lv_lbl.text = str(ai_level)
+	if _ai_flag_ctrl != null:
+		_ai_flag_ctrl.queue_redraw()
+
+
 func get_avatar_renderer() -> CAAvatarRenderer:
 	return _game_slot.get_avatar_renderer() if _game_slot != null else null
 
@@ -183,6 +224,48 @@ func _ensure_pre_img(img_lib: CAImageLib) -> void:
 		return
 	_last_img_lib = img_lib
 	_pre_img_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates("prepare_img"))
+	_ai_lev_flag_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates("prepare_ai_lev_flag"))
+
+
+func _sync_ai_flag_geometry() -> void:
+	var flag_rect := Rect2(AI_FLAG_DEFAULT_POS, AI_FLAG_DEFAULT_SIZE)
+	if _ai_lev_flag_res != null and _ai_lev_flag_res.is_valid():
+		var tex: Texture2D = _ai_lev_flag_res.get_frame_texture_wrapped(0)
+		if tex != null:
+			var f_pos: Vector2 = _ai_lev_flag_res.get_frame_offset_wrapped(0)
+			if f_pos == Vector2.ZERO:
+				f_pos = AI_FLAG_DEFAULT_POS
+			flag_rect = Rect2(f_pos, tex.get_size())
+	if _ai_flag_hit != null:
+		_ai_flag_hit.position = flag_rect.position
+		_ai_flag_hit.size = flag_rect.size
+	if _ai_lv_lbl != null:
+		_ai_lv_lbl.set_orig_rect(flag_rect.position.x, flag_rect.position.y + flag_rect.size.y * 0.32, flag_rect.size.x, 18.0)
+
+
+func _draw_ai_flag() -> void:
+	if _ai_flag_ctrl == null or _ai_lev_flag_res == null or not _ai_lev_flag_res.is_valid():
+		return
+	var tex: Texture2D = _ai_lev_flag_res.get_frame_texture_wrapped(0)
+	if tex == null:
+		return
+	var f_pos: Vector2 = _ai_lev_flag_res.get_frame_offset_wrapped(0)
+	if f_pos == Vector2.ZERO:
+		f_pos = AI_FLAG_DEFAULT_POS
+	_ai_flag_ctrl.draw_texture_rect(tex, Rect2(f_pos, tex.get_size()), false)
+
+
+func _on_ai_flag_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			var next_lv: int = (ai_level % 5) + 1
+			var delta_lv: int = next_lv - ai_level
+			if AppContext.active_instance != null:
+				AppContext.active_instance.emit_ui_sound("Bt_c_Pop")
+			ai_level_cycle_requested.emit(slot_index)
+			practice_level_delta.emit(slot_index, delta_lv)
+			accept_event()
 
 
 func _bind_status_strip(frame_idx: int) -> void:
@@ -209,6 +292,55 @@ func _bind_status_strip(frame_idx: int) -> void:
 		_status_img.visible = false
 
 
+func _load_id_deco_from_loadout(slot_ld: Dictionary) -> void:
+	_id_deco_res = null
+	_id_deco_frame_idx = 0
+	_id_deco_accum = 0.0
+	if _last_img_lib == null:
+		return
+	var id_spec: Dictionary = slot_ld.get("id_deco", {}) as Dictionary
+	if id_spec.is_empty():
+		return
+	var tpl: String = str(id_spec.get("resolved_template", id_spec.get("template", ""))).strip_edges()
+	if tpl.is_empty():
+		return
+	var res: CAImageResource = _last_img_lib.load_sprite_candidates(CosmeticRegistry.expand_sprite_candidates(tpl, "Down"))
+	if res != null and res.is_valid():
+		_id_deco_res = res
+
+
+func _process(delta: float) -> void:
+	if not visible or not _occupied or _id_deco_res == null or not _id_deco_res.is_valid():
+		return
+	var fcount: int = _id_deco_res.get_frame_count()
+	if fcount <= 1:
+		return
+	var cur_f: int = _id_deco_frame_idx % fcount
+	_id_deco_accum += delta
+	var delay: float = maxf(0.02, _id_deco_res.get_frame_delay_sec(cur_f))
+	var guard: int = 0
+	var changed: bool = false
+	while _id_deco_accum >= delay and guard < 8:
+		_id_deco_accum -= delay
+		cur_f = (cur_f + 1) % fcount
+		delay = maxf(0.02, _id_deco_res.get_frame_delay_sec(cur_f))
+		changed = true
+		guard += 1
+	if changed:
+		_id_deco_frame_idx = cur_f
+		queue_redraw()
+
+
+func _draw() -> void:
+	# CIDSlot (sub_651BA7): IDDeco drawn 1:1 in the name strip area behind _name_lbl (never inside 98x98 body)
+	if _occupied and _id_deco_res != null and _id_deco_res.is_valid():
+		var tex: Texture2D = _id_deco_res.get_frame_texture_wrapped(_id_deco_frame_idx)
+		if tex != null:
+			var base_pos: Vector2 = _name_lbl.position if _name_lbl != null else Vector2(6.0, 107.0)
+			var off: Vector2 = _id_deco_res.get_frame_offset_wrapped(_id_deco_frame_idx)
+			draw_texture_rect(tex, Rect2(base_pos + off, tex.get_size()), false)
+
+
 func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	if img_lib != null:
 		_ensure_pre_img(img_lib)
@@ -230,17 +362,21 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	var raw_team: int = int(data.get("team", GameplayEnums.ETeamColor.TEAM_RED))
 	_team_idx = clampi(raw_team - 1 if raw_team >= 1 else raw_team, 0, 7)
 	var rpg_lv: int = int(data.get("rpg_level", 1))
+	var p_lv: int = int(data.get("level", data.get("player_level", 1)))
+	var p_gr: int = int(data.get("grade", data.get("player_grade", -1)))
+	ai_level = clampi(int(data.get("ai_level", data.get("practice_level", 1))), 1, 5)
 
 	# Occupied slot hides the empty Open/Close button (sub_6C36C7 L571953-571957)
 	if _toggle_btn != null:
 		_toggle_btn.visible = false
 
-	# Shared CGameSlot (98x98 3-pass CGOSlotDecorator + 13-slot CGOAvatar)
+	# Shared CGameSlot (98x98 4-pass CGOSlotDecorator + 13-slot CGOAvatar + Pass-3 CGOPet + CGradeIconTab)
+	var slot_ld_v: Variant = data.get("loadout", {})
+	var slot_ld: Dictionary = slot_ld_v as Dictionary if slot_ld_v is Dictionary else {}
 	if _game_slot != null:
 		_game_slot.visible = true
-		var slot_ld_v: Variant = data.get("loadout", {})
-		var slot_ld: Dictionary = slot_ld_v as Dictionary if slot_ld_v is Dictionary else {}
-		_game_slot.bind_slot(_last_img_lib, null, cid, slot_ld, "", "prepare", raw_team)
+		_game_slot.bind_slot(_last_img_lib, null, cid, slot_ld, "", "prepare", raw_team, p_lv, p_gr)
+	_load_id_deco_from_loadout(slot_ld)
 
 	# Nickname (+ RPG Lv.X in RPG mode)
 	if _rpg_lv_lbl != null:
@@ -267,16 +403,23 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 			_heart_btn.set_orig_pos(3.0, 123.0)
 			CAUISkinRegistry.bind_button(_heart_btn, _last_img_lib, "prepare_heart", "", Vector2(18.0, 18.0), "red", true)
 
-	# Practice LevelUp/LevelDown (sub_6D6A76 L585744-585788: ONLY in Practice mode on AI slot)
-	var show_prac_lv: bool = (slot_skin_mode == "practice" and _is_bot)
+	# AI Battle & Practice AI Level Flag (AIBattle_Lev_Flag) + LevelUp/LevelDown (sub_6D6A76 L585744-585788)
+	var show_ai_lv: bool = (_is_bot and (slot_skin_mode == "practice" or slot_skin_mode == "ai_battle"))
+	if _ai_flag_ctrl != null:
+		_ai_flag_ctrl.visible = show_ai_lv
+		if show_ai_lv:
+			_sync_ai_flag_geometry()
+			if _ai_lv_lbl != null:
+				_ai_lv_lbl.text = str(ai_level)
+			_ai_flag_ctrl.queue_redraw()
 	if _btn_lv_up != null:
-		_btn_lv_up.visible = show_prac_lv
-		if show_prac_lv and _last_img_lib != null:
+		_btn_lv_up.visible = show_ai_lv
+		if show_ai_lv and _last_img_lib != null:
 			_btn_lv_up.set_orig_pos(78.0, 22.0)
 			CAUISkinRegistry.bind_button(_btn_lv_up, _last_img_lib, "prepare_practice_level_up", "", Vector2(20.0, 20.0), "gold", true)
 	if _btn_lv_down != null:
-		_btn_lv_down.visible = show_prac_lv
-		if show_prac_lv and _last_img_lib != null:
+		_btn_lv_down.visible = show_ai_lv
+		if show_ai_lv and _last_img_lib != null:
 			_btn_lv_down.set_orig_pos(78.0, 66.0)
 			CAUISkinRegistry.bind_button(_btn_lv_down, _last_img_lib, "prepare_practice_level_down", "", Vector2(20.0, 20.0), "blue", true)
 
@@ -290,9 +433,15 @@ func set_empty(closed: bool = false, locked: bool = false) -> void:
 	_is_master = false
 	_is_ready = false
 	_is_bot = false
+	ai_level = 1
+	_id_deco_res = null
+	_id_deco_frame_idx = 0
+	_id_deco_accum = 0.0
 
 	if _game_slot != null:
 		_game_slot.visible = false
+	if _ai_flag_ctrl != null:
+		_ai_flag_ctrl.visible = false
 	if _name_lbl != null:
 		_name_lbl.text = ""
 		_name_lbl.visible = false
