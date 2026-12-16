@@ -345,8 +345,8 @@ func run() -> Array[String]:
 		var sv_ai: CASlotViewerView = prep_view.get_slot_view(bot_sidx)
 		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
 		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and not sv_ai._ai_lv_lbl.visible, "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down and hides text label on bot slot in mode %d" % ai_m, failures)
-		_check(sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 1 and CASlotViewerView.get_ai_badge_level(5) == 110, "CASlotViewerView draws 3-layer Etc/LevelIcons badge icon for AI level 1..5", failures)
-		_check(sv_ai._btn_lv_up.position == Vector2(72.0, 14.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(72.0, 71.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (72,14) and Lev_Bt-Down (72,71) 19x18 with AI flag dark box", failures)
+		_check(sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 3 and CASlotViewerView.get_ai_badge_level(5) == 163 and CASlotViewerView.AI_LEVEL_ICON_POS == Vector2(72.0, 60.0), "CASlotViewerView draws 3-layer Etc/LevelIcons badge at (72,60) via 0x00E54644 table for AI level 1..5", failures)
+		_check(sv_ai._btn_lv_up.position == Vector2(70.0, 32.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(70.0, 76.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (70,32) and Lev_Bt-Down (70,76) 19x18 matching 0x00E3E198", failures)
 		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Etc/LevelIcons, and CGradeIconTab flag+grade", failures)
 		if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			var sv_ally: CASlotViewerView = prep_view.get_slot_view(1)
@@ -358,9 +358,9 @@ func run() -> Array[String]:
 		click_ev.button_index = MOUSE_BUTTON_LEFT
 		click_ev.pressed = true
 		sv_ai._on_ai_flag_gui_input(click_ev)
-		_check(sv_ai.ai_level == 5 and sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(110), "Clicking AIBattle_Lev_Flag advances AI level 4 -> 5 in mode %d" % ai_m, failures)
+		_check(sv_ai.ai_level == 5 and sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(163), "Clicking AIBattle_Lev_Flag advances AI level 4 -> 5 in mode %d" % ai_m, failures)
 		sv_ai._on_ai_flag_gui_input(click_ev)
-		_check(sv_ai.ai_level == 1 and sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(1), "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
+		_check(sv_ai.ai_level == 1 and sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(3), "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
 
 	# 5) Classic AI NPC Vietnamese names (N01..N04) & PrepareStage default closed slots + toggle
 	_check(CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N01) == "Tê Tê" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N03) == "Hồn Ma" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N04) == "Yêu Quái", "CharacterCatalog N01..N04 use authentic Vietnamese NPC names", failures)
