@@ -19,7 +19,7 @@ func _check(cond: bool, msg: String, failures: Array[String]) -> void:
 
 
 func _has_active_fx(mc: MatchController, tpl_name: String) -> bool:
-	for fx: GOEffect in mc.active_effects:
+	for fx: GOSimpleShowEffect in mc.active_effects:
 		if fx != null and fx.is_valid and fx.template_name == tpl_name:
 			return true
 	return false
