@@ -1,0 +1,319 @@
+class_name TestShipMechanics
+extends RefCounted
+
+const COL_TURTLE0: int = 2
+const COL_AIRSHIP_BROKEN: int = 4
+const COL_TANK: int = 6
+const COL_SHARK: int = 8
+const COL_OCTOPUS0: int = 10
+const ROW_MOUNTS: int = 1
+
+const POS_BOX := Vector2i(5, 3)
+const POS_ROCK := Vector2i(7, 3)
+const POS_HERB := Vector2i(9, 3)
+
+
+func _check(cond: bool, msg: String, failures: Array[String]) -> void:
+	if not cond:
+		failures.append(msg)
+
+
+func _has_active_fx(mc: MatchController, tpl_name: String) -> bool:
+	for fx: GOEffect in mc.active_effects:
+		if fx != null and fx.is_valid and fx.template_name == tpl_name:
+			return true
+	return false
+
+
+func _setup_camp_ctx() -> AppContext:
+	var ctx := AppContext.new()
+	var xml: String = "<TileInfo>" \
+		+ '<Tile Name="Tile16_Ground/Army01" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile16_Ground/Army02" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile16_Ground/Army03" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile16_Ground/Army04" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile16_Box/Box01" Data="02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
+		+ '<Tile Name="Tile16_Static/Rock01" Data="01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
+		+ '<Tile Name="Tile16_Passble/Herb01" Data="03000000010101010101010100000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
+		+ "</TileInfo>"
+	ctx.load_tile_info_xml(xml)
+	return ctx
+
+
+func _ship_test_id_to_name() -> Dictionary:
+	return {
+		6: "Tile16_Ground/Army01",
+		7: "Tile16_Ground/Army02",
+		8: "Tile16_Ground/Army03",
+		9: "Tile16_Ground/Army04",
+		21: "Tile16_Box/Box01",
+		12: "Tile16_Static/Rock01",
+		36: "Tile16_Passble/Herb01",
+	}
+
+
+func _build_ship_test_map() -> Dictionary:
+	var rows: Array = []
+	for r in range(13):
+		var row: Array = []
+		for c in range(15):
+			var obj_id: int = -1
+			if c == POS_BOX.x and r == POS_BOX.y:
+				obj_id = 21 # Tile16_Box/Box01
+			elif c == POS_ROCK.x and r == POS_ROCK.y:
+				obj_id = 12 # Tile16_Static/Rock01
+			elif c == POS_HERB.x and r == POS_HERB.y:
+				obj_id = 36 # Tile16_Passble/Herb01
+			row.append({
+				"ground": 6 + ((r + c) % 4), # Tile16_Ground/Army01..04
+				"object": obj_id,
+			})
+		rows.append(row)
+	return {
+		"cols": 15,
+		"rows": 13,
+		"spawns": [[1, 1], [13, 11], [13, 1], [1, 11]],
+		"grid": rows,
+		"items": [],
+		"item_drop_rate": 0,
+	}
+
+
+func _place_field_item(mc: MatchController, col: int, row: int, item_code: int, raw_name: String = "") -> void:
+	var item_obj: GOItem = mc._create_field_item_obj(col, row, item_code, raw_name)
+	mc.field_items.append({
+		"col": col,
+		"row": row,
+		"item_code": item_code,
+		"name": item_obj.template_name,
+		"obj": item_obj,
+	})
+
+
+func _spawn_ship_test_field_mounts(mc: MatchController) -> void:
+	_place_field_item(mc, COL_TURTLE0, ROW_MOUNTS, AssetEnums.EItemCode.ITEM_TURTLE0, "Item/Turtle0")
+	_place_field_item(mc, COL_AIRSHIP_BROKEN, ROW_MOUNTS, AssetEnums.EItemCode.ITEM_AIRSHIP_BROKEN, "Item/AirshipBroken")
+	_place_field_item(mc, COL_TANK, ROW_MOUNTS, AssetEnums.EItemCode.ITEM_TANK, "Item/Tank")
+	_place_field_item(mc, COL_SHARK, ROW_MOUNTS, AssetEnums.EItemCode.ITEM_SHARK, "Item/Shark")
+	_place_field_item(mc, COL_OCTOPUS0, ROW_MOUNTS, AssetEnums.EItemCode.ITEM_OCTOPUS0, "Item/Octopus0")
+
+
+func _create_ship_test_match(seed_val: int) -> Dictionary:
+	var ctx: AppContext = _setup_camp_ctx()
+	var router := StageRouter.new(ctx)
+	var mc: MatchController = router.start_match_from_context(_build_ship_test_map(), _ship_test_id_to_name(), 1, seed_val)
+	mc.set_slot_remote_controlled(1, true)
+	_spawn_ship_test_field_mounts(mc)
+	return {"ctx": ctx, "router": router, "mc": mc}
+
+
+func _walk_right_until_mounted(ctx: AppContext, mc: MatchController, expected_ship_id: int, max_ticks: int = 30) -> bool:
+	var p0: GOBomber = mc.bombers[0]
+	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_RIGHT)
+	var mounted: bool = false
+	for _t in range(max_ticks):
+		mc.step_tick()
+		if p0.is_mounted_ship and p0.ship != null and p0.ship.ship_id == expected_ship_id:
+			mounted = true
+			break
+	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_RIGHT)
+	p0.move_input_dir = -1
+	return mounted
+
+
+func run() -> Array[String]:
+	var failures: Array[String] = []
+	_test_scenario_a_walk_onto_field_mount_and_hop_lock(failures)
+	_test_scenario_b_upgrade_weak_ships_and_flying_collision(failures)
+	_test_scenario_c_bomb_blast_dismount_and_fall_lock(failures)
+	_test_scenario_d_tank_firing_and_shark_eat_throw(failures)
+	return failures
+
+
+func _test_scenario_a_walk_onto_field_mount_and_hop_lock(failures: Array[String]) -> void:
+	var env: Dictionary = _create_ship_test_match(4101)
+	var ctx: AppContext = env["ctx"] as AppContext
+	var mc: MatchController = env["mc"] as MatchController
+	var p0: GOBomber = mc.bombers[0]
+
+	# Verify Camp test map tiles and all 5 field mount items exist.
+	_check(mc.tile_grid.get_tile_type(POS_BOX.x, POS_BOX.y) == MapEnums.ETileType.TILE_BOX, "Camp Ship test map places Tile16_Box/Box01 at (5,3)", failures)
+	_check(mc.tile_grid.get_tile_type(POS_ROCK.x, POS_ROCK.y) == MapEnums.ETileType.TILE_STATIC, "Camp Ship test map places Tile16_Static/Rock01 at (7,3)", failures)
+	_check(mc.tile_grid.get_tile_type(POS_HERB.x, POS_HERB.y) == MapEnums.ETileType.TILE_PASSABLE, "Camp Ship test map places Tile16_Passble/Herb01 at (9,3)", failures)
+	_check(mc.field_items.size() == 5, "Camp Ship test map spawns all 5 field mount items", failures)
+
+	# Scenario A: Walk right from (1,1) onto ITEM_TURTLE0 at (2,1).
+	ctx.drain_sounds()
+	var mounted_turtle: bool = _walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_TURTLE0, 20)
+	var sounds: Array[int] = ctx.drain_sounds()
+	_check(mounted_turtle and p0.is_mounted_ship, "Walking onto ITEM_TURTLE0 mounts bomber onto Ship/Turtle0", failures)
+	_check(p0.ship != null and p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE0 and p0.ship.template_name == "Ship/Turtle0", "Mounted ship is Ship/Turtle0 (ship_id=3)", failures)
+	_check(p0.get_base_speed() == 2, "Ship/Turtle0 sets bomber base speed to 2", failures)
+	_check(p0.mount_hop_ticks == 12, "Mounting Ship/Turtle0 initializes mount_hop_ticks == 12", failures)
+	_check(sounds.has(70), "Mounting Ship/Turtle0 emits authentic Wave/Obj_ItemShip00 (70)", failures)
+
+	# Airborne hop lock: cannot place bomb while mount_hop_ticks > 0, can immediately once landed.
+	_check(not mc.try_place_bomb(0), "try_place_bomb(0) returns false while mount_hop_ticks > 0", failures)
+	for _t in range(12):
+		mc.step_tick()
+	_check(p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Mount hop completes cleanly after 12 ticks", failures)
+	_check(mc.try_place_bomb(0), "try_place_bomb(0) returns true once landed (mount_hop_ticks == 0)", failures)
+
+
+func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[String]) -> void:
+	var env: Dictionary = _create_ship_test_match(4102)
+	var ctx: AppContext = env["ctx"] as AppContext
+	var mc: MatchController = env["mc"] as MatchController
+	var p0: GOBomber = mc.bombers[0]
+
+	# 1. Ship/Turtle0 (id=3, spd 2) + ITEM_CAN -> Ship/Turtle1 (id=4, spd 9) + RedSpark FX.
+	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_TURTLE0, 20), "Walks onto ITEM_TURTLE0 before Can upgrade", failures)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE0 and p0.get_base_speed() == 2, "Pre-upgrade Turtle0 has id=3, speed=2", failures)
+	mc.active_effects.clear()
+	var can_slot_1: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_CAN, 1)
+	_check(mc.use_belt_slot(0, can_slot_1), "ITEM_CAN upgrades Turtle0 via GRP_SHIP_UPGRADE", failures)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE1 and p0.ship.template_name == "Ship/Turtle1" and p0.get_base_speed() == 9, "Turtle0 upgrades to Ship/Turtle1 (id=4, speed=9)", failures)
+	_check(_has_active_fx(mc, "Item/RedSpark"), "Ship/Turtle0 -> Ship/Turtle1 upgrade emits Item/RedSpark FX", failures)
+
+	# 2. Ship/Octopus0 (id=6, spd 2) + ITEM_CAN (p6=6 -> p5=7) -> Ship/Octopus1 (id=7, spd 9).
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
+	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_OCTOPUS0, 20), "Walks onto ITEM_OCTOPUS0 before Can upgrade", failures)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_OCTOPUS0 and p0.get_base_speed() == 2, "Pre-upgrade Octopus0 has id=6, speed=2", failures)
+	var can_slot_2: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_CAN, 1)
+	_check(mc.use_belt_slot(0, can_slot_2), "ITEM_CAN upgrades Octopus0 via p6=6 -> p5=7", failures)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_OCTOPUS1 and p0.ship.template_name == "Ship/Octopus1" and p0.get_base_speed() == 9, "Octopus0 upgrades to Ship/Octopus1 (id=7, speed=9)", failures)
+
+	# 3. Ship/AirshipBroken (id=5, spd 2) + ITEM_SPANNER -> Ship/Airship (id=1, spd 10, flying over Box01 & bombs, blocked by Rock01).
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_AIRSHIP_BROKEN - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_AIRSHIP_BROKEN - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
+	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN, 20), "Walks onto ITEM_AIRSHIP_BROKEN before Spanner upgrade", failures)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN and p0.get_base_speed() == 2, "Pre-upgrade AirshipBroken has id=5, speed=2", failures)
+	var spanner_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_SPANNER, 1)
+	_check(mc.use_belt_slot(0, spanner_slot), "ITEM_SPANNER upgrades AirshipBroken via p4=5 -> p3=1", failures)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP and p0.ship.template_name == "Ship/Airship" and p0.get_base_speed() == 10, "AirshipBroken upgrades to Ship/Airship (id=1, speed=10)", failures)
+	_check(p0.is_flying_mount(), "Upgraded Ship/Airship reports is_flying_mount() == true", failures)
+
+	# Verify flying Airship passes over Box01 (5,3) and bomb at (6,3), and is still blocked by Rock01 (7,3).
+	for _land in range(12):
+		mc.step_tick()
+	var bomb_cell := Vector2i(6, 3)
+	var obstacle_bomb: GOBomb = mc._spawn_bomb_object_at(1, bomb_cell, 0, 0, 1, 200)
+	_check(obstacle_bomb != null, "Placed stationary bomb at (6,3) between Box01 and Rock01", failures)
+	_check(not p0.is_cell_blocked(POS_BOX.x, POS_BOX.y), "Flying Airship is NOT blocked by TILE_BOX (Box01)", failures)
+	_check(not p0.is_cell_blocked(bomb_cell.x, bomb_cell.y), "Flying Airship is NOT blocked by bombs", failures)
+	_check(p0.is_cell_blocked(POS_ROCK.x, POS_ROCK.y), "Flying Airship IS still blocked by TILE_STATIC (Rock01)", failures)
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(4, 3).x, TileGrid.grid_to_pixel_anchor(4, 3).y, mc.tile_grid.rows)
+	for _fly in range(12):
+		p0.move_in_direction(GOBomberBase.DIR_RIGHT, p0.get_base_speed())
+	var landed_cell: Vector2i = p0.get_grid_cell()
+	_check(landed_cell.x == 6 and landed_cell.y == 3, "Flying Airship flies right across Box01 (5,3) and bomb (6,3) and stops at Rock01 (7,3)", failures)
+
+	# 4. Ship/RailCar (id=8, spd 2) + ITEM_MOTOR (GRP_SHIP_MOTOR) -> ship_turbo_override == true, speed >= 9, SFX 169.
+	mc.mount_ship(0, AssetEnums.EShipId.SHIP_RAIL_CAR, false)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_RAIL_CAR and p0.get_base_speed() == 2 and not p0.ship_turbo_override, "Pre-motor RailCar has id=8, speed=2, ship_turbo_override == false", failures)
+	var motor_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_MOTOR, 1)
+	ctx.drain_sounds()
+	_check(mc.use_belt_slot(0, motor_slot), "ITEM_MOTOR activates GRP_SHIP_MOTOR on Ship/RailCar", failures)
+	var motor_sounds: Array[int] = ctx.drain_sounds()
+	_check(p0.ship_turbo_override and p0.get_base_speed() >= 9, "ITEM_MOTOR enables ship_turbo_override == true and speed >= 9", failures)
+	_check(motor_sounds.has(169), "ITEM_MOTOR emits authentic Wave/Itm_UseMotor (169)", failures)
+
+
+func _test_scenario_c_bomb_blast_dismount_and_fall_lock(failures: Array[String]) -> void:
+	var env: Dictionary = _create_ship_test_match(4103)
+	var ctx: AppContext = env["ctx"] as AppContext
+	var mc: MatchController = env["mc"] as MatchController
+	var p0: GOBomber = mc.bombers[0]
+
+	# Mount Ship/Turtle1, land cleanly, place bomb on (3,5), and stand in blast radius with invuln_timer = 0.
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 5).x, TileGrid.grid_to_pixel_anchor(3, 5).y, mc.tile_grid.rows)
+	mc.mount_ship(0, AssetEnums.EShipId.SHIP_TURTLE1, false)
+	for _l in range(12):
+		mc.step_tick()
+	_check(p0.mount_hop_ticks == 0 and p0.is_mounted_ship, "Ship/Turtle1 landed and ready to place bomb", failures)
+	p0.invuln_timer = 0
+	_check(mc.try_place_bomb(0), "Mounted Ship/Turtle1 places bomb at (3,5)", failures)
+	ctx.drain_sounds()
+
+	var dismounted_by_blast: bool = false
+	var blast_sounds: Array[int] = []
+	for _wait in range(120):
+		mc.step_tick()
+		blast_sounds.append_array(ctx.drain_sounds())
+		if not p0.is_mounted_ship:
+			dismounted_by_blast = true
+			break
+
+	_check(dismounted_by_blast and not p0.is_mounted_ship, "Bomb detonation dismounts bomber from Ship/Turtle1", failures)
+	_check(not p0.is_trapped and not p0.is_dead, "Ship absorbs bomb blast so bomber is NOT trapped or killed", failures)
+	_check(int(mc.bomber_stats[0]["ship_id"]) == 0, "Dismount clears bomber_stats ship_id to 0", failures)
+	_check(p0.invuln_timer >= 45, "Dismount grants invuln_timer >= 45", failures)
+	_check(p0.mount_hop_ticks == 14, "Dismount sets mount_hop_ticks == 14", failures)
+	_check(p0.state == GOBomber.STATE_RELEASE, "Dismount plays STATE_RELEASE animation", failures)
+	_check(blast_sounds.has(71), "Dismount emits authentic Wave/Obj_ItemShip01 (71)", failures)
+
+	# Airborne fall lock while hopping off ship, unlocked immediately upon landing.
+	_check(not mc.try_place_bomb(0), "try_place_bomb(0) returns false while falling off ship (mount_hop_ticks > 0)", failures)
+	for _fall in range(14):
+		mc.step_tick()
+	_check(p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Fall-off hop finishes cleanly after 14 ticks", failures)
+	_check(mc.try_place_bomb(0), "try_place_bomb(0) returns true immediately after landing from dismount", failures)
+
+
+func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -> void:
+	var env: Dictionary = _create_ship_test_match(4104)
+	var ctx: AppContext = env["ctx"] as AppContext
+	var mc: MatchController = env["mc"] as MatchController
+	var p0: GOBomber = mc.bombers[0]
+
+	# 1. Tank (id=12): walk onto field ITEM_TANK, fire thrown bomb (state 8 + facing, cd 26, SFX 155), respect max_bombs.
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
+	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_TANK, 20), "Walks onto field ITEM_TANK to mount Ship/Tank (id=12)", failures)
+	for _lt in range(12):
+		mc.step_tick()
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 7).x, TileGrid.grid_to_pixel_anchor(2, 7).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	mc.bomber_stats[0]["max_bombs"] = 1
+	ctx.drain_sounds()
+	var tank_fired: bool = mc.try_place_bomb(0)
+	var tank_sounds: Array[int] = ctx.drain_sounds()
+	_check(tank_fired and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Tank firing launches a thrown bomb forward", failures)
+	_check(p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Tank firing sets ship.state == 8 + facing", failures)
+	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Tank firing sets ship_fire_cd == 26", failures)
+	_check(tank_sounds.has(155), "Tank firing emits authentic Wave/Itm_SharkFire (155)", failures)
+	_check(not mc.try_place_bomb(0), "Tank firing is blocked while 26-tick cooldown is active", failures)
+
+	# Step 26 ticks so cooldown clears, while first bomb is still active on map -> max_bombs=1 still blocks 2nd shot.
+	for _tcd in range(26):
+		mc.step_tick()
+	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0 and mc.count_active_bombs_for_slot(0) == 1, "Tank cooldown cleared while first bomb remains active", failures)
+	_check(not mc.try_place_bomb(0), "Tank firing respects bomber max_bombs limit (1 active / 1 max)", failures)
+	mc.bomber_stats[0]["max_bombs"] = 2
+	_check(mc.try_place_bomb(0) and mc.count_active_bombs_for_slot(0) == 2, "Tank fires second thrown bomb once max_bombs is raised to 2", failures)
+
+	# 2. Shark (id=16): walk onto field ITEM_SHARK, eat adjacent bomb (state 12 + facing, SFX 156), throw after 26 ticks (state 8 + facing, SFX 157).
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
+	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_SHARK, 20), "Walks onto field ITEM_SHARK to mount Ship/Shark (id=16)", failures)
+	for _ls in range(12):
+		mc.step_tick()
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 7).x, TileGrid.grid_to_pixel_anchor(3, 7).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	var snack_bomb: GOBomb = mc._spawn_bomb_object_at(1, Vector2i(4, 7), 0, 0, 1, 200)
+	_check(snack_bomb != null and mc.bombs.size() == 1, "Placed adjacent stationary bomb at (4,7) for Shark eat test", failures)
+	ctx.drain_sounds()
+	var shark_ate: bool = mc.try_place_bomb(0)
+	var eat_sounds: Array[int] = ctx.drain_sounds()
+	_check(shark_ate and mc.bombs.is_empty() and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 1, "Shark eats adjacent bomb and increments shark_eaten_bombs", failures)
+	_check(p0.ship.state == 12 + GOBomberBase.DIR_RIGHT and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Shark eat sets ship.state == 12 + facing and ship_fire_cd == 26", failures)
+	_check(eat_sounds.has(156), "Shark eat emits authentic Wave/Itm_SharkEatBomb (156)", failures)
+
+	for _scd in range(26):
+		mc.step_tick()
+	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0, "Shark 26-tick cooldown expires cleanly", failures)
+	ctx.drain_sounds()
+	var shark_threw: bool = mc.try_place_bomb(0)
+	var throw_sounds: Array[int] = ctx.drain_sounds()
+	_check(shark_threw and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Shark throws eaten bomb forward", failures)
+	_check(int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0 and p0.ship.state == 8 + GOBomberBase.DIR_RIGHT and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Shark throw resets eaten count, sets ship.state == 8 + facing and ship_fire_cd == 26", failures)
+	_check(throw_sounds.has(157), "Shark throw emits authentic Wave/Itm_SharkThrowBomb (157)", failures)

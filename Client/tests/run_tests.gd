@@ -27,6 +27,7 @@ func _system_suites() -> Array:
 		TestGuildQuestSocial.new(),
 		TestThreePhasesE2E.new(),
 		TestSpecialTiles.new(),
+		TestShipMechanics.new(),
 	]
 
 
