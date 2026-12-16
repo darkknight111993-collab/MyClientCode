@@ -946,7 +946,7 @@ func apply_mode_state(state: Dictionary) -> void:
 			else:
 				if i < _slot_data_cache.size():
 					_slot_data_cache[i] = {}
-				sv.set_empty(false, false)
+				sv.set_empty(true, false)
 		else:
 			if i < _slot_data_cache.size():
 				_slot_data_cache[i] = {}

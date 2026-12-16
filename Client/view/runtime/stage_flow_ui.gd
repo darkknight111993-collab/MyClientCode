@@ -1133,7 +1133,9 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 	stage.selected_map_name = ctx.selected_map_name
 
 	# Reset slot occupancy cleanly according to the active mode layout & 1P/2P count
+	var prev_occupied: Array[bool] = []
 	for s_i in range(8):
+		prev_occupied.append(bool(stage.slots[s_i].get("occupied", false)) if s_i < stage.slots.size() else false)
 		stage.vacate_slot(s_i)
 	if layout == PrepareStage.LAYOUT_PVE_4:
 		ctx.room_bot_count = clampi(ctx.room_bot_count, 0, 4 - human_count)
@@ -1209,6 +1211,9 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 				var st_team: int = ctx.room_slot_teams[s_idx] if s_idx < ctx.room_slot_teams.size() else GameplayEnums.ETeamColor.TEAM_BLUE
 				stage.occupy_slot(s_idx, 100 + s_idx, st_team)
 				stage.set_slot_ready(s_idx, true)
+	for s_i in range(8):
+		if s_i < stage.slots.size() and prev_occupied[s_i] and not bool(stage.slots[s_i].get("occupied", false)):
+			stage.slots[s_i]["closed"] = true
 
 	var priv_sum: Dictionary = ctx.get_privilege_summary()
 	stage.apply_context_privileges(priv_sum)
@@ -1235,7 +1240,9 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			slot_entries.append({"occupied": false, "closed": true, "locked": true})
 			continue
 		if not occupied:
-			slot_entries.append({"occupied": false, "closed": false, "locked": false})
+			var is_locked: bool = bool(sd.get("locked", false))
+			var is_closed: bool = bool(sd.get("closed", true)) or is_locked
+			slot_entries.append({"occupied": false, "closed": is_closed, "locked": is_locked})
 			continue
 		var entry: Dictionary = {
 			"occupied": true,
@@ -1271,9 +1278,13 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			if not AIBattleUtil.is_selectable_ai_battle_npc(cid_ai):
 				cid_ai = CharacterCatalog.CHAR_N01 + (enemy_idx % 4)
 			var ai_lv: int = clampi(_ai_slot_levels[slot_i] if slot_i < _ai_slot_levels.size() else ctx.ai_battle_tier, 1, 5)
-			var name_parts: PackedStringArray = CAOrigUI.get_char_vn_name(cid_ai).split("·")
-			var short_ai: String = name_parts[name_parts.size() - 1].strip_edges().left(10) if name_parts.size() > 0 else CharacterCatalog.get_char_code(cid_ai)
-			entry["name"] = "%s (%s)" % [CharacterCatalog.get_char_code(cid_ai), short_ai]
+			var raw_ai_name: String = CAOrigUI.get_char_vn_name(cid_ai).strip_edges()
+			if raw_ai_name.contains("·"):
+				var name_parts: PackedStringArray = raw_ai_name.split("·")
+				raw_ai_name = name_parts[name_parts.size() - 1].strip_edges()
+			if raw_ai_name.is_empty():
+				raw_ai_name = CharacterCatalog.get_char_code(cid_ai)
+			entry["name"] = raw_ai_name
 			entry["char_id"] = cid_ai
 			entry["bot"] = true
 			entry["is_ai_npc"] = true
@@ -1407,6 +1418,8 @@ func _on_prepare_slot_clicked(slot_idx: int) -> void:
 		_on_prepare_slot_team_cycle(slot_idx)
 	elif layout == PrepareStage.LAYOUT_PRACTICE and slot_idx == 1 and not is_2p:
 		ctx.practice_dummy_enabled = not ctx.practice_dummy_enabled
+		if not ctx.practice_dummy_enabled and slot_idx < stage.slots.size():
+			stage.slots[slot_idx]["closed"] = true
 		_refresh_prepare_screen(stage)
 	elif slot_idx >= human_count:
 		_on_prepare_slot_toggle(slot_idx)
@@ -1420,6 +1433,12 @@ func _on_prepare_slot_toggle(slot_idx: int) -> void:
 	var is_2p: bool = ctx.is_two_player_mode()
 	var human_count: int = 2 if is_2p else 1
 	var occupied: bool = (slot_idx >= 0 and slot_idx < stage.slots.size() and bool(stage.slots[slot_idx].get("occupied", false)))
+
+	if not occupied:
+		if slot_idx >= 0 and slot_idx < stage.slots.size() and not bool(stage.slots[slot_idx].get("locked", false)):
+			stage.toggle_slot_closed(slot_idx)
+			_refresh_prepare_screen(stage)
+		return
 
 	if layout == PrepareStage.LAYOUT_AI_BATTLE:
 		if slot_idx >= 4:

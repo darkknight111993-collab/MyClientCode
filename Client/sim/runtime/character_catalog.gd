@@ -203,7 +203,7 @@ const CHAR_META: Dictionary = {
 	# Mapped 1:1 with ca.exe (sub_96F4AE, sub_96D11F, sub_970EBC, sub_42083E, dword_E34048)
 	20: {
 		"code": "N01",
-		"name": "N01 · AI Battle Mùa 1 #1",
+		"name": "Tê Tê",
 		"desc": "Bot AI Battle Mùa 1 (mở sẵn từ 0 điểm, SelChara00).",
 		"select": "Prepare/AIBattle_SelChara00",
 		"role": "ai_season1",
@@ -211,7 +211,7 @@ const CHAR_META: Dictionary = {
 	},
 	21: {
 		"code": "N02",
-		"name": "N02 · Gorill",
+		"name": "Khỉ Đột",
 		"desc": "Bot AI Battle Mùa 1 #2 (mở sẵn, SelChara01) kiêm Boss CAHero Gorill.",
 		"select": "Prepare/AIBattle_SelChara01",
 		"role": "ai_season1_cahero",
@@ -219,7 +219,7 @@ const CHAR_META: Dictionary = {
 	},
 	22: {
 		"code": "N03",
-		"name": "N03 · KongKong",
+		"name": "Hồn Ma",
 		"desc": "Bot AI Battle Mùa 1 #3 (mở ở 500/1500 điểm, SelChara02) kiêm Boss CAHero KongKong.",
 		"select": "Prepare/AIBattle_SelChara02",
 		"role": "ai_season1_cahero",
@@ -227,7 +227,7 @@ const CHAR_META: Dictionary = {
 	},
 	23: {
 		"code": "N04",
-		"name": "N04 · AI Battle Mùa 1 #4",
+		"name": "Yêu Quái",
 		"desc": "Bot AI Battle Mùa 1 #4 (mở ở 1000/2500 điểm, SelChara03).",
 		"select": "Prepare/AIBattle_SelChara03",
 		"role": "ai_season1",

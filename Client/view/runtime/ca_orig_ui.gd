@@ -45,6 +45,13 @@ const DEFAULT_PREPARE_CHAR_SLOTS: Array[Dictionary] = [
 	{"slot": 10, "char_id": -1, "code": "Random", "name_vn": "Ngẫu Nhiên", "button_sprite": "Prepare/S_Selrandom", "banner_sprite": "Etc/ChaInfo_Random"},
 ]
 
+const CLASSIC_AI_NPC_VN_NAMES: Dictionary = {
+	CharacterCatalog.CHAR_N01: "Tê Tê",
+	CharacterCatalog.CHAR_N02: "Khỉ Đột",
+	CharacterCatalog.CHAR_N03: "Hồn Ma",
+	CharacterCatalog.CHAR_N04: "Yêu Quái",
+}
+
 static var _locale_loaded: bool = false
 static var _vn_locale: Dictionary = {}
 static var _maps_meta_by_name: Dictionary = {}
@@ -258,9 +265,11 @@ static func get_char_banner_sprite(char_id: int) -> String:
 static func get_char_vn_name(char_id: int) -> String:
 	var cdict: Dictionary = _get_locale_char_dict(char_id)
 	if not cdict.is_empty():
-		var loc_name: String = str(cdict.get("name_vn", ""))
+		var loc_name: String = str(cdict.get("name_vn", "")).strip_edges()
 		if not loc_name.is_empty():
 			return loc_name
+	if CLASSIC_AI_NPC_VN_NAMES.has(char_id):
+		return str(CLASSIC_AI_NPC_VN_NAMES[char_id])
 	return CharacterCatalog.get_char_name_vn(char_id)
 
 

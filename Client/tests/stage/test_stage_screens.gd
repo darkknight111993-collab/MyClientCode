@@ -148,6 +148,11 @@ func run() -> Array[String]:
 	var sv5 := CASlotViewerView.new(5)
 	_check(sv0._toggle_btn.fixed_hitbox_size == Vector2(98.0, 98.0), "CASlotViewerView std slot button hitbox is 98x98", failures)
 	_check(sv0._slot_btn_skin_key(true) == "prepare_slot_open" and sv0._slot_btn_skin_key(false) == "prepare_slot_close", "CASlotViewerView closed->Open, open->Close", failures)
+	_check(sv0._closed and sv5._closed, "CASlotViewerView empty slots default to closed (PRE_Bt_Slot-Open X icon)", failures)
+	sv0.apply_slot_data({"occupied": false})
+	_check(sv0._closed, "CASlotViewerView apply_slot_data unoccupied defaults to closed=true", failures)
+	sv0.apply_slot_data({"occupied": false, "closed": false})
+	_check(not sv0._closed, "CASlotViewerView apply_slot_data closed=false opens empty slot", failures)
 	sv0.set_skin_mode("ai_battle")
 	sv5.set_skin_mode("ai_battle")
 	_check(sv0._slot_btn_skin_key(true) == "prepare_slot_open" and sv5._slot_btn_skin_key(true) == "prepare_slot_ai_open", "CASlotViewerView AI Battle uses AlBattle_Open only for slot_index >= 4", failures)
@@ -337,8 +342,9 @@ func run() -> Array[String]:
 		prep_view.apply_mode_state({"mode_id": ai_m, "map_name": "Patrit01", "slots": slots_cfg})
 		var sv_ai: CASlotViewerView = prep_view.get_slot_view(bot_sidx)
 		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
-		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and sv_ai._ai_lv_lbl.text == "4", "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down on bot slot in mode %d" % ai_m, failures)
-		_check(sv_ai._ai_lv_lbl.position == Vector2(70.0, 54.0) and sv_ai._ai_lv_lbl.custom_minimum_size == Vector2(19.0, 18.0), "CASlotViewerView centers AI level number in (70,54,19,18) dark box below LEVEL", failures)
+		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and not sv_ai._ai_lv_lbl.visible, "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down and hides text label on bot slot in mode %d" % ai_m, failures)
+		_check(sv_ai.get_ai_badge_frame_index() == LevelIconDrawer.get_icon_index(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 1 and CASlotViewerView.get_ai_badge_level(5) == 110, "CASlotViewerView draws Level/Rotate000 badge icon for AI level 1..5", failures)
+		_check(sv_ai._btn_lv_up.position == Vector2(70.0, 26.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(70.0, 70.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (70,26) and Lev_Bt-Down (70,70) 19x18 with AI flag dark box", failures)
 		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Level/Rotate000, and CGradeIconTab flag+grade", failures)
 		if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			var sv_ally: CASlotViewerView = prep_view.get_slot_view(1)
@@ -350,9 +356,25 @@ func run() -> Array[String]:
 		click_ev.button_index = MOUSE_BUTTON_LEFT
 		click_ev.pressed = true
 		sv_ai._on_ai_flag_gui_input(click_ev)
-		_check(sv_ai.ai_level == 5 and sv_ai._ai_lv_lbl.text == "5", "Clicking AIBattle_Lev_Flag advances AI level 4 -> 5 in mode %d" % ai_m, failures)
+		_check(sv_ai.ai_level == 5 and sv_ai.get_ai_badge_frame_index() == LevelIconDrawer.get_icon_index(110), "Clicking AIBattle_Lev_Flag advances AI level 4 -> 5 in mode %d" % ai_m, failures)
 		sv_ai._on_ai_flag_gui_input(click_ev)
-		_check(sv_ai.ai_level == 1 and sv_ai._ai_lv_lbl.text == "1", "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
+		_check(sv_ai.ai_level == 1 and sv_ai.get_ai_badge_frame_index() == LevelIconDrawer.get_icon_index(1), "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
+
+	# 5) Classic AI NPC Vietnamese names (N01..N04) & PrepareStage default closed slots + toggle
+	_check(CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N01) == "Tê Tê" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N03) == "Hồn Ma" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N04) == "Yêu Quái", "CharacterCatalog N01..N04 use authentic Vietnamese NPC names", failures)
+	_check(CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N01) == "Tê Tê" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N03) == "Hồn Ma" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N04) == "Yêu Quái", "CAOrigUI resolves N01..N04 to authentic Vietnamese NPC names", failures)
+
+	var prep_st2 := PrepareStage.new()
+	var all_def_closed: bool = true
+	for ps_slot: Dictionary in prep_st2.slots:
+		if not bool(ps_slot.get("closed", false)):
+			all_def_closed = false
+	_check(all_def_closed, "PrepareStage initializes all 8 room slots closed=true by default", failures)
+	prep_st2.occupy_slot(0, 1, 0)
+	_check(not bool(prep_st2.slots[0].get("closed", true)), "PrepareStage.occupy_slot marks occupied slot closed=false", failures)
+	_check(prep_st2.toggle_slot_closed(2) and not bool(prep_st2.slots[2].get("closed", true)) and prep_st2.toggle_slot_closed(2) and bool(prep_st2.slots[2].get("closed", false)), "PrepareStage.toggle_slot_closed toggles unoccupied slot closed <-> open", failures)
+	prep_st2.reset_room_slots()
+	_check(not bool(prep_st2.slots[0].get("occupied", true)) and bool(prep_st2.slots[0].get("closed", false)), "PrepareStage.reset_room_slots vacates and restores closed=true", failures)
 
 	gs_std.free()
 	gs_id.free()

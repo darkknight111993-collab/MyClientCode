@@ -41,6 +41,43 @@ func _init() -> void:
 	map_select_dialog = MapSelectDialog.new(MapSelectNormalStrategy.new())
 
 
+func _init_slots(count: int) -> void:
+	super._init_slots(count)
+	for s: Dictionary in slots:
+		s["closed"] = true
+
+
+func reset_room_slots() -> void:
+	for i: int in range(slots.size()):
+		vacate_slot(i)
+		slots[i]["closed"] = true
+
+
+func set_slot_closed(slot_idx: int, closed: bool) -> bool:
+	if slot_idx < 0 or slot_idx >= slots.size():
+		return false
+	if bool(slots[slot_idx].get("locked", false)) or bool(slots[slot_idx].get("occupied", false)):
+		return false
+	slots[slot_idx]["closed"] = closed
+	return true
+
+
+func toggle_slot_closed(slot_idx: int) -> bool:
+	if slot_idx < 0 or slot_idx >= slots.size():
+		return false
+	if bool(slots[slot_idx].get("locked", false)) or bool(slots[slot_idx].get("occupied", false)):
+		return false
+	slots[slot_idx]["closed"] = not bool(slots[slot_idx].get("closed", true))
+	return true
+
+
+func occupy_slot(slot_idx: int, user_id: int, team_id: int = GameplayEnums.ETeamColor.TEAM_NONE) -> bool:
+	var ok: bool = super.occupy_slot(slot_idx, user_id, team_id)
+	if ok and slot_idx >= 0 and slot_idx < slots.size():
+		slots[slot_idx]["closed"] = false
+	return ok
+
+
 func get_bgm_name() -> String:
 	# CPrepareStage::OnEnter (sub_6CBE14 -> sub_673773(..., 37, 1)): ALL modes play Mp3/Prepare;
 	# ONLY Hidden Catch (CHiddenCatchPrepareStage::OnEnter sub_475E21 -> 38) plays Mp3/hiddencatch_prepare.
@@ -80,13 +117,17 @@ static func get_max_slots_for_mode(mode_id: int) -> int:
 
 
 func configure_for_mode(mode_id: int) -> int:
+	var mode_changed: bool = (mode_id != selected_game_mode)
 	selected_game_mode = mode_id
 	room_layout = get_layout_for_mode(mode_id)
 	max_player_slots = get_max_slots_for_mode(mode_id)
 	if auto_load_bgm:
 		active_bgm = get_bgm_name()
 	for i: int in range(slots.size()):
-		set_slot_locked(i, i >= max_player_slots)
+		var should_lock: bool = (i >= max_player_slots)
+		set_slot_locked(i, should_lock)
+		if should_lock or (mode_changed and not bool(slots[i].get("occupied", false))):
+			slots[i]["closed"] = true
 	if map_select_dialog != null:
 		map_select_dialog.mode_id = mode_id
 		if mode_id == GameplayEnums.EGameMode.MODE_RPG:
@@ -103,6 +144,8 @@ func configure_for_mode(mode_id: int) -> int:
 func on_leave() -> void:
 	all_ready = false
 	super.on_leave()
+	for s: Dictionary in slots:
+		s["closed"] = true
 
 
 func check_all_ready() -> bool:
