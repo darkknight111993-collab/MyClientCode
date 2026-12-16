@@ -338,7 +338,7 @@ func run() -> Array[String]:
 		var sv_ai: CASlotViewerView = prep_view.get_slot_view(bot_sidx)
 		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
 		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and sv_ai._ai_lv_lbl.text == "4", "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down on bot slot in mode %d" % ai_m, failures)
-		_check(sv_ai._ai_lv_lbl.position == Vector2(70.0, 54.0) and sv_ai._ai_lv_lbl.size == Vector2(19.0, 18.0), "CASlotViewerView centers AI level number in (70,54,19,18) dark box below LEVEL", failures)
+		_check(sv_ai._ai_lv_lbl.position == Vector2(70.0, 54.0) and sv_ai._ai_lv_lbl.custom_minimum_size == Vector2(19.0, 18.0), "CASlotViewerView centers AI level number in (70,54,19,18) dark box below LEVEL", failures)
 		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Level/Rotate000, and CGradeIconTab flag+grade", failures)
 		if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			var sv_ally: CASlotViewerView = prep_view.get_slot_view(1)

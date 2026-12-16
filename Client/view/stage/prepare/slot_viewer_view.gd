@@ -100,6 +100,7 @@ func _init(p_slot_index: int = 0) -> void:
 	_ai_flag_ctrl.add_child(_ai_flag_hit)
 
 	_ai_lv_lbl = CACtrlLabel.new(4016 + slot_index, "1", Vector2(70.0, 54.0))
+	_ai_lv_lbl.custom_minimum_size = Vector2(19.0, 18.0)
 	_ai_lv_lbl.set_orig_rect(70.0, 54.0, 19.0, 18.0)
 	_ai_lv_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ai_lv_lbl.apply_outline_style(11, Color.WHITE, Color.BLACK, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
@@ -263,6 +264,7 @@ func _sync_ai_flag_geometry() -> void:
 		_ai_flag_hit.position = flag_rect.position
 		_ai_flag_hit.size = flag_rect.size
 	if _ai_lv_lbl != null:
+		_ai_lv_lbl.custom_minimum_size = Vector2(19.0, 18.0)
 		_ai_lv_lbl.set_orig_rect(flag_rect.position.x + 15.0, flag_rect.position.y + 34.0, 19.0, 18.0)
 
 
