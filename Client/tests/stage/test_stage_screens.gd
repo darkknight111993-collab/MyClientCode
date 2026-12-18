@@ -749,7 +749,7 @@ func run() -> Array[String]:
 	_check(
 		sf_prep._room_info_dlg_view.visible
 		and not sf_prep._room_info_dlg_view.is_simple_mode
-		and sf_prep._room_info_dlg_view._panel.background_res == ri_full_res
+		and sf_prep._room_info_dlg_view._panel.bg_image == ri_full_res
 		and sf_prep._room_info_dlg_view._title_edit.position == Vector2(138.0, 285.0)
 		and sf_prep._room_info_dlg_view._btn_ok.position == Vector2(116.0, 384.0)
 		and sf_prep._room_info_dlg_view._btn_cancel.position == Vector2(231.0, 384.0),

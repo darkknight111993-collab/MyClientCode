@@ -604,9 +604,9 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 	if fallback_state.is_empty():
 		return {}
 
-	var resolve_state := func(st_name: String, cands: Array[String], single_only: bool) -> Dictionary:
-		for cand in cands:
-			var built: Dictionary = _build_synth_state(st_name, cand, single_only)
+	var resolve_state := func(st_name: String, cands: Array, single_only: bool) -> Dictionary:
+		for cand_v: Variant in cands:
+			var built: Dictionary = _build_synth_state(st_name, str(cand_v), single_only)
 			if not built.is_empty():
 				return built
 		if is_primary_part:
@@ -1140,7 +1140,8 @@ func _load_sprite_frame(sprite_rel: String, frame_idx: int) -> Dictionary:
 	if frame_idx < 0 or frame_idx >= frames.size():
 		return {}
 	var fmeta: Dictionary = frames[frame_idx]
-	var img_rel: String = str(fmeta.get("file", ""))
+	var raw_file: Variant = fmeta.get("file", null)
+	var img_rel: String = str(raw_file) if raw_file != null else ""
 	if img_rel.is_empty():
 		return {}
 	var img_path: String = base_dir + "/" + img_rel

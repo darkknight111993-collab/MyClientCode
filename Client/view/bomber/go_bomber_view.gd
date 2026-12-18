@@ -467,6 +467,10 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	# Layer 4: 13-slot CGOAvatar composite (slots 0..12 Static + Adjust via HLS team shader)
 	_sync_avatar_13_slots(bomber, rs, team_mat)
 
+	if (_cur_is_dead or bomber.state == GOBomber.STATE_DIE) and not has_visible_avatar_sprite():
+		_hide_aux_layers()
+		return
+
 	# Layer 5: Water bubble (Bomb/Bubble driven by bound_bubble or bomber state)
 	_sync_bubble_sprite(rs)
 
@@ -503,7 +507,7 @@ func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:
 	if _shadow_sprite == null:
 		return
 	var show_shadow: bool = bool(rs.get("shadow_visible", not _cur_is_dead))
-	if not show_shadow or catalog == null:
+	if _cur_is_dead or not show_shadow or catalog == null:
 		_shadow_sprite.visible = false
 		return
 	if not _last_shadow_loaded:
@@ -681,7 +685,7 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 	var vis_pair_0: Dictionary = _resolve_slot_visual_pair(bomber, GOAvatar.SLOT_BASE_A, base_a_tpl, custom_st, face_name, allow_display_deco, fallback_tpl)
 	var slot0_sprite_static: String = str(vis_pair_0.get("sprite_static", ""))
 	var single_body_only: bool = SINGLE_BODY_AVATAR_STATES.has(bomber.state) or _sprite_rel_is_single_body(slot0_sprite_static)
-	var any_slot_rendered: bool = _apply_slot_sprites(GOAvatar.SLOT_BASE_A, vis_pair_0, team_mat)
+	_apply_slot_sprites(GOAvatar.SLOT_BASE_A, vis_pair_0, team_mat)
 
 	for slot_i in range(1, GOAvatar.AVATAR_SLOT_COUNT):
 		if single_body_only:
@@ -689,14 +693,7 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 			continue
 		var slot_tpl: String = str(slots[slot_i]) if slot_i < slots.size() else ""
 		var vis_pair: Dictionary = _resolve_slot_visual_pair(bomber, slot_i, slot_tpl, custom_st, face_name, allow_display_deco)
-		if _apply_slot_sprites(slot_i, vis_pair, team_mat):
-			any_slot_rendered = true
-
-	# Fallback SLOT_BASE_A to state 0 ONLY when no composite slot produced a texture for the current state
-	# (never overwrite an intentionally blank UP-facing _A face slot on 3-part characters when _B/_C rendered).
-	if not any_slot_rendered and bomber.state != 0 and not base_a_tpl.is_empty() and base_a_tpl.begins_with("Character/"):
-		var fb_pair: Dictionary = catalog.get_character_layer_visuals(base_a_tpl, 0, bomber.anim_index, "", _cur_anim_tick)
-		_apply_slot_sprites(GOAvatar.SLOT_BASE_A, fb_pair, team_mat)
+		_apply_slot_sprites(slot_i, vis_pair, team_mat)
 
 
 func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
@@ -751,7 +748,7 @@ func _sync_bubble_sprite(rs: Dictionary) -> void:
 	if _bubble_sprite == null:
 		return
 	var use_bound: bool = (bound_bubble != null and bound_bubble.is_valid)
-	var show_bubble: bool = use_bound or bool(rs.get("bubble_visible", _cur_is_trapped and not _cur_is_dead))
+	var show_bubble: bool = (not _cur_is_dead) and (use_bound or bool(rs.get("bubble_visible", _cur_is_trapped and not _cur_is_dead)))
 	if not show_bubble or catalog == null:
 		_bubble_sprite.visible = false
 		return
@@ -784,7 +781,7 @@ func _sync_shield_sprite() -> void:
 		shield_tpl = "Item/TeamShieldFlash" if _cur_shield_flash else "Item/TeamShieldOn"
 	elif _cur_shield_active:
 		shield_tpl = "Item/ShieldFlash" if _cur_shield_flash else "Item/ShieldOn"
-	if shield_tpl.is_empty() or catalog == null:
+	if _cur_is_dead or shield_tpl.is_empty() or catalog == null:
 		_shield_sprite.visible = false
 		_last_shield_tpl = ""
 		return

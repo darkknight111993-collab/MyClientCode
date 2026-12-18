@@ -2,6 +2,8 @@
 class_name TestGOAvatarCParity
 extends RefCounted
 
+const CharStateTestSceneScript = preload("res://tests/visual/char_state_test_scene.gd")
+
 var _failures: Array[String] = []
 
 
@@ -17,6 +19,7 @@ func run() -> Array[String]:
 	_test_13_slot_overrides_and_char_defaults()
 	_test_avatar_group_compatibility_sub_970bbc()
 	_test_single_body_states_sub_5c9ff4()
+	_test_bomber_die_blank_frame_renders_nothing()
 	_test_display_avatar_deco_directional_fallback()
 	_test_char_state_visual_test_scene()
 	_test_character_folder_parser_and_adjust_derivation()
@@ -273,12 +276,12 @@ func _test_single_body_states_sub_5c9ff4() -> void:
 	# Normal 3-part WalkDown renders slots 0, 2, 4
 	b.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_DOWN
 	bv.sync_from_sim(0)
-	_expect_eq(CharStateTestScene.format_visible_slot_diagnostics(bv), "0(SA),2(SA),4(SA)", "sub5c9ff4.walkdown_3part_all")
+	_expect_eq(CharStateTestSceneScript.format_visible_slot_diagnostics(bv), "0(SA),2(SA),4(SA)", "sub5c9ff4.walkdown_3part_all")
 
 	# WalkUp hides blank _A and renders _B & _C
 	b.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_UP
 	bv.sync_from_sim(0)
-	_expect_eq(CharStateTestScene.format_visible_slot_diagnostics(bv), "2(S),4(S)", "sub5c9ff4.walkup_b_c_only")
+	_expect_eq(CharStateTestSceneScript.format_visible_slot_diagnostics(bv), "2(S),4(S)", "sub5c9ff4.walkup_b_c_only")
 
 	# Single-body states (1=Die, 2=Faint, 25=Locking, 43=GhostIn, 44=GhostWalk) + Hedgehog sprite render ONLY slot 0
 	b.ghost_flag = false
@@ -289,7 +292,73 @@ func _test_single_body_states_sub_5c9ff4() -> void:
 		else:
 			b.ghost_flag = false
 		bv.sync_from_sim(0)
-		_expect_eq(CharStateTestScene.format_visible_slot_diagnostics(bv), "0(S)", "sub5c9ff4.single_body_state_%d_slot0_only" % sb_state)
+		_expect_eq(CharStateTestSceneScript.format_visible_slot_diagnostics(bv), "0(S)", "sub5c9ff4.single_body_state_%d_slot0_only" % sb_state)
+
+	bv.free()
+
+
+func _test_bomber_die_blank_frame_renders_nothing() -> void:
+	var db: CatalogDB = _build_mock_c02_and_deco_db()
+	_register_mock_sprite(db, "Shadow/Shadow")
+	_register_mock_sprite(db, "Bomb/Bubble00")
+
+	# Configure Character/C02-DieLayerStatic to end on a blank frame (file=null) matching ObjectTable Die [13,1],[10,1],[13,1]
+	db._sprite_cache["Character/C02-DieLayerStatic"] = {
+		"_base_dir": "mock://",
+		"frames": [
+			{"file": "frame_0000.png", "offset": [0, 0], "flag": 0},
+			{"file": null, "offset": [0, 0], "flag": 0},
+		],
+	}
+	var c02_a_entry: Dictionary = db._by_name["Character/C02_A"] as Dictionary
+	var a_states: Array = c02_a_entry["states"] as Array
+	a_states[GOBomber.STATE_DIE] = {
+		"state": "01 Die",
+		"sprite": "Character/C02-DieLayerStatic",
+		"frames": [{"index": 0, "delay": 10}, {"index": 1, "delay": 1}],
+	}
+
+	var b := GOBomber.new()
+	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_valid(true)
+	b.set_pos(40, 80)
+	b.sync_last_update_pos()
+
+	var bubble := GOBubble.new(0, 150)
+	bubble.attach_to_bomber(b, 150)
+	var id_tag := GOIdTag.new("BazziPro")
+	id_tag.bind_to_bomber(b)
+
+	var bv := GOBomberView.new()
+	bv._ready()
+	bv.bind_bomber(b, db)
+	bv.bound_bubble = bubble
+	bv.bound_id_tag = id_tag
+
+	# Alive WalkDown shows shadow, id tag, and composite avatar
+	b.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_DOWN
+	bv.sync_from_sim(0)
+	_expect_eq(bv.has_visible_avatar_sprite(), true, "die_blank.alive_has_avatar")
+	_expect_eq(bv._shadow_sprite.visible, true, "die_blank.alive_has_shadow")
+	_expect_eq(bv._id_tag_label.visible, true, "die_blank.alive_has_id_tag")
+
+	# STATE_DIE frame 0 shows Die frame 0 only, hiding shadow/id tag/bubble while dead
+	b.is_dead = true
+	b.state = GOBomber.STATE_DIE
+	b.anim_index = 0
+	bv.sync_from_sim(0)
+	_expect_eq(bv.has_visible_avatar_sprite(), true, "die_blank.frame0_visible")
+	_expect_eq(bv._shadow_sprite.visible, false, "die_blank.frame0_hides_shadow")
+	_expect_eq(bv._id_tag_label.visible, false, "die_blank.frame0_hides_id_tag")
+	_expect_eq(bv._bubble_sprite.visible, false, "die_blank.frame0_hides_bubble")
+
+	# STATE_DIE last blank frame MUST render nothing (never fallback to state 0 Blink) and keep shadow/id tag/bubble hidden
+	b.anim_index = 1
+	bv.sync_from_sim(0)
+	_expect_eq(bv.has_visible_avatar_sprite(), false, "die_blank.last_frame_no_avatar_sprite")
+	_expect_eq(bv._shadow_sprite.visible, false, "die_blank.last_frame_hides_shadow")
+	_expect_eq(bv._id_tag_label.visible, false, "die_blank.last_frame_hides_id_tag")
+	_expect_eq(bv._bubble_sprite.visible, false, "die_blank.last_frame_hides_bubble")
 
 	bv.free()
 
@@ -344,12 +413,12 @@ func _test_display_avatar_deco_directional_fallback() -> void:
 
 
 func _test_char_state_visual_test_scene() -> void:
-	var cli: Dictionary = CharStateTestScene.parse_cli_args(PackedStringArray(["C01", "C02", "--out", "/tmp/char_shots", "--team", "1"]))
+	var cli: Dictionary = CharStateTestSceneScript.parse_cli_args(PackedStringArray(["C01", "C02", "--out", "/tmp/char_shots", "--team", "1"]))
 	_expect_eq(cli.get("codes", []), ["C01", "C02"], "visual_scene.cli_codes")
 	_expect_eq(cli.get("out", ""), "/tmp/char_shots", "visual_scene.cli_out")
 	_expect_eq(int(cli.get("team", -1)), 1, "visual_scene.cli_team")
 
-	var scene := CharStateTestScene.new()
+	var scene = CharStateTestSceneScript.new()
 	scene.set_catalog_for_test(_build_mock_c02_and_deco_db())
 	scene.rebuild_for_char("C02")
 	_expect_eq(scene.size, Vector2(800.0, 600.0), "visual_scene.viewport_800x600")

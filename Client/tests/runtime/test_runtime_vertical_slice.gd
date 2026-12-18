@@ -121,9 +121,11 @@ func run() -> Array[String]:
 		30: "Tile00_Passable/Bush",
 	}
 	var push_ctx := AppContext.new()
-	push_ctx.tile_info_by_id = {
-		21: {"tile_id": 21, "tile_type": MapEnums.ETileType.TILE_BOX, "movable": true, "damage_count": 1, "tile_name": "Tile00_Box/BoxMove"},
-		30: {"tile_id": 30, "tile_type": MapEnums.ETileType.TILE_PASSABLE, "tile_name": "Tile00_Passable/Bush", "has_opaque_cover": true},
+	push_ctx.tile_info_by_name = {
+		"Tile00_Ground/Grass00": {"tile_type": MapEnums.ETileType.TILE_GROUND, "tile_name": "Tile00_Ground/Grass00"},
+		"Tile00_Static/HouseBlue": {"tile_type": MapEnums.ETileType.TILE_STATIC, "tile_name": "Tile00_Static/HouseBlue"},
+		"Tile00_Box/BoxMove": {"tile_id": 21, "tile_type": MapEnums.ETileType.TILE_BOX, "movable": true, "damage_count": 1, "tile_name": "Tile00_Box/BoxMove"},
+		"Tile00_Passable/Bush": {"tile_id": 30, "tile_type": MapEnums.ETileType.TILE_PASSABLE, "tile_name": "Tile00_Passable/Bush", "has_opaque_cover": true},
 	}
 	var push_router := StageRouter.new(push_ctx)
 	var mc_push: MatchController = push_router.start_quick_match(push_map, push_id_map, "PushArena", 1, 100, 9)
