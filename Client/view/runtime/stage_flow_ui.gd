@@ -75,13 +75,13 @@ var _map_uidialog: UIDialog = null
 
 const TEAM_DEFS: Array[Dictionary] = [
 	{"id": GameplayEnums.ETeamColor.TEAM_RED, "name": "Đỏ", "short": "Đỏ", "color": Color(0.86, 0.22, 0.18), "bg": Color(1.0, 0.91, 0.90)},
-	{"id": GameplayEnums.ETeamColor.TEAM_BLUE, "name": "Xanh dương", "short": "X.Dương", "color": Color(0.14, 0.46, 0.90), "bg": Color(0.88, 0.95, 1.0)},
-	{"id": GameplayEnums.ETeamColor.TEAM_YELLOW, "name": "Vàng", "short": "Vàng", "color": Color(0.84, 0.64, 0.06), "bg": Color(1.0, 0.98, 0.84)},
-	{"id": GameplayEnums.ETeamColor.TEAM_GREEN, "name": "Xanh lá", "short": "X.Lá", "color": Color(0.16, 0.66, 0.28), "bg": Color(0.88, 0.98, 0.90)},
-	{"id": GameplayEnums.ETeamColor.TEAM_PURPLE, "name": "Tím", "short": "Tím", "color": Color(0.56, 0.24, 0.82), "bg": Color(0.95, 0.90, 1.0)},
 	{"id": GameplayEnums.ETeamColor.TEAM_ORANGE, "name": "Cam", "short": "Cam", "color": Color(0.92, 0.46, 0.10), "bg": Color(1.0, 0.94, 0.86)},
 	{"id": GameplayEnums.ETeamColor.TEAM_PINK, "name": "Hồng", "short": "Hồng", "color": Color(0.88, 0.30, 0.60), "bg": Color(1.0, 0.90, 0.96)},
+	{"id": GameplayEnums.ETeamColor.TEAM_YELLOW, "name": "Vàng", "short": "Vàng", "color": Color(0.84, 0.64, 0.06), "bg": Color(1.0, 0.98, 0.84)},
 	{"id": GameplayEnums.ETeamColor.TEAM_CYAN, "name": "Ngọc", "short": "Ngọc", "color": Color(0.08, 0.64, 0.72), "bg": Color(0.86, 0.98, 0.99)},
+	{"id": GameplayEnums.ETeamColor.TEAM_BLUE, "name": "Xanh dương", "short": "X.Dương", "color": Color(0.14, 0.46, 0.90), "bg": Color(0.88, 0.95, 1.0)},
+	{"id": GameplayEnums.ETeamColor.TEAM_GREEN, "name": "Xanh lá", "short": "X.Lá", "color": Color(0.16, 0.66, 0.28), "bg": Color(0.88, 0.98, 0.90)},
+	{"id": GameplayEnums.ETeamColor.TEAM_PURPLE, "name": "Tím", "short": "Tím", "color": Color(0.56, 0.24, 0.82), "bg": Color(0.95, 0.90, 1.0)},
 ]
 
 var _create_modal_backdrop: Control = null
@@ -204,15 +204,6 @@ var _ai_slot_levels: Array[int] = [2, 2, 2, 2, 2, 2, 2, 2]
 var _hc_status_label: Label = null
 var _hc_buttons: Array[Button] = []
 var _hc_secret_indices: Dictionary = {}
-
-var _lobby_presets: Array[Dictionary] = [
-	{"id": 101, "title": "Hải Tặc Cổ Điển", "mode": GameplayEnums.EGameMode.MODE_NORMAL, "map": "Patrit01", "bots": 1},
-	{"id": 102, "title": "Săn Boss Golem", "mode": GameplayEnums.EGameMode.MODE_MONSTER, "map": "Patrit01", "bots": 1},
-	{"id": 103, "title": "Đại Dịch Zombie", "mode": GameplayEnums.EGameMode.MODE_ZOMBIE, "map": "Village01", "bots": 3},
-	{"id": 104, "title": "Cướp Cờ Vàng 4P", "mode": GameplayEnums.EGameMode.MODE_GOLD_FLAG, "map": "Camp01", "bots": 3},
-	{"id": 105, "title": "Quái Vật Mùa 2", "mode": GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, "map": "Forest01", "bots": 1},
-	{"id": 106, "title": "Ta Là Trùm Boss", "mode": GameplayEnums.EGameMode.MODE_IAM_BOSS, "map": "Aqua01", "bots": 3},
-]
 
 
 func _ready() -> void:
@@ -611,10 +602,7 @@ func _build_lobby_screen() -> void:
 	_lobby_view = LobbyStageView.new()
 	_lobby_view.create_room_requested.connect(_open_create_modal)
 	_lobby_view.quick_join_requested.connect(_on_quick_play_pressed)
-	_lobby_view.join_room_requested.connect(func(room_def: Dictionary) -> void:
-		var pidx: int = int(room_def.get("preset_index", 0))
-		_join_room_preset(pidx)
-	)
+	_lobby_view.join_room_requested.connect(_join_room_def)
 	_lobby_view.open_shop_requested.connect(func() -> void: open_meta_tab_requested.emit(0))
 	_lobby_view.open_myroom_requested.connect(func() -> void: open_meta_tab_requested.emit(1))
 	_lobby_view.open_shop_stage_requested.connect(func() -> void:
@@ -652,7 +640,7 @@ func _build_lobby_square_screen() -> void:
 		else:
 			open_feature_dialog("event")
 	)
-	_lobby_square_view.square_quick_join_requested.connect(func() -> void: _join_room_preset(0))
+	_lobby_square_view.square_quick_join_requested.connect(_on_quick_play_pressed)
 	_lobby_square_view.back_to_lobby_requested.connect(func() -> void:
 		if router != null:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
@@ -1318,45 +1306,67 @@ func _refresh_server_screen(stage: SelectServerStage) -> void:
 func _refresh_lobby_screen(stage: LobbyStage) -> void:
 	if stage == null or ctx == null or _lobby_view == null:
 		return
-	if stage.room_list.is_empty():
-		for p: Dictionary in _lobby_presets:
-			stage.upsert_room(int(p["id"]), str(p["title"]), StageEnums.ERoomState.ROOM_WAITING, 1, 8)
 
 	var ch_info: ChannelInfo = ctx.channel_cache.get_channel(ctx.channel_cache.selected_channel_id)
 	var ch_name: String = ch_info.channel_name if ch_info != null else "Kênh Tự Do 01"
 	var ch_type: int = ch_info.channel_type if ch_info != null else StageEnums.EChannelType.CHANNEL_FREE
-	var p_badge: String = " [2P CÙNG MÁY]" if ctx.is_two_player_mode() else " [1P]"
 
 	var lvl: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
-	var wins: int = ctx.profile_mgr.wins if ctx.profile_mgr != null else 0
-	var losses: int = ctx.profile_mgr.losses if ctx.profile_mgr != null else 0
-	var lucci: int = ctx.item_inventory.lucci_balance if ctx.item_inventory != null else 0
-	var cash: int = ctx.item_inventory.cash_balance if ctx.item_inventory != null else 0
-	var guild_txt: String = ctx.active_guild_name if not ctx.active_guild_name.is_empty() else "Không"
-	var couple_txt: String = ctx.couple_mgr.partner_name if (ctx.couple_mgr != null and ctx.couple_mgr.is_coupled()) else "Độc thân"
-	var p_mode_line: String = "2P (%s & %s)" % [ctx.player_name, ctx.player2_name] if ctx.is_two_player_mode() else "1P (%s)" % ctx.player_name
-	var profile_summary: String = "%s\nNV: %s • Lv.%d (%dT/%dB)\nLucci: %d | Cash: %d\nBang: %s | Bạn: %d" % [
-		p_mode_line,
-		CAOrigUI.get_char_vn_name(ctx.selected_character_id),
-		lvl,
-		wins,
-		losses,
-		lucci,
-		cash,
-		guild_txt,
-		ctx.active_friends.size(),
-	]
-	var notice_txt: String = "Kênh %s (%s) • %s • Bang: %s" % [ch_name, couple_txt, p_mode_line, guild_txt]
+	var cur_exp: int = ctx.profile_mgr.exp if ctx.profile_mgr != null else 0
+	var req_exp: int = ctx.profile_mgr.get_required_exp_for_next_level() if ctx.profile_mgr != null else 200
+	var exp_permille: int = clampi(int(cur_exp * 1000 / maxi(1, req_exp)), 0, 999)
+	var own_account: Dictionary = {
+		"name": ctx.player_name,
+		"level": lvl,
+		"exp_permille": exp_permille,
+		"two_player": ctx.is_two_player_mode(),
+		"p2_name": ctx.player2_name,
+		"p2_level": lvl,
+		"p2_exp_permille": exp_permille,
+	}
+
+	# Channel users: use ONLY real stage.lobby_users (or local logged-in user(s) when solo offline; never dump friends list)
+	var all_users: Array[Dictionary] = []
+	var guild_users: Array[Dictionary] = []
+	var my_guild: String = ctx.active_guild_name.strip_edges()
+	if not stage.lobby_users.is_empty():
+		for u_raw: Dictionary in stage.lobby_users:
+			var u_copy: Dictionary = u_raw.duplicate()
+			all_users.append(u_copy)
+			var u_guild: String = str(u_copy.get("guild", "")).strip_edges()
+			if not my_guild.is_empty() and u_guild == my_guild:
+				guild_users.append(u_copy)
+	elif not ctx.player_name.strip_edges().is_empty():
+		var p1_entry: Dictionary = {
+			"name": ctx.player_name,
+			"level": lvl,
+			"in_room": false,
+			"guild": my_guild,
+		}
+		all_users.append(p1_entry)
+		if not my_guild.is_empty():
+			guild_users.append(p1_entry)
+		if ctx.is_two_player_mode() and not ctx.player2_name.strip_edges().is_empty():
+			all_users.append({
+				"name": ctx.player2_name,
+				"level": lvl,
+				"in_room": false,
+				"guild": "",
+			})
+
+	var notice_txt: String = ""
 	if ctx.event_config != null:
 		var act_evs: Array[Dictionary] = ctx.event_config.get_active_events()
 		if not act_evs.is_empty():
 			var ev_names: PackedStringArray = PackedStringArray()
 			for ev: Dictionary in act_evs:
-				ev_names.append(str(ev.get("title", ev.get("name", "Sự kiện"))))
-			notice_txt = "★ Sự kiện đang diễn ra (%d): %s  •  %s" % [act_evs.size(), ", ".join(ev_names), notice_txt]
+				ev_names.append(str(ev.get("title", ev.get("name", ""))))
+			notice_txt = ", ".join(ev_names)
+
 	_lobby_view.set_channel_type(ch_type)
 	_lobby_view.set_notice_text(notice_txt)
-	_lobby_view.set_lobby_data(ch_name + p_badge, profile_summary, _lobby_presets)
+	_lobby_view.set_lobby_data(ch_name, own_account, stage.get_visible_rooms())
+	_lobby_view.set_lobby_users(all_users, guild_users)
 
 
 func _sync_mode_map_catalog(stage: PrepareStage = null) -> Array[String]:
@@ -2020,20 +2030,20 @@ func _enter_channel_by_idx(idx: int) -> void:
 		router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 
 
-func _join_room_preset(idx: int) -> void:
-	if router == null or ctx == null:
+func _join_room_def(room_def: Dictionary) -> void:
+	if router == null or ctx == null or room_def.is_empty():
 		return
-	var preset: Dictionary = _lobby_presets[clampi(idx, 0, _lobby_presets.size() - 1)]
-	ctx.selected_game_mode = int(preset["mode"])
-	var wanted_map: String = str(preset["map"])
-	if available_maps.has(wanted_map):
+	ctx.selected_game_mode = int(room_def.get("mode", GameplayEnums.EGameMode.MODE_NORMAL))
+	var wanted_map: String = str(room_def.get("map", ""))
+	if not wanted_map.is_empty() and available_maps.has(wanted_map):
 		ctx.selected_map_name = wanted_map
-	ctx.room_bot_count = int(preset["bots"])
+	if room_def.has("bots"):
+		ctx.room_bot_count = int(room_def.get("bots", 1))
 	var st: Stage = router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
 	var ps: PrepareStage = st as PrepareStage
 	if ps != null:
-		ps.room_id = int(preset["id"])
-		ps.room_title = str(preset["title"])
+		ps.room_id = int(room_def.get("id", 1))
+		ps.room_title = str(room_def.get("title", ""))
 		_refresh_prepare_screen(ps)
 
 

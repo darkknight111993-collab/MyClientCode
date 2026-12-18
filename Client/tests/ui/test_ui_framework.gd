@@ -264,6 +264,18 @@ func run() -> Array[String]:
 	lobby_view.img_lib = mock_lib
 	lobby_view.refresh_assets()
 	_check_global_bar_layout(lobby_view._global_bar, [], "LobbyStageView._global_bar", failures)
+	# Verify fabricated left profile card, page labels, and text gametype badge are absent
+	_check(not ("_avatar_view" in lobby_view) and not ("_profile_meta_lbl" in lobby_view), "LobbyStageView removed fabricated top-left avatar/profile card", failures)
+	_check(not ("_user_page_lbl" in lobby_view) and not ("_room_page_lbl" in lobby_view) and not ("_gametype_badge_lbl" in lobby_view), "LobbyStageView removed fabricated page labels & text mode badge", failures)
+	# Verify CUserListUIWnd layout (11 rows, own account hitbox at 21,175, hidden PCRoom btn 2106 at 152,176)
+	_check(lobby_view._user_row_btns.size() == 11, "LobbyStageView CUserListUIWnd has 11 rows (sub_514ED9)", failures)
+	_check(lobby_view._own_account_btn != null and lobby_view._own_account_btn.orig_pos == Vector2(21.0, 175.0), "LobbyStageView own account bar at (21,175)", failures)
+	_check(lobby_view._btn_pcroom != null and lobby_view._btn_pcroom.control_id == 2106 and not lobby_view._btn_pcroom.visible, "LobbyStageView 2106 PCRoom button hidden by default (sub_6B3623)", failures)
+	# Verify set_lobby_data with empty rooms & no set_lobby_users does NOT fabricate fake rooms or dump friends
+	lobby_view.set_lobby_data("Kênh Tự Do 01", {"name": "Player1", "level": 12, "exp_permille": 456}, [])
+	_check(lobby_view._filtered_rooms.is_empty() and lobby_view._all_users.is_empty(), "LobbyStageView does not fabricate rooms or channel users", failures)
+	for si in range(LobbyStageView.ROOMS_PER_PAGE):
+		_check(lobby_view._slot_btns[si].disabled and lobby_view._slot_btns[si].modulate == Color.WHITE and not lobby_view._slot_info_btns[si].visible, "LobbyStageView empty room slot %d disabled cleanly" % si, failures)
 	lobby_view.open_square_requested.connect(func() -> void: hits["square"] = int(hits["square"]) + 1)
 	lobby_view.feature_dialog_requested.connect(func(dk: String) -> void:
 		if dk == "quest":

@@ -21,6 +21,8 @@ var want_use_item: bool = false
 var bomb_power: int = 1
 var can_place_bomb: bool = true
 var rng_state: int = 7919
+var reaction_cooldown: int = 0
+var _last_reaction_goal_type: int = 0
 
 
 # @orig_method: 0x007923CA CAIPlayer::CAIPlayer
@@ -91,9 +93,19 @@ func update_ai() -> void:
 	if bomber == null or bomber.is_dead:
 		return
 	if bomber.is_trapped:
-		want_use_item = true
+		want_use_item = ability == null or ability.can_use_needle
 		return
 	brain.process()
+	var cur_goal: int = brain.last_chosen_goal_type if brain != null else 0
+	if cur_goal != _last_reaction_goal_type:
+		_last_reaction_goal_type = cur_goal
+		if cur_goal != AIGoal.GOAL_ESCAPE and cur_goal != AIGoal.GOAL_MOVE_ASIDE and ability != null:
+			reaction_cooldown = ability.reaction_delay_ticks
+	if reaction_cooldown > 0:
+		reaction_cooldown -= 1
+		if cur_goal != AIGoal.GOAL_ESCAPE:
+			desired_dir = -1
+			want_place_bomb = false
 
 
 func is_cell_threatened(cell: Vector2i) -> bool:
@@ -130,8 +142,7 @@ func find_path_bfs(target: Vector2i, avoid_threat: bool = true, max_nodes: int =
 	return []
 
 
-func find_nearest_safe_cell(extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_nodes: int = 80) -> Vector2i:
-	var start: Vector2i = get_cell()
+func find_nearest_safe_cell_from(start: Vector2i, extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_nodes: int = 80) -> Vector2i:
 	if collider.tile_grid == null or not collider.tile_grid.is_in_bounds(start.x, start.y):
 		return Vector2i(-1, -1)
 
@@ -153,6 +164,8 @@ func find_nearest_safe_cell(extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_no
 			var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
 			if visited.has(nxt):
 				continue
+			if nxt == extra_bomb_cell:
+				continue
 			if not collider.is_walkable(nxt.x, nxt.y, start):
 				continue
 			visited[nxt] = true
@@ -160,9 +173,13 @@ func find_nearest_safe_cell(extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_no
 	return Vector2i(-1, -1)
 
 
+func find_nearest_safe_cell(extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_nodes: int = 80) -> Vector2i:
+	return find_nearest_safe_cell_from(get_cell(), extra_bomb_cell, max_nodes)
+
+
 func can_escape_from_bomb_here() -> bool:
 	var here: Vector2i = get_cell()
-	return find_nearest_safe_cell(here, 48).x >= 0
+	return find_nearest_safe_cell_from(here, here, 48).x >= 0
 
 
 func find_nearest_enemy() -> GOBomber:
@@ -220,7 +237,8 @@ func find_nearest_box_spot(max_nodes: int = 64) -> Vector2i:
 		var cur: Vector2i = queue.pop_front()
 		count += 1
 		if not threat_cells.has(cur) and collider.has_adjacent_box(cur):
-			return cur
+			if find_nearest_safe_cell_from(cur, cur, 32).x >= 0:
+				return cur
 		for d in range(4):
 			var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
 			var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)

@@ -346,7 +346,27 @@ func run() -> Array[String]:
 		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
 		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and not sv_ai._ai_lv_lbl.visible, "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down and hides text label on bot slot in mode %d" % ai_m, failures)
 		_check(sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 3 and CASlotViewerView.get_ai_badge_level(5) == 163 and CASlotViewerView.AI_LEVEL_ICON_POS == Vector2(72.0, 60.0), "CASlotViewerView draws 3-layer Etc/LevelIcons badge at (72,60) via 0x00E54644 table for AI level 1..5", failures)
-		_check(sv_ai._btn_lv_up.position == Vector2(70.0, 26.0) and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0) and sv_ai._btn_lv_down.position == Vector2(70.0, 76.0) and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0), "CASlotViewerView aligns Lev_Bt-Up (70,26) and Lev_Bt-Down (70,76) 19x18", failures)
+		var exp_lv_up_pos: Vector2 = Vector2(63.0, 22.0) if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE else Vector2(63.0, 26.0)
+		var exp_lv_dn_pos: Vector2 = Vector2(63.0, 78.0) if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE else Vector2(63.0, 70.0)
+		_check(
+			sv_ai._btn_lv_up.position == exp_lv_up_pos
+			and sv_ai._btn_lv_up.fixed_hitbox_size == Vector2(19.0, 18.0)
+			and sv_ai._btn_lv_down.position == exp_lv_dn_pos
+			and sv_ai._btn_lv_down.fixed_hitbox_size == Vector2(19.0, 18.0),
+			"CASlotViewerView centers Lev_Bt-Up %s and Lev_Bt-Down %s over AI_LEVEL_ICON_POS in mode %d" % [str(exp_lv_up_pos), str(exp_lv_dn_pos), ai_m],
+			failures
+		)
+		var lv_off_res := CAImageResource.new()
+		var lv_off_img := Image.create(19, 18, false, Image.FORMAT_RGBA8)
+		lv_off_res.append_frame(ImageTexture.create_from_image(lv_off_img), Vector2(6.0, -3.0), 100)
+		sv_ai._btn_lv_up.sprite_res = lv_off_res
+		sv_ai._btn_lv_up.has_orig_sprite = true
+		sv_ai._sync_lv_button_positions(Rect2(CASlotViewerView.AI_FLAG_DEFAULT_POS, CASlotViewerView.AI_FLAG_DEFAULT_SIZE))
+		_check(
+			sv_ai._btn_lv_up.position + lv_off_res.get_frame_offset(0) == exp_lv_up_pos,
+			"CASlotViewerView compensates sprite frame_offset so Lev_Bt-Up renders centered in mode %d" % ai_m,
+			failures
+		)
 		_check(sv_ai._game_slot.is_ai_npc and sv_ai._game_slot._back_layers.is_empty() and sv_ai._game_slot._front_layers.is_empty(), "AI NPC slot suppresses PRE_Img shadow, Etc/LevelIcons, and CGradeIconTab flag+grade", failures)
 		if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			var sv_ally: CASlotViewerView = prep_view.get_slot_view(1)
@@ -637,24 +657,103 @@ func run() -> Array[String]:
 		"Normal mode with w1_teams=1 keeps 8-team bar enabled and preserves chosen team color",
 		failures
 	)
-	# Clicking team button 3 (Green) updates ctx.room_slot_teams[0] and slot 0 team
-	sf_prep._prepare_view._team_btns_8[3].pressed.emit()
+	# Clicking team button 6 (Green) updates ctx.room_slot_teams[0] and slot 0 team; button 3 -> Yellow; 2-team Camp01 -> [Red, Blue]
+	sf_prep._prepare_view._team_btns_8[6].pressed.emit()
 	_check(
 		ctx_p.room_slot_teams[0] == GameplayEnums.ETeamColor.TEAM_GREEN
 		and int(p_stage.slots[0].get("team", 0)) == GameplayEnums.ETeamColor.TEAM_GREEN,
-		"Normal mode clicking team button updates AppContext and PrepareStage slot 0 team color",
+		"Normal mode clicking team button 6 updates AppContext and PrepareStage slot 0 team color to GREEN",
+		failures
+	)
+	sf_prep._prepare_view._team_btns_8[3].pressed.emit()
+	_check(
+		ctx_p.room_slot_teams[0] == GameplayEnums.ETeamColor.TEAM_YELLOW
+		and int(p_stage.slots[0].get("team", 0)) == GameplayEnums.ETeamColor.TEAM_YELLOW,
+		"Normal mode clicking team button 3 updates team color to YELLOW per C++ Basic00..07 order",
+		failures
+	)
+	sf_prep._prepare_view.apply_mode_state({
+		"mode_id": GameplayEnums.EGameMode.MODE_NORMAL,
+		"map_name": "Camp01",
+		"w1_teams": 2,
+		"host_team": GameplayEnums.ETeamColor.TEAM_RED,
+		"slots": [{"occupied": true, "master": true, "name": "Player1", "char_id": 0, "team": GameplayEnums.ETeamColor.TEAM_RED}],
+	})
+	sf_prep._prepare_view._team_btns_4[1].pressed.emit()
+	_check(
+		ctx_p.room_slot_teams[0] == GameplayEnums.ETeamColor.TEAM_BLUE,
+		"2-team map clicking 4-team bar index 1 selects TEAM_BLUE instead of Orange/Yellow",
+		failures
+	)
+	# Runtime swatch calibration reads button textures so swapped sprite palettes never mismatch character hue
+	GOBomberView.clear_shared_materials()
+	var test_swatch_colors: Array[Color] = [
+		Color(0.20, 0.45, 0.98, 1.0), # index 0 carries Blue sprite
+		Color(0.95, 0.55, 0.12, 1.0), # Orange
+		Color(0.98, 0.35, 0.68, 1.0), # Pink
+		Color(0.96, 0.88, 0.15, 1.0), # Yellow
+		Color(0.15, 0.85, 0.92, 1.0), # Cyan
+		Color(0.92, 0.16, 0.16, 1.0), # index 5 carries Red sprite
+		Color(0.18, 0.82, 0.28, 1.0), # Green
+		Color(0.62, 0.24, 0.88, 1.0), # Purple
+	]
+	for sbi: int in range(8):
+		var sw_img := Image.create(12, 12, false, Image.FORMAT_RGBA8)
+		sw_img.fill(test_swatch_colors[sbi])
+		var sw_res := CAImageResource.new()
+		sw_res.append_frame(ImageTexture.create_from_image(sw_img))
+		sf_prep._prepare_view._team_btns_8[sbi].sprite_res = sw_res
+	sf_prep._prepare_view._calibrate_team_buttons_from_sprites()
+	var cal_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(GameplayEnums.ETeamColor.TEAM_BLUE)
+	_check(
+		sf_prep._prepare_view._get_team8_id(0) == GameplayEnums.ETeamColor.TEAM_BLUE
+		and sf_prep._prepare_view._get_team8_id(5) == GameplayEnums.ETeamColor.TEAM_RED
+		and cal_mat != null,
+		"PrepareStageView runtime swatch calibration bijectively maps button sprite hue to ETeamColor and GOBomberView tint",
+		failures
+	)
+	GOBomberView.clear_shared_materials()
+
+	# 2) Room Info button (ID 3003) opens authentic ModifyRoomInfoDlgView (Full for Normal, Simple for AI Battle)
+	# Also verify dynamic Prepare/Dlg_PRE-R* frame discovery + Lobby/Dlg_LB-NMCreate fallback without losing dialog frame
+	var ri_mock_lib := CAImageLib.new(null)
+	ri_mock_lib._dir_listing_cache[CAImageLib.ASSETS_ROOT + "/fx"] = {
+		"dirs": ["Prepare"],
+		"dirs_lower": {"prepare": "Prepare"},
+		"files": [],
+		"files_lower": {},
+		"img_stems_lower": {},
+	}
+	ri_mock_lib._dir_listing_cache[CAImageLib.ASSETS_ROOT + "/fx/Prepare"] = {
+		"dirs": ["Dlg_PRE-RoomFullTest", "Dlg_PRE-RoomSimpleTest"],
+		"dirs_lower": {"dlg_pre-roomfulltest": "Dlg_PRE-RoomFullTest", "dlg_pre-roomsimpletest": "Dlg_PRE-RoomSimpleTest"},
+		"files": [],
+		"files_lower": {},
+		"img_stems_lower": {},
+	}
+	var ri_full_res := CAImageResource.new()
+	ri_full_res.append_frame(ImageTexture.create_from_image(Image.create(436, 444, false, Image.FORMAT_RGBA8)))
+	var ri_simple_res := CAImageResource.new()
+	ri_simple_res.append_frame(ImageTexture.create_from_image(Image.create(422, 248, false, Image.FORMAT_RGBA8)))
+	ri_mock_lib._sprite_cache["Prepare/Dlg_PRE-RoomFullTest"] = ri_full_res
+	ri_mock_lib._sprite_cache["Prepare/Dlg_PRE-RoomSimpleTest"] = ri_simple_res
+	sf_prep._room_info_dlg_view.bind_image_lib(ri_mock_lib)
+	_check(
+		sf_prep._room_info_dlg_view._bg_full_res == ri_full_res
+		and sf_prep._room_info_dlg_view._bg_simple_res == ri_simple_res,
+		"ModifyRoomInfoDlgView dynamically discovers Full & Simple Prepare room-info frame sprites",
 		failures
 	)
 
-	# 2) Room Info button (ID 3003) opens authentic ModifyRoomInfoDlgView (Full for Normal, Simple for AI Battle)
 	sf_prep._prepare_view._btn_roominfo.pressed.emit()
 	_check(
 		sf_prep._room_info_dlg_view.visible
 		and not sf_prep._room_info_dlg_view.is_simple_mode
+		and sf_prep._room_info_dlg_view._panel.background_res == ri_full_res
 		and sf_prep._room_info_dlg_view._title_edit.position == Vector2(138.0, 285.0)
 		and sf_prep._room_info_dlg_view._btn_ok.position == Vector2(116.0, 384.0)
 		and sf_prep._room_info_dlg_view._btn_cancel.position == Vector2(231.0, 384.0),
-		"RoomInfo button opens Full CModifyRoomInfoDlg in Normal mode with exact C++ coordinates",
+		"RoomInfo button opens Full CModifyRoomInfoDlg in Normal mode with exact C++ coordinates and panel frame",
 		failures
 	)
 	sf_prep._room_info_dlg_view._title_edit.text = "Phòng Mới Đổi"

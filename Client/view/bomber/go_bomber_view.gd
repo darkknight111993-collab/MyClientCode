@@ -133,49 +133,87 @@ void fragment() {
 	return _team_hls_shader
 
 
+static var _runtime_team_hsl: Dictionary = {}
+
+
+static func register_runtime_team_color(team_color: int, swatch: Color) -> void:
+	if team_color == GameplayEnums.ETeamColor.TEAM_NONE:
+		return
+	var cmax: float = maxf(swatch.r, maxf(swatch.g, swatch.b))
+	var cmin: float = minf(swatch.r, minf(swatch.g, swatch.b))
+	var delta: float = cmax - cmin
+	var l_val: float = (cmax + cmin) * 0.5
+	var s_val: float = 0.0
+	var h_val: float = swatch.h
+	if delta > 0.0001:
+		s_val = delta / (1.0 - absf(2.0 * l_val - 1.0))
+	var sat_sc: float = clampf(s_val / 0.80, 0.88, 1.15)
+	var l_bias: float = clampf((l_val - 0.50) * 0.45, -0.06, 0.12)
+	_runtime_team_hsl[team_color] = {
+		"h": h_val,
+		"sat_sc": sat_sc,
+		"l_bias": l_bias,
+		"color": swatch,
+	}
+	if _team_hls_materials.has(team_color):
+		var mat: ShaderMaterial = _team_hls_materials[team_color] as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("target_hue", h_val)
+			mat.set_shader_parameter("sat_scale", sat_sc)
+			mat.set_shader_parameter("light_bias", l_bias)
+
+
 # @orig_method: 0x008D5617 / 0x00A32B90 CWriteRLEModifyHLS (ca_part2.c:118353, 416337)
 static func get_team_adjust_material(team_color: int) -> ShaderMaterial:
 	if team_color == GameplayEnums.ETeamColor.TEAM_NONE:
 		return null
 	if _team_hls_materials.has(team_color):
 		return _team_hls_materials[team_color] as ShaderMaterial
-	var hue_deg: float = -1.0
+	var hue_norm: float = -1.0
 	var sat_sc: float = 1.0
 	var l_bias: float = 0.0
-	match team_color:
-		GameplayEnums.ETeamColor.TEAM_RED:
-			hue_deg = 2.0
-			sat_sc = 1.05
-		GameplayEnums.ETeamColor.TEAM_BLUE:
-			hue_deg = 216.0
-			sat_sc = 1.05
-		GameplayEnums.ETeamColor.TEAM_YELLOW:
-			hue_deg = 48.0
-			sat_sc = 1.08
-			l_bias = 0.05
-		GameplayEnums.ETeamColor.TEAM_GREEN:
-			hue_deg = 128.0
-			sat_sc = 1.02
-		GameplayEnums.ETeamColor.TEAM_PURPLE:
-			hue_deg = 276.0
-			sat_sc = 1.02
-		GameplayEnums.ETeamColor.TEAM_ORANGE:
-			hue_deg = 26.0
-			sat_sc = 1.08
-			l_bias = 0.02
-		GameplayEnums.ETeamColor.TEAM_PINK:
-			hue_deg = 330.0
-			sat_sc = 1.02
-			l_bias = 0.04
-		GameplayEnums.ETeamColor.TEAM_CYAN:
-			hue_deg = 188.0
-			sat_sc = 1.04
-			l_bias = 0.02
-		_:
-			return null
+	if _runtime_team_hsl.has(team_color):
+		var rt: Dictionary = _runtime_team_hsl[team_color] as Dictionary
+		hue_norm = float(rt.get("h", 0.0))
+		sat_sc = float(rt.get("sat_sc", 1.05))
+		l_bias = float(rt.get("l_bias", 0.0))
+	else:
+		var hue_deg: float = -1.0
+		match team_color:
+			GameplayEnums.ETeamColor.TEAM_RED:
+				hue_deg = 2.0
+				sat_sc = 1.05
+			GameplayEnums.ETeamColor.TEAM_BLUE:
+				hue_deg = 216.0
+				sat_sc = 1.05
+			GameplayEnums.ETeamColor.TEAM_YELLOW:
+				hue_deg = 48.0
+				sat_sc = 1.08
+				l_bias = 0.05
+			GameplayEnums.ETeamColor.TEAM_GREEN:
+				hue_deg = 128.0
+				sat_sc = 1.02
+			GameplayEnums.ETeamColor.TEAM_PURPLE:
+				hue_deg = 276.0
+				sat_sc = 1.02
+			GameplayEnums.ETeamColor.TEAM_ORANGE:
+				hue_deg = 26.0
+				sat_sc = 1.08
+				l_bias = 0.02
+			GameplayEnums.ETeamColor.TEAM_PINK:
+				hue_deg = 330.0
+				sat_sc = 1.02
+				l_bias = 0.04
+			GameplayEnums.ETeamColor.TEAM_CYAN:
+				hue_deg = 188.0
+				sat_sc = 1.04
+				l_bias = 0.02
+			_:
+				return null
+		hue_norm = hue_deg / 360.0
 	var mat := ShaderMaterial.new()
 	mat.shader = _get_team_hls_shader()
-	mat.set_shader_parameter("target_hue", hue_deg / 360.0)
+	mat.set_shader_parameter("target_hue", hue_norm)
 	mat.set_shader_parameter("sat_scale", sat_sc)
 	mat.set_shader_parameter("light_bias", l_bias)
 	_team_hls_materials[team_color] = mat
@@ -184,10 +222,15 @@ static func get_team_adjust_material(team_color: int) -> ShaderMaterial:
 
 static func clear_shared_materials() -> void:
 	_team_hls_materials.clear()
+	_runtime_team_hsl.clear()
 	_team_hls_shader = null
 
 
 static func get_team_adjust_color(team_color: int) -> Color:
+	if _runtime_team_hsl.has(team_color):
+		var rt: Dictionary = _runtime_team_hsl[team_color] as Dictionary
+		if rt.has("color") and rt["color"] is Color:
+			return rt["color"] as Color
 	match team_color:
 		GameplayEnums.ETeamColor.TEAM_RED:
 			return Color(0.96, 0.22, 0.22)

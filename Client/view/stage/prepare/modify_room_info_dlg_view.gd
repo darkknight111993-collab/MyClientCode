@@ -61,6 +61,11 @@ var _pwd_bg_full_res: CAImageResource = null
 var _pwd_bg_simple_res: CAImageResource = null
 var _mode_on_res: CAImageResource = null
 var _sub_icon_res: Array[CAImageResource] = []
+var _bg_full_res: CAImageResource = null
+var _bg_simple_res: CAImageResource = null
+var _bg_full_path: String = ""
+var _bg_simple_path: String = ""
+var _bg_logged: bool = false
 
 
 static func should_use_simple_dialog(mode_id: int) -> bool:
@@ -267,9 +272,148 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 	_refresh_sprites()
 
 
+func _load_bg_candidate(rel_path: String) -> CAImageResource:
+	if img_lib == null or rel_path.is_empty():
+		return null
+	var res: CAImageResource = img_lib.load_sprite(rel_path)
+	if res != null and res.is_valid():
+		return res
+	var bmp: CAImageResource = img_lib.load_static_bitmap(rel_path)
+	if bmp != null and bmp.is_valid():
+		return bmp
+	return null
+
+
+func _is_room_info_bg_entry_name(entry_name: String) -> bool:
+	var low: String = entry_name.to_lower()
+	if low.contains("pwd") or low.contains("pass") or low.contains("icon") or low.contains("btn") or low.contains("bt_") or low.ends_with("_on"):
+		return false
+	return (
+		low.begins_with("dlg_pre-r")
+		or low.begins_with("dlg_pre_r")
+		or low.begins_with("dlg_room")
+		or low.contains("roominfo")
+		or low.contains("room_info")
+		or low.contains("modifyroom")
+	)
+
+
+func _discover_room_info_bgs() -> void:
+	_bg_full_res = null
+	_bg_simple_res = null
+	_bg_full_path = ""
+	_bg_simple_path = ""
+	if img_lib == null:
+		return
+
+	# 1. Try registry candidates first (preserving exact C++ priority)
+	for cand_v: Variant in CAUISkinRegistry.get_dialog_backgrounds("prepare_room_info_dlg"):
+		var cand: String = str(cand_v)
+		var r: CAImageResource = _load_bg_candidate(cand)
+		if r != null and r.is_valid():
+			var sz: Vector2 = r.get_frame_size(0)
+			if sz.x >= 280.0 and sz.y >= 320.0:
+				_bg_full_res = r
+				_bg_full_path = cand
+				break
+
+	for cand_v: Variant in CAUISkinRegistry.get_dialog_backgrounds("prepare_room_info_simple_dlg"):
+		var cand: String = str(cand_v)
+		var r: CAImageResource = _load_bg_candidate(cand)
+		if r != null and r.is_valid():
+			var sz: Vector2 = r.get_frame_size(0)
+			if sz.x >= 280.0 and sz.y >= 160.0 and sz.y <= 340.0:
+				_bg_simple_res = r
+				_bg_simple_path = cand
+				break
+
+	# 2. Dynamically scan fx/Prepare/ for any Dlg_PRE-R* / Dlg_*Room* sprites on disk
+	var prep_entries: Array[String] = img_lib.list_entries("Prepare", "fx")
+	var prep_dlgs: Array[String] = []
+	var best_full_score: float = 999999.0
+	var best_simple_score: float = 999999.0
+	for entry: String in prep_entries:
+		var low: String = entry.to_lower()
+		if low.begins_with("dlg") or low.contains("room"):
+			prep_dlgs.append(entry)
+		if not _is_room_info_bg_entry_name(entry):
+			continue
+		var rel: String = "Prepare/" + entry
+		var r: CAImageResource = _load_bg_candidate(rel)
+		if r == null or not r.is_valid():
+			continue
+		var sz: Vector2 = r.get_frame_size(0)
+		if sz.x < 260.0 or sz.y < 150.0:
+			continue
+		var is_simple_name: bool = low.contains("simple") or low.ends_with("_s") or low.ends_with("01")
+		if _bg_full_res == null:
+			var fscore: float = absf(sz.y - FULL_FALLBACK_SIZE.y) + absf(sz.x - FULL_FALLBACK_SIZE.x) * 0.25
+			if is_simple_name:
+				fscore += 180.0
+			if fscore < best_full_score:
+				best_full_score = fscore
+				_bg_full_res = r
+				_bg_full_path = rel
+		if _bg_simple_res == null:
+			var sscore: float = absf(sz.y - SIMPLE_FALLBACK_SIZE.y) + absf(sz.x - SIMPLE_FALLBACK_SIZE.x) * 0.25
+			if not is_simple_name and sz.y > 340.0:
+				sscore += 220.0
+			if sscore < best_simple_score:
+				best_simple_score = sscore
+				_bg_simple_res = r
+				_bg_simple_path = rel
+
+	# 3. C++ sub_6308D5 fallback: Lobby/Dlg_LB-NMCreate / Lobby/Dlg_Creat* when Prepare/ has no distinct simple/full frame
+	if _bg_full_res == null or _bg_simple_res == null:
+		var lobby_entries: Array[String] = img_lib.list_entries("Lobby", "fx")
+		var lobby_full_cands: Array[String] = ["Lobby/Dlg_Creat_MS2", "Lobby/Dlg_LB-MMCreate", "Lobby/Dlg_LB-NMCreate"]
+		var lobby_simple_cands: Array[String] = ["Lobby/Dlg_LB-NMCreate", "Lobby/Dlg_LB-Create", "Lobby/Dlg_Creat_MS2"]
+		for le: String in lobby_entries:
+			var llow: String = le.to_lower()
+			if llow.begins_with("dlg_") and (llow.contains("creat") or llow.contains("room")):
+				var lrel: String = "Lobby/" + le
+				if not lobby_full_cands.has(lrel):
+					lobby_full_cands.append(lrel)
+				if not lobby_simple_cands.has(lrel):
+					lobby_simple_cands.append(lrel)
+		if _bg_full_res == null:
+			for cand: String in lobby_full_cands:
+				var r: CAImageResource = _load_bg_candidate(cand)
+				if r != null and r.is_valid():
+					var sz: Vector2 = r.get_frame_size(0)
+					if sz.x >= 280.0 and sz.y >= 300.0:
+						_bg_full_res = r
+						_bg_full_path = cand
+						break
+		if _bg_simple_res == null:
+			for cand: String in lobby_simple_cands:
+				var r: CAImageResource = _load_bg_candidate(cand)
+				if r != null and r.is_valid():
+					var sz: Vector2 = r.get_frame_size(0)
+					if sz.x >= 260.0 and sz.y >= 160.0:
+						_bg_simple_res = r
+						_bg_simple_path = cand
+						break
+
+	# Final cross-fallback if only one variant existed on disk
+	if _bg_full_res == null and _bg_simple_res != null:
+		_bg_full_res = _bg_simple_res
+		_bg_full_path = _bg_simple_path
+	if _bg_simple_res == null and _bg_full_res != null:
+		_bg_simple_res = _bg_full_res
+		_bg_simple_path = _bg_full_path
+
+	if not _bg_logged and not prep_entries.is_empty():
+		_bg_logged = true
+		var full_sz: Vector2 = _bg_full_res.get_frame_size(0) if _bg_full_res != null else Vector2.ZERO
+		var simp_sz: Vector2 = _bg_simple_res.get_frame_size(0) if _bg_simple_res != null else Vector2.ZERO
+		print("[ModifyRoomInfoDlgView] Prepare Dlg entries=", prep_dlgs, " | full=", _bg_full_path, " ", full_sz, " | simple=", _bg_simple_path, " ", simp_sz)
+
+
 func _refresh_sprites() -> void:
 	if img_lib == null:
 		return
+	_discover_room_info_bgs()
 	_pwd_bg_full_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("prepare_room_info_pwd_bg"))
 	_pwd_bg_simple_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("prepare_room_info_simple_pwd_bg"))
 	_mode_on_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("prepare_room_info_on"))
@@ -331,13 +475,10 @@ func open_dialog(state: Dictionary) -> void:
 
 
 func _apply_layout() -> void:
-	var bg_key: String = "prepare_room_info_simple_dlg" if is_simple_mode else "prepare_room_info_dlg"
 	var fallback_sz: Vector2 = SIMPLE_FALLBACK_SIZE if is_simple_mode else FULL_FALLBACK_SIZE
-	var loaded_bg: CAImageResource = null
-	if img_lib != null:
-		loaded_bg = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds(bg_key))
-		if loaded_bg == null or not loaded_bg.is_valid():
-			loaded_bg = img_lib.load_static_bitmap_candidates(CAUISkinRegistry.get_dialog_backgrounds(bg_key))
+	if img_lib != null and _bg_full_res == null and _bg_simple_res == null:
+		_discover_room_info_bgs()
+	var loaded_bg: CAImageResource = _bg_simple_res if is_simple_mode else _bg_full_res
 	if loaded_bg != null and loaded_bg.is_valid():
 		_panel.set_bg_image(loaded_bg, true)
 	else:

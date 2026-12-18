@@ -22,14 +22,30 @@ func activate() -> void:
 		status = STATUS_FAILED
 		return
 	var cur: Vector2i = owner_player.get_cell()
+	var safe_dirs: Array[int] = []
 	for d in range(4):
 		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
 		var nc: int = cur.x + delta.x
 		var nr: int = cur.y + delta.y
 		if owner_player.collider.is_walkable(nc, nr, cur) and not owner_player.is_cell_threatened(Vector2i(nc, nr)):
-			aside_dir = d
-			return
-	status = STATUS_FAILED
+			safe_dirs.append(d)
+	if safe_dirs.is_empty():
+		status = STATUS_FAILED
+		return
+	var enemy: GOBomber = owner_player.find_nearest_enemy()
+	if enemy != null and not enemy.is_dead and safe_dirs.size() > 1:
+		var ecell: Vector2i = enemy.get_grid_cell()
+		var best_d: int = safe_dirs[0]
+		var best_dist: int = 999999
+		for d: int in safe_dirs:
+			var ncell: Vector2i = cur + GOBomb.BOMB_DIR_DELTAS[d]
+			var md: int = AIBattleUtil.manhattan_dist(ncell, ecell)
+			if md < best_dist:
+				best_dist = md
+				best_d = d
+		aside_dir = best_d
+		return
+	aside_dir = safe_dirs[owner_player.next_rand(safe_dirs.size())]
 
 
 # @orig_method: 0x0078E993 CAIGoalMoveAside::Process

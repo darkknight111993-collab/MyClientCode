@@ -23,7 +23,7 @@ func calculate_desirability(player: AIPlayer) -> float:
 		return clampf(0.95 * character_bias, 0.0, 1.0)
 	if dist <= 3 and player.can_place_bomb:
 		return clampf(0.85 * character_bias, 0.0, 1.0)
-	var path: Array[Vector2i] = player.find_path_bfs(ecell, true, 48)
+	var path: Array[Vector2i] = player.find_path_bfs(ecell, true, 160)
 	if path.is_empty():
 		return 0.0
 	var base: float = clampf(0.75 / float(1 + maxi(dist - 1, 0)), 0.1, 0.8)

@@ -118,7 +118,8 @@ func _run_step(step_id: int) -> void:
 		3:
 			print("[SMOKE][STEP 3] Lobby -> STAGE_PREPARE & Modes + Map Modal")
 			if ui != null and router != null and ctx != null:
-				ui.call("_join_room_preset", 0)
+				ui.call("_open_create_modal")
+				ui.call("_confirm_create_room")
 				var cur_st: Stage = router.current_stage
 				var prep_root: Control = ui.get("_prepare_root") as Control
 				_check(cur_st != null and cur_st.stage_id == StageEnums.EStageId.STAGE_PREPARE and prep_root != null and prep_root.visible,
@@ -179,7 +180,8 @@ func _run_step(step_id: int) -> void:
 					"Entered STAGE_HIDDEN_CATCH_GAME",
 					"Failed entering STAGE_HIDDEN_CATCH_GAME")
 				ui.call("_on_hc_tile_pressed", 0)
-				ui.call("_join_room_preset", 0)
+				ui.call("_open_create_modal")
+				ui.call("_confirm_create_room")
 
 		6:
 			print("[SMOKE][STEP 6] STAGE_GAME & GameStageView 30-tick Simulation")

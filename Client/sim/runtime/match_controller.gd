@@ -601,6 +601,11 @@ func _spawn_bombers(bot_count: int) -> void:
 		})
 		if is_ai_slot:
 			var ai_p: AIBattlePlayer = AIBattlePlayer.new(slot, b, tile_grid, slot_ai_lv)
+			ai_p.npc_id = b.char_id
+			ai_p.ai_season = ctx.ai_battle_season if ctx != null else 2
+			ai_p.set_difficulty_tier(slot_ai_lv)
+			if b is GOAIBomber:
+				(b as GOAIBomber).ai_controller = ai_p
 			ai_battle_component.register_ai_player(ai_p, true)
 			ai_players.append(ai_p)
 		game_context.register_slot(GameSessionSlot.new(slot, label_name, b.team_color, b.char_id, is_ai_slot))
@@ -1140,7 +1145,11 @@ func _step_ai_bombers() -> void:
 			continue
 
 		ai_p.step_battle_timers()
-		var can_drop: bool = int(st["bomb_cooldown"]) <= 0 and count_active_bombs_for_slot(slot) < int(st["max_bombs"])
+		var can_drop: bool = (
+			int(st["bomb_cooldown"]) <= 0
+			and count_active_bombs_for_slot(slot) < int(st["max_bombs"])
+			and b.is_normal_alive()
+		)
 		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop)
 		ai_p.update_ai()
 
@@ -1157,7 +1166,8 @@ func _step_ai_bombers() -> void:
 
 		if ai_p.want_place_bomb and can_drop:
 			if try_place_bomb(slot):
-				st["bomb_cooldown"] = 45
+				var cd_ticks: int = ai_p.ability.bomb_cooldown_ticks if ai_p.ability != null else 45
+				st["bomb_cooldown"] = cd_ticks
 				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false)
 				ai_p.update_ai()
 

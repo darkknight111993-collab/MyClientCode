@@ -298,7 +298,7 @@ func _ensure_pre_img(img_lib: CAImageLib) -> void:
 	_ai_lv_icon_res = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
 
 
-func _sync_ai_flag_geometry() -> void:
+func _sync_ai_flag_geometry() -> Rect2:
 	var flag_rect := Rect2(AI_FLAG_DEFAULT_POS, AI_FLAG_DEFAULT_SIZE)
 	if _ai_lev_flag_res != null and _ai_lev_flag_res.is_valid():
 		var tex: Texture2D = _ai_lev_flag_res.get_frame_texture_wrapped(0)
@@ -315,6 +315,39 @@ func _sync_ai_flag_geometry() -> void:
 		_ai_lv_lbl.custom_minimum_size = AI_FLAG_BADGE_BOX_SIZE
 		_ai_lv_lbl.set_orig_rect(badge_pos.x, badge_pos.y, AI_FLAG_BADGE_BOX_SIZE.x, AI_FLAG_BADGE_BOX_SIZE.y)
 		_ai_lv_lbl.visible = false
+	return flag_rect
+
+
+func _sync_lv_button_positions(flag_rect: Rect2) -> void:
+	# Center level up/down buttons horizontally directly over the LevelIcons badge / flag column
+	# instead of hardcoding x=70.0 (which shifts +7..8px too far right).
+	var col_center_x: float = AI_LEVEL_ICON_POS.x
+	if absf(flag_rect.position.x - AI_FLAG_DEFAULT_POS.x) > 1.0:
+		col_center_x = flag_rect.position.x + AI_FLAG_BADGE_OFFSET.x
+	var is_ai_battle: bool = (slot_skin_mode == "ai_battle")
+	var base_up_y: float = (flag_rect.position.y + 2.0) if is_ai_battle else 26.0
+	var base_down_y: float = (base_up_y + 56.0) if is_ai_battle else (base_up_y + 44.0)
+	var btn_pairs: Array = [
+		[_btn_lv_up, base_up_y],
+		[_btn_lv_down, base_down_y],
+	]
+	for pair_v: Variant in btn_pairs:
+		var pair: Array = pair_v as Array
+		var btn: CACtrlButton = pair[0] as CACtrlButton
+		var target_y: float = float(pair[1])
+		if btn == null:
+			continue
+		var vis_sz := Vector2(19.0, 18.0)
+		var f_off := Vector2.ZERO
+		if btn.has_orig_sprite and btn.sprite_res != null and btn.sprite_res.is_valid():
+			var tex: Texture2D = btn.sprite_res.get_frame_texture(0)
+			if tex != null:
+				vis_sz = tex.get_size()
+			f_off = btn.sprite_res.get_frame_offset(0)
+		var target_x: float = roundf(col_center_x - vis_sz.x * 0.5) - f_off.x
+		var adj_y: float = roundf(target_y) - f_off.y
+		btn.fixed_hitbox_size = Vector2(maxf(vis_sz.x, 19.0), maxf(vis_sz.y, 18.0))
+		btn.set_orig_pos(target_x, adj_y)
 
 
 func _draw_ai_flag() -> void:
@@ -510,10 +543,10 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 			_heart_btn.set_orig_pos(3.0, 123.0)
 			CAUISkinRegistry.bind_button(_heart_btn, _last_img_lib, "prepare_heart", "", Vector2(18.0, 18.0), "red", true)
 
+	var flag_rect: Rect2 = _sync_ai_flag_geometry()
 	if _ai_flag_ctrl != null:
 		_ai_flag_ctrl.visible = show_ai_lv
 		if show_ai_lv:
-			_sync_ai_flag_geometry()
 			if _ai_lv_lbl != null:
 				_ai_lv_lbl.text = str(ai_level)
 				_ai_lv_lbl.visible = false
@@ -523,17 +556,17 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	if _btn_lv_up != null:
 		_btn_lv_up.visible = show_ai_lv
 		if show_ai_lv:
-			_btn_lv_up.set_orig_pos(70.0, 26.0)
 			_btn_lv_up.fixed_hitbox_size = Vector2(19.0, 18.0)
 			if _last_img_lib != null:
 				CAUISkinRegistry.bind_button(_btn_lv_up, _last_img_lib, lv_up_skin, "", Vector2(19.0, 18.0), "gold", true)
 	if _btn_lv_down != null:
 		_btn_lv_down.visible = show_ai_lv
 		if show_ai_lv:
-			_btn_lv_down.set_orig_pos(70.0, 76.0)
 			_btn_lv_down.fixed_hitbox_size = Vector2(19.0, 18.0)
 			if _last_img_lib != null:
 				CAUISkinRegistry.bind_button(_btn_lv_down, _last_img_lib, lv_down_skin, "", Vector2(19.0, 18.0), "blue", true)
+	if show_ai_lv:
+		_sync_lv_button_positions(flag_rect)
 
 	queue_redraw()
 

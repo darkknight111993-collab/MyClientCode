@@ -232,4 +232,70 @@ func run() -> Array[String]:
 	var summary: Dictionary = res_dlg.get_summary()
 	_check(bool(summary["is_open"]) and int(summary["reward_lucci"]) == 290, "DlgAIBattleResult computes reward and opens modal", failures)
 
+	# 11. In-match AI Battle regression: GOAIBomber.ai_controller attachment, Lv1 vs Lv5 ability scaling, corner-pocket safety, and non-static movement.
+	var lv1_ab := AIBattleAbility.new(1)
+	var lv5_ab := AIBattleAbility.new(5)
+	_check(
+		lv1_ab.bomb_cooldown_ticks > lv5_ab.bomb_cooldown_ticks
+		and lv1_ab.think_interval_ticks > lv5_ab.think_interval_ticks
+		and not lv1_ab.can_use_needle
+		and lv5_ab.can_use_needle,
+		"AIBattleAbility differentiates Lv1 vs Lv5 bomb_cooldown, think_interval, and needle usage",
+		failures
+	)
+
+	var pocket_grid: TileGrid = _make_grid()
+	# Trap pocket at (1, 1): adjacent box at (2, 1), wall at (1, 2) -> bombing at (1, 1) has NO safe escape cell.
+	pocket_grid.set_cell(2, 1, MapEnums.ETileType.TILE_BOX)
+	pocket_grid.set_cell(1, 2, MapEnums.ETileType.TILE_STATIC)
+	var pocket_bomber: GOBomber = _make_bomber(stage, pocket_grid, 1, 1, 4, GameplayEnums.ETeamColor.TEAM_BLUE)
+	var pocket_ai: AIBattlePlayer = AIBattlePlayer.new(4, pocket_bomber, pocket_grid, 4)
+	pocket_ai.update_perception(pocket_grid, [], [], [], [pocket_bomber], 2, true)
+	_check(
+		pocket_ai.find_nearest_box_spot(32).x < 0,
+		"find_nearest_box_spot skips inescapable pocket spots to avoid 0-move bomb deadlock",
+		failures
+	)
+
+	var mc_rows: Array = []
+	for mr: int in range(9):
+		var m_row: Array = []
+		for mc_c: int in range(9):
+			var obj_id: int = 1 if (mr == 0 or mr == 8 or mc_c == 0 or mc_c == 8) else -1
+			m_row.append({"ground": 0, "object": obj_id})
+		mc_rows.append(m_row)
+	# Place destructible box at (6, 1) next to enemy spawn (7, 1) while leaving (7, 2) -> (6, 2) open for escape
+	mc_rows[1][6]["object"] = 2
+	var mc_map: Dictionary = {"cols": 9, "rows": 9, "spawns": [[1, 1], [7, 1], [1, 7], [7, 7]], "grid": mc_rows, "items": [], "item_drop_rate": 0}
+	var mc_ctx := AppContext.new()
+	var mc_router := StageRouter.new(mc_ctx)
+	mc_ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_AI_BATTLE
+	mc_ctx.ai_battle_tier = 3
+	mc_ctx.ai_ally_count = 0
+	mc_ctx.ai_enemy_count = 2
+	mc_ctx.ai_slot_levels = [1, 1, 1, 1, 5, 1, 2, 2]
+	var mc_live: MatchController = mc_router.start_match_from_context(mc_map, {1: "Tile00_Static/Pillar", 2: "Tile00_Box/Crate"}, 0, 77)
+	var enemy_b: GOBomber = mc_live.bombers[1]
+	var enemy_ai: AIBattlePlayer = mc_live.ai_players[0]
+	_check(
+		enemy_b is GOAIBomber
+		and (enemy_b as GOAIBomber).ai_controller == enemy_ai
+		and enemy_ai.npc_id == enemy_b.char_id
+		and enemy_ai.ability.difficulty_level == 5,
+		"MatchController binds GOAIBomber.ai_controller, npc_id, and Lv5 difficulty tier in AI Battle",
+		failures
+	)
+	var start_px := Vector2i(enemy_b.pos_x, enemy_b.pos_y)
+	var max_disp: float = 0.0
+	for _t: int in range(45):
+		mc_live.step_tick()
+		var cur_px := Vector2i(enemy_b.pos_x, enemy_b.pos_y)
+		max_disp = maxf(max_disp, Vector2(cur_px - start_px).length())
+	_check(
+		max_disp > 4.0,
+		"AI Battle enemy actively moves from spawn across match ticks instead of standing still",
+		failures
+	)
+
 	return failures
+
