@@ -29,6 +29,12 @@ const SLOT_SET_FULL: int = 12    # Code 22: overrides slots 2, 3, 4, 6
 # CGOTAvatar team color skip list (0x005C9FF4)
 const TEAM_COLOR_SKIP_STATES: Array[String] = ["Ghost", "Hedgehog", "Die", "Faint"]
 
+# Characters that split into 3 composite base sprites (_A body, _B head, _C arms/legs).
+# 1-part characters (C00, C01, C03, C04, C05, C07, N01..N19, Z01, B01) use SLOT_BASE_A only.
+const THREE_PART_CHAR_CODES: Array[String] = [
+	"C02", "C06", "C08", "C09", "C10", "C11", "C12", "C13", "C17", "C18",
+]
+
 var avatar_data: DataI16Avatar = null
 var facing_dir: int = DIR_DOWN
 var layer_templates: Array[String] = []
@@ -70,6 +76,42 @@ static func format_avatar_deco_name(group_num: int, slot: int, item_num: int) ->
 # @orig_method: 0x0058E4E0 CGOAvatar::FormatAvatarDecoPath
 static func format_avatar_deco_path(group_num: int, slot: int, item_num: int) -> String:
 	return "AvatarDeco/%s" % format_avatar_deco_name(group_num, slot, item_num)
+
+
+# @orig_method: 0x00970BBC IsAvatarGroupCompatible
+static func is_avatar_group_compatible(item_char_id: int, current_char_id: int) -> bool:
+	if item_char_id == current_char_id:
+		return true
+	if current_char_id == 12 and item_char_id == 6:
+		return true
+	if current_char_id == 14 and item_char_id == 5:
+		return true
+	if current_char_id == 15 and item_char_id == 8:
+		return true
+	return false
+
+
+static func parse_avatar_deco_char_id(tpl: String) -> int:
+	if tpl.is_empty():
+		return -1
+	var clean: String = tpl.replace("\\", "/").strip_edges()
+	var low: String = clean.to_lower()
+	if not (low.begins_with("avatardeco/") or low.find("/avatardeco/") != -1):
+		return -1
+	var fname: String = clean.get_file()
+	var us_idx: int = fname.find("_")
+	if us_idx <= 1:
+		return -1
+	var head_tok: String = fname.substr(0, us_idx).to_upper()
+	if head_tok.begins_with("A"):
+		var num_str: String = head_tok.substr(1)
+		if num_str.is_valid_int():
+			return int(num_str)
+	return -1
+
+
+static func is_three_part_char_code(code: String) -> bool:
+	return THREE_PART_CHAR_CODES.has(code.strip_edges().to_upper())
 
 
 # @orig_method: 0x005C9FF4 CGOTAvatar::ShouldApplyTeamColor
@@ -121,12 +163,17 @@ func set_character_prefix(prefix: String, p_char_id: int = -1) -> void:
 	avatar_prefix = prefix
 	if p_char_id >= 0:
 		avatar_char_id = p_char_id
+	elif not prefix.is_empty():
+		var inferred_id: int = CharacterCatalog.get_char_id_for_code(prefix.get_file())
+		if inferred_id >= 0:
+			avatar_char_id = inferred_id
 	avatar_base_paths.resize(AVATAR_SLOT_COUNT)
 	avatar_base_paths.fill("")
 	if not prefix.is_empty():
 		avatar_base_paths[SLOT_BASE_A] = "%s_A" % prefix
-		avatar_base_paths[SLOT_HEAD_B] = "%s_B" % prefix
-		avatar_base_paths[SLOT_BODY_C] = "%s_C" % prefix
+		if is_three_part_char_code(prefix.get_file()):
+			avatar_base_paths[SLOT_HEAD_B] = "%s_B" % prefix
+			avatar_base_paths[SLOT_BODY_C] = "%s_C" % prefix
 	resolve_composite_layers()
 
 
@@ -177,10 +224,12 @@ func resolve_composite_layers() -> Array[String]:
 		avatar_equipped_flags.resize(AVATAR_SLOT_COUNT)
 		avatar_equipped_flags.fill(0)
 
-	# 1. Start from base slots (0=_A, 2=_B, 4=_C) and equipped slot overrides.
+	# 1. Start from base slots (0=_A, plus 2=_B, 4=_C for 3-part characters) and compatible equipped slot overrides.
 	for i in range(AVATAR_SLOT_COUNT):
 		var eq_path: String = avatar_equipped_paths[i]
-		var eq_active: bool = avatar_equipped_flags[i] != 0 and not eq_path.is_empty()
+		var item_cid: int = parse_avatar_deco_char_id(eq_path)
+		var group_ok: bool = (item_cid < 0) or is_avatar_group_compatible(item_cid, avatar_char_id)
+		var eq_active: bool = avatar_equipped_flags[i] != 0 and not eq_path.is_empty() and group_ok
 		match i:
 			SLOT_SET_HEAD:
 				if eq_active:
@@ -206,11 +255,18 @@ func resolve_composite_layers() -> Array[String]:
 					avatar_layer_paths[i] = avatar_base_paths[i]
 
 	# 2. Authentic C character default AvatarDeco rules (0x0058EF7E lines 331235..331343).
-	var has_s3: bool = avatar_equipped_flags[SLOT_FACE_ACC] != 0 and not avatar_equipped_paths[SLOT_FACE_ACC].is_empty()
-	var has_s6: bool = avatar_equipped_flags[SLOT_CLOTH_ACC] != 0 and not avatar_equipped_paths[SLOT_CLOTH_ACC].is_empty()
-	var has_s10: bool = avatar_equipped_flags[SLOT_SET_HEAD] != 0 and not avatar_equipped_paths[SLOT_SET_HEAD].is_empty()
-	var has_s11: bool = avatar_equipped_flags[SLOT_SET_BODY] != 0 and not avatar_equipped_paths[SLOT_SET_BODY].is_empty()
-	var has_s12: bool = avatar_equipped_flags[SLOT_SET_FULL] != 0 and not avatar_equipped_paths[SLOT_SET_FULL].is_empty()
+	var _slot_has_compat := func(slot_idx: int) -> bool:
+		var p: String = avatar_equipped_paths[slot_idx]
+		if avatar_equipped_flags[slot_idx] == 0 or p.is_empty():
+			return false
+		var icid: int = parse_avatar_deco_char_id(p)
+		return (icid < 0) or is_avatar_group_compatible(icid, avatar_char_id)
+
+	var has_s3: bool = _slot_has_compat.call(SLOT_FACE_ACC)
+	var has_s6: bool = _slot_has_compat.call(SLOT_CLOTH_ACC)
+	var has_s10: bool = _slot_has_compat.call(SLOT_SET_HEAD)
+	var has_s11: bool = _slot_has_compat.call(SLOT_SET_BODY)
+	var has_s12: bool = _slot_has_compat.call(SLOT_SET_FULL)
 
 	match avatar_char_id:
 		5:

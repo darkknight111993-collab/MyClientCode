@@ -15,6 +15,10 @@ func run() -> Array[String]:
 	_test_inheritance_chain()
 	_test_slot_code_and_formatting()
 	_test_13_slot_overrides_and_char_defaults()
+	_test_avatar_group_compatibility_sub_970bbc()
+	_test_single_body_states_sub_5c9ff4()
+	_test_display_avatar_deco_directional_fallback()
+	_test_char_state_visual_test_scene()
 	_test_character_folder_parser_and_adjust_derivation()
 	_test_bomber_c_render_helpers()
 	_test_shop_bomber_preview_state()
@@ -51,33 +55,43 @@ func _test_slot_code_and_formatting() -> void:
 
 
 func _test_13_slot_overrides_and_char_defaults() -> void:
+	# 1-part characters (C00, C01, C03, N01) must keep SLOT_BASE_A only (no _B / _C)
+	for one_code: String in ["C00", "C01", "C03", "N01"]:
+		var cid: int = CharacterCatalog.get_char_id_for_code(one_code)
+		var av1 := GOAvatar.new()
+		av1.set_character_prefix("Character/%s" % one_code, cid)
+		_expect_eq(av1.avatar_layer_paths[GOAvatar.SLOT_BASE_A], "Character/%s_A" % one_code, "prefix.1part_%s_slot0_A" % one_code)
+		_expect_eq(av1.avatar_layer_paths[GOAvatar.SLOT_HEAD_B], "", "prefix.1part_%s_slot2_empty" % one_code)
+		_expect_eq(av1.avatar_layer_paths[GOAvatar.SLOT_BODY_C], "", "prefix.1part_%s_slot4_empty" % one_code)
+
+	# 3-part character (C02) populates _A, _B, _C in slots 0, 2, 4
 	var av := GOAvatar.new()
-	av.set_character_prefix("Character/C00", 0)
-	_expect_eq(av.avatar_layer_paths[0], "Character/C00_A", "prefix.slot0_A")
-	_expect_eq(av.avatar_layer_paths[2], "Character/C00_B", "prefix.slot2_B")
-	_expect_eq(av.avatar_layer_paths[4], "Character/C00_C", "prefix.slot4_C")
+	av.set_character_prefix("Character/C02", 2)
+	_expect_eq(av.avatar_layer_paths[0], "Character/C02_A", "prefix.slot0_A")
+	_expect_eq(av.avatar_layer_paths[2], "Character/C02_B", "prefix.slot2_B")
+	_expect_eq(av.avatar_layer_paths[4], "Character/C02_C", "prefix.slot4_C")
 
 	# Slot 10 (code 21) overrides slot 2 and resets slot 3
-	av.set_avatar_deco_slot(GOAvatar.SLOT_FACE_ACC, "AvatarDeco/A00_30_0001", 1)
-	av.set_avatar_deco_slot(GOAvatar.SLOT_SET_HEAD, "AvatarDeco/A00_21_0005", 5)
+	av.set_avatar_deco_slot(GOAvatar.SLOT_FACE_ACC, "AvatarDeco/A02_30_0001", 1)
+	av.set_avatar_deco_slot(GOAvatar.SLOT_SET_HEAD, "AvatarDeco/A02_21_0005", 5)
 	av.resolve_composite_layers()
-	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_HEAD_B], "AvatarDeco/A00_21_0005", "override.s10_replaces_s2")
+	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_HEAD_B], "AvatarDeco/A02_21_0005", "override.s10_replaces_s2")
 	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_FACE_ACC], "", "override.s10_clears_s3")
 
 	# Slot 11 (code 41) overrides slot 4 and resets slot 6
 	av.clear_avatar_deco_slots()
-	av.set_avatar_deco_slot(GOAvatar.SLOT_CLOTH_ACC, "AvatarDeco/A00_60_0002", 2)
-	av.set_avatar_deco_slot(GOAvatar.SLOT_SET_BODY, "AvatarDeco/A00_41_0009", 9)
+	av.set_avatar_deco_slot(GOAvatar.SLOT_CLOTH_ACC, "AvatarDeco/A02_60_0002", 2)
+	av.set_avatar_deco_slot(GOAvatar.SLOT_SET_BODY, "AvatarDeco/A02_41_0009", 9)
 	av.resolve_composite_layers()
-	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BODY_C], "AvatarDeco/A00_41_0009", "override.s11_replaces_s4")
+	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BODY_C], "AvatarDeco/A02_41_0009", "override.s11_replaces_s4")
 	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_CLOTH_ACC], "", "override.s11_clears_s6")
 
 	# Slot 12 (code 22) overrides slot 4 and clears slots 2, 3, 6
 	av.clear_avatar_deco_slots()
-	av.set_avatar_deco_slot(GOAvatar.SLOT_SET_FULL, "AvatarDeco/A00_22_0007", 7)
+	av.set_avatar_deco_slot(GOAvatar.SLOT_SET_FULL, "AvatarDeco/A02_22_0007", 7)
 	av.resolve_composite_layers()
-	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BODY_C], "AvatarDeco/A00_22_0007", "override.s12_replaces_s4")
-	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_HEAD_B], "Character/C00_B", "override.s12_resets_s2_to_base")
+	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BODY_C], "AvatarDeco/A02_22_0007", "override.s12_replaces_s4")
+	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_HEAD_B], "Character/C02_B", "override.s12_resets_s2_to_base")
 	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_CLOTH_ACC], "", "override.s12_clears_s6")
 
 	# Char 5, 10, 14 default AvatarDeco fallbacks (0x0058EF7E)
@@ -93,12 +107,288 @@ func _test_13_slot_overrides_and_char_defaults() -> void:
 	av14.set_character_prefix("Character/C14", 14)
 	_expect_eq(av14.avatar_layer_paths[GOAvatar.SLOT_FACE_ACC], "AvatarDeco/A14_30_0010", "default.char14_slot3")
 
-	# Cosmetic loadout separates AvatarDeco/* into 13 slots and ignores CharDeco/*
+	# Cosmetic loadout separates compatible AvatarDeco/* into 13 slots and ignores CharDeco/*
 	av.apply_cosmetic_loadout_to_avatar_slots({
 		"head": {"resolved_template": "AvatarDeco/A02_10_0001"},
 		"accessory": {"resolved_template": "CharDeco/CharDeco_A0012"},
-	}, 0)
-	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BACK_ACC], "AvatarDeco/A02_10_0001", "loadout.avatar_deco_slot1")
+	}, 2)
+	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BACK_ACC], "AvatarDeco/A02_10_0001", "loadout.avatar_deco_slot1_c02")
+
+
+func _test_avatar_group_compatibility_sub_970bbc() -> void:
+	_expect_eq(GOAvatar.is_avatar_group_compatible(2, 2), true, "compat.a02_on_c02")
+	_expect_eq(GOAvatar.is_avatar_group_compatible(2, 1), false, "compat.a02_rejected_on_c01")
+	_expect_eq(GOAvatar.is_avatar_group_compatible(2, 0), false, "compat.a02_rejected_on_c00")
+	_expect_eq(GOAvatar.is_avatar_group_compatible(6, 12), true, "compat.a06_allowed_on_c12")
+	_expect_eq(GOAvatar.is_avatar_group_compatible(5, 14), true, "compat.a05_allowed_on_c14")
+	_expect_eq(GOAvatar.is_avatar_group_compatible(8, 15), true, "compat.a08_allowed_on_c15")
+	_expect_eq(GOAvatar.is_avatar_group_compatible(8, 12), false, "compat.a08_rejected_on_c12")
+
+	# Incompatible A02_10_0001 and A02_41_0001 must be rejected on C01, C00, C03, N01
+	for cid: int in [1, 0, 3, CharacterCatalog.CHAR_N01]:
+		var code: String = CharacterCatalog.get_char_code(cid)
+		var av := GOAvatar.new()
+		av.set_character_prefix("Character/%s" % code, cid)
+		av.set_avatar_deco_slot(GOAvatar.SLOT_BACK_ACC, "AvatarDeco/A02_10_0001", 2001)
+		av.set_avatar_deco_slot(GOAvatar.SLOT_SET_BODY, "AvatarDeco/A02_41_0001", 2101)
+		av.resolve_composite_layers()
+		_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BACK_ACC], "", "compat.reject_a02_slot1_on_%s" % code)
+		_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BODY_C], "", "compat.reject_a02_slot4_on_%s" % code)
+		_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BASE_A], "Character/%s_A" % code, "compat.keep_slot0_on_%s" % code)
+
+
+func _register_mock_sprite(db: CatalogDB, sprite_rel: String) -> Texture2D:
+	var tex := PlaceholderTexture2D.new()
+	tex.size = Vector2(40.0, 52.0)
+	db._sprite_cache[sprite_rel] = {
+		"_base_dir": "mock://",
+		"frames": [{"file": "frame_0000.png", "offset": [0, 0], "flag": 0}],
+	}
+	db._texture_cache["%s#0" % sprite_rel] = {
+		"texture": tex,
+		"offset": Vector2.ZERO,
+		"flag": 0,
+		"extra": [],
+	}
+	return tex
+
+
+func _make_mock_state(st_name: String, sprite_rel: String) -> Dictionary:
+	if sprite_rel.is_empty():
+		return {"state": st_name, "sprite": "", "frames": []}
+	return {"state": st_name, "sprite": sprite_rel, "frames": [{"index": 0, "delay": 4}]}
+
+
+func _build_mock_c02_and_deco_db() -> CatalogDB:
+	var db := CatalogDB.new()
+
+	# Register C02_A, C02_B, C02_C with 48 states matching ObjectTable single-body + directional parts
+	var a_states: Array = []
+	var b_states: Array = []
+	var c_states: Array = []
+	for st in range(48):
+		a_states.append(_make_mock_state("S%02d" % st, "Character/C02-WalkDown_ALayerStatic"))
+		b_states.append(_make_mock_state("S%02d" % st, "Character/C02-WalkDown_BLayerStatic"))
+		c_states.append(_make_mock_state("S%02d" % st, "Character/C02-WalkDown_CLayerStatic"))
+
+	# Register sprites for WalkDown, WalkLeft, WalkUp (Up leaves _A blank), Blink, Hurrah, StopDown, single-body states, and Hedgehog
+	var sprites_to_mock: Array[String] = [
+		"Character/C02-WalkDown_ALayerStatic",
+		"Character/C02-WalkDown_ALayerAdjust",
+		"Character/C02-WalkDown_BLayerStatic",
+		"Character/C02-WalkDown_BLayerAdjust",
+		"Character/C02-WalkDown_CLayerStatic",
+		"Character/C02-WalkDown_CLayerAdjust",
+		"Character/C02-WalkLeft_ALayerStatic",
+		"Character/C02-WalkLeft_BLayerStatic",
+		"Character/C02-WalkLeft_CLayerStatic",
+		"Character/C02-WalkUp_BLayerStatic",
+		"Character/C02-WalkUp_CLayerStatic",
+		"Character/C02-DieLayerStatic",
+		"Character/C02-FaintLayerStatic",
+		"Character/C02-LockingLayerStatic",
+		"Character/C02-GhostLayerStatic",
+		"Character/C02-HedgehogLayerStatic",
+		"Character/C01-WalkDown_ALayerStatic",
+		"Character/C01-WalkLeft_ALayerStatic",
+		"AvatarDeco/A02_10_0001_0LayerStatic",
+		"AvatarDeco/A02_10_0001_0LayerAdjust",
+		"AvatarDeco/A02_41_0001_0LayerStatic",
+		"AvatarDeco/A02_41_0001_0LayerAdjust",
+	]
+	for srel: String in sprites_to_mock:
+		_register_mock_sprite(db, srel)
+
+	# State 0 (Blink), 3 (Hurrah), 15 (StopD) -> Down A/B/C
+	for front_st: int in [0, 3, 15]:
+		a_states[front_st] = _make_mock_state("Front", "Character/C02-WalkDown_ALayerStatic")
+		b_states[front_st] = _make_mock_state("Front", "Character/C02-WalkDown_BLayerStatic")
+		c_states[front_st] = _make_mock_state("Front", "Character/C02-WalkDown_CLayerStatic")
+
+	# Single-body states: 1=Die, 2=Faint, 25=Locking, 43=Ghost, 44=GhostWalk
+	a_states[1] = _make_mock_state("01 Die", "Character/C02-DieLayerStatic")
+	b_states[1] = _make_mock_state("01 Die", "Character/C02-DieLayerStatic")
+	c_states[1] = _make_mock_state("01 Die", "Character/C02-DieLayerStatic")
+	a_states[2] = _make_mock_state("02 Faint", "Character/C02-FaintLayerStatic")
+	b_states[2] = _make_mock_state("02 Faint", "Character/C02-FaintLayerStatic")
+	c_states[2] = _make_mock_state("02 Faint", "Character/C02-FaintLayerStatic")
+	a_states[25] = _make_mock_state("25 Locking", "Character/C02-LockingLayerStatic")
+	b_states[25] = _make_mock_state("25 Locking", "Character/C02-LockingLayerStatic")
+	c_states[25] = _make_mock_state("25 Locking", "Character/C02-LockingLayerStatic")
+	a_states[43] = _make_mock_state("43 GhostIn", "Character/C02-GhostLayerStatic")
+	a_states[44] = _make_mock_state("44 GhostWalk", "Character/C02-GhostLayerStatic")
+
+	# State 20 (WalkLeft) & 21 (WalkUp)
+	a_states[20] = _make_mock_state("20 WalkLeft", "Character/C02-WalkLeft_ALayerStatic")
+	b_states[20] = _make_mock_state("20 WalkLeft", "Character/C02-WalkLeft_BLayerStatic")
+	c_states[20] = _make_mock_state("20 WalkLeft", "Character/C02-WalkLeft_CLayerStatic")
+	a_states[21] = _make_mock_state("21 WalkUp", "")
+	b_states[21] = _make_mock_state("21 WalkUp", "Character/C02-WalkUp_BLayerStatic")
+	c_states[21] = _make_mock_state("21 WalkUp", "Character/C02-WalkUp_CLayerStatic")
+
+	# State 39 (custom Hedgehog check): slot 0 sprite contains "Hedgehog"
+	a_states[39] = _make_mock_state("39 Hedgehog", "Character/C02-HedgehogLayerStatic")
+	b_states[39] = _make_mock_state("39 Hedgehog", "Character/C02-HedgehogLayerStatic")
+	c_states[39] = _make_mock_state("39 Hedgehog", "Character/C02-HedgehogLayerStatic")
+
+	db._by_name["Character/C02_A"] = {"table": "mock", "id": 1, "name": "Character/C02_A", "states": a_states}
+	db._by_name["Character/C02_B"] = {"table": "mock", "id": 2, "name": "Character/C02_B", "states": b_states}
+	db._by_name["Character/C02_C"] = {"table": "mock", "id": 3, "name": "Character/C02_C", "states": c_states}
+
+	# 2-state Display-only AvatarDeco entries in CharTEObjectTable
+	db._by_name["AvatarDeco/A02_10_0001"] = {
+		"table": "charte",
+		"id": 100,
+		"name": "AvatarDeco/A02_10_0001",
+		"states": [
+			_make_mock_state("00", "AvatarDeco/A02_10_0001_0LayerStatic"),
+			_make_mock_state("01", "AvatarDeco/A02_10_0001_0LayerAdjust"),
+		],
+	}
+	db._by_name["AvatarDeco/A02_41_0001"] = {
+		"table": "charte",
+		"id": 101,
+		"name": "AvatarDeco/A02_41_0001",
+		"states": [
+			_make_mock_state("00", "AvatarDeco/A02_41_0001_0LayerStatic"),
+			_make_mock_state("01", "AvatarDeco/A02_41_0001_0LayerAdjust"),
+		],
+	}
+	return db
+
+
+func _test_single_body_states_sub_5c9ff4() -> void:
+	var db: CatalogDB = _build_mock_c02_and_deco_db()
+	var b := GOBomber.new()
+	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_valid(true)
+	b.set_pos(40, 80)
+	b.sync_last_update_pos()
+
+	var bv := GOBomberView.new()
+	bv._ready()
+	bv.is_ally_of_local_viewer = true
+	bv.bind_bomber(b, db)
+
+	# Normal 3-part WalkDown renders slots 0, 2, 4
+	b.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_DOWN
+	bv.sync_from_sim(0)
+	_expect_eq(CharStateTestScene.format_visible_slot_diagnostics(bv), "0(SA),2(SA),4(SA)", "sub5c9ff4.walkdown_3part_all")
+
+	# WalkUp hides blank _A and renders _B & _C
+	b.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_UP
+	bv.sync_from_sim(0)
+	_expect_eq(CharStateTestScene.format_visible_slot_diagnostics(bv), "2(S),4(S)", "sub5c9ff4.walkup_b_c_only")
+
+	# Single-body states (1=Die, 2=Faint, 25=Locking, 43=GhostIn, 44=GhostWalk) + Hedgehog sprite render ONLY slot 0
+	b.ghost_flag = false
+	for sb_state: int in [1, 2, 25, 43, 44, 39]:
+		b.state = sb_state
+		if sb_state == 44:
+			b.ghost_flag = true
+		else:
+			b.ghost_flag = false
+		bv.sync_from_sim(0)
+		_expect_eq(CharStateTestScene.format_visible_slot_diagnostics(bv), "0(S)", "sub5c9ff4.single_body_state_%d_slot0_only" % sb_state)
+
+	bv.free()
+
+
+func _test_display_avatar_deco_directional_fallback() -> void:
+	var db: CatalogDB = _build_mock_c02_and_deco_db()
+	_expect_eq(db.has_avatar_deco_object_state("AvatarDeco/A02_41_0001", 0), true, "deco.2state_allows_state0")
+	_expect_eq(db.has_avatar_deco_object_state("AvatarDeco/A02_41_0001", 20), false, "deco.2state_rejects_state20")
+
+	var b := GOBomber.new()
+	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_valid(true)
+	b.set_pos(40, 80)
+	b.sync_last_update_pos()
+	b.set_avatar_deco_slot(GOAvatar.SLOT_BACK_ACC, "AvatarDeco/A02_10_0001", 2001)
+	b.set_avatar_deco_slot(GOAvatar.SLOT_SET_BODY, "AvatarDeco/A02_41_0001", 2101)
+	b.resolve_composite_layers()
+
+	var bv := GOBomberView.new()
+	bv._ready()
+	bv.bind_bomber(b, db)
+
+	var deco_tex: Texture2D = (db._texture_cache["AvatarDeco/A02_41_0001_0LayerStatic#0"] as Dictionary).get("texture", null) as Texture2D
+	var walkl_c_tex: Texture2D = (db._texture_cache["Character/C02-WalkLeft_CLayerStatic#0"] as Dictionary).get("texture", null) as Texture2D
+
+	# Front-facing Blink (0), Hurrah (3), StopD (15), and portrait_mode allow Display AvatarDeco
+	for front_st: int in [0, 3, 15]:
+		bv.portrait_mode = false
+		b.state = front_st
+		bv.sync_from_sim(0)
+		_expect_eq(bv._avatar_static_sprites[GOAvatar.SLOT_BACK_ACC].visible, true, "deco.front_st_%d_slot1_visible" % front_st)
+		_expect_eq(bv._avatar_static_sprites[GOAvatar.SLOT_BODY_C].texture == deco_tex, true, "deco.front_st_%d_slot4_uses_deco" % front_st)
+
+	bv.portrait_mode = true
+	b.state = 20
+	bv.sync_from_sim(0)
+	_expect_eq(bv._avatar_static_sprites[GOAvatar.SLOT_BODY_C].texture == deco_tex, true, "deco.portrait_mode_uses_deco")
+	bv.portrait_mode = false
+
+	# Directional/action states (WalkL=20, RideD=7, ThrowL=16, Slide=27, Drill=35) must NOT freeze front Display AvatarDeco:
+	# Slot 1 hides (empty base), Slot 4 falls back to Character/C02_C base sprite
+	for act_st: int in [20, 7, 16, 27, 35]:
+		b.state = act_st
+		bv.sync_from_sim(0)
+		_expect_eq(bv._avatar_static_sprites[GOAvatar.SLOT_BACK_ACC].visible, false, "deco.action_st_%d_slot1_hidden" % act_st)
+		_expect_eq(bv._avatar_static_sprites[GOAvatar.SLOT_BODY_C].visible, true, "deco.action_st_%d_slot4_base_visible" % act_st)
+		_expect_eq(bv._avatar_static_sprites[GOAvatar.SLOT_BODY_C].texture != deco_tex, true, "deco.action_st_%d_slot4_not_frozen_deco" % act_st)
+		if act_st == 20:
+			_expect_eq(bv._avatar_static_sprites[GOAvatar.SLOT_BODY_C].texture == walkl_c_tex, true, "deco.walkl_slot4_fallback_c02_c")
+
+	bv.free()
+
+
+func _test_char_state_visual_test_scene() -> void:
+	var cli: Dictionary = CharStateTestScene.parse_cli_args(PackedStringArray(["C01", "C02", "--out", "/tmp/char_shots", "--team", "1"]))
+	_expect_eq(cli.get("codes", []), ["C01", "C02"], "visual_scene.cli_codes")
+	_expect_eq(cli.get("out", ""), "/tmp/char_shots", "visual_scene.cli_out")
+	_expect_eq(int(cli.get("team", -1)), 1, "visual_scene.cli_team")
+
+	var scene := CharStateTestScene.new()
+	scene.set_catalog_for_test(_build_mock_c02_and_deco_db())
+	scene.rebuild_for_char("C02")
+	_expect_eq(scene.size, Vector2(800.0, 600.0), "visual_scene.viewport_800x600")
+	_expect_eq(scene.get_cell_count(), 24, "visual_scene.24_cells")
+
+	var expected_labels: Array[String] = [
+		"0:Blink", "1:Die", "2:Faint", "3:Hurrah",
+		"12:StopL", "13:StopU", "14:StopR", "15:StopD",
+		"20:WalkL", "21:WalkU", "22:WalkR", "23:WalkD",
+		"4:RideL", "5:RideU", "6:RideR", "7:RideD",
+		"16:ThrowL", "19:ThrowD", "24:Start", "25:Trap",
+		"27:Slide", "35:Drill", "43:GhostIn", "44:GhostWalk",
+	]
+	_expect_eq(scene.get_cell_labels(), expected_labels, "visual_scene.exact_24_labels")
+
+	var in_bounds: bool = true
+	for i in range(scene.get_cell_count()):
+		var rec: Dictionary = scene.get_cell_record(i)
+		var cell: Control = rec.get("cell", null) as Control
+		if cell == null or cell.position.x < 0.0 or cell.position.y < 0.0 or (cell.position.x + cell.size.x) > 800.0 or (cell.position.y + cell.size.y) > 600.0:
+			in_bounds = false
+			break
+	_expect_eq(in_bounds, true, "visual_scene.all_cells_inside_800x600")
+
+	var trap_rec: Dictionary = scene.get_cell_record(19)
+	var trap_bv: GOBomberView = trap_rec.get("view", null) as GOBomberView
+	var trap_b: GOBomber = trap_rec.get("bomber", null) as GOBomber
+	_expect_eq(trap_b != null and trap_b.is_trapped and trap_bv != null and trap_bv.bound_bubble is GOBubble, true, "visual_scene.trap_binds_go_bubble")
+
+	var ride_rec: Dictionary = scene.get_cell_record(12)
+	var ride_b: GOBomber = ride_rec.get("bomber", null) as GOBomber
+	_expect_eq(ride_b != null and ride_b.is_mounted_ship and ride_b.ship is GOShip, true, "visual_scene.ride_mounts_go_ship")
+
+	var diags: Array[String] = scene.get_cell_slot_diagnostics()
+	_expect_eq(diags[0], "0(SA),2(SA),4(SA)", "visual_scene.c02_blink_diag")
+	_expect_eq(diags[1], "0(S)", "visual_scene.c02_die_diag")
+	_expect_eq(diags[19], "0(S)", "visual_scene.c02_trap_diag")
+
+	scene.free()
 
 
 func _test_character_folder_parser_and_adjust_derivation() -> void:

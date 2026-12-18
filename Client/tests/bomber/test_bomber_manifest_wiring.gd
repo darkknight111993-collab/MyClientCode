@@ -156,11 +156,20 @@ func _test_real_disk_sample_pngs_and_bomber_view(charte_set: Dictionary) -> void
 		_check(bv._attached_fx_sprites.size() >= 1 and bv._attached_fx_sprites[0].visible and bv._attached_fx_sprites[0].texture != null, "bomber_view.attached_fx_renders_real_texture")
 	if db.has_sprite("CharDeco/CharDeco_A0012"):
 		_check(bv._back_deco_sprite.visible and bv._back_deco_sprite.texture != null, "bomber_view.char_deco_renders_real_texture")
-	if db.has_sprite("AvatarDeco/A06_30_0001_0LayerStatic"):
-		var slot3_sp: Sprite2D = bv._avatar_static_sprites[GOAvatar.SLOT_FACE_ACC]
-		_check(slot3_sp != null and slot3_sp.visible and slot3_sp.texture != null, "bomber_view.avatar_deco_slot3_renders_real_texture")
 	if db.has_sprite("Icon/CharDeco_I0000icon"):
 		_check(bv._overhead_icon_sprite.visible and bv._overhead_icon_sprite.texture != null, "bomber_view.overhead_icon_renders_real_texture")
+	if db.has_sprite("AvatarDeco/A06_30_0001_0LayerStatic"):
+		var b_c06 := GOBomber.new()
+		b_c06.set_char_id_and_avatar(6)
+		b_c06.set_valid(true)
+		b_c06.state = GOBomber.STATE_BLINK
+		b_c06.apply_cosmetic_loadout({
+			"cloth": {"template": "AvatarDeco/A06_30_0001_0LayerStatic", "resolved_template": "AvatarDeco/A06_30_0001_0LayerStatic"},
+		})
+		bv.bind_bomber(b_c06, db)
+		bv.sync_from_sim(0)
+		var slot3_sp: Sprite2D = bv._avatar_static_sprites[GOAvatar.SLOT_FACE_ACC]
+		_check(slot3_sp != null and slot3_sp.visible and slot3_sp.texture != null, "bomber_view.avatar_deco_slot3_renders_real_texture")
 	bv.free()
 
 

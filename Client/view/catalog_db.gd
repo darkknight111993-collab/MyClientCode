@@ -717,6 +717,42 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 			"Character/%s-SlideRide_%s" % [ccode, layer_suffix],
 		], false))
 
+	# 43: GhostAppear, 44..47: GhostWalk Left/Up/Right/Down, 48..51: GhostStop, 57: GhostDisappear
+	var ghost_appear_cands: Array[String] = [
+		"Character/%s-GhostIn_%s" % [ccode, layer_suffix],
+		"Character/%s-Ghost_%s" % [ccode, layer_suffix],
+	]
+	if is_primary_part:
+		ghost_appear_cands.insert(0, "Character/%s-GhostInLayerStatic" % ccode)
+		ghost_appear_cands.append("Character/%s-GhostLayerStatic" % ccode)
+	states.append(resolve_state.call("43 GhostAppear", ghost_appear_cands, false))
+	for di in range(4):
+		var dname: String = dirs[di]
+		var gw_cands: Array[String] = [
+			"Character/%s-GhostWalk%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Ghost%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Ghost_%s" % [ccode, layer_suffix],
+		]
+		if is_primary_part:
+			gw_cands.insert(0, "Character/%s-GhostLayerStatic" % ccode)
+			gw_cands.insert(0, "Character/%s-GhostWalk%sLayerStatic" % [ccode, dname])
+			gw_cands.insert(0, "Character/%s-Ghost%sLayerStatic" % [ccode, dname])
+		states.append(resolve_state.call("%02d GhostWalk%s" % [44 + di, dname], gw_cands, false))
+	for di in range(4):
+		var dname: String = dirs[di]
+		var gs_cands: Array[String] = [
+			"Character/%s-GhostStop%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Ghost%s_%s" % [ccode, dname, layer_suffix],
+			"Character/%s-Ghost_%s" % [ccode, layer_suffix],
+		]
+		if is_primary_part:
+			gs_cands.insert(0, "Character/%s-GhostLayerStatic" % ccode)
+			gs_cands.insert(0, "Character/%s-Ghost%sLayerStatic" % [ccode, dname])
+		states.append(resolve_state.call("%02d GhostStop%s" % [48 + di, dname], gs_cands, true))
+	for pad_s in range(52, 57):
+		states.append({"state": "%02d Reserved" % pad_s, "sprite": "", "frames": []})
+	states.append(resolve_state.call("57 GhostDisappear", ghost_appear_cands, false))
+
 	return {
 		"table": "character_synth",
 		"id": -1,
@@ -919,6 +955,27 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 	}
 
 
+func has_avatar_deco_object_state(tpl: String, state_idx: int) -> bool:
+	if tpl.is_empty() or state_idx < 0:
+		return false
+	var clean: String = _strip_archive_prefix(tpl)
+	if not _by_name.has(clean):
+		return false
+	var entry: Dictionary = _by_name[clean] as Dictionary
+	var states: Array = entry.get("states", []) as Array
+	# CharTEObjectTable Display-only AvatarDeco entries have only 2 states (00 -> _0, 01 -> _1)
+	if states.size() <= 2 and state_idx != 0:
+		return false
+	if state_idx >= states.size():
+		return false
+	var st: Dictionary = states[state_idx] as Dictionary
+	var srel: String = str(st.get("sprite", ""))
+	var frames: Array = st.get("frames", []) as Array
+	if srel.is_empty() or frames.is_empty():
+		return false
+	return has_sprite(srel) or has_sprite(srel + "LayerStatic") or has_sprite(srel + "LayerAdjust")
+
+
 func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_tick: int = 0, state_idx: int = -1, anim_index: int = -1) -> Dictionary:
 	if tpl.is_empty():
 		return {}
@@ -927,7 +984,8 @@ func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_ti
 	if state_idx >= 0 and _by_name.has(clean):
 		var entry: Dictionary = _by_name[clean]
 		var states: Array = entry.get("states", [])
-		if state_idx < states.size():
+		var is_display_only_two_state: bool = (states.size() <= 2 and state_idx != 0)
+		if not is_display_only_two_state and state_idx < states.size():
 			var st: Dictionary = states[state_idx]
 			var frames: Array = st.get("frames", [])
 			var srel: String = str(st.get("sprite", ""))
@@ -947,7 +1005,13 @@ func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_ti
 					if ac > 0:
 						va = _load_sprite_frame(arel, mini(fi, ac - 1))
 				if not vs.is_empty() or not va.is_empty():
-					return {"static": vs, "adjust": va, "sprite_static": static_srel, "sprite_adjust": arel}
+					return {
+						"static": vs,
+						"adjust": va,
+						"sprite_static": static_srel,
+						"sprite_adjust": arel,
+						"matched_object_state": true,
+					}
 
 	# 2. Direct AvatarDeco folder probing (exact _0LayerStatic/_0LayerAdjust and directional variants).
 	var static_cands: Array[String] = [
@@ -1000,6 +1064,7 @@ func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_ti
 		"adjust": vis_a,
 		"sprite_static": static_rel,
 		"sprite_adjust": adjust_rel,
+		"matched_object_state": false,
 	}
 
 

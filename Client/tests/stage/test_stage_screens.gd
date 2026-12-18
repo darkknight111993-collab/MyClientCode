@@ -241,7 +241,7 @@ func run() -> Array[String]:
 			for acc_v: Variant in ((acc_parsed as Dictionary).get("accounts", []) as Array):
 				if acc_v is Dictionary and str((acc_v as Dictionary).get("account_id", "")) == "test01":
 					var t1_ld: Dictionary = CosmeticRegistry.build_loadout_from_account_dict(acc_v as Dictionary, 1)
-					_check(int(t1_ld.get("pet_id", 0)) == 4001 and not (t1_ld.get("head", {}) as Dictionary).is_empty() and not (t1_ld.get("cloth", {}) as Dictionary).is_empty() and not (t1_ld.get("face", {}) as Dictionary).is_empty() and not (t1_ld.get("slot_bg", {}) as Dictionary).is_empty() and not (t1_ld.get("id_deco", {}) as Dictionary).is_empty() and int(t1_ld.get("bomb_deco_id", 0)) == 0, "mock_accounts test01 (BazziPro) equips full VIP avatar+slot+pet loadout without breaking bomb_deco_id=0", failures)
+					_check(int(t1_ld.get("pet_id", 0)) == 4001 and (t1_ld.get("head", {}) as Dictionary).is_empty() and (t1_ld.get("cloth", {}) as Dictionary).is_empty() and not (t1_ld.get("face", {}) as Dictionary).is_empty() and not (t1_ld.get("slot_bg", {}) as Dictionary).is_empty() and not (t1_ld.get("id_deco", {}) as Dictionary).is_empty() and int(t1_ld.get("bomb_deco_id", 0)) == 0, "mock_accounts test01 (BazziPro) keeps cross-char VIP slot+pet+face loadout without incompatible A02 AvatarDeco or breaking bomb_deco_id=0", failures)
 
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_NORMAL, "map_name": "Patrit01", "slots": [
 		{"occupied": true, "name": "BlueP", "char_id": 1, "team": GameplayEnums.ETeamColor.TEAM_BLUE, "level": 32, "loadout": vip_ld},
