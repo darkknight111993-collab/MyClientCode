@@ -1020,7 +1020,7 @@ func _sync_id_tag(bomber: GOBomber) -> void:
 func _sync_chat_balloon(rs: Dictionary) -> void:
 	var show_chat: bool = bool(rs.get("chat_bubble_visible", false))
 	var msg: String = str(rs.get("chat_text", ""))
-	var active: bool = show_chat and not msg.is_empty()
+	var active: bool = (not _cur_is_dead) and show_chat and not msg.is_empty()
 	if _chat_label != null:
 		_chat_label.visible = active
 		if active:
@@ -1062,9 +1062,11 @@ func _hide_aux_layers() -> void:
 			sp.visible = false
 	for sp_s: Sprite2D in _avatar_static_sprites:
 		if sp_s != null:
+			sp_s.texture = null
 			sp_s.visible = false
 	for sp_a: Sprite2D in _avatar_adjust_sprites:
 		if sp_a != null:
+			sp_a.texture = null
 			sp_a.visible = false
 	for fx_sp: Sprite2D in _attached_fx_sprites:
 		if fx_sp != null:

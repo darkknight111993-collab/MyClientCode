@@ -190,9 +190,18 @@ var _decorator_views: Dictionary = {}           # instance_id -> GameObjectView
 var _ground_anim_keys: Dictionary = {}          # Vector2i -> Vector2i(state, anim_index)
 var _static_anim_keys: Dictionary = {}          # Vector2i -> Vector2i(state, anim_index)
 var _pet_view: GameObjectView = null
+var _scene_built: bool = false
 
 
 func _ready() -> void:
+	_ensure_scene_built()
+
+
+func _ensure_scene_built() -> void:
+	if _scene_built:
+		return
+	_scene_built = true
+
 	# 1. Stage background sprite (Game/CAStage at 0,0 behind playfield)
 	_stage_bg_sprite = Sprite2D.new()
 	_stage_bg_sprite.centered = false
@@ -830,6 +839,7 @@ func _play_event_banner(cands: Array[String], duration_sec: float = 1.6) -> void
 
 
 func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
+	_ensure_scene_built()
 	_close_result_uidialog()
 	_result_dlg_opened = false
 	if _result_dlg_view != null:
@@ -901,6 +911,7 @@ func _clear_children(node: Node) -> void:
 
 
 func _rebuild_scene_nodes() -> void:
+	_ensure_scene_built()
 	_clear_children(_ground_layer)
 	_clear_children(_entity_layer)
 	_clear_children(_overlay_layer)
@@ -1082,9 +1093,11 @@ func _sync_object_view_pool(pool: Dictionary, objects: Array, elapsed_ms: int) -
 func sync_from_sim(elapsed_ms: int) -> void:
 	if match_ctrl == null:
 		return
+	_ensure_scene_built()
 
 	var shake: Vector2i = match_ctrl.game_stage.shake_offset
-	_board_root.position = BOARD_OFFSET + Vector2(shake.x, shake.y)
+	if _board_root != null:
+		_board_root.position = BOARD_OFFSET + Vector2(shake.x, shake.y)
 
 	# 1. Boxes (GOTileBoxFixed / GOTileMoveAbleBox) + Decorators + Static/Passable tiles
 	var box_objs: Array[GOTileBox] = match_ctrl.get_all_box_objects()

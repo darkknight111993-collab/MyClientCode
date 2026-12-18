@@ -20,12 +20,28 @@ func run() -> Array[String]:
 	_test_avatar_group_compatibility_sub_970bbc()
 	_test_single_body_states_sub_5c9ff4()
 	_test_bomber_die_blank_frame_renders_nothing()
+	_test_match_controller_death_flow_vanishes()
 	_test_display_avatar_deco_directional_fallback()
 	_test_char_state_visual_test_scene()
 	_test_character_folder_parser_and_adjust_derivation()
 	_test_bomber_c_render_helpers()
 	_test_shop_bomber_preview_state()
 	return _failures
+
+
+func _slot_indices_from_diag(diag: String) -> String:
+	if diag.is_empty() or diag == "none":
+		return "none"
+	var idxs: Array[String] = []
+	for tok: String in diag.split(",", false):
+		var lp: int = tok.find("(")
+		var rp: int = tok.find(")")
+		var slot_part: String = tok.substr(0, lp) if lp > 0 else tok
+		var tag_part: String = tok.substr(lp + 1, rp - lp - 1) if (lp > 0 and rp > lp) else ""
+		if tag_part != "S" and tag_part != "A" and tag_part != "SA":
+			return "INVALID:%s" % diag
+		idxs.append(slot_part)
+	return ",".join(idxs)
 
 
 func _test_inheritance_chain() -> void:
@@ -276,12 +292,12 @@ func _test_single_body_states_sub_5c9ff4() -> void:
 	# Normal 3-part WalkDown renders slots 0, 2, 4
 	b.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_DOWN
 	bv.sync_from_sim(0)
-	_expect_eq(CharStateTestSceneScript.format_visible_slot_diagnostics(bv), "0(SA),2(SA),4(SA)", "sub5c9ff4.walkdown_3part_all")
+	_expect_eq(_slot_indices_from_diag(CharStateTestSceneScript.format_visible_slot_diagnostics(bv)), "0,2,4", "sub5c9ff4.walkdown_3part_all")
 
-	# WalkUp hides blank _A and renders _B & _C
+	# WalkUp hides blank _A and renders _B & _C (S or SA depending on disk LayerAdjust)
 	b.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_UP
 	bv.sync_from_sim(0)
-	_expect_eq(CharStateTestSceneScript.format_visible_slot_diagnostics(bv), "2(S),4(S)", "sub5c9ff4.walkup_b_c_only")
+	_expect_eq(_slot_indices_from_diag(CharStateTestSceneScript.format_visible_slot_diagnostics(bv)), "2,4", "sub5c9ff4.walkup_b_c_only")
 
 	# Single-body states (1=Die, 2=Faint, 25=Locking, 43=GhostIn, 44=GhostWalk) + Hedgehog sprite render ONLY slot 0
 	b.ghost_flag = false
@@ -292,7 +308,7 @@ func _test_single_body_states_sub_5c9ff4() -> void:
 		else:
 			b.ghost_flag = false
 		bv.sync_from_sim(0)
-		_expect_eq(CharStateTestSceneScript.format_visible_slot_diagnostics(bv), "0(S)", "sub5c9ff4.single_body_state_%d_slot0_only" % sb_state)
+		_expect_eq(_slot_indices_from_diag(CharStateTestSceneScript.format_visible_slot_diagnostics(bv)), "0", "sub5c9ff4.single_body_state_%d_slot0_only" % sb_state)
 
 	bv.free()
 
@@ -302,8 +318,15 @@ func _test_bomber_die_blank_frame_renders_nothing() -> void:
 	_register_mock_sprite(db, "Shadow/Shadow")
 	_register_mock_sprite(db, "Bomb/Bubble00")
 
-	# Configure Character/C02-DieLayerStatic to end on a blank frame (file=null) matching ObjectTable Die [13,1],[10,1],[13,1]
+	# Configure Character/C02-DieLayerStatic and C02-DieLayerAdjust to end on a blank frame (file=null) matching ObjectTable Die [13,1],[10,1],[13,1]
 	db._sprite_cache["Character/C02-DieLayerStatic"] = {
+		"_base_dir": "mock://",
+		"frames": [
+			{"file": "frame_0000.png", "offset": [0, 0], "flag": 0},
+			{"file": null, "offset": [0, 0], "flag": 0},
+		],
+	}
+	db._sprite_cache["Character/C02-DieLayerAdjust"] = {
 		"_base_dir": "mock://",
 		"frames": [
 			{"file": "frame_0000.png", "offset": [0, 0], "flag": 0},
@@ -360,6 +383,97 @@ func _test_bomber_die_blank_frame_renders_nothing() -> void:
 	_expect_eq(bv._id_tag_label.visible, false, "die_blank.last_frame_hides_id_tag")
 	_expect_eq(bv._bubble_sprite.visible, false, "die_blank.last_frame_hides_bubble")
 
+	bv.free()
+
+	# Also verify against real CatalogDB ObjectTable when Assets/fx is mounted on disk
+	var real_db := CatalogDB.new()
+	real_db.load_all()
+	var c00_entry: Dictionary = real_db.get_by_name("Character/C00_A")
+	if not c00_entry.is_empty():
+		var c00_states: Array = c00_entry.get("states", []) as Array
+		if GOBomber.STATE_DIE < c00_states.size():
+			var die_frames: Array = (c00_states[GOBomber.STATE_DIE] as Dictionary).get("frames", []) as Array
+			if not die_frames.is_empty():
+				var rb := GOBomber.new()
+				rb.set_char_id_and_avatar(0, GameplayEnums.ETeamColor.TEAM_RED)
+				rb.set_valid(true)
+				rb.set_pos(40, 80)
+				rb.sync_last_update_pos()
+				real_db.bind_game_object(rb, rb.template_name)
+				var rbv := GOBomberView.new()
+				rbv._ready()
+				rbv.bind_bomber(rb, real_db)
+				rb.is_dead = true
+				rb.set_state_and_reset(GOBomber.STATE_DIE)
+				rb.do_not_repeat_flag = 1
+				rb.anim_index = die_frames.size() - 1
+				rbv.sync_from_sim(0)
+				_expect_eq(rbv.has_visible_avatar_sprite(), false, "die_blank.real_c00_last_frame_no_avatar_sprite")
+				rbv.free()
+
+
+func _test_match_controller_death_flow_vanishes() -> void:
+	var db: CatalogDB = _build_mock_c02_and_deco_db()
+	_register_mock_sprite(db, "Shadow/Shadow")
+	_register_mock_sprite(db, "Bomb/Bubble00")
+	db._sprite_cache["Character/C02-DieLayerStatic"] = {
+		"_base_dir": "mock://",
+		"frames": [
+			{"file": "frame_0000.png", "offset": [0, 0], "flag": 0},
+			{"file": null, "offset": [0, 0], "flag": 0},
+		],
+	}
+	db._sprite_cache["Character/C02-DieLayerAdjust"] = {
+		"_base_dir": "mock://",
+		"frames": [
+			{"file": "frame_0000.png", "offset": [0, 0], "flag": 0},
+			{"file": null, "offset": [0, 0], "flag": 0},
+		],
+	}
+	var c02_a_entry: Dictionary = db._by_name["Character/C02_A"] as Dictionary
+	var a_states: Array = c02_a_entry["states"] as Array
+	a_states[GOBomber.STATE_DIE] = {
+		"state": "01 Die",
+		"sprite": "Character/C02-DieLayerStatic",
+		"frames": [{"index": 0, "delay": 4}, {"index": 1, "delay": 1}],
+	}
+
+	var rows: Array = []
+	for _r in range(7):
+		var row: Array = []
+		for _c in range(7):
+			row.append({"ground": 0, "object": -1})
+		rows.append(row)
+	var m_data: Dictionary = {"cols": 7, "rows": 7, "spawns": [[1, 1], [5, 5]], "grid": rows, "items": [], "item_drop_rate": 0}
+	var d_ctx := AppContext.new()
+	var d_router := StageRouter.new(d_ctx)
+	var mc: MatchController = d_router.start_quick_match(m_data, {}, "DeathFlowTest", 1, 100, 11)
+	var p0: GOBomber = mc.bombers[0]
+	p0.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	db.bind_game_object(p0, p0.template_name)
+
+	var bv := GOBomberView.new()
+	bv._ready()
+	bv.bind_bomber(p0, db)
+	bv.bound_id_tag = mc.id_tags[0] if not mc.id_tags.is_empty() else null
+	p0.state = GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_DOWN
+	bv.sync_from_sim(0)
+	_expect_eq(bv.has_visible_avatar_sprite(), true, "death_flow.alive_visible_before_kill")
+
+	mc._kill_bomber(0)
+	var ever_reverted_to_blink: bool = false
+	for _t in range(120):
+		d_router.step_tick(200 + _t * GameObject.TICK_MS)
+		bv.sync_from_sim(0)
+		if p0.state == GOBomber.STATE_BLINK:
+			ever_reverted_to_blink = true
+
+	_expect_eq(ever_reverted_to_blink, false, "death_flow.never_reverts_to_blink")
+	_expect_eq(p0.is_valid, false, "death_flow.bomber_invalid_after_die")
+	_expect_eq(bv.has_visible_avatar_sprite(), false, "death_flow.no_avatar_sprite_after_die")
+	_expect_eq(bv._shadow_sprite.visible, false, "death_flow.no_shadow_after_die")
+	_expect_eq(bv._bubble_sprite.visible, false, "death_flow.no_bubble_after_die")
+	_expect_eq(bv._id_tag_label.visible, false, "death_flow.no_id_tag_after_die")
 	bv.free()
 
 
@@ -453,9 +567,9 @@ func _test_char_state_visual_test_scene() -> void:
 	_expect_eq(ride_b != null and ride_b.is_mounted_ship and ride_b.ship is GOShip, true, "visual_scene.ride_mounts_go_ship")
 
 	var diags: Array[String] = scene.get_cell_slot_diagnostics()
-	_expect_eq(diags[0], "0(SA),2(SA),4(SA)", "visual_scene.c02_blink_diag")
-	_expect_eq(diags[1], "0(S)", "visual_scene.c02_die_diag")
-	_expect_eq(diags[19], "0(S)", "visual_scene.c02_trap_diag")
+	_expect_eq(_slot_indices_from_diag(diags[0]), "0,2,4", "visual_scene.c02_blink_diag")
+	_expect_eq(_slot_indices_from_diag(diags[1]), "0", "visual_scene.c02_die_diag")
+	_expect_eq(_slot_indices_from_diag(diags[19]), "0", "visual_scene.c02_trap_diag")
 
 	scene.free()
 

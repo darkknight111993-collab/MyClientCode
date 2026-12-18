@@ -906,10 +906,11 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 		var fi: int = posmod(anim_index if anim_index >= 0 else int(anim_tick / 3), fcount)
 		var vis_s: Dictionary = _load_sprite_frame(st_rel, fi) if not st_rel.is_empty() else {}
 		var vis_a: Dictionary = {}
-		if not adj_rel.is_empty():
+		var custom_static_blank: bool = not st_rel.is_empty() and has_sprite(st_rel) and vis_s.get("texture", null) == null
+		if not adj_rel.is_empty() and not custom_static_blank:
 			var acount: int = get_sprite_frame_count(adj_rel)
-			if acount > 0:
-				vis_a = _load_sprite_frame(adj_rel, mini(fi, acount - 1))
+			if fi >= 0 and fi < acount:
+				vis_a = _load_sprite_frame(adj_rel, fi)
 		return {
 			"static": vis_s,
 			"adjust": vis_a,
@@ -942,10 +943,11 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 	var adjust_rel: String = derive_adjust_sprite_rel(static_rel)
 	if (adjust_rel.is_empty() or not has_sprite(adjust_rel)) and has_sprite(sprite_rel + "LayerAdjust"):
 		adjust_rel = sprite_rel + "LayerAdjust"
-	if not adjust_rel.is_empty():
+	var static_blank_frame: bool = has_sprite(static_rel) and vis_static.get("texture", null) == null
+	if not adjust_rel.is_empty() and not static_blank_frame:
 		var adj_count: int = get_sprite_frame_count(adjust_rel)
-		if adj_count > 0:
-			vis_adjust = _load_sprite_frame(adjust_rel, mini(sprite_frame_idx, adj_count - 1))
+		if sprite_frame_idx >= 0 and sprite_frame_idx < adj_count:
+			vis_adjust = _load_sprite_frame(adjust_rel, sprite_frame_idx)
 	return {
 		"static": vis_static,
 		"adjust": vis_adjust,

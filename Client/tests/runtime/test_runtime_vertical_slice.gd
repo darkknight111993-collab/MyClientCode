@@ -121,12 +121,13 @@ func run() -> Array[String]:
 		30: "Tile00_Passable/Bush",
 	}
 	var push_ctx := AppContext.new()
-	push_ctx.tile_info_by_name = {
-		"Tile00_Ground/Grass00": {"tile_type": MapEnums.ETileType.TILE_GROUND, "tile_name": "Tile00_Ground/Grass00"},
-		"Tile00_Static/HouseBlue": {"tile_type": MapEnums.ETileType.TILE_STATIC, "tile_name": "Tile00_Static/HouseBlue"},
-		"Tile00_Box/BoxMove": {"tile_id": 21, "tile_type": MapEnums.ETileType.TILE_BOX, "movable": true, "damage_count": 1, "tile_name": "Tile00_Box/BoxMove"},
-		"Tile00_Passable/Bush": {"tile_id": 30, "tile_type": MapEnums.ETileType.TILE_PASSABLE, "tile_name": "Tile00_Passable/Bush", "has_opaque_cover": true},
-	}
+	var push_tile_xml: String = "<TileInfoList>\n" \
+		+ "\t<Tile Name=\"Tile00_Ground/Grass00\" Data=\"" + "00000000" + "00".repeat(48) + "\" />\n" \
+		+ "\t<Tile Name=\"Tile00_Static/HouseBlue\" Data=\"" + "01000000" + "00".repeat(48) + "\" />\n" \
+		+ "\t<Tile Name=\"Tile00_Box/BoxMove\" Data=\"" + "020000000100000001000000" + "00".repeat(40) + "\" />\n" \
+		+ "\t<Tile Name=\"Tile00_Passable/Bush\" Data=\"" + "03000000010101010101010101010101000000000000000001000000" + "00".repeat(24) + "\" />\n" \
+		+ "</TileInfoList>"
+	push_ctx.load_tile_info_xml(push_tile_xml)
 	var push_router := StageRouter.new(push_ctx)
 	var mc_push: MatchController = push_router.start_quick_match(push_map, push_id_map, "PushArena", 1, 100, 9)
 	var pusher: GOBomber = mc_push.get_local_bomber()
@@ -137,9 +138,17 @@ func run() -> Array[String]:
 	for _tk in range(MatchController.PUSH_BOX_HOLD_TICKS):
 		push_router.step_tick(200 + _tk * GameObject.TICK_MS)
 	_check(pusher.get_grid_cell() == Vector2i(1, 2) and mc_push.tile_grid.is_box_movable(3, 2), "Off-axis (+8px) press pushes movable box onto TILE_GROUND in 6 ticks without corner-sliding away", failures)
-	# Step onto (2,2), align and push box from (3,2) into bush at (4,2) (TILE_PASSABLE)
+	# Let the pushed movable box finish its 4px/tick slide into (3,2) before starting the next push
+	push_ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_RIGHT)
+	var mbox_mid: GOTileMoveAbleBox = mc_push.movable_boxes.get(Vector2i(3, 2), null) as GOTileMoveAbleBox
+	for _sw in range(12):
+		if mbox_mid == null or mbox_mid.get_pos() == mbox_mid.get_target_pixel_pos():
+			break
+		push_router.step_tick(300 + _sw * GameObject.TICK_MS)
+	# Step onto (2,2), align and push settled box from (3,2) into bush at (4,2) (TILE_PASSABLE)
 	pusher.set_pos(TileGrid.TILE_SIZE * 2, TileGrid.grid_to_pixel_anchor(2, 2).y)
 	pusher.sync_last_update_pos()
+	push_ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_RIGHT)
 	for _tk2 in range(MatchController.PUSH_BOX_HOLD_TICKS):
 		push_router.step_tick(500 + _tk2 * GameObject.TICK_MS)
 	push_ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_RIGHT)

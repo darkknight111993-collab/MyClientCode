@@ -868,9 +868,23 @@ func step_tick() -> void:
 	if game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT:
 		if game_stage.game_result < 0:
 			_on_stage_timeout()
-		for b: GOBomber in bombers:
+		for i in range(bombers.size()):
+			var b: GOBomber = bombers[i]
 			b.move_input_dir = -1
-			b.step_anim()
+			if b.is_dead:
+				if b.is_valid:
+					if b.state != GOBomber.STATE_DIE:
+						b.set_state_and_reset(GOBomber.STATE_DIE)
+					b.do_not_repeat_flag = 1
+					var die_res: int = b.step_anim()
+					if i < bomber_stats.size():
+						var st: Dictionary = bomber_stats[i]
+						var die_ticks: int = int(st.get("dead_ticks", 0)) + 1
+						st["dead_ticks"] = die_ticks
+						if die_res == GameObject.ANIM_FINISHED or (b._template_states.is_empty() and die_ticks >= 36):
+							b.set_valid(false)
+			else:
+				b.step_anim()
 		return
 
 	_handle_local_input()
@@ -2130,6 +2144,7 @@ func _check_trap_overlaps() -> void:
 func _kill_bomber(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
 	b.trap_bubble_state = -1
+	b.is_trapped = false
 	b.is_popped = true
 	b.is_dead = true
 	b.action_state_ticks = 0
