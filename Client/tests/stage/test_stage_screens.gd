@@ -842,4 +842,95 @@ func run() -> Array[String]:
 	)
 	sf_prep.free()
 
+	# 4) GameStageView CPortraitWnd: 3-layer Etc/LevelIcons badge + composite GOBomberView portrait + 3-part PortraitDie + skull
+	var p_cat := CatalogDB.new()
+	var p_img_lib: CAImageLib = p_cat.get_shared_image_lib()
+	var _put_cat_spr := func(rel_path: String, sz: Vector2, off: Vector2 = Vector2.ZERO) -> Texture2D:
+		var t := PlaceholderTexture2D.new()
+		t.size = sz
+		p_cat._sprite_cache[rel_path] = {"frames": [{"file": "mock.png", "offset": [int(-off.x), int(-off.y)]}], "_base_dir": "res://"}
+		p_cat._texture_cache["%s#0" % rel_path] = {"texture": t, "offset": off, "flag": -1, "extra": []}
+		return t
+	_put_cat_spr.call("Character/C01-StopDown_ALayerStatic", Vector2(40.0, 52.0))
+	_put_cat_spr.call("AvatarDeco/A01_00_0001_DownLayerStatic", Vector2(36.0, 20.0))
+	_put_cat_spr.call("Character/C02-PortraitDie_ALayerStatic", Vector2(28.0, 26.0))
+	_put_cat_spr.call("Character/C02-PortraitDie_BLayerStatic", Vector2(28.0, 26.0))
+	_put_cat_spr.call("Character/C02-PortraitDie_CLayerAdjust", Vector2(28.0, 26.0))
+	var lv_res_g := CAImageResource.new()
+	for _lfi in range(46):
+		var lt := PlaceholderTexture2D.new()
+		lt.size = Vector2(16.0, 14.0)
+		lv_res_g.append_frame(lt, Vector2.ZERO, 100)
+	lv_res_g.resource_path = "Etc/LevelIcons"
+	p_img_lib._put_sprite_cache("Etc/LevelIcons", lv_res_g)
+	var skel_res_g := CAImageResource.new()
+	var sk_t := PlaceholderTexture2D.new()
+	sk_t.size = Vector2(34.0, 32.0)
+	skel_res_g.append_frame(sk_t, Vector2.ZERO, 100)
+	p_img_lib._put_sprite_cache("ConfusedFight/PortraitDieSkelton", skel_res_g)
+
+	var p_ctx := AppContext.new()
+	p_ctx.profile_mgr.level = 45
+	var p_router := StageRouter.new(p_ctx)
+	var g_rows: Array = []
+	for _gr in range(7):
+		var grow: Array = []
+		for _gc in range(7):
+			grow.append({"ground": 0, "object": -1})
+		g_rows.append(grow)
+	var g_map: Dictionary = {"cols": 7, "rows": 7, "spawns": [[1, 1], [5, 5]], "grid": g_rows, "items": [], "item_drop_rate": 0}
+	var g_mc: MatchController = p_router.start_quick_match(g_map, {}, "PortraitTest", 1, 100, 7)
+	g_mc.bombers[0].set_char_id_and_avatar(1, GameplayEnums.ETeamColor.TEAM_RED)
+	g_mc.bombers[0].apply_cosmetic_loadout({"head": {"resolved_template": "AvatarDeco/A01_00_0001"}})
+	g_mc.bombers[1].set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_BLUE)
+	g_mc.bombers[1].is_dead = true
+
+	var gs_view := GameStageView.new()
+	gs_view.bind_match(g_mc, p_cat)
+	gs_view.sync_from_sim(0)
+	var slot0_rec: Dictionary = gs_view._portrait_slots[0]
+	var slot0_bv: GOBomberView = slot0_rec["bomber_view"] as GOBomberView
+	var slot0_lv_sprs: Array = slot0_rec["level_sprites"] as Array
+	var slot0_lv_lbl: Label = slot0_rec["level"] as Label
+	var exp_lv45: Array[int] = LevelIconDrawer.get_composite_frames(45)
+	_check(
+		slot0_bv != null
+		and slot0_bv.visible
+		and slot0_bv.portrait_mode
+		and slot0_bv.has_visible_avatar_sprite()
+		and (slot0_lv_sprs[0] as Sprite2D).visible
+		and (slot0_lv_sprs[0] as Sprite2D).texture == lv_res_g.get_frame_texture(exp_lv45[0])
+		and (slot0_lv_sprs[2] as Sprite2D).texture == lv_res_g.get_frame_texture(exp_lv45[2])
+		and not slot0_lv_lbl.visible,
+		"GameStageView CPortraitWnd renders composite GOBomberView portrait and 3-layer Etc/LevelIcons badge",
+		failures
+	)
+	var slot1_rec: Dictionary = gs_view._portrait_slots[1]
+	var slot1_bv: GOBomberView = slot1_rec["bomber_view"] as GOBomberView
+	var slot1_ps: Array = slot1_rec["parts_static"] as Array
+	var slot1_pa: Array = slot1_rec["parts_adjust"] as Array
+	var slot1_dead: Sprite2D = slot1_rec["dead"] as Sprite2D
+	_check(
+		not slot1_bv.visible
+		and (slot1_ps[0] as Sprite2D).visible
+		and (slot1_ps[1] as Sprite2D).visible
+		and (slot1_pa[2] as Sprite2D).visible
+		and slot1_dead.visible,
+		"GameStageView CPortraitWnd switches dead 3-part character to full _A/_B/_C PortraitDie + skull overlay",
+		failures
+	)
+	gs_view.free()
+	p_cat.clear_caches()
+
+	# 5) CACtrlGlobalBar "exit" emits exit_game_requested separately from "back" across Lobby, LobbySquare, Prepare, and Shop
+	var exit_hit := [0, 0]
+	var lb_exit_v := LobbyStageView.new()
+	lb_exit_v.back_to_server_requested.connect(func() -> void: exit_hit[0] += 1)
+	lb_exit_v.exit_game_requested.connect(func() -> void: exit_hit[1] += 1)
+	lb_exit_v._bind_user_tab_button(lb_exit_v._btn_user_all, "lobby_user_all", "Tất cả")
+	lb_exit_v._on_global_bar_action("back")
+	lb_exit_v._on_global_bar_action("exit")
+	_check(exit_hit[0] == 1 and exit_hit[1] == 1 and lb_exit_v._btn_user_all.ca_frame_mode == CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB, "LobbyStageView binds user tabs via bind_sprite and separates back vs exit_game_requested", failures)
+	lb_exit_v.free()
+
 	return failures

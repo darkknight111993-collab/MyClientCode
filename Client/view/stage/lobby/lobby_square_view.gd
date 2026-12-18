@@ -15,6 +15,7 @@ signal back_to_lobby_requested
 signal open_shop_stage_requested
 signal feature_dialog_requested(dialog_key: String)
 signal back_to_server_requested
+signal exit_game_requested
 
 var _left_panel: PanelContainer = null
 var _minimap: PanelContainer = null
@@ -329,7 +330,7 @@ func _on_global_bar_action(action_key: String) -> void:
 		"back", "toggle_ui":
 			back_to_lobby_requested.emit()
 		"exit":
-			back_to_server_requested.emit()
+			exit_game_requested.emit()
 		"shop":
 			open_shop_stage_requested.emit()
 		"market":

@@ -26,9 +26,12 @@ var _current_map_idx: int = 0
 var _id_to_name: Dictionary = {}
 var _accum_ms: float = 0.0
 var _elapsed_total_ms: int = 0
+var _quitting: bool = false
 
 
 func _ready() -> void:
+	if get_tree() != null:
+		get_tree().set_auto_accept_quit(false)
 	catalog = CatalogDB.new()
 	catalog.load_all()
 	_id_to_name = catalog.get_main_id_to_name()
@@ -354,7 +357,35 @@ func _process(delta: float) -> void:
 		flag_audio_player.sync_audio()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		request_quit_game()
+
+
+func request_quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	if net_bridge != null:
+		net_bridge.stop_network()
+	if audio_bridge != null:
+		audio_bridge.stop_bgm()
+		for p: AudioStreamPlayer in audio_bridge._sfx_players:
+			if p != null and p.playing:
+				p.stop()
+		audio_bridge._stream_cache.clear()
+	if ctx != null:
+		ctx.sync_active_account_snapshot()
+	if catalog != null:
+		catalog.clear_caches()
+	GOBomberView.clear_shared_materials()
+	if get_tree() != null:
+		get_tree().quit()
+
+
 func _exit_tree() -> void:
+	if net_bridge != null:
+		net_bridge.stop_network()
 	if catalog != null:
 		catalog.clear_caches()
 		catalog = null

@@ -30,6 +30,8 @@ const PORTRAIT_SLOT_POS: Array[Vector2] = [
 
 const PORTRAIT_NICK_OFFSET: Vector2 = Vector2(45.0, 17.0) # sub_7383B0 (ca_part1.c:669954)
 const PORTRAIT_LEVEL_OFFSET: Vector2 = Vector2(71.0, 0.0) # sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229)
+const PORTRAIT_LEVEL_ICON_OFFSET: Vector2 = Vector2(76.0, 2.0) # sub_7382DE -> sub_94336A Etc/LevelIcons origin
+const PORTRAIT_BOMBER_POS: Vector2i = Vector2i(1, 48) # Centers upper body/head at 1:1 inside PortraitClip(1,1,42,30)
 const QUICK_SLOT_COUNT: int = 6
 const QUICK_SLOT_STEP_X: float = 40.0                     # sub_7E979D this[557]=40 (ca_part1.c:828819)
 const ACTIVE_ITEM_BOX_POS: Vector2 = Vector2(648.0, 468.0) # sub_7E979D (ca_part1.c:828812)
@@ -118,6 +120,7 @@ var _portrait_slots: Array[Dictionary] = []
 var _portrait_hand_res: CAImageResource = null  # Etc/PortraitHandle (0x73A747)
 var _portrait_heart_res: CAImageResource = null # Game/HeartMark (0x73A747)
 var _portrait_dead_res: CAImageResource = null  # ConfusedFight/PortraitDieSkelton (0x73A747)
+var _level_icons_res: CAImageResource = null    # Etc/LevelIcons (sub_7382DE -> sub_94336A)
 
 # Active Item Box (Game/ItemBox00/01 @ (648, 468), Game/UserItemBox00, Game/UserItemkey00, Game/ItemCount)
 var _active_box_bg: Sprite2D = null
@@ -380,6 +383,29 @@ func _build_hud() -> void:
 		spr_adjust.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		clip_box.add_child(spr_adjust)
 
+		var parts_static: Array[Sprite2D] = [spr_static]
+		var parts_adjust: Array[Sprite2D] = [spr_adjust]
+		for _part_i in range(1, 3):
+			var p_s := Sprite2D.new()
+			p_s.centered = false
+			p_s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			p_s.visible = false
+			clip_box.add_child(p_s)
+			parts_static.append(p_s)
+
+			var p_a := Sprite2D.new()
+			p_a.centered = false
+			p_a.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			p_a.visible = false
+			clip_box.add_child(p_a)
+			parts_adjust.append(p_a)
+
+		var p_bomber := GOBomber.new()
+		var p_bomber_view := GOBomberView.new()
+		p_bomber_view.portrait_mode = true
+		p_bomber_view.visible = false
+		clip_box.add_child(p_bomber_view)
+
 		var spr_heart := Sprite2D.new()
 		spr_heart.centered = false
 		spr_heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -399,6 +425,16 @@ func _build_hud() -> void:
 		spr_dead.position = Vector2(-5.0, -3.0) # sub_7386C0 @ (x-5, y-3)
 		spr_dead.visible = false
 		holder.add_child(spr_dead)
+
+		var level_sprites: Array[Sprite2D] = []
+		for _li in range(3):
+			var lspr := Sprite2D.new()
+			lspr.centered = false
+			lspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			lspr.position = PORTRAIT_LEVEL_ICON_OFFSET
+			lspr.visible = false
+			holder.add_child(lspr)
+			level_sprites.append(lspr)
 
 		var nick := Label.new()
 		nick.position = ppos + PORTRAIT_NICK_OFFSET
@@ -427,6 +463,12 @@ func _build_hud() -> void:
 			"clip": clip_box,
 			"static": spr_static,
 			"adjust": spr_adjust,
+			"parts_static": parts_static,
+			"parts_adjust": parts_adjust,
+			"bomber_sim": p_bomber,
+			"bomber_view": p_bomber_view,
+			"bomber_sig": "",
+			"level_sprites": level_sprites,
 			"heart": spr_heart,
 			"hand": spr_hand,
 			"dead": spr_dead,
@@ -637,6 +679,7 @@ func _load_stage_hud_skins() -> void:
 		_portrait_hand_res = _img_lib.load_sprite_candidates(["Etc/PortraitHandle"]) # 0x73A747 (0xC57088)
 		_portrait_heart_res = _img_lib.load_sprite_candidates(["Game/HeartMark"])    # 0x73A747
 		_portrait_dead_res = _img_lib.load_sprite_candidates(["ConfusedFight/PortraitDieSkelton"]) # 0x73A747 (0xC57038)
+		_level_icons_res = _img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
 
 		_item_box_1p_res = _img_lib.load_sprite_candidates(["Game/ItemBox00"])
 		_item_box_2p_res = _img_lib.load_sprite_candidates(["Game/ItemBox01", "Game/ItemBox00"])
@@ -1064,7 +1107,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		node.visible = (ttype != MapEnums.ETileType.TILE_GROUND)
 		if not node.visible:
 			continue
-		if ttype == MapEnums.ETileType.TILE_PASSABLE:
+		if ttype == MapEnums.ETileType.TILE_PASSABLE or (ttype == MapEnums.ETileType.TILE_BOX and match_ctrl.passable_tiles.has(cp)):
 			var pt: GOTilePassable = match_ctrl.passable_tiles.get(cp, null) as GOTilePassable
 			node.modulate.a = 0.42 if match_ctrl.should_fade_passable_at(cp.x, cp.y) else 1.0
 			if pt != null and catalog != null and not pt.tile_name.is_empty() and node is Sprite2D:
@@ -1373,16 +1416,108 @@ func _sync_timer_hud() -> void:
 			_timer_fallback_label.visible = true
 
 
+func _sync_portrait_multipart(rec: Dictionary, b: GOBomber, state_name: String, team_mat: ShaderMaterial) -> bool:
+	var parts_s: Array = rec.get("parts_static", []) as Array
+	var parts_a: Array = rec.get("parts_adjust", []) as Array
+	var any_drawn: bool = false
+	if catalog == null:
+		for ps: Sprite2D in parts_s:
+			if ps != null:
+				ps.visible = false
+		for pa: Sprite2D in parts_a:
+			if pa != null:
+				pa.visible = false
+		return false
+
+	var base_tpl: String = b.template_name if not b.template_name.is_empty() else CharacterCatalog.get_template_name(b.char_id)
+	var us_pos: int = base_tpl.rfind("_")
+	var tpl_prefix: String = base_tpl.substr(0, us_pos) if us_pos > 0 else base_tpl
+	var part_tags: Array[String] = ["A", "B", "C"]
+	var used_fullbody_fallback: bool = false
+
+	# Check whether any _A/_B/_C part provides requested portrait state (fallback to "Portrait" if dead PortraitDie absent)
+	var target_state: String = state_name
+	var found_portrait_tex: bool = false
+	for p_tag: String in part_tags:
+		var part_tpl: String = "%s_%s" % [tpl_prefix, p_tag]
+		var probe: Dictionary = catalog.get_character_layer_visuals(part_tpl, 0, 0, target_state, 0)
+		var ps_d: Dictionary = probe.get("static", {}) as Dictionary
+		var pa_d: Dictionary = probe.get("adjust", {}) as Dictionary
+		if ps_d.get("texture", null) != null or pa_d.get("texture", null) != null:
+			found_portrait_tex = true
+			break
+	if not found_portrait_tex and target_state != "Portrait":
+		target_state = "Portrait"
+		for p_tag: String in part_tags:
+			var part_tpl2: String = "%s_%s" % [tpl_prefix, p_tag]
+			var probe2: Dictionary = catalog.get_character_layer_visuals(part_tpl2, 0, 0, target_state, 0)
+			var ps_d2: Dictionary = probe2.get("static", {}) as Dictionary
+			var pa_d2: Dictionary = probe2.get("adjust", {}) as Dictionary
+			if ps_d2.get("texture", null) != null or pa_d2.get("texture", null) != null:
+				found_portrait_tex = true
+				break
+	if not found_portrait_tex:
+		used_fullbody_fallback = true
+
+	var portrait_anchor: Vector2 = Vector2(0.0, 39.0) if used_fullbody_fallback else Vector2.ZERO
+	for idx in range(part_tags.size()):
+		var part_tpl: String = "%s_%s" % [tpl_prefix, part_tags[idx]]
+		var p_vis: Dictionary = {}
+		if used_fullbody_fallback:
+			p_vis = catalog.get_character_layer_visuals(part_tpl, GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN, 0)
+		else:
+			p_vis = catalog.get_character_layer_visuals(part_tpl, 0, 0, target_state, 0)
+		var s_dict: Dictionary = p_vis.get("static", {}) as Dictionary
+		var a_dict: Dictionary = p_vis.get("adjust", {}) as Dictionary
+		var stex: Texture2D = s_dict.get("texture", null) as Texture2D
+		var atex: Texture2D = a_dict.get("texture", null) as Texture2D
+		var spr_s: Sprite2D = parts_s[idx] as Sprite2D if idx < parts_s.size() else null
+		var spr_a: Sprite2D = parts_a[idx] as Sprite2D if idx < parts_a.size() else null
+
+		if spr_s != null:
+			if stex != null:
+				spr_s.texture = stex
+				spr_s.offset = s_dict.get("offset", Vector2.ZERO) as Vector2
+				spr_s.position = portrait_anchor
+				spr_s.scale = Vector2.ONE
+				spr_s.modulate = Color.WHITE
+				spr_s.material = null
+				spr_s.visible = true
+				any_drawn = true
+			else:
+				spr_s.visible = false
+		if spr_a != null:
+			if atex != null:
+				spr_a.texture = atex
+				spr_a.offset = a_dict.get("offset", Vector2.ZERO) as Vector2
+				spr_a.position = portrait_anchor
+				spr_a.scale = Vector2.ONE
+				spr_a.modulate = Color.WHITE
+				spr_a.material = team_mat
+				spr_a.visible = true
+				any_drawn = true
+			else:
+				spr_a.visible = false
+	return any_drawn
+
+
 func _sync_portraits_hud() -> void:
 	for pi in range(_portrait_slots.size()):
 		var rec: Dictionary = _portrait_slots[pi]
 		var holder: Node2D = rec["holder"] as Node2D
 		var nick: Label = rec["nick"] as Label
 		var level_lbl: Label = rec["level"] as Label
+		var lvl_sprites: Array = rec.get("level_sprites", []) as Array
+		var p_bomber_view: GOBomberView = rec.get("bomber_view", null) as GOBomberView
 		if pi >= match_ctrl.bombers.size():
 			holder.visible = false
 			nick.visible = false
 			level_lbl.visible = false
+			for lspr_v in lvl_sprites:
+				if lspr_v is Sprite2D:
+					(lspr_v as Sprite2D).visible = false
+			if p_bomber_view != null:
+				p_bomber_view.visible = false
 			continue
 
 		var b: GOBomber = match_ctrl.bombers[pi]
@@ -1393,76 +1528,76 @@ func _sync_portraits_hud() -> void:
 		var nick_col: Color = COL_NICK_DEAD if b.is_dead else (COL_NICK_SELF if pi == 0 else COL_NICK_ALIVE)
 		nick.add_theme_color_override("font_color", nick_col)
 
-		# sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229): player level/rank at (slot_x + 76, slot_y + 2)
+		# sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229): 3-layer Etc/LevelIcons badge at (slot_x + 76, slot_y + 2)
 		var slot_lv: int = _resolve_slot_level(pi)
-		level_lbl.text = str(slot_lv)
-		level_lbl.visible = (slot_lv > 0)
+		var drew_level_badge: bool = false
+		if _level_icons_res != null and _level_icons_res.is_valid() and lvl_sprites.size() >= 3:
+			var comp_frames: Array[int] = LevelIconDrawer.get_composite_frames(slot_lv)
+			for li in range(3):
+				var lspr: Sprite2D = lvl_sprites[li] as Sprite2D
+				var fi: int = comp_frames[li] if li < comp_frames.size() else -1
+				if lspr != null and fi >= 0 and fi < _level_icons_res.get_frame_count():
+					var ltex: Texture2D = _level_icons_res.get_frame_texture(fi)
+					if ltex != null:
+						lspr.texture = ltex
+						lspr.offset = _level_icons_res.get_frame_offset(fi)
+						lspr.position = PORTRAIT_LEVEL_ICON_OFFSET
+						lspr.visible = true
+						drew_level_badge = true
+					else:
+						lspr.visible = false
+				elif lspr != null:
+					lspr.visible = false
+		else:
+			for lspr_v in lvl_sprites:
+				if lspr_v is Sprite2D:
+					(lspr_v as Sprite2D).visible = false
+		if drew_level_badge:
+			level_lbl.visible = false
+		else:
+			level_lbl.text = str(slot_lv)
+			level_lbl.visible = (slot_lv > 0)
 
-		var spr_static: Sprite2D = rec["static"] as Sprite2D
-		var spr_adjust: Sprite2D = rec["adjust"] as Sprite2D
 		var spr_hand: Sprite2D = rec["hand"] as Sprite2D
 		var spr_dead: Sprite2D = rec["dead"] as Sprite2D
+		var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(b.team_color)
 
-		# Resolve authentic Character portrait: PortraitDie when dead, Portrait when alive (0x738630 @ L670071-670075)
-		if catalog != null:
-			var base_tpl: String = b.template_name if not b.template_name.is_empty() else CharacterCatalog.get_template_name(b.char_id)
-			var resolved_portrait_state: String = "PortraitDie" if b.is_dead else "Portrait"
-			var p_vis: Dictionary = catalog.get_character_layer_visuals(base_tpl, 0, 0, resolved_portrait_state, 0)
-			var s_dict: Dictionary = p_vis.get("static", {}) as Dictionary
-			var a_dict: Dictionary = p_vis.get("adjust", {}) as Dictionary
-			if b.is_dead and s_dict.get("texture", null) == null and a_dict.get("texture", null) == null:
-				resolved_portrait_state = "Portrait"
-				p_vis = catalog.get_character_layer_visuals(base_tpl, 0, 0, resolved_portrait_state, 0)
-				s_dict = p_vis.get("static", {}) as Dictionary
-				a_dict = p_vis.get("adjust", {}) as Dictionary
-			var used_fullbody_fallback: bool = false
-			if s_dict.get("texture", null) == null and a_dict.get("texture", null) == null:
-				p_vis = catalog.get_character_layer_visuals(base_tpl, GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN, 0)
-				s_dict = p_vis.get("static", {}) as Dictionary
-				a_dict = p_vis.get("adjust", {}) as Dictionary
-				used_fullbody_fallback = true
-			elif a_dict.get("texture", null) == null:
-				# Characters like C02 store portrait LayerAdjust on part _C (C02-Portrait_CLayerAdjust) or _B
-				var us_pos: int = base_tpl.rfind("_")
-				var tpl_prefix: String = base_tpl.substr(0, us_pos) if us_pos > 0 else base_tpl
-				for alt_part: String in ["C", "B"]:
-					var alt_vis: Dictionary = catalog.get_character_layer_visuals("%s_%s" % [tpl_prefix, alt_part], 0, 0, resolved_portrait_state, 0)
-					var alt_a: Dictionary = alt_vis.get("adjust", {}) as Dictionary
-					if alt_a.get("texture", null) != null:
-						a_dict = alt_a
-						break
-			var stex: Texture2D = s_dict.get("texture", null) as Texture2D
-			var atex: Texture2D = a_dict.get("texture", null) as Texture2D
-			var s_off: Vector2 = s_dict.get("offset", Vector2.ZERO) as Vector2 if stex != null else Vector2.ZERO
-			var a_off: Vector2 = a_dict.get("offset", Vector2.ZERO) as Vector2 if atex != null else Vector2.ZERO
-			var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(b.team_color)
+		var used_composite_view: bool = false
+		if not b.is_dead and catalog != null and p_bomber_view != null:
+			var p_bomber: GOBomber = rec.get("bomber_sim", null) as GOBomber
+			if p_bomber != null:
+				var sig: String = "%d:%d:%s" % [b.char_id, b.team_color, var_to_str(b.cosmetic_loadout)]
+				if str(rec.get("bomber_sig", "")) != sig:
+					rec["bomber_sig"] = sig
+					p_bomber.set_char_id_and_avatar(b.char_id, b.team_color)
+					p_bomber.apply_cosmetic_loadout(b.cosmetic_loadout)
+					catalog.bind_game_object(p_bomber, CharacterCatalog.get_template_name(b.char_id))
+					p_bomber_view.bind_bomber(p_bomber, catalog)
+				p_bomber.set_valid(true)
+				p_bomber.is_dead = false
+				p_bomber.is_trapped = false
+				p_bomber.is_mounted_ship = false
+				p_bomber.set_pos(PORTRAIT_BOMBER_POS.x, PORTRAIT_BOMBER_POS.y)
+				p_bomber.sync_last_update_pos()
+				p_bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN)
+				p_bomber.anim_tick = 0
+				p_bomber_view.sync_from_sim(0)
+				p_bomber_view.z_index = 0
+				used_composite_view = p_bomber_view.has_visible_avatar_sprite()
+				p_bomber_view.visible = used_composite_view
 
-			# Portrait/PortraitDie (30x29) sits at (0,0) inside PortraitClip(1,1,34x34); full-body StopDown fallback anchors feet at (0, 39)
-			var portrait_anchor: Vector2 = Vector2(0.0, 39.0) if used_fullbody_fallback else Vector2.ZERO
-			if stex != null:
-				spr_static.texture = stex
-				spr_static.offset = s_off
-				spr_static.position = portrait_anchor
-				spr_static.scale = Vector2.ONE
-				spr_static.modulate = Color.WHITE
-				spr_static.material = null
-				spr_static.visible = true
-			else:
-				spr_static.visible = false
-
-			if atex != null:
-				spr_adjust.texture = atex
-				spr_adjust.offset = a_off
-				spr_adjust.position = portrait_anchor
-				spr_adjust.scale = Vector2.ONE
-				spr_adjust.modulate = Color.WHITE
-				spr_adjust.material = team_mat
-				spr_adjust.visible = true
-			else:
-				spr_adjust.visible = false
+		if used_composite_view:
+			for ps: Sprite2D in (rec.get("parts_static", []) as Array):
+				if ps != null:
+					ps.visible = false
+			for pa: Sprite2D in (rec.get("parts_adjust", []) as Array):
+				if pa != null:
+					pa.visible = false
 		else:
-			spr_static.visible = false
-			spr_adjust.visible = false
+			if p_bomber_view != null:
+				p_bomber_view.visible = false
+			var p_state: String = "PortraitDie" if b.is_dead else "Portrait"
+			_sync_portrait_multipart(rec, b, p_state, team_mat)
 
 		if _portrait_hand_res != null and _portrait_hand_res.is_valid() and b.is_trapped and not b.is_dead:
 			var hf: int = int(match_ctrl.sim_tick_index / 4) % maxi(_portrait_hand_res.get_frame_count(), 1)

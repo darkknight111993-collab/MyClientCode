@@ -16,6 +16,7 @@ var object_names: PackedStringArray = PackedStringArray()
 var ground_infos: Array[Dictionary] = []
 var object_infos: Array[Dictionary] = []
 var spawns: Array[Vector2i] = []
+var _under_box_tiles: Dictionary = {} # Vector2i -> {tile_type, object_id, object_name, object_info}
 
 
 func _init(p_cols: int = 15, p_rows: int = 13) -> void:
@@ -34,6 +35,7 @@ func resize(p_cols: int, p_rows: int) -> void:
 	object_names.resize(total)
 	ground_infos.resize(total)
 	object_infos.resize(total)
+	_under_box_tiles.clear()
 	ground_ids.fill(-1)
 	object_ids.fill(-1)
 	tile_types.fill(MapEnums.ETileType.TILE_GROUND)
@@ -257,11 +259,20 @@ func destroy_box(col: int, row: int) -> bool:
 	if not is_box_blocked(col, row):
 		return false
 	var i: int = _idx(col, row)
-	tile_types[i] = MapEnums.ETileType.TILE_GROUND
-	object_ids[i] = -1
+	var cp := Vector2i(col, row)
 	box_movable[i] = 0
-	object_names[i] = ""
-	object_infos[i] = {}
+	if _under_box_tiles.has(cp):
+		var prev: Dictionary = _under_box_tiles[cp] as Dictionary
+		_under_box_tiles.erase(cp)
+		tile_types[i] = int(prev.get("tile_type", MapEnums.ETileType.TILE_GROUND))
+		object_ids[i] = int(prev.get("object_id", -1))
+		object_names[i] = str(prev.get("object_name", ""))
+		object_infos[i] = (prev.get("object_info", {}) as Dictionary).duplicate(true)
+	else:
+		tile_types[i] = MapEnums.ETileType.TILE_GROUND
+		object_ids[i] = -1
+		object_names[i] = ""
+		object_infos[i] = {}
 	return true
 
 
@@ -270,20 +281,44 @@ func move_box(from_col: int, from_row: int, to_col: int, to_row: int) -> bool:
 		return false
 	if not is_in_bounds(to_col, to_row):
 		return false
-	if get_tile_type(to_col, to_row) != MapEnums.ETileType.TILE_GROUND:
+	var dst_type: int = get_tile_type(to_col, to_row)
+	if (
+		dst_type != MapEnums.ETileType.TILE_GROUND
+		and dst_type != MapEnums.ETileType.TILE_PASSABLE
+		and dst_type != MapEnums.ETileType.TILE_DECORATOR
+	):
 		return false
 	var src: int = _idx(from_col, from_row)
 	var dst: int = _idx(to_col, to_row)
+	var src_cp := Vector2i(from_col, from_row)
+	var dst_cp := Vector2i(to_col, to_row)
+	if dst_type == MapEnums.ETileType.TILE_PASSABLE or dst_type == MapEnums.ETileType.TILE_DECORATOR:
+		_under_box_tiles[dst_cp] = {
+			"tile_type": dst_type,
+			"object_id": object_ids[dst],
+			"object_name": object_names[dst],
+			"object_info": (object_infos[dst] as Dictionary).duplicate(true),
+		}
+	else:
+		_under_box_tiles.erase(dst_cp)
 	tile_types[dst] = MapEnums.ETileType.TILE_BOX
 	object_ids[dst] = object_ids[src]
 	box_movable[dst] = 1
 	object_names[dst] = object_names[src]
 	object_infos[dst] = object_infos[src]
-	tile_types[src] = MapEnums.ETileType.TILE_GROUND
-	object_ids[src] = -1
 	box_movable[src] = 0
-	object_names[src] = ""
-	object_infos[src] = {}
+	if _under_box_tiles.has(src_cp):
+		var prev_src: Dictionary = _under_box_tiles[src_cp] as Dictionary
+		_under_box_tiles.erase(src_cp)
+		tile_types[src] = int(prev_src.get("tile_type", MapEnums.ETileType.TILE_GROUND))
+		object_ids[src] = int(prev_src.get("object_id", -1))
+		object_names[src] = str(prev_src.get("object_name", ""))
+		object_infos[src] = (prev_src.get("object_info", {}) as Dictionary).duplicate(true)
+	else:
+		tile_types[src] = MapEnums.ETileType.TILE_GROUND
+		object_ids[src] = -1
+		object_names[src] = ""
+		object_infos[src] = {}
 	return true
 
 

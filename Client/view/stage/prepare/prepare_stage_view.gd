@@ -20,6 +20,7 @@ extends CAStageBaseView
 
 signal start_match_requested
 signal leave_room_requested
+signal exit_game_requested
 signal open_map_select_requested
 signal open_room_info_requested
 signal random_map_requested
@@ -1074,8 +1075,10 @@ func _on_speaker_pressed() -> void:
 
 func _on_global_bar_action(action_key: String) -> void:
 	match action_key:
-		"back", "exit":
+		"back":
 			leave_room_requested.emit()
+		"exit":
+			exit_game_requested.emit()
 		"shop":
 			open_meta_tab_requested.emit(0)
 		"myitem":

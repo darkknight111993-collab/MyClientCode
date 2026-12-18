@@ -28,6 +28,7 @@ signal open_inventory_requested
 signal open_special_shop_requested
 signal open_pet_window_requested
 signal back_to_lobby_requested
+signal exit_game_requested
 signal feature_dialog_requested(dialog_key: String)
 signal search_dialog_requested
 signal charge_cash_requested
@@ -1616,8 +1617,10 @@ func _on_global_bar_action(action_key: String) -> void:
 	match action_key:
 		"option":
 			feature_dialog_requested.emit("option")
-		"back", "exit":
+		"back":
 			back_to_lobby_requested.emit()
+		"exit":
+			exit_game_requested.emit()
 		"market":
 			open_special_shop_requested.emit()
 		"quest":

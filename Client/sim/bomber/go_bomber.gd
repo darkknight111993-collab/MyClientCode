@@ -735,6 +735,58 @@ func corner_slide_vert(dir: int, budget: int) -> int:
 	return 0
 
 
+func _should_suppress_corner_slide_for_push(eff_dir: int) -> bool:
+	if map_grid == null:
+		return false
+	if eff_dir == DIR_LEFT or eff_dir == DIR_RIGHT:
+		var dx: int = -1 if eff_dir == DIR_LEFT else 1
+		var cur_col: int = int(pos_x / TILE_SIZE) if dx < 0 else int((pos_x + TILE_BOTTOM_OFFSET) / TILE_SIZE)
+		var box_col: int = cur_col + dx
+		var lane_row: int = int((pos_y - 19) / TILE_SIZE)
+		var lane_offset_y: int = (pos_y - TILE_BOTTOM_OFFSET) - lane_row * TILE_SIZE
+		if absi(lane_offset_y) > 10:
+			return false
+		if not map_grid.is_box_movable(box_col, lane_row):
+			return false
+		var dest_col: int = box_col + dx
+		if not map_grid.is_in_bounds(dest_col, lane_row):
+			return false
+		var dest_type: int = map_grid.get_tile_type(dest_col, lane_row)
+		if (
+			dest_type != MapEnums.ETileType.TILE_GROUND
+			and dest_type != MapEnums.ETileType.TILE_PASSABLE
+			and dest_type != MapEnums.ETileType.TILE_DECORATOR
+		):
+			return false
+		if _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(dest_col, lane_row)):
+			return false
+		return true
+	elif eff_dir == DIR_UP or eff_dir == DIR_DOWN:
+		var dy: int = -1 if eff_dir == DIR_UP else 1
+		var cur_row: int = int((pos_y - TILE_BOTTOM_OFFSET) / TILE_SIZE) if dy < 0 else int(pos_y / TILE_SIZE)
+		var box_row: int = cur_row + dy
+		var lane_col: int = int((pos_x + 20) / TILE_SIZE)
+		var lane_offset_x: int = pos_x - lane_col * TILE_SIZE
+		if absi(lane_offset_x) > 10:
+			return false
+		if not map_grid.is_box_movable(lane_col, box_row):
+			return false
+		var dest_row: int = box_row + dy
+		if not map_grid.is_in_bounds(lane_col, dest_row):
+			return false
+		var dest_type: int = map_grid.get_tile_type(lane_col, dest_row)
+		if (
+			dest_type != MapEnums.ETileType.TILE_GROUND
+			and dest_type != MapEnums.ETileType.TILE_PASSABLE
+			and dest_type != MapEnums.ETileType.TILE_DECORATOR
+		):
+			return false
+		if _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(lane_col, dest_row)):
+			return false
+		return true
+	return false
+
+
 # @orig_method: 0x0059D894 CGOBomber::MoveInDirection
 func move_in_direction(dir: int, px_budget: int) -> int:
 	if dir < 0 or dir > 3 or px_budget <= 0:
@@ -754,6 +806,8 @@ func move_in_direction(dir: int, px_budget: int) -> int:
 				var top_row: int = int((pos_y - TILE_BOTTOM_OFFSET) / TILE_SIZE)
 				var bot_row: int = int(pos_y / TILE_SIZE)
 				if check_col != cur_col and (not _can_cross_tile_boundary(cur_col, top_row, check_col, top_row, eff_dir) or not _can_cross_tile_boundary(cur_col, bot_row, check_col, bot_row, eff_dir)):
+					if _should_suppress_corner_slide_for_push(eff_dir):
+						break
 					var slid: int = corner_slide_horiz(eff_dir, remaining)
 					if slid > 0:
 						remaining -= slid
@@ -772,6 +826,8 @@ func move_in_direction(dir: int, px_budget: int) -> int:
 				var left_col: int = int(pos_x / TILE_SIZE)
 				var right_col: int = int((pos_x + TILE_BOTTOM_OFFSET) / TILE_SIZE)
 				if check_row != cur_row and (not _can_cross_tile_boundary(left_col, cur_row, left_col, check_row, eff_dir) or not _can_cross_tile_boundary(right_col, cur_row, right_col, check_row, eff_dir)):
+					if _should_suppress_corner_slide_for_push(eff_dir):
+						break
 					var slid: int = corner_slide_vert(eff_dir, remaining)
 					if slid > 0:
 						remaining -= slid

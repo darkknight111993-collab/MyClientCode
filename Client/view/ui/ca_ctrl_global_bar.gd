@@ -407,22 +407,22 @@ func configure_for_stage(p_stage_key: String) -> void:
 		"lobby":
 			set_action_enabled("toggle_ui", true, "Bật/tắt giao diện Quảng trường")
 			set_action_enabled("back", true, "Đổi kênh / Chọn lại máy chủ")
-			set_action_enabled("exit", true, "Đăng xuất")
+			set_action_enabled("exit", true, "Thoát trò chơi")
 		"lobby_square":
 			set_action_enabled("toggle_ui", true, "Quay lại giao diện Sảnh Chờ")
 			set_action_enabled("back", true, "Quay lại Sảnh Chờ")
-			set_action_enabled("exit", true, "Đổi kênh")
+			set_action_enabled("exit", true, "Thoát trò chơi")
 		"prepare":
 			set_action_enabled("toggle_ui", false, "Chuyển giao diện Quảng trường (Chỉ mở ở Sảnh Chờ)")
 			set_action_enabled("back", true, "Rời phòng chờ")
 			set_action_enabled("shop", false, "Cửa hàng (Rời phòng để mở)")
 			set_action_enabled("market", false, "Chợ giao dịch (Rời phòng để mở)")
-			set_action_enabled("exit", true, "Rời phòng chờ")
+			set_action_enabled("exit", true, "Thoát trò chơi")
 		"shop":
 			set_action_enabled("toggle_ui", false, "Chuyển giao diện Quảng trường (Chỉ mở ở Sảnh Chờ)")
 			set_action_enabled("back", true, "Quay lại Sảnh Chờ")
 			set_action_enabled("shop", false, "Đang ở trong Cửa hàng")
-			set_action_enabled("exit", true, "Quay lại Sảnh Chờ")
+			set_action_enabled("exit", true, "Thoát trò chơi")
 		_:
 			pass
 

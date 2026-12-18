@@ -25,6 +25,7 @@ signal hidden_catch_requested
 signal feature_dialog_requested(dialog_key: String)
 signal select_user_requested(user_name: String)
 signal back_to_server_requested
+signal exit_game_requested
 signal lobby_chat_sent(channel: int, target: String, msg: String)
 
 const ROOMS_PER_PAGE: int = 6
@@ -227,11 +228,11 @@ func _bind_user_tab_button(btn: CACtrlButton, skin_key: String, fallback_lbl: St
 	if btn == null or img_lib == null:
 		return
 	var cands: Array = CAUISkinRegistry.get_button_candidates(skin_key)
-	btn.bind_sprite_ca(
+	btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+	btn.bind_sprite(
 		img_lib,
 		cands,
 		btn.orig_pos,
-		CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB,
 		fallback_lbl,
 		Vector2(80.0, 22.0),
 		"blue",
@@ -1086,8 +1087,10 @@ func _on_global_bar_action(action_key: String) -> void:
 			open_square_requested.emit()
 		"option":
 			feature_dialog_requested.emit("option")
-		"back", "exit":
+		"back":
 			back_to_server_requested.emit()
+		"exit":
+			exit_game_requested.emit()
 		"shop":
 			open_shop_stage_requested.emit()
 		"market":

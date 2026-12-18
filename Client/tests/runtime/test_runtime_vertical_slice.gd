@@ -96,4 +96,60 @@ func run() -> Array[String]:
 	_check(match_ctrl.game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT, "Match enters ROUND_RESULT", failures)
 	_check(match_ctrl.game_stage.game_result == GameplayEnums.EGameResult.RESULT_WIN, "Defeating last enemy sets RESULT_WIN", failures)
 
+	# Verify non-AI-Battle bots use Vietnamese character names instead of "BOT1".
+	_check(match_ctrl.get_slot_display_name(1) == CharacterCatalog.get_char_name_vn(bot.char_id), "MatchController uses CharacterCatalog Vietnamese name for non-AI-Battle bots", failures)
+
+	# Verify movable box pushing into TILE_GROUND and TILE_PASSABLE (preserving bush underneath) + off-axis push without corner-sliding.
+	var push_rows: Array = []
+	for r_p: int in range(7):
+		var p_row: Array = []
+		for c_p: int in range(7):
+			var oid_p: int = -1
+			if r_p == 0 or r_p == 6 or c_p == 0 or c_p == 6:
+				oid_p = 10
+			elif c_p == 2 and r_p == 2:
+				oid_p = 21 # Movable box
+			elif c_p == 4 and r_p == 2:
+				oid_p = 30 # Bush (TILE_PASSABLE)
+			p_row.append({"ground": 1, "object": oid_p})
+		push_rows.append(p_row)
+	var push_map: Dictionary = {"cols": 7, "rows": 7, "spawns": [[1, 2], [5, 5]], "grid": push_rows, "items": [], "item_drop_rate": 0}
+	var push_id_map: Dictionary = {
+		1: "Tile00_Ground/Grass00",
+		10: "Tile00_Static/HouseBlue",
+		21: "Tile00_Box/BoxMove",
+		30: "Tile00_Passable/Bush",
+	}
+	var push_ctx := AppContext.new()
+	push_ctx.tile_info_by_id = {
+		21: {"tile_id": 21, "tile_type": MapEnums.ETileType.TILE_BOX, "movable": true, "damage_count": 1, "tile_name": "Tile00_Box/BoxMove"},
+		30: {"tile_id": 30, "tile_type": MapEnums.ETileType.TILE_PASSABLE, "tile_name": "Tile00_Passable/Bush", "has_opaque_cover": true},
+	}
+	var push_router := StageRouter.new(push_ctx)
+	var mc_push: MatchController = push_router.start_quick_match(push_map, push_id_map, "PushArena", 1, 100, 9)
+	var pusher: GOBomber = mc_push.get_local_bomber()
+	# Position slightly off-axis (+8px down from lane 2 anchor y=119 -> y=127, within +-10px) at right edge - 3px
+	pusher.set_pos(TileGrid.TILE_SIZE * 1, TileGrid.grid_to_pixel_anchor(1, 2).y + 8)
+	pusher.sync_last_update_pos()
+	push_ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYDOWN, MatchController.VK_RIGHT)
+	for _tk in range(MatchController.PUSH_BOX_HOLD_TICKS):
+		push_router.step_tick(200 + _tk * GameObject.TICK_MS)
+	_check(pusher.get_grid_cell() == Vector2i(1, 2) and mc_push.tile_grid.is_box_movable(3, 2), "Off-axis (+8px) press pushes movable box onto TILE_GROUND in 6 ticks without corner-sliding away", failures)
+	# Step onto (2,2), align and push box from (3,2) into bush at (4,2) (TILE_PASSABLE)
+	pusher.set_pos(TileGrid.TILE_SIZE * 2, TileGrid.grid_to_pixel_anchor(2, 2).y)
+	pusher.sync_last_update_pos()
+	for _tk2 in range(MatchController.PUSH_BOX_HOLD_TICKS):
+		push_router.step_tick(500 + _tk2 * GameObject.TICK_MS)
+	push_ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_RIGHT)
+	var mbox_in_bush: GOTileMoveAbleBox = mc_push.movable_boxes.get(Vector2i(4, 2), null) as GOTileMoveAbleBox
+	_check(
+		mc_push.tile_grid.is_box_movable(4, 2)
+		and mc_push.passable_tiles.has(Vector2i(4, 2))
+		and mbox_in_bush != null
+		and mbox_in_bush.is_occluded_by_passable(),
+		"Movable box can be pushed into TILE_PASSABLE while keeping bush underneath and occluding box",
+		failures
+	)
+	_check(mc_push.tile_grid.destroy_box(4, 2) and mc_push.tile_grid.get_tile_type(4, 2) == MapEnums.ETileType.TILE_PASSABLE, "Destroying movable box on TILE_PASSABLE restores bush tile type underneath", failures)
+
 	return failures

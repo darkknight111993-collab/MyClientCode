@@ -4,6 +4,7 @@ extends GameObjectView
 
 var sim_bomber: GOBomberBase = null
 var is_ally_of_local_viewer: bool = true
+var portrait_mode: bool = false
 var bound_bubble: GOBubble = null
 var bound_id_tag: GOIdTag = null
 
@@ -447,6 +448,13 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	var apply_team: bool = bool(rs.get("team_color_allowed", true)) and should_apply_team_color(bomber.state, custom_st)
 	var team_mat: ShaderMaterial = get_team_adjust_material(bomber.team_color) if apply_team else null
 
+	if portrait_mode:
+		z_index = 0
+		_hide_aux_layers()
+		_sync_char_deco_sprites(rs, team_mat)
+		_sync_avatar_13_slots(bomber, rs, team_mat)
+		return
+
 	# Layer 1: Ground shadow (stays anchored at floor while jumping)
 	_sync_shadow_sprite(rs, jump_z)
 
@@ -479,6 +487,16 @@ func sync_from_sim(elapsed_ms: int) -> void:
 
 	# Layer 11: Chat balloon
 	_sync_chat_balloon(rs)
+
+
+func has_visible_avatar_sprite() -> bool:
+	for sp_s: Sprite2D in _avatar_static_sprites:
+		if sp_s != null and sp_s.visible and sp_s.texture != null:
+			return true
+	for sp_a: Sprite2D in _avatar_adjust_sprites:
+		if sp_a != null and sp_a.visible and sp_a.texture != null:
+			return true
+	return false
 
 
 func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:

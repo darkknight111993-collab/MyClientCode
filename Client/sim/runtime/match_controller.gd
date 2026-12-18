@@ -8,7 +8,7 @@ const DEFAULT_MAX_BOMBS: int = 1
 const DEFAULT_BOMB_POWER: int = 1
 const MAX_BOMB_LIMIT: int = 8
 const MAX_POWER_LIMIT: int = 7
-const PUSH_BOX_HOLD_TICKS: int = 12
+const PUSH_BOX_HOLD_TICKS: int = 6
 const WILD_GINSENG_TICKS: int = 333
 const MYRIAD_GINSENG_TICKS: int = 600
 const REMOTE_BOMB_FUSE_TICKS: int = 900
@@ -557,9 +557,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		bombers.append(b)
 		item_belts.append(ActiveItemMan.new())
 		var label_name: String = ctx.player_name if slot == 0 else (
-			ctx.player2_name if is_local_p2 else (
-				CharacterCatalog.get_char_name_vn(b.char_id) if is_ai_battle_enemy else ("BOT%d" % (slot - 1 if is_2p else slot))
-			)
+			ctx.player2_name if is_local_p2 else CharacterCatalog.get_char_name_vn(b.char_id)
 		)
 		var base_lv: int = maxi(ctx.profile_mgr.level, 1) if (ctx != null and ctx.profile_mgr != null) else 1
 		var slot_lv: int = base_lv if (slot == 0 or is_local_p2) else (
@@ -1455,13 +1453,13 @@ func _is_bomber_touching_cell_edge(b: GOBomber, cell: Vector2i, dir: int) -> boo
 	var bottom_edge: int = (cell.y + 1) * TileGrid.TILE_SIZE - 1
 	match dir:
 		GOBomberBase.DIR_LEFT:
-			return b.pos_x <= left_edge + 2
+			return b.pos_x <= left_edge + 4
 		GOBomberBase.DIR_RIGHT:
-			return b.pos_x + TileGrid.TILE_SIZE - 1 >= right_edge - 2
+			return b.pos_x + TileGrid.TILE_SIZE - 1 >= right_edge - 4
 		GOBomberBase.DIR_UP:
-			return b.pos_y - (TileGrid.TILE_SIZE - 1) <= top_edge + 2
+			return b.pos_y - (TileGrid.TILE_SIZE - 1) <= top_edge + 4
 		GOBomberBase.DIR_DOWN:
-			return b.pos_y >= bottom_edge - 2
+			return b.pos_y >= bottom_edge - 4
 	return false
 
 
@@ -1498,14 +1496,19 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 					_reset_push_state(st)
 					return
 
-	# 2. Push adjacent movable box into free ground tile after sustained press.
+	# 2. Push adjacent movable box into free ground / passable / decorator tile after sustained press.
 	if tile_grid.is_box_movable(adj.x, adj.y):
 		var mbox: GOTileMoveAbleBox = movable_boxes.get(adj, null) as GOTileMoveAbleBox
 		var box_mid_slide: bool = mbox != null and (mbox.get_pos() != mbox.get_target_pixel_pos())
+		var dest_ttype: int = tile_grid.get_tile_type(dest.x, dest.y) if tile_grid.is_in_bounds(dest.x, dest.y) else -1
+		var dest_type_ok: bool = (
+			dest_ttype == MapEnums.ETileType.TILE_GROUND
+			or dest_ttype == MapEnums.ETileType.TILE_PASSABLE
+			or dest_ttype == MapEnums.ETileType.TILE_DECORATOR
+		)
 		var dest_free: bool = (
 			not box_mid_slide
-			and tile_grid.is_in_bounds(dest.x, dest.y)
-			and tile_grid.get_tile_type(dest.x, dest.y) == MapEnums.ETileType.TILE_GROUND
+			and dest_type_ok
 			and find_bomb_at_cell(dest.x, dest.y) < 0
 			and not _is_cell_occupied_by_actor(dest.x, dest.y, -1)
 		)

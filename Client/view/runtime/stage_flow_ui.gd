@@ -534,6 +534,14 @@ func refresh_for_stage(stage: Stage) -> void:
 		open_feature_dialog("special_market")
 
 
+func _quit_game() -> void:
+	var p: Node = get_parent()
+	if p != null and p.has_method("request_quit_game"):
+		p.call("request_quit_game")
+	elif get_tree() != null:
+		get_tree().quit()
+
+
 # ==============================================================================
 # 1. LOGIN SCREEN (Ported 1:1 via LoginStageView -> P1_GFX + P2_UI_CORE + P3_1)
 # ==============================================================================
@@ -541,10 +549,7 @@ func _build_login_screen() -> void:
 	_login_view = LoginStageView.new()
 	_login_view.login_requested.connect(_on_login_pressed)
 	_login_view.quick_play_requested.connect(_on_quick_play_pressed)
-	_login_view.exit_requested.connect(func() -> void:
-		if get_tree() != null:
-			get_tree().quit()
-	)
+	_login_view.exit_requested.connect(_quit_game)
 	add_child(_login_view)
 	_login_root = _login_view
 	_nick_edit = _login_view.edit_p1_id
@@ -584,10 +589,7 @@ func _build_server_screen() -> void:
 		_enter_channel_by_idx(_server_selected_idx)
 	)
 	_server_view.back_to_login_requested.connect(_on_server_back_to_login)
-	_server_view.exit_requested.connect(func() -> void:
-		if get_tree() != null:
-			get_tree().quit()
-	)
+	_server_view.exit_requested.connect(_quit_game)
 	_server_view.open_option_requested.connect(func() -> void: open_feature_dialog("option"))
 	_server_view.open_guide_requested.connect(func() -> void: open_feature_dialog("guide"))
 	_server_view.hidden_catch_requested.connect(_on_hidden_catch_pressed)
@@ -622,6 +624,7 @@ func _build_lobby_screen() -> void:
 			_lobby_util_dlg.open_select_user(uname, 2)
 	)
 	_lobby_view.back_to_server_requested.connect(_on_lobby_change_channel_pressed)
+	_lobby_view.exit_game_requested.connect(_quit_game)
 	_lobby_view.lobby_chat_sent.connect(_on_lobby_view_chat_sent)
 	_lobby_view.append_chat("Hệ thống", "Chào mừng đến Sảnh Chờ Boom Online! Nhấn thanh công cụ để mở Quảng trường, Shop G4, Xã hội, Cài đặt.", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
 	add_child(_lobby_view)
@@ -651,6 +654,7 @@ func _build_lobby_square_screen() -> void:
 	)
 	_lobby_square_view.feature_dialog_requested.connect(open_feature_dialog)
 	_lobby_square_view.back_to_server_requested.connect(_on_lobby_change_channel_pressed)
+	_lobby_square_view.exit_game_requested.connect(_quit_game)
 	add_child(_lobby_square_view)
 
 
@@ -694,6 +698,7 @@ func _build_shop_stage_screen() -> void:
 		if router != null:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 	)
+	_shop_stage_view.exit_game_requested.connect(_quit_game)
 	add_child(_shop_stage_view)
 
 
@@ -708,6 +713,7 @@ func _build_prepare_screen() -> void:
 		if router != null:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 	)
+	_prepare_view.exit_game_requested.connect(_quit_game)
 	_prepare_view.open_map_select_requested.connect(_open_map_modal)
 	_prepare_view.open_room_info_requested.connect(_open_room_info_modal)
 	_prepare_view.random_map_requested.connect(_on_random_map_pressed)
