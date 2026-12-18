@@ -1,9 +1,10 @@
 78098b89c88a74ebe8c20117b8754620
 ::res://::1797351145
-::res://data/::1797427172
+::res://data/::1797563840
 bomber_attr.json::JSON::-1::1797350186::0::1::::<><><>0<>0<><>::
 events_config.json::JSON::-1::1797167567::0::1::::<><><>0<>0<><>::
 item_master_table.json::JSON::-1::1797167567::0::1::::<><><>0<>0<><>::
+maps_mode_ids.json::JSON::-1::1797563840::0::1::::<><><>0<>0<><>::
 mock_accounts.json::JSON::-1::1797427172::0::1::::<><><>0<>0<><>::
 shop_group_item.json::JSON::-1::1797167567::0::1::::<><><>0<>0<><>::
 ::res://data/enums/::1797422530
@@ -1014,8 +1015,8 @@ test_runtime_vertical_slice.gd::GDScript::5093127504934775130::1797350186::0::1:
 test_ship_mechanics.gd::GDScript::2673304212060513130::1797414098::0::1::::TestShipMechanics<>RefCounted<><>0<>0<><>::
 test_special_tiles.gd::GDScript::6189560766143923179::1797407002::0::1::::TestSpecialTiles<>RefCounted<><>0<>0<><>::
 test_three_phases_e2e.gd::GDScript::3649495335796056293::1797411650::0::1::::TestThreePhasesE2E<>RefCounted<><>0<>0<><>::
-::res://tests/stage/::1797562071
-test_stage_screens.gd::GDScript::369625091162323871::1797562071::0::1::::TestStageScreens<>RefCounted<><>0<>0<><>::
+::res://tests/stage/::1797563840
+test_stage_screens.gd::GDScript::369625091162323871::1797563840::0::1::::TestStageScreens<>RefCounted<><>0<>0<><>::
 ::res://tests/system/::1797350653
 test_map_action.gd::GDScript::8208196268629527744::1797167581::0::1::::TestMapAction<>RefCounted<><>0<>0<><>::
 test_system_managers.gd::GDScript::6079385578820510898::1797350653::0::1::::TestSystemManagers<>RefCounted<><>0<>0<><>::
@@ -1064,10 +1065,10 @@ ca_image_lib.gd::GDScript::2992514323446933967::1797167581::0::1::::CAImageLib<>
 ca_image_resource.gd::GDScript::7540056127262293375::1797167581::0::1::::CAImageResource<>RefCounted<><>0<>0<><>::
 ca_ui_texture_view.gd::GDScript::3717404195886710300::1797167581::0::1::::CAUITextureView<>Control<><>0<>0<><>::
 ca_wda_agent.gd::GDScript::4903321045537657516::1797167581::0::1::::CAWDAAgent<>RefCounted<><>0<>0<><>::
-::res://view/runtime/::1797560676
+::res://view/runtime/::1797563840
 audio_bridge.gd::GDScript::4096225483824434735::1797350186::0::1::::AudioBridge<>Node<><>0<>0<><>::
 ca_flag_audio_player.gd::GDScript::4305138858227613296::1797344970::0::1::::CAFlagAudioPlayer<>Node<><>0<>0<><>::
-ca_orig_ui.gd::GDScript::4652113291709268555::1797430705::0::1::::CAOrigUI<>RefCounted<><>0<>0<><>::
+ca_orig_ui.gd::GDScript::4652113291709268555::1797563840::0::1::::CAOrigUI<>RefCounted<><>0<>0<><>::
 game_stage_view.gd::GDScript::6986368077951817414::1797415037::0::1::::GameStageView<>Node2D<><>0<>0<><>::
 input_bridge.gd::GDScript::8424964347556312886::1797167581::0::1::::InputBridge<>Node<><>0<>0<><>::
 lan_net_bridge.gd::GDScript::8580630130512976546::1797167581::0::1::::LanNetBridge<>Node<><>0<>0<><>::
@@ -1098,8 +1099,8 @@ lobby_utility_dialogs.gd::GDScript::902311014333570727::1797290230::0::1::::Lobb
 login_find_password_dlg_view.gd::GDScript::6835193572137818240::1797251302::0::1::::LoginFindPasswordDlgView<>CAUIPanel<><>0<>0<><>::
 login_register_dlg_view.gd::GDScript::7207812077073444722::1797251302::0::1::::LoginRegisterDlgView<>CAUIPanel<><>0<>0<><>::
 login_security_dlg_view.gd::GDScript::3211768034535095996::1797251302::0::1::::LoginSecurityDlgView<>CAUIPanel<><>0<>0<><>::
-::res://view/stage/prepare/::1797562071
-map_select_dlg_view.gd::GDScript::1974453595484314436::1797562071::0::1::::MapSelectDlgView<>CAUIPanel<><>0<>0<><>::
+::res://view/stage/prepare/::1797563840
+map_select_dlg_view.gd::GDScript::1974453595484314436::1797563840::0::1::::MapSelectDlgView<>CAUIPanel<><>0<>0<><>::
 prepare_stage_view.gd::GDScript::3717217850961368590::1797430705::0::1::::PrepareStageView<>CAStageBaseView<><>0<>0<><>::
 slot_viewer_view.gd::GDScript::4269663942550745032::1797432776::0::1::::CASlotViewerView<>Control<><>0<>0<><>::
 ::res://view/stage/result/::1797351167
