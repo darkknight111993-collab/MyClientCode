@@ -256,6 +256,7 @@ func run() -> Array[String]:
 
 	_test_coins_lucci_tiles_and_moving_fx(failures)
 	_test_bomb_trap_interactions(failures)
+	_test_item_pickup_and_lucci_fx(failures)
 	return failures
 
 
@@ -398,5 +399,94 @@ func _test_bomb_trap_interactions(failures: Array[String]) -> void:
 	for _t in range(14):
 		mc._step_active_items()
 	_check(mc.active_traps.is_empty(), "TrapGround is removed from active_traps once Blowup animation finishes", failures)
+
+
+func _test_item_pickup_and_lucci_fx(failures: Array[String]) -> void:
+	# 1. Exact C parabola (sub_57F121) & Game/CoinEffImg digit layout (sub_589E96)
+	var single_fx := GOMovingLucciEffect.new()
+	single_fx.launch(120, 159, 120, 92, 50, GOMovingLucciEffect.SINGLE_COIN_DURATION_TICKS, GOMovingLucciEffect.COIN_TIER_GOLD, 1)
+	var c0: Array[Dictionary] = single_fx.get_active_coins()
+	_check(c0.size() == 1 and int(c0[0]["y"]) == 159 + 2 * 16 - 67 and int(c0[0]["state"]) == 2, "CGOCoinEffect tick 0 starts at y0 + 2*(4-0)^2 - 67 with gold tier 2", failures)
+	_check(GOMovingLucciEffect.compute_coin_y(159, 8) == 159 - 67, "CGOCoinEffect parabola peaks at y0 - 67 at age 8 (sub_57F121)", failures)
+	var nspec: Dictionary = single_fx.get_number_draw_spec()
+	_check(int(nspec.get("digits_start_x", -1)) == 120 + 22 - 14 and int(nspec.get("y", -1)) == 159 - 50, "Game/CoinEffImg 2-digit number centers on x0+22 and starts at y0-50 (sub_589E96)", failures)
+
+	# 2. 3-coin pocket stagger (sub_57F5AE) & 7-coin fan (CGOCoinEffect5 sub_57F78C)
+	var pocket3 := GOMovingLucciEffect.new()
+	pocket3.launch(200, 199, 200, 132, 200, 25, GOMovingLucciEffect.COIN_TIER_SILVER, 3)
+	_check(pocket3.coin_count == 3 and pocket3.stagger_ticks == 5 and pocket3.get_active_coins().size() == 1, "3-coin pocket spawns 1st coin at tick 0 with 5-tick stagger", failures)
+	for _k3 in range(10):
+		pocket3.step_effect()
+	_check(pocket3.get_active_coins().size() == 3, "3-coin pocket has all 3 coins active at tick 10 (stagger 0/5/10)", failures)
+
+	var pocket7 := GOMovingLucciEffect.new()
+	pocket7.launch(200, 199, 200, 132, 1000, 25, GOMovingLucciEffect.COIN_TIER_BRONZE, 7)
+	_check(pocket7.coin_count == 7 and pocket7.coin_tier == GOMovingLucciEffect.COIN_TIER_GOLD and pocket7.fan_horizontal, "CGOCoinEffect5 forces 7 gold fanning coins (sub_57F723)", failures)
+	for _k7 in range(18):
+		pocket7.step_effect()
+	var c7: Array[Dictionary] = pocket7.get_active_coins()
+	_check(c7.size() == 7 and int(c7[1]["x"]) < 200 and int(c7[2]["x"]) > 200, "CGOCoinEffect5 fans odd coins left and even coins right (sub_57F78C)", failures)
+
+	# 3. MatchController item pickup integration: bronze coin, mounted Y-25 shift, sound 151, Bomb spark, QuestionMark, GOItemEffect
+	var app_ctx := AppContext.new()
+	var mc := MatchController.new(app_ctx)
+	var rows_arr: Array = []
+	for _rr in range(7):
+		var row_cells: Array = []
+		for _cc in range(7):
+			row_cells.append({"ground": 1, "object": -1})
+		rows_arr.append(row_cells)
+	mc.load_map({
+		"cols": 7,
+		"rows": 7,
+		"spawns": [[1, 1], [5, 5]],
+		"grid": rows_arr,
+	}, {1: "Tile01_Ground/Ground00"}, "Village01", 1, 999)
+
+	var p1: GOBomber = mc.bombers[0]
+	p1.is_mounted_ship = true
+	var anc_coin: Vector2i = TileGrid.grid_to_pixel_anchor(2, 2)
+	var go_coin := GOItem.new()
+	go_coin.spawn_item(mc.game_stage, 0, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, 0, -1, -1, 0, anc_coin.x, anc_coin.y, "Item/CoinPocketSilver", [], false, -1)
+	go_coin.state = 0
+	mc.field_item_objs.append(go_coin)
+	mc.field_items.append({"col": 2, "row": 2, "item_code": AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, "obj": go_coin})
+	p1.set_pos(anc_coin.x, anc_coin.y)
+	mc.active_effects.clear()
+	mc._check_item_pickup_for_bomber(0)
+	_check(mc.moving_lucci_effects.size() == 1 and mc.moving_lucci_effects[0].coin_count == 3 and mc.moving_lucci_effects[0].coin_tier == GOMovingLucciEffect.COIN_TIER_SILVER, "Silver coin pocket spawns 3-coin silver GOMovingLucciEffect", failures)
+	_check(mc.moving_lucci_effects.size() == 1 and mc.moving_lucci_effects[0].start_y == anc_coin.y - 25, "Mounted bomber coin pickup shifts Y upward by 25px (sub_599D02)", failures)
+	_check(mc.active_effects.is_empty(), "Coin pickup does not stack duplicate Item/BlueSpark over coin effect", failures)
+	_check(mc.item_effects.size() == 1 and mc.item_effects[0].template_name == "Item/BattleRewardEffect", "GOItem with drop_param=0 spawns CGOItemEffect (sub_59C7F0)", failures)
+
+	# Bomb stat item spawns Item/BlueSpark (no synthetic text popup) and increments max_bombs
+	p1.is_mounted_ship = false
+	var bombs_before: int = int(mc.bomber_stats[0]["max_bombs"])
+	var anc_bomb: Vector2i = TileGrid.grid_to_pixel_anchor(3, 2)
+	var go_bomb := GOItem.new()
+	go_bomb.spawn_item(mc.game_stage, 0, AssetEnums.EItemCode.ITEM_BOMB, 0, -1, -1, -1, anc_bomb.x, anc_bomb.y, "Item/Bomb", [], false, -1)
+	go_bomb.state = 0
+	mc.field_item_objs.append(go_bomb)
+	mc.field_items.append({"col": 3, "row": 2, "item_code": AssetEnums.EItemCode.ITEM_BOMB, "obj": go_bomb})
+	p1.set_pos(anc_bomb.x, anc_bomb.y)
+	mc._check_item_pickup_for_bomber(0)
+	_check(int(mc.bomber_stats[0]["max_bombs"]) == bombs_before + 1 and mc.active_effects.size() == 1 and mc.active_effects[0].effect_name == "Item/BlueSpark", "ITEM_BOMB increments max_bombs and spawns Item/BlueSpark", failures)
+
+	# QuestionMark item spawns Item/QuestionMark at (pos_x + 20, pos_y + 40) (sub_89C202 case 21 / sub_580367)
+	mc.active_effects.clear()
+	var anc_q: Vector2i = TileGrid.grid_to_pixel_anchor(4, 2)
+	var go_q := GOItem.new()
+	go_q.spawn_item(mc.game_stage, 0, AssetEnums.EItemCode.ITEM_QUESTION_MARK, 0, -1, -1, -1, anc_q.x, anc_q.y, "Item/QuestionMark", [], false, -1)
+	go_q.state = 0
+	mc.field_item_objs.append(go_q)
+	mc.field_items.append({"col": 4, "row": 2, "item_code": AssetEnums.EItemCode.ITEM_QUESTION_MARK, "obj": go_q})
+	p1.set_pos(anc_q.x, anc_q.y)
+	mc._check_item_pickup_for_bomber(0)
+	var has_qm_fx: bool = false
+	for qfx: GOSimpleShowEffect in mc.active_effects:
+		if qfx.effect_name == "Item/QuestionMark" and qfx.pos_x == anc_q.x + 20 and qfx.pos_y == anc_q.y + 40:
+			has_qm_fx = true
+	_check(has_qm_fx, "ITEM_QUESTION_MARK spawns CGOEatQuestionMarkEffect at (pos_x+20, pos_y+40)", failures)
+
 
 

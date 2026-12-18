@@ -1088,6 +1088,7 @@ func register_default_sound_table() -> int:
 		135: "Wave/Itm_TeamShieldOn",
 		147: "Wave/Itm_Spring",
 		150: "Wave/Itm_SuperMan_Start",
+		151: "Wave/Obj_SpitOutLucci",
 		155: "Wave/Itm_SharkFire",
 		156: "Wave/Itm_SharkEatBomb",
 		157: "Wave/Itm_SharkThrowBomb",

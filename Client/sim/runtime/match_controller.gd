@@ -207,6 +207,7 @@ var decorator_tiles: Array[GOTileDecorator] = []
 var passable_tiles: Dictionary = {} # Vector2i -> GOTilePassable
 var lucci_tiles: Dictionary = {} # Vector2i -> GOTileStaticLucci
 var moving_lucci_effects: Array[GOMovingLucciEffect] = []
+var item_effects: Array[GOItemEffect] = []
 var spike_hazards: Array[Dictionary] = []
 var hole_cells: Array[Vector2i] = []
 var hole_group_cells: Dictionary = {} # ground_name -> Array[Vector2i]
@@ -325,6 +326,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	passable_tiles.clear()
 	lucci_tiles.clear()
 	moving_lucci_effects.clear()
+	item_effects.clear()
 	spike_hazards.clear()
 	hole_cells.clear()
 	hole_group_cells.clear()
@@ -843,6 +845,9 @@ func step_tick() -> void:
 	for mlfx: GOMovingLucciEffect in moving_lucci_effects:
 		if mlfx != null and mlfx.is_valid:
 			mlfx.sync_last_update_pos()
+	for ie: GOItemEffect in item_effects:
+		if ie != null and ie.is_valid:
+			ie.sync_last_update_pos()
 	for fb_v in fixed_boxes.values():
 		var fb: GOTileBoxFixed = fb_v as GOTileBoxFixed
 		if fb != null and fb.is_valid:
@@ -2007,6 +2012,14 @@ func _step_battle_effects() -> void:
 			next_lucci_fx.append(mlfx)
 	moving_lucci_effects = next_lucci_fx
 
+	var next_item_fx: Array[GOItemEffect] = []
+	for ie: GOItemEffect in item_effects:
+		if ie != null and ie.is_valid:
+			ie.step_anim()
+			if ie.is_valid:
+				next_item_fx.append(ie)
+	item_effects = next_item_fx
+
 
 func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16, fx_state: int = 0) -> void:
 	var fx: GOSimpleShowEffect = GOSimpleShowEffect.new(fx_name)
@@ -2414,14 +2427,27 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 			var obj_v: Variant = it.get("obj", null)
 			if obj_v is GOItem and (obj_v as GOItem).state == -1:
 				continue
+			var item_col: int = int(it["col"])
+			var item_row: int = int(it["row"])
 			var code: int = int(it["item_code"])
+			var drop_param: int = -1
+			var item_tpl: String = ""
 			if obj_v is GOItem:
-				(obj_v as GOItem).set_valid(false)
-				field_item_objs.erase(obj_v)
+				var go_it: GOItem = obj_v as GOItem
+				drop_param = go_it.drop_param
+				item_tpl = go_it.template_name
+				go_it.set_valid(false)
+				field_item_objs.erase(go_it)
+			if item_tpl.is_empty():
+				item_tpl = _resolve_item_template_name(code, "")
 			field_items.remove_at(i)
 			b.on_pickup_item(code, 1, 0)
-			_apply_item_effect(slot, code)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 14)
+			_apply_item_effect(slot, code, item_col, item_row)
+			if not _is_coin_item_code(code) and code != AssetEnums.EItemCode.ITEM_QUESTION_MARK:
+				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 14)
+			# sub_6E7C1A L601437-601443 -> sub_59C7F0: spawn CGOItemEffect when drop_param in 0..9
+			if drop_param >= 0 and drop_param <= 9:
+				_spawn_item_pickup_effect(b, item_tpl, drop_param)
 			game_context.push_event(GameEvent.new(GameEvent.EV_ITEM_PICKUP, slot, -1, {"item_code": code}, sim_tick_index))
 			ctx.emit_sound(68) # Wave/Itm_ItemEaten
 
@@ -2531,20 +2557,60 @@ func detonate_remote_bombs(slot: int) -> bool:
 	return count > 0
 
 
-func _award_coin_lucci(slot: int, amount: int) -> void:
+static func _is_coin_item_code(item_code: int) -> bool:
+	match item_code:
+		AssetEnums.EItemCode.ITEM_COIN_BRONZE, AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze, \
+		AssetEnums.EItemCode.ITEM_COIN_SILVER, AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver, \
+		AssetEnums.EItemCode.ITEM_COIN_GOLD, AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold, \
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE, AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE_TreasurePocketBronze, \
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER_TreasurePocketSilver, \
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX, \
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold, \
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial, \
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM, AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM, \
+		AssetEnums.EItemCode.ITEM_CAPOINT_POCKET:
+			return true
+		_:
+			return false
+
+
+func _spawn_item_pickup_effect(owner_b: GOBomber, icon_tpl: String, effect_kind: int) -> GOItemEffect:
+	if owner_b == null or effect_kind < 0 or effect_kind > 9:
+		return null
+	var ie := GOItemEffect.new(owner_b, icon_tpl, effect_kind)
+	if ie.init_item_effect(owner_b, icon_tpl, effect_kind, []):
+		item_effects.append(ie)
+		return ie
+	return null
+
+
+func _award_coin_lucci(
+	slot: int,
+	amount: int,
+	coin_tier: int = GOMovingLucciEffect.COIN_TIER_GOLD,
+	coin_count: int = 1,
+	origin_x: int = -1,
+	origin_y: int = -1
+) -> void:
 	if slot == 0 and ctx != null and ctx.item_inventory != null and amount > 0:
 		ctx.item_inventory.lucci_balance += amount
 		if ctx.lucci_display != null:
 			ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
 	if amount > 0 and slot >= 0 and slot < bombers.size():
 		var b: GOBomber = bombers[slot]
+		var sx: int = origin_x if origin_x >= 0 else b.pos_x
+		var sy: int = origin_y if origin_y >= 0 else b.pos_y
+		# sub_599D02 L340360-340361: mounted bombers shift coin effect upward by 25px
+		if b.is_mounted_ship:
+			sy -= 25
 		var fx := GOMovingLucciEffect.new()
-		fx.launch(b.pos_x, b.pos_y, b.pos_x, maxi(b.pos_y - 48, 24), amount, 22)
+		fx.launch(sx, sy, sx, maxi(sy - 67, 24), amount, GOMovingLucciEffect.SINGLE_COIN_DURATION_TICKS, coin_tier, coin_count)
 		moving_lucci_effects.append(fx)
-	ctx.emit_ui_sound("Obj_SpitOutLucci")
+	# sub_89CAC8 L68357/L68375: sound 151 (Wave/Obj_SpitOutLucci)
+	ctx.emit_sound(151)
 
 
-func _apply_item_effect(slot: int, item_code: int) -> void:
+func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row: int = -1) -> void:
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
 	var ginseng_on: bool = int(st.get("ginseng_ticks", 0)) > 0
@@ -2560,38 +2626,43 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 		give_active_item(slot, item_code)
 		return
 
-	# Coin / Lucci drops (Group 97, 99, 103)
+	# Coin / Lucci drops (Group 97, 99, 103) — exact C sub_575367 + sub_574C67 + sub_89D093 L68559 tile anchor
+	var coin_x: int = item_col * TileGrid.TILE_SIZE if item_col >= 0 else -1
+	var coin_y: int = item_row * TileGrid.TILE_SIZE + (TileGrid.TILE_SIZE - 1) if item_row >= 0 else -1
 	match item_code:
 		AssetEnums.EItemCode.ITEM_COIN_BRONZE, AssetEnums.EItemCode.ITEM_COIN_BRONZE_TreasureBronze:
-			_award_coin_lucci(slot, 10)
+			_award_coin_lucci(slot, 10, GOMovingLucciEffect.COIN_TIER_BRONZE, 1, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_COIN_SILVER, AssetEnums.EItemCode.ITEM_COIN_SILVER_TreasureSilver:
-			_award_coin_lucci(slot, 20)
+			_award_coin_lucci(slot, 20, GOMovingLucciEffect.COIN_TIER_SILVER, 1, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_COIN_GOLD, AssetEnums.EItemCode.ITEM_COIN_GOLD_TreasureGold:
-			_award_coin_lucci(slot, 50)
+			_award_coin_lucci(slot, 50, GOMovingLucciEffect.COIN_TIER_GOLD, 1, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE, AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE_TreasurePocketBronze:
-			_award_coin_lucci(slot, 100)
+			_award_coin_lucci(slot, 100, GOMovingLucciEffect.COIN_TIER_BRONZE, 3, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER, AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER_TreasurePocketSilver:
-			_award_coin_lucci(slot, 200)
+			_award_coin_lucci(slot, 200, GOMovingLucciEffect.COIN_TIER_SILVER, 3, coin_x, coin_y)
 			return
-		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold:
-			_award_coin_lucci(slot, 500)
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_XMAS, AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_TreasurePocketGold:
+			_award_coin_lucci(slot, 500, GOMovingLucciEffect.COIN_TIER_GOLD, 3, coin_x, coin_y)
+			return
+		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_EX:
+			_award_coin_lucci(slot, 500, GOMovingLucciEffect.COIN_TIER_GOLD, 7, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL:
-			_award_coin_lucci(slot, 333)
+			_award_coin_lucci(slot, 333, GOMovingLucciEffect.COIN_TIER_GOLD, 7, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD_SPECIAL_LucciPocketSpecial:
-			_award_coin_lucci(slot, 1000)
+			_award_coin_lucci(slot, 1000, GOMovingLucciEffect.COIN_TIER_GOLD, 7, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_COIN_POCKET_RANDOM, AssetEnums.EItemCode.ITEM_COIN_SNOW_RANDOM:
 			var r_amounts: Array[int] = [100, 200, 500, 1000, 2000]
-			_award_coin_lucci(slot, r_amounts[_next_rand(r_amounts.size())])
+			_award_coin_lucci(slot, r_amounts[_next_rand(r_amounts.size())], GOMovingLucciEffect.COIN_TIER_GOLD, 7, coin_x, coin_y)
 			return
 		AssetEnums.EItemCode.ITEM_CAPOINT_POCKET:
-			_award_coin_lucci(slot, 100)
+			_award_coin_lucci(slot, 100, GOMovingLucciEffect.COIN_TIER_GOLD, 3, coin_x, coin_y)
 			return
 
 	# Group 1: Passive stats, curses, and instant buffs (respecting each character's own bomber_attr.json caps)
@@ -2760,8 +2831,12 @@ func _apply_item_effect(slot: int, item_code: int) -> void:
 				AssetEnums.EItemCode.ITEM_NIDDLE,
 			]
 			var picked: int = roll_pool[_next_rand(roll_pool.size())]
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20, 0)
-			_apply_item_effect(slot, picked)
+			if item_code == AssetEnums.EItemCode.ITEM_QUESTION_MARK:
+				# sub_89C202 case 21 (ca_part2.c:67961-67976) -> CGOEatQuestionMarkEffect (sub_580367)
+				_spawn_simple_fx(b.pos_x + 20, b.pos_y + 40, "Item/QuestionMark", 20, 0)
+			else:
+				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20, 0)
+			_apply_item_effect(slot, picked, item_col, item_row)
 		_:
 			if ginseng_on:
 				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 1, power_cap)

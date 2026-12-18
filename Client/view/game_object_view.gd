@@ -56,6 +56,12 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			var fcnt: int = catalog.get_sprite_frame_count(sim_obj.template_name)
 			if fcnt > 1:
 				visual_anim_index = int(int(maxi(item_o.idle_bob_tick, 0) / 3)) % fcnt
+	if sim_obj is GOSimpleShowEffect and catalog != null and sim_obj._template_states.is_empty():
+		var fx_cnt: int = catalog.get_sprite_frame_count(sim_obj.template_name)
+		if fx_cnt > 0:
+			var fx_obj: GOSimpleShowEffect = sim_obj as GOSimpleShowEffect
+			var elapsed_fx: int = maxi(fx_obj.initial_ticks - fx_obj.remaining_ticks, 0)
+			visual_anim_index = mini(int(elapsed_fx / 2), fx_cnt - 1)
 	position = Vector2(ipos.x, ipos.y)
 	z_index = ipos.y + sim_obj.draw_z_bias
 
@@ -80,6 +86,10 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			visual = catalog.get_frame_visual(sim_obj.template_name, 1, 0)
 		if visual.is_empty() and visual_state != 0:
 			visual = catalog.get_frame_visual(sim_obj.template_name, 0, visual_anim_index)
+		if visual.is_empty() and sim_obj is GOSimpleShowEffect:
+			var direct_cnt: int = catalog.get_sprite_frame_count(sim_obj.template_name)
+			if direct_cnt > 0:
+				visual = catalog.get_sprite_frame_direct(sim_obj.template_name, clampi(visual_anim_index, 0, direct_cnt - 1))
 		if not visual.is_empty():
 			texture = visual.get("texture", null) as Texture2D
 			_base_offset = visual.get("offset", Vector2.ZERO) as Vector2

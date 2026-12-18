@@ -99,6 +99,7 @@ var _ground_layer: Node2D = null
 var _entity_layer: Node2D = null
 var _overlay_layer: Node2D = null
 var _dynamic_overlay_drawer: Node2D = null
+var _foreground_fx_drawer: Node2D = null
 var _hud_layer: CanvasLayer = null
 
 # CGameStage / CNormalGameStrategy authentic HUD nodes
@@ -146,6 +147,7 @@ var _quick_bar_bg_p2: Sprite2D = null           # 2P frame 2 @ (324, 564)
 var _quick_slots_p1: Array[Dictionary] = []     # 6 slots
 var _quick_slots_p2: Array[Dictionary] = []     # 6 slots (visible in 2P)
 var _quick_key_res: CAImageResource = null      # Game/GameStageItem (0xC6BD98)
+var _coin_eff_res: CAImageResource = null       # Game/CoinEffImg (CGOCoinEffect sub_57F047/sub_589E96)
 
 # In-game transparent chat overlay (sub_700F05 @ (25, 463, 442, 66))
 var _chat_log_label: Label = null
@@ -226,6 +228,11 @@ func _ensure_scene_built() -> void:
 	_overlay_layer = Node2D.new()
 	_overlay_layer.z_index = 2000
 	_board_root.add_child(_overlay_layer)
+
+	_foreground_fx_drawer = Node2D.new()
+	_foreground_fx_drawer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_foreground_fx_drawer.draw.connect(_draw_foreground_fx)
+	_overlay_layer.add_child(_foreground_fx_drawer)
 
 	_dynamic_overlay_drawer = Node2D.new()
 	_dynamic_overlay_drawer.z_index = -10 # Above ground (-100), behind entities (>= 0)
@@ -682,6 +689,7 @@ func _load_stage_hud_skins() -> void:
 		_user_item_key_res = _img_lib.load_sprite_candidates(["Game/UserItemkey00"]) # 0x7EA6C9 (ca_part1.c:829542)
 		_item_count_res = _img_lib.load_sprite_candidates(["Game/ItemCount"])
 		_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItem"])     # 0x7E979D (0xC6BD98)
+		_coin_eff_res = _img_lib.load_sprite_candidates([GOMovingLucciEffect.NUMBER_SPRITE_TPL]) # 0x57F047 Game/CoinEffImg
 
 	# 4. Top-left map mode & theme icons (sub_6E3AFE @ L597483, CGameStage::DrawMapTitle sub_70D6BE @ 0x70D75A-0x70D78F)
 	if _map_icon_sprite != null:
@@ -1287,8 +1295,15 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	elif _pet_view != null:
 		_pet_view.visible = false
 
+	if catalog != null:
+		for ie: GOItemEffect in match_ctrl.item_effects:
+			if ie != null and ie.is_valid and not ie.template_name.is_empty() and ie._template_states.is_empty():
+				catalog.bind_game_object(ie, ie.template_name)
+
 	if _dynamic_overlay_drawer != null:
 		_dynamic_overlay_drawer.queue_redraw()
+	if _foreground_fx_drawer != null:
+		_foreground_fx_drawer.queue_redraw()
 	_sync_fx_layers()
 	_sync_hud()
 
@@ -1304,6 +1319,115 @@ func _draw_dynamic_overlays() -> void:
 		if match_ctrl.is_bomber_hidden_from_local_viewer(i):
 			continue
 		_draw_motion_blur_for_bomber(b)
+
+
+func _draw_foreground_fx() -> void:
+	# Foreground board FX layer (z=2000, above bombers/tiles):
+	# 1. CGOCoinEffect / 3-coin / CGOCoinEffect5 (sub_589E96, sub_58A09F, sub_58A1E4): Game/CoinEffImg digits + Item/Lucci coins
+	# 2. CGOItemEffect (sub_587F87): reward aura + bouncing item icon
+	if match_ctrl == null or _foreground_fx_drawer == null:
+		return
+	_draw_moving_lucci_effects()
+	_draw_item_pickup_effects()
+
+
+func _resolve_coin_lucci_visual(coin_state: int, age_ticks: int) -> Dictionary:
+	if catalog == null:
+		return {}
+	var entry: Dictionary = catalog.get_by_name(GOMovingLucciEffect.COIN_SPRITE_TPL)
+	if not entry.is_empty():
+		var states: Variant = entry.get("states", [])
+		if states is Array and coin_state >= 0 and coin_state < (states as Array).size():
+			var st: Dictionary = (states as Array)[coin_state] as Dictionary
+			var frames: Variant = st.get("frames", [])
+			if frames is Array and not (frames as Array).is_empty():
+				var fidx: int = int(age_ticks / 2) % (frames as Array).size()
+				var vis: Dictionary = catalog.get_frame_visual(GOMovingLucciEffect.COIN_SPRITE_TPL, coin_state, fidx)
+				if not vis.is_empty() and vis.get("texture", null) != null:
+					return vis
+	var direct_cnt: int = catalog.get_sprite_frame_count(GOMovingLucciEffect.COIN_SPRITE_TPL)
+	if direct_cnt > 0:
+		var dfi: int = int(age_ticks / 2) % direct_cnt
+		return catalog.get_sprite_frame_direct(GOMovingLucciEffect.COIN_SPRITE_TPL, dfi)
+	return {}
+
+
+func _draw_moving_lucci_effects() -> void:
+	if _foreground_fx_drawer == null or match_ctrl == null:
+		return
+	for mlfx: GOMovingLucciEffect in match_ctrl.moving_lucci_effects:
+		if mlfx == null or not mlfx.is_valid:
+			continue
+		# 1. Floating Lucci digits (Game/CoinEffImg, sub_589E96 L326479-326493 / sub_58A09F / sub_58A1E4)
+		var num_spec: Dictionary = mlfx.get_number_draw_spec()
+		if not num_spec.is_empty() and _coin_eff_res != null and _coin_eff_res.is_valid():
+			var fcnt: int = _coin_eff_res.get_frame_count()
+			var ny: float = float(int(num_spec["y"]))
+			var stride: float = float(int(num_spec["stride"]))
+			var is_neg: bool = bool(num_spec["is_negative"])
+			if is_neg and fcnt > 10:
+				var mtex: Texture2D = _coin_eff_res.get_frame_texture(10)
+				if mtex != null:
+					var moff: Vector2 = _coin_eff_res.get_frame_offset(10)
+					_foreground_fx_drawer.draw_texture(mtex, Vector2(float(int(num_spec["minus_x"])), ny) + moff)
+			var dstr: String = str(num_spec["digits_str"])
+			var dx0: float = float(int(num_spec["digits_start_x"]))
+			var base_frame: int = 11 if (is_neg and fcnt >= 21) else 0
+			for di in range(dstr.length()):
+				var dval: int = int(dstr.unicode_at(di)) - 48
+				if dval < 0 or dval > 9:
+					continue
+				var frame_i: int = base_frame + dval
+				if frame_i >= 0 and frame_i < fcnt:
+					var dtex: Texture2D = _coin_eff_res.get_frame_texture(frame_i)
+					if dtex != null:
+						var doff: Vector2 = _coin_eff_res.get_frame_offset(frame_i)
+						_foreground_fx_drawer.draw_texture(dtex, Vector2(dx0 + float(di) * stride, ny) + doff)
+		# 2. Spinning Item/Lucci coins along C parabola (sub_57F121 / sub_57F5AE / sub_57F78C)
+		var coins: Array[Dictionary] = mlfx.get_active_coins()
+		for c: Dictionary in coins:
+			var cvis: Dictionary = _resolve_coin_lucci_visual(int(c["state"]), int(c["age"]))
+			var ctex: Texture2D = cvis.get("texture", null) as Texture2D
+			if ctex != null:
+				var coff: Vector2 = cvis.get("offset", Vector2.ZERO) as Vector2
+				_foreground_fx_drawer.draw_texture(ctex, Vector2(float(int(c["x"])), float(int(c["y"]))) + coff)
+
+
+func _draw_item_pickup_effects() -> void:
+	if _foreground_fx_drawer == null or match_ctrl == null or catalog == null:
+		return
+	for ie: GOItemEffect in match_ctrl.item_effects:
+		if ie == null or not ie.is_valid:
+			continue
+		# 1. Aura template (Item/BattleRewardEffect, Item/AIBattleE_RewardEffect, etc.)
+		if not ie.template_name.is_empty():
+			var avis: Dictionary = catalog.get_frame_visual(ie.template_name, ie.state, ie.anim_index)
+			if avis.is_empty():
+				var acnt: int = catalog.get_sprite_frame_count(ie.template_name)
+				if acnt > 0:
+					avis = catalog.get_sprite_frame_direct(ie.template_name, clampi(ie.anim_index, 0, acnt - 1))
+			var atex: Texture2D = avis.get("texture", null) as Texture2D
+			if atex != null:
+				var aoff: Vector2 = avis.get("offset", Vector2.ZERO) as Vector2
+				_foreground_fx_drawer.draw_texture(atex, Vector2(float(ie.pos_x), float(ie.pos_y)) + aoff)
+		# 2. Bouncing item icon above bomber head (sub_587F87: y = pos_y - rise_offset_y - 20)
+		if ie.has_icon_sprite and ie.should_draw_icon() and not ie.icon_path.is_empty():
+			var ivis: Dictionary = catalog.get_default_visual(ie.icon_path, "Default")
+			if ivis.is_empty():
+				ivis = catalog.get_sprite_frame_direct(ie.icon_path, 0)
+			var itex: Texture2D = ivis.get("texture", null) as Texture2D
+			if itex != null:
+				var ioff: Vector2 = ivis.get("offset", Vector2.ZERO) as Vector2
+				var ipos: Vector2i = ie.get_icon_draw_pos()
+				var alpha: float = 1.0
+				if ie.rise_phase == 1:
+					alpha = clampf(float(255 - 10 * ie.rise_step) / 255.0, 0.0, 1.0)
+				var dst_pos: Vector2 = Vector2(float(ipos.x), float(ipos.y)) + ioff
+				if ie.use_rect_draw and ie.draw_scale != 1.0:
+					var scaled_sz: Vector2 = Vector2(float(itex.get_width()), float(itex.get_height())) * ie.draw_scale
+					_foreground_fx_drawer.draw_texture_rect(itex, Rect2(dst_pos, scaled_sz), false, Color(1.0, 1.0, 1.0, alpha))
+				else:
+					_foreground_fx_drawer.draw_texture(itex, dst_pos, Color(1.0, 1.0, 1.0, alpha))
 
 
 func _resolve_blur_visual(tpl: String, st_idx: int, frame_idx: int) -> Dictionary:
