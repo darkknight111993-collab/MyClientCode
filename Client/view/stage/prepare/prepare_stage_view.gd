@@ -21,6 +21,7 @@ extends CAStageBaseView
 signal start_match_requested
 signal leave_room_requested
 signal open_map_select_requested
+signal open_room_info_requested
 signal random_map_requested
 signal mode_changed(mode_id: int)
 signal char_selected(char_id: int)
@@ -33,6 +34,7 @@ signal slot_team_cycle_requested(slot_idx: int)
 signal slot_heart_clicked(slot_idx: int)
 signal pve_difficulty_selected(diff: int)
 signal ai_tier_selected(tier: int)
+signal ai_npc_selected(slot_idx: int, char_id: int)
 signal practice_dummy_toggled
 signal practice_level_changed(slot_idx: int, delta: int)
 signal ai_level_changed(slot_idx: int, new_level: int)
@@ -158,6 +160,7 @@ var _hc_level_img: CACtrlImage = null
 
 # Bottom Global Bar (0, 566, 800, 34)
 var _global_bar: CACtrlGlobalBar = null
+var _ai_npc_selector: AIBattleNpcSelectorView = null
 
 # Active Runtime State
 var _current_mode_id: int = GameplayEnums.EGameMode.MODE_NORMAL
@@ -321,6 +324,8 @@ func refresh_assets() -> void:
 		_global_bar.bind_assets(img_lib)
 		_global_bar.configure_for_stage("prepare")
 		_global_bar.set_no_fallback_draw(true)
+	if _ai_npc_selector != null:
+		_ai_npc_selector.bind_image_lib(img_lib)
 
 	_update_char_selection_visuals()
 	_update_team_selection_visuals()
@@ -604,7 +609,7 @@ func _build_ui() -> void:
 	_btn_roominfo.no_fallback_draw = true
 	_btn_roominfo.click_sound_wave = "Bt_c_Pop"
 	_btn_roominfo.hover_sound_wave = "Bt_r_Default"
-	_btn_roominfo.pressed.connect(func() -> void: feature_dialog_requested.emit("option"))
+	_btn_roominfo.pressed.connect(func() -> void: open_room_info_requested.emit())
 	add_child(_btn_roominfo)
 
 	# 3. Practice banner overlay (sub_6D679F L585679: PraticePrepare at (26, 58))
@@ -621,6 +626,7 @@ func _build_ui() -> void:
 		sv.team_cycle_requested.connect(func(sidx: int) -> void: slot_team_cycle_requested.emit(sidx))
 		sv.heart_clicked.connect(func(sidx: int) -> void: slot_heart_clicked.emit(sidx))
 		sv.practice_level_delta.connect(_on_slot_practice_level_delta)
+		sv.ai_select_requested.connect(_on_slot_ai_select_requested)
 		add_child(sv)
 		_slot_views.append(sv)
 		_slot_data_cache.append({})
@@ -814,11 +820,42 @@ func _build_ui() -> void:
 	_global_bar.action_triggered.connect(_on_global_bar_action)
 	add_child(_global_bar)
 
+	# 14. AI Battle NPC Selector Popup (CAIBattleNpcSelector, sub_6BBD02 / sub_6D33C9)
+	_ai_npc_selector = AIBattleNpcSelectorView.new()
+	_ai_npc_selector.npc_selected.connect(func(sidx: int, cid: int) -> void:
+		ai_npc_selected.emit(sidx, cid)
+	)
+	add_child(_ai_npc_selector)
+
 	# Keep CAStageBaseView glyph_banner & tooltip above all stage controls
 	if glyph_banner != null:
 		move_child(glyph_banner, -1)
 	if tooltip != null:
 		move_child(tooltip, -1)
+
+
+func _on_slot_ai_select_requested(slot_idx: int) -> void:
+	if _ai_npc_selector == null or _current_mode_id != GameplayEnums.EGameMode.MODE_AI_BATTLE:
+		return
+	if slot_idx < 4 or slot_idx >= _slot_views.size():
+		return
+	var cur_cid: int = CharacterCatalog.CHAR_N01 + ((slot_idx - 4) % 4)
+	if slot_idx < _slot_data_cache.size():
+		var cached: Dictionary = _slot_data_cache[slot_idx]
+		if bool(cached.get("occupied", false)):
+			cur_cid = int(cached.get("char_id", cur_cid))
+	if img_lib != null and _ai_npc_selector.img_lib == null:
+		_ai_npc_selector.bind_image_lib(img_lib)
+	_ai_npc_selector.open_for_slot(slot_idx, _slot_views[slot_idx].position, cur_cid)
+
+
+func close_ai_npc_selector() -> void:
+	if _ai_npc_selector != null:
+		_ai_npc_selector.close_selector()
+
+
+func is_ai_npc_selector_open() -> bool:
+	return _ai_npc_selector != null and _ai_npc_selector.visible
 
 
 func _on_speaker_pressed() -> void:
@@ -928,6 +965,39 @@ func apply_mode_state(state: Dictionary) -> void:
 	if _notice_lbl != null and state.has("notice_text"):
 		_notice_lbl.text = str(state.get("notice_text", ""))
 
+	# Close AI NPC selector if leaving AI Battle mode
+	if mode_changed_flag or not is_ai:
+		close_ai_npc_selector()
+
+	# Resolve Map Metadata & Team bar BEFORE applying slots so team clamping stays synced (sub_6BE9B0, sub_6C1063)
+	var mname: String = str(state.get("map_name", "")).strip_edges()
+	var map_changed: bool = (mname != _current_map_name)
+	_current_map_name = mname
+	if map_changed or mode_changed_flag:
+		_refresh_map_preview_sprite()
+	var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname) if not mname.is_empty() else {}
+	var w1_teams: int = int(state.get("w1_teams", minfo.get("w1_teams", 8)))
+
+	# Team bar visibility (sub_6BE9B0 L568436, sub_6CA170 L576993, sub_6C1063):
+	# Hidden in Ladder, RPG, Monster, Practice, Bonus, Square.
+	# ONLY AI Battle (16) and CA Hero (32) lock max team count to 1 (Red).
+	# In Normal / PvP modes, w1_teams <= 1 or > 4 keeps the full 8-team bar enabled;
+	# only explicit 2..4 team maps switch to the 4-team bar with w1_teams enabled teams.
+	var is_ca_hero: bool = (mode_id == GameplayEnums.EGameMode.MODE_CA_HERO)
+	var show_teams: bool = (not is_ladder and not is_rpg and not is_monster and not is_practice and not is_bonus and not is_square)
+	var map_uses_4_team: bool = (not mname.is_empty() and w1_teams >= 2 and w1_teams <= 4)
+	_use_4_team_bar = is_hc or is_ai or is_ca_hero or bool(state.get("use_4_team", false)) or map_uses_4_team
+	var enabled_teams4: int = 4
+	if is_ai or is_ca_hero:
+		enabled_teams4 = 1
+		_p1_team_id = GameplayEnums.ETeamColor.TEAM_RED
+	elif map_uses_4_team:
+		enabled_teams4 = clampi(w1_teams, 2, 4)
+		var cur_tidx: int = TEAM_IDS.find(_p1_team_id)
+		if cur_tidx < 0 or cur_tidx >= enabled_teams4:
+			_p1_team_id = TEAM_IDS[0]
+	var enabled_teams8: int = clampi(w1_teams, 2, 8) if (not mname.is_empty() and w1_teams >= 2) else 8
+
 	# Slots layout & data (sub_6CF82B L580102-580230)
 	var positions: Array[Vector2] = _resolve_slot_positions(mode_id)
 	var skin_mode: String = _resolve_slot_skin_mode(mode_id)
@@ -940,6 +1010,8 @@ func apply_mode_state(state: Dictionary) -> void:
 			sv.set_skin_mode(skin_mode)
 			if i < slots_arr.size() and slots_arr[i] is Dictionary:
 				var s_dict: Dictionary = (slots_arr[i] as Dictionary).duplicate(true)
+				if i == 0 and bool(s_dict.get("occupied", false)) and show_teams:
+					s_dict["team"] = _p1_team_id
 				if i < _slot_data_cache.size():
 					_slot_data_cache[i] = s_dict
 				sv.apply_slot_data(s_dict, img_lib)
@@ -961,32 +1033,6 @@ func apply_mode_state(state: Dictionary) -> void:
 	_refresh_char_info_sprite()
 	_update_char_selection_visuals()
 
-	# Resolve Map Metadata early so w1_teams drives team bar layout (sub_6C1063)
-	var mname: String = str(state.get("map_name", "")).strip_edges()
-	var map_changed: bool = (mname != _current_map_name)
-	_current_map_name = mname
-	if map_changed or mode_changed_flag:
-		_refresh_map_preview_sprite()
-	var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname) if not mname.is_empty() else {}
-	var w1_teams: int = int(state.get("w1_teams", minfo.get("w1_teams", 8)))
-
-	# Team bar visibility (sub_6CA170 L576993, sub_6C1063):
-	# Hidden in Ladder, RPG, Monster, Practice, Bonus, Square;
-	# AI Battle shows 4-team bar with team 0 (Red) enabled & selected, teams 1..3 disabled.
-	# Maps with w1_teams in [1..4] automatically switch to 4-team bar & enable first w1_teams teams.
-	var show_teams: bool = (not is_ladder and not is_rpg and not is_monster and not is_practice and not is_bonus and not is_square)
-	var map_uses_4_team: bool = (not mname.is_empty() and w1_teams >= 1 and w1_teams <= 4)
-	_use_4_team_bar = is_hc or is_ai or bool(state.get("use_4_team", false)) or map_uses_4_team
-	var enabled_teams4: int = 4
-	if is_ai:
-		enabled_teams4 = 1
-		_p1_team_id = GameplayEnums.ETeamColor.TEAM_RED
-	elif map_uses_4_team:
-		enabled_teams4 = clampi(w1_teams, 1, 4)
-		var cur_tidx: int = TEAM_IDS.find(_p1_team_id)
-		if cur_tidx < 0 or cur_tidx >= enabled_teams4:
-			_p1_team_id = TEAM_IDS[0]
-	var enabled_teams8: int = clampi(w1_teams, 1, 8) if (not mname.is_empty() and w1_teams > 0) else 8
 	for ti8: int in range(_team_btns_8.size()):
 		var tb8: CACtrlButton = _team_btns_8[ti8]
 		tb8.visible = show_teams and not _use_4_team_bar

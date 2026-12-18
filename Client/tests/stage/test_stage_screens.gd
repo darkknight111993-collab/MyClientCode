@@ -606,4 +606,141 @@ func run() -> Array[String]:
 	)
 	cb5_tog.free()
 
+	# --- Regression tests: Normal mode team switching (w1_teams=1 must NOT lock team bar), Room Info dialog (Full & Simple), AI Battle slots & NPC selector ---
+	var sf_prep := StageFlowUI.new()
+	sf_prep._ready()
+	var ctx_p := AppContext.new()
+	var router_p := StageRouter.new(ctx_p)
+	var test_maps: Array[String] = ["Patrit01", "Camp01", "Village01", "Forest01"]
+	sf_prep.bind_runtime(ctx_p, router_p, test_maps, null)
+	ctx_p.selected_game_mode = GameplayEnums.EGameMode.MODE_NORMAL
+	ctx_p.selected_map_name = "Patrit01"
+	var p_stage: PrepareStage = router_p.enter_stage(StageEnums.EStageId.STAGE_PREPARE) as PrepareStage
+	p_stage.room_id = 105
+	p_stage.room_title = "Phòng Đấu Thường"
+	sf_prep._refresh_prepare_screen(p_stage)
+
+	# 1) Normal mode with w1_teams == 1 (raw MapGroup value) MUST show 8-team bar with all 8 buttons enabled and switch P1 team color cleanly
+	sf_prep._prepare_view.apply_mode_state({
+		"mode_id": GameplayEnums.EGameMode.MODE_NORMAL,
+		"map_name": "Patrit01",
+		"w1_teams": 1,
+		"host_team": GameplayEnums.ETeamColor.TEAM_BLUE,
+		"slots": [{"occupied": true, "master": true, "name": "Player1", "char_id": 0, "team": GameplayEnums.ETeamColor.TEAM_BLUE}],
+	})
+	var all8_enabled: bool = not sf_prep._prepare_view._use_4_team_bar
+	for tb8: CACtrlButton in sf_prep._prepare_view._team_btns_8:
+		if not tb8.visible or tb8.disabled:
+			all8_enabled = false
+	_check(
+		all8_enabled and sf_prep._prepare_view._p1_team_id == GameplayEnums.ETeamColor.TEAM_BLUE,
+		"Normal mode with w1_teams=1 keeps 8-team bar enabled and preserves chosen team color",
+		failures
+	)
+	# Clicking team button 3 (Green) updates ctx.room_slot_teams[0] and slot 0 team
+	sf_prep._prepare_view._team_btns_8[3].pressed.emit()
+	_check(
+		ctx_p.room_slot_teams[0] == GameplayEnums.ETeamColor.TEAM_GREEN
+		and int(p_stage.slots[0].get("team", 0)) == GameplayEnums.ETeamColor.TEAM_GREEN,
+		"Normal mode clicking team button updates AppContext and PrepareStage slot 0 team color",
+		failures
+	)
+
+	# 2) Room Info button (ID 3003) opens authentic ModifyRoomInfoDlgView (Full for Normal, Simple for AI Battle)
+	sf_prep._prepare_view._btn_roominfo.pressed.emit()
+	_check(
+		sf_prep._room_info_dlg_view.visible
+		and not sf_prep._room_info_dlg_view.is_simple_mode
+		and sf_prep._room_info_dlg_view._title_edit.position == Vector2(138.0, 285.0)
+		and sf_prep._room_info_dlg_view._btn_ok.position == Vector2(116.0, 384.0)
+		and sf_prep._room_info_dlg_view._btn_cancel.position == Vector2(231.0, 384.0),
+		"RoomInfo button opens Full CModifyRoomInfoDlg in Normal mode with exact C++ coordinates",
+		failures
+	)
+	sf_prep._room_info_dlg_view._title_edit.text = "Phòng Mới Đổi"
+	sf_prep._room_info_dlg_view._private_toggle.set_checked(true, true)
+	sf_prep._room_info_dlg_view._password_edit.text = "7777"
+	sf_prep._room_info_dlg_view._sub_mode_btns[1].pressed.emit() # MODE_HEDGEHOG -> disables Random
+	_check(
+		sf_prep._room_info_dlg_view.selected_mode == GameplayEnums.EGameMode.MODE_HEDGEHOG
+		and not sf_prep._room_info_dlg_view._rule_random_toggle.enabled,
+		"Full ModifyRoomInfoDlg switching to Hedgehog disables Random rule per C++ sub_62EC33",
+		failures
+	)
+	sf_prep._room_info_dlg_view.confirm()
+	_check(
+		not sf_prep._room_info_dlg_view.visible
+		and p_stage.room_title == "Phòng Mới Đổi"
+		and p_stage.room_private
+		and p_stage.room_password == "7777"
+		and ctx_p.selected_game_mode == GameplayEnums.EGameMode.MODE_HEDGEHOG,
+		"Confirming Full ModifyRoomInfoDlg updates PrepareStage title, password, private flag, and game mode",
+		failures
+	)
+
+	# 3) AI Battle mode: Simple RoomInfo dialog, slot open/close auto-adds/removes AI, and AI NPC Selector chooses NPC per slot
+	ctx_p.selected_game_mode = GameplayEnums.EGameMode.MODE_AI_BATTLE
+	sf_prep._refresh_prepare_screen(p_stage)
+	sf_prep._prepare_view._btn_roominfo.pressed.emit()
+	_check(
+		sf_prep._room_info_dlg_view.visible
+		and sf_prep._room_info_dlg_view.is_simple_mode
+		and sf_prep._room_info_dlg_view._title_edit.position == Vector2(121.0, 76.0)
+		and sf_prep._room_info_dlg_view._btn_ok.position == Vector2(98.0, 195.0),
+		"AI Battle RoomInfo button opens Simple CSimpleModifyRoomInfoDlg per C++ sub_975083",
+		failures
+	)
+	sf_prep._room_info_dlg_view.cancel()
+
+	# Default AI Battle starts with 2 active AI enemies (slots 4 & 5 occupied, slots 6 & 7 closed)
+	_check(
+		bool(p_stage.slots[4].get("occupied", false))
+		and bool(p_stage.slots[5].get("occupied", false))
+		and not bool(p_stage.slots[6].get("occupied", false))
+		and sf_prep._prepare_view._slot_views[4]._btn_ai_select.visible
+		and not sf_prep._prepare_view._slot_views[6]._btn_ai_select.visible,
+		"AI Battle shows AI Select button (ID 3904..3907) on occupied AI slots and hides it on closed slots",
+		failures
+	)
+	# Opening closed AI slot 6 automatically spawns an AI opponent in slot 6
+	sf_prep._on_prepare_slot_toggle(6)
+	_check(
+		bool(p_stage.slots[6].get("occupied", false))
+		and ctx_p.ai_enemy_count == 3
+		and ctx_p.ai_enemy_slot_enabled[2]
+		and sf_prep._prepare_view._slot_views[6]._btn_ai_select.visible,
+		"AI Battle opening closed slot 6 automatically spawns an AI opponent",
+		failures
+	)
+	# Clicking AI Select button on slot 6 opens AIBattleNpcSelectorView and picking N10 updates slot 6 NPC
+	sf_prep._prepare_view._slot_views[6]._btn_ai_select.pressed.emit()
+	_check(
+		sf_prep._prepare_view.is_ai_npc_selector_open()
+		and sf_prep._prepare_view._ai_npc_selector.target_slot_idx == 6
+		and sf_prep._prepare_view._ai_npc_selector.opens_right,
+		"AI Battle clicking slot 6 AI Select button opens CAIBattleNpcSelector popup anchored right",
+		failures
+	)
+	# Index 5 in NPC_ROSTER is N10 (char_id 29, SexyGirl2)
+	sf_prep._prepare_view._ai_npc_selector._npc_btns[5].pressed.emit()
+	_check(
+		not sf_prep._prepare_view.is_ai_npc_selector_open()
+		and ctx_p.get_ai_enemy_char_id(2) == 29,
+		"AI Battle selecting NPC from CAIBattleNpcSelector updates slot 6 char_id and closes popup",
+		failures
+	)
+	# Closing occupied AI slots 6 & 5 removes them; trying to close the last remaining AI (slot 4) keeps >= 1 AI
+	sf_prep._on_prepare_slot_toggle(6)
+	sf_prep._on_prepare_slot_toggle(5)
+	sf_prep._on_prepare_slot_toggle(4)
+	_check(
+		not bool(p_stage.slots[6].get("occupied", false))
+		and not bool(p_stage.slots[5].get("occupied", false))
+		and bool(p_stage.slots[4].get("occupied", false))
+		and ctx_p.ai_enemy_count == 1,
+		"AI Battle closing AI slots removes them and enforces minimum 1 active AI opponent",
+		failures
+	)
+	sf_prep.free()
+
 	return failures

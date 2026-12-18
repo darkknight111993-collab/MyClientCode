@@ -119,6 +119,8 @@ var _shop_stage_view: ShopStageView = null
 var _hidden_catch_view: HiddenCatchStageView = null
 var _prepare_view: PrepareStageView = null
 var _map_dlg_view: MapSelectDlgView = null
+var _room_info_dlg_view: ModifyRoomInfoDlgView = null
+var _room_info_uidialog: UIDialog = null
 
 # Ported G3-G5 Interactive Modal Hub & FX Overlay
 var _modal_scrim: ColorRect = null
@@ -228,6 +230,7 @@ func _ready() -> void:
 	_build_prepare_screen()
 	_build_hidden_catch_screen()
 	_build_map_select_modal()
+	_build_room_info_modal()
 	_build_create_room_modal()
 	_build_feature_modal_hub()
 
@@ -313,6 +316,8 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 	if _map_dlg_view != null:
 		_map_dlg_view.set_map_catalog(available_maps)
 		_map_dlg_view.bind_image_lib(img_lib)
+	if _room_info_dlg_view != null:
+		_room_info_dlg_view.bind_image_lib(img_lib)
 	_bind_feature_modal_hub()
 	if _fx_overlay != null:
 		_fx_overlay.bind_image_lib(img_lib)
@@ -342,7 +347,9 @@ func has_open_modal() -> bool:
 	return (
 		(_lobby_util_dlg != null and _lobby_util_dlg.is_any_open())
 		or (_map_modal_backdrop != null and _map_modal_backdrop.visible)
+		or (_room_info_dlg_view != null and _room_info_dlg_view.visible)
 		or (_create_modal_backdrop != null and _create_modal_backdrop.visible)
+		or (_prepare_view != null and _prepare_view.is_ai_npc_selector_open())
 		or (_lobby_view != null and _lobby_view.is_room_detail_open())
 		or (_login_view != null and _login_view.is_helper_modal_open())
 		or (window_man_view != null and window_man_view.has_open_modal())
@@ -351,7 +358,10 @@ func has_open_modal() -> bool:
 
 func close_active_modal() -> void:
 	_close_map_modal()
+	_close_room_info_modal()
 	_close_create_modal()
+	if _prepare_view != null:
+		_prepare_view.close_ai_npc_selector()
 	if _lobby_view != null:
 		_lobby_view.close_room_detail()
 	if _lobby_util_dlg != null and _lobby_util_dlg.is_any_open():
@@ -711,6 +721,7 @@ func _build_prepare_screen() -> void:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 	)
 	_prepare_view.open_map_select_requested.connect(_open_map_modal)
+	_prepare_view.open_room_info_requested.connect(_open_room_info_modal)
 	_prepare_view.random_map_requested.connect(_on_random_map_pressed)
 	_prepare_view.mode_changed.connect(_on_mode_selected_by_id)
 	_prepare_view.char_selected.connect(_on_prepare_char_selected)
@@ -722,7 +733,8 @@ func _build_prepare_screen() -> void:
 	)
 	_prepare_view.team_selected.connect(func(team_id: int) -> void:
 		if ctx != null and not ctx.room_slot_teams.is_empty():
-			ctx.room_slot_teams[0] = team_id
+			var target_slot: int = 1 if (ctx.is_two_player_mode() and _prepare_char_edit_slot == 1 and ctx.room_slot_teams.size() > 1) else 0
+			ctx.room_slot_teams[target_slot] = team_id
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
@@ -744,6 +756,7 @@ func _build_prepare_screen() -> void:
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
+	_prepare_view.ai_npc_selected.connect(_on_prepare_ai_npc_selected)
 	_prepare_view.practice_dummy_toggled.connect(func() -> void:
 		if ctx != null:
 			ctx.practice_dummy_enabled = not ctx.practice_dummy_enabled
@@ -815,6 +828,13 @@ func _build_map_select_modal() -> void:
 	)
 	_map_dlg_view.dialog_closed.connect(_close_map_modal)
 	_map_modal_backdrop.add_child(_map_dlg_view)
+
+
+func _build_room_info_modal() -> void:
+	_room_info_dlg_view = ModifyRoomInfoDlgView.new()
+	_room_info_dlg_view.room_info_applied.connect(_on_room_info_applied)
+	_room_info_dlg_view.dialog_closed.connect(_close_room_info_modal)
+	add_child(_room_info_dlg_view)
 
 
 func _build_create_room_modal() -> void:
@@ -1409,7 +1429,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 				stage.set_slot_ready(s_idx, true)
 	elif layout == PrepareStage.LAYOUT_AI_BATTLE:
 		ctx.ai_ally_count = clampi(ctx.ai_ally_count, 0, 4 - human_count)
-		ctx.ai_enemy_count = clampi(ctx.ai_enemy_count, 1, 4)
+		ctx.sync_ai_enemy_slots_from_count()
+		ctx.ai_enemy_count = ctx.get_active_ai_enemy_count()
 		stage.occupy_slot(0, 1, GameplayEnums.ETeamColor.TEAM_RED)
 		stage.set_slot_ready(0, true)
 		if is_2p:
@@ -1420,9 +1441,12 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 				stage.occupy_slot(a_idx, 100 + a_idx, GameplayEnums.ETeamColor.TEAM_RED)
 				stage.set_slot_ready(a_idx, true)
 		for e_idx in range(4, 8):
-			if (e_idx - 4) < ctx.ai_enemy_count:
+			var enemy_slot_i: int = e_idx - 4
+			if enemy_slot_i < ctx.ai_enemy_slot_enabled.size() and ctx.ai_enemy_slot_enabled[enemy_slot_i]:
 				stage.occupy_slot(e_idx, 200 + e_idx, GameplayEnums.ETeamColor.TEAM_BLUE)
 				stage.set_slot_ready(e_idx, true)
+			else:
+				stage.slots[e_idx]["closed"] = true
 	elif layout == PrepareStage.LAYOUT_LADDER:
 		ctx.room_bot_count = clampi(ctx.room_bot_count, 0 if is_2p else 1, 3 - human_count)
 		stage.occupy_slot(0, 1, GameplayEnums.ETeamColor.TEAM_RED)
@@ -1520,9 +1544,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["state_text"] = "★ P2 SẴN SÀNG"
 		elif layout == PrepareStage.LAYOUT_AI_BATTLE and slot_i >= 4:
 			var enemy_idx: int = slot_i - 4
-			var cid_ai: int = CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, enemy_idx)
-			if not AIBattleUtil.is_selectable_ai_battle_npc(cid_ai):
-				cid_ai = CharacterCatalog.CHAR_N01 + (enemy_idx % 4)
+			var cid_ai: int = ctx.get_ai_enemy_char_id(enemy_idx)
 			var ai_lv: int = clampi(_ai_slot_levels[slot_i] if slot_i < _ai_slot_levels.size() else ctx.ai_battle_tier, 1, 5)
 			var raw_ai_name: String = CAOrigUI.get_char_vn_name(cid_ai).strip_edges()
 			if raw_ai_name.contains("·"):
@@ -1539,7 +1561,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["grade"] = clampi(ai_lv, 1, 8)
 			entry["badge"] = "AI ĐỊCH Lv.%d" % ai_lv
 			entry["state_text"] = "ĐỘI TRƯỞNG AI" if enemy_idx == 0 else "MÁY AI #%d" % (enemy_idx + 1)
-			entry["can_toggle"] = (enemy_idx > 0)
+			entry["can_toggle"] = (ctx.get_active_ai_enemy_count() > 1)
 		elif layout == PrepareStage.LAYOUT_PRACTICE:
 			var cid_p: int = (ctx.selected_character_id + 1) % CHAR_IDS.size()
 			var p_lv: int = clampi(_practice_bot_levels[slot_i] if slot_i < _practice_bot_levels.size() else 1, 1, 5)
@@ -1607,6 +1629,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			"mode_id": ctx.selected_game_mode,
 			"room_id": rid,
 			"room_title": rtitle,
+			"room_locked": stage.room_private,
+			"room_rule_mode": stage.room_rule_mode,
 			"is_master": true,
 			"header_text": header_text,
 			"status_text": status_text,
@@ -1671,6 +1695,15 @@ func _on_prepare_slot_clicked(slot_idx: int) -> void:
 		_on_prepare_slot_toggle(slot_idx)
 
 
+func _on_prepare_ai_npc_selected(slot_idx: int, char_id: int) -> void:
+	if ctx == null or slot_idx < 4 or slot_idx >= 8:
+		return
+	var enemy_idx: int = slot_idx - 4
+	if ctx.set_ai_enemy_char_id(enemy_idx, char_id):
+		if router != null and router.current_stage is PrepareStage:
+			_refresh_prepare_screen(router.current_stage as PrepareStage)
+
+
 func _on_prepare_slot_toggle(slot_idx: int) -> void:
 	if ctx == null or router == null or not (router.current_stage is PrepareStage):
 		return
@@ -1680,6 +1713,23 @@ func _on_prepare_slot_toggle(slot_idx: int) -> void:
 	var human_count: int = 2 if is_2p else 1
 	var occupied: bool = (slot_idx >= 0 and slot_idx < stage.slots.size() and bool(stage.slots[slot_idx].get("occupied", false)))
 
+	# C++ CPrepareStrategyAIBattle (sub_6D3571 / sub_6D3C11):
+	# Opening a closed AI slot (4..7) automatically spawns an AI opponent in that slot;
+	# closing an occupied AI slot removes that AI (preserving at least 1 active enemy AI).
+	if layout == PrepareStage.LAYOUT_AI_BATTLE and slot_idx >= 4 and slot_idx < 8:
+		var e_idx: int = slot_idx - 4
+		if not occupied:
+			ctx.set_ai_enemy_slot_enabled(e_idx, true)
+		else:
+			var removed: bool = ctx.set_ai_enemy_slot_enabled(e_idx, false)
+			if removed:
+				if _prepare_view != null:
+					_prepare_view.close_ai_npc_selector()
+			elif _prepare_view != null:
+				_prepare_view.append_chat("Hệ thống", "Cần giữ ít nhất 1 đối thủ AI trong phòng!", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
+		_refresh_prepare_screen(stage)
+		return
+
 	if not occupied:
 		if slot_idx >= 0 and slot_idx < stage.slots.size() and not bool(stage.slots[slot_idx].get("locked", false)):
 			stage.toggle_slot_closed(slot_idx)
@@ -1687,44 +1737,23 @@ func _on_prepare_slot_toggle(slot_idx: int) -> void:
 		return
 
 	if layout == PrepareStage.LAYOUT_AI_BATTLE:
-		if slot_idx >= 4:
-			var e_idx: int = slot_idx - 4
-			if occupied:
-				ctx.ai_enemy_count = maxi(e_idx, 1)
-			else:
-				ctx.ai_enemy_count = clampi(e_idx + 1, 1, 4)
-		elif slot_idx >= human_count:
-			if occupied:
-				ctx.ai_ally_count = maxi(slot_idx - human_count, 0)
-			else:
-				ctx.ai_ally_count = clampi(slot_idx - human_count + 1, 0, 4 - human_count)
+		if slot_idx >= human_count and slot_idx < 4:
+			ctx.ai_ally_count = maxi(slot_idx - human_count, 0)
 	elif layout == PrepareStage.LAYOUT_PVE_4:
 		if slot_idx >= human_count and slot_idx < 4:
-			if occupied:
-				ctx.room_bot_count = maxi(slot_idx - human_count, 0)
-			else:
-				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0, 4 - human_count)
+			ctx.room_bot_count = maxi(slot_idx - human_count, 0)
 	elif layout == PrepareStage.LAYOUT_HIDDEN_CATCH:
 		if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH and slot_idx >= human_count and slot_idx < 4:
-			if occupied:
-				ctx.room_bot_count = maxi(slot_idx - human_count, 0)
-			else:
-				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0, 4 - human_count)
+			ctx.room_bot_count = maxi(slot_idx - human_count, 0)
 	elif layout == PrepareStage.LAYOUT_LADDER:
 		if slot_idx >= human_count and slot_idx < 3:
-			if occupied:
-				ctx.room_bot_count = maxi(slot_idx - human_count, 0 if is_2p else 1)
-			else:
-				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0 if is_2p else 1, 3 - human_count)
+			ctx.room_bot_count = maxi(slot_idx - human_count, 0 if is_2p else 1)
 	elif layout == PrepareStage.LAYOUT_PRACTICE:
 		if slot_idx == 1 and not is_2p:
 			ctx.practice_dummy_enabled = not ctx.practice_dummy_enabled
 	else:
 		if slot_idx >= human_count:
-			if occupied:
-				ctx.room_bot_count = maxi(slot_idx - human_count, 0 if is_2p else 1)
-			else:
-				ctx.room_bot_count = clampi(slot_idx - human_count + 1, 0 if is_2p else 1, 8 - human_count)
+			ctx.room_bot_count = maxi(slot_idx - human_count, 0 if is_2p else 1)
 	_refresh_prepare_screen(stage)
 
 
@@ -1804,6 +1833,62 @@ func _confirm_map_modal() -> void:
 		_refresh_prepare_screen(router.current_stage as PrepareStage)
 
 
+func _open_room_info_modal() -> void:
+	if _room_info_dlg_view == null or router == null or not (router.current_stage is PrepareStage):
+		return
+	var stage: PrepareStage = router.current_stage as PrepareStage
+	var cur_mode: int = ctx.selected_game_mode if ctx != null else stage.selected_game_mode
+	if _prepare_view != null:
+		_prepare_view.close_ai_npc_selector()
+	if ctx != null:
+		ctx.emit_ui_sound("Bt_c_Pop")
+	var rtitle: String = stage.room_title if not stage.room_title.is_empty() else "Phòng Boom Cổ Điển"
+	_room_info_dlg_view.open_dialog({
+		"mode_id": cur_mode,
+		"room_title": rtitle,
+		"room_password": stage.room_password,
+		"room_private": stage.room_private,
+		"rule_mode": stage.room_rule_mode,
+	})
+	if ctx != null and ctx.window_man != null:
+		_room_info_uidialog = _room_info_dlg_view.sim_dialog if _room_info_dlg_view.sim_dialog != null else ModifyRoomInfoDlg.new()
+		ctx.window_man.push_dialog(_room_info_uidialog)
+
+
+func _close_room_info_modal() -> void:
+	if _room_info_dlg_view != null:
+		_room_info_dlg_view.visible = false
+	if ctx != null and ctx.window_man != null and _room_info_uidialog != null:
+		ctx.window_man.pop_dialog(_room_info_uidialog)
+		_room_info_uidialog = null
+
+
+func _on_room_info_applied(result: Dictionary) -> void:
+	if router == null or not (router.current_stage is PrepareStage):
+		return
+	var stage: PrepareStage = router.current_stage as PrepareStage
+	var new_title: String = str(result.get("title", "")).strip_edges()
+	var new_pwd: String = str(result.get("password", ""))
+	var new_priv: bool = bool(result.get("is_private", not new_pwd.is_empty()))
+	var new_rule: int = clampi(int(result.get("rule_mode", stage.room_rule_mode)), 0, 2)
+	var new_mode: int = int(result.get("mode_id", ctx.selected_game_mode if ctx != null else stage.selected_game_mode))
+
+	if not new_title.is_empty():
+		stage.room_title = new_title
+	stage.room_password = new_pwd if new_priv else ""
+	stage.room_private = new_priv
+	stage.room_rule_mode = new_rule
+
+	if ctx != null and new_mode != ctx.selected_game_mode:
+		ctx.selected_game_mode = new_mode
+		stage.configure_for_mode(new_mode)
+		if not CAOrigUI.is_map_allowed_for_mode(ctx.selected_map_name, new_mode):
+			var def_map: String = CAOrigUI.get_default_map_for_mode(new_mode, available_maps)
+			if not def_map.is_empty():
+				ctx.selected_map_name = def_map
+	_refresh_prepare_screen(stage)
+
+
 func _open_create_modal() -> void:
 	if ctx != null and ctx.channel_cache != null and ctx.channel_cache.selected_channel_id >= 901 and _lobby_util_dlg != null:
 		_lobby_util_dlg.open_create_hidden_catch(false)
@@ -1858,6 +1943,9 @@ func _confirm_create_room() -> void:
 	if ps != null:
 		ps.room_id = 200
 		ps.room_title = title
+		ps.room_password = pwd
+		ps.room_private = not pwd.is_empty()
+		ps.room_rule_mode = _create_rule_mode
 		ps.configure_for_mode(chosen_mode)
 		_refresh_prepare_screen(ps)
 

@@ -258,6 +258,23 @@ func _draw() -> void:
 		draw_texture(tex, sprite_res.get_frame_offset(fidx))
 
 
+func _has_point(point: Vector2) -> bool:
+	if Rect2(Vector2.ZERO, size).has_point(point):
+		return true
+	if ca_frame_mode != ECAButtonFrameMode.MODE_LEGACY_4STATE and has_orig_sprite:
+		if idle_anim_sprite != null and idle_anim_sprite.is_valid() and not _is_hovered and not _is_pressed_down and not disabled:
+			var ifidx: int = clampi(_idle_anim_frame, 0, idle_anim_sprite.get_frame_count() - 1)
+			var itex: Texture2D = idle_anim_sprite.get_frame_texture(ifidx)
+			if itex != null and Rect2(idle_anim_sprite.get_frame_offset(ifidx), itex.get_size()).has_point(point):
+				return true
+		if sprite_res != null and sprite_res.is_valid():
+			var fidx: int = _resolve_ca_frame(sprite_res.get_frame_count())
+			var tex: Texture2D = sprite_res.get_frame_texture(fidx)
+			if tex != null and Rect2(sprite_res.get_frame_offset(fidx), tex.get_size()).has_point(point):
+				return true
+	return false
+
+
 func bind_sprite(
 	img_lib: CAImageLib,
 	candidates: Array,

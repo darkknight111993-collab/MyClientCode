@@ -441,11 +441,14 @@ func _spawn_bombers(bot_count: int) -> void:
 	var layout: int = PrepareStage.get_layout_for_mode(ctx.selected_game_mode)
 	var is_2p: bool = ctx.is_two_player_mode()
 	var human_count: int = 2 if is_2p else 1
+	var active_ai_enemies: Array[int] = []
 	var effective_bots: int = bot_count
 	if layout == PrepareStage.LAYOUT_PVE_4:
 		effective_bots = clampi(bot_count, 0, maxi(4 - human_count, 0))
 	elif layout == PrepareStage.LAYOUT_AI_BATTLE:
-		effective_bots = clampi(ctx.ai_ally_count + ctx.ai_enemy_count, 1, maxi(8 - human_count, 1))
+		ctx.sync_ai_enemy_slots_from_count()
+		active_ai_enemies = ctx.get_active_ai_enemy_indices()
+		effective_bots = clampi(ctx.ai_ally_count + active_ai_enemies.size(), 1, maxi(8 - human_count, 1))
 	elif layout == PrepareStage.LAYOUT_PRACTICE:
 		effective_bots = 0 if is_2p else (1 if ctx.practice_dummy_enabled else 0)
 	else:
@@ -490,13 +493,15 @@ func _spawn_bombers(bot_count: int) -> void:
 			and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE
 			and b.team_color == GameplayEnums.ETeamColor.TEAM_BLUE
 		)
-		var cur_ai_enemy_idx: int = ai_battle_enemy_idx
+		var cur_ai_enemy_slot: int = ai_battle_enemy_idx
+		if is_ai_battle_enemy and ai_battle_enemy_idx < active_ai_enemies.size():
+			cur_ai_enemy_slot = active_ai_enemies[ai_battle_enemy_idx]
 		if slot == 0:
 			b.set_char_id_and_avatar(CharacterCatalog.normalize_char_id(ctx.selected_character_id), b.team_color)
 		elif is_local_p2:
 			b.set_char_id_and_avatar(CharacterCatalog.normalize_char_id(ctx.selected_character_id_p2), b.team_color)
 		elif is_ai_battle_enemy:
-			b.set_char_id_and_avatar(CharacterCatalog.get_ai_battle_opponent_char_id(ctx.ai_battle_tier, ai_battle_enemy_idx), b.team_color)
+			b.set_char_id_and_avatar(ctx.get_ai_enemy_char_id(cur_ai_enemy_slot), b.team_color)
 			ai_battle_enemy_idx += 1
 		else:
 			b.set_char_id_and_avatar((ctx.selected_character_id + slot) % CHAR_TEMPLATES.size(), b.team_color)
@@ -505,8 +510,8 @@ func _spawn_bombers(bot_count: int) -> void:
 			if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE:
 				slot_ai_lv = clampi(ctx.ai_battle_tier, 1, 5)
 				if is_ai_battle_enemy:
-					var prep_slot: int = 4 + cur_ai_enemy_idx
-					if prep_slot >= 0 and prep_slot < ctx.ai_slot_levels.size() and clampi(ctx.ai_slot_levels[prep_slot], 1, 5) != slot_ai_lv:
+					var prep_slot: int = 4 + cur_ai_enemy_slot
+					if prep_slot >= 0 and prep_slot < ctx.ai_slot_levels.size():
 						slot_ai_lv = clampi(ctx.ai_slot_levels[prep_slot], 1, 5)
 					elif slot >= 0 and slot < ctx.ai_slot_levels.size():
 						slot_ai_lv = clampi(ctx.ai_slot_levels[slot], 1, 5)

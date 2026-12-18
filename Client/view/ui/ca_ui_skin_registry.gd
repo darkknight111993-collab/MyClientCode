@@ -107,7 +107,13 @@ const BUTTON_SKINS: Dictionary = {
 	"prepare_chainfo_random_sf": ["Etc/ChaInfo_Random_SFS", "Etc/ChaInfo_Random"],
 	"prepare_practice_level_up": ["PraticePrepare/Lev_Bt-Up"],
 	"prepare_practice_level_down": ["PraticePrepare/Lev_Bt-Down"],
+	"prepare_ai_level_up": ["Prepare/AIBattle_Lev_Bt-Up", "Prepare/AlBattle_Lev_Bt-Up", "PraticePrepare/Lev_Bt-Up"],
+	"prepare_ai_level_down": ["Prepare/AIBattle_Lev_Bt-Down", "Prepare/AlBattle_Lev_Bt-Down", "PraticePrepare/Lev_Bt-Down"],
+	"prepare_ai_select_char": ["Prepare/AIBattle_SelChar_Bt", "Prepare/AlBattle_SelChar_Bt", "Prepare/AIBattle_Bt_SelChar", "Prepare/AlBattle_Bt_SelChar", "Prepare/AIBattleSeason2_SelChar_Bt"],
 	"prepare_ai_lev_flag": ["Prepare/AIBattle_Lev_Flag"],
+	"prepare_room_info_mode_normal": ["Prepare/RoomInfo_Normal_bt01", "Lobby/Normal_bt01"],
+	"prepare_room_info_mode_gametype": ["Prepare/RoomInfo_Gametype_bt01", "Lobby/Gametype_bt01"],
+	"prepare_room_info_mode_sub": ["Prepare/RoomInfo_Gametype_bt02", "Lobby/Gametype_bt02"],
 	"prepare_practice_banner": ["PraticePrepare/Practice_Title"],
 	"prepare_bonus_banner": ["BonusPrepare/Practice_Title_Bonus"],
 	"prepare_hc_level": ["Prepare/HC_PreLevel"],
@@ -284,6 +290,13 @@ const DIALOG_BACKGROUNDS: Dictionary = {
 	"lobby_create_hc": ["Lobby/HC_MakeRoom"],
 	"lobby_practice": ["Lobby/Dlg_LB-Practice"],
 	"lobby_present_exp": ["Lobby/LB_DlgPresent_Exp", "Lobby/Dlg_LB-Present"],
+	"prepare_room_info_dlg": ["Prepare/Dlg_PRE-RoomInfo", "Prepare/Dlg_PRE-Roominfo", "Prepare/Dlg_PRE-RoomInfo_Mode"],
+	"prepare_room_info_simple_dlg": ["Prepare/Dlg_PRE-RoomInfo_Simple", "Prepare/Dlg_PRE-RoomInfo01", "Prepare/Dlg_PRE-RoomInfo", "Prepare/Dlg_PRE-Roominfo"],
+	"prepare_room_info_on": ["Prepare/RoomInfo_On", "Lobby/Gametype_On"],
+	"prepare_room_info_pwd_bg": ["Lobby/Dlg_Password", "Lobby/Dlg_PasswordBg", "Etc/Dlg_CreateImg"],
+	"prepare_room_info_simple_pwd_bg": ["Etc/Dlg_CreateImg", "Lobby/Dlg_Password", "Lobby/Dlg_PasswordBg"],
+	"prepare_ai_dlg_select_l": ["Prepare/AIBattleSeason2_DlgSelecChar_L", "Prepare/AIBattle_DlgSelecChar_L", "Prepare/AlBattle_DlgSelecChar_L"],
+	"prepare_ai_dlg_select_r": ["Prepare/AIBattleSeason2_DlgSelecChar_R", "Prepare/AIBattle_DlgSelecChar_R", "Prepare/AlBattle_DlgSelecChar_R"],
 }
 
 

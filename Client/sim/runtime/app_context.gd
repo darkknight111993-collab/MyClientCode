@@ -75,6 +75,8 @@ var pve_difficulty: int = 1 # 1=Easy, 2=Normal, 3=Hard
 var ai_battle_tier: int = 2 # 1..5
 var ai_ally_count: int = 1 # 0..3 ally bots on Red team in AI Battle
 var ai_enemy_count: int = 2 # 1..4 enemy bots on Blue team in AI Battle
+var ai_enemy_slot_enabled: Array[bool] = [true, true, false, false] # per-slot AI opponent flags for Prepare slots 4..7
+var ai_enemy_slot_char_ids: Array[int] = [20, 21, 22, 23] # per-slot AI opponent NPC char_id (slots 4..7)
 var ai_slot_levels: Array[int] = [2, 2, 2, 2, 2, 2, 2, 2]
 var practice_dummy_enabled: bool = true
 var practice_bot_levels: Array[int] = [1, 1, 1, 1, 1, 1, 1, 1]
@@ -790,6 +792,92 @@ func set_local_player_count(count: int) -> void:
 
 func is_two_player_mode() -> bool:
 	return local_player_count == 2
+
+
+func _ensure_ai_enemy_slot_arrays() -> void:
+	while ai_enemy_slot_enabled.size() < 4:
+		ai_enemy_slot_enabled.append(false)
+	while ai_enemy_slot_char_ids.size() < 4:
+		var idx: int = ai_enemy_slot_char_ids.size()
+		ai_enemy_slot_char_ids.append(CharacterCatalog.CHAR_N01 + (idx % 4))
+
+
+func get_active_ai_enemy_indices() -> Array[int]:
+	_ensure_ai_enemy_slot_arrays()
+	var active: Array[int] = []
+	for i: int in range(4):
+		if ai_enemy_slot_enabled[i]:
+			active.append(i)
+	if active.is_empty():
+		ai_enemy_slot_enabled[0] = true
+		active.append(0)
+	return active
+
+
+func get_active_ai_enemy_count() -> int:
+	return get_active_ai_enemy_indices().size()
+
+
+func sync_ai_enemy_slots_from_count() -> void:
+	_ensure_ai_enemy_slot_arrays()
+	var target: int = clampi(ai_enemy_count, 1, 4)
+	var cur_active: int = 0
+	for i: int in range(4):
+		if ai_enemy_slot_enabled[i]:
+			cur_active += 1
+	if cur_active == target:
+		return
+	if cur_active < target:
+		for i: int in range(4):
+			if not ai_enemy_slot_enabled[i]:
+				ai_enemy_slot_enabled[i] = true
+				cur_active += 1
+				if cur_active >= target:
+					break
+	else:
+		for i: int in range(3, -1, -1):
+			if ai_enemy_slot_enabled[i]:
+				ai_enemy_slot_enabled[i] = false
+				cur_active -= 1
+				if cur_active <= target:
+					break
+	ai_enemy_count = get_active_ai_enemy_count()
+
+
+func set_ai_enemy_slot_enabled(enemy_idx: int, enabled: bool) -> bool:
+	_ensure_ai_enemy_slot_arrays()
+	if enemy_idx < 0 or enemy_idx >= 4:
+		return false
+	if not enabled:
+		var other_active: int = 0
+		for i: int in range(4):
+			if i != enemy_idx and ai_enemy_slot_enabled[i]:
+				other_active += 1
+		if other_active <= 0:
+			return false
+	ai_enemy_slot_enabled[enemy_idx] = enabled
+	ai_enemy_count = get_active_ai_enemy_count()
+	return true
+
+
+func get_ai_enemy_char_id(enemy_idx: int) -> int:
+	_ensure_ai_enemy_slot_arrays()
+	var safe_i: int = clampi(enemy_idx, 0, 3)
+	var cid: int = int(ai_enemy_slot_char_ids[safe_i])
+	if not AIBattleUtil.is_selectable_ai_battle_npc(cid):
+		cid = CharacterCatalog.CHAR_N01 + (safe_i % 4)
+		ai_enemy_slot_char_ids[safe_i] = cid
+	return cid
+
+
+func set_ai_enemy_char_id(enemy_idx: int, char_id: int) -> bool:
+	_ensure_ai_enemy_slot_arrays()
+	if enemy_idx < 0 or enemy_idx >= 4:
+		return false
+	if not AIBattleUtil.is_selectable_ai_battle_npc(char_id):
+		return false
+	ai_enemy_slot_char_ids[enemy_idx] = char_id
+	return true
 
 
 func on_match_completed(result: int, exp_override: int = -1, lucci_override: int = -1) -> void:

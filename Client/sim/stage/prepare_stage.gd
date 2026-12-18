@@ -12,6 +12,9 @@ const LAYOUT_LADDER: int = 5
 
 var room_id: int = -1
 var room_title: String = ""
+var room_password: String = ""
+var room_private: bool = false
+var room_rule_mode: int = 1 # 0=Free, 1=Manner, 2=Random
 var room_state: int = StageEnums.ERoomState.ROOM_WAITING
 var selected_map_id: int = 0
 var selected_map_name: String = "Patrit01"
@@ -31,6 +34,9 @@ func _init() -> void:
 	super._init(StageEnums.EStageId.STAGE_PREPARE, DEFAULT_SLOT_COUNT)
 	room_id = -1
 	room_title = ""
+	room_password = ""
+	room_private = false
+	room_rule_mode = 1
 	room_state = StageEnums.ERoomState.ROOM_WAITING
 	selected_map_id = 0
 	selected_map_name = "Patrit01"

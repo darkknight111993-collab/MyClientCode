@@ -14,6 +14,7 @@ signal team_cycle_requested(slot_index: int)
 signal heart_clicked(slot_index: int)
 signal practice_level_delta(slot_index: int, delta: int)
 signal ai_level_cycle_requested(slot_index: int)
+signal ai_select_requested(slot_index: int)
 
 const STD_SLOT_SIZE: Vector2 = Vector2(102.0, 140.0)
 const RPG_SLOT_SIZE: Vector2 = Vector2(178.0, 178.0)
@@ -41,6 +42,7 @@ var _id_deco_clip: Control = null
 var _name_lbl: CACtrlLabel = null
 var _status_img: CACtrlImage = null
 var _heart_btn: CACtrlButton = null
+var _btn_ai_select: CACtrlButton = null
 var _btn_lv_up: CACtrlButton = null
 var _btn_lv_down: CACtrlButton = null
 
@@ -156,6 +158,19 @@ func _init(p_slot_index: int = 0) -> void:
 		heart_clicked.emit(slot_index)
 	)
 	add_child(_heart_btn)
+
+	# 6b. AI Battle Select AI Character button (ID 3900+i, sub_6D3C11 L582973-582980: (slot_x + 2, slot_y + 122))
+	_btn_ai_select = CACtrlButton.new(3900 + slot_index, Vector2(2.0, 122.0))
+	_btn_ai_select.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
+	_btn_ai_select.no_fallback_draw = true
+	_btn_ai_select.fixed_hitbox_size = Vector2(94.0, 18.0)
+	_btn_ai_select.click_sound_wave = "Bt_c_Pop"
+	_btn_ai_select.hover_sound_wave = "Bt_r_Default"
+	_btn_ai_select.visible = false
+	_btn_ai_select.pressed.connect(func() -> void:
+		ai_select_requested.emit(slot_index)
+	)
+	add_child(_btn_ai_select)
 
 	# 7. Practice / AI Battle LevelUp (4008+i) & LevelDown (4000+i) — aligned flush above/below LEVEL banner
 	_btn_lv_up = CACtrlButton.new(4008 + slot_index, Vector2(70.0, 26.0))
@@ -467,12 +482,25 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 		_name_lbl.visible = not nick.is_empty()
 
 	# Authentic status strip (Prepare/PRE_Img frames: 0=Unready, 1=Ready, 2=Master, 3=Shop)
-	var status_frame: int = 0
-	if _is_master:
-		status_frame = 2
-	elif _is_ready:
-		status_frame = 1
-	_bind_status_strip(status_frame)
+	# In AI Battle, occupied enemy slots 4..7 replace the (2, 122) strip with the AI Select button (ID 3904..3907, sub_6D3C11).
+	var show_ai_select_btn: bool = (slot_skin_mode == "ai_battle" and _is_bot and slot_index >= 4)
+	if show_ai_select_btn:
+		if _status_img != null:
+			_status_img.visible = false
+		if _btn_ai_select != null:
+			_btn_ai_select.visible = true
+			_btn_ai_select.set_orig_pos(2.0, 122.0)
+			_btn_ai_select.fixed_hitbox_size = Vector2(94.0, 18.0)
+			CAUISkinRegistry.bind_button(_btn_ai_select, _last_img_lib, "prepare_ai_select_char", "Chọn AI", Vector2(94.0, 18.0), "blue", true)
+	else:
+		if _btn_ai_select != null:
+			_btn_ai_select.visible = false
+		var status_frame: int = 0
+		if _is_master:
+			status_frame = 2
+		elif _is_ready:
+			status_frame = 1
+		_bind_status_strip(status_frame)
 
 	# HeartPoint button (sub_6C9F86 L576708: hidden by default, only shown if explicitly enabled)
 	if _heart_btn != null:
@@ -490,20 +518,22 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 				_ai_lv_lbl.text = str(ai_level)
 				_ai_lv_lbl.visible = false
 			_ai_flag_ctrl.queue_redraw()
+	var lv_up_skin: String = "prepare_ai_level_up" if slot_skin_mode == "ai_battle" else "prepare_practice_level_up"
+	var lv_down_skin: String = "prepare_ai_level_down" if slot_skin_mode == "ai_battle" else "prepare_practice_level_down"
 	if _btn_lv_up != null:
 		_btn_lv_up.visible = show_ai_lv
 		if show_ai_lv:
 			_btn_lv_up.set_orig_pos(70.0, 26.0)
 			_btn_lv_up.fixed_hitbox_size = Vector2(19.0, 18.0)
 			if _last_img_lib != null:
-				CAUISkinRegistry.bind_button(_btn_lv_up, _last_img_lib, "prepare_practice_level_up", "", Vector2(19.0, 18.0), "gold", true)
+				CAUISkinRegistry.bind_button(_btn_lv_up, _last_img_lib, lv_up_skin, "", Vector2(19.0, 18.0), "gold", true)
 	if _btn_lv_down != null:
 		_btn_lv_down.visible = show_ai_lv
 		if show_ai_lv:
 			_btn_lv_down.set_orig_pos(70.0, 76.0)
 			_btn_lv_down.fixed_hitbox_size = Vector2(19.0, 18.0)
 			if _last_img_lib != null:
-				CAUISkinRegistry.bind_button(_btn_lv_down, _last_img_lib, "prepare_practice_level_down", "", Vector2(19.0, 18.0), "blue", true)
+				CAUISkinRegistry.bind_button(_btn_lv_down, _last_img_lib, lv_down_skin, "", Vector2(19.0, 18.0), "blue", true)
 
 	queue_redraw()
 
@@ -537,6 +567,8 @@ func set_empty(closed: bool = true, locked: bool = false) -> void:
 		_status_img.visible = false
 	if _heart_btn != null:
 		_heart_btn.visible = false
+	if _btn_ai_select != null:
+		_btn_ai_select.visible = false
 	if _btn_lv_up != null:
 		_btn_lv_up.visible = false
 	if _btn_lv_down != null:
