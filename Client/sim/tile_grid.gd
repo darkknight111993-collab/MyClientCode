@@ -101,11 +101,12 @@ static func decode_tile_info_hex(hex_str: String) -> Dictionary:
 	var ground_flag0: int = s32_3 if ttype == MapEnums.ETileType.TILE_GROUND else 0
 	var ground_flag1: int = s32_4 if ttype == MapEnums.ETileType.TILE_GROUND else 0
 	var ground_flag2: int = s32_5 if ttype == MapEnums.ETileType.TILE_GROUND else -1
-	var ground_sub_flags: Array[int] = (
-		[s32_7, s32_8, s32_9, int(raw[40])]
-		if ttype == MapEnums.ETileType.TILE_GROUND
-		else [0, 0, 0, 0]
-	)
+	var ground_sub_flags: Array[int] = [0, 0, 0, 0]
+	if ttype == MapEnums.ETileType.TILE_GROUND:
+		ground_sub_flags[0] = s32_7
+		ground_sub_flags[1] = s32_8
+		ground_sub_flags[2] = s32_9
+		ground_sub_flags[3] = int(raw[40])
 	var extra_s16: int = _s16_le(raw, 42) if ttype == MapEnums.ETileType.TILE_GROUND else 0
 	return {
 		"tile_type": ttype,

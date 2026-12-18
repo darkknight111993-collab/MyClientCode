@@ -340,6 +340,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _quitting or router == null:
+		return
 	var delta_ms: float = minf(delta * 1000.0, 100.0)
 	_accum_ms += delta_ms
 	_elapsed_total_ms += int(delta_ms)
@@ -347,10 +349,12 @@ func _process(delta: float) -> void:
 	var step_ms: float = float(GameObject.TICK_MS)
 	while _accum_ms >= step_ms:
 		_accum_ms -= step_ms
+		if _quitting or router == null:
+			return
 		router.step_tick(_elapsed_total_ms)
 		if ctx != null and ctx.lucci_display != null:
 			ctx.lucci_display.step_roll(50)
-		if net_bridge != null:
+		if net_bridge != null and router != null:
 			net_bridge.step_network(router.active_match, _elapsed_total_ms)
 
 	if game_view != null and game_view.visible:
@@ -370,6 +374,8 @@ func request_quit_game() -> void:
 	if _quitting:
 		return
 	_quitting = true
+	set_process(false)
+	set_process_input(false)
 	if net_bridge != null:
 		net_bridge.stop_network()
 	if audio_bridge != null:
@@ -386,6 +392,7 @@ func request_quit_game() -> void:
 		ctx.sync_active_account_snapshot()
 	if router != null:
 		router.dispose()
+		router = null
 	if catalog != null:
 		catalog.clear_caches()
 	GOBomberView.clear_shared_materials()
@@ -394,6 +401,9 @@ func request_quit_game() -> void:
 
 
 func _exit_tree() -> void:
+	_quitting = true
+	set_process(false)
+	set_process_input(false)
 	if net_bridge != null:
 		net_bridge.stop_network()
 	if audio_bridge != null:

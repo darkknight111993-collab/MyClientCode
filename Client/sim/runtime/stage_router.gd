@@ -157,8 +157,10 @@ func _on_stage_transition_requested(target_stage_id: int) -> void:
 
 
 func step_tick(now_ms: int = 0) -> void:
+	if ctx == null:
+		return
 	total_ticks += 1
-	if ctx.dynamic_map_man.running:
+	if ctx.dynamic_map_man != null and ctx.dynamic_map_man.running:
 		ctx.dynamic_map_man.step(GameObject.TICK_MS)
 	if current_stage != null:
 		current_stage.on_update(1, total_ticks, now_ms)
