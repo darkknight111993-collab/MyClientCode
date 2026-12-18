@@ -124,7 +124,16 @@ const BUTTON_SKINS: Dictionary = {
 	"prepare_char_next": ["Etc/BtCharacterRight", "Prepare/PRE_Tab-R"],
 	"prepare_map_list_all": ["Prepare/Dlg_PRE-SelMapBt_ListAll"],
 	"prepare_map_list_avail": ["Prepare/Dlg_PRE-SelMapBt_ListAvailable"],
+	"prepare_map_list_cleared": ["MyInfo/MP_DigRank_Bt_Clear", "Prepare/Dlg_PRE-SelMapBt_ListAvailable"],
 	"prepare_map_bookmark": ["Prepare/Dlg_PRE-SelMapBt_BookMark", "Theme/BookMarkRandom"],
+	"prepare_map_select_bar_renew": ["Prepare/Dlg_PRE-SelMap_SelectBar_Renew", "Prepare/Dlg_PRE-SelMapSelectBar_Renew", "Prepare/Dlg_PRE-SelectBar_Renew", "Prepare/Dlg_PRE-SelMap_SelectBar"],
+	"prepare_map_select_bar": ["Prepare/Dlg_PRE-SelMap_SelectBar", "Prepare/Dlg_PRE-SelMapSelectBar", "Prepare/Dlg_PRE-SelectBar"],
+	"prepare_map_over_bar_renew": ["Prepare/Dlg_PRE-OverBar_Renew", "Prepare/Dlg_PRE-Over_Renew", "Prepare/Dlg_PRE-OnMouse_Renew", "Prepare/Dlg_PRE-OverBar", "Prepare/Dlg_PRE-Over"],
+	"prepare_map_over_bar": ["Prepare/Dlg_PRE-OverBar", "Prepare/Dlg_PRE-Over", "Prepare/Dlg_PRE-OnMouse"],
+	"prepare_map_tree_icon": ["Prepare/Dlg_PRE-SelMap_Tree", "Prepare/Dlg_PRE-SelMapTree", "Prepare/Dlg_PRE-SelMap_Sign", "Prepare/Dlg_PRE-Sign"],
+	"prepare_map_bookmark_icon": ["Prepare/Dlg_PRE-IconBookMark", "Prepare/Dlg_PRE-Icon_BookMark", "Prepare/Dlg_PRE-Img_BookMark", "Prepare/Dlg_PRE-SelMapBt_BookMark"],
+	"prepare_map_authority": ["Theme/Authority", "Theme/PcMapIcon"],
+	"prepare_map_rpg_hidemap": ["RPG/RPG_HideMapFrame", "RPG/RPG_HideMap"],
 	"prepare_team_0": ["Prepare/PRE_SelTeam-Basic00"],
 	"prepare_team_1": ["Prepare/PRE_SelTeam-Basic01"],
 	"prepare_team_2": ["Prepare/PRE_SelTeam-Basic02"],
@@ -250,6 +259,8 @@ const DIALOG_BACKGROUNDS: Dictionary = {
 	"shop_rent_dlg": ["Shop/S_DlgRent", "Shop/S_DlgBuy", "MyInfo/Dlg_MI-Dialog"],
 	"result": ["AIBattle/Dlg_Result_Back", "MyInfo/Dlg_MI-Dialog"],
 	"map_select": ["Prepare/Dlg_PRE-SelMap_Renew", "Prepare/Dlg_PRE-SelMap"],
+	"map_select_renew": ["Prepare/Dlg_PRE-SelMap_Renew", "Prepare/Dlg_PRE-SelMap"],
+	"map_select_legacy": ["Prepare/Dlg_PRE-SelMap", "Prepare/Dlg_PRE-SelMap_Renew"],
 	"ranking": ["FishingObjects/FishingRankingDlg", "MyInfo/Dlg_MI-Dialog"],
 	"quest": ["MyInfo/MP_Back_Event_Quest", "BnbNavi/DailyQuest_Img_Bg"],
 	"social": ["MyInfo/Dlg_MI-Dialog"],
@@ -350,4 +361,19 @@ static func resolve_theme_preview(img_lib: CAImageLib, map_name: String) -> CAIm
 			cands.append(p_cap)
 	cands.append("Theme/BookMarkRandom")
 	return img_lib.load_sprite_candidates(cands)
+
+
+static func resolve_map_minimap_preview(img_lib: CAImageLib, map_name: String) -> CAImageResource:
+	# CMapSelectDialog::sub_64A1BB (ca_part1.c:476302-476325): "Etc/" + map_name + "_MM", fallback Theme/<Key>
+	if img_lib == null or map_name.is_empty():
+		return null
+	var cands: Array[String] = [
+		"Etc/%s_MM" % map_name,
+		"Etc/%s_mm" % map_name,
+	]
+	var mm_res: CAImageResource = img_lib.load_sprite_candidates(cands)
+	if mm_res != null and mm_res.is_valid():
+		return mm_res
+	return resolve_theme_preview(img_lib, map_name)
+
 

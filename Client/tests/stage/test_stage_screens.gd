@@ -452,9 +452,13 @@ func run() -> Array[String]:
 	var map_dlg := MapSelectDlgView.new()
 	map_dlg.set_map_catalog(["Camp01", "Patrit01"])
 	map_dlg.open_dialog("Camp01", GameplayEnums.EGameMode.MODE_NORMAL)
-	_check(map_dlg._theme_opt.get_item_count() >= 3 and map_dlg._theme_opt.get_item_text(1) == "Doanh trại (1)", "MapSelectDlgView populates theme dropdown with sub_category_vi & count", failures)
-	_check(map_dlg._row_btns[0].text.contains("Doanh trại 01") and map_dlg._row_btns[0].text.contains("Doanh trại"), "MapSelectDlgView row displays Vietnamese map name & group", failures)
-	_check(map_dlg._preview_lbl.text.contains("Doanh trại 01") and map_dlg._preview_lbl.text.contains("Đấu đội · Doanh trại") and map_dlg._desc_lbl.text.contains("4 người (2 đội)"), "MapSelectDlgView preview displays category_vi, sub_category_vi, spawns, w1_teams", failures)
+	var has_camp_hdr: bool = map_dlg._visible_rows.size() >= 2 and bool(map_dlg._visible_rows[0].get("is_header", false)) and str(map_dlg._visible_rows[0].get("display_name", "")) == "Doanh trại"
+	var has_camp_child: bool = map_dlg._visible_rows.size() >= 2 and not bool(map_dlg._visible_rows[1].get("is_header", false)) and str(map_dlg._visible_rows[1].get("display_name", "")) == "Doanh trại 01" and int(map_dlg._visible_rows[1].get("max_players", 0)) == 4
+	_check(has_camp_hdr and has_camp_child and map_dlg._selected_map == "Camp01", "MapSelectDlgView auto-expands current map theme tree & selects Camp01 (sub_64B0E7)", failures)
+	_check(map_dlg._btn_list_avail.orig_pos == Vector2(223.0, 65.0) and map_dlg._btn_list_all.orig_pos == Vector2(363.0, 65.0) and map_dlg._btn_ok.orig_pos == Vector2(160.0, 447.0) and map_dlg._btn_cancel.orig_pos == Vector2(277.0, 447.0) and map_dlg._scroll_bar.position == Vector2(500.0, 124.0) and map_dlg._desc_view.position == Vector2(30.0, 289.0) and map_dlg._desc_view.size == Vector2(143.0, 136.0), "MapSelectDlgView matches exact CMapSelectDialog Renew coordinates (ca_part1.c:475244-475481)", failures)
+	_check(map_dlg._row_btns.size() == 21 and map_dlg._tree_btns.size() == 21 and map_dlg._row_bm_btns.size() == 21 and map_dlg._row_btns[0].orig_pos == Vector2(195.0, 124.0) and map_dlg._tree_btns[0].orig_pos == Vector2(193.0, 123.0) and map_dlg._row_bm_btns[0].orig_pos == Vector2(427.0, 124.0), "MapSelectDlgView builds exact 21 virtualized row/tree/bookmark controls (IDs 1600/1800/3000)", failures)
+	map_dlg._on_bookmark_pressed(1)
+	_check(map_dlg._bookmarked_maps.has("Camp01") and str(map_dlg._visible_rows[0].get("kind", "")) == "bookmark_header", "MapSelectDlgView bookmark button adds map & expands BookMark section (sub_649CFE)", failures)
 	map_dlg.free()
 
 	CAOrigUI.reload_locale_from_files()
