@@ -107,6 +107,7 @@ var _create_right_icon_res: Array[CAImageResource] = []
 var _create_back_overlay: Control = null
 var _create_overlay: Control = null
 var _create_uidialog: UIDialog = null
+var _create_diag_logged: bool = false
 
 var img_lib: CAImageLib = null
 var window_man_view: CAWindowManagerView = null
@@ -274,8 +275,9 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 		_prepare_view.bind_stage_services(ctx, img_lib, window_man_view)
 		_prepare_view.refresh_assets()
 	if _create_modal_panel != null:
-		_create_pwd_bg_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_password"))
-		_create_pwd_mode_bg_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_password_mode"))
+		_create_diag_logged = false
+		_create_pwd_bg_res = _resolve_create_password_bg(false)
+		_create_pwd_mode_bg_res = _resolve_create_password_bg(true)
 		_create_gametype_on_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_gametype_on"))
 		_create_lb_img_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_lb_img"))
 		_create_small_shadow_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_small_shadow"))
@@ -979,20 +981,110 @@ func _has_active_create_event_mode() -> bool:
 	return false
 
 
+func _load_lobby_dialog_res(rel_path: String) -> CAImageResource:
+	if img_lib == null:
+		return null
+	var res: CAImageResource = img_lib.load_sprite(rel_path)
+	if res == null or not res.is_valid():
+		res = img_lib.load_static_bitmap(rel_path)
+	return res if (res != null and res.is_valid()) else null
+
+
+func _resolve_create_dialog_bg(is_wide: bool) -> CAImageResource:
+	if img_lib == null:
+		return null
+	# Discover actual Lobby/Dlg_Creat* assets on disk (IDA's aLobbyDlgCreatM vs aLobbyDlgCreatM_0):
+	#   4-card standard (sub_616D92): narrower dialog (~615px wide)
+	#   5-card event    (sub_616F60): wider dialog (~740px wide, +125px for 5th card)
+	var lobby_entries: Array[String] = img_lib.list_entries("Lobby", "fx")
+	var creat_hits: Array[Dictionary] = []
+	for ename: String in lobby_entries:
+		var low: String = ename.to_lower()
+		if low.begins_with("dlg_creat"):
+			var rpath: String = "Lobby/" + ename
+			var res: CAImageResource = _load_lobby_dialog_res(rpath)
+			if res != null:
+				var sz: Vector2 = res.get_frame_size(0)
+				if sz.x >= 400.0 and sz.y >= 250.0:
+					creat_hits.append({"path": rpath, "res": res, "w": sz.x, "h": sz.y})
+	if not creat_hits.is_empty():
+		var target_w: float = 740.0 if is_wide else 615.0
+		var best: Dictionary = creat_hits[0]
+		var best_diff: float = absf(float(best["w"]) - target_w)
+		for hit: Dictionary in creat_hits:
+			var diff: float = absf(float(hit["w"]) - target_w)
+			if diff < best_diff:
+				best = hit
+				best_diff = diff
+		return best["res"] as CAImageResource
+
+	# Fallback to CAUISkinRegistry candidates (also covers older Dlg_LB-NMCreate/MMCreate packs)
+	var cands: Array = CAUISkinRegistry.get_dialog_backgrounds("create_room_wide" if is_wide else "create_room")
+	var fallback_res: CAImageResource = img_lib.load_sprite_candidates(cands)
+	if fallback_res == null or not fallback_res.is_valid():
+		fallback_res = img_lib.load_static_bitmap_candidates(cands)
+	return fallback_res if (fallback_res != null and fallback_res.is_valid()) else null
+
+
+func _resolve_create_password_bg(is_wide: bool) -> CAImageResource:
+	if img_lib == null:
+		return null
+	# Discover actual Lobby/Dlg_Password* assets on disk (aLobbyDlgPasswo vs aLobbyDlgPasswo_0):
+	#   4-card (sub_616D92, x=376, edit_w=200): wider password box (~206px)
+	#   5-card (sub_616F60, x=469, edit_w=162): narrower password box (~168px)
+	var lobby_entries: Array[String] = img_lib.list_entries("Lobby", "fx")
+	var pwd_hits: Array[Dictionary] = []
+	for ename: String in lobby_entries:
+		var low: String = ename.to_lower()
+		if low.begins_with("dlg_pass"):
+			var rpath: String = "Lobby/" + ename
+			var res: CAImageResource = _load_lobby_dialog_res(rpath)
+			if res != null:
+				var sz: Vector2 = res.get_frame_size(0)
+				if sz.x > 0.0 and sz.y > 0.0:
+					pwd_hits.append({"path": rpath, "res": res, "w": sz.x})
+	if not pwd_hits.is_empty():
+		var target_w: float = 168.0 if is_wide else 206.0
+		var best: Dictionary = pwd_hits[0]
+		var best_diff: float = absf(float(best["w"]) - target_w)
+		for hit: Dictionary in pwd_hits:
+			var diff: float = absf(float(hit["w"]) - target_w)
+			if diff < best_diff:
+				best = hit
+				best_diff = diff
+		return best["res"] as CAImageResource
+
+	var cands: Array = CAUISkinRegistry.get_dialog_backgrounds("create_password_mode" if is_wide else "create_password")
+	var fallback_res: CAImageResource = img_lib.load_sprite_candidates(cands)
+	if fallback_res == null or not fallback_res.is_valid():
+		fallback_res = img_lib.load_static_bitmap_candidates(cands)
+	return fallback_res if (fallback_res != null and fallback_res.is_valid()) else null
+
+
 func _layout_create_dialog() -> void:
 	# C++ sub_61764D + sub_618A1A + sub_618BB7:
-	#   this[4009] == 0 (4-card standard): Lobby/Dlg_Creat_Mode_0 + sub_616D92
-	#   this[4009] == 1 (5-card event):    Lobby/Dlg_Creat_Mode   + sub_616F60
+	#   this[4009] == 0 (4-card standard): aLobbyDlgCreatM_0 + sub_616D92
+	#   this[4009] == 1 (5-card event):    aLobbyDlgCreatM   + sub_616F60
 	_create_is_wide_layout = _has_active_create_event_mode()
 	var has_create_bg: bool = false
 	if _create_modal_panel != null and img_lib != null:
-		var bg_key: String = "create_room_wide" if _create_is_wide_layout else "create_room"
-		has_create_bg = _create_modal_panel.apply_dialog_bg_skin(img_lib, bg_key)
-		if has_create_bg and _create_modal_panel.bg_image != null:
-			var csz: Vector2 = _create_modal_panel.bg_image.get_frame_size(0)
+		var bg_res: CAImageResource = _resolve_create_dialog_bg(_create_is_wide_layout)
+		if bg_res != null and bg_res.is_valid():
+			_create_modal_panel.set_bg_image(bg_res, true)
+			has_create_bg = true
+			var csz: Vector2 = bg_res.get_frame_size(0)
 			if csz.x > 0.0 and csz.y > 0.0:
 				_create_modal_panel.size = csz
 				_create_modal_panel.position = Vector2(roundf((800.0 - csz.x) * 0.5), roundf((600.0 - csz.y) * 0.5))
+		if not _create_diag_logged:
+			_create_diag_logged = true
+			var dlg_list: Array[String] = []
+			for ename: String in img_lib.list_entries("Lobby", "fx"):
+				var low: String = ename.to_lower()
+				if low.begins_with("dlg_creat") or low.begins_with("dlg_pass") or low.begins_with("dlg_lb-"):
+					dlg_list.append(ename)
+			var bg_desc: String = "%s size=%s" % [bg_res.resource_path, str(bg_res.get_frame_size(0))] if (bg_res != null and bg_res.is_valid()) else "NONE"
+			print("[CreateDlgRenew] Lobby Dlg entries=%s | loaded BG=%s wide=%s" % [", ".join(dlg_list), bg_desc, str(_create_is_wide_layout)])
 	if _create_title_edit != null:
 		_create_title_edit.apply_orig_style(has_create_bg, 10)
 	if _create_password_edit != null:
