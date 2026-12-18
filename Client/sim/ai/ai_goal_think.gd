@@ -41,7 +41,7 @@ func process() -> int:
 
 	var cur: Vector2i = owner_player.get_cell()
 	# Highest-priority emergency overrides: escape blast, save trapped ally, avoid stalker.
-	if owner_player.is_cell_threatened(cur):
+	if owner_player.is_bomber_in_danger():
 		if not is_front_goal_type(GOAL_ESCAPE):
 			remove_all_subgoals()
 			add_subgoal(AIGoalEscape.new(owner_player))

@@ -1162,7 +1162,7 @@ func _step_ai_bombers() -> void:
 			and count_active_bombs_for_slot(slot) < int(st["max_bombs"])
 			and b.is_normal_alive()
 		)
-		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop)
+		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop, sim_tick_index, bomb_fuses)
 		ai_p.update_ai()
 
 		if b.is_trapped:
@@ -1180,7 +1180,7 @@ func _step_ai_bombers() -> void:
 			if try_place_bomb(slot):
 				var cd_ticks: int = ai_p.ability.bomb_cooldown_ticks if ai_p.ability != null else 45
 				st["bomb_cooldown"] = cd_ticks
-				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false)
+				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false, sim_tick_index, bomb_fuses)
 				ai_p.update_ai()
 
 		st["ai_dir"] = ai_p.desired_dir
@@ -2000,14 +2000,17 @@ func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16, fx_state: 
 
 
 func _apply_blast_to_bombers(col: int, row: int) -> void:
-	var flame_rect := Rect2i(col * TileGrid.TILE_SIZE, row * TileGrid.TILE_SIZE, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE)
+	# sub_716B75 (ca_part1.c:641825-641860): flame rect (x, y-4, 40, 32) vs bomber 40x40 tile_hitbox >= 400
+	var flame_rect := Rect2i(col * TileGrid.TILE_SIZE, row * TileGrid.TILE_SIZE - 4, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE - 8)
 	for i in range(bombers.size()):
 		var b: GOBomber = bombers[i]
 		if b.is_dead or b.is_trapped or b.invuln_timer > 0:
 			continue
 		if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
 			continue
-		if b.get_body_hitbox().intersects(flame_rect):
+		var flame_inter: Rect2i = b.get_tile_hitbox().intersection(flame_rect)
+		var flame_area: int = flame_inter.size.x * flame_inter.size.y if (flame_inter.size.x > 0 and flame_inter.size.y > 0) else 0
+		if flame_area >= GOBomber.TRAP_OVERLAP_MIN_AREA:
 			# Auto-Shield (Group 53/54) automatically triggers from belt to negate water blast.
 			if i < item_belts.size():
 				var as_slot: int = item_belts[i].find_auto_shield_slot()
@@ -2048,7 +2051,9 @@ func _apply_blast_to_bombers(col: int, row: int) -> void:
 			_trap_bomber_in_bubble(i)
 	for cb: GOCloneBomber in clone_bombers:
 		if cb != null and cb.is_valid:
-			if cb.get_body_hitbox().intersects(flame_rect):
+			var cb_inter: Rect2i = cb.get_tile_hitbox().intersection(flame_rect)
+			var cb_area: int = cb_inter.size.x * cb_inter.size.y if (cb_inter.size.x > 0 and cb_inter.size.y > 0) else 0
+			if cb_area >= GOBomber.TRAP_OVERLAP_MIN_AREA:
 				cb.set_valid(false)
 				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/BubbleEffect", 14, 0)
 				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/SnowDust", 14, 0)
@@ -2384,10 +2389,17 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
 	if b.is_dead or b.is_trapped:
 		return
-	var cell: Vector2i = b.get_grid_cell()
+	# sub_704AFA (ca_part1.c:626615): item pickup uses sub_5A02DF(bomber, rect, 4) -> get_core_hitbox(true)
+	var pickup_rect: Rect2i = b.get_core_hitbox(true)
 	for i in range(field_items.size() - 1, -1, -1):
 		var it: Dictionary = field_items[i]
-		if int(it["col"]) == cell.x and int(it["row"]) == cell.y:
+		var it_rect := Rect2i(
+			int(it["col"]) * TileGrid.TILE_SIZE,
+			int(it["row"]) * TileGrid.TILE_SIZE,
+			TileGrid.TILE_SIZE,
+			TileGrid.TILE_SIZE
+		)
+		if pickup_rect.intersects(it_rect):
 			var obj_v: Variant = it.get("obj", null)
 			if obj_v is GOItem and (obj_v as GOItem).state == -1:
 				continue
@@ -4847,7 +4859,7 @@ func _step_spike_hazards() -> void:
 					continue
 				if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
 					continue
-				if not b.get_body_hitbox().intersects(cell_rect):
+				if not b.get_core_hitbox(false).intersects(cell_rect):
 					continue
 				if b.is_trapped:
 					_kill_bomber(i)

@@ -318,6 +318,67 @@ func run() -> Array[String]:
 		)
 	mc_def.step_tick()
 
+	# 13. AI bomb evasion regression: pixel-edge overlap, DangerMove, chained short fuses, and dynamic escape re-pathing.
+	var ev_grid: TileGrid = _make_grid()
+	var ev_bomb := GOBomb.new()
+	ev_bomb.set_stage(stage)
+	ev_bomb.spawn_init({"owner_slot": 0, "power": 1, "col": 2, "row": 2}, ev_grid, null)
+	var ev_bomber: GOBomber = _make_bomber(stage, ev_grid, 4, 2, 1, GameplayEnums.ETeamColor.TEAM_BLUE)
+	# Power-1 bomb at (2, 2) threatens col 3 ((3, 2)), leaving col 4 ((4, 2)) safe.
+	# Position bomber 10px inside safe tile (4, 2): center is in (4, 2), but 10*40=400 px^2 overlaps (3, 2).
+	var ev_anchor_4_2: Vector2i = TileGrid.grid_to_pixel_anchor(4, 2)
+	ev_bomber.clamp_pos_and_set_bound(ev_anchor_4_2.x - 10, ev_anchor_4_2.y, ev_grid.rows)
+	var ev_ai: AIBattlePlayer = AIBattlePlayer.new(1, ev_bomber, ev_grid, 4)
+	ev_ai.ability.stupid_chance_pct = 0
+	ev_ai.update_perception(ev_grid, [ev_bomb], [], [], [ev_bomber], 2, true, 100, [80])
+	_check(not ev_ai.is_cell_threatened(ev_ai.get_cell()), "Center cell (4,2) is outside power-1 blast of (2,2)", failures)
+	_check(ev_ai.is_bomber_in_danger(), "is_bomber_in_danger detects >=400 px^2 overlap on edge of safe tile", failures)
+	ev_ai.update_ai()
+	_check(ev_ai.brain.last_chosen_goal_type == AIGoal.GOAL_ESCAPE and ev_ai.desired_dir == GOBomberBase.DIR_RIGHT, "AIGoalEscape pushes bomber out of 400 px^2 edge overlap", failures)
+
+	# Just below 400 px^2 threshold (8*40=320) -> safe; stepping LEFT enters >=400 px^2 active fire -> blocked by DangerMove.
+	ev_bomber.clamp_pos_and_set_bound(ev_anchor_4_2.x - 8, ev_anchor_4_2.y, ev_grid.rows)
+	ev_ai.update_perception(ev_grid, [ev_bomb], [{"col": 3, "row": 2, "ttl": 10}], [], [ev_bomber], 2, true, 101, [79])
+	_check(not ev_ai.is_bomber_in_danger(), "Overlap 320 px^2 < 400 with active fire at col 3 is safe", failures)
+	_check(ev_ai.would_move_enter_danger(GOBomberBase.DIR_LEFT), "DangerMove blocks walking LEFT into >=400 px^2 active fire", failures)
+
+	# Chained short-fuse bomb detection & suicide-bomb prevention from a safe cell.
+	var b_short := GOBomb.new()
+	b_short.set_stage(stage)
+	b_short.spawn_init({"owner_slot": 0, "power": 1, "col": 2, "row": 2}, ev_grid, null)
+	var b_chain := GOBomb.new()
+	b_chain.set_stage(stage)
+	b_chain.spawn_init({"owner_slot": 0, "power": 1, "col": 2, "row": 3}, ev_grid, null)
+	var chain_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(2, 5)
+	ev_bomber.clamp_pos_and_set_bound(chain_anchor.x, chain_anchor.y, ev_grid.rows)
+	ev_ai.update_perception(ev_grid, [b_short, b_chain], [], [], [ev_bomber], 2, true, 200, [10, 90])
+	_check(int(ev_ai.explode_ticks.get(Vector2i(2, 3), 999999)) == 210, "build_danger_map propagates chained bomb fuse (200+10)", failures)
+	_check(not ev_ai.is_cell_threatened(Vector2i(2, 5)), "Cell (2,5) is safe from power-1 bomb at (2,3)", failures)
+	_check(not ev_ai.can_escape_from_bomb_here(), "can_escape_from_bomb_here rejects suicide bomb chaining into 10-tick bomb", failures)
+
+	# Escape dynamic re-pathing when initial safe target becomes threatened by a second bomb.
+	var rep_b1 := GOBomb.new()
+	rep_b1.set_stage(stage)
+	rep_b1.spawn_init({"owner_slot": 0, "power": 1, "col": 4, "row": 4}, ev_grid, null)
+	var rep_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(4, 4)
+	ev_bomber.clamp_pos_and_set_bound(rep_anchor.x, rep_anchor.y, ev_grid.rows)
+	ev_ai.update_perception(ev_grid, [rep_b1], [], [], [ev_bomber], 1, true, 300, [80])
+	ev_ai.update_ai()
+	var esc_goal: AIGoal = ev_ai.brain.get_front_subgoal()
+	_check(esc_goal != null and esc_goal.goal_type == AIGoal.GOAL_ESCAPE, "AIGoalEscape starts on first bomb", failures)
+	var first_target: Vector2i = esc_goal.target_cell if esc_goal != null else Vector2i(-1, -1)
+	if first_target.x >= 0:
+		var rep_b2 := GOBomb.new()
+		rep_b2.set_stage(stage)
+		rep_b2.spawn_init({"owner_slot": 0, "power": 1, "col": first_target.x, "row": first_target.y}, ev_grid, null)
+		ev_ai.update_perception(ev_grid, [rep_b1, rep_b2], [], [], [ev_bomber], 1, true, 301, [79, 85])
+		ev_ai.update_ai()
+		_check(
+			esc_goal.target_cell != first_target and not ev_ai.is_cell_threatened(esc_goal.target_cell),
+			"AIGoalEscape dynamically re-targets when first safe cell becomes threatened",
+			failures
+		)
+
 	return failures
 
 

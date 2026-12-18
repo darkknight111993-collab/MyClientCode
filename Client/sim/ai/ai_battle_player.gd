@@ -34,7 +34,7 @@ func set_difficulty_tier(p_tier: int) -> void:
 # @orig_method: 0x00786401 CAIBattlePlayer::OnKillEnemy
 func on_kill_enemy() -> void:
 	kills += 1
-	if provocation_cooldown <= 0 and brain != null and not is_cell_threatened(get_cell()):
+	if provocation_cooldown <= 0 and brain != null and not is_bomber_in_danger():
 		brain.add_goal_if_not_present(AIGoalProvocation.new(self, 1))
 		provocation_cooldown = 90
 

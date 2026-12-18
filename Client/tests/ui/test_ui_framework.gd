@@ -363,11 +363,11 @@ func run() -> Array[String]:
 	_check(shared_lib != null and flow_ui.img_lib == shared_lib and meta_ui.img_lib == shared_lib and stage_view._img_lib == shared_lib, "StageFlowUI, MetaOverlayUI, and GameStageView share exact same CatalogDB CAImageLib instance", failures)
 	_check(stage_view._portrait_slots.size() == 8, "GameStageView builds 8 portrait slots", failures)
 	if not stage_view._portrait_slots.is_empty():
-		var clip0: Control = stage_view._portrait_slots[0].get("clip", null) as Control
+		var holder0: Node2D = stage_view._portrait_slots[0].get("holder", null) as Node2D
 		var s0_spr: Sprite2D = stage_view._portrait_slots[0].get("static", null) as Sprite2D
 		var hand0_spr: Sprite2D = stage_view._portrait_slots[0].get("hand", null) as Sprite2D
-		_check(clip0 != null and clip0.clip_contents and clip0.position == Vector2(1.0, 1.0) and clip0.size == Vector2(42.0, 30.0), "CPortraitWnd clips portrait inside 42x30 frame at (1,1)", failures)
-		_check(s0_spr != null and s0_spr.get_parent() == clip0 and hand0_spr != null and hand0_spr.get_parent() == stage_view._portrait_slots[0].get("holder", null), "CPortraitWnd clips static layer while keeping hand overlay outside clip", failures)
+		_check(stage_view._portrait_slots[0].get("clip", null) == null and stage_view._portrait_slots[0].get("bomber_view", null) == null, "CPortraitWnd omits invented PortraitClip box and zoomed full-body bomber_view", failures)
+		_check(holder0 != null and s0_spr != null and s0_spr.get_parent() == holder0 and s0_spr.position == Vector2(1.0, 1.0) and hand0_spr != null and hand0_spr.get_parent() == holder0, "CPortraitWnd attaches 1:1 portrait layers and hand overlay directly to holder", failures)
 
 	var res_lib := CAImageLib.new()
 	res_lib._put_sprite_cache("Game/RewResultDlg01_1p", _make_mock_sprite(560.0, 161.0))

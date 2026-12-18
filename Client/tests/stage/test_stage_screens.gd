@@ -842,7 +842,7 @@ func run() -> Array[String]:
 	)
 	sf_prep.free()
 
-	# 4) GameStageView CPortraitWnd: 3-layer Etc/LevelIcons badge + composite GOBomberView portrait + 3-part PortraitDie + skull
+	# 4) GameStageView CPortraitWnd: 3-layer Etc/LevelIcons badge + 1:1 Portrait + 3-part PortraitDie + ConfusedFight-only skull
 	var p_cat := CatalogDB.new()
 	var p_img_lib: CAImageLib = p_cat.get_shared_image_lib()
 	var _put_cat_spr := func(rel_path: String, sz: Vector2, off: Vector2 = Vector2.ZERO) -> Texture2D:
@@ -851,8 +851,7 @@ func run() -> Array[String]:
 		p_cat._sprite_cache[rel_path] = {"frames": [{"file": "mock.png", "offset": [int(-off.x), int(-off.y)]}], "_base_dir": "res://"}
 		p_cat._texture_cache["%s#0" % rel_path] = {"texture": t, "offset": off, "flag": -1, "extra": []}
 		return t
-	_put_cat_spr.call("Character/C01-StopDown_ALayerStatic", Vector2(40.0, 52.0))
-	_put_cat_spr.call("AvatarDeco/A01_00_0001_DownLayerStatic", Vector2(36.0, 20.0))
+	_put_cat_spr.call("Character/C01-Portrait_ALayerStatic", Vector2(30.0, 29.0))
 	_put_cat_spr.call("Character/C02-PortraitDie_ALayerStatic", Vector2(28.0, 26.0))
 	_put_cat_spr.call("Character/C02-PortraitDie_BLayerStatic", Vector2(28.0, 26.0))
 	_put_cat_spr.call("Character/C02-PortraitDie_CLayerAdjust", Vector2(28.0, 26.0))
@@ -881,7 +880,6 @@ func run() -> Array[String]:
 	var g_map: Dictionary = {"cols": 7, "rows": 7, "spawns": [[1, 1], [5, 5]], "grid": g_rows, "items": [], "item_drop_rate": 0}
 	var g_mc: MatchController = p_router.start_quick_match(g_map, {}, "PortraitTest", 1, 100, 7)
 	g_mc.bombers[0].set_char_id_and_avatar(1, GameplayEnums.ETeamColor.TEAM_RED)
-	g_mc.bombers[0].apply_cosmetic_loadout({"head": {"resolved_template": "AvatarDeco/A01_00_0001"}})
 	g_mc.bombers[1].set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_BLUE)
 	g_mc.bombers[1].is_dead = true
 
@@ -889,34 +887,39 @@ func run() -> Array[String]:
 	gs_view.bind_match(g_mc, p_cat)
 	gs_view.sync_from_sim(0)
 	var slot0_rec: Dictionary = gs_view._portrait_slots[0]
-	var slot0_bv: GOBomberView = slot0_rec["bomber_view"] as GOBomberView
+	var slot0_ps0: Sprite2D = (slot0_rec["parts_static"] as Array)[0] as Sprite2D
 	var slot0_lv_sprs: Array = slot0_rec["level_sprites"] as Array
 	var slot0_lv_lbl: Label = slot0_rec["level"] as Label
 	var exp_lv45: Array[int] = LevelIconDrawer.get_composite_frames(45)
 	_check(
-		slot0_bv != null
-		and slot0_bv.visible
-		and slot0_bv.portrait_mode
-		and slot0_bv.has_visible_avatar_sprite()
+		slot0_ps0 != null
+		and slot0_ps0.visible
+		and slot0_ps0.scale == Vector2.ONE
+		and slot0_ps0.position == Vector2(1.0, 1.0)
 		and (slot0_lv_sprs[0] as Sprite2D).visible
 		and (slot0_lv_sprs[0] as Sprite2D).texture == lv_res_g.get_frame_texture(exp_lv45[0])
 		and (slot0_lv_sprs[2] as Sprite2D).texture == lv_res_g.get_frame_texture(exp_lv45[2])
 		and not slot0_lv_lbl.visible,
-		"GameStageView CPortraitWnd renders composite GOBomberView portrait and 3-layer Etc/LevelIcons badge",
+		"GameStageView CPortraitWnd renders 1:1 Portrait sprite and 3-layer Etc/LevelIcons badge",
 		failures
 	)
 	var slot1_rec: Dictionary = gs_view._portrait_slots[1]
-	var slot1_bv: GOBomberView = slot1_rec["bomber_view"] as GOBomberView
 	var slot1_ps: Array = slot1_rec["parts_static"] as Array
 	var slot1_pa: Array = slot1_rec["parts_adjust"] as Array
 	var slot1_dead: Sprite2D = slot1_rec["dead"] as Sprite2D
 	_check(
-		not slot1_bv.visible
-		and (slot1_ps[0] as Sprite2D).visible
+		(slot1_ps[0] as Sprite2D).visible
 		and (slot1_ps[1] as Sprite2D).visible
 		and (slot1_pa[2] as Sprite2D).visible
-		and slot1_dead.visible,
-		"GameStageView CPortraitWnd switches dead 3-part character to full _A/_B/_C PortraitDie + skull overlay",
+		and not slot1_dead.visible,
+		"GameStageView CPortraitWnd switches dead character in Normal mode to PortraitDie without skull overlay",
+		failures
+	)
+	g_mc.game_mode = GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
+	gs_view.sync_from_sim(0)
+	_check(
+		slot1_dead.visible,
+		"GameStageView CPortraitWnd shows PortraitDieSkelton only in MODE_CONFUSED_FIGHT",
 		failures
 	)
 	gs_view.free()

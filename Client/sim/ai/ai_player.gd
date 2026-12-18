@@ -10,6 +10,9 @@ var ability: AIBattleAbility = null
 var brain: AIGoalThink = null
 
 var threat_cells: Dictionary = {}
+var fire_end_ticks: Dictionary = {}
+var explode_ticks: Dictionary = {}
+var current_tick: int = 0
 var field_items: Array[Dictionary] = []
 var enemies: Array[GOBomber] = []
 var allies: Array[GOBomber] = []
@@ -33,6 +36,9 @@ func _init(p_slot: int = -1, p_bomber: GOBomber = null, p_grid: TileGrid = null,
 	ability = AIBattleAbility.new(p_level)
 	brain = AIGoalThink.new(self)
 	threat_cells = {}
+	fire_end_ticks = {}
+	explode_ticks = {}
+	current_tick = 0
 	field_items = []
 	enemies = []
 	allies = []
@@ -58,6 +64,11 @@ func get_cell() -> Vector2i:
 	return bomber.get_grid_cell()
 
 
+func get_ticks_per_tile() -> int:
+	var spd: int = maxi(bomber.get_effective_speed(false) if bomber != null else 5, 1)
+	return maxi(int(ceil(float(TileGrid.TILE_SIZE) / float(spd))), 1)
+
+
 func update_perception(
 	p_grid: TileGrid,
 	bombs: Array[GOBomb],
@@ -65,11 +76,20 @@ func update_perception(
 	p_items: Array[Dictionary],
 	all_bombers: Array[GOBomber],
 	p_bomb_power: int = 1,
-	p_can_place_bomb: bool = true
+	p_can_place_bomb: bool = true,
+	p_cur_tick: int = -1,
+	p_bomb_fuses: Array = []
 ) -> void:
+	if p_cur_tick >= 0:
+		current_tick = p_cur_tick
+	else:
+		current_tick += 1
 	collider.tile_grid = p_grid
 	collider.update_bombs(bombs)
-	threat_cells = AIBattleUtil.build_threat_set(bombs, blasts, p_grid)
+	var dmap: Dictionary = AIBattleUtil.build_danger_map(bombs, blasts, p_grid, current_tick, p_bomb_fuses)
+	threat_cells = dmap["threatened"] as Dictionary
+	fire_end_ticks = dmap["fire_end_tick"] as Dictionary
+	explode_ticks = dmap["explode_tick"] as Dictionary
 	field_items = p_items
 	bomb_power = maxi(p_bomb_power, 1)
 	can_place_bomb = p_can_place_bomb
@@ -106,10 +126,75 @@ func update_ai() -> void:
 		if cur_goal != AIGoal.GOAL_ESCAPE:
 			desired_dir = -1
 			want_place_bomb = false
+	if desired_dir >= 0 and would_move_enter_danger(desired_dir):
+		desired_dir = -1
 
 
 func is_cell_threatened(cell: Vector2i) -> bool:
 	return threat_cells.has(cell)
+
+
+func is_cell_in_active_fire(cell: Vector2i, at_tick: int = -1) -> bool:
+	var t: int = current_tick if at_tick < 0 else at_tick
+	return int(fire_end_ticks.get(cell, -1)) > t
+
+
+func is_cell_safe_to_traverse(cell: Vector2i, enter_tick: int, clear_tick: int, safety_margin: int = 8) -> bool:
+	if is_cell_in_active_fire(cell, enter_tick):
+		return false
+	if explode_ticks.has(cell) and int(explode_ticks[cell]) <= clear_tick + safety_margin:
+		return false
+	return true
+
+
+# @orig_method: 0x00798E02 CGridMan::IsRectInDanger
+func is_rect_threatened(rect: Rect2i, at_tick: int = -1, min_area: int = GOBomber.TRAP_OVERLAP_MIN_AREA, fire_only: bool = false) -> bool:
+	var t: int = current_tick if at_tick < 0 else at_tick
+	var x0: int = clampi(int(floor(float(rect.position.x) / float(TileGrid.TILE_SIZE))), 0, 64)
+	var x1: int = clampi(int(floor(float(rect.position.x + rect.size.x - 1) / float(TileGrid.TILE_SIZE))), 0, 64)
+	var y0: int = clampi(int(floor(float(rect.position.y) / float(TileGrid.TILE_SIZE))), 0, 64)
+	var y1: int = clampi(int(floor(float(rect.position.y + rect.size.y - 1) / float(TileGrid.TILE_SIZE))), 0, 64)
+	var danger_area: int = 0
+	for r in range(y0, y1 + 1):
+		for c in range(x0, x1 + 1):
+			var cell := Vector2i(c, r)
+			var is_fire: bool = is_cell_in_active_fire(cell, t)
+			var in_danger: bool = is_fire if fire_only else (is_fire or threat_cells.has(cell))
+			if not in_danger:
+				continue
+			var tile_r := Rect2i(c * TileGrid.TILE_SIZE, r * TileGrid.TILE_SIZE, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE)
+			var inter: Rect2i = rect.intersection(tile_r)
+			if inter.size.x > 0 and inter.size.y > 0:
+				danger_area += inter.size.x * inter.size.y
+	return danger_area >= min_area
+
+
+func is_bomber_in_danger(at_tick: int = -1) -> bool:
+	if bomber == null:
+		return false
+	return is_rect_threatened(bomber.get_tile_hitbox(), at_tick, GOBomber.TRAP_OVERLAP_MIN_AREA, false)
+
+
+# @orig_method: 0x0078FC94 CAIGoalThink::DangerMove / 0x0078B6AD CAIGoalEscape::DangerMove
+func would_move_enter_danger(dir: int) -> bool:
+	if bomber == null or dir < 0 or dir > 3:
+		return false
+	var cur_rect: Rect2i = bomber.get_tile_hitbox()
+	var spd: int = maxi(bomber.get_effective_speed(false), 1)
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
+	var next_rect := Rect2i(cur_rect.position.x + delta.x * spd, cur_rect.position.y + delta.y * spd, cur_rect.size.x, cur_rect.size.y)
+	if collider.tile_grid != null:
+		var max_w: int = collider.tile_grid.cols * TileGrid.TILE_SIZE - TileGrid.TILE_SIZE
+		var max_h: int = collider.tile_grid.rows * TileGrid.TILE_SIZE - TileGrid.TILE_SIZE
+		next_rect.position.x = clampi(next_rect.position.x, 0, maxi(max_w, 0))
+		next_rect.position.y = clampi(next_rect.position.y, 0, maxi(max_h, 0))
+	# Not currently in danger: forbid stepping into any threatened cell / active flame.
+	if not is_rect_threatened(cur_rect, current_tick, GOBomber.TRAP_OVERLAP_MIN_AREA, false):
+		return is_rect_threatened(next_rect, current_tick + 1, GOBomber.TRAP_OVERLAP_MIN_AREA, false)
+	# Currently in danger (escaping): forbid walking from a non-flame spot straight into an active flame.
+	if not is_rect_threatened(cur_rect, current_tick, GOBomber.TRAP_OVERLAP_MIN_AREA, true):
+		return is_rect_threatened(next_rect, current_tick + 1, GOBomber.TRAP_OVERLAP_MIN_AREA, true)
+	return false
 
 
 func find_path_bfs(target: Vector2i, avoid_threat: bool = true, max_nodes: int = 64) -> Array[Vector2i]:
@@ -121,13 +206,16 @@ func find_path_bfs(target: Vector2i, avoid_threat: bool = true, max_nodes: int =
 
 	var queue: Array[Vector2i] = [start]
 	var parent: Dictionary = {start: start}
+	var dists: Dictionary = {start: 0}
 	var visited_count: int = 0
+	var tpt: int = get_ticks_per_tile()
 
 	while not queue.is_empty() and visited_count < max_nodes:
 		var cur: Vector2i = queue.pop_front()
 		visited_count += 1
 		if cur == target:
 			return _reconstruct_path(parent, start, target)
+		var cur_d: int = int(dists[cur])
 		for d in range(4):
 			var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
 			var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
@@ -137,40 +225,83 @@ func find_path_bfs(target: Vector2i, avoid_threat: bool = true, max_nodes: int =
 				continue
 			if avoid_threat and threat_cells.has(nxt) and nxt != start:
 				continue
+			if not avoid_threat and nxt != start:
+				var enter_t: int = current_tick + cur_d * tpt + 1
+				var clear_t: int = current_tick + (cur_d + 2) * tpt
+				if not is_cell_safe_to_traverse(nxt, enter_t, clear_t, 6):
+					continue
 			parent[nxt] = cur
+			dists[nxt] = cur_d + 1
 			queue.append(nxt)
 	return []
 
 
-func find_nearest_safe_cell_from(start: Vector2i, extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_nodes: int = 80) -> Vector2i:
+func find_nearest_safe_cell_timed(
+	start: Vector2i,
+	extra_bomb_cell: Vector2i = Vector2i(-1, -1),
+	max_nodes: int = 80,
+	extra_fuse_ticks: int = 90
+) -> Dictionary:
 	if collider.tile_grid == null or not collider.tile_grid.is_in_bounds(start.x, start.y):
-		return Vector2i(-1, -1)
+		return {"cell": Vector2i(-1, -1), "steps": 999999}
 
-	var queue: Array[Vector2i] = [start]
-	var visited: Dictionary = {start: true}
-	var visited_count: int = 0
+	var tpt: int = get_ticks_per_tile()
+	var eff_extra_det: int = current_tick + maxi(extra_fuse_ticks, 1)
+	if extra_bomb_cell.x >= 0:
+		for c_ex in AIBattleUtil._collect_bomb_blast_cells(extra_bomb_cell, bomb_power, collider.tile_grid):
+			if explode_ticks.has(c_ex):
+				eff_extra_det = mini(eff_extra_det, int(explode_ticks[c_ex]))
 
-	while not queue.is_empty() and visited_count < max_nodes:
-		var cur: Vector2i = queue.pop_front()
-		visited_count += 1
-		var extra_hit: bool = (
-			extra_bomb_cell.x >= 0
-			and AIBattleUtil.is_in_blast_line(cur, extra_bomb_cell, bomb_power, collider.tile_grid)
-		)
-		if not threat_cells.has(cur) and not extra_hit:
-			return cur
-		for d in range(4):
-			var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-			var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
-			if visited.has(nxt):
-				continue
-			if nxt == extra_bomb_cell:
-				continue
-			if not collider.is_walkable(nxt.x, nxt.y, start):
-				continue
-			visited[nxt] = true
-			queue.append(nxt)
-	return Vector2i(-1, -1)
+	for strict_pass in [true, false]:
+		var queue: Array[Vector2i] = [start]
+		var dists: Dictionary = {start: 0}
+		var visited_count: int = 0
+		var best_cell := Vector2i(-1, -1)
+		var best_steps: int = 999999
+
+		while not queue.is_empty() and visited_count < max_nodes:
+			var cur: Vector2i = queue.pop_front()
+			visited_count += 1
+			var cur_d: int = int(dists[cur])
+			if cur_d > best_steps:
+				break
+			var extra_hit: bool = (
+				extra_bomb_cell.x >= 0
+				and AIBattleUtil.is_in_blast_line(cur, extra_bomb_cell, bomb_power, collider.tile_grid)
+			)
+			var enter_cur: int = current_tick + cur_d * tpt
+			if not threat_cells.has(cur) and not extra_hit and not is_cell_in_active_fire(cur, enter_cur):
+				best_cell = cur
+				best_steps = cur_d
+				break
+			for d in range(4):
+				var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
+				var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
+				if dists.has(nxt):
+					continue
+				if nxt == extra_bomb_cell:
+					continue
+				if not collider.is_walkable(nxt.x, nxt.y, start):
+					continue
+				var enter_t: int = current_tick + cur_d * tpt + 1
+				if is_cell_in_active_fire(nxt, enter_t):
+					continue
+				if strict_pass:
+					var clear_t: int = current_tick + (cur_d + 2) * tpt
+					if explode_ticks.has(nxt) and int(explode_ticks[nxt]) <= clear_t + 8:
+						continue
+					if extra_bomb_cell.x >= 0 and AIBattleUtil.is_in_blast_line(nxt, extra_bomb_cell, bomb_power, collider.tile_grid):
+						if eff_extra_det <= clear_t + 8:
+							continue
+				dists[nxt] = cur_d + 1
+				queue.append(nxt)
+		if best_cell.x >= 0:
+			return {"cell": best_cell, "steps": best_steps}
+	return {"cell": Vector2i(-1, -1), "steps": 999999}
+
+
+func find_nearest_safe_cell_from(start: Vector2i, extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_nodes: int = 80) -> Vector2i:
+	return find_nearest_safe_cell_timed(start, extra_bomb_cell, max_nodes)["cell"] as Vector2i
 
 
 func find_nearest_safe_cell(extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_nodes: int = 80) -> Vector2i:
@@ -179,7 +310,19 @@ func find_nearest_safe_cell(extra_bomb_cell: Vector2i = Vector2i(-1, -1), max_no
 
 func can_escape_from_bomb_here() -> bool:
 	var here: Vector2i = get_cell()
-	return find_nearest_safe_cell_from(here, here, 48).x >= 0
+	var eff_fuse: int = MatchController.DEFAULT_FUSE_TICKS
+	if collider.tile_grid != null:
+		for c_ex in AIBattleUtil._collect_bomb_blast_cells(here, bomb_power, collider.tile_grid):
+			if explode_ticks.has(c_ex):
+				eff_fuse = mini(eff_fuse, maxi(int(explode_ticks[c_ex]) - current_tick, 0))
+	if eff_fuse <= 16:
+		return false
+	var res: Dictionary = find_nearest_safe_cell_timed(here, here, 48, eff_fuse)
+	var dest: Vector2i = res["cell"] as Vector2i
+	if dest.x < 0:
+		return false
+	var travel_ticks: int = int(res["steps"]) * get_ticks_per_tile() + 10
+	return travel_ticks < eff_fuse
 
 
 func find_nearest_enemy() -> GOBomber:

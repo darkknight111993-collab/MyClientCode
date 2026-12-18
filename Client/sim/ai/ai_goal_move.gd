@@ -52,8 +52,9 @@ func process() -> int:
 		if b != null:
 			var dx_arr: int = anchor.x - b.pos_x
 			var dy_arr: int = anchor.y - b.pos_y
-			var tol: int = 4 if not avoid_threat else 8
-			if (absi(dx_arr) > tol or absi(dy_arr) > tol) and arrive_ticks < 8:
+			var tol: int = 2 if (not avoid_threat and owner_player.is_bomber_in_danger()) else (4 if not avoid_threat else 8)
+			var max_arr_ticks: int = 24 if not avoid_threat else 8
+			if (absi(dx_arr) > tol or absi(dy_arr) > tol) and arrive_ticks < max_arr_ticks:
 				arrive_ticks += 1
 				if absi(dx_arr) >= absi(dy_arr) and absi(dx_arr) > tol:
 					owner_player.desired_dir = GOBomberBase.DIR_RIGHT if dx_arr > 0 else GOBomberBase.DIR_LEFT
@@ -101,5 +102,8 @@ func process() -> int:
 			var dx: int = anchor.x - b.pos_x
 			if absi(dx) > 4:
 				next_dir = GOBomberBase.DIR_RIGHT if dx > 0 else GOBomberBase.DIR_LEFT
+	if avoid_threat and next_dir >= 0 and owner_player.would_move_enter_danger(next_dir):
+		status = STATUS_FAILED
+		return status
 	owner_player.desired_dir = next_dir
 	return status

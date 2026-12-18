@@ -31,7 +31,7 @@ const PORTRAIT_SLOT_POS: Array[Vector2] = [
 const PORTRAIT_NICK_OFFSET: Vector2 = Vector2(45.0, 17.0) # sub_7383B0 (ca_part1.c:669954)
 const PORTRAIT_LEVEL_OFFSET: Vector2 = Vector2(71.0, 0.0) # sub_7382DE -> sub_94336A (ca_part2.c:212217, 212229)
 const PORTRAIT_LEVEL_ICON_OFFSET: Vector2 = Vector2(76.0, 2.0) # sub_7382DE -> sub_94336A Etc/LevelIcons origin
-const PORTRAIT_BOMBER_POS: Vector2i = Vector2i(1, 48) # Centers upper body/head at 1:1 inside PortraitClip(1,1,42,30)
+const PORTRAIT_AVATAR_OFFSET: Vector2 = Vector2(1.0, 1.0) # Portrait/PortraitDie 1:1 anchor inside CPortraitWnd slot (CGameStage_spec.md GS-10)
 const QUICK_SLOT_COUNT: int = 6
 const QUICK_SLOT_STEP_X: float = 40.0                     # sub_7E979D this[557]=40 (ca_part1.c:828819)
 const ACTIVE_ITEM_BOX_POS: Vector2 = Vector2(648.0, 468.0) # sub_7E979D (ca_part1.c:828812)
@@ -374,23 +374,17 @@ func _build_hud() -> void:
 		holder.visible = false
 		_hud_layer.add_child(holder)
 
-		var clip_box := Control.new()
-		clip_box.name = "PortraitClip"
-		clip_box.position = Vector2(1.0, 1.0)
-		clip_box.size = Vector2(42.0, 30.0)
-		clip_box.clip_contents = true
-		clip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.add_child(clip_box)
-
 		var spr_static := Sprite2D.new()
 		spr_static.centered = false
 		spr_static.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		clip_box.add_child(spr_static)
+		spr_static.position = PORTRAIT_AVATAR_OFFSET
+		holder.add_child(spr_static)
 
 		var spr_adjust := Sprite2D.new()
 		spr_adjust.centered = false
 		spr_adjust.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		clip_box.add_child(spr_adjust)
+		spr_adjust.position = PORTRAIT_AVATAR_OFFSET
+		holder.add_child(spr_adjust)
 
 		var parts_static: Array[Sprite2D] = [spr_static]
 		var parts_adjust: Array[Sprite2D] = [spr_adjust]
@@ -398,27 +392,23 @@ func _build_hud() -> void:
 			var p_s := Sprite2D.new()
 			p_s.centered = false
 			p_s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			p_s.position = PORTRAIT_AVATAR_OFFSET
 			p_s.visible = false
-			clip_box.add_child(p_s)
+			holder.add_child(p_s)
 			parts_static.append(p_s)
 
 			var p_a := Sprite2D.new()
 			p_a.centered = false
 			p_a.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			p_a.position = PORTRAIT_AVATAR_OFFSET
 			p_a.visible = false
-			clip_box.add_child(p_a)
+			holder.add_child(p_a)
 			parts_adjust.append(p_a)
-
-		var p_bomber := GOBomber.new()
-		var p_bomber_view := GOBomberView.new()
-		p_bomber_view.portrait_mode = true
-		p_bomber_view.visible = false
-		clip_box.add_child(p_bomber_view)
 
 		var spr_heart := Sprite2D.new()
 		spr_heart.centered = false
 		spr_heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		spr_heart.position = Vector2(-1.0, -1.0) # sub_7383B0 @ (x-1, y-1)
+		spr_heart.position = Vector2(-1.0, -1.0) # sub_73849B @ (x-1, y-1)
 		spr_heart.visible = false
 		holder.add_child(spr_heart)
 
@@ -469,14 +459,10 @@ func _build_hud() -> void:
 
 		_portrait_slots.append({
 			"holder": holder,
-			"clip": clip_box,
 			"static": spr_static,
 			"adjust": spr_adjust,
 			"parts_static": parts_static,
 			"parts_adjust": parts_adjust,
-			"bomber_sim": p_bomber,
-			"bomber_view": p_bomber_view,
-			"bomber_sig": "",
 			"level_sprites": level_sprites,
 			"heart": spr_heart,
 			"hand": spr_hand,
@@ -1446,9 +1432,9 @@ func _sync_portrait_multipart(rec: Dictionary, b: GOBomber, state_name: String, 
 	var us_pos: int = base_tpl.rfind("_")
 	var tpl_prefix: String = base_tpl.substr(0, us_pos) if us_pos > 0 else base_tpl
 	var part_tags: Array[String] = ["A", "B", "C"]
-	var used_fullbody_fallback: bool = false
 
-	# Check whether any _A/_B/_C part provides requested portrait state (fallback to "Portrait" if dead PortraitDie absent)
+	# Check whether any _A/_B/_C part provides requested portrait state (fallback to "Portrait" if dead PortraitDie absent).
+	# Never fall back to zoomed full-body StopDown sprites.
 	var target_state: String = state_name
 	var found_portrait_tex: bool = false
 	for p_tag: String in part_tags:
@@ -1469,17 +1455,19 @@ func _sync_portrait_multipart(rec: Dictionary, b: GOBomber, state_name: String, 
 			if ps_d2.get("texture", null) != null or pa_d2.get("texture", null) != null:
 				found_portrait_tex = true
 				break
-	if not found_portrait_tex:
-		used_fullbody_fallback = true
 
-	var portrait_anchor: Vector2 = Vector2(0.0, 39.0) if used_fullbody_fallback else Vector2.ZERO
+	if not found_portrait_tex:
+		for ps: Sprite2D in parts_s:
+			if ps != null:
+				ps.visible = false
+		for pa: Sprite2D in parts_a:
+			if pa != null:
+				pa.visible = false
+		return false
+
 	for idx in range(part_tags.size()):
 		var part_tpl: String = "%s_%s" % [tpl_prefix, part_tags[idx]]
-		var p_vis: Dictionary = {}
-		if used_fullbody_fallback:
-			p_vis = catalog.get_character_layer_visuals(part_tpl, GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN, 0)
-		else:
-			p_vis = catalog.get_character_layer_visuals(part_tpl, 0, 0, target_state, 0)
+		var p_vis: Dictionary = catalog.get_character_layer_visuals(part_tpl, 0, 0, target_state, 0)
 		var s_dict: Dictionary = p_vis.get("static", {}) as Dictionary
 		var a_dict: Dictionary = p_vis.get("adjust", {}) as Dictionary
 		var stex: Texture2D = s_dict.get("texture", null) as Texture2D
@@ -1491,7 +1479,7 @@ func _sync_portrait_multipart(rec: Dictionary, b: GOBomber, state_name: String, 
 			if stex != null:
 				spr_s.texture = stex
 				spr_s.offset = s_dict.get("offset", Vector2.ZERO) as Vector2
-				spr_s.position = portrait_anchor
+				spr_s.position = PORTRAIT_AVATAR_OFFSET
 				spr_s.scale = Vector2.ONE
 				spr_s.modulate = Color.WHITE
 				spr_s.material = null
@@ -1503,7 +1491,7 @@ func _sync_portrait_multipart(rec: Dictionary, b: GOBomber, state_name: String, 
 			if atex != null:
 				spr_a.texture = atex
 				spr_a.offset = a_dict.get("offset", Vector2.ZERO) as Vector2
-				spr_a.position = portrait_anchor
+				spr_a.position = PORTRAIT_AVATAR_OFFSET
 				spr_a.scale = Vector2.ONE
 				spr_a.modulate = Color.WHITE
 				spr_a.material = team_mat
@@ -1521,7 +1509,6 @@ func _sync_portraits_hud() -> void:
 		var nick: Label = rec["nick"] as Label
 		var level_lbl: Label = rec["level"] as Label
 		var lvl_sprites: Array = rec.get("level_sprites", []) as Array
-		var p_bomber_view: GOBomberView = rec.get("bomber_view", null) as GOBomberView
 		if pi >= match_ctrl.bombers.size():
 			holder.visible = false
 			nick.visible = false
@@ -1529,8 +1516,6 @@ func _sync_portraits_hud() -> void:
 			for lspr_v in lvl_sprites:
 				if lspr_v is Sprite2D:
 					(lspr_v as Sprite2D).visible = false
-			if p_bomber_view != null:
-				p_bomber_view.visible = false
 			continue
 
 		var b: GOBomber = match_ctrl.bombers[pi]
@@ -1571,46 +1556,21 @@ func _sync_portraits_hud() -> void:
 			level_lbl.text = str(slot_lv)
 			level_lbl.visible = (slot_lv > 0)
 
+		var spr_heart: Sprite2D = rec["heart"] as Sprite2D
 		var spr_hand: Sprite2D = rec["hand"] as Sprite2D
 		var spr_dead: Sprite2D = rec["dead"] as Sprite2D
 		var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(b.team_color)
 
-		var used_composite_view: bool = false
-		if not b.is_dead and catalog != null and p_bomber_view != null:
-			var p_bomber: GOBomber = rec.get("bomber_sim", null) as GOBomber
-			if p_bomber != null:
-				var sig: String = "%d:%d:%s" % [b.char_id, b.team_color, var_to_str(b.cosmetic_loadout)]
-				if str(rec.get("bomber_sig", "")) != sig:
-					rec["bomber_sig"] = sig
-					p_bomber.set_char_id_and_avatar(b.char_id, b.team_color)
-					p_bomber.apply_cosmetic_loadout(b.cosmetic_loadout)
-					catalog.bind_game_object(p_bomber, CharacterCatalog.get_template_name(b.char_id))
-					p_bomber_view.bind_bomber(p_bomber, catalog)
-				p_bomber.set_valid(true)
-				p_bomber.is_dead = false
-				p_bomber.is_trapped = false
-				p_bomber.is_mounted_ship = false
-				p_bomber.set_pos(PORTRAIT_BOMBER_POS.x, PORTRAIT_BOMBER_POS.y)
-				p_bomber.sync_last_update_pos()
-				p_bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN)
-				p_bomber.anim_tick = 0
-				p_bomber_view.sync_from_sim(0)
-				p_bomber_view.z_index = 0
-				used_composite_view = p_bomber_view.has_visible_avatar_sprite()
-				p_bomber_view.visible = used_composite_view
+		var p_state: String = "PortraitDie" if b.is_dead else "Portrait"
+		_sync_portrait_multipart(rec, b, p_state, team_mat)
 
-		if used_composite_view:
-			for ps: Sprite2D in (rec.get("parts_static", []) as Array):
-				if ps != null:
-					ps.visible = false
-			for pa: Sprite2D in (rec.get("parts_adjust", []) as Array):
-				if pa != null:
-					pa.visible = false
+		var slot_lives: int = int(match_ctrl.bomber_stats[pi].get("lives", 1)) if pi < match_ctrl.bomber_stats.size() else 1
+		if _portrait_heart_res != null and _portrait_heart_res.is_valid() and not b.is_dead and slot_lives > 1:
+			spr_heart.texture = _portrait_heart_res.get_frame_texture(0)
+			spr_heart.offset = _portrait_heart_res.get_frame_offset(0)
+			spr_heart.visible = true
 		else:
-			if p_bomber_view != null:
-				p_bomber_view.visible = false
-			var p_state: String = "PortraitDie" if b.is_dead else "Portrait"
-			_sync_portrait_multipart(rec, b, p_state, team_mat)
+			spr_heart.visible = false
 
 		if _portrait_hand_res != null and _portrait_hand_res.is_valid() and b.is_trapped and not b.is_dead:
 			var hf: int = int(match_ctrl.sim_tick_index / 4) % maxi(_portrait_hand_res.get_frame_count(), 1)
@@ -1620,7 +1580,14 @@ func _sync_portraits_hud() -> void:
 		else:
 			spr_hand.visible = false
 
-		if _portrait_dead_res != null and _portrait_dead_res.is_valid() and b.is_dead:
+		# sub_7386C0 (ca_part1.c:670105) is ONLY invoked by CConfusedFightGameStrategy (ca_part1.c:825953)
+		var show_confused_skull: bool = (
+			match_ctrl.game_mode == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
+			and _portrait_dead_res != null
+			and _portrait_dead_res.is_valid()
+			and b.is_dead
+		)
+		if show_confused_skull:
 			spr_dead.texture = _portrait_dead_res.get_frame_texture(0)
 			spr_dead.offset = _portrait_dead_res.get_frame_offset(0)
 			spr_dead.visible = true

@@ -42,7 +42,7 @@ func process() -> int:
 	activate_if_inactive()
 	if status != STATUS_ACTIVE or owner_player == null:
 		return status
-	if owner_player.is_cell_threatened(owner_player.get_cell()):
+	if owner_player.is_bomber_in_danger():
 		status = STATUS_FAILED
 		return status
 	push_ticks += 1

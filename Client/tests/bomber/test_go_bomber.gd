@@ -209,7 +209,48 @@ func _test_trap_overlap_pickup_snapshot_and_slow_sfx() -> void:
 	a.is_popped = true
 	_expect_eq(a.capture_state_snapshot().get("trap_protected", false), true, "snapshot.trap_protected_true_when_popped")
 	a.set_pos(80, 119)
+	_expect_eq(a.get_tile_hitbox(), Rect2i(80, 80, 40, 40), "hitbox.sub_594B68_40x40")
 	_expect_eq(a.get_body_hitbox(), Rect2i(84, 104, 32, 15), "hitbox.sub_594B2D_32x15")
+	_expect_eq(a.get_core_hitbox(false), Rect2i(90, 90, 20, 20), "hitbox.sub_5A0083_core_20x20")
+	_expect_eq(a.get_core_hitbox(true), Rect2i(90, 75, 20, 35), "hitbox.sub_5A02DF_pickup_20x35")
+
+	# Swept trap overlap (sub_716B75): trapped enemy moved fast across tiles still triggers rescue/pop on swept span
+	var swept_enemy := GOBomber.new()
+	swept_enemy.set_valid(true)
+	swept_enemy.team_color = GameplayEnums.ETeamColor.TEAM_BLUE
+	swept_enemy.is_trapped = true
+	swept_enemy.set_pos(60, 119)
+	swept_enemy.sync_last_update_pos()
+	swept_enemy.set_pos(120, 119) # current pos alone doesn't reach area>=400, but swept rect [60..160] overlaps [80..120] completely
+	_expect_eq(a.check_trap_overlap(swept_enemy), 2, "trap.sub_716B75_swept_overlap_400")
+
+	# Blast >= 400 px2 area threshold (40x32 flame rect at row*40 - 4) vs item pickup core_hitbox(true)
+	var hb_ctx := AppContext.new()
+	var hb_router := StageRouter.new(hb_ctx)
+	var hb_rows: Array = []
+	for _r in range(5):
+		var rrow: Array = []
+		for _c in range(5):
+			rrow.append({"ground": 0, "object": -1})
+		hb_rows.append(rrow)
+	var hb_mc: MatchController = hb_router.start_quick_match({"cols": 5, "rows": 5, "spawns": [[1, 1], [3, 3]], "grid": hb_rows, "items": [], "item_drop_rate": 0}, {}, "HitboxTest", 1, 100, 1)
+	var tb: GOBomber = hb_mc.bombers[0]
+	# Flame at (2, 1) -> rect (80, 36, 40, 32). Bomber at x=52, y=79 -> tile_hitbox (52, 40, 40, 40): inter width = 12, height = 28 -> area = 336 < 400
+	tb.set_pos(52, 79)
+	tb.sync_last_update_pos()
+	hb_mc._apply_blast_to_bombers(2, 1)
+	_expect_eq(tb.is_trapped, false, "blast.area_336_no_trap")
+	# Bomber at x=55, y=79 -> tile_hitbox (55, 40, 40, 40): inter width = 15, height = 28 -> area = 420 >= 400 -> trapped
+	tb.set_pos(55, 79)
+	tb.sync_last_update_pos()
+	hb_mc._apply_blast_to_bombers(2, 1)
+	_expect_eq(tb.is_trapped, true, "blast.area_420_traps")
+	tb.trap_bubble_state = -1
+	# Item at (2, 1) -> rect (80, 40, 40, 40). Bomber at x=52 -> core_hitbox(true) x=[62..82] intersects [80..120] -> picks up item
+	tb.set_pos(52, 79)
+	hb_mc.field_items.append({"col": 2, "row": 1, "item_code": AssetEnums.EItemCode.ITEM_FIRE})
+	hb_mc._check_item_pickup_for_bomber(0)
+	_expect_eq(hb_mc.field_items.is_empty(), true, "pickup.core_hitbox_true_collects_item")
 
 	# Slow-tile SFX: 49 on enter, 48 on exit
 	a.is_popped = false

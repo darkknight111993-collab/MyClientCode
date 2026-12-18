@@ -40,29 +40,106 @@ static func is_in_blast_line(cell: Vector2i, bomb_cell: Vector2i, power: int, gr
 	return true
 
 
-static func build_threat_set(bombs: Array[GOBomb], blasts: Array[Dictionary], grid: TileGrid) -> Dictionary:
+static func _collect_bomb_blast_cells(bc: Vector2i, reach: int, grid: TileGrid) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = [bc]
+	for d in range(4):
+		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
+		for s in range(1, reach + 1):
+			var nc: int = bc.x + delta.x * s
+			var nr: int = bc.y + delta.y * s
+			if grid != null and not grid.is_in_bounds(nc, nr):
+				break
+			if grid != null and grid.is_static_blocked(nc, nr):
+				break
+			cells.append(Vector2i(nc, nr))
+			if grid != null and grid.is_box_blocked(nc, nr):
+				break
+	return cells
+
+
+# @orig_method: 0x0079A241 CGridMan::SimDangerMap / 0x00793DC7 sub_793DC7
+static func build_danger_map(
+	bombs: Array[GOBomb],
+	blasts: Array[Dictionary],
+	grid: TileGrid,
+	cur_tick: int = 0,
+	bomb_fuses: Array = []
+) -> Dictionary:
 	var threatened: Dictionary = {}
+	var fire_end_tick: Dictionary = {}
+	var explode_tick: Dictionary = {}
+	var bomb_cells: Dictionary = {}
+
 	for bl: Dictionary in blasts:
-		threatened[Vector2i(int(bl.get("col", -1)), int(bl.get("row", -1)))] = true
-	for bomb: GOBomb in bombs:
-		if not bomb.is_valid:
+		var bc := Vector2i(int(bl.get("col", -1)), int(bl.get("row", -1)))
+		if bc.x < 0 or bc.y < 0:
 			continue
-		var bc: Vector2i = Vector2i(bomb.grid_col, bomb.grid_row)
 		threatened[bc] = true
-		var reach: int = maxi(bomb.power, 1)
-		for d in range(4):
-			var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-			for s in range(1, reach + 1):
-				var nc: int = bc.x + delta.x * s
-				var nr: int = bc.y + delta.y * s
-				if grid != null and not grid.is_in_bounds(nc, nr):
-					break
-				if grid != null and grid.is_static_blocked(nc, nr):
-					break
-				threatened[Vector2i(nc, nr)] = true
-				if grid != null and grid.is_box_blocked(nc, nr):
-					break
-	return threatened
+		var end_t: int = cur_tick + maxi(int(bl.get("ttl", 1)), 1)
+		if not fire_end_tick.has(bc) or end_t > int(fire_end_tick[bc]):
+			fire_end_tick[bc] = end_t
+
+	var entries: Array[Dictionary] = []
+	for i in range(bombs.size()):
+		var bomb: GOBomb = bombs[i]
+		if bomb == null or not bomb.is_valid:
+			continue
+		var bc := Vector2i(bomb.grid_col, bomb.grid_row)
+		bomb_cells[bc] = true
+		var fuse_rem: int = int(bomb_fuses[i]) if i < bomb_fuses.size() else 90
+		if bomb.detonation_pending:
+			fuse_rem = 0
+		var det_t: int = cur_tick + maxi(fuse_rem, 0)
+		if fire_end_tick.has(bc):
+			det_t = cur_tick
+		var is_moving_bomb: bool = (
+			bomb.slide_state != GOBomb.SLIDE_IDLE
+			and bomb.slide_state != GOBomb.SLIDE_LANDED
+		)
+		var ray_cells: Array[Vector2i] = [bc] if is_moving_bomb else _collect_bomb_blast_cells(bc, maxi(bomb.power, 1), grid)
+		entries.append({
+			"cell": bc,
+			"explode_tick": det_t,
+			"cells": ray_cells,
+		})
+
+	# Fixed-point chain reaction propagation: if bomb B lies in bomb A's blast ray, B detonates no later than A.
+	var changed: bool = true
+	var guard: int = 0
+	while changed and guard < entries.size() + 2:
+		changed = false
+		guard += 1
+		for a_idx in range(entries.size()):
+			var ea: Dictionary = entries[a_idx]
+			var ta: int = int(ea["explode_tick"])
+			var ca: Array = ea["cells"] as Array
+			for b_idx in range(entries.size()):
+				if a_idx == b_idx:
+					continue
+				var eb: Dictionary = entries[b_idx]
+				var tb: int = int(eb["explode_tick"])
+				if ta < tb and ca.has(eb["cell"]):
+					eb["explode_tick"] = ta
+					changed = true
+
+	for e: Dictionary in entries:
+		var det_t: int = int(e["explode_tick"])
+		for c_v in (e["cells"] as Array):
+			var c: Vector2i = c_v as Vector2i
+			threatened[c] = true
+			if not explode_tick.has(c) or det_t < int(explode_tick[c]):
+				explode_tick[c] = det_t
+
+	return {
+		"threatened": threatened,
+		"fire_end_tick": fire_end_tick,
+		"explode_tick": explode_tick,
+		"bomb_cells": bomb_cells,
+	}
+
+
+static func build_threat_set(bombs: Array[GOBomb], blasts: Array[Dictionary], grid: TileGrid) -> Dictionary:
+	return build_danger_map(bombs, blasts, grid, 0, [])["threatened"] as Dictionary
 
 
 # ==============================================================================

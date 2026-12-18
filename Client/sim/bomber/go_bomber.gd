@@ -339,6 +339,14 @@ func get_body_hitbox() -> Rect2i:
 	return Rect2i(pos_x + 4, pos_y - 15, 32, 15)
 
 
+# @orig_method: 0x005A0083 CGOBomber::GetCoreHitbox / 0x005A02DF sub_5A02DF
+func get_core_hitbox(pickup_mode: bool = false, is_tiny: bool = false) -> Rect2i:
+	var base := Rect2i(pos_x + 17, pos_y - 22, 6, 6) if is_tiny else Rect2i(pos_x + 10, pos_y - 29, 20, 20)
+	if pickup_mode:
+		return Rect2i(base.position.x, base.position.y - 15, base.size.x, base.size.y + 15)
+	return base
+
+
 # @orig_method: 0x0059979F CGOBomber::IsReverseControlCurse
 func is_reverse_control_curse() -> bool:
 	return int(buff_timers.get("reverse_curse", 0)) > 0 or int(buff_timers.get("devil", 0)) > 0
@@ -875,7 +883,15 @@ func check_trap_overlap(other: GOBomber) -> int:
 		return 0
 	if other.trap_bubble_state < 0 or other.is_dead or other.is_popped:
 		return 0
-	var inter: Rect2i = get_tile_hitbox().intersection(other.get_tile_hitbox())
+	var has_prev: bool = other.last_update_y > 0 and other.last_update_x != GameObject.INTERP_SNAP_SENTINEL
+	var prev_x: int = other.last_update_x if has_prev else other.pos_x
+	var prev_y: int = other.last_update_y if has_prev else other.pos_y
+	var min_x: int = mini(other.pos_x, prev_x)
+	var max_x: int = maxi(other.pos_x, prev_x) + TILE_SIZE
+	var min_y: int = mini(other.pos_y, prev_y) - TILE_BOTTOM_OFFSET
+	var max_y: int = maxi(other.pos_y, prev_y) + 1
+	var swept_rect := Rect2i(min_x, min_y, max_x - min_x, max_y - min_y)
+	var inter: Rect2i = get_tile_hitbox().intersection(swept_rect)
 	var area: int = inter.size.x * inter.size.y if (inter.size.x > 0 and inter.size.y > 0) else 0
 	if area < TRAP_OVERLAP_MIN_AREA:
 		return 0
