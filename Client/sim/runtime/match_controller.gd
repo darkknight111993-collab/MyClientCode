@@ -270,7 +270,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	bomber_stats.clear()
 	item_belts.clear()
 	ai_players.clear()
-	ai_battle_component.init_battle(clampi(ctx.ai_battle_tier, 1, 5), 2)
+	ai_battle_component.init_battle(clampi(ctx.ai_battle_tier, 1, 5), clampi(ctx.ai_battle_season, 1, 3) if ctx != null else 2)
 	monster_component.init_stage(1)
 	monster_component.enabled = false
 	mon_s2_component = MonSeason2Component.new()

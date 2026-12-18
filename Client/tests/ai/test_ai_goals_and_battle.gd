@@ -297,5 +297,27 @@ func run() -> Array[String]:
 		failures
 	)
 
+	# 12. Default AppContext AI Battle spawn regression (1P + 1 Red AI ally + 2 Blue AI enemies = 4 bombers, 3 active AI players).
+	var def_ctx := AppContext.new()
+	var def_router := StageRouter.new(def_ctx)
+	def_ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_AI_BATTLE
+	var mc_def: MatchController = def_router.start_match_from_context(mc_map, {1: "Tile00_Static/Pillar", 2: "Tile00_Box/Crate"}, 0, 88)
+	_check(
+		def_ctx.ai_battle_season == AIBattleUtil.SEASON_GIRL_IDOL
+		and mc_def.bombers.size() == 4
+		and mc_def.ai_players.size() == 3,
+		"Default AI Battle spawns P1 + ally AI + 2 enemy AIs (4 bombers, 3 AI players) without crashing on ai_battle_season",
+		failures
+	)
+	for ai_slot_i: int in range(1, mc_def.bombers.size()):
+		var ai_b: GOBomber = mc_def.bombers[ai_slot_i]
+		_check(
+			ai_b is GOAIBomber and (ai_b as GOAIBomber).ai_controller != null,
+			"Default AI Battle slot %d spawns GOAIBomber with bound ai_controller" % ai_slot_i,
+			failures
+		)
+	mc_def.step_tick()
+
 	return failures
+
 

@@ -73,6 +73,7 @@ var room_slot_teams: Array[int] = [
 ]
 var pve_difficulty: int = 1 # 1=Easy, 2=Normal, 3=Hard
 var ai_battle_tier: int = 2 # 1..5
+var ai_battle_season: int = AIBattleUtil.SEASON_GIRL_IDOL # 0..3 (Season 2 Girl Idols default)
 var ai_ally_count: int = 1 # 0..3 ally bots on Red team in AI Battle
 var ai_enemy_count: int = 2 # 1..4 enemy bots on Blue team in AI Battle
 var ai_enemy_slot_enabled: Array[bool] = [true, true, false, false] # per-slot AI opponent flags for Prepare slots 4..7
