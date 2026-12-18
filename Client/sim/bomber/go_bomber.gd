@@ -1108,6 +1108,8 @@ func _tick_buff_timers() -> void:
 						play_action_state(STATE_GHOST_DISAPPEAR, 8)
 				elif k == "superstar":
 					emitted_events.append({"type": "superstar_power_down"})
+				elif k == "superman":
+					emitted_events.append({"type": "superman_end"})
 	if black_devil_ticks > 0:
 		black_devil_ticks = s32(black_devil_ticks - 1)
 

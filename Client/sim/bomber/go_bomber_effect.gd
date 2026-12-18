@@ -4,7 +4,14 @@ class_name GOBomberEffect
 extends GameObject
 
 var effect_template: String = ""
-var owner: GameObject = null
+var _owner_ref: WeakRef = null
+var owner: GameObject:
+	get:
+		if _owner_ref == null:
+			return null
+		return _owner_ref.get_ref() as GameObject
+	set(v):
+		_owner_ref = weakref(v) if v != null else null
 var persist_on_end: bool = false
 
 

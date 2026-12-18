@@ -980,7 +980,7 @@ func _rebuild_scene_nodes() -> void:
 				var o_node: Node2D = _create_tile_visual(oid, c, r)
 				if ttype == MapEnums.ETileType.TILE_PASSABLE:
 					var pt_layer: GOTilePassable = match_ctrl.passable_tiles.get(cp, null) as GOTilePassable
-					if pt_layer != null and pt_layer.has_opaque_cover:
+					if pt_layer != null and (pt_layer.has_opaque_cover or not pt_layer.draw_under_entities):
 						o_node.z_index = r * TILE_PX + 39
 						_overlay_layer.add_child(o_node)
 					else:

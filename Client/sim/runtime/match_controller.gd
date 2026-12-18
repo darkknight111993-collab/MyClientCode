@@ -214,10 +214,14 @@ var hole_group_cells: Dictionary = {} # ground_name -> Array[Vector2i]
 var teleport_links: Dictionary = {} # Vector2i -> Vector2i
 var _active_blast_hole_visited: Dictionary = {}
 
+const RANDOM_ITEM_TABLE_SIZE: int = 32768 # 0x8000 slots (sub_8C287F / sub_89B521)
+const ZOMBIE_ROLLER_PLAYER_SCALE: Array[int] = [13, 25, 38, 50, 63, 75, 88, 100] # sub_8C23C1
+
 var map_name: String = ""
 var map_bgm_path: String = ""
-var item_drop_rate: int = 35
+var item_drop_rate: int = 100
 var weighted_drops: Array[Dictionary] = []
+var weighted_drops_total: int = 0
 var cell_item_map: Dictionary = {}
 var rng_state: int = 1337
 var sim_tick_index: int = 0
@@ -245,10 +249,70 @@ func _next_rand(modulus: int) -> int:
 	if modulus <= 1:
 		return 0
 	rng_state = (rng_state * 1103515245 + 12345) & 0x7FFFFFFF
+	var hi15: int = (rng_state >> 16) & 0x7FFF
+	if modulus <= RANDOM_ITEM_TABLE_SIZE:
+		return hi15 % modulus
 	return rng_state % modulus
 
 
+func _clear_callback_cycles() -> void:
+	if game_stage != null:
+		game_stage.set_match_end_callback(Callable())
+		game_stage.set_sub_tick_callback(Callable())
+	for b: GOBomber in bombers:
+		if b != null:
+			b.set_bomb_blocked_callback(Callable())
+			b.set_tile_passable_callback(Callable())
+			b.set_tile_move_check_callback(Callable())
+	for cb: GOCloneBomber in clone_bombers:
+		if cb != null:
+			cb.set_bomb_blocked_callback(Callable())
+			cb.set_tile_move_check_callback(Callable())
+	for bomb: GOBomb in bombs:
+		if bomb != null:
+			bomb.set_cell_callbacks(Callable(), Callable())
+	for mb_v in movable_boxes.values():
+		if mb_v is GOTileMoveAbleBox:
+			(mb_v as GOTileMoveAbleBox).set_passable_lookup(Callable())
+	for bb: GOTileBox in breaking_boxes:
+		if bb is GOTileMoveAbleBox:
+			(bb as GOTileMoveAbleBox).set_passable_lookup(Callable())
+	for pt_v in passable_tiles.values():
+		if pt_v is GOTilePassable:
+			(pt_v as GOTilePassable).set_overlap_check_callback(Callable())
+
+
+func dispose() -> void:
+	_clear_callback_cycles()
+	bombers.clear()
+	clone_bombers.clear()
+	bombs.clear()
+	ai_players.clear()
+	movable_boxes.clear()
+	fixed_boxes.clear()
+	breaking_boxes.clear()
+	passable_tiles.clear()
+	ground_tiles.clear()
+	static_tiles.clear()
+	decorator_tiles.clear()
+	lucci_tiles.clear()
+	flames.clear()
+	bomb_explosion_effects.clear()
+	bubbles.clear()
+	active_effects.clear()
+	id_tags.clear()
+	field_item_objs.clear()
+	item_belts.clear()
+	moving_lucci_effects.clear()
+	item_effects.clear()
+	avatar_decos_by_slot.clear()
+	game_stage = null
+	tile_grid = null
+	ctx = null
+
+
 func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: String = "", bot_count: int = 1, p_seed: int = 1337) -> void:
+	_clear_callback_cycles()
 	map_name = p_map_name if not p_map_name.is_empty() else ctx.selected_map_name
 	map_bgm_path = str(map_data.get("bgm", ""))
 	rng_state = p_seed
@@ -333,6 +397,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	teleport_links.clear()
 	_active_blast_hole_visited.clear()
 	weighted_drops.clear()
+	weighted_drops_total = 0
 	cell_item_map.clear()
 
 	var tile_info_by_id: Dictionary = ctx.build_tile_info_by_id(id_to_name)
@@ -342,39 +407,69 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	ctx.grid_man.tile_size_px = TileGrid.TILE_SIZE
 	_init_special_tiles_from_grid(map_data)
 
-	item_drop_rate = clampi(int(map_data.get("item_drop_rate", 40)), 0, 100)
+	# Exact CItemMan::Init (sub_89D56E + sub_8C23C1 + sub_8C20A1 + sub_8C287F):
+	# RandomItemArray has 32768 (0x8000) slots initialized to empty (-1).
+	# For each item i in ItemAttr:
+	#   effective_weight = int(ItemAttr[i].values[0] * item_drop_rate / 100)
+	#   if map.items overrides item i (including weight == 0 to disable), effective_weight = override
+	# Remaining slots up to 32768 produce no item drop.
+	ActiveItemMan.ensure_item_attr_loaded()
+	item_drop_rate = maxi(int(map_data.get("item_drop_rate", 100)), 0)
+	var map_overrides: Dictionary = {} # code -> {weight: int, name: String}
 	var raw_items: Variant = map_data.get("items", [])
 	if raw_items is Array:
 		for raw_it in (raw_items as Array):
 			if raw_it is Dictionary:
 				var it: Dictionary = raw_it as Dictionary
-				var code: int = _item_name_to_code(str(it.get("name", "")))
+				var raw_item_name: String = str(it.get("name", "")).strip_edges()
+				var code: int = _item_name_to_code(raw_item_name)
 				if code >= 0:
-					weighted_drops.append({
-						"code": code,
-						"name": str(it.get("name", "")),
-						"weight": maxi(int(it.get("weight", 100)), 1),
-					})
-	if weighted_drops.is_empty():
-		weighted_drops = [
-			{"code": AssetEnums.EItemCode.ITEM_BOMB, "name": "Item/Bomb", "weight": 300},
-			{"code": AssetEnums.EItemCode.ITEM_FIRE, "name": "Item/Fire", "weight": 300},
-			{"code": AssetEnums.EItemCode.ITEM_ROLLER, "name": "Item/Roller", "weight": 210},
-			{"code": AssetEnums.EItemCode.ITEM_SHOE, "name": "Item/Shoe", "weight": 95},
-			{"code": AssetEnums.EItemCode.ITEM_PUNCH, "name": "Item/Punch", "weight": 85},
-			{"code": AssetEnums.EItemCode.ITEM_MAX_POWER, "name": "Item/MaxPower", "weight": 55},
-			{"code": AssetEnums.EItemCode.ITEM_RED_DEVIL, "name": "Item/RedDevil", "weight": 40},
-			{"code": AssetEnums.EItemCode.ITEM_GREEN_DEVIL, "name": "Item/GreenDevil", "weight": 35},
-			{"code": AssetEnums.EItemCode.ITEM_BLACK_DEVIL, "name": "Item/BlackDevil", "weight": 35},
-			{"code": AssetEnums.EItemCode.ITEM_HOLLOW, "name": "Item/Hollow", "weight": 35},
-			{"code": AssetEnums.EItemCode.ITEM_NIDDLE, "name": "Item/Niddle", "weight": 80},
-			{"code": AssetEnums.EItemCode.ITEM_SHIELD, "name": "Item/Shield", "weight": 65},
-			{"code": AssetEnums.EItemCode.ITEM_SPRING, "name": "Item/Spring", "weight": 55},
-			{"code": AssetEnums.EItemCode.ITEM_DART, "name": "Item/Dart", "weight": 55},
-			{"code": AssetEnums.EItemCode.ITEM_BOND, "name": "Item/Bond", "weight": 50},
-			{"code": AssetEnums.EItemCode.ITEM_RADIO_BOMB, "name": "Item/RadioBomb", "weight": 45},
-			{"code": AssetEnums.EItemCode.ITEM_ITEM_WILD_GINSENG, "name": "Item/ItemWildGinseng", "weight": 40},
-		]
+					map_overrides[code] = {
+						"weight": maxi(int(it.get("weight", 0)), 0),
+						"name": raw_item_name,
+					}
+
+	# sub_8C23C1 (ca_part2.c:100864-100906): Zombie maps scale overridden Roller (code 2) weight by player count.
+	var is_zombie_map: bool = (ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_ZOMBIE) or map_name.to_lower().begins_with("zombie")
+	if is_zombie_map and map_overrides.has(AssetEnums.EItemCode.ITEM_ROLLER):
+		var roller_ov: Dictionary = map_overrides[AssetEnums.EItemCode.ITEM_ROLLER] as Dictionary
+		var roller_w: int = int(roller_ov.get("weight", 0))
+		if roller_w > 0:
+			var pcount: int = clampi(1 + clampi(bot_count, 0, 7), 1, 8)
+			roller_ov["weight"] = int((roller_w * ZOMBIE_ROLLER_PLAYER_SCALE[pcount - 1]) / 100)
+			map_overrides[AssetEnums.EItemCode.ITEM_ROLLER] = roller_ov
+
+	var base_weights: Dictionary = ActiveItemMan.get_base_drop_weights()
+	var candidate_codes_map: Dictionary = {}
+	for bk in base_weights.keys():
+		candidate_codes_map[int(bk)] = true
+	for ok in map_overrides.keys():
+		candidate_codes_map[int(ok)] = true
+	var candidate_codes: Array = candidate_codes_map.keys()
+	candidate_codes.sort()
+
+	for code_v in candidate_codes:
+		var code: int = int(code_v)
+		var base_w: int = int(base_weights.get(code, 0))
+		var eff_w: int = int((base_w * item_drop_rate) / 100)
+		var raw_nm: String = ""
+		if map_overrides.has(code):
+			var ov: Dictionary = map_overrides[code] as Dictionary
+			eff_w = int(ov.get("weight", 0))
+			raw_nm = str(ov.get("name", ""))
+		if eff_w <= 0:
+			continue
+		if weighted_drops_total >= RANDOM_ITEM_TABLE_SIZE:
+			break
+		if weighted_drops_total + eff_w > RANDOM_ITEM_TABLE_SIZE:
+			eff_w = RANDOM_ITEM_TABLE_SIZE - weighted_drops_total
+		var tpl_name: String = _resolve_item_template_name(code, raw_nm)
+		weighted_drops.append({
+			"code": code,
+			"name": tpl_name,
+			"weight": eff_w,
+		})
+		weighted_drops_total += eff_w
 
 	var raw_cell_items: Variant = map_data.get("cell_items", [])
 	if raw_cell_items is Array:
@@ -383,11 +478,12 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 				var ci: Dictionary = raw_ci as Dictionary
 				var cx: int = int(ci.get("x", -1))
 				var cy: int = int(ci.get("y", -1))
-				var code: int = _item_name_to_code(str(ci.get("name", "")))
+				var ci_raw_name: String = str(ci.get("name", "")).strip_edges()
+				var code: int = _item_name_to_code(ci_raw_name)
 				if cx >= 0 and cy >= 0 and code >= 0:
 					cell_item_map[Vector2i(cx, cy)] = {
 						"code": code,
-						"name": str(ci.get("name", "")),
+						"name": _resolve_item_template_name(code, ci_raw_name),
 						"chance": clampi(int(ci.get("chance", 100)), 0, 100),
 					}
 
@@ -551,7 +647,6 @@ func _spawn_bombers(bot_count: int) -> void:
 		b.move_dir = GOBomberBase.DIR_DOWN
 		var intro_ticks: int = 75 if AIBattleUtil.is_special_entrance_event_npc(b.char_id) else 48
 		b.play_action_state(GOBomber.STATE_START, intro_ticks) # 24 = Match Start / Event NPC 75-tick intro
-		_spawn_simple_fx(anchor.x, anchor.y, "Item/BlueSpark", 18)
 		b.set_map_grid(tile_grid)
 		b.set_bomb_blocked_callback(Callable(self, "_is_bomb_blocking_for_bomber").bind(slot))
 		b.set_tile_passable_callback(Callable(self, "_on_bomber_crossed_cell").bind(slot))
@@ -1290,6 +1385,10 @@ func _process_bomber_events(slot: int) -> void:
 		elif ev_type == "superstar_power_down":
 			if not b.is_dead:
 				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22, 1)
+				ctx.emit_sound(445) # Wave/Item_SuperStarPowerDown (sub_5751B9 L307860)
+		elif ev_type == "superman_end":
+			if not b.is_dead:
+				ctx.emit_sound(149) # Wave/Itm_SuperMan_End (sub_599A24 L340152)
 
 
 func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
@@ -2300,12 +2399,16 @@ static func _resolve_item_template_name(item_code: int, raw_name: String) -> Str
 			return "Item/CoinSnowRandom"
 		AssetEnums.EItemCode.ITEM_CAPOINT_POCKET:
 			return "Item/CApointPocket"
+	var attr_tpl: String = ActiveItemMan.get_item_pickup_template(item_code)
+	if not attr_tpl.is_empty():
+		return attr_tpl
 	var clean: String = raw_name.strip_edges()
 	if not clean.is_empty():
 		var lower: String = clean.to_lower()
 		if lower.begins_with("lucci"):
 			return "Item/Lucci"
-		return clean
+		if clean.find("/") >= 0:
+			return clean
 	match item_code:
 		AssetEnums.EItemCode.ITEM_BOMB:
 			return "Item/Bomb"
@@ -2357,6 +2460,36 @@ static func _resolve_item_template_name(item_code: int, raw_name: String) -> Str
 			return "Item/LiquidMedicine"
 		AssetEnums.EItemCode.ITEM_ITEM_CLOVER:
 			return "Item/ItemClover"
+		AssetEnums.EItemCode.ITEM_AIRSHIP:
+			return "Item/Airship"
+		AssetEnums.EItemCode.ITEM_OWL:
+			return "Item/Owl"
+		AssetEnums.EItemCode.ITEM_TURTLE0:
+			return "Item/Turtle0"
+		AssetEnums.EItemCode.ITEM_TURTLE1:
+			return "Item/Turtle1"
+		AssetEnums.EItemCode.ITEM_AIRSHIP_BROKEN:
+			return "Item/AirshipBroken"
+		AssetEnums.EItemCode.ITEM_OCTOPUS0:
+			return "Item/Octopus0"
+		AssetEnums.EItemCode.ITEM_OCTOPUS1:
+			return "Item/Octopus1"
+		AssetEnums.EItemCode.ITEM_RAIL_CAR:
+			return "Item/RailCar"
+		AssetEnums.EItemCode.ITEM_CHICKEN:
+			return "Item/Chicken"
+		AssetEnums.EItemCode.ITEM_KART, AssetEnums.EItemCode.ITEM_KART_Item_ItemKart0:
+			return "Item/Kart"
+		AssetEnums.EItemCode.ITEM_TANK:
+			return "Item/Tank"
+		AssetEnums.EItemCode.ITEM_LARVA:
+			return "Item/Larva"
+		AssetEnums.EItemCode.ITEM_WATER_TANK1:
+			return "Item/WaterTank1"
+		AssetEnums.EItemCode.ITEM_WATER_TANK2:
+			return "Item/WaterTank2"
+		AssetEnums.EItemCode.ITEM_SHARK:
+			return "Item/Shark"
 		AssetEnums.EItemCode.ITEM_NIDDLE:
 			return "Item/Niddle"
 		AssetEnums.EItemCode.ITEM_SHIELD:
@@ -2388,14 +2521,13 @@ func _maybe_spawn_item_at(col: int, row: int) -> void:
 			})
 			return
 
-	if _next_rand(100) >= item_drop_rate or weighted_drops.is_empty():
+	# Exact CItemMan::RollRandomItem (sub_89B521, ca_part2.c:67143-67149):
+	# Roll index in 0..32767 (0x8000); slots >= weighted_drops_total are empty (-1 -> no drop).
+	if weighted_drops.is_empty() or weighted_drops_total <= 0:
 		return
-	var total_w: int = 0
-	for wd: Dictionary in weighted_drops:
-		total_w += int(wd["weight"])
-	if total_w <= 0:
+	var roll: int = _next_rand(RANDOM_ITEM_TABLE_SIZE)
+	if roll >= weighted_drops_total:
 		return
-	var roll: int = _next_rand(total_w)
 	var acc: int = 0
 	for wd: Dictionary in weighted_drops:
 		acc += int(wd["weight"])
@@ -2423,7 +2555,7 @@ func _clear_item_at_cell(col: int, row: int) -> void:
 			field_items.remove_at(i)
 
 
-func _destroy_traps_at_cell(col: int, row: int, with_fx: bool = true) -> bool:
+func _destroy_traps_at_cell(col: int, row: int, _with_fx: bool = true) -> bool:
 	var hit_any: bool = false
 	for t_rec: Dictionary in active_traps:
 		if int(t_rec.get("col", -1)) != col or int(t_rec.get("row", -1)) != row:
@@ -2434,23 +2566,11 @@ func _destroy_traps_at_cell(col: int, row: int, with_fx: bool = true) -> bool:
 		hit_any = true
 		t_rec["destroying"] = true
 		var sub: int = int(t_rec.get("subtype", ActiveItemMan.TRAP_CLAMP_LOCK))
-		var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 		if sub == ActiveItemMan.TRAP_CLAMP_LOCK:
 			tobj.trigger_destroy(13)
 			t_rec["ttl_ticks"] = mini(int(t_rec.get("ttl_ticks", 13)), 13)
-			if with_fx:
-				_spawn_simple_fx(anchor.x, anchor.y, "Item/RedSpark", 12)
-				ctx.emit_sound(69) # Wave/Itm_ItemPop
 		else:
 			tobj.trigger_destroy(0)
-			if with_fx:
-				if sub == ActiveItemMan.TRAP_BOND_SLOW:
-					_spawn_simple_fx(anchor.x, anchor.y, "Effect/BubbleEffect", 14)
-				elif sub == ActiveItemMan.TRAP_BANANA_SLIP:
-					_spawn_simple_fx(anchor.x, anchor.y, "Effect/SnowDust", 12)
-				else:
-					_spawn_simple_fx(anchor.x, anchor.y, "Item/RedSpark", 12)
-				ctx.emit_sound(69) # Wave/Itm_ItemPop
 	return hit_any
 
 
@@ -2487,14 +2607,17 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 				item_tpl = _resolve_item_template_name(code, "")
 			field_items.remove_at(i)
 			b.on_pickup_item(code, 1, 0)
+			# sub_6E7C1A L601429-601435: item 209 (Clover) plays 267 (Wave/Itm_EatClover);
+			# items outside 210..212 (EXP) play 68 (Wave/Itm_ItemEaten). No synthetic spark FX.
+			if code == AssetEnums.EItemCode.ITEM_ITEM_CLOVER:
+				ctx.emit_sound(267) # Wave/Itm_EatClover
+			elif code < 210 or code > 212:
+				ctx.emit_sound(68) # Wave/Itm_ItemEaten
 			_apply_item_effect(slot, code, item_col, item_row)
-			if not _is_coin_item_code(code) and code != AssetEnums.EItemCode.ITEM_QUESTION_MARK:
-				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 14)
 			# sub_6E7C1A L601437-601443 -> sub_59C7F0: spawn CGOItemEffect when drop_param in 0..9
 			if drop_param >= 0 and drop_param <= 9:
 				_spawn_item_pickup_effect(b, item_tpl, drop_param)
 			game_context.push_event(GameEvent.new(GameEvent.EV_ITEM_PICKUP, slot, -1, {"item_code": code}, sim_tick_index))
-			ctx.emit_sound(68) # Wave/Itm_ItemEaten
 
 
 func get_belt(slot: int) -> ActiveItemMan:
@@ -2535,7 +2658,7 @@ func _sync_belt_to_bomber(slot: int) -> void:
 		b.active_item_charges = int(cur["charges"])
 
 
-func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false) -> bool:
+func mount_ship(slot: int, ship_id: int, _is_upgrade: bool = false) -> bool:
 	if slot < 0 or slot >= bombers.size():
 		return false
 	var b: GOBomber = bombers[slot]
@@ -2559,8 +2682,10 @@ func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false) -> bool:
 	var facing: int = clampi(b.get_mount_dir(), 0, 3)
 	b.start_mount_hop(12)
 	b.play_action_state(GOBomber.STATE_JUMP_BASE + facing, 10)
-	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark" if is_upgrade else "Item/BlueSpark", 18)
-	ctx.emit_sound(70) # Wave/Obj_ItemShip00
+	# sub_89CAC8 L68456-68459: only Tank mount (ship_id == 12) on local player plays 154 (Wave/Itm_TankRide).
+	var is_local_rider: bool = (slot == 0) or (is_two_player_match() and slot == 1)
+	if ship_id == AssetEnums.EShipId.SHIP_TANK and is_local_rider:
+		ctx.emit_sound(154) # Wave/Itm_TankRide
 	return true
 
 
@@ -2580,9 +2705,6 @@ func dismount_ship(slot: int) -> bool:
 	b.invuln_timer = maxi(b.invuln_timer, 45)
 	b.start_mount_hop(14)
 	b.play_action_state(GOBomber.STATE_RELEASE, 16) # Jump off mount animation
-	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 16)
-	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 16)
-	ctx.emit_sound(71) # Wave/Obj_ItemShip01
 	return true
 
 
@@ -2651,8 +2773,9 @@ func _award_coin_lucci(
 		var fx := GOMovingLucciEffect.new()
 		fx.launch(sx, sy, sx, maxi(sy - 67, 24), amount, GOMovingLucciEffect.SINGLE_COIN_DURATION_TICKS, coin_tier, coin_count)
 		moving_lucci_effects.append(fx)
-	# sub_89CAC8 L68357/L68375: sound 151 (Wave/Obj_SpitOutLucci)
-	ctx.emit_sound(151)
+	# sub_89CAC8 L68356-68357 / L68374-68375: sound 151 (Wave/Itm_TakeCoin) only for local player
+	if slot == 0 or (is_two_player_match() and slot == 1):
+		ctx.emit_sound(151) # Wave/Itm_TakeCoin
 
 
 func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row: int = -1) -> void:
@@ -2729,8 +2852,6 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 				st["ginseng_saved_power"] = power_cap
 			else:
 				st["bomb_power"] = power_cap
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20)
-			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 		AssetEnums.EItemCode.ITEM_ROLLER:
 			if ginseng_on:
 				st["ginseng_saved_speed"] = mini(int(st["ginseng_saved_speed"]) + 1, b.speed_cap)
@@ -2741,7 +2862,6 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 				st["ginseng_saved_speed"] = mini(int(st["ginseng_saved_speed"]) + 2, b.speed_cap)
 			else:
 				b.base_speed = mini(b.base_speed + 2, b.speed_cap)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 18)
 		AssetEnums.EItemCode.ITEM_SHOE:
 			st["can_kick"] = true
 			if ginseng_on:
@@ -2750,7 +2870,6 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 				b.base_speed = mini(b.base_speed + 1, b.speed_cap)
 		AssetEnums.EItemCode.ITEM_PUNCH:
 			st["can_punch"] = true
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 18)
 		AssetEnums.EItemCode.ITEM_RED_DEVIL:
 			# Mặt quỷ đỏ (RedDevil): grants bomb kick + maximizes speed up to THIS character's own speed_max cap (never exceeding speed_cap).
 			st["can_kick"] = true
@@ -2759,8 +2878,6 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 			else:
 				b.base_speed = b.speed_cap
 			b.buff_timers["red_devil"] = 300
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 22)
-			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 		AssetEnums.EItemCode.ITEM_SUPER_MAN:
 			b.clear_all_curses()
 			if ginseng_on:
@@ -2772,65 +2889,53 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 				st["bomb_power"] = power_cap
 				b.base_speed = b.speed_cap
 			b.buff_timers["superman"] = 240
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24, 0)
 			if slot == 0 or (is_two_player_match() and slot == 1):
 				game_wnd.notice_banner = "★ SIÊU NHÂN! TỐI ĐA CHỈ SỐ ★"
-			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
+			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start (sub_599A24 L340142)
 		AssetEnums.EItemCode.ITEM_GREEN_DEVIL:
 			# Mặt quỷ xanh (GreenDevil): scatters collected upgrade items out onto surrounding free tiles and reduces each corresponding stat 1-to-1.
 			_scatter_items_for_green_devil(slot)
 		AssetEnums.EItemCode.ITEM_BLACK_DEVIL:
 			# Mặt quỷ tím (BlackDevil): reverses movement controls ONLY on the bomber who picked it up (no contact contagion).
+			# CGOBlackDevilEffect is rendered continuously attached to the bomber by GOBomberView::_sync_curse_sprite().
 			b.buff_timers["reverse_curse"] = 210
 			b.buff_timers["devil"] = 210
 			b.black_devil_ticks = 210
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
-			ctx.emit_sound(60) # Wave/Itm_GreenDevil
+			ctx.emit_sound(448) # Wave/Item_BlackDevil (sub_597233 L338185)
 		AssetEnums.EItemCode.ITEM_MOON_WALK:
 			b.buff_timers["moonwalk"] = 240
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 20)
-			ctx.emit_sound(60) # Wave/Itm_GreenDevil
 		AssetEnums.EItemCode.ITEM_SKELETON0:
 			b.buff_timers["slow_curse"] = 210
 			b.slow_curse_active = true
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
-			ctx.emit_sound(60) # Wave/Itm_GreenDevil
 		AssetEnums.EItemCode.ITEM_SKELETON1:
 			b.buff_timers["min_power_curse"] = 210
 			b.buff_timers["no_bomb_curse"] = 90
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlackDevilEffect", 24)
-			ctx.emit_sound(60) # Wave/Itm_GreenDevil
 		AssetEnums.EItemCode.ITEM_HOLLOW:
 			b.buff_timers["ghost_cloak"] = 300
 			b.ghost_flag = true
 			b.play_action_state(GOBomber.STATE_GHOST_APPEAR, 10)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18)
-			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 		AssetEnums.EItemCode.ITEM_MASK:
 			b.buff_timers["ghost_cloak"] = 240
 			b.ghost_flag = true
 			b.play_action_state(GOBomber.STATE_GHOST_APPEAR, 10)
 			b.invuln_timer = maxi(b.invuln_timer, 90)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
 		AssetEnums.EItemCode.ITEM_ITEM_SNOW:
 			if ginseng_on:
 				st["ginseng_saved_power"] = mini(int(st["ginseng_saved_power"]) + 1, power_cap)
 			else:
 				st["bomb_power"] = mini(int(st["bomb_power"]) + 1, power_cap)
 			b.buff_timers["snow_bomb"] = 240
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18)
 		AssetEnums.EItemCode.ITEM_SWIMMING:
 			st["trap_oxygen_bonus"] = true
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
 		AssetEnums.EItemCode.ITEM_LIQUID_MEDICINE:
 			b.clear_all_curses()
 			b.invuln_timer = maxi(b.invuln_timer, 60)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/LiquidMedicine", 22, 1)
-			ctx.emit_sound(128) # Wave/Cha_Release
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/LiquidMedicine_EatEffect", 22, 0)
+			ctx.emit_sound(247) # Wave/Itm_EatMedicine
 		AssetEnums.EItemCode.ITEM_ITEM_CLOVER:
 			b.clear_all_curses()
-			_award_coin_lucci(slot, 100)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/EatCloverEffect", 22, 0)
+			# sub_581A3D L319558-319562: CGOEatCloverEffect at (bomber_x + 20, bomber_y + 35)
+			_spawn_simple_fx(b.pos_x + 20, b.pos_y + 35, "Item/EatCloverEffect", 22, 0)
 		AssetEnums.EItemCode.ITEM_SUPER_STAR:
 			if ginseng_on:
 				st["ginseng_saved_bombs"] = mini(int(st["ginseng_saved_bombs"]) + 1, bomb_cap)
@@ -2845,18 +2950,14 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 24, 0)
 			if slot == 0 or (is_two_player_match() and slot == 1):
 				game_wnd.notice_banner = "★ SIÊU SAO! TĂNG SỨC MẠNH ★"
-			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
-			ctx.emit_sound(134) # Wave/Itm_ShieldOn
+			ctx.emit_sound(444) # Wave/Item_SuperStarPowerUp (sub_5751B9 L307847)
 		AssetEnums.EItemCode.ITEM_CLONE_BOMBER:
 			_spawn_clone_bomber(slot)
 			b.buff_timers["clone_bomber"] = maxi(int(b.buff_timers.get("clone_bomber", 0)), GOCloneBomber.DEFAULT_CLONE_DURATION_TICKS)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 18, 0)
-			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
+			ctx.emit_sound(388) # Wave/Item_CloneBomber (sub_7D42C7 L810168)
 		AssetEnums.EItemCode.ITEM_LIFE_ITEM:
 			b.buff_timers["shield"] = maxi(int(b.buff_timers.get("shield", 0)), 150)
 			b.invuln_timer = maxi(b.invuln_timer, 90)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22, 0)
-			ctx.emit_sound(134) # Wave/Itm_ShieldOn
 		AssetEnums.EItemCode.ITEM_RANDOM_BOX, AssetEnums.EItemCode.ITEM_QUESTION_MARK:
 			var roll_pool: Array[int] = [
 				AssetEnums.EItemCode.ITEM_BOMB,
@@ -2879,8 +2980,6 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 			if item_code == AssetEnums.EItemCode.ITEM_QUESTION_MARK:
 				# sub_89C202 case 21 (ca_part2.c:67961-67976) -> CGOEatQuestionMarkEffect (sub_580367)
 				_spawn_simple_fx(b.pos_x + 20, b.pos_y + 40, "Item/QuestionMark", 20, 0)
-			else:
-				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 20, 0)
 			_apply_item_effect(slot, picked, item_col, item_row)
 		_:
 			if ginseng_on:
@@ -3027,8 +3126,7 @@ func _scatter_items_for_green_devil(slot: int) -> int:
 				st["can_punch"] = false
 
 	b.play_action_state(GOBomber.STATE_FAINT, 16)
-	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 16)
-	ctx.emit_sound(60) # Wave/Itm_GreenDevil
+	ctx.emit_sound(60) # Wave/Itm_GreenDevil (ca_part2.c:68266)
 	return scattered_count
 
 
@@ -3179,7 +3277,8 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			mount_ship(slot, target_sid, true)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_ui_sound("Ntc_KartRefuel")
+			var is_spanner: bool = (cur_sid == AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN or cur_sid == AssetEnums.EShipId.SHIP_MON_S2_TANK)
+			ctx.emit_sound(170 if is_spanner else 168) # Wave/Itm_UseSpanner / Wave/Itm_UseCan (ca_part1.c:341037, 341047)
 			return true
 
 		ActiveItemMan.GRP_SHIP_MOTOR:
@@ -3191,10 +3290,9 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			b.ship.attr_speed = [turbo_spd, maxi(turbo_spd - 1, 2)]
 			b.ship_turbo_override = true
 			b.ship_fuel = 900
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 18)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(169) # Wave/Itm_UseMotor
+			ctx.emit_sound(169) # Wave/Itm_UseMotor (ca_part1.c:341067)
 			return true
 
 		ActiveItemMan.GRP_DART, ActiveItemMan.GRP_JAVELIN:
@@ -3211,12 +3309,11 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			b.play_action_state(GOBomber.STATE_THROW_BASE + facing, 10) # 16..19 = Throw
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(159) # Wave/Cha_ThrowBomb
+			ctx.emit_sound(160) # Wave/Itm_ThrowDart
 			return true
 
 		ActiveItemMan.GRP_SCANNER, ActiveItemMan.GRP_HC_HINT:
 			scanner_ticks = maxi(scanner_ticks, 300)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 16)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
@@ -3226,10 +3323,9 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			b.clear_all_curses()
 			b.buff_timers["speed_boost"] = maxi(int(b.buff_timers.get("speed_boost", 0)), 90)
 			b.speed_boost_active = true
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			ctx.emit_sound(128) # Wave/Cha_Release
+			ctx.emit_sound(248) # Wave/Itm_UseMedicine
 			return true
 
 		ActiveItemMan.GRP_SPRING:
@@ -3776,7 +3872,6 @@ func _apply_bomber_character_transform(slot: int, new_char_id: int) -> void:
 		st["max_bombs"] = clampi(maxi(int(st.get("max_bombs", b_init)), b_init), 1, int(st["max_bombs_cap"]))
 		st["max_power_cap"] = maxi(int(st.get("max_power_cap", p_max)), p_max)
 		st["bomb_power"] = clampi(maxi(int(st.get("bomb_power", p_init)), p_init), 1, int(st["max_power_cap"]))
-	_spawn_simple_fx(b.pos_x, b.pos_y, "Item/BlueSpark", 18)
 
 
 func _sync_special_mode_character_forms() -> void:
@@ -4164,7 +4259,14 @@ func _check_match_result() -> void:
 
 
 static func _item_name_to_code(item_name: String) -> int:
-	var lower: String = item_name.to_lower()
+	var clean: String = item_name.strip_edges()
+	if clean.is_empty():
+		return -1
+	# Exact case-insensitive match against loaded fx/Attr/ItemAttr/item_attr.json (sub_89EE86).
+	var attr_code: int = ActiveItemMan.lookup_item_code_by_attr_name(clean)
+	if attr_code >= 0:
+		return attr_code
+	var lower: String = clean.to_lower()
 	if "myriad" in lower:
 		return AssetEnums.EItemCode.ITEM_ITEM_MYRIAD_GINSENG
 	if "ginseng" in lower:
@@ -4189,7 +4291,7 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_SENSOR
 	if "spanner" in lower:
 		return AssetEnums.EItemCode.ITEM_SPANNER
-	if "can" in lower and not "scanner" in lower:
+	if lower == "can" or lower == "itemcan" or lower.ends_with("/can") or lower.ends_with("/itemcan"):
 		return AssetEnums.EItemCode.ITEM_CAN
 	if "motor" in lower:
 		return AssetEnums.EItemCode.ITEM_MOTOR
@@ -4219,6 +4321,18 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_OCTOPUS0
 	if "railcar" in lower or "rail_car" in lower:
 		return AssetEnums.EItemCode.ITEM_RAIL_CAR
+	if "chicken" in lower:
+		return AssetEnums.EItemCode.ITEM_CHICKEN
+	if "kart" in lower:
+		return AssetEnums.EItemCode.ITEM_KART
+	if "watertank2" in lower or "water_tank2" in lower:
+		return AssetEnums.EItemCode.ITEM_WATER_TANK2
+	if "watertank" in lower or "water_tank" in lower:
+		return AssetEnums.EItemCode.ITEM_WATER_TANK1
+	if "tank" in lower:
+		return AssetEnums.EItemCode.ITEM_TANK
+	if "larva" in lower:
+		return AssetEnums.EItemCode.ITEM_LARVA
 	if "shark" in lower:
 		return AssetEnums.EItemCode.ITEM_SHARK
 	if "teamshield" in lower or "team_shield" in lower:
@@ -4251,6 +4365,8 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_MAX_POWER
 	if "fire" in lower or "fluid" in lower or "water" in lower:
 		return AssetEnums.EItemCode.ITEM_FIRE
+	if "cookieroller" in lower or "cookie_roller" in lower:
+		return AssetEnums.EItemCode.ITEM_COOKIE_ROLLER
 	if "skate" in lower:
 		return AssetEnums.EItemCode.ITEM_SKATE
 	if "roller" in lower or "speed" in lower:
@@ -4333,7 +4449,7 @@ static func _item_name_to_code(item_name: String) -> int:
 		return AssetEnums.EItemCode.ITEM_BOMB
 	if "coin" in lower or "lucci" in lower or "treasure" in lower:
 		return AssetEnums.EItemCode.ITEM_COIN_GOLD
-	return AssetEnums.EItemCode.ITEM_BOMB
+	return -1
 
 
 static func _make_delay_frames(count: int, delay: int) -> Array:
@@ -4502,7 +4618,7 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 						"frame_idx": 0,
 						"was_active": true,
 					})
-			elif ttype == MapEnums.ETileType.TILE_STATIC and "pinpillar" in oname.to_lower():
+			elif ttype == MapEnums.ETileType.TILE_STATIC and (bool(oinfo.get("has_pin_dir_mask", false)) or "pinpillar" in oname.to_lower()):
 				var raw_mask: Variant = oinfo.get("pin_dir_mask", null)
 				var mask: PackedByteArray = _fallback_pin_pillar_mask(oname)
 				if raw_mask is PackedByteArray and (raw_mask as PackedByteArray).size() >= 4:
@@ -4562,7 +4678,7 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 					"frame_idx": 0,
 					"was_active": false,
 				})
-			elif "hole" in lower_g:
+			elif bool(ginfo.get("is_hole_ground", false)) or "hole" in lower_g:
 				hole_cells.append(cp)
 				if not hole_group_cells.has(gname):
 					hole_group_cells[gname] = []
@@ -4616,10 +4732,12 @@ func _has_any_bomber_in_cell_rc(row: int, col: int) -> bool:
 	return false
 
 
+# @c_ref: sub_5C1027 (bomber exit bytes 4..7) + sub_5C0EE2 (bomber enter bytes 4..7)
 func _can_bomber_cross_tile(from_col: int, from_row: int, to_col: int, to_row: int, eff_dir: int, _slot: int) -> bool:
 	var src_pt: GOTilePassable = passable_tiles.get(Vector2i(from_col, from_row), null) as GOTilePassable
-	if src_pt != null and not src_pt.can_pass_out_raw(eff_dir):
-		return false
+	if src_pt != null and not src_pt.can_pass_in_raw(eff_dir):
+		if not (eff_dir >= 0 and eff_dir < 4 and src_pt.can_pass_out_raw(eff_dir) and src_pt.can_exit_dir(eff_dir)):
+			return false
 	var dst_pt: GOTilePassable = passable_tiles.get(Vector2i(to_col, to_row), null) as GOTilePassable
 	if dst_pt != null and not dst_pt.can_enter_dir(eff_dir):
 		if eff_dir >= 0 and eff_dir < 4 and dst_pt.can_pass_out_raw(eff_dir) and dst_pt.can_exit_dir(eff_dir):
@@ -4854,6 +4972,27 @@ func _prepare_special_floor_movement(slot: int) -> void:
 		st["ice_last_dir"] = pt.conveyor_dir
 		b.move_in_direction(pt.conveyor_dir, 2)
 		return
+	# @c_ref: 0x005BFA43 CGOTileGround::ApplyConveyor (flag0=speed, flag1=center-pull bitmask, flag2=push dir)
+	var gt: GOTileGround = ground_tiles.get(cell, null) as GOTileGround
+	if gt != null and gt.tile_info_flag0 > 0:
+		b.is_ice_sliding = false
+		var rem: int = gt.tile_info_flag0
+		var tile_anc: Vector2i = TileGrid.grid_to_pixel_anchor(cell.x, cell.y)
+		var f1: int = gt.tile_info_flag1
+		if (f1 & 1) != 0 and b.pos_x > tile_anc.x:
+			rem -= b.move_in_direction(GOBomberBase.DIR_LEFT, mini(rem, b.pos_x - tile_anc.x))
+		if (f1 & 2) != 0 and b.pos_y > tile_anc.y:
+			rem -= b.move_in_direction(GOBomberBase.DIR_UP, mini(rem, b.pos_y - tile_anc.y))
+		if (f1 & 4) != 0 and b.pos_x < tile_anc.x:
+			rem -= b.move_in_direction(GOBomberBase.DIR_RIGHT, mini(rem, tile_anc.x - b.pos_x))
+		if (f1 & 8) != 0 and b.pos_y < tile_anc.y:
+			rem -= b.move_in_direction(GOBomberBase.DIR_DOWN, mini(rem, tile_anc.y - b.pos_y))
+		if rem >= gt.tile_info_flag0 and gt.tile_info_flag2 >= 0 and gt.tile_info_flag2 <= 3:
+			b.move_in_direction(gt.tile_info_flag2, rem)
+		var cdir: int = gt.get_conveyor_dir()
+		if cdir >= 0 and cdir <= 3:
+			st["ice_last_dir"] = cdir
+		return
 	if tile_grid.is_ice_ground_tile(cell.x, cell.y):
 		if b.move_input_dir >= 0 and b.move_input_dir <= 3:
 			st["ice_last_dir"] = b.move_input_dir
@@ -4887,14 +5026,10 @@ func _check_teleport_for_bomber(slot: int) -> void:
 	var dst: Vector2i = teleport_links[cell] as Vector2i
 	if not tile_grid.is_in_bounds(dst.x, dst.y):
 		return
-	var src_anchor := Vector2i(b.pos_x, b.pos_y)
 	var dst_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(dst.x, dst.y)
 	b.set_pos(dst_anchor.x, dst_anchor.y)
 	b.sync_last_update_pos()
 	st["teleport_cooldown"] = 25
-	_spawn_simple_fx(src_anchor.x, src_anchor.y, "Item/BlueSpark", 14)
-	_spawn_simple_fx(dst_anchor.x, dst_anchor.y, "Item/BlueSpark", 16)
-	ctx.emit_sound(133) # Wave/Itm_ShieldFlash
 
 
 func _get_linked_holes(col: int, row: int) -> Array[Vector2i]:
@@ -5003,8 +5138,6 @@ func _step_spike_hazards() -> void:
 					dismount_ship(i)
 				else:
 					_trap_bomber_in_bubble(i)
-					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/RedSpark", 16)
-					ctx.emit_sound(137) # Wave/Itm_SJNeedle1
 			for bomb: GOBomb in bombs:
 				if bomb == null or not bomb.is_valid:
 					continue

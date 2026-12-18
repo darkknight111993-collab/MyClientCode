@@ -106,6 +106,7 @@ func _load_asset_tables() -> void:
 	ctx.ensure_shop_catalog_loaded()
 	ctx.ensure_manifest_and_events_loaded()
 	ctx.hydrate_manifest_catalog()
+	ActiveItemMan.ensure_item_attr_loaded()
 	if catalog != null and ctx.manifest_indexer != null:
 		catalog.bind_manifest_indexer(ctx.manifest_indexer)
 	if ctx.event_config != null and not ctx.event_config.events_changed.is_connected(_on_events_config_changed):
@@ -164,7 +165,7 @@ static func _build_fallback_arena() -> Dictionary:
 		"spawns": [[1, 1], [13, 11], [13, 1], [1, 11]],
 		"grid": rows,
 		"items": [],
-		"item_drop_rate": 40,
+		"item_drop_rate": 100,
 	}
 
 
@@ -275,11 +276,14 @@ func _start_selected_match() -> void:
 	var id_map: Dictionary = _id_to_name
 	if mname == "FallbackArena":
 		id_map = {1: "Tile00_Static/Pillar"}
+	var match_seed: int = (int(Time.get_ticks_usec()) ^ (1337 + _current_map_idx * 97)) & 0x7FFFFFFF
+	if match_seed == 0:
+		match_seed = 1337 + _current_map_idx * 97
 	var match_ctrl: MatchController = router.start_match_from_context(
 		map_dict,
 		id_map,
 		_elapsed_total_ms,
-		1337 + _current_map_idx * 97
+		match_seed
 	)
 	if game_view != null:
 		game_view.bind_match(match_ctrl, catalog)
@@ -370,12 +374,18 @@ func request_quit_game() -> void:
 		net_bridge.stop_network()
 	if audio_bridge != null:
 		audio_bridge.stop_bgm()
+		if audio_bridge._bgm_player != null:
+			audio_bridge._bgm_player.stream = null
 		for p: AudioStreamPlayer in audio_bridge._sfx_players:
-			if p != null and p.playing:
-				p.stop()
+			if p != null:
+				if p.playing:
+					p.stop()
+				p.stream = null
 		audio_bridge._stream_cache.clear()
 	if ctx != null:
 		ctx.sync_active_account_snapshot()
+	if router != null:
+		router.dispose()
 	if catalog != null:
 		catalog.clear_caches()
 	GOBomberView.clear_shared_materials()
@@ -386,6 +396,19 @@ func request_quit_game() -> void:
 func _exit_tree() -> void:
 	if net_bridge != null:
 		net_bridge.stop_network()
+	if audio_bridge != null:
+		audio_bridge.stop_bgm()
+		if audio_bridge._bgm_player != null:
+			audio_bridge._bgm_player.stream = null
+		for p: AudioStreamPlayer in audio_bridge._sfx_players:
+			if p != null:
+				if p.playing:
+					p.stop()
+				p.stream = null
+		audio_bridge._stream_cache.clear()
+	if router != null:
+		router.dispose()
+		router = null
 	if catalog != null:
 		catalog.clear_caches()
 		catalog = null
@@ -393,4 +416,3 @@ func _exit_tree() -> void:
 	if AppContext.active_instance == ctx:
 		AppContext.active_instance = null
 	ctx = null
-	router = null

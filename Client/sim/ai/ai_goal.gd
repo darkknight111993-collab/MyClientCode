@@ -24,7 +24,14 @@ const GOAL_PROVOCATION: int = 12
 const GOAL_STUPID: int = 13
 const GOAL_WAIT: int = 14
 
-var owner_player: AIPlayer = null
+var _owner_player_ref: WeakRef = null
+var owner_player: AIPlayer:
+	get:
+		if _owner_player_ref == null:
+			return null
+		return _owner_player_ref.get_ref() as AIPlayer
+	set(v):
+		_owner_player_ref = weakref(v) if v != null else null
 var goal_type: int = GOAL_NONE
 var status: int = STATUS_INACTIVE
 var target_cell: Vector2i = Vector2i(-1, -1)

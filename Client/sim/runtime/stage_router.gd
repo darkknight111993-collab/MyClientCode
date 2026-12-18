@@ -79,9 +79,12 @@ static func get_default_stage_bgm(stage_id: int) -> String:
 
 func enter_stage(stage_id: int, now_ms: int = 0) -> Stage:
 	if current_stage != null:
+		current_stage.set_transition_callback(Callable())
 		current_stage.on_leave()
 	if stage_id != StageEnums.EStageId.STAGE_GAME:
-		active_match = null
+		if active_match != null:
+			active_match.dispose()
+			active_match = null
 
 	var next_stage: Stage = create_stage(stage_id)
 	if next_stage is PrepareStage and ctx != null:
@@ -103,8 +106,11 @@ func enter_stage(stage_id: int, now_ms: int = 0) -> Stage:
 
 func enter_shop_stage(now_ms: int = 0) -> ShopStageNew:
 	if current_stage != null:
+		current_stage.set_transition_callback(Callable())
 		current_stage.on_leave()
-	active_match = null
+	if active_match != null:
+		active_match.dispose()
+		active_match = null
 	var shop_st: ShopStageNew = ShopStageNew.new()
 	shop_st.set_transition_callback(Callable(self, "_on_stage_transition_requested"))
 	current_stage = shop_st
@@ -117,6 +123,9 @@ func enter_shop_stage(now_ms: int = 0) -> ShopStageNew:
 
 
 func start_quick_match(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: String = "", bot_count: int = 1, now_ms: int = 0, p_seed: int = 1337) -> MatchController:
+	if active_match != null:
+		active_match.dispose()
+		active_match = null
 	var st: Stage = enter_stage(StageEnums.EStageId.STAGE_GAME, now_ms)
 	var gs: GameStage = st as GameStage
 	if gs != null:
@@ -128,6 +137,18 @@ func start_quick_match(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_
 
 func start_match_from_context(map_data: Dictionary, id_to_name: Dictionary = {}, now_ms: int = 0, p_seed: int = 1337) -> MatchController:
 	return start_quick_match(map_data, id_to_name, ctx.selected_map_name, ctx.room_bot_count, now_ms, p_seed)
+
+
+func dispose() -> void:
+	_stage_changed_cb = Callable()
+	if active_match != null:
+		active_match.dispose()
+		active_match = null
+	if current_stage != null:
+		current_stage.set_transition_callback(Callable())
+		current_stage.on_leave()
+		current_stage = null
+	ctx = null
 
 
 func _on_stage_transition_requested(target_stage_id: int) -> void:

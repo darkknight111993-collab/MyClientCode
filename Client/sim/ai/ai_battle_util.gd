@@ -96,7 +96,11 @@ static func build_danger_map(
 			bomb.slide_state != GOBomb.SLIDE_IDLE
 			and bomb.slide_state != GOBomb.SLIDE_LANDED
 		)
-		var ray_cells: Array[Vector2i] = [bc] if is_moving_bomb else _collect_bomb_blast_cells(bc, maxi(bomb.power, 1), grid)
+		var ray_cells: Array[Vector2i] = []
+		if is_moving_bomb:
+			ray_cells.append(bc)
+		else:
+			ray_cells = _collect_bomb_blast_cells(bc, maxi(bomb.power, 1), grid)
 		entries.append({
 			"cell": bc,
 			"explode_tick": det_t,

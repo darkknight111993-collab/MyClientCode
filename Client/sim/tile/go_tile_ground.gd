@@ -12,6 +12,7 @@ var grid_col: int = -1
 var tile_info_flag0: int = 0
 var tile_info_flag1: int = 0
 var tile_info_flag2: int = 0
+var ground_blocked: bool = false
 var is_single_static_frame: bool = false
 var overlay_sprite_name: String = ""
 var has_overlay: bool = false
@@ -34,6 +35,7 @@ func _init() -> void:
 	tile_info_flag0 = 0
 	tile_info_flag1 = 0
 	tile_info_flag2 = 0
+	ground_blocked = false
 	is_single_static_frame = false
 	overlay_sprite_name = ""
 	has_overlay = false
@@ -104,13 +106,14 @@ func init_ground(
 	p_tile_info: Dictionary = {}
 ) -> void:
 	init_tile(ctx, tpl_name, row, col, param_b, param_a, states, MapEnums.ETileType.TILE_GROUND)
-	tile_info_flag0 = s32(int(p_tile_info.get("flag0", p_tile_info.get("u32_1", 0))))
+	tile_info_flag0 = s32(int(p_tile_info.get("flag0", 0)))
 	if tile_info_flag0 == 0:
 		tile_info_flag1 = 0
 		tile_info_flag2 = -1
 	else:
-		tile_info_flag1 = s32(int(p_tile_info.get("flag1", p_tile_info.get("u32_2", 0))))
-		tile_info_flag2 = s32(int(p_tile_info.get("flag2", p_tile_info.get("u32_3", -1))))
+		tile_info_flag1 = s32(int(p_tile_info.get("flag1", 0)))
+		tile_info_flag2 = s32(int(p_tile_info.get("flag2", -1)))
+	ground_blocked = bool(p_tile_info.get("ground_blocked", false))
 	var raw_sub: Variant = p_tile_info.get("sub_flags", [])
 	if raw_sub is Array:
 		var arr: Array = raw_sub as Array
@@ -127,3 +130,38 @@ func init_ground(
 			is_single_static_frame = true
 	set_valid(true)
 	sync_last_update_pos()
+
+
+# @orig_method: 0x005BFA0A CGOTileGround::GetConveyorDir
+func get_conveyor_dir() -> int:
+	if tile_info_flag0 <= 0:
+		return -1
+	if (tile_info_flag1 & 1) != 0:
+		return 0
+	if (tile_info_flag1 & 2) != 0:
+		return 1
+	if (tile_info_flag1 & 4) != 0:
+		return 2
+	if (tile_info_flag1 & 8) != 0:
+		return 3
+	return tile_info_flag2
+
+
+# @orig_method: 0x005BFDF7 CGOTileGround::IsHoleGround
+func is_hole_ground() -> bool:
+	return tile_sub_flags[0] != 0
+
+
+# @orig_method: 0x005BFDFE CGOTileGround::IsIceGround
+func is_ice_ground() -> bool:
+	return tile_sub_flags[1] != 0
+
+
+# @orig_method: 0x005BFE05 CGOTileGround::IsWaterGround
+func is_water_ground() -> bool:
+	return tile_sub_flags[2] != 0
+
+
+# @orig_method: 0x005BFBFE CGOTileGround::IsLapGround
+func is_lap_ground() -> bool:
+	return tile_sub_flags[3] != 0

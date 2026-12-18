@@ -87,9 +87,12 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		if visual.is_empty() and visual_state != 0:
 			visual = catalog.get_frame_visual(sim_obj.template_name, 0, visual_anim_index)
 		if visual.is_empty() and sim_obj is GOSimpleShowEffect:
-			var direct_cnt: int = catalog.get_sprite_frame_count(sim_obj.template_name)
+			var direct_tpl: String = sim_obj.template_name
+			if direct_tpl == "Item/SuperStarEffect":
+				direct_tpl = "Item/SuperStarEffectPowerDown" if visual_state == 1 else "Item/SuperStarEffectPowerUp"
+			var direct_cnt: int = catalog.get_sprite_frame_count(direct_tpl)
 			if direct_cnt > 0:
-				visual = catalog.get_sprite_frame_direct(sim_obj.template_name, clampi(visual_anim_index, 0, direct_cnt - 1))
+				visual = catalog.get_sprite_frame_direct(direct_tpl, clampi(visual_anim_index, 0, direct_cnt - 1))
 		if not visual.is_empty():
 			texture = visual.get("texture", null) as Texture2D
 			_base_offset = visual.get("offset", Vector2.ZERO) as Vector2

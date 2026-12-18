@@ -38,16 +38,51 @@ func _test_pixel_grid_conversions() -> void:
 
 
 func _test_decode_tile_info_hex() -> void:
-	var box_hex: String = "020000000000000001000000" + "00".repeat(40)
+	# Box: hp=3, movable=1, template_flag_68=1, drop_trigger_flag=2, box_extra_14=-5 (0xFFFB)
+	var box_hex: String = "0200000003000000010000000102fbff" + "00".repeat(36)
 	var box_info: Dictionary = TileGrid.decode_tile_info_hex(box_hex)
 	_expect_eq(box_info.get("tile_type", -1), MapEnums.ETileType.TILE_BOX, "hex.box.type")
+	_expect_eq(box_info.get("damage_count", 0), 3, "hex.box.hp")
 	_expect_eq(box_info.get("movable", false), true, "hex.box.movable")
+	_expect_eq(box_info.get("template_flag_68", 0), 1, "hex.box.flag68")
+	_expect_eq(box_info.get("drop_trigger_flag", 0), 2, "hex.box.flag69")
+	_expect_eq(box_info.get("box_extra_14", 0), -5, "hex.box.extra14")
 
-	var static_hex: String = "010000000300000001000000" + "00".repeat(40)
+	# Static: w=3, h=1, static_flag_12=0, static_attr_16=10105 (0x2779), pin_dir_mask=[0,1,0,0], lucci=1
+	var static_hex: String = "010000000300000001000000000000007927000000010000010000000a000000140000001e000000" + "00".repeat(12)
 	var static_info: Dictionary = TileGrid.decode_tile_info_hex(static_hex)
 	_expect_eq(static_info.get("tile_type", -1), MapEnums.ETileType.TILE_STATIC, "hex.static.type")
 	_expect_eq(static_info.get("u32_1", 0), 3, "hex.static.w")
 	_expect_eq(static_info.get("u32_2", 0), 1, "hex.static.h")
+	_expect_eq(static_info.get("static_attr_16", 0), 10105, "hex.static.attr16")
+	_expect_eq(static_info.get("has_pin_dir_mask", false), true, "hex.static.has_pin")
+	_expect_eq(static_info.get("has_lucci_drop", false), true, "hex.static.lucci")
+	_expect_eq(static_info.get("bronze_cnt", 0), 10, "hex.static.bronze")
+	_expect_eq(static_info.get("silver_cnt", 0), 20, "hex.static.silver")
+	_expect_eq(static_info.get("gold_cnt", 0), 30, "hex.static.gold")
+
+	# Ground: w=1, h=1, flag0=2 (conveyor speed), flag1=4 (pull right), flag2=2 (push right),
+	# ground_blocked=1, sub_flags=[1 (hole), 1 (ice), 0 (water), 1 (lap)], extra_s16=10000 (0x2710)
+	var ground_hex: String = "0000000001000000010000000200000004000000020000000100000001000000010000000000000001cc1027" + "00".repeat(8)
+	var ground_info: Dictionary = TileGrid.decode_tile_info_hex(ground_hex)
+	_expect_eq(ground_info.get("tile_type", -1), MapEnums.ETileType.TILE_GROUND, "hex.ground.type")
+	_expect_eq(ground_info.get("flag0", 0), 2, "hex.ground.flag0")
+	_expect_eq(ground_info.get("flag1", 0), 4, "hex.ground.flag1")
+	_expect_eq(ground_info.get("flag2", -1), 2, "hex.ground.flag2")
+	_expect_eq(ground_info.get("ground_blocked", false), true, "hex.ground.blocked")
+	_expect_eq(ground_info.get("is_hole_ground", false), true, "hex.ground.hole")
+	_expect_eq(ground_info.get("is_ice_ground", false), true, "hex.ground.ice")
+	_expect_eq(ground_info.get("is_water_ground", false), false, "hex.ground.water")
+	_expect_eq(ground_info.get("is_lap_ground", false), true, "hex.ground.lap")
+	_expect_eq(ground_info.get("extra_s16", 0), 10000, "hex.ground.extra_s16")
+
+	# Passable: Pass_Right (draw_under_entities=1, tile_attr_19=1, dw6=1)
+	var pass_hex: String = "0300000001010101010101010101010101010101010000000100000000000000000000000000000000000000ca92380118b55908"
+	var pass_info: Dictionary = TileGrid.decode_tile_info_hex(pass_hex)
+	_expect_eq(pass_info.get("tile_type", -1), MapEnums.ETileType.TILE_PASSABLE, "hex.pass.type")
+	_expect_eq(pass_info.get("tile_attr_19", -1), 1, "hex.pass.attr19")
+	_expect_eq(pass_info.get("draw_under_entities", false), true, "hex.pass.draw_under")
+	_expect_eq(pass_info.get("dw6", 0), 1, "hex.pass.dw6")
 
 
 func _test_blocked_and_destroy_box() -> void:

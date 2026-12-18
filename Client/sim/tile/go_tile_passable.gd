@@ -11,6 +11,10 @@ var pass_out_mask: PackedByteArray = PackedByteArray([1, 1, 1, 1])
 var blast_pass_mask: PackedByteArray = PackedByteArray([1, 1, 1, 1])
 var blast_gate: bool = true
 var has_opaque_cover: bool = false
+var draw_under_entities: bool = false
+var show_flame_under: bool = true
+var show_bomb_on_tile: bool = true
+var show_item_on_tile: bool = true
 var is_conveyor_pass: bool = false
 var conveyor_dir: int = -1
 var is_spike_tile: bool = false
@@ -64,6 +68,10 @@ func _init() -> void:
 	blast_pass_mask = PackedByteArray([1, 1, 1, 1])
 	blast_gate = true
 	has_opaque_cover = false
+	draw_under_entities = false
+	show_flame_under = true
+	show_bomb_on_tile = true
+	show_item_on_tile = true
 	is_conveyor_pass = false
 	conveyor_dir = -1
 	is_spike_tile = false
@@ -103,7 +111,6 @@ func init_passable(
 	init_fixed_tile(ctx, tpl_name, row, col, param_b, param_a, states, MapEnums.ETileType.TILE_PASSABLE)
 	tile_name = tpl_name
 	var lower: String = tpl_name.to_lower()
-	has_opaque_cover = is_name_opaque_cover(tpl_name)
 	is_spike_tile = ("pintile" in lower) or ("pin tile" in lower)
 	conveyor_dir = -1
 	if "pass_left" in lower:
@@ -159,7 +166,18 @@ func init_passable(
 		blast_pass_mask = pass_out_mask.duplicate()
 
 	blast_gate = (int(p_tile_info.get("dw6", 1)) != 0)
+	var has_attr_19: bool = p_tile_info.has("tile_attr_19") or p_tile_info.has("u8_19") or p_tile_info.has("tpl_19")
 	tile_attr_19 = u8(int(p_tile_info.get("tile_attr_19", p_tile_info.get("u8_19", p_tile_info.get("tpl_19", 0)))))
+	# @c_ref: 0x0059F04D (ca_part1.c:344305) — `!*(uint8*)(tile_info + 19)` marks opaque cover that hides bombers.
+	if has_attr_19:
+		has_opaque_cover = (tile_attr_19 == 0)
+	else:
+		has_opaque_cover = is_name_opaque_cover(tpl_name)
+	# @c_ref: ca_part1.c:661370 / 661491 — `*(uint32*)(tile_info + 20) != 0` renders passable in ground pass below entities.
+	draw_under_entities = bool(p_tile_info.get("draw_under_entities", not has_opaque_cover))
+	show_flame_under = bool(p_tile_info.get("show_flame_under", not has_opaque_cover))
+	show_bomb_on_tile = bool(p_tile_info.get("show_bomb_on_tile", not has_opaque_cover))
+	show_item_on_tile = bool(p_tile_info.get("show_item_on_tile", not has_opaque_cover))
 	tile_attr_32 = s32(int(p_tile_info.get("tile_attr_32", p_tile_info.get("u32_8", 0))))
 	tile_sub_type = s32(int(p_tile_info.get("tile_sub_type", p_tile_info.get("u32_9", 0))))
 	rehide_ms = s32(int(p_tile_info.get("rehide_ms", p_tile_info.get("u32_10", 0))))

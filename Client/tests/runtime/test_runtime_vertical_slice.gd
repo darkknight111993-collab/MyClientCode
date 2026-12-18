@@ -24,8 +24,8 @@ func _build_test_map() -> Dictionary:
 		"rows": 7,
 		"spawns": [[1, 1], [5, 5]],
 		"grid": rows,
-		"items": [{"name": "Item/ItemFluid", "weight": 500}],
-		"item_drop_rate": 100,
+		"items": [{"name": "Item/ItemFluid", "weight": 32768}],
+		"item_drop_rate": 0,
 	}
 
 

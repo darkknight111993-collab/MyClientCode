@@ -87,9 +87,9 @@ func update_perception(
 	collider.tile_grid = p_grid
 	collider.update_bombs(bombs)
 	var dmap: Dictionary = AIBattleUtil.build_danger_map(bombs, blasts, p_grid, current_tick, p_bomb_fuses)
-	threat_cells = dmap["threatened"] as Dictionary
-	fire_end_ticks = dmap["fire_end_tick"] as Dictionary
-	explode_ticks = dmap["explode_tick"] as Dictionary
+	threat_cells = dmap.get("threatened", {}) as Dictionary
+	fire_end_ticks = dmap.get("fire_end_tick", {}) as Dictionary
+	explode_ticks = dmap.get("explode_tick", {}) as Dictionary
 	field_items = p_items
 	bomb_power = maxi(p_bomb_power, 1)
 	can_place_bomb = p_can_place_bomb

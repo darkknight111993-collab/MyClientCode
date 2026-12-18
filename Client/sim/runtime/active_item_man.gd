@@ -53,8 +53,37 @@ const ITEM_ATTR_PATH: String = "res://Assets/fx/Attr/ItemAttr/item_attr.json"
 var slots: Array[Dictionary] = []
 var selected_slot: int = 0
 
+# Authentic ItemAttr values[0] base drop weights out of 32768 (0x8000) slots
+# from fx/Attr/ItemAttr/item_attr.json (sub_89F3DE / sub_8C20A1, sum = 12925 = 39.44% at item_drop_rate=100).
+const DEFAULT_ITEM_ATTR_BASE_WEIGHTS: Dictionary = {
+	AssetEnums.EItemCode.ITEM_BOMB: 3650,
+	AssetEnums.EItemCode.ITEM_FIRE: 2800,
+	AssetEnums.EItemCode.ITEM_ROLLER: 2000,
+	AssetEnums.EItemCode.ITEM_SHOE: 150,
+	AssetEnums.EItemCode.ITEM_PUNCH: 300,
+	AssetEnums.EItemCode.ITEM_MAX_POWER: 150,
+	AssetEnums.EItemCode.ITEM_HOLLOW: 200,
+	AssetEnums.EItemCode.ITEM_SKELETON0: 200,
+	AssetEnums.EItemCode.ITEM_SKELETON1: 200,
+	AssetEnums.EItemCode.ITEM_AIRSHIP: 150,
+	AssetEnums.EItemCode.ITEM_OWL: 350,
+	AssetEnums.EItemCode.ITEM_TURTLE0: 340,
+	AssetEnums.EItemCode.ITEM_TURTLE1: 60,
+	AssetEnums.EItemCode.ITEM_AIRSHIP_BROKEN: 70,
+	AssetEnums.EItemCode.ITEM_COIN_BRONZE: 800,
+	AssetEnums.EItemCode.ITEM_COIN_SILVER: 1100,
+	AssetEnums.EItemCode.ITEM_COIN_GOLD: 250,
+	AssetEnums.EItemCode.ITEM_COIN_POCKET_BRONZE: 30,
+	AssetEnums.EItemCode.ITEM_COIN_POCKET_SILVER: 30,
+	AssetEnums.EItemCode.ITEM_COIN_POCKET_GOLD: 15,
+	AssetEnums.EItemCode.ITEM_RED_DEVIL: 80,
+}
+
 static var _custom_specs: Dictionary = {}
 static var _ship_specs: Dictionary = {}
+static var _code_str_to_id: Dictionary = {}
+static var _base_drop_weights: Dictionary = {}
+static var _item_templates: Dictionary = {}
 static var _item_attr_loaded: bool = false
 
 
@@ -200,11 +229,20 @@ static func load_item_attr_dict(parsed: Dictionary) -> Dictionary:
 			if code < 0:
 				continue
 			var vals: Array = vals_v as Array
+			var code_str: String = str(d.get("code", "")).strip_edges()
 			var tpl: String = str(d.get("name", "")).strip_edges()
 			var grp: int = int(vals[2])
+			var base_w: int = maxi(int(vals[0]), 0)
+			if not code_str.is_empty():
+				_code_str_to_id[code_str.to_lower()] = code
+			if not tpl.is_empty():
+				_item_templates[code] = tpl
+				if not _code_str_to_id.has(tpl.to_lower()):
+					_code_str_to_id[tpl.to_lower()] = code
+			_base_drop_weights[code] = base_w
 			_custom_specs[code] = {
 				"code": code,
-				"weight": int(vals[0]),
+				"weight": base_w,
 				"group": grp,
 				"charges": int(vals[1]),
 				"p3": int(vals[3]),
@@ -216,6 +254,30 @@ static func load_item_attr_dict(parsed: Dictionary) -> Dictionary:
 			}
 			item_count += 1
 	return {"ships": ship_count, "items": item_count}
+
+
+static func get_base_drop_weights() -> Dictionary:
+	ensure_item_attr_loaded()
+	if not _base_drop_weights.is_empty():
+		return _base_drop_weights
+	return DEFAULT_ITEM_ATTR_BASE_WEIGHTS
+
+
+static func lookup_item_code_by_attr_name(raw_name: String) -> int:
+	ensure_item_attr_loaded()
+	var key: String = raw_name.strip_edges().to_lower()
+	if key.is_empty():
+		return -1
+	if _code_str_to_id.has(key):
+		return int(_code_str_to_id[key])
+	return -1
+
+
+static func get_item_pickup_template(item_code: int) -> String:
+	ensure_item_attr_loaded()
+	if _item_templates.has(item_code):
+		return str(_item_templates[item_code])
+	return ""
 
 
 static func ensure_item_attr_loaded() -> void:

@@ -39,11 +39,13 @@ var manifest_indexer: ManifestAssetIndexer = null
 var event_config: EventConfigManager = null
 
 var tile_info_by_name: Dictionary = {}
+var _tile_info_by_lower_name: Dictionary = {}
 var shop_catalog: Array[ShopItem] = []
 var shop_groups: Array[Dictionary] = []
 const SOUND_TABLE_PATH: String = "res://Assets/fx/SoundTable/sound_table.json"
 const TILE_INFO_XML_PATH: String = "res://Assets/fx/TileInfo/TileInfoList/data.xml"
 static var _cached_default_tile_info: Dictionary = {}
+static var _cached_default_tile_info_lower: Dictionary = {}
 static var _attempted_default_tile_info_load: bool = false
 
 var shop_catalog_loaded_from_json: bool = false
@@ -1064,6 +1066,8 @@ func register_default_sound_table() -> int:
 		7: "Wave/Cha_BombExplode",
 		8: "Wave/Cha_BombExplodeMulti",
 		9: "Wave/Cha_BombIgnite",
+		39: "Wave/Itm_Devil_End",
+		40: "Wave/Itm_Devil_Start",
 		42: "Wave/Cha_Die",
 		44: "Wave/Itm_Drill",
 		48: "Wave/Obj_FlowStart",
@@ -1078,25 +1082,40 @@ func register_default_sound_table() -> int:
 		76: "Wave/Cha_KickBomb",
 		77: "Wave/Cha_LockedIn",
 		78: "Wave/Ntc_Lose",
+		101: "Wave/Itm_Niddle",
 		112: "Wave/Itm_PutBanana",
+		113: "Wave/Itm_PutBond",
 		114: "Wave/Itm_PutTrap",
 		128: "Wave/Cha_Release",
 		129: "Wave/Itm_RescueCoinUse",
+		130: "Wave/Itm_Resurrection",
 		131: "Wave/Cha_Revive",
 		133: "Wave/Itm_ShieldFlash",
 		134: "Wave/Itm_ShieldOn",
 		135: "Wave/Itm_TeamShieldOn",
+		146: "Wave/Obj_SpitOutLucci",
 		147: "Wave/Itm_Spring",
+		149: "Wave/Itm_SuperMan_End",
 		150: "Wave/Itm_SuperMan_Start",
-		151: "Wave/Obj_SpitOutLucci",
+		151: "Wave/Itm_TakeCoin",
+		154: "Wave/Itm_TankRide",
 		155: "Wave/Itm_SharkFire",
 		156: "Wave/Itm_SharkEatBomb",
 		157: "Wave/Itm_SharkThrowBomb",
 		158: "Wave/Obj_Tent",
 		159: "Wave/Cha_ThrowBomb",
+		160: "Wave/Itm_ThrowDart",
 		166: "Wave/Itm_UseBanana",
+		167: "Wave/Itm_UseBond",
+		168: "Wave/Itm_UseCan",
 		169: "Wave/Itm_UseMotor",
+		170: "Wave/Itm_UseSpanner",
+		172: "Wave/Itm_UseTrap",
 		173: "Wave/Ntc_Win",
+		247: "Wave/Itm_EatMedicine",
+		248: "Wave/Itm_UseMedicine",
+		267: "Wave/Itm_EatClover",
+		388: "Wave/Item_CloneBomber",
 		413: "Wave/Ntc_Draw1",
 		414: "Wave/Ntc_Draw2",
 		425: "Wave/Ntc_GameStart1",
@@ -1114,6 +1133,9 @@ func register_default_sound_table() -> int:
 		440: "Wave/Ntc_Win3",
 		441: "Wave/Ntc_Win4",
 		442: "Wave/Ntc_Win5",
+		444: "Wave/Item_SuperStarPowerUp",
+		445: "Wave/Item_SuperStarPowerDown",
+		448: "Wave/Item_BlackDevil",
 	}
 	for extra_id in extra_numeric_waves.keys():
 		sound_man.register_wave(int(extra_id), str(extra_numeric_waves[extra_id]), 100)
@@ -1218,19 +1240,31 @@ func load_sound_table_dict(raw_table: Dictionary) -> int:
 	return count
 
 
+# @c_ref: sub_977FFB / sub_977786 (CMapObjToTileInfo XML load & case-insensitive lookup)
 func load_tile_info_xml(xml_text: String) -> int:
 	tile_info_by_name.clear()
+	_tile_info_by_lower_name.clear()
 	var count: int = 0
-	var regex := RegEx.new()
-	regex.compile("Name=\"([^\"]+)\"\\s+Data=\"([0-9a-fA-F]+)\"")
-	var matches: Array[RegExMatch] = regex.search_all(xml_text)
-	for m: RegExMatch in matches:
-		var tname: String = m.get_string(1)
-		var hex_data: String = m.get_string(2)
+	var tile_tag_re := RegEx.new()
+	tile_tag_re.compile("<Tile\\b([^>]*)>")
+	var name_re := RegEx.new()
+	name_re.compile("\\bName\\s*=\\s*[\"']([^\"']+)[\"']")
+	var data_re := RegEx.new()
+	data_re.compile("\\bData\\s*=\\s*[\"']([0-9a-fA-F\\s]+)[\"']")
+	var tags: Array[RegExMatch] = tile_tag_re.search_all(xml_text)
+	for tag_m: RegExMatch in tags:
+		var attrs: String = tag_m.get_string(1)
+		var nm: RegExMatch = name_re.search(attrs)
+		var dm: RegExMatch = data_re.search(attrs)
+		if nm == null or dm == null:
+			continue
+		var tname: String = nm.get_string(1)
+		var hex_data: String = dm.get_string(1).replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "")
 		var decoded: Dictionary = TileGrid.decode_tile_info_hex(hex_data)
 		if not decoded.is_empty():
 			decoded["tile_name"] = tname
 			tile_info_by_name[tname] = decoded
+			_tile_info_by_lower_name[tname.to_lower()] = decoded
 			count += 1
 	return count
 
@@ -1272,9 +1306,11 @@ func ensure_tile_info_loaded() -> int:
 			if not xml_text.is_empty():
 				load_tile_info_xml(xml_text)
 				_cached_default_tile_info = tile_info_by_name.duplicate(true)
+				_cached_default_tile_info_lower = _tile_info_by_lower_name.duplicate(true)
 				return tile_info_by_name.size()
 	if not _cached_default_tile_info.is_empty():
 		tile_info_by_name = _cached_default_tile_info.duplicate(true)
+		_tile_info_by_lower_name = _cached_default_tile_info_lower.duplicate(true)
 	return tile_info_by_name.size()
 
 
@@ -1289,7 +1325,13 @@ func build_tile_info_by_id(id_to_name: Dictionary) -> Dictionary:
 			info["tile_name"] = obj_name
 			out[oid] = info
 		else:
-			out[oid] = infer_tile_info_from_name(obj_name)
+			var lower_name: String = obj_name.to_lower()
+			if _tile_info_by_lower_name.has(lower_name):
+				var info_ci: Dictionary = (_tile_info_by_lower_name[lower_name] as Dictionary).duplicate()
+				info_ci["tile_name"] = obj_name
+				out[oid] = info_ci
+			else:
+				out[oid] = infer_tile_info_from_name(obj_name)
 	return out
 
 
