@@ -25,6 +25,7 @@ var _face_sprite: Sprite2D = null
 var _head_sprite: Sprite2D = null
 
 var _bubble_sprite: Sprite2D = null
+var _bubble_help_sprite: Sprite2D = null
 var _shield_sprite: Sprite2D = null
 var _curse_sprite: Sprite2D = null
 var _attached_fx_holder: Node2D = null
@@ -49,6 +50,9 @@ var _cur_anim_tick: int = 0
 var _cur_is_mounted: bool = false
 var _cur_is_dead: bool = false
 var _cur_is_trapped: bool = false
+var _cur_locked_bob: Vector2i = Vector2i.ZERO
+var _cur_locked_in_cnt: int = 0
+var _cur_apply_locked_squish: bool = false
 var _cur_shield_active: bool = false
 var _cur_team_shield: bool = false
 var _cur_shield_flash: bool = false
@@ -301,8 +305,9 @@ func _ensure_layer_nodes() -> void:
 	_face_sprite = _avatar_static_sprites[GOAvatar.SLOT_EYE_ACC]
 	_head_sprite = _avatar_static_sprites[GOAvatar.SLOT_FACE_ACC]
 
-	# 5. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21)
+	# 5. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21) + Bomb/Help (0x00574370)
 	_bubble_sprite = _make_layer_sprite()
+	_bubble_help_sprite = _make_layer_sprite()
 
 	# 6. Shields (Item/ShieldOn, ShieldFlash, TeamShieldOn, TeamShieldFlash)
 	_shield_sprite = _make_layer_sprite()
@@ -464,6 +469,8 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	# Layer 3 & 8: CharDeco / CharDecoAdj (behind or in front per byte_E2E8E8)
 	_sync_char_deco_sprites(rs, team_mat)
 
+	_sync_locked_in_metrics(bomber, rs)
+
 	# Layer 4: 13-slot CGOAvatar composite (slots 0..12 Static + Adjust via HLS team shader)
 	_sync_avatar_13_slots(bomber, rs, team_mat)
 
@@ -472,7 +479,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		return
 
 	# Layer 5: Water bubble (Bomb/Bubble driven by bound_bubble or bomber state)
-	_sync_bubble_sprite(rs)
+	_sync_bubble_sprite(bomber, rs)
 
 	# Layer 6: Shield / TeamShield
 	_sync_shield_sprite()
@@ -590,6 +597,64 @@ static func _is_avatar_deco_tpl(tpl: String) -> bool:
 	return low.begins_with("avatardeco/") or low.find("/avatardeco/") != -1
 
 
+# @orig_method: 0x00574463 CGOBubble::Draw (ca_part1.c:307105-307134)
+static func compute_bubble_alpha(bubble_state: int, bubble_anim_counter: int) -> float:
+	if bubble_state == 1 or bubble_state == 2:
+		return 196.0 / 256.0
+	var alpha_256: int = 128
+	if bubble_anim_counter > 150:
+		alpha_256 = mini(256, 128 + int(110 * (bubble_anim_counter - 150) / 50))
+	return float(alpha_256) / 256.0
+
+
+# @orig_method: 0x00596F58 CGOBomber::DrawLockedIn (ca_part1.c:338041-338058)
+static func compute_locked_in_bob_offset(locked_counter: int, bubble_anim_index: int, bubble_state0_frame_count: int) -> Vector2i:
+	if bubble_state0_frame_count > 1 and bubble_anim_index < bubble_state0_frame_count - 1:
+		return Vector2i.ZERO
+	var lc: int = maxi(locked_counter, 0)
+	var v5: int = int((lc % 60) / 5)
+	var v30: int = (9 - v5) if v5 > 5 else (v5 - 3)
+	var v6: int = int((lc % 30) / 5)
+	var v7: int = (4 - v6) if v6 > 2 else (v6 - 1)
+	return Vector2i(v7, v30)
+
+
+# @orig_method: 0x00596F58 CGOBomber::DrawLockedIn (ca_part1.c:338036-338037)
+static func compute_locked_in_frame_index(locked_counter: int, state_frame_count: int) -> int:
+	if state_frame_count <= 1:
+		return 0
+	return int((maxi(locked_counter, 0) % 8) / 4) % state_frame_count
+
+
+func _resolve_bubble_state0_frame_count(rs: Dictionary) -> int:
+	if bound_bubble != null and bound_bubble.is_valid and not bound_bubble._template_states.is_empty():
+		var st0: Variant = bound_bubble._template_states[0]
+		if st0 is Dictionary:
+			return ((st0 as Dictionary).get("frames", []) as Array).size()
+	if catalog != null:
+		var btpl: String = bound_bubble.template_name if (bound_bubble != null and bound_bubble.is_valid and not bound_bubble.template_name.is_empty()) else str(rs.get("bubble_template", "Bomb/Bubble"))
+		var entry: Dictionary = catalog.get_by_name(btpl)
+		var states: Array = entry.get("states", []) as Array
+		if not states.is_empty() and states[0] is Dictionary:
+			return ((states[0] as Dictionary).get("frames", []) as Array).size()
+		var fc: int = catalog.get_sprite_frame_count("Bomb/Bubble00")
+		if fc > 0:
+			return fc
+	return 0
+
+
+func _sync_locked_in_metrics(bomber: GOBomber, rs: Dictionary) -> void:
+	_cur_locked_bob = Vector2i.ZERO
+	_cur_locked_in_cnt = maxi(int(rs.get("locked_in_ticks", 0)), bomber.anim_counter)
+	var has_lock_bubble: bool = bomber.is_trapped or (bound_bubble != null and bound_bubble.is_valid and bound_bubble.state == 0)
+	_cur_apply_locked_squish = (bomber.state == GOBomber.STATE_LOCKED_IN) and (not _cur_is_dead) and has_lock_bubble
+	if not _cur_apply_locked_squish:
+		return
+	var bidx: int = bound_bubble.anim_index if (bound_bubble != null and bound_bubble.is_valid) else int(rs.get("bubble_anim_index", 0))
+	var b_fc: int = _resolve_bubble_state0_frame_count(rs)
+	_cur_locked_bob = compute_locked_in_bob_offset(_cur_locked_in_cnt, bidx, b_fc)
+
+
 func _resolve_slot_visual_pair(
 	bomber: GOBomber,
 	slot_i: int,
@@ -602,7 +667,14 @@ func _resolve_slot_visual_pair(
 	if slot_tpl.is_empty():
 		return {}
 	if slot_tpl.begins_with("Character/"):
-		return catalog.get_character_layer_visuals(slot_tpl, bomber.state, bomber.anim_index, custom_st, _cur_anim_tick)
+		var anim_idx: int = bomber.anim_index
+		if bomber.state == GOBomber.STATE_LOCKED_IN and custom_st.is_empty() and catalog != null:
+			var centry: Dictionary = catalog.get_by_name(slot_tpl)
+			var cstates: Array = centry.get("states", []) as Array
+			if GOBomber.STATE_LOCKED_IN < cstates.size() and cstates[GOBomber.STATE_LOCKED_IN] is Dictionary:
+				var cframes: Array = (cstates[GOBomber.STATE_LOCKED_IN] as Dictionary).get("frames", []) as Array
+				anim_idx = compute_locked_in_frame_index(_cur_locked_in_cnt, cframes.size())
+		return catalog.get_character_layer_visuals(slot_tpl, bomber.state, anim_idx, custom_st, _cur_anim_tick)
 
 	var is_deco: bool = _is_avatar_deco_tpl(slot_tpl)
 	var base_fb: String = bomber.avatar_base_paths[slot_i] if slot_i < bomber.avatar_base_paths.size() else ""
@@ -643,9 +715,14 @@ func _apply_slot_sprites(slot_i: int, vis_pair: Dictionary, team_mat: ShaderMate
 	var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
 	var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
 
+	var squish_scale: Vector2 = Vector2(0.85, 0.85) if _cur_apply_locked_squish else Vector2.ONE
+	var squish_pos: Vector2 = Vector2(3.0 + float(_cur_locked_bob.x), -5.0 + float(_cur_locked_bob.y)) if _cur_apply_locked_squish else Vector2.ZERO
+
 	if sp_static != null:
 		sp_static.texture = tex_s
 		sp_static.offset = vis_s.get("offset", Vector2.ZERO) as Vector2 if tex_s != null else Vector2.ZERO
+		sp_static.scale = squish_scale
+		sp_static.position = squish_pos
 		sp_static.modulate = Color.WHITE
 		sp_static.material = null
 		sp_static.visible = (tex_s != null)
@@ -653,6 +730,8 @@ func _apply_slot_sprites(slot_i: int, vis_pair: Dictionary, team_mat: ShaderMate
 	if sp_adjust != null:
 		sp_adjust.texture = tex_a
 		sp_adjust.offset = vis_a.get("offset", Vector2.ZERO) as Vector2 if tex_a != null else Vector2.ZERO
+		sp_adjust.scale = squish_scale
+		sp_adjust.position = squish_pos
 		sp_adjust.modulate = Color.WHITE
 		sp_adjust.material = team_mat
 		sp_adjust.visible = (tex_a != null)
@@ -744,33 +823,70 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 		target_a.visible = true
 
 
-func _sync_bubble_sprite(rs: Dictionary) -> void:
+func _sync_bubble_sprite(bomber: GOBomber, rs: Dictionary) -> void:
 	if _bubble_sprite == null:
 		return
 	var use_bound: bool = (bound_bubble != null and bound_bubble.is_valid)
-	var show_bubble: bool = (not _cur_is_dead) and (use_bound or bool(rs.get("bubble_visible", _cur_is_trapped and not _cur_is_dead)))
+	var bound_exp: bool = use_bound and (bound_bubble.state == 1 or bound_bubble.state == 2)
+	var show_bubble: bool = bound_exp or (not _cur_is_dead and (use_bound or bool(rs.get("bubble_visible", _cur_is_trapped and not _cur_is_dead))))
 	if not show_bubble or catalog == null:
 		_bubble_sprite.visible = false
+		if _bubble_help_sprite != null:
+			_bubble_help_sprite.visible = false
 		return
 
 	var btpl: String = bound_bubble.template_name if (use_bound and not bound_bubble.template_name.is_empty()) else str(rs.get("bubble_template", "Bomb/Bubble"))
+	if use_bound and bound_bubble._template_states.is_empty() and not btpl.is_empty():
+		catalog.bind_game_object(bound_bubble, btpl)
+	elif not use_bound and bomber != null and bomber.bubble_fx != null and bomber.bubble_fx._template_states.is_empty() and not btpl.is_empty():
+		catalog.bind_game_object(bomber.bubble_fx, btpl)
+
 	var bst: int = bound_bubble.state if use_bound else int(rs.get("bubble_state", 0))
 	var bidx: int = bound_bubble.anim_index if use_bound else int(rs.get("bubble_anim_index", 0))
+	var bcnt: int = bound_bubble.anim_counter if use_bound else int(rs.get("bubble_anim_counter", 0))
 
 	var vis: Dictionary = catalog.get_frame_visual(btpl, bst, bidx)
-	if vis.is_empty() or vis.get("texture", null) == null:
+	if (vis.is_empty() or vis.get("texture", null) == null) and bst == 0:
 		vis = catalog.get_frame_visual("Bubble/Bubble", bst, bidx)
-	if vis.is_empty() or vis.get("texture", null) == null:
+	if (vis.is_empty() or vis.get("texture", null) == null) and bst == 0 and catalog.get_by_name(btpl).is_empty():
 		var fc: int = catalog.get_sprite_frame_count("Bomb/Bubble00")
 		if fc > 0:
-			vis = catalog.get_sprite_frame_direct("Bomb/Bubble00", posmod(int(_cur_anim_tick / 5), fc))
+			vis = catalog.get_sprite_frame_direct("Bomb/Bubble00", mini(maxi(bidx, 0), fc - 1))
 	var tex: Texture2D = vis.get("texture", null) as Texture2D
 	if tex == null:
 		_bubble_sprite.visible = false
+		if _bubble_help_sprite != null:
+			_bubble_help_sprite.visible = false
 		return
+
 	_bubble_sprite.texture = tex
 	_bubble_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
+	_bubble_sprite.position = Vector2(0.0, float(_cur_locked_bob.y)) if (bst == 0 and not _cur_is_dead) else Vector2.ZERO
+	_bubble_sprite.modulate = Color(1.0, 1.0, 1.0, compute_bubble_alpha(bst, bcnt))
 	_bubble_sprite.visible = true
+
+	if _bubble_help_sprite != null:
+		if bst != 0 or _cur_is_dead:
+			_bubble_help_sprite.visible = false
+		else:
+			var help_idx: int = 0
+			if use_bound and bound_bubble.help_fx != null:
+				if bound_bubble.help_fx._template_states.is_empty():
+					catalog.bind_game_object(bound_bubble.help_fx, "Bomb/Help")
+				help_idx = bound_bubble.help_fx.anim_index
+			var hvis: Dictionary = catalog.get_frame_visual("Bomb/Help", 0, help_idx)
+			if hvis.is_empty() or hvis.get("texture", null) == null:
+				var hfc: int = catalog.get_sprite_frame_count("Bomb/Help")
+				if hfc > 0:
+					hvis = catalog.get_sprite_frame_direct("Bomb/Help", posmod(int(_cur_anim_tick / 4), hfc))
+			var htex: Texture2D = hvis.get("texture", null) as Texture2D
+			if htex != null:
+				_bubble_help_sprite.texture = htex
+				_bubble_help_sprite.offset = hvis.get("offset", Vector2.ZERO) as Vector2
+				_bubble_help_sprite.position = _bubble_sprite.position + Vector2(0.0, -40.0)
+				_bubble_help_sprite.visible = true
+			else:
+				_bubble_help_sprite.visible = false
 
 
 func _sync_shield_sprite() -> void:
@@ -1042,12 +1158,15 @@ func _sync_chat_balloon(rs: Dictionary) -> void:
 
 
 func _hide_aux_layers() -> void:
+	_cur_locked_bob = Vector2i.ZERO
+	_cur_apply_locked_squish = false
 	for sp in [
 		_shadow_sprite,
 		_ship_back_sprite,
 		_back_deco_sprite,
 		_back_deco_adj_sprite,
 		_bubble_sprite,
+		_bubble_help_sprite,
 		_shield_sprite,
 		_curse_sprite,
 		_front_deco_sprite,
@@ -1060,13 +1179,22 @@ func _hide_aux_layers() -> void:
 	]:
 		if sp != null:
 			sp.visible = false
+	if _bubble_sprite != null:
+		_bubble_sprite.position = Vector2.ZERO
+		_bubble_sprite.modulate = Color.WHITE
+	if _bubble_help_sprite != null:
+		_bubble_help_sprite.position = Vector2.ZERO
 	for sp_s: Sprite2D in _avatar_static_sprites:
 		if sp_s != null:
 			sp_s.texture = null
+			sp_s.scale = Vector2.ONE
+			sp_s.position = Vector2.ZERO
 			sp_s.visible = false
 	for sp_a: Sprite2D in _avatar_adjust_sprites:
 		if sp_a != null:
 			sp_a.texture = null
+			sp_a.scale = Vector2.ONE
+			sp_a.position = Vector2.ZERO
 			sp_a.visible = false
 	for fx_sp: Sprite2D in _attached_fx_sprites:
 		if fx_sp != null:

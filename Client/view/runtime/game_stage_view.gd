@@ -1581,8 +1581,13 @@ func _sync_portraits_hud() -> void:
 			spr_hand.visible = false
 
 		# sub_7386C0 (ca_part1.c:670105) is ONLY invoked by CConfusedFightGameStrategy (ca_part1.c:825953)
+		var cur_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
+		if match_ctrl.ctx != null:
+			cur_mode = match_ctrl.ctx.selected_game_mode
+		elif match_ctrl.game_stage != null:
+			cur_mode = match_ctrl.game_stage.game_mode
 		var show_confused_skull: bool = (
-			match_ctrl.game_mode == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
+			cur_mode == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
 			and _portrait_dead_res != null
 			and _portrait_dead_res.is_valid()
 			and b.is_dead

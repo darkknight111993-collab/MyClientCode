@@ -25,6 +25,7 @@ func run() -> Array[String]:
 	_test_char_state_visual_test_scene()
 	_test_character_folder_parser_and_adjust_derivation()
 	_test_bomber_c_render_helpers()
+	_test_bubble_opacity_and_locked_in_animation()
 	_test_shop_bomber_preview_state()
 	return _failures
 
@@ -623,6 +624,81 @@ func _test_bomber_c_render_helpers() -> void:
 	_expect_eq(b.is_ship_blink_visible(), true, "bomber.ship_invuln_blink_on")
 	b.invuln_timer = 0
 	_expect_eq(b.is_ship_blink_visible(), true, "bomber.ship_no_invuln_always_on")
+
+
+func _test_bubble_opacity_and_locked_in_animation() -> void:
+	# 1. CGOBubble::Draw (sub_574463) alpha formulas
+	_expect_eq(is_equal_approx(GOBomberView.compute_bubble_alpha(0, 0), 128.0 / 256.0), true, "bubble.alpha_lock_base")
+	_expect_eq(is_equal_approx(GOBomberView.compute_bubble_alpha(0, 150), 128.0 / 256.0), true, "bubble.alpha_lock_at_150")
+	_expect_eq(is_equal_approx(GOBomberView.compute_bubble_alpha(0, 175), 183.0 / 256.0), true, "bubble.alpha_lock_ramp_175")
+	_expect_eq(is_equal_approx(GOBomberView.compute_bubble_alpha(0, 220), 1.0), true, "bubble.alpha_lock_clamped_256")
+	_expect_eq(is_equal_approx(GOBomberView.compute_bubble_alpha(1, 0), 196.0 / 256.0), true, "bubble.alpha_explive_196")
+	_expect_eq(is_equal_approx(GOBomberView.compute_bubble_alpha(2, 0), 196.0 / 256.0), true, "bubble.alpha_expkill_196")
+
+	# 2. CGOBomber::DrawLockedIn (sub_596F58) bobbing gate + triangle wave + frame cadence
+	_expect_eq(GOBomberView.compute_locked_in_bob_offset(15, 0, 3), Vector2i.ZERO, "bubble.bob_waits_for_inflate")
+	_expect_eq(GOBomberView.compute_locked_in_bob_offset(0, 2, 3), Vector2i(-1, -3), "bubble.bob_t0")
+	_expect_eq(GOBomberView.compute_locked_in_bob_offset(15, 2, 3), Vector2i(1, 0), "bubble.bob_t15")
+	_expect_eq(GOBomberView.compute_locked_in_bob_offset(30, 2, 3), Vector2i(-1, 3), "bubble.bob_t30")
+	_expect_eq(GOBomberView.compute_locked_in_frame_index(0, 2), 0, "bubble.char_frame_0")
+	_expect_eq(GOBomberView.compute_locked_in_frame_index(4, 2), 1, "bubble.char_frame_4")
+	_expect_eq(GOBomberView.compute_locked_in_frame_index(8, 2), 0, "bubble.char_frame_8")
+
+	# 3. GOBomberView visual sync: Bomb/Bubble alias, delay=-1 hold, 0.85 squish, alpha, and reset on release
+	var db: CatalogDB = _build_mock_c02_and_deco_db()
+	_register_mock_sprite(db, "Shadow/Shadow")
+	db._sprite_cache["Bomb/Bubble00"] = {
+		"_base_dir": "mock://",
+		"frames": [
+			{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
+			{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
+			{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
+		],
+	}
+	var b_entry: Dictionary = db.get_by_name("Bomb/Bubble")
+	_expect_eq(not b_entry.is_empty(), true, "bubble.catalog_resolves_bomb_bubble_alias")
+	var b_frames: Array = ((b_entry.get("states", []) as Array)[0] as Dictionary).get("frames", []) as Array
+	_expect_eq(int((b_frames[b_frames.size() - 1] as Dictionary).get("delay", 0)), -1, "bubble.synth_last_frame_delay_hold")
+
+	var b := GOBomber.new()
+	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_valid(true)
+	b.set_pos(40, 80)
+	b.sync_last_update_pos()
+	b.trap_bubble_state = 0
+	b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
+
+	var bub := GOBubble.new(0, 220)
+	bub.attach_to_bomber(b, 220)
+	db.bind_game_object(bub, "Bomb/Bubble")
+
+	var bv := GOBomberView.new()
+	bv._ready()
+	bv.bind_bomber(b, db)
+	bv.bound_bubble = bub
+	bv.sync_from_sim(0)
+	_expect_eq(bv._bubble_sprite.visible, true, "bubble.view_visible_in_trap")
+	_expect_eq(is_equal_approx(bv._bubble_sprite.modulate.a, 0.5), true, "bubble.view_alpha_initial_half")
+	_expect_eq(is_equal_approx(bv._avatar_static_sprites[0].scale.x, 0.85), true, "bubble.view_char_squish_x")
+	_expect_eq(is_equal_approx(bv._avatar_static_sprites[0].scale.y, 0.85), true, "bubble.view_char_squish_y")
+	_expect_eq(bv._bubble_sprite.position.y, 0.0, "bubble.view_no_bob_before_inflate_end")
+
+	for _i in range(180):
+		b.step_anim()
+		bub.step_bubble(b)
+	bv.sync_from_sim(0)
+	_expect_eq(bub.anim_index, 2, "bubble.holds_final_inflate_frame")
+	_expect_eq(bv._bubble_sprite.modulate.a > 0.5, true, "bubble.view_alpha_ramps_after_150")
+
+	# Rescue starts ExpLive (state 1, alpha 196/256) and resets character scale back to 1.0
+	b.trap_bubble_state = -1
+	b.play_action_state(GOBomber.STATE_RELEASE, 16)
+	bub.begin_rescue_anim(b.pos_x, b.pos_y)
+	_expect_eq(bub.is_valid and bub.state == 1, true, "bubble.begin_rescue_anim_state_1")
+	_expect_eq(is_equal_approx(GOBomberView.compute_bubble_alpha(bub.state, bub.anim_counter), 196.0 / 256.0), true, "bubble.rescue_alpha_196")
+	bv.sync_from_sim(0)
+	_expect_eq(is_equal_approx(bv._avatar_static_sprites[0].scale.x, 1.0), true, "bubble.view_resets_scale_on_release")
+	bv.free()
 
 
 func _test_shop_bomber_preview_state() -> void:

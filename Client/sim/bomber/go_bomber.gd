@@ -119,6 +119,7 @@ var pos_history_count: int = 0
 var char_speed_bonus: bool = false
 var ghost_flag: bool = false
 var anim_tick: int = 0
+var locked_in_ticks: int = 0
 var ship_fuel: int = DEFAULT_SHIP_FUEL
 var invuln_timer: int = 0
 var rescue_timer: int = 0
@@ -249,6 +250,7 @@ func reset_attrs() -> void:
 	char_speed_bonus = false
 	ghost_flag = false
 	anim_tick = 0
+	locked_in_ticks = 0
 	ship_fuel = DEFAULT_SHIP_FUEL
 	invuln_timer = 0
 	rescue_timer = 0
@@ -518,17 +520,26 @@ func _step_attached_effects() -> void:
 	if bubble_fx != null:
 		var want_bubble: bool = is_trapped and not is_dead
 		if want_bubble:
+			var target_bst: int = clampi(trap_bubble_state, 0, 2)
 			if not bubble_fx.is_valid:
 				bubble_fx.set_valid(true)
 				bubble_fx.set_pos(pos_x, pos_y)
 				bubble_fx.sync_last_update_pos()
+				bubble_fx.set_state_and_reset(target_bst)
 			else:
 				bubble_fx.sync_last_update_pos()
 				bubble_fx.set_pos(pos_x, pos_y)
-			bubble_fx.state = clampi(trap_bubble_state, 0, 2)
-			bubble_fx.step_anim()
+				if bubble_fx.state != target_bst:
+					bubble_fx.set_state_and_reset(target_bst)
+			if bubble_fx.step_anim() <= 0:
+				bubble_fx.anim_counter = s32(bubble_fx.anim_counter + 1)
 		elif bubble_fx.is_valid:
-			bubble_fx.set_valid(false)
+			if bubble_fx.state == 1 or bubble_fx.state == 2:
+				var exp_res: int = bubble_fx.step_anim()
+				if exp_res == 2 or exp_res == ANIM_FINISHED or exp_res <= 0:
+					bubble_fx.set_valid(false)
+			else:
+				bubble_fx.set_valid(false)
 	var sh_ticks: int = int(buff_timers.get("shield", 0))
 	var tsh_ticks: int = int(buff_timers.get("team_shield", 0))
 	if shield_fx.size() >= 4:
@@ -644,6 +655,12 @@ func start_spring_jump(target_col: int, target_row: int, tile_hops: int = 1, p_d
 	jump_duration = maxi(1, half_dur * 2)
 	jump_step = 0
 	set_state_and_reset(STATE_JUMP_BASE + clampi(p_dir, 0, 3))
+
+
+func set_state_and_reset(new_state: int) -> int:
+	if new_state == STATE_LOCKED_IN:
+		locked_in_ticks = 0
+	return super.set_state_and_reset(new_state)
 
 
 func play_action_state(p_state: int, p_ticks: int) -> void:
@@ -1059,6 +1076,10 @@ func step_anim() -> int:
 		ship.step_anim()
 
 	anim_tick = s32(anim_tick + 1)
+	if state == STATE_LOCKED_IN:
+		locked_in_ticks = s32(locked_in_ticks + 1)
+	else:
+		locked_in_ticks = 0
 	return _step_base_game_object_anim()
 
 
@@ -1144,6 +1165,8 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"bubble_template": bubble_fx.template_name if bubble_fx != null else "Bomb/Bubble",
 		"bubble_state": bubble_fx.state if bubble_fx != null else 0,
 		"bubble_anim_index": bubble_fx.anim_index if bubble_fx != null else 0,
+		"bubble_anim_counter": bubble_fx.anim_counter if bubble_fx != null else 0,
+		"locked_in_ticks": locked_in_ticks,
 		"is_popped": is_popped,
 		"is_dead": is_dead,
 		"team_color": team_color,

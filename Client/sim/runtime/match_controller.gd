@@ -1140,6 +1140,8 @@ func _apply_remote_slot_inputs() -> void:
 			bomber_stats[slot]["trap_timer"] = 0
 			b.invuln_timer = 20
 			b.set_state_and_reset(26)
+			if bubbles.has(slot):
+				(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
 			d["use_needle"] = false
 
 
@@ -1172,6 +1174,8 @@ func _step_ai_bombers() -> void:
 				st["trap_timer"] = 0
 				b.invuln_timer = 20
 				b.set_state_and_reset(26) # Release
+				if bubbles.has(slot):
+					(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
 				ctx.emit_sound(128) # Wave/Cha_Release
 			b.move_input_dir = -1
 			continue
@@ -1961,10 +1965,21 @@ func _step_battle_effects() -> void:
 		var slot: int = int(slot_key)
 		var bub: GOBubble = bubbles[slot] as GOBubble
 		var b: GOBomber = bombers[slot] if slot >= 0 and slot < bombers.size() else null
-		if bub == null or b == null or not b.is_trapped or b.is_dead:
+		if bub == null or b == null:
+			to_remove.append(slot)
+		elif bub.state == 1 or bub.state == 2:
+			if bub.state == 2 and b.is_dead and not b.is_valid:
+				bub.set_valid(false)
+			else:
+				bub.step_bubble(b)
+			if not bub.is_valid:
+				to_remove.append(slot)
+		elif not b.is_trapped or b.is_dead:
 			to_remove.append(slot)
 		else:
 			bub.step_bubble(b)
+			if not bub.is_valid:
+				to_remove.append(slot)
 	for s: int in to_remove:
 		bubbles.erase(s)
 
@@ -2093,8 +2108,7 @@ func _escape_bubble_for_bomber(slot: int) -> void:
 	b.play_action_state(GOBomber.STATE_RELEASE, 16) # 26 = Release
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 14)
 	if bubbles.has(slot):
-		(bubbles[slot] as GOBubble).rescue()
-		bubbles.erase(slot)
+		(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
 	ctx.emit_sound(128) # Wave/Cha_Release
 
 
@@ -2113,8 +2127,7 @@ func _check_trap_overlaps() -> void:
 				other.invuln_timer = 20
 				other.play_action_state(GOBomber.STATE_RELEASE, 16) # 26 = Release
 				if bubbles.has(j):
-					(bubbles[j] as GOBubble).rescue()
-					bubbles.erase(j)
+					(bubbles[j] as GOBubble).begin_rescue_anim(other.pos_x, other.pos_y)
 				var saver_slot: GameSessionSlot = game_context.get_slot(i)
 				if saver_slot != null:
 					saver_slot.record_rescue()
@@ -2127,8 +2140,7 @@ func _check_trap_overlaps() -> void:
 				other.do_not_repeat_flag = 1
 				bomber_stats[j]["dead_ticks"] = 0
 				if bubbles.has(j):
-					(bubbles[j] as GOBubble).pop()
-					bubbles.erase(j)
+					(bubbles[j] as GOBubble).begin_pop_anim(other.pos_x, other.pos_y)
 				var killer_slot: GameSessionSlot = game_context.get_slot(i)
 				if killer_slot != null:
 					killer_slot.record_kill()
@@ -2157,8 +2169,7 @@ func _kill_bomber(slot: int) -> void:
 	b.do_not_repeat_flag = 1
 	bomber_stats[slot]["dead_ticks"] = 0
 	if bubbles.has(slot):
-		(bubbles[slot] as GOBubble).pop()
-		bubbles.erase(slot)
+		(bubbles[slot] as GOBubble).begin_pop_anim(b.pos_x, b.pos_y)
 	var victim_slot: GameSessionSlot = game_context.get_slot(slot)
 	if victim_slot != null:
 		victim_slot.record_death()
@@ -2929,8 +2940,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 		b.invuln_timer = 60
 		b.play_action_state(GOBomber.STATE_RELEASE, 18)
 		if bubbles.has(slot):
-			(bubbles[slot] as GOBubble).rescue()
-			bubbles.erase(slot)
+			(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
 		belt.consume_slot(belt_idx, 1)
 		_sync_belt_to_bomber(slot)
 		_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ResurrectionCardEffect", 24)
@@ -2953,6 +2963,8 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 	if grp == ActiveItemMan.GRP_OXYGEN:
 		if b.is_trapped:
 			st["trap_timer"] = int(st["trap_timer"]) + 120
+			if bubbles.has(slot):
+				(bubbles[slot] as GOBubble).remaining_ticks += 120
 		else:
 			st["oxygen_ticks"] = 300
 		belt.consume_slot(belt_idx, 1)
@@ -3516,6 +3528,8 @@ func _step_local_pet_and_cosmetics() -> void:
 		bomber_stats[0]["trap_timer"] = 0
 		player.invuln_timer = 20
 		player.set_state_and_reset(26)
+		if bubbles.has(0):
+			(bubbles[0] as GOBubble).begin_rescue_anim(player.pos_x, player.pos_y)
 		local_pet_save_fx.trigger_on_owner(0, player.pos_x, player.pos_y, 24)
 		ctx.emit_sound(128) # Wave/Cha_Release
 

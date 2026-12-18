@@ -268,6 +268,7 @@ const DIRECT_SPRITE_ALIASES: Dictionary = {
 	"Flame/Flame": "Bomb/Fire00",
 	"Flame/FlameSnow": "Bomb/SnowFire",
 	"Flame/FlameBlind": "Bomb/FireBlind",
+	"Bomb/Bubble": "Bomb/Bubble00",
 	"Bubble/Bubble": "Bomb/Bubble00",
 	"BombExplosion/BombExplosion001": "Bomb/BombExplosion001",
 	"BombExplosion/BombExplosion002": "Bomb/BombExplosion002",
@@ -789,8 +790,11 @@ func get_by_name(obj_name: String) -> Dictionary:
 			if raw_frames is Array:
 				var fcount: int = (raw_frames as Array).size()
 				var delays: Array[int] = get_sprite_frame_delays_ticks(spr_rel, fcount)
+				var is_bubble_lock: bool = (clean_name == "Bomb/Bubble" or clean_name == "Bubble/Bubble")
 				for fi in range(fcount):
 					var d_ticks: int = delays[fi] if fi < delays.size() else 3
+					if is_bubble_lock and fi == fcount - 1:
+						d_ticks = -1
 					norm_frames.append({"index": fi, "delay": d_ticks})
 			if not norm_frames.is_empty():
 				var synth: Dictionary = {

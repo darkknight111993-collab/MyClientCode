@@ -915,7 +915,8 @@ func run() -> Array[String]:
 		"GameStageView CPortraitWnd switches dead character in Normal mode to PortraitDie without skull overlay",
 		failures
 	)
-	g_mc.game_mode = GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
+	p_ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
+	g_mc.game_stage.game_mode = GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
 	gs_view.sync_from_sim(0)
 	_check(
 		slot1_dead.visible,
