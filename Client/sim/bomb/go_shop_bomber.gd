@@ -97,6 +97,8 @@ func lock_in_bubble() -> void:
 	is_trapped_in_bubble = true
 	trap_bubble_state = 0
 	custom_state_name = ""
+	action_state_ticks = 0
+	idle_ticks = 0
 	preview_state = GameplayEnums.EBomberState.BOMBER_TRAPPED
 	set_state_and_reset(STATE_LOCKED_IN)
 	emitted_sounds.append(AssetEnums.ESoundId.SOUND_LOCKED_IN)

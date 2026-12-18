@@ -697,9 +697,10 @@ func _is_bomb_blocking_for_bomber(col: int, row: int, slot: int) -> bool:
 		return false
 	if slot >= 0 and slot < bombers.size():
 		var b: GOBomber = bombers[slot]
-		var hb: Rect2i = b.get_tile_hitbox()
+		var hb: Rect2i = b.get_bomb_core_hitbox()
 		var bomb_rect: Rect2i = Rect2i(col * TileGrid.TILE_SIZE, row * TileGrid.TILE_SIZE, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE)
-		# Classic Crazy Arcade rule: allow walking off a bomb you are already standing inside.
+		# Classic Crazy Arcade rule (sub_59DA6F): 10x10 inner core allows walking off an overlapped bomb,
+		# while blocking re-entry once the core leaves the bomb tile.
 		if hb.intersects(bomb_rect):
 			return false
 	return true
@@ -931,6 +932,8 @@ func step_tick() -> void:
 			if rem <= 0:
 				_kill_bomber(i)
 			else:
+				b.idle_ticks = 0
+				b.action_state_ticks = 0
 				if b.state != GOBomber.STATE_LOCKED_IN:
 					b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
 				b.step_anim()
@@ -1141,12 +1144,7 @@ func _apply_remote_slot_inputs() -> void:
 			d["place_bomb"] = false
 		if bool(d.get("use_needle", false)) and b.is_trapped and int(bomber_stats[slot]["needles"]) > 0:
 			bomber_stats[slot]["needles"] = int(bomber_stats[slot]["needles"]) - 1
-			b.trap_bubble_state = -1
-			bomber_stats[slot]["trap_timer"] = 0
-			b.invuln_timer = 20
-			b.set_state_and_reset(26)
-			if bubbles.has(slot):
-				(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
+			_escape_bubble_for_bomber(slot)
 			d["use_needle"] = false
 
 
@@ -1175,13 +1173,7 @@ func _step_ai_bombers() -> void:
 		if b.is_trapped:
 			if ai_p.want_use_item and int(st["needles"]) > 0:
 				st["needles"] = int(st["needles"]) - 1
-				b.trap_bubble_state = -1
-				st["trap_timer"] = 0
-				b.invuln_timer = 20
-				b.set_state_and_reset(26) # Release
-				if bubbles.has(slot):
-					(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
-				ctx.emit_sound(128) # Wave/Cha_Release
+				_escape_bubble_for_bomber(slot)
 			b.move_input_dir = -1
 			continue
 
@@ -1642,6 +1634,7 @@ func _step_bombs() -> void:
 				next_fuses.append(bomb_fuses[i])
 		bombs = next_bombs
 		bomb_fuses = next_fuses
+		_check_flames_against_bombers()
 
 
 func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -> void:
@@ -1746,6 +1739,7 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 			_spawn_blast_cell(nc, nr, d, is_arm_end, false, chain_queue, is_snow, b_deco, arm_state, arm_start_frame, owner_slot, owner_team, reach, b_time64)
 			if next_pt != null and not next_pt.can_blast_pass_dir(d):
 				break
+	_check_flames_against_bombers()
 
 
 func _emit_bomb_explosion_sound(bomb: GOBomb, is_snow: bool, exp_deco_id: int, is_chain: bool) -> void:
@@ -1830,7 +1824,6 @@ func _spawn_blast_cell(
 	_clear_item_at_cell(col, row)
 	if delay_ticks == 0:
 		_destroy_traps_at_cell(col, row, true)
-		_apply_blast_to_bombers(col, row)
 	# Damage any active PvE monsters caught in the water stream.
 	if monster_component.enabled:
 		var mon_kills: int = monster_component.apply_blast_at_cell(col, row, 1)
@@ -1885,14 +1878,12 @@ func _step_blasts() -> void:
 			bl["delay_ticks"] = dly
 			if dly == 0:
 				_destroy_traps_at_cell(int(bl["col"]), int(bl["row"]), true)
-				_apply_blast_to_bombers(int(bl["col"]), int(bl["row"]))
 			remaining.append(bl)
 			continue
 		var t: int = int(bl["remaining_ticks"]) - 1
 		if t > 0:
 			bl["remaining_ticks"] = t
 			_destroy_traps_at_cell(int(bl["col"]), int(bl["row"]), true)
-			_apply_blast_to_bombers(int(bl["col"]), int(bl["row"]))
 			remaining.append(bl)
 	blasts = remaining
 
@@ -1901,6 +1892,7 @@ func _step_blasts() -> void:
 		if fl.step_flame():
 			next_flames.append(fl)
 	flames = next_flames
+	_check_flames_against_bombers()
 
 
 func spawn_monster_encounter(mon: GONpcObject, col: int, row: int) -> void:
@@ -1952,7 +1944,13 @@ func _step_monsters() -> void:
 				elif (act == NpcCollideStrategy.ACT_TRAP_PLAYER or act == NpcCollideStrategy.ACT_FREEZE_PLAYER) and not b.is_trapped:
 					b.trap_bubble_state = 0
 					bomber_stats[slot]["trap_timer"] = TRAP_DURATION_TICKS
-					b.set_state_and_reset(25)
+					b.action_state_ticks = 0
+					b.idle_ticks = 0
+					b.custom_state_name = ""
+					b.is_ice_sliding = false
+					b.jump_duration = 0
+					b.jump_timer = 0
+					b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
 					var bub: GOBubble = GOIceBubble.new(slot, TRAP_DURATION_TICKS) if act == NpcCollideStrategy.ACT_FREEZE_PLAYER else GOBubble.new(slot, TRAP_DURATION_TICKS)
 					bub.attach_to_bomber(b, TRAP_DURATION_TICKS)
 					bubbles[slot] = bub
@@ -2027,18 +2025,54 @@ func _spawn_simple_fx(x: int, y: int, fx_name: String, ttl: int = 16, fx_state: 
 	active_effects.append(fx)
 
 
-func _apply_blast_to_bombers(col: int, row: int) -> void:
-	# sub_716B75 (ca_part1.c:641825-641860): flame rect (x, y-4, 40, 32) vs bomber 40x40 tile_hitbox >= 400
-	var flame_rect := Rect2i(col * TileGrid.TILE_SIZE, row * TileGrid.TILE_SIZE - 4, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE - 8)
+# @orig_method: 0x006EC9E0 CGameObjectMan::CheckFlameOverlap
+func _collect_active_flame_cells() -> Dictionary:
+	var active_cells: Dictionary = {}
+	for fl: GOFlame in flames:
+		if fl == null or not fl.is_valid:
+			continue
+		var layer: Dictionary = fl.get_active_layer()
+		var st: int = int(layer.get("state", -1))
+		var fr: int = int(layer.get("frame", -1))
+		var max_fr: int = int(layer.get("max_frame", -1))
+		if (st != -1 or fr != -1) and (fr >= 2 or fr <= max_fr - 2):
+			active_cells[Vector2i(fl.grid_col, fl.grid_row)] = true
+	return active_cells
+
+
+# @orig_method: 0x006EC9E0 CGameObjectMan::CheckFlameOverlap
+func _is_flame_hitbox_hit(flame_hb: Rect2i, overlap_pct: int, active_cells: Dictionary) -> bool:
+	if flame_hb.size.x <= 0 or flame_hb.size.y <= 0 or active_cells.is_empty():
+		return false
+	var min_c: int = int(floor(float(flame_hb.position.x) / float(TileGrid.TILE_SIZE)))
+	var max_c: int = int(floor(float(flame_hb.position.x + flame_hb.size.x - 1) / float(TileGrid.TILE_SIZE)))
+	var min_r: int = int(floor(float(flame_hb.position.y) / float(TileGrid.TILE_SIZE)))
+	var max_r: int = int(floor(float(flame_hb.position.y + flame_hb.size.y - 1) / float(TileGrid.TILE_SIZE)))
+	var total_area: int = 0
+	for r in range(min_r, max_r + 1):
+		for c in range(min_c, max_c + 1):
+			if not active_cells.has(Vector2i(c, r)):
+				continue
+			var tile_rect := Rect2i(c * TileGrid.TILE_SIZE, r * TileGrid.TILE_SIZE, TileGrid.TILE_SIZE, TileGrid.TILE_SIZE)
+			var inter: Rect2i = flame_hb.intersection(tile_rect)
+			if inter.size.x > 0 and inter.size.y > 0:
+				total_area += inter.size.x * inter.size.y
+	var req_area: int = int((overlap_pct * flame_hb.size.x * flame_hb.size.y) / 100)
+	return total_area >= req_area
+
+
+# @orig_method: 0x00702AA6 CGameStage::CheckBomberFlameHit
+func _check_flames_against_bombers(extra_cells: Dictionary = {}) -> void:
+	var active_cells: Dictionary = _collect_active_flame_cells()
+	for cell_key in extra_cells.keys():
+		active_cells[cell_key] = true
+	if active_cells.is_empty():
+		return
 	for i in range(bombers.size()):
 		var b: GOBomber = bombers[i]
-		if b.is_dead or b.is_trapped or b.invuln_timer > 0:
+		if not b.can_be_hit_by_flame():
 			continue
-		if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
-			continue
-		var flame_inter: Rect2i = b.get_tile_hitbox().intersection(flame_rect)
-		var flame_area: int = flame_inter.size.x * flame_inter.size.y if (flame_inter.size.x > 0 and flame_inter.size.y > 0) else 0
-		if flame_area >= GOBomber.TRAP_OVERLAP_MIN_AREA:
+		if _is_flame_hitbox_hit(b.get_flame_hitbox(), b.get_flame_overlap_percent(), active_cells):
 			# Auto-Shield (Group 53/54) automatically triggers from belt to negate water blast.
 			if i < item_belts.size():
 				var as_slot: int = item_belts[i].find_auto_shield_slot()
@@ -2079,12 +2113,16 @@ func _apply_blast_to_bombers(col: int, row: int) -> void:
 			_trap_bomber_in_bubble(i)
 	for cb: GOCloneBomber in clone_bombers:
 		if cb != null and cb.is_valid:
-			var cb_inter: Rect2i = cb.get_tile_hitbox().intersection(flame_rect)
-			var cb_area: int = cb_inter.size.x * cb_inter.size.y if (cb_inter.size.x > 0 and cb_inter.size.y > 0) else 0
-			if cb_area >= GOBomber.TRAP_OVERLAP_MIN_AREA:
+			if _is_flame_hitbox_hit(cb.get_flame_hitbox(), cb.get_flame_overlap_percent(), active_cells):
 				cb.set_valid(false)
 				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/BubbleEffect", 14, 0)
 				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/SnowDust", 14, 0)
+
+
+func _apply_blast_to_bombers(col: int, row: int) -> void:
+	# sub_702AA6 + sub_6EC9E0 (ca_part1.c:624928, 606471):
+	# Sum 40x40 flame tile overlap against bomber's 32x15 feet hitbox (sub_594B2D) >= 66% (316 px^2).
+	_check_flames_against_bombers({Vector2i(col, row): true})
 
 
 func _trap_bomber_in_bubble(slot: int) -> void:
@@ -2103,6 +2141,11 @@ func _trap_bomber_in_bubble(slot: int) -> void:
 	b.trap_bubble_state = 0
 	st["trap_timer"] = trap_dur
 	b.action_state_ticks = 0
+	b.idle_ticks = 0
+	b.custom_state_name = ""
+	b.is_ice_sliding = false
+	b.jump_duration = 0
+	b.jump_timer = 0
 	b.set_state_and_reset(GOBomber.STATE_LOCKED_IN) # 25 = Locked In
 	var bub: GOBubble = GOBubble.new(slot, trap_dur)
 	bub.attach_to_bomber(b, trap_dur)
@@ -2118,6 +2161,7 @@ func _escape_bubble_for_bomber(slot: int) -> void:
 	b.trap_bubble_state = -1
 	bomber_stats[slot]["trap_timer"] = 0
 	b.invuln_timer = 20
+	b.move_dir = GOBomberBase.DIR_DOWN # C sub_5A0F75 case 26: forces facing Down -> StopDown -> Blink
 	b.play_action_state(GOBomber.STATE_RELEASE, 16) # 26 = Release
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 14)
 	if bubbles.has(slot):
@@ -2138,6 +2182,7 @@ func _check_trap_overlaps() -> void:
 			if res == 1:
 				bomber_stats[j]["trap_timer"] = 0
 				other.invuln_timer = 20
+				other.move_dir = GOBomberBase.DIR_DOWN # C sub_5A0F75 case 26: forces facing Down -> StopDown -> Blink
 				other.play_action_state(GOBomber.STATE_RELEASE, 16) # 26 = Release
 				if bubbles.has(j):
 					(bubbles[j] as GOBubble).begin_rescue_anim(other.pos_x, other.pos_y)
@@ -3013,6 +3058,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 		b.trap_bubble_state = -1
 		st["trap_timer"] = 0
 		b.invuln_timer = 60
+		b.move_dir = GOBomberBase.DIR_DOWN
 		b.play_action_state(GOBomber.STATE_RELEASE, 18)
 		if bubbles.has(slot):
 			(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
@@ -3602,7 +3648,8 @@ func _step_local_pet_and_cosmetics() -> void:
 		player.trap_bubble_state = -1
 		bomber_stats[0]["trap_timer"] = 0
 		player.invuln_timer = 20
-		player.set_state_and_reset(26)
+		player.move_dir = GOBomberBase.DIR_DOWN
+		player.play_action_state(GOBomber.STATE_RELEASE, 16)
 		if bubbles.has(0):
 			(bubbles[0] as GOBubble).begin_rescue_anim(player.pos_x, player.pos_y)
 		local_pet_save_fx.trigger_on_owner(0, player.pos_x, player.pos_y, 24)

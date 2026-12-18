@@ -148,8 +148,11 @@ func is_cell_safe_to_traverse(cell: Vector2i, enter_tick: int, clear_tick: int, 
 
 
 # @orig_method: 0x00798E02 CGridMan::IsRectInDanger
-func is_rect_threatened(rect: Rect2i, at_tick: int = -1, min_area: int = GOBomber.TRAP_OVERLAP_MIN_AREA, fire_only: bool = false) -> bool:
+func is_rect_threatened(rect: Rect2i, at_tick: int = -1, min_area: int = -1, fire_only: bool = false) -> bool:
 	var t: int = current_tick if at_tick < 0 else at_tick
+	var req_area: int = min_area
+	if req_area < 0:
+		req_area = int((GOBomber.AI_FLAME_OVERLAP_NUM * rect.size.x * rect.size.y) / GOBomber.AI_FLAME_OVERLAP_DEN)
 	var x0: int = clampi(int(floor(float(rect.position.x) / float(TileGrid.TILE_SIZE))), 0, 64)
 	var x1: int = clampi(int(floor(float(rect.position.x + rect.size.x - 1) / float(TileGrid.TILE_SIZE))), 0, 64)
 	var y0: int = clampi(int(floor(float(rect.position.y) / float(TileGrid.TILE_SIZE))), 0, 64)
@@ -166,34 +169,37 @@ func is_rect_threatened(rect: Rect2i, at_tick: int = -1, min_area: int = GOBombe
 			var inter: Rect2i = rect.intersection(tile_r)
 			if inter.size.x > 0 and inter.size.y > 0:
 				danger_area += inter.size.x * inter.size.y
-	return danger_area >= min_area
+	return danger_area >= req_area
 
 
 func is_bomber_in_danger(at_tick: int = -1) -> bool:
 	if bomber == null:
 		return false
-	return is_rect_threatened(bomber.get_tile_hitbox(), at_tick, GOBomber.TRAP_OVERLAP_MIN_AREA, false)
+	var hb: Rect2i = bomber.get_flame_hitbox()
+	var req_area: int = int((GOBomber.AI_FLAME_OVERLAP_NUM * hb.size.x * hb.size.y) / GOBomber.AI_FLAME_OVERLAP_DEN)
+	return is_rect_threatened(hb, at_tick, req_area, false)
 
 
 # @orig_method: 0x0078FC94 CAIGoalThink::DangerMove / 0x0078B6AD CAIGoalEscape::DangerMove
 func would_move_enter_danger(dir: int) -> bool:
 	if bomber == null or dir < 0 or dir > 3:
 		return false
-	var cur_rect: Rect2i = bomber.get_tile_hitbox()
+	var cur_rect: Rect2i = bomber.get_flame_hitbox()
+	var req_area: int = int((GOBomber.AI_FLAME_OVERLAP_NUM * cur_rect.size.x * cur_rect.size.y) / GOBomber.AI_FLAME_OVERLAP_DEN)
 	var spd: int = maxi(bomber.get_effective_speed(false), 1)
 	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
 	var next_rect := Rect2i(cur_rect.position.x + delta.x * spd, cur_rect.position.y + delta.y * spd, cur_rect.size.x, cur_rect.size.y)
 	if collider.tile_grid != null:
-		var max_w: int = collider.tile_grid.cols * TileGrid.TILE_SIZE - TileGrid.TILE_SIZE
-		var max_h: int = collider.tile_grid.rows * TileGrid.TILE_SIZE - TileGrid.TILE_SIZE
-		next_rect.position.x = clampi(next_rect.position.x, 0, maxi(max_w, 0))
-		next_rect.position.y = clampi(next_rect.position.y, 0, maxi(max_h, 0))
+		var max_x: int = collider.tile_grid.cols * TileGrid.TILE_SIZE - cur_rect.size.x
+		var max_y: int = collider.tile_grid.rows * TileGrid.TILE_SIZE - cur_rect.size.y
+		next_rect.position.x = clampi(next_rect.position.x, 0, maxi(max_x, 0))
+		next_rect.position.y = clampi(next_rect.position.y, 0, maxi(max_y, 0))
 	# Not currently in danger: forbid stepping into any threatened cell / active flame.
-	if not is_rect_threatened(cur_rect, current_tick, GOBomber.TRAP_OVERLAP_MIN_AREA, false):
-		return is_rect_threatened(next_rect, current_tick + 1, GOBomber.TRAP_OVERLAP_MIN_AREA, false)
+	if not is_rect_threatened(cur_rect, current_tick, req_area, false):
+		return is_rect_threatened(next_rect, current_tick + 1, req_area, false)
 	# Currently in danger (escaping): forbid walking from a non-flame spot straight into an active flame.
-	if not is_rect_threatened(cur_rect, current_tick, GOBomber.TRAP_OVERLAP_MIN_AREA, true):
-		return is_rect_threatened(next_rect, current_tick + 1, GOBomber.TRAP_OVERLAP_MIN_AREA, true)
+	if not is_rect_threatened(cur_rect, current_tick, req_area, true):
+		return is_rect_threatened(next_rect, current_tick + 1, req_area, true)
 	return false
 
 

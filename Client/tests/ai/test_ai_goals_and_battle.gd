@@ -324,23 +324,24 @@ func run() -> Array[String]:
 	ev_bomb.set_stage(stage)
 	ev_bomb.spawn_init({"owner_slot": 0, "power": 1, "col": 2, "row": 2}, ev_grid, null)
 	var ev_bomber: GOBomber = _make_bomber(stage, ev_grid, 4, 2, 1, GameplayEnums.ETeamColor.TEAM_BLUE)
-	# Power-1 bomb at (2, 2) threatens col 3 ((3, 2)), leaving col 4 ((4, 2)) safe.
-	# Position bomber 10px inside safe tile (4, 2): center is in (4, 2), but 10*40=400 px^2 overlaps (3, 2).
+	# Power-1 bomb at (2, 2) threatens col 3 ((3, 2), x=120..160), leaving col 4 ((4, 2), x=160..200) safe.
+	# C sub_798E02 checks 2/3 of 32x15 feet hitbox (= 320 px^2).
+	# At pos_x = 134 (ev_anchor_4_2.x - 26), feet hitbox x=[138..170) overlaps col 3 by 22*15 = 330 px^2 >= 320 -> danger.
 	var ev_anchor_4_2: Vector2i = TileGrid.grid_to_pixel_anchor(4, 2)
-	ev_bomber.clamp_pos_and_set_bound(ev_anchor_4_2.x - 10, ev_anchor_4_2.y, ev_grid.rows)
+	ev_bomber.clamp_pos_and_set_bound(ev_anchor_4_2.x - 26, ev_anchor_4_2.y, ev_grid.rows)
 	var ev_ai: AIBattlePlayer = AIBattlePlayer.new(1, ev_bomber, ev_grid, 4)
 	ev_ai.ability.stupid_chance_pct = 0
 	ev_ai.update_perception(ev_grid, [ev_bomb], [], [], [ev_bomber], 2, true, 100, [80])
-	_check(not ev_ai.is_cell_threatened(ev_ai.get_cell()), "Center cell (4,2) is outside power-1 blast of (2,2)", failures)
-	_check(ev_ai.is_bomber_in_danger(), "is_bomber_in_danger detects >=400 px^2 overlap on edge of safe tile", failures)
+	_check(ev_ai.is_bomber_in_danger(), "is_bomber_in_danger detects >=320 px^2 (2/3 of 32x15) overlap into col 3", failures)
 	ev_ai.update_ai()
-	_check(ev_ai.brain.last_chosen_goal_type == AIGoal.GOAL_ESCAPE and ev_ai.desired_dir == GOBomberBase.DIR_RIGHT, "AIGoalEscape pushes bomber out of 400 px^2 edge overlap", failures)
+	_check(ev_ai.brain.last_chosen_goal_type == AIGoal.GOAL_ESCAPE and ev_ai.desired_dir == GOBomberBase.DIR_RIGHT, "AIGoalEscape pushes bomber out of >=320 px^2 feet overlap", failures)
 
-	# Just below 400 px^2 threshold (8*40=320) -> safe; stepping LEFT enters >=400 px^2 active fire -> blocked by DangerMove.
-	ev_bomber.clamp_pos_and_set_bound(ev_anchor_4_2.x - 8, ev_anchor_4_2.y, ev_grid.rows)
+	# Just below 320 px^2 threshold at pos_x = 138 (feet x=[142..174) -> 18*15 = 270 < 320) -> safe;
+	# stepping LEFT enters >=320 px^2 active fire -> blocked by DangerMove.
+	ev_bomber.clamp_pos_and_set_bound(ev_anchor_4_2.x - 22, ev_anchor_4_2.y, ev_grid.rows)
 	ev_ai.update_perception(ev_grid, [ev_bomb], [{"col": 3, "row": 2, "ttl": 10}], [], [ev_bomber], 2, true, 101, [79])
-	_check(not ev_ai.is_bomber_in_danger(), "Overlap 320 px^2 < 400 with active fire at col 3 is safe", failures)
-	_check(ev_ai.would_move_enter_danger(GOBomberBase.DIR_LEFT), "DangerMove blocks walking LEFT into >=400 px^2 active fire", failures)
+	_check(not ev_ai.is_bomber_in_danger(), "Overlap 270 px^2 < 320 with active fire at col 3 is safe", failures)
+	_check(ev_ai.would_move_enter_danger(GOBomberBase.DIR_LEFT), "DangerMove blocks walking LEFT into >=320 px^2 active fire", failures)
 
 	# Chained short-fuse bomb detection & suicide-bomb prevention from a safe cell.
 	var b_short := GOBomb.new()

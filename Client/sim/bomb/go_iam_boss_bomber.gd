@@ -90,6 +90,21 @@ func get_center_offset() -> Vector2i:
 	return Vector2i(pos_x, pos_y)
 
 
+# @orig_method: 0x004A344D CGOIamBossBomber::GetFlameHitbox
+func get_flame_hitbox() -> Rect2i:
+	if is_boss():
+		var c: Vector2i = get_center_offset()
+		return Rect2i(c.x - 60, c.y - 43, 118, 78)
+	return super.get_flame_hitbox()
+
+
+# @orig_method: 0x004A376F CGOIamBossBomber::GetFlameOverlapPercent
+func get_flame_overlap_percent() -> int:
+	if is_boss():
+		return 8
+	return super.get_flame_overlap_percent()
+
+
 # @orig_method: 0x004A2886 CGOIamBossBomber::GetUIPos
 func get_ui_pos() -> Vector2i:
 	if is_boss() and show_gauge:

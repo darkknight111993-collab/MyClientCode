@@ -224,7 +224,7 @@ func _test_trap_overlap_pickup_snapshot_and_slow_sfx() -> void:
 	swept_enemy.set_pos(120, 119) # current pos alone doesn't reach area>=400, but swept rect [60..160] overlaps [80..120] completely
 	_expect_eq(a.check_trap_overlap(swept_enemy), 2, "trap.sub_716B75_swept_overlap_400")
 
-	# Blast >= 400 px2 area threshold (40x32 flame rect at row*40 - 4) vs item pickup core_hitbox(true)
+	# Flame hit (sub_702AA6 + sub_6EC9E0): 32x15 feet hitbox (sub_594B2D) vs 40x40 flame tile >= 66% (316 px^2, sub_5951F6)
 	var hb_ctx := AppContext.new()
 	var hb_router := StageRouter.new(hb_ctx)
 	var hb_rows: Array = []
@@ -235,22 +235,67 @@ func _test_trap_overlap_pickup_snapshot_and_slow_sfx() -> void:
 		hb_rows.append(rrow)
 	var hb_mc: MatchController = hb_router.start_quick_match({"cols": 5, "rows": 5, "spawns": [[1, 1], [3, 3]], "grid": hb_rows, "items": [], "item_drop_rate": 0}, {}, "HitboxTest", 1, 100, 1)
 	var tb: GOBomber = hb_mc.bombers[0]
-	# Flame at (2, 1) -> rect (80, 36, 40, 32). Bomber at x=52, y=79 -> tile_hitbox (52, 40, 40, 40): inter width = 12, height = 28 -> area = 336 < 400
-	tb.set_pos(52, 79)
-	tb.sync_last_update_pos()
-	hb_mc._apply_blast_to_bombers(2, 1)
-	_expect_eq(tb.is_trapped, false, "blast.area_336_no_trap")
-	# Bomber at x=55, y=79 -> tile_hitbox (55, 40, 40, 40): inter width = 15, height = 28 -> area = 420 >= 400 -> trapped
+	# Flame at (2, 1) -> tile rect (80, 40, 40, 40).
+	# Grazing horizontally at x=55, y=79 -> body_hitbox (59, 64, 32, 15): inter width=11, height=15 -> 165 < 316 -> safe
 	tb.set_pos(55, 79)
 	tb.sync_last_update_pos()
 	hb_mc._apply_blast_to_bombers(2, 1)
-	_expect_eq(tb.is_trapped, true, "blast.area_420_traps")
+	_expect_eq(tb.is_trapped, false, "blast.graze_165_no_trap")
+	# Just below 66% threshold at x=65, y=79 -> body_hitbox (69, 64, 32, 15): 21*15 = 315 < 316 -> safe
+	tb.set_pos(65, 79)
+	tb.sync_last_update_pos()
+	hb_mc._apply_blast_to_bombers(2, 1)
+	_expect_eq(tb.is_trapped, false, "blast.area_315_no_trap")
+	# At >= 66% threshold x=66, y=79 -> body_hitbox (70, 64, 32, 15): 22*15 = 330 >= 316 -> trapped
+	tb.set_pos(66, 79)
+	tb.sync_last_update_pos()
+	hb_mc._apply_blast_to_bombers(2, 1)
+	_expect_eq(tb.is_trapped, true, "blast.area_330_traps")
+	tb.trap_bubble_state = -1
+	# Vertical grazing from below (x=80, y=90): feet rect (84, 75, 32, 15) only overlaps row 1 by 5px (160 < 316) -> safe
+	tb.set_pos(80, 90)
+	tb.sync_last_update_pos()
+	hb_mc._apply_blast_to_bombers(2, 1)
+	_expect_eq(tb.is_trapped, false, "blast.vertical_graze_160_no_trap")
+	# Stepping deeper into row 1 (x=80, y=85): feet rect (84, 70, 32, 15) overlaps by 10px (320 >= 316) -> trapped
+	tb.set_pos(80, 85)
+	tb.sync_last_update_pos()
+	hb_mc._apply_blast_to_bombers(2, 1)
+	_expect_eq(tb.is_trapped, true, "blast.vertical_320_traps")
+	tb.trap_bubble_state = -1
+	# Multi-cell sum (sub_6EC9E0): straddling (1,1) and (2,1) at x=60, y=79 (240 + 240 = 480 >= 316) -> trapped
+	tb.set_pos(60, 79)
+	tb.sync_last_update_pos()
+	hb_mc._check_flames_against_bombers({Vector2i(1, 1): true, Vector2i(2, 1): true})
+	_expect_eq(tb.is_trapped, true, "blast.multi_cell_sum_480_traps")
 	tb.trap_bubble_state = -1
 	# Item at (2, 1) -> rect (80, 40, 40, 40). Bomber at x=52 -> core_hitbox(true) x=[62..82] intersects [80..120] -> picks up item
 	tb.set_pos(52, 79)
 	hb_mc.field_items.append({"col": 2, "row": 1, "item_code": AssetEnums.EItemCode.ITEM_FIRE})
 	hb_mc._check_item_pickup_for_bomber(0)
 	_expect_eq(hb_mc.field_items.is_empty(), true, "pickup.core_hitbox_true_collects_item")
+
+	# Boundary bomb placement & 10x10 core blocking (sub_5950BB / sub_594AE3 / sub_59DA6F)
+	tb.set_pos(59, 94)
+	_expect_eq(tb.get_grid_cell(), Vector2i(1, 1), "grid_cell.boundary_59_94_is_1_1")
+	tb.set_pos(60, 95)
+	_expect_eq(tb.get_grid_cell(), Vector2i(2, 2), "grid_cell.boundary_60_95_is_2_2")
+	tb.set_pos(59, 95)
+	_expect_eq(tb.get_grid_cell(), Vector2i(1, 2), "grid_cell.boundary_59_95_is_1_2")
+	_expect_eq(tb.get_bomb_core_hitbox(), Rect2i(74, 71, 10, 10), "hitbox.sub_59DA6F_bomb_core_10x10")
+	_expect_eq(hb_mc.try_place_bomb(0), true, "bomb.place_at_boundary_1_2")
+	_expect_eq(hb_mc.bombs[0].grid_col == 1 and hb_mc.bombs[0].grid_row == 2, true, "bomb.snapped_to_1_2")
+	# Walk right off bomb until 10x10 core exits col 1 (pos_x=65 -> core=[80..89]), then walking left is blocked at 65
+	tb.move_in_direction(GOBomberBase.DIR_RIGHT, 6)
+	_expect_eq(tb.pos_x, 65, "bomb.walk_off_to_65")
+	tb.move_in_direction(GOBomberBase.DIR_LEFT, 5)
+	_expect_eq(tb.pos_x, 65, "bomb.reentry_blocked_at_core_edge_65")
+	# Walking down from (1, 1) toward bomb at (1, 2) stops at core bottom edge (pos_y=94 -> 94-15=79)
+	tb.set_pos(40, 79)
+	tb.move_in_direction(GOBomberBase.DIR_DOWN, 20)
+	_expect_eq(tb.pos_y, 94, "bomb.approach_down_stops_at_94")
+	hb_mc.bombs.clear()
+	hb_mc.bomb_fuses.clear()
 
 	# Slow-tile SFX: 49 on enter, 48 on exit
 	a.is_popped = false

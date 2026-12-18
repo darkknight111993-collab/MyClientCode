@@ -625,7 +625,10 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 	var dirs: Array[String] = ["Left", "Up", "Right", "Down"]
 	var states: Array = []
 	# 0: Blink, 1: Die, 2: Faint, 3: Hurrah
-	var blink_cands: Array[String] = ["Character/%s-Blink_%s" % [ccode, layer_suffix], "Character/%s-Portrait_%s" % [ccode, layer_suffix]]
+	var blink_cands: Array[String] = ["Character/%s-Blink_%s" % [ccode, layer_suffix]]
+	if is_primary_part:
+		blink_cands.append("Character/%s-BlinkLayerStatic" % ccode)
+	blink_cands.append("Character/%s-Portrait_%s" % [ccode, layer_suffix])
 	var die_cands: Array[String] = ["Character/%s-Die_%s" % [ccode, layer_suffix], "Character/%s-PortraitDie_%s" % [ccode, layer_suffix]]
 	var faint_cands: Array[String] = ["Character/%s-Faint_%s" % [ccode, layer_suffix]]
 	if is_primary_part:
@@ -680,11 +683,17 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 			"Character/%s-Walk%s_%s" % [ccode, dname, layer_suffix],
 			"Character/%s-Walking%s_%s" % [ccode, dname, layer_suffix],
 		], false))
-	# 24: Start, 25: LockedIn, 26: Release
-	var lock_cands: Array[String] = ["Character/%s-Locking_%s" % [ccode, layer_suffix]]
+	# 24: Start, 25: LockedIn, 26: Release (C: LockedIn uses single-body LockingLayerStatic, NEVER Blink)
+	var lock_cands: Array[String] = []
+	if is_primary_part:
+		lock_cands.append("Character/%s-LockingLayerStatic" % ccode)
+	lock_cands.append("Character/%s-Locking_%s" % [ccode, layer_suffix])
 	if is_primary_part:
 		lock_cands.append("Character/%s-FaintLayerStatic" % ccode)
-	lock_cands.append("Character/%s-Blink_%s" % [ccode, layer_suffix])
+	lock_cands.append("Character/%s-Faint_%s" % [ccode, layer_suffix])
+	if is_primary_part:
+		lock_cands.append("Character/%s-DieLayerStatic" % ccode)
+	lock_cands.append("Character/%s-Die_%s" % [ccode, layer_suffix])
 	states.append(resolve_state.call("24 Start", [
 		"Character/%s-Start_%s" % [ccode, layer_suffix],
 		"Character/%s-BeforeAttackB_%s" % [ccode, layer_suffix],

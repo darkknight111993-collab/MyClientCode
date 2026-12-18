@@ -26,6 +26,7 @@ func run() -> Array[String]:
 	_test_character_folder_parser_and_adjust_derivation()
 	_test_bomber_c_render_helpers()
 	_test_bubble_opacity_and_locked_in_animation()
+	_test_locked_in_and_blink_state_rules()
 	_test_shop_bomber_preview_state()
 	return _failures
 
@@ -710,3 +711,69 @@ func _test_shop_bomber_preview_state() -> void:
 	_expect_eq(sb.get_bomb_deco_template(), "BombDeco/Bomb001", "shop.get_bomb_deco_template")
 	sb.play_custom_preview_state("Win", 15)
 	_expect_eq(sb.custom_state_name, "Win", "shop.custom_preview_state")
+
+
+func _test_locked_in_and_blink_state_rules() -> void:
+	# 1. CatalogDB synth must map state 25 (LockedIn) to LockingLayerStatic / Faint, NEVER Blink
+	var db := CatalogDB.new()
+	_register_mock_sprite(db, "Character/C02-WalkDown_ALayerStatic")
+	_register_mock_sprite(db, "Character/C02-Blink_ALayerStatic")
+	_register_mock_sprite(db, "Character/C02-LockingLayerStatic")
+	var c02_synth: Dictionary = db.get_by_name("Character/C02_A")
+	var synth_states: Array = c02_synth.get("states", []) as Array
+	var lock_st: Dictionary = synth_states[GOBomber.STATE_LOCKED_IN] as Dictionary
+	_expect_eq(str(lock_st.get("sprite", "")), "Character/C02-LockingLayerStatic", "synth.state25_uses_locking_layer_static")
+	_expect_eq(GOBomberView._sprite_rel_is_single_body("Character/C02-LockingLayerStatic"), true, "view.locking_is_single_body")
+
+	var db_no_lock := CatalogDB.new()
+	_register_mock_sprite(db_no_lock, "Character/C03-WalkDown_ALayerStatic")
+	_register_mock_sprite(db_no_lock, "Character/C03-Blink_ALayerStatic")
+	_register_mock_sprite(db_no_lock, "Character/C03-FaintLayerStatic")
+	var c03_synth: Dictionary = db_no_lock.get_by_name("Character/C03_A")
+	var c03_lock_st: Dictionary = (c03_synth.get("states", []) as Array)[GOBomber.STATE_LOCKED_IN] as Dictionary
+	_expect_eq(str(c03_lock_st.get("sprite", "")), "Character/C03-FaintLayerStatic", "synth.state25_falls_back_faint_never_blink")
+
+	# 2. MatchController C rules: StopRight stays StopRight; StopDown -> Blink after 90 ticks; LockedIn NEVER -> Blink; Release -> DIR_DOWN -> StopDown -> Blink
+	var rows: Array = []
+	for _r in range(7):
+		var row: Array = []
+		for _c in range(7):
+			row.append({"ground": 0, "object": -1})
+		rows.append(row)
+	var m_data: Dictionary = {"cols": 7, "rows": 7, "spawns": [[1, 1], [5, 5]], "grid": rows, "items": [], "item_drop_rate": 0}
+	var ctx := AppContext.new()
+	var router := StageRouter.new(ctx)
+	var mc: MatchController = router.start_quick_match(m_data, {}, "BlinkRulesTest", 1, 100, 1)
+	var p0: GOBomber = mc.bombers[0]
+
+	# Facing Right idle for 120 ticks must stay StopRight (14), never Blink (0)
+	p0.action_state_ticks = 0
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	p0.move_input_dir = -1
+	p0.idle_ticks = 0
+	for t in range(120):
+		router.step_tick(100 + t * GameObject.TICK_MS)
+	_expect_eq(p0.state, GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_RIGHT, "rules.stop_right_never_blinks")
+
+	# Trap bomber in water bubble while idle -> stays STATE_LOCKED_IN (25) for 120+ ticks, never Blink
+	mc._trap_bomber_in_bubble(0)
+	_expect_eq(p0.state, GOBomber.STATE_LOCKED_IN, "rules.trap_enters_locked_in")
+	var trapped_ever_blinked: bool = false
+	for t in range(120):
+		router.step_tick(5000 + t * GameObject.TICK_MS)
+		if p0.state == GOBomber.STATE_BLINK:
+			trapped_ever_blinked = true
+	_expect_eq(trapped_ever_blinked, false, "rules.trapped_never_blinks")
+	_expect_eq(p0.state, GOBomber.STATE_LOCKED_IN, "rules.trapped_stays_locked_in")
+
+	# Escape bubble -> Release (26) -> forces DIR_DOWN -> StopDown (15) -> Blink (0) after 90 idle ticks
+	mc._escape_bubble_for_bomber(0)
+	_expect_eq(p0.state, GOBomber.STATE_RELEASE, "rules.escape_plays_release")
+	_expect_eq(p0.move_dir, GOBomberBase.DIR_DOWN, "rules.escape_forces_dir_down")
+	for t in range(16):
+		router.step_tick(10000 + t * GameObject.TICK_MS)
+	_expect_eq(p0.state, GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_DOWN, "rules.after_release_enters_stop_down")
+	for t in range(90):
+		router.step_tick(11000 + t * GameObject.TICK_MS)
+	_expect_eq(p0.state, GOBomber.STATE_BLINK, "rules.stop_down_blinks_after_90_ticks")
+

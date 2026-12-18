@@ -587,6 +587,7 @@ static func _sprite_rel_is_single_body(sprite_rel: String) -> bool:
 	return (
 		sprite_rel.find("Die") != -1
 		or sprite_rel.find("Faint") != -1
+		or sprite_rel.find("Locking") != -1
 		or sprite_rel.find("Ghost") != -1
 		or sprite_rel.find("Hedgehog") != -1
 	)

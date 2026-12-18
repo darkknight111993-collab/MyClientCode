@@ -9,6 +9,10 @@ const MOTION_BLUR_FX_COUNT: int = 6
 const SHINY_BLUR_FX_COUNT: int = 12
 const FLOOR_BLUR_POOL_SIZE: int = 10
 const TRAP_OVERLAP_MIN_AREA: int = 400
+const BOMB_CORE_INSET: int = 15                # 0x0059DA6F: 10x10 inner bomb core [x+15..x+24, y-24..y-15]
+const FLAME_OVERLAP_PERCENT: int = 66          # 0x005951F6: 66% of 32x15 feet hitbox (= 316 px^2)
+const AI_FLAME_OVERLAP_NUM: int = 2            # 0x00798E02: 2/3 of 32x15 feet hitbox (= 320 px^2)
+const AI_FLAME_OVERLAP_DEN: int = 3
 const DEFAULT_SHIP_FUEL: int = 168
 const LOW_FUEL_THRESHOLD: int = 240
 const SFX_SLOW_TILE_EXIT: int = 48
@@ -321,8 +325,9 @@ func is_normal_alive() -> bool:
 	return trap_bubble_state < 0 and not is_popped
 
 
+# @orig_method: 0x005950BB CGOBomber::GetGridCell / 0x00594AE3
 func get_grid_cell() -> Vector2i:
-	return Vector2i(int((pos_x + 20) / TILE_SIZE), int((pos_y - 19) / TILE_SIZE))
+	return Vector2i(int((pos_x + 20) / TILE_SIZE), int((pos_y - 15) / TILE_SIZE))
 
 
 func get_mount_dir() -> int:
@@ -341,12 +346,41 @@ func get_body_hitbox() -> Rect2i:
 	return Rect2i(pos_x + 4, pos_y - 15, 32, 15)
 
 
+# @orig_method: 0x00594B2D CGOBomber::GetFlameHitbox
+func get_flame_hitbox() -> Rect2i:
+	return get_body_hitbox()
+
+
+# @orig_method: 0x005951F6 CGOBomber::GetFlameOverlapPercent
+func get_flame_overlap_percent() -> int:
+	return FLAME_OVERLAP_PERCENT
+
+
+# @orig_method: 0x005A6184 CGOBomber::CanBeHitByFlame
+func can_be_hit_by_flame() -> bool:
+	if not is_valid or is_dead or is_trapped or invuln_timer > 0 or jump_duration > 0:
+		return false
+	if int(buff_timers.get("shield", 0)) > 0 or int(buff_timers.get("team_shield", 0)) > 0:
+		return false
+	return true
+
+
 # @orig_method: 0x005A0083 CGOBomber::GetCoreHitbox / 0x005A02DF sub_5A02DF
 func get_core_hitbox(pickup_mode: bool = false, is_tiny: bool = false) -> Rect2i:
 	var base := Rect2i(pos_x + 17, pos_y - 22, 6, 6) if is_tiny else Rect2i(pos_x + 10, pos_y - 29, 20, 20)
 	if pickup_mode:
 		return Rect2i(base.position.x, base.position.y - 15, base.size.x, base.size.y + 15)
 	return base
+
+
+# @orig_method: 0x0059DA6F CGOBomber::CollideAndPush (10x10 inner bomb core)
+func get_bomb_core_hitbox() -> Rect2i:
+	return Rect2i(
+		pos_x + BOMB_CORE_INSET,
+		pos_y - TILE_BOTTOM_OFFSET + BOMB_CORE_INSET,
+		TILE_SIZE - BOMB_CORE_INSET * 2,
+		TILE_SIZE - BOMB_CORE_INSET * 2
+	)
 
 
 # @orig_method: 0x0059979F CGOBomber::IsReverseControlCurse
@@ -687,17 +721,65 @@ func get_jump_z_offset() -> int:
 
 # @orig_method: 0x0059DA6F CGOBomber::CollideAndPush
 func is_cell_blocked(col: int, row: int) -> bool:
+	if _is_terrain_cell_blocked(col, row):
+		return true
+	return _is_bomb_cell_blocked(col, row)
+
+
+func _is_terrain_cell_blocked(col: int, row: int) -> bool:
 	if map_grid == null:
 		return false
 	if not map_grid.is_in_bounds(col, row):
 		return true
 	var is_flying: bool = is_flying_mount()
-	var has_bomb: bool = false if is_flying else (bool(_bomb_blocked_cb.call(col, row)) if _bomb_blocked_cb.is_valid() else false)
-	return map_grid.is_blocked(col, row, not is_flying, false, false, false, has_bomb)
+	return map_grid.is_blocked(col, row, not is_flying, false, false, false, false)
+
+
+func _is_bomb_cell_blocked(col: int, row: int) -> bool:
+	if is_flying_mount():
+		return false
+	if _bomb_blocked_cb.is_valid():
+		return bool(_bomb_blocked_cb.call(col, row))
+	return false
+
+
+# @orig_method: 0x0059DA6F CGOBomber::CollideAndPush (10x10 inner core bomb boundary check)
+func _is_bomb_core_crossing_blocked(next_x: int, next_y: int, eff_dir: int) -> bool:
+	if is_flying_mount() or not _bomb_blocked_cb.is_valid():
+		return false
+	var old_left_c: int = int((pos_x + BOMB_CORE_INSET) / TILE_SIZE)
+	var old_right_c: int = int((pos_x + TILE_BOTTOM_OFFSET - BOMB_CORE_INSET) / TILE_SIZE)
+	var old_top_r: int = int((pos_y - TILE_BOTTOM_OFFSET + BOMB_CORE_INSET) / TILE_SIZE)
+	var old_bot_r: int = int((pos_y - BOMB_CORE_INSET) / TILE_SIZE)
+	if eff_dir == DIR_LEFT:
+		var new_left_c: int = int((next_x + BOMB_CORE_INSET) / TILE_SIZE)
+		if new_left_c != old_left_c:
+			var new_top_r: int = int((next_y - TILE_BOTTOM_OFFSET + BOMB_CORE_INSET) / TILE_SIZE)
+			var new_bot_r: int = int((next_y - BOMB_CORE_INSET) / TILE_SIZE)
+			return _is_bomb_cell_blocked(new_left_c, new_top_r) or _is_bomb_cell_blocked(new_left_c, new_bot_r)
+	elif eff_dir == DIR_RIGHT:
+		var new_right_c: int = int((next_x + TILE_BOTTOM_OFFSET - BOMB_CORE_INSET) / TILE_SIZE)
+		if new_right_c != old_right_c:
+			var new_top_r: int = int((next_y - TILE_BOTTOM_OFFSET + BOMB_CORE_INSET) / TILE_SIZE)
+			var new_bot_r: int = int((next_y - BOMB_CORE_INSET) / TILE_SIZE)
+			return _is_bomb_cell_blocked(new_right_c, new_top_r) or _is_bomb_cell_blocked(new_right_c, new_bot_r)
+	elif eff_dir == DIR_UP:
+		var new_top_r: int = int((next_y - TILE_BOTTOM_OFFSET + BOMB_CORE_INSET) / TILE_SIZE)
+		if new_top_r != old_top_r:
+			var new_left_c: int = int((next_x + BOMB_CORE_INSET) / TILE_SIZE)
+			var new_right_c: int = int((next_x + TILE_BOTTOM_OFFSET - BOMB_CORE_INSET) / TILE_SIZE)
+			return _is_bomb_cell_blocked(new_left_c, new_top_r) or _is_bomb_cell_blocked(new_right_c, new_top_r)
+	elif eff_dir == DIR_DOWN:
+		var new_bot_r: int = int((next_y - BOMB_CORE_INSET) / TILE_SIZE)
+		if new_bot_r != old_bot_r:
+			var new_left_c: int = int((next_x + BOMB_CORE_INSET) / TILE_SIZE)
+			var new_right_c: int = int((next_x + TILE_BOTTOM_OFFSET - BOMB_CORE_INSET) / TILE_SIZE)
+			return _is_bomb_cell_blocked(new_left_c, new_bot_r) or _is_bomb_cell_blocked(new_right_c, new_bot_r)
+	return false
 
 
 func _can_cross_tile_boundary(from_col: int, from_row: int, to_col: int, to_row: int, eff_dir: int) -> bool:
-	if is_cell_blocked(to_col, to_row):
+	if _is_terrain_cell_blocked(to_col, to_row):
 		return false
 	if not is_flying_mount() and _tile_move_check_cb.is_valid():
 		return bool(_tile_move_check_cb.call(from_col, from_row, to_col, to_row, eff_dir))
@@ -720,15 +802,23 @@ func corner_slide_horiz(dir: int, budget: int) -> int:
 	if top_open and not bot_open:
 		if top_y + 30 < TILE_SIZE * bot_row + 14:
 			var delta: int = mini(top_y % TILE_SIZE, budget)
-			if delta > 0:
-				pos_y = s32(pos_y - delta)
-				return delta
+			var moved: int = 0
+			while moved < delta:
+				if _is_bomb_core_crossing_blocked(pos_x, pos_y - 1, DIR_UP):
+					break
+				pos_y = s32(pos_y - 1)
+				moved += 1
+			return moved
 	elif bot_open and not top_open:
 		if top_y + 30 >= TILE_SIZE * top_row + 26:
 			var delta: int = mini(TILE_SIZE * bot_row - top_y, budget)
-			if delta > 0:
-				pos_y = s32(pos_y + delta)
-				return delta
+			var moved: int = 0
+			while moved < delta:
+				if _is_bomb_core_crossing_blocked(pos_x, pos_y + 1, DIR_DOWN):
+					break
+				pos_y = s32(pos_y + 1)
+				moved += 1
+			return moved
 	return 0
 
 
@@ -748,15 +838,23 @@ func corner_slide_vert(dir: int, budget: int) -> int:
 	if left_open and not right_open:
 		if pos_x + 20 < TILE_SIZE * right_col + 14:
 			var delta: int = mini(pos_x % TILE_SIZE, budget)
-			if delta > 0:
-				pos_x = s32(pos_x - delta)
-				return delta
+			var moved: int = 0
+			while moved < delta:
+				if _is_bomb_core_crossing_blocked(pos_x - 1, pos_y, DIR_LEFT):
+					break
+				pos_x = s32(pos_x - 1)
+				moved += 1
+			return moved
 	elif right_open and not left_open:
 		if pos_x + 20 >= TILE_SIZE * left_col + 26:
 			var delta: int = mini(TILE_SIZE * right_col - pos_x, budget)
-			if delta > 0:
-				pos_x = s32(pos_x + delta)
-				return delta
+			var moved: int = 0
+			while moved < delta:
+				if _is_bomb_core_crossing_blocked(pos_x + 1, pos_y, DIR_RIGHT):
+					break
+				pos_x = s32(pos_x + 1)
+				moved += 1
+			return moved
 	return 0
 
 
@@ -838,6 +936,8 @@ func move_in_direction(dir: int, px_budget: int) -> int:
 						remaining -= slid
 						continue
 					break
+			if _is_bomb_core_crossing_blocked(next_x, pos_y, eff_dir):
+				break
 			pos_x = s32(next_x)
 			remaining -= 1
 		else:
@@ -858,6 +958,8 @@ func move_in_direction(dir: int, px_budget: int) -> int:
 						remaining -= slid
 						continue
 					break
+			if _is_bomb_core_crossing_blocked(pos_x, next_y, eff_dir):
+				break
 			pos_y = s32(next_y)
 			remaining -= 1
 

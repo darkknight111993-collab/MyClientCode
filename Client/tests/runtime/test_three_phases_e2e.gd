@@ -1064,12 +1064,16 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	mc_c01.load_map(_sample_map(), _sample_id_map(), "StatTest", 1, 9101)
 	_expect(mc_c01.bombers[0].base_speed == 4 and int(mc_c01.bomber_stats[0]["max_bombs"]) == 2, "C01 starts with bomber_attr.json speed=4 & max_bombs=2")
 
-	# Partial overlap on cell (3,3) -> Rect2i(120,120,40,40): center at (2,3) but right edge of hitbox (pos_x+4+32=126) enters cell 3
+	# Grazing cell (3,3) -> Rect2i(120,120,40,40) at pos_x=90 (hitbox x=94..126 -> 6*15=90 px^2 < 316) must NOT trap;
+	# >= 66% overlap at pos_x=106 (hitbox x=110..142 -> 22*15=330 px^2 >= 316) traps bomber.
 	mc_c01.bombers[1].set_pos(90, 159)
 	mc_c01.bombers[1].trap_bubble_state = -1
 	mc_c01.bombers[1].invuln_timer = 0
 	mc_c01._apply_blast_to_bombers(3, 3)
-	_expect(mc_c01.bombers[1].is_trapped, "Partial hitbox overlap (pos_x=90 -> hitbox x=94..126 vs cell 3 x=120..160) traps bomber")
+	_expect(not mc_c01.bombers[1].is_trapped, "Grazing overlap (pos_x=90 -> 90 px^2 < 316) does NOT trap bomber")
+	mc_c01.bombers[1].set_pos(106, 159)
+	mc_c01._apply_blast_to_bombers(3, 3)
+	_expect(mc_c01.bombers[1].is_trapped, "Authentic >=66% feet hitbox overlap (pos_x=106 -> 330 px^2 >= 316) traps bomber")
 
 	# Kick (76), Throw (159), Revival (131) SFX IDs + single (7) vs rapid chain (8) explode SFX
 	c01_ctx.drain_sounds()
