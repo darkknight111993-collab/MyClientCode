@@ -412,14 +412,12 @@ func _set_show_all_tab(show_all_val: bool) -> void:
 
 # @c_ref: sub_648E3D
 func _rebuild_tree_rows(ensure_visible: bool) -> void:
-	var mode_maps: Array[String] = CAOrigUI.filter_maps_for_mode(all_maps, active_mode_id)
-	if mode_maps.is_empty():
-		mode_maps = all_maps.duplicate()
+	var mode_maps: Array[String] = CAOrigUI.get_maps_for_mode(active_mode_id, all_maps, true)
 	var mode_set: Dictionary = {}
 	for mm: String in mode_maps:
 		mode_set[mm] = true
 
-	var active_list: Array[String] = all_maps.duplicate() if _show_all else mode_maps
+	var active_list: Array[String] = CAOrigUI.get_maps_for_mode(active_mode_id, all_maps, false) if _show_all else mode_maps
 	_visible_rows.clear()
 
 	# 1. BookMark collapsible group at top in Renew mode (sub_649CFE / sub_647E24)

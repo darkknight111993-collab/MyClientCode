@@ -7,6 +7,7 @@ extends RefCounted
 
 const LOCALE_PATH: String = "res://Assets/fx/CustomJson/vn_locale.json"
 const MAPS_VI_PATH: String = "res://Assets/fx/CustomJson/maps_vi.json"
+const MAPS_MODE_IDS_PATH: String = "res://data/maps_mode_ids.json"
 
 const COL_BG_SKY_TOP: Color = Color(0.11, 0.56, 0.94, 1.0)
 const COL_BG_SKY_BOT: Color = Color(0.05, 0.31, 0.68, 1.0)
@@ -57,6 +58,40 @@ static var _vn_locale: Dictionary = {}
 static var _maps_meta_by_name: Dictionary = {}
 static var _maps_meta_lower: Dictionary = {}
 static var _maps_catalog_order: Array[String] = []
+static var _category_modes_exact: Dictionary = {}
+static var _category_modes_folded: Dictionary = {}
+static var _theme_modes_folded: Dictionary = {}
+static var _shared_mode_groups_folded: Dictionary = {}
+
+
+static func _parse_json_file(path: String) -> Variant:
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return null
+	var txt: String = FileAccess.get_file_as_string(path)
+	if txt.begins_with("\ufeff"):
+		txt = txt.substr(1)
+	return JSON.parse_string(txt)
+
+
+static func _resolve_custom_json_candidates(rel_under_assets: String, fallback_res: String = "") -> Array[String]:
+	var cands: Array[String] = []
+	var env_root: String = OS.get_environment("CA_ASSETS_ROOT").strip_edges()
+	if not env_root.is_empty():
+		cands.append(env_root.path_join(rel_under_assets))
+	cands.append("res://Assets/" + rel_under_assets)
+	if not OS.has_feature("editor"):
+		cands.append(OS.get_executable_path().get_base_dir().path_join("Assets").path_join(rel_under_assets))
+	if not fallback_res.is_empty():
+		cands.append(fallback_res)
+	return cands
+
+
+static func _load_first_json(paths: Array[String]) -> Variant:
+	for p: String in paths:
+		var parsed: Variant = _parse_json_file(p)
+		if parsed != null:
+			return parsed
+	return null
 
 
 static func ensure_locale_loaded() -> void:
@@ -71,24 +106,131 @@ static func reload_locale_from_files() -> void:
 	_maps_meta_by_name.clear()
 	_maps_meta_lower.clear()
 	_maps_catalog_order.clear()
-	if FileAccess.file_exists(LOCALE_PATH):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LOCALE_PATH))
-		if parsed is Dictionary:
-			_vn_locale = parsed as Dictionary
-	if FileAccess.file_exists(MAPS_VI_PATH):
-		var parsed_m: Variant = JSON.parse_string(FileAccess.get_file_as_string(MAPS_VI_PATH))
+	_reset_mode_rule_tables()
+	var parsed_cfg: Variant = _parse_json_file(MAPS_MODE_IDS_PATH)
+	if parsed_cfg is Dictionary:
+		_ingest_mode_rule_tables(parsed_cfg as Dictionary)
+	var parsed: Variant = _load_first_json(_resolve_custom_json_candidates("fx/CustomJson/vn_locale.json"))
+	if parsed is Dictionary:
+		_vn_locale = parsed as Dictionary
+	var parsed_m: Variant = _load_first_json(_resolve_custom_json_candidates("fx/CustomJson/maps_vi.json", "res://data/maps_vi.json"))
+	if parsed_m != null:
 		_ingest_maps_vi_data(parsed_m)
 
 
 static func override_locale_for_test(locale_dict: Dictionary, maps_data: Variant = null) -> void:
 	_locale_loaded = true
 	_vn_locale = locale_dict.duplicate(true)
+	_reset_mode_rule_tables()
+	var parsed_cfg: Variant = _parse_json_file(MAPS_MODE_IDS_PATH)
+	if parsed_cfg is Dictionary:
+		_ingest_mode_rule_tables(parsed_cfg as Dictionary)
 	if maps_data != null:
 		_ingest_maps_vi_data(maps_data)
 	else:
 		_maps_meta_by_name.clear()
 		_maps_meta_lower.clear()
 		_maps_catalog_order.clear()
+
+
+static func _reset_mode_rule_tables() -> void:
+	_category_modes_exact.clear()
+	_category_modes_folded.clear()
+	_theme_modes_folded.clear()
+	_shared_mode_groups_folded.clear()
+	var pvp_classic: Array[int] = [
+		GameplayEnums.EGameMode.MODE_NORMAL,
+		GameplayEnums.EGameMode.MODE_SURVIVAL,
+		GameplayEnums.EGameMode.MODE_CAPTAIN,
+		GameplayEnums.EGameMode.MODE_HEDGEHOG,
+		GameplayEnums.EGameMode.MODE_TIME_BOMB,
+		GameplayEnums.EGameMode.MODE_AI_BATTLE,
+		GameplayEnums.EGameMode.MODE_LADDER,
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT,
+		GameplayEnums.EGameMode.MODE_GOLD_FLAG,
+		GameplayEnums.EGameMode.MODE_PRACTICE,
+	]
+	_shared_mode_groups_folded["pvp_classic"] = pvp_classic
+	_shared_mode_groups_folded["pvp_team"] = [
+		GameplayEnums.EGameMode.MODE_NORMAL,
+		GameplayEnums.EGameMode.MODE_SURVIVAL,
+		GameplayEnums.EGameMode.MODE_CAPTAIN,
+		GameplayEnums.EGameMode.MODE_HEDGEHOG,
+		GameplayEnums.EGameMode.MODE_TIME_BOMB,
+		GameplayEnums.EGameMode.MODE_AI_BATTLE,
+		GameplayEnums.EGameMode.MODE_LADDER,
+		GameplayEnums.EGameMode.MODE_GOLD_FLAG,
+	]
+	_category_modes_exact["thường"] = pvp_classic
+	_category_modes_exact["thưởng"] = [GameplayEnums.EGameMode.MODE_BONUS]
+	_category_modes_folded["thuong"] = pvp_classic
+	_category_modes_folded["co dien"] = pvp_classic
+	_category_modes_folded["dau thuong"] = pvp_classic
+	_category_modes_folded["dau doi"] = _shared_mode_groups_folded["pvp_team"]
+	_category_modes_folded["dai chien"] = [GameplayEnums.EGameMode.MODE_SURVIVAL]
+	_category_modes_folded["sinh ton"] = [GameplayEnums.EGameMode.MODE_SURVIVAL]
+	_category_modes_folded["doi truong"] = [GameplayEnums.EGameMode.MODE_CAPTAIN]
+	_category_modes_folded["bao ve doi truong"] = [GameplayEnums.EGameMode.MODE_CAPTAIN]
+	_category_modes_folded["hoa nhim"] = [GameplayEnums.EGameMode.MODE_HEDGEHOG]
+	_category_modes_folded["nhim"] = [GameplayEnums.EGameMode.MODE_HEDGEHOG]
+	_category_modes_folded["nhim xu long"] = [GameplayEnums.EGameMode.MODE_HEDGEHOG]
+	_category_modes_folded["bom hen gio"] = [GameplayEnums.EGameMode.MODE_TIME_BOMB]
+	_category_modes_folded["quai vat"] = [GameplayEnums.EGameMode.MODE_MONSTER]
+	_category_modes_folded["san quai"] = [GameplayEnums.EGameMode.MODE_MONSTER]
+	_category_modes_folded["san quai vat"] = [GameplayEnums.EGameMode.MODE_MONSTER]
+	_category_modes_folded["boss"] = [GameplayEnums.EGameMode.MODE_MONSTER]
+	_category_modes_folded["quai vat mua 2"] = [GameplayEnums.EGameMode.MODE_MONSTER_SEASON2]
+	_category_modes_folded["quai vat 2"] = [GameplayEnums.EGameMode.MODE_MONSTER_SEASON2]
+	_category_modes_folded["dau may"] = [GameplayEnums.EGameMode.MODE_AI_BATTLE]
+	_category_modes_folded["dau may ai"] = [GameplayEnums.EGameMode.MODE_AI_BATTLE]
+	_category_modes_folded["dau hang"] = [GameplayEnums.EGameMode.MODE_LADDER]
+	_category_modes_folded["ladder"] = [GameplayEnums.EGameMode.MODE_LADDER]
+	_category_modes_folded["rpg"] = [GameplayEnums.EGameMode.MODE_RPG]
+	_category_modes_folded["dot kich"] = [GameplayEnums.EGameMode.MODE_RPG]
+	_category_modes_folded["dot kich rpg"] = [GameplayEnums.EGameMode.MODE_RPG]
+	_category_modes_folded["sieu anh hung"] = [GameplayEnums.EGameMode.MODE_CA_HERO]
+	_category_modes_folded["ca hero"] = [GameplayEnums.EGameMode.MODE_CA_HERO]
+	_category_modes_folded["ta la trum"] = [GameplayEnums.EGameMode.MODE_IAM_BOSS]
+	_category_modes_folded["trum"] = [GameplayEnums.EGameMode.MODE_IAM_BOSS]
+	_category_modes_folded["loan chien"] = [GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT]
+	_category_modes_folded["superfighter"] = [GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT]
+	_category_modes_folded["an so"] = [GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE]
+	_category_modes_folded["tim diem khac"] = [GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE]
+	_category_modes_folded["olympic"] = [GameplayEnums.EGameMode.MODE_OLYMPIC]
+	_category_modes_folded["zombie"] = [GameplayEnums.EGameMode.MODE_ZOMBIE]
+	_category_modes_folded["dai dich zombie"] = [GameplayEnums.EGameMode.MODE_ZOMBIE]
+	_category_modes_folded["zzolman"] = [GameplayEnums.EGameMode.MODE_ZOMBIE]
+	_category_modes_folded["bong tuyet"] = [GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT]
+	_category_modes_folded["nem bong tuyet"] = [GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT]
+	_category_modes_folded["cuop co"] = [GameplayEnums.EGameMode.MODE_GOLD_FLAG]
+	_category_modes_folded["cuop co vang"] = [GameplayEnums.EGameMode.MODE_GOLD_FLAG]
+	_category_modes_folded["ban do thuong"] = [GameplayEnums.EGameMode.MODE_BONUS]
+	_category_modes_folded["tap luyen"] = [GameplayEnums.EGameMode.MODE_PRACTICE]
+	_category_modes_folded["huong dan"] = [GameplayEnums.EGameMode.MODE_PRACTICE]
+	_category_modes_folded["quang truong"] = [GameplayEnums.EGameMode.MODE_SQUARE]
+
+
+static func _ingest_mode_rule_tables(root_d: Dictionary) -> void:
+	if root_d.has("shared_mode_groups") and root_d["shared_mode_groups"] is Dictionary:
+		for gk in (root_d["shared_mode_groups"] as Dictionary).keys():
+			var ids: Array[int] = _parse_mode_id_list((root_d["shared_mode_groups"] as Dictionary)[gk])
+			if not ids.is_empty():
+				_shared_mode_groups_folded[_fold_vi_ascii(str(gk))] = ids
+	if root_d.has("category_modes") and root_d["category_modes"] is Dictionary:
+		for ck in (root_d["category_modes"] as Dictionary).keys():
+			var ids: Array[int] = _parse_mode_id_list((root_d["category_modes"] as Dictionary)[ck])
+			if not ids.is_empty():
+				var exact_k: String = str(ck).strip_edges().to_lower()
+				if not exact_k.is_empty():
+					_category_modes_exact[exact_k] = ids
+				var folded_k: String = _fold_vi_ascii(str(ck))
+				if not folded_k.is_empty():
+					_category_modes_folded[folded_k] = ids
+	if root_d.has("theme_modes") and root_d["theme_modes"] is Dictionary:
+		for tk in (root_d["theme_modes"] as Dictionary).keys():
+			var ids: Array[int] = _parse_mode_id_list((root_d["theme_modes"] as Dictionary)[tk])
+			if not ids.is_empty():
+				_theme_modes_folded[_fold_vi_ascii(str(tk))] = ids
 
 
 static func _ingest_maps_vi_data(parsed_m: Variant) -> void:
@@ -101,6 +243,7 @@ static func _ingest_maps_vi_data(parsed_m: Variant) -> void:
 				_register_map_vi_entry(entry as Dictionary)
 	elif parsed_m is Dictionary:
 		var root_d: Dictionary = parsed_m as Dictionary
+		_ingest_mode_rule_tables(root_d)
 		if root_d.has("maps") and root_d["maps"] is Array:
 			for entry in (root_d["maps"] as Array):
 				if entry is Dictionary:
@@ -115,6 +258,8 @@ static func _ingest_maps_vi_data(parsed_m: Variant) -> void:
 					_register_map_vi_entry(d_copy)
 		else:
 			for mk in root_d.keys():
+				if str(mk) in ["schema_note", "mode_ids", "shared_mode_groups", "category_modes", "theme_modes"]:
+					continue
 				var mv: Variant = root_d[mk]
 				if mv is Dictionary:
 					var d_copy: Dictionary = (mv as Dictionary).duplicate(true)
@@ -376,32 +521,138 @@ static func get_map_vn_info(map_name: String) -> Dictionary:
 	}
 
 
+static func _fold_vi_ascii(raw: String) -> String:
+	var s: String = raw.strip_edges().to_lower()
+	if s.is_empty():
+		return ""
+	var out: String = ""
+	for i: int in range(s.length()):
+		var ch: String = s.substr(i, 1)
+		match ch:
+			"à", "á", "ạ", "ả", "ã", "â", "ầ", "ấ", "ậ", "ẩ", "ẫ", "ă", "ằ", "ắ", "ặ", "ẳ", "ẵ":
+				out += "a"
+			"è", "é", "ẹ", "ẻ", "ẽ", "ê", "ề", "ế", "ệ", "ể", "ễ":
+				out += "e"
+			"ì", "í", "ị", "ỉ", "ĩ":
+				out += "i"
+			"ò", "ó", "ọ", "ỏ", "õ", "ô", "ồ", "ố", "ộ", "ổ", "ỗ", "ơ", "ờ", "ớ", "ợ", "ở", "ỡ":
+				out += "o"
+			"ù", "ú", "ụ", "ủ", "ũ", "ư", "ừ", "ứ", "ự", "ử", "ữ":
+				out += "u"
+			"ỳ", "ý", "ỵ", "ỷ", "ỹ":
+				out += "y"
+			"đ":
+				out += "d"
+			_:
+				out += ch
+	return out
+
+
+static func _mode_enum_name_to_id(token_folded: String) -> int:
+	match token_folded:
+		"mode_normal": return GameplayEnums.EGameMode.MODE_NORMAL
+		"mode_survival": return GameplayEnums.EGameMode.MODE_SURVIVAL
+		"mode_captain": return GameplayEnums.EGameMode.MODE_CAPTAIN
+		"mode_hedgehog": return GameplayEnums.EGameMode.MODE_HEDGEHOG
+		"mode_time_bomb", "mode_timebomb": return GameplayEnums.EGameMode.MODE_TIME_BOMB
+		"mode_monster": return GameplayEnums.EGameMode.MODE_MONSTER
+		"mode_monster_season2": return GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
+		"mode_ai_battle", "mode_aibattle": return GameplayEnums.EGameMode.MODE_AI_BATTLE
+		"mode_ladder": return GameplayEnums.EGameMode.MODE_LADDER
+		"mode_rpg": return GameplayEnums.EGameMode.MODE_RPG
+		"mode_ca_hero", "mode_cahero": return GameplayEnums.EGameMode.MODE_CA_HERO
+		"mode_iam_boss", "mode_iamboss": return GameplayEnums.EGameMode.MODE_IAM_BOSS
+		"mode_confused_fight", "mode_superfighter": return GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT
+		"mode_hidden_catch": return GameplayEnums.EGameMode.MODE_HIDDEN_CATCH
+		"mode_hidden_catch_single": return GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE
+		"mode_olympic": return GameplayEnums.EGameMode.MODE_OLYMPIC
+		"mode_zombie": return GameplayEnums.EGameMode.MODE_ZOMBIE
+		"mode_snowball_fight", "mode_snowball": return GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT
+		"mode_gold_flag", "mode_goldflag": return GameplayEnums.EGameMode.MODE_GOLD_FLAG
+		"mode_bonus": return GameplayEnums.EGameMode.MODE_BONUS
+		"mode_practice": return GameplayEnums.EGameMode.MODE_PRACTICE
+		"mode_square": return GameplayEnums.EGameMode.MODE_SQUARE
+		_: return -1
+
+
+static func _cpp_game_type_to_mode_ids(cpp_gt: int) -> Array[int]:
+	match cpp_gt:
+		0: return [GameplayEnums.EGameMode.MODE_NORMAL]
+		10: return [GameplayEnums.EGameMode.MODE_SURVIVAL]
+		11: return [GameplayEnums.EGameMode.MODE_HEDGEHOG]
+		12: return [GameplayEnums.EGameMode.MODE_CAPTAIN]
+		13: return [GameplayEnums.EGameMode.MODE_TIME_BOMB]
+		14: return [GameplayEnums.EGameMode.MODE_MONSTER]
+		15: return [GameplayEnums.EGameMode.MODE_PRACTICE]
+		16: return [GameplayEnums.EGameMode.MODE_AI_BATTLE]
+		17: return [GameplayEnums.EGameMode.MODE_RPG]
+		18, 21, 25: return [GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT]
+		19: return [GameplayEnums.EGameMode.MODE_MONSTER_SEASON2]
+		20: return [GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT]
+		27: return [GameplayEnums.EGameMode.MODE_IAM_BOSS]
+		28, 29: return [GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE]
+		32: return [GameplayEnums.EGameMode.MODE_CA_HERO]
+		_: return []
+
+
+static func _parse_mode_id_list(val: Variant) -> Array[int]:
+	var out: Array[int] = []
+	var items: Array = []
+	if val is Array:
+		items = val as Array
+	elif val != null:
+		items = [val]
+	for it: Variant in items:
+		if it is int or it is float:
+			var mid: int = int(it)
+			if not out.has(mid):
+				out.append(mid)
+		else:
+			var f: String = _fold_vi_ascii(str(it))
+			if f.is_empty():
+				continue
+			if f.is_valid_int():
+				var mid2: int = int(f)
+				if not out.has(mid2):
+					out.append(mid2)
+			elif _shared_mode_groups_folded.has(f):
+				for gid: Variant in (_shared_mode_groups_folded[f] as Array):
+					var gi: int = int(gid)
+					if not out.has(gi):
+						out.append(gi)
+			else:
+				var eid: int = _mode_enum_name_to_id(f)
+				if eid >= 0 and not out.has(eid):
+					out.append(eid)
+	return out
+
+
 static func _mode_tokens_for_id(mode_id: int) -> Array[String]:
 	match mode_id:
 		GameplayEnums.EGameMode.MODE_NORMAL:
-			return ["normal", "classic", "pvp", "thuong", "co dien"]
+			return ["normal", "classic", "pvp", "thuong", "co dien", "dau thuong", "dau doi"]
 		GameplayEnums.EGameMode.MODE_SURVIVAL:
-			return ["survival", "war", "sinh ton"]
+			return ["survival", "war", "sinh ton", "dai chien"]
 		GameplayEnums.EGameMode.MODE_CAPTAIN:
-			return ["captain", "doi truong"]
+			return ["captain", "doi truong", "bao ve doi truong"]
 		GameplayEnums.EGameMode.MODE_HEDGEHOG:
-			return ["hedgehog", "nhim"]
+			return ["hedgehog", "nhim", "hoa nhim", "nhim xu long"]
 		GameplayEnums.EGameMode.MODE_TIME_BOMB:
 			return ["timebomb", "time_bomb", "bom hen gio"]
 		GameplayEnums.EGameMode.MODE_MONSTER:
 			return ["monster", "mon", "stageclear", "stage_clear", "boss", "san quai", "quai vat"]
 		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-			return ["monster2", "monster_season2", "mons2", "season2", "quai vat mua 2"]
+			return ["monster2", "monster_season2", "mons2", "season2", "quai vat mua 2", "quai vat 2"]
 		GameplayEnums.EGameMode.MODE_AI_BATTLE:
-			return ["aibattle", "ai_battle", "battle", "dau may", "ai"]
+			return ["aibattle", "ai_battle", "battle", "dau may", "dau may ai"]
 		GameplayEnums.EGameMode.MODE_LADDER:
 			return ["ladder", "dau hang", "rank"]
 		GameplayEnums.EGameMode.MODE_RPG:
 			return ["rpg", "dungeon", "raid", "dot kich"]
 		GameplayEnums.EGameMode.MODE_CA_HERO:
-			return ["cahero", "ca_hero", "darkhero", "hero"]
+			return ["cahero", "ca_hero", "darkhero", "hero", "sieu anh hung"]
 		GameplayEnums.EGameMode.MODE_IAM_BOSS:
-			return ["iamboss", "iam_boss", "giant", "trum"]
+			return ["iamboss", "iam_boss", "giant", "trum", "ta la trum"]
 		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
 			return ["confused", "confused_fight", "superfighter", "sf", "loan chien"]
 		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
@@ -409,15 +660,15 @@ static func _mode_tokens_for_id(mode_id: int) -> Array[String]:
 		GameplayEnums.EGameMode.MODE_OLYMPIC:
 			return ["olympic", "bnb_olympic"]
 		GameplayEnums.EGameMode.MODE_ZOMBIE:
-			return ["zombie", "zzolman"]
+			return ["zombie", "zzolman", "dai dich"]
 		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
-			return ["snowball", "snowball_fight", "snow", "bong tuyet"]
+			return ["snowball", "snowball_fight", "snow", "bong tuyet", "nem bong tuyet"]
 		GameplayEnums.EGameMode.MODE_GOLD_FLAG:
 			return ["goldflag", "gold_flag", "flag", "cuop co"]
 		GameplayEnums.EGameMode.MODE_BONUS:
-			return ["bonus"]
+			return ["bonus", "ban do thuong"]
 		GameplayEnums.EGameMode.MODE_PRACTICE:
-			return ["practice", "pratice", "tutorial", "tap luyen"]
+			return ["practice", "pratice", "tutorial", "tap luyen", "huong dan"]
 		GameplayEnums.EGameMode.MODE_SQUARE:
 			return ["square", "quang truong"]
 		_:
@@ -428,8 +679,10 @@ static func _meta_explicitly_matches_mode(meta: Dictionary, mode_id: int) -> int
 	# Returns: 1 = explicitly allowed, 0 = explicitly disallowed, -1 = no explicit mode field
 	if meta.is_empty():
 		return -1
+
+	# 1. Explicit per-map mode_ids / modes / game_modes (supports EGameMode int IDs, enum names, shared group names, Vietnamese/English tokens)
 	var raw_modes: Array = []
-	for key: String in ["modes", "game_modes", "mode_ids", "mode", "game_mode", "mode_id"]:
+	for key: String in ["mode_ids", "modes", "game_modes", "mode", "game_mode", "mode_id"]:
 		if meta.has(key):
 			var v: Variant = meta[key]
 			if v is Array:
@@ -437,23 +690,85 @@ static func _meta_explicitly_matches_mode(meta: Dictionary, mode_id: int) -> int
 					raw_modes.append(it)
 			elif v != null and str(v).strip_edges() != "":
 				raw_modes.append(v)
-	if raw_modes.is_empty():
-		return -1
-	var tokens: Array[String] = _mode_tokens_for_id(mode_id)
-	for entry in raw_modes:
-		if entry is int or entry is float:
-			if int(entry) == mode_id:
-				return 1
-		else:
-			var s: String = str(entry).strip_edges().to_lower()
-			if s == "all" or s == "*":
-				return 1
-			if s.is_valid_int() and int(s) == mode_id:
-				return 1
-			for tk: String in tokens:
-				if s == tk or s.contains(tk):
+
+	# 2. Explicit per-map C++ GameType IDs (cpp_game_types / game_type_ids / cpp_modes)
+	var raw_cpp_types: Array = []
+	for ckey: String in ["cpp_game_types", "game_type_ids", "cpp_modes", "cpp_game_type"]:
+		if meta.has(ckey):
+			var cv: Variant = meta[ckey]
+			if cv is Array:
+				for itc in (cv as Array):
+					raw_cpp_types.append(itc)
+			elif cv != null and str(cv).strip_edges() != "":
+				raw_cpp_types.append(cv)
+
+	if not raw_modes.is_empty() or not raw_cpp_types.is_empty():
+		var tokens: Array[String] = _mode_tokens_for_id(mode_id)
+		for entry in raw_modes:
+			if entry is int or entry is float:
+				if int(entry) == mode_id:
 					return 1
-	return 0
+			else:
+				var s: String = _fold_vi_ascii(str(entry))
+				if s == "all" or s == "*":
+					return 1
+				if s.is_valid_int() and int(s) == mode_id:
+					return 1
+				if _shared_mode_groups_folded.has(s) and (_shared_mode_groups_folded[s] as Array).has(mode_id):
+					return 1
+				var enum_id: int = _mode_enum_name_to_id(s)
+				if enum_id >= 0:
+					if enum_id == mode_id:
+						return 1
+					continue
+				for tk: String in tokens:
+					if s == tk or s.contains(tk):
+						return 1
+		for centry in raw_cpp_types:
+			if centry is int or centry is float or str(centry).strip_edges().is_valid_int():
+				var mapped: Array[int] = _cpp_game_type_to_mode_ids(int(centry))
+				if mapped.has(mode_id):
+					return 1
+		return 0
+
+	# 3. Theme-level or Category-level rules from maps_vi.json / data/maps_mode_ids.json
+	var theme_f: String = _fold_vi_ascii(str(meta.get("theme", meta.get("theme_key", ""))))
+	if not theme_f.is_empty() and _theme_modes_folded.has(theme_f):
+		return 1 if (_theme_modes_folded[theme_f] as Array).has(mode_id) else 0
+
+	var cat_raw: String = str(meta.get("category_vi", meta.get("category", ""))).strip_edges().to_lower()
+	if not cat_raw.is_empty():
+		if _category_modes_exact.has(cat_raw):
+			return 1 if (_category_modes_exact[cat_raw] as Array).has(mode_id) else 0
+		var cat_f: String = _fold_vi_ascii(cat_raw)
+		if _category_modes_folded.has(cat_f):
+			return 1 if (_category_modes_folded[cat_f] as Array).has(mode_id) else 0
+		var best_rk: String = ""
+		for rule_k: Variant in _category_modes_folded.keys():
+			var rk: String = str(rule_k)
+			if not rk.is_empty() and cat_f.contains(rk) and rk.length() > best_rk.length():
+				best_rk = rk
+		if not best_rk.is_empty():
+			return 1 if (_category_modes_folded[best_rk] as Array).has(mode_id) else 0
+
+	var sub_cat_raw: String = str(meta.get("sub_category_vi", "")).strip_edges().to_lower()
+	if not sub_cat_raw.is_empty():
+		if _category_modes_exact.has(sub_cat_raw):
+			return 1 if (_category_modes_exact[sub_cat_raw] as Array).has(mode_id) else 0
+		var sub_cat_f: String = _fold_vi_ascii(sub_cat_raw)
+		if _category_modes_folded.has(sub_cat_f):
+			return 1 if (_category_modes_folded[sub_cat_f] as Array).has(mode_id) else 0
+
+	return -1
+
+
+static func filter_maps_for_mode(maps: Array[String], mode_id: int) -> Array[String]:
+	ensure_locale_loaded()
+	var out: Array[String] = []
+	for m: String in maps:
+		if is_map_allowed_for_mode(m, mode_id):
+			out.append(m)
+	return out
 
 
 static func is_map_allowed_for_mode(map_name: String, mode_id: int) -> bool:
@@ -525,16 +840,18 @@ static func _is_classic_pvp_combo(combo: String) -> bool:
 static func get_merged_map_catalog(disk_maps: Array[String] = []) -> Array[String]:
 	ensure_locale_loaded()
 	var merged: Array[String] = []
-	var seen: Dictionary = {}
+	var seen_lower: Dictionary = {}
 	for dm: String in disk_maps:
 		if dm.is_empty():
 			continue
-		if not seen.has(dm):
-			seen[dm] = true
+		var dlow: String = dm.to_lower()
+		if not seen_lower.has(dlow):
+			seen_lower[dlow] = true
 			merged.append(dm)
 	for cm: String in _maps_catalog_order:
-		if not seen.has(cm):
-			seen[cm] = true
+		var clow: String = cm.to_lower()
+		if not seen_lower.has(clow):
+			seen_lower[clow] = true
 			merged.append(cm)
 	return merged
 
@@ -542,15 +859,16 @@ static func get_merged_map_catalog(disk_maps: Array[String] = []) -> Array[Strin
 static func get_maps_for_mode(mode_id: int, disk_maps: Array[String] = [], only_available: bool = true) -> Array[String]:
 	ensure_locale_loaded()
 	var merged: Array[String] = get_merged_map_catalog(disk_maps)
-	var disk_set: Dictionary = {}
+	var disk_set_lower: Dictionary = {}
 	for dm: String in disk_maps:
-		disk_set[dm] = true
+		if not dm.is_empty():
+			disk_set_lower[dm.to_lower()] = true
 
 	var matched_disk: Array[String] = []
 	var matched_catalog: Array[String] = []
 	for m: String in merged:
 		if is_map_allowed_for_mode(m, mode_id):
-			if disk_set.is_empty() or disk_set.has(m):
+			if disk_set_lower.is_empty() or disk_set_lower.has(m.to_lower()):
 				matched_disk.append(m)
 			else:
 				matched_catalog.append(m)
@@ -564,18 +882,21 @@ static func get_maps_for_mode(mode_id: int, disk_maps: Array[String] = [], only_
 
 	# ListAll: mode-matched playable first, then mode-matched catalog, then remaining maps
 	var out: Array[String] = []
-	var added: Dictionary = {}
+	var added_lower: Dictionary = {}
 	for m: String in matched_disk:
-		if not added.has(m):
-			added[m] = true
+		var ml: String = m.to_lower()
+		if not added_lower.has(ml):
+			added_lower[ml] = true
 			out.append(m)
 	for m: String in matched_catalog:
-		if not added.has(m):
-			added[m] = true
+		var ml: String = m.to_lower()
+		if not added_lower.has(ml):
+			added_lower[ml] = true
 			out.append(m)
 	for m: String in merged:
-		if not added.has(m):
-			added[m] = true
+		var ml: String = m.to_lower()
+		if not added_lower.has(ml):
+			added_lower[ml] = true
 			out.append(m)
 	return out
 

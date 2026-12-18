@@ -459,6 +459,34 @@ func run() -> Array[String]:
 	_check(map_dlg._row_btns.size() == 21 and map_dlg._tree_btns.size() == 21 and map_dlg._row_bm_btns.size() == 21 and map_dlg._row_btns[0].orig_pos == Vector2(195.0, 124.0) and map_dlg._tree_btns[0].orig_pos == Vector2(193.0, 123.0) and map_dlg._row_bm_btns[0].orig_pos == Vector2(427.0, 124.0), "MapSelectDlgView builds exact 21 virtualized row/tree/bookmark controls (IDs 1600/1800/3000)", failures)
 	map_dlg._on_bookmark_pressed(1)
 	_check(map_dlg._bookmarked_maps.has("Camp01") and str(map_dlg._visible_rows[0].get("kind", "")) == "bookmark_header", "MapSelectDlgView bookmark button adds map & expands BookMark section (sub_649CFE)", failures)
+
+	# Verify maps_vi.json mode_ids (shared multi-mode arrays, shared groups, cpp_game_types, Vietnamese category_vi) & case-insensitive dedup
+	CAOrigUI.override_locale_for_test({}, {
+		"category_modes": {
+			"Tùy chỉnh PvP": [1, 3],
+		},
+		"maps": [
+			{"map": "Patrit01", "theme": "Patrit", "name_vi": "Cướp biển 01", "category_vi": "Thường", "sub_category_vi": "Cướp biển"},
+			{"map": "Camp01", "theme": "Camp", "name_vi": "Doanh trại 01", "mode_ids": [1, 3], "sub_category_vi": "Doanh trại"},
+			{"map": "Forest01", "theme": "Forest", "name_vi": "Khu rừng 01", "mode_ids": ["pvp_classic"], "sub_category_vi": "Khu rừng"},
+			{"map": "Mon01", "theme": "Monster", "name_vi": "Bạch tuộc 01", "cpp_game_types": [14], "sub_category_vi": "Quái vật"},
+			{"map": "Bonus01", "theme": "Bonus", "name_vi": "Bản đồ thưởng 01", "category_vi": "Bản đồ thưởng", "sub_category_vi": "Thưởng"},
+			{"map": "Custom01", "theme": "Village", "name_vi": "Làng tùy chỉnh", "category_vi": "Tùy chỉnh PvP", "sub_category_vi": "Làng"},
+		],
+	})
+	var all_test_maps: Array[String] = ["patrit01", "Patrit01", "Camp01", "Forest01", "Mon01", "Bonus01", "Custom01"]
+	var norm_maps: Array[String] = CAOrigUI.get_maps_for_mode(GameplayEnums.EGameMode.MODE_NORMAL, all_test_maps, true)
+	var hedge_maps: Array[String] = CAOrigUI.get_maps_for_mode(GameplayEnums.EGameMode.MODE_HEDGEHOG, all_test_maps, true)
+	var mon_maps: Array[String] = CAOrigUI.get_maps_for_mode(GameplayEnums.EGameMode.MODE_MONSTER, all_test_maps, true)
+	var bonus_maps: Array[String] = CAOrigUI.get_maps_for_mode(GameplayEnums.EGameMode.MODE_BONUS, all_test_maps, true)
+	var filt_surv: Array[String] = CAOrigUI.filter_maps_for_mode(["Patrit01", "Camp01", "Mon01"], GameplayEnums.EGameMode.MODE_SURVIVAL)
+	_check(norm_maps.size() == 2 and norm_maps.has("patrit01") and norm_maps.has("Forest01") and not norm_maps.has("Camp01") and not norm_maps.has("Mon01"), "CAOrigUI MODE_NORMAL honors Thường + pvp_classic & deduplicates casing", failures)
+	_check(hedge_maps.has("patrit01") and hedge_maps.has("Camp01") and hedge_maps.has("Forest01") and hedge_maps.has("Custom01") and not hedge_maps.has("Mon01") and not hedge_maps.has("Bonus01"), "CAOrigUI MODE_HEDGEHOG shares mode_ids [1,3], Thường, pvp_classic, and root category_modes", failures)
+	_check(mon_maps == ["Mon01"] and bonus_maps == ["Bonus01"], "CAOrigUI separates cpp_game_types=[14] Monster & Bản đồ thưởng without collision", failures)
+	_check(filt_surv == ["Patrit01", "Camp01"], "CAOrigUI.filter_maps_for_mode filters shared Survival maps cleanly", failures)
+	map_dlg.set_map_catalog(["Patrit01", "Camp01", "Mon01"])
+	map_dlg.open_dialog("Mon01", GameplayEnums.EGameMode.MODE_MONSTER)
+	_check(map_dlg._selected_map == "Mon01" and map_dlg._visible_rows.size() == 2, "MapSelectDlgView filters visible list strictly by mode_ids/maps_vi.json", failures)
 	map_dlg.free()
 
 	CAOrigUI.reload_locale_from_files()
