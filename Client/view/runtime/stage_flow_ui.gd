@@ -25,21 +25,25 @@ const MODE_OPTIONS: Array[Dictionary] = [
 	{"id": GameplayEnums.EGameMode.MODE_PRACTICE, "label": "Tập luyện"},
 ]
 
+# Exact 14-button CCreateDlgRenew table (ca_part2.c: sub_BF604D/sub_BF6558/sub_BF661F; ca_part1.c: sub_618A1A/sub_618BB7/L451534-451585)
+# Indices 0..5 (IDs 5100..5105): event-gated mode cards (hidden unless active per sub_618A1A L440581-440586)
+# Indices 6..9 (IDs 5106..5109): always-visible 4 standard cards (Normal, Monster, AI Battle, GameType group)
+# Indices 10..13 (IDs 5110..5113): right-column sub-mode buttons inside card 5109 (Survival, Hedgehog, Captain, TimeBomb)
 const CREATE_MODE_DEFS: Array[Dictionary] = [
-	{"id": GameplayEnums.EGameMode.MODE_NORMAL, "label": "Thường (Cổ điển)", "short": "Thường", "skin": "create_mode_normal", "small": "create_preview_small_normal", "big": "create_preview_big_normal"},
-	{"id": GameplayEnums.EGameMode.MODE_MONSTER, "label": "Săn Quái vật (Boss)", "short": "Quái vật", "skin": "create_mode_monster", "small": "create_preview_small_monster", "big": "create_preview_big_monster"},
-	{"id": GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, "label": "Quái vật Mùa 2", "short": "Quái M2", "skin": "create_mode_monster2", "small": "create_preview_small_monster2", "big": "create_preview_big_monster2"},
-	{"id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "label": "Đấu Máy AI", "short": "Đấu AI", "skin": "create_mode_battle", "small": "create_preview_small_battle", "big": "create_preview_big_battle"},
-	{"id": GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT, "label": "Ném bóng tuyết", "short": "Bóng tuyết", "skin": "create_mode_snowball", "small": "create_preview_small_snowball", "big": "create_preview_big_snowball"},
-	{"id": GameplayEnums.EGameMode.MODE_ZOMBIE, "label": "Đại dịch Zombie", "short": "Zombie", "skin": "create_mode_zzolman", "small": "create_preview_small_zzolman", "big": "create_preview_big_zzolman"},
-	{"id": GameplayEnums.EGameMode.MODE_IAM_BOSS, "label": "Ta là Trùm (Boss)", "short": "Ta là Trùm", "skin": "create_mode_iamboss", "small": "create_preview_small_iamboss", "big": "create_preview_big_iamboss"},
-	{"id": GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT, "label": "Loạn chiến", "short": "Loạn chiến", "skin": "create_mode_superf", "small": "create_preview_small_superf", "big": "create_preview_big_superf"},
-	{"id": GameplayEnums.EGameMode.MODE_GOLD_FLAG, "label": "Cướp Cờ Vàng", "short": "Cờ vàng", "skin": "create_mode_goldflag", "small": "create_preview_small_goldflag", "big": "create_preview_big_goldflag"},
-	{"id": GameplayEnums.EGameMode.MODE_RPG, "label": "Đột kích RPG", "short": "RPG", "skin": "create_mode_gametype_hdr", "small": "create_preview_small_rpg", "big": "create_preview_big_rpg"},
-	{"id": GameplayEnums.EGameMode.MODE_SURVIVAL, "label": "Sinh tồn", "short": "Sinh tồn", "skin": "create_gametype_btn", "icon": "create_icon_survival", "small": "create_preview_small_survival", "big": "create_preview_big_survival"},
-	{"id": GameplayEnums.EGameMode.MODE_CAPTAIN, "label": "Bảo vệ Đội trưởng", "short": "Đội trưởng", "skin": "create_gametype_btn", "icon": "create_icon_captain", "small": "create_preview_small_captain", "big": "create_preview_big_captain"},
-	{"id": GameplayEnums.EGameMode.MODE_HEDGEHOG, "label": "Nhím xù lông", "short": "Nhím xù", "skin": "create_gametype_btn", "icon": "create_icon_hedgehog", "small": "create_preview_small_hedgehog", "big": "create_preview_big_hedgehog"},
-	{"id": GameplayEnums.EGameMode.MODE_TIME_BOMB, "label": "Bom Hẹn Giờ", "short": "Bom Hẹn Giờ", "skin": "create_gametype_btn", "icon": "create_icon_timebomb", "small": "create_preview_small_timebomb", "big": "create_preview_big_timebomb"},
+	{"id": GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT, "ctrl_id": 5100, "event": true, "label": "Ném bóng tuyết", "short": "Bóng tuyết", "skin": "create_mode_snowball"},
+	{"id": GameplayEnums.EGameMode.MODE_ZOMBIE, "ctrl_id": 5101, "event": true, "label": "Đại dịch Zombie", "short": "Zombie", "skin": "create_mode_zzolman"},
+	{"id": GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT, "ctrl_id": 5102, "event": true, "label": "Loạn chiến", "short": "Loạn chiến", "skin": "create_mode_superf"},
+	{"id": GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT, "ctrl_id": 5103, "event": true, "label": "Loạn chiến 2", "short": "Loạn chiến 2", "skin": "create_mode_superf2"},
+	{"id": GameplayEnums.EGameMode.MODE_GOLD_FLAG, "ctrl_id": 5104, "event": true, "label": "Cướp Cờ Vàng", "short": "Cờ vàng", "skin": "create_mode_superf"},
+	{"id": GameplayEnums.EGameMode.MODE_IAM_BOSS, "ctrl_id": 5105, "event": true, "label": "Ta là Trùm (Boss)", "short": "Ta là Trùm", "skin": "create_mode_iamboss"},
+	{"id": GameplayEnums.EGameMode.MODE_NORMAL, "ctrl_id": 5106, "event": false, "label": "Thường (Cổ điển)", "short": "Thường", "skin": "create_mode_normal"},
+	{"id": GameplayEnums.EGameMode.MODE_MONSTER, "ctrl_id": 5107, "event": false, "label": "Săn Quái vật (Boss)", "short": "Quái vật", "skin": "create_mode_monster2"},
+	{"id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "ctrl_id": 5108, "event": false, "label": "Đấu Máy AI", "short": "Đấu AI", "skin": "create_mode_battle"},
+	{"id": -1, "ctrl_id": 5109, "event": false, "is_gametype_group": true, "label": "Chế độ khác", "short": "Chế độ khác", "skin": "create_mode_gametype_hdr"},
+	{"id": GameplayEnums.EGameMode.MODE_SURVIVAL, "ctrl_id": 5110, "is_submode": true, "label": "Sinh tồn", "short": "Sinh tồn", "skin": "create_gametype_btn", "icon": "create_icon_survival"},
+	{"id": GameplayEnums.EGameMode.MODE_HEDGEHOG, "ctrl_id": 5111, "is_submode": true, "label": "Nhím xù lông", "short": "Nhím xù", "skin": "create_gametype_btn", "icon": "create_icon_hedgehog"},
+	{"id": GameplayEnums.EGameMode.MODE_CAPTAIN, "ctrl_id": 5112, "is_submode": true, "label": "Bảo vệ Đội trưởng", "short": "Đội trưởng", "skin": "create_gametype_btn", "icon": "create_icon_captain"},
+	{"id": GameplayEnums.EGameMode.MODE_TIME_BOMB, "ctrl_id": 5113, "is_submode": true, "label": "Bom Hẹn Giờ", "short": "Bom hẹn giờ", "skin": "create_gametype_btn", "icon": "create_icon_timebomb"},
 ]
 
 const CHAR_IDS: Array[int] = [
@@ -91,14 +95,16 @@ var _create_ok_btn: CACtrlButton = null
 var _create_cancel_btn: CACtrlButton = null
 var _create_selected_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
 var _create_rule_mode: int = 0 # 0=Free(5001), 1=Manner(5000), 2=Random(5002)
+var _create_is_wide_layout: bool = false # C++ CCreateDlgRenew::this[4009] (1 iff 1+ event mode 5100..5105 active)
 var _create_pwd_bg_res: CAImageResource = null
 var _create_pwd_mode_bg_res: CAImageResource = null
 var _create_gametype_on_res: CAImageResource = null
 var _create_lb_img_res: CAImageResource = null
 var _create_small_shadow_res: CAImageResource = null
+var _create_badge_small_battle_res: CAImageResource = null
+var _create_badge_big_battle_res: CAImageResource = null
 var _create_right_icon_res: Array[CAImageResource] = []
-var _create_preview_small_res: Dictionary = {}
-var _create_preview_big_res: Dictionary = {}
+var _create_back_overlay: Control = null
 var _create_overlay: Control = null
 var _create_uidialog: UIDialog = null
 
@@ -268,62 +274,28 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 		_prepare_view.bind_stage_services(ctx, img_lib, window_man_view)
 		_prepare_view.refresh_assets()
 	if _create_modal_panel != null:
-		var is_mon_cur: bool = _is_create_monster_layout(_create_selected_mode)
-		var bg_key_cur: String = "create_room_monster" if is_mon_cur else "create_room"
-		var has_create_bg: bool = _create_modal_panel.apply_dialog_bg_skin(img_lib, bg_key_cur)
-		if has_create_bg and _create_modal_panel.bg_image != null:
-			var csz: Vector2 = _create_modal_panel.bg_image.get_frame_size(0)
-			if csz.x > 0.0 and csz.y > 0.0:
-				_create_modal_panel.size = csz
-				_create_modal_panel.position = Vector2(roundf((800.0 - csz.x) * 0.5), roundf((600.0 - csz.y) * 0.5))
 		_create_pwd_bg_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_password"))
 		_create_pwd_mode_bg_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_password_mode"))
 		_create_gametype_on_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_gametype_on"))
 		_create_lb_img_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_lb_img"))
 		_create_small_shadow_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_small_shadow"))
+		_create_badge_small_battle_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_badge_small_battle"))
+		_create_badge_big_battle_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_badge_big_battle"))
 		_create_right_icon_res.clear()
-		_create_preview_small_res.clear()
-		_create_preview_big_res.clear()
-		var row_cur_x: float = 35.0
-		var row_end_x: float = 35.0 + 52.0 * 10.0
-		var has_top_row_spr: bool = false
 		for mi: int in range(mini(_create_mode_btns.size(), CREATE_MODE_DEFS.size())):
 			var mdef: Dictionary = CREATE_MODE_DEFS[mi]
-			var mode_id: int = int(mdef["id"])
-			var s_key: String = str(mdef.get("small", ""))
-			var b_key: String = str(mdef.get("big", ""))
-			if not s_key.is_empty():
-				_create_preview_small_res[mode_id] = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds(s_key))
-			if not b_key.is_empty():
-				_create_preview_big_res[mode_id] = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds(b_key))
 			var mbtn: CACtrlButton = _create_mode_btns[mi]
-			var msz: Vector2 = Vector2(52.0, 44.0) if mi < 10 else Vector2(104.0, 26.0)
+			var msz: Vector2 = Vector2(130.0, 188.0) if mi < 10 else Vector2(104.0, 26.0)
 			var mlbl: String = str(mdef.get("short", mdef["label"]))
 			var has_mspr: bool = CAUISkinRegistry.bind_button(mbtn, img_lib, str(mdef.get("skin", "")), mlbl, msz, "blue", false)
-			if mi < 10:
-				var fallback_x: float = 35.0 + 52.0 * float(mi)
-				if has_mspr:
-					has_top_row_spr = true
-					mbtn.set_orig_pos(row_cur_x, 65.0)
-					row_cur_x += maxf(24.0, mbtn.size.x - 5.0)
-					row_end_x = row_cur_x
-				else:
-					mbtn.set_orig_pos(fallback_x, 65.0)
-					row_cur_x += 52.0
-			else:
+			if mi >= 10:
 				var icon_res: CAImageResource = img_lib.load_sprite_candidates(CAUISkinRegistry.get_button_candidates(str(mdef.get("icon", ""))))
 				_create_right_icon_res.append(icon_res)
 				var has_icon: bool = (icon_res != null and icon_res.is_valid())
-				var rx: float = (row_end_x + 13.0) if has_top_row_spr else 556.0
-				mbtn.set_orig_pos(rx, 116.0 + 32.0 * float(mi - 10))
 				if has_mspr or has_icon:
 					mbtn.text = ""
 				else:
 					mbtn.text = mlbl
-		if _create_title_edit != null:
-			_create_title_edit.apply_orig_style(has_create_bg, 10)
-		if _create_password_edit != null:
-			_create_password_edit.apply_orig_style(has_create_bg, 10)
 	if _create_pwd_toggle != null:
 		_create_pwd_toggle.bind_sprite(img_lib, CAUISkinRegistry.get_button_candidates("create_checkbox"))
 	for r_tog: CACtrlToggle in _create_rule_toggles:
@@ -334,9 +306,8 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 			1: "create_ok",
 			2: "create_cancel",
 		})
-	_sync_create_layout_coords(_is_create_monster_layout(_create_selected_mode))
-	if _create_overlay != null:
-		_create_overlay.queue_redraw()
+	_layout_create_dialog()
+	_select_create_mode(_create_selected_mode)
 	if _map_dlg_view != null:
 		_map_dlg_view.set_map_catalog(available_maps)
 		_map_dlg_view.bind_image_lib(img_lib)
@@ -845,7 +816,7 @@ func _build_map_select_modal() -> void:
 
 
 func _build_create_room_modal() -> void:
-	# CCreateDlgRenew (sub_6172B8, sub_616D92, sub_618A1A, sub_618EC7)
+	# CCreateDlgRenew (ca_part1.c: sub_6172B8, sub_616D92, sub_616F60, sub_61764D, sub_618A1A, sub_618BB7, sub_618EC7)
 	# Transparent hit blocker over 800x600 (no ColorRect fill, preserves _create_modal_backdrop Control contract)
 	_create_modal_backdrop = Control.new()
 	_create_modal_backdrop.position = Vector2.ZERO
@@ -855,32 +826,44 @@ func _build_create_room_modal() -> void:
 	_create_modal_backdrop.z_index = 60
 	add_child(_create_modal_backdrop)
 
-	# Centered dialog frame (650x436 normal size matching CCreateDlgRenew local coords 35..615, 65..410)
-	_create_modal_panel = CAUIPanel.new(5002, Vector2(75.0, 82.0), Vector2(650.0, 436.0))
+	# Centered dialog frame (resized to Lobby/Dlg_Creat_Mode_0 or Lobby/Dlg_Creat_Mode native frame size in _layout_create_dialog)
+	_create_modal_panel = CAUIPanel.new(5002, Vector2(92.0, 82.0), Vector2(616.0, 436.0))
 	_create_modal_panel.draw_fallback_frame = false
 	_create_modal_backdrop.add_child(_create_modal_panel)
 
-	# Labels & password slot overlay (sub_617F22 / sub_6188EF)
+	# Back overlay (z=1): draws Dlg_Password / Dlg_Password_Mode strictly BEHIND _create_password_edit (sub_6188EF)
+	_create_back_overlay = _CreateDlgBackOverlay.new(self)
+	_create_modal_panel.add_child(_create_back_overlay)
+
+	# Front overlay (z=15): draws AI Battle corner badge (sub_616B0A), Gametype_On + sub-mode icons/labels (sub_61833F),
+	# LB_Img rule/lock icons (sub_616C32), and row/rule/private labels (sub_617F22)
 	_create_overlay = _CreateDlgOverlay.new(self)
 	_create_modal_panel.add_child(_create_overlay)
 
-	# Game mode buttons 5100..5109 top row (x=35, y=65) + 5110..5113 right column (y=116+32*i)
+	# Game mode buttons 5100..5109 top row (sub_618A1A, x=35, y=65) + 5110..5113 inside card 5109 (sub_618BB7, x=card5109.x+13, y=116+32*i)
 	_create_mode_btns.clear()
 	for mi: int in range(CREATE_MODE_DEFS.size()):
 		var mdef: Dictionary = CREATE_MODE_DEFS[mi]
+		var ctrl_id: int = int(mdef["ctrl_id"])
 		var mode_id: int = int(mdef["id"])
-		var mpos: Vector2 = Vector2(35.0 + 52.0 * float(mi), 65.0) if mi < 10 else Vector2(556.0, 116.0 + 32.0 * float(mi - 10))
-		var msz: Vector2 = Vector2(52.0, 44.0) if mi < 10 else Vector2(104.0, 26.0)
+		var is_group: bool = bool(mdef.get("is_gametype_group", false))
+		var msz: Vector2 = Vector2(130.0, 188.0) if mi < 10 else Vector2(104.0, 26.0)
 		var short_lbl: String = str(mdef.get("short", mdef["label"]))
-		var mbtn := CACtrlButton.new(5100 + mi, mpos)
+		var mbtn := CACtrlButton.new(ctrl_id, Vector2(35.0, 65.0))
+		mbtn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		mbtn.no_fallback_draw = true
 		mbtn.hover_sound_wave = "Bt_r_Default"
 		mbtn.click_sound_wave = "Bt_c_Pop"
 		mbtn.tooltip_text = str(mdef["label"])
-		mbtn.bind_sprite(null, [], mpos, short_lbl, msz, "blue", true)
+		mbtn.z_index = (10 - mi) if mi < 10 else 12
+		mbtn.bind_sprite(null, [], Vector2(35.0, 65.0), short_lbl, msz, "blue", false)
 		mbtn.add_theme_font_size_override("font_size", 9)
-		var cap_mode: int = mode_id
-		mbtn.pressed.connect(func() -> void: _select_create_mode(cap_mode))
+		if is_group:
+			# C++ sub_617BE3 L439820-439827: clicking 5109 (Gametype_bt01) selects 5110 (Survival)
+			mbtn.pressed.connect(func() -> void: _select_create_mode(GameplayEnums.EGameMode.MODE_SURVIVAL))
+		else:
+			var cap_mode: int = mode_id
+			mbtn.pressed.connect(func() -> void: _select_create_mode(cap_mode))
 		mbtn.mouse_entered.connect(func() -> void:
 			if _create_overlay != null:
 				_create_overlay.queue_redraw()
@@ -889,19 +872,30 @@ func _build_create_room_modal() -> void:
 			if _create_overlay != null:
 				_create_overlay.queue_redraw()
 		)
+		mbtn.button_down.connect(func() -> void:
+			if _create_overlay != null:
+				_create_overlay.queue_redraw()
+		)
+		mbtn.button_up.connect(func() -> void:
+			if _create_overlay != null:
+				_create_overlay.queue_redraw()
+		)
 		_create_modal_panel.add_child(mbtn)
 		_create_mode_btns.append(mbtn)
 
-	# Room Title Edit 5003: sub_616D92 (173, 279, 400, 19) / sub_616F60 (234, 279, 400, 19)
+	# Room Title Edit 5003: sub_616D92 (173, 279, 400, 19) / sub_616F60 (235, 279, 400, 19), max_len=22
 	_create_title_edit = CACtrlEdit.new(5003, 22, false)
 	_create_title_edit.no_fallback_draw = true
+	_create_title_edit.z_index = 16
 	_create_title_edit.set_orig_rect(173.0, 279.0, 400.0, 19.0)
 	_create_title_edit.text = "Phòng Boom Vui Vẻ!"
 	_create_title_edit.apply_orig_style(false, 10)
+	_create_title_edit.text_changed.connect(func(_nt: String) -> void: _sync_create_ok_enabled())
+	_create_title_edit.text_submitted.connect(func(_nt: String) -> void: _confirm_create_room())
 	_create_modal_panel.add_child(_create_title_edit)
 
 	# Rule Checkboxes / Radios 5000=Manner (171,304), 5001=Free (306,304), 5002=Random (441,304)
-	# Empty caption on toggle: LB_Img icons + outlined rule labels are rendered by _CreateDlgOverlay
+	# Empty caption on toggle: LB_Img icons (sub_616C32) + outlined labels (sub_617F22) are rendered by _CreateDlgOverlay
 	_create_rule_toggles.clear()
 	var rule_specs: Array[Dictionary] = [
 		{"id": 5000, "rule": 1, "x": 171.0, "y": 304.0, "tip": "Lịch sự"},
@@ -911,6 +905,7 @@ func _build_create_room_modal() -> void:
 	for rspec: Dictionary in rule_specs:
 		var rtog := CACtrlToggle.new(int(rspec["id"]), CACtrlToggle.EToggleMode.MODE_RADIO, "", int(rspec["rule"]) == _create_rule_mode)
 		rtog.no_fallback_draw = true
+		rtog.z_index = 16
 		rtog.group_id = 5000
 		rtog.tooltip_text = str(rspec["tip"])
 		rtog.set_orig_pos(float(rspec["x"]), float(rspec["y"]))
@@ -924,89 +919,230 @@ func _build_create_room_modal() -> void:
 	for rtog: CACtrlToggle in _create_rule_toggles:
 		rtog.set_radio_peers(_create_rule_toggles)
 
-	# Private Room CheckBox 5004: sub_616D92 (171, 331)
+	# Private Room CheckBox 5004: sub_616D92 (171, 331) / sub_616F60 (233, 331)
 	_create_pwd_toggle = CACtrlToggle.new(5004, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_create_pwd_toggle.no_fallback_draw = true
+	_create_pwd_toggle.z_index = 16
 	_create_pwd_toggle.tooltip_text = "Khóa phòng bằng mật khẩu"
 	_create_pwd_toggle.set_orig_pos(171.0, 331.0)
 	_create_pwd_toggle.toggled_state.connect(func(is_priv: bool) -> void:
-		if _create_password_edit != null:
-			_create_password_edit.editable = is_priv
-			if not is_priv:
-				_create_password_edit.text = ""
-		if _create_overlay != null:
-			_create_overlay.queue_redraw()
+		_sync_create_password_visibility(is_priv, true)
 	)
 	_create_modal_panel.add_child(_create_pwd_toggle)
 
-	# Password Edit 5005: sub_616D92 (379, 331, 200, 19) / sub_616F60 (472, 331, 162, 19), max_len=8, secret=true
+	# Password Edit 5005: sub_616D92 (379, 331, 200, 19) / sub_616F60 (474, 331, 162, 19), max_len=8, secret=true
+	# Hidden when Private Room checkbox is unchecked (sub_617DA5 L439961/L439972 & sub_618EC7 L440795)
 	_create_password_edit = CACtrlEdit.new(5005, 8, true)
 	_create_password_edit.no_fallback_draw = true
+	_create_password_edit.z_index = 16
 	_create_password_edit.set_orig_rect(379.0, 331.0, 200.0, 19.0)
-	_create_password_edit.placeholder_text = "Mật khẩu (tối đa 8 ký tự)"
 	_create_password_edit.editable = false
+	_create_password_edit.visible = false
 	_create_password_edit.apply_orig_style(false, 10)
+	_create_password_edit.text_submitted.connect(func(_nt: String) -> void: _confirm_create_room())
 	_create_modal_panel.add_child(_create_password_edit)
 
-	# OK Button id=1 (201, 378) & Cancel Button id=2 (316, 378) matching sub_616D92
+	# OK Button id=1 (201, 378) & Cancel Button id=2 (316, 378) matching sub_616D92 / sub_618CD0
 	_create_ok_btn = CACtrlButton.new(1, Vector2(201.0, 378.0))
+	_create_ok_btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_create_ok_btn.no_fallback_draw = true
+	_create_ok_btn.z_index = 16
+	_create_ok_btn.hover_sound_wave = "Bt_r_Default"
 	_create_ok_btn.click_sound_wave = ""
 	_create_ok_btn.bind_sprite(null, [], Vector2(201.0, 378.0), "ĐỒNG Ý", Vector2(98.0, 30.0), "gold", true)
 	_create_ok_btn.pressed.connect(_confirm_create_room)
 	_create_modal_panel.add_child(_create_ok_btn)
 
 	_create_cancel_btn = CACtrlButton.new(2, Vector2(316.0, 378.0))
+	_create_cancel_btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
 	_create_cancel_btn.no_fallback_draw = true
+	_create_cancel_btn.z_index = 16
+	_create_cancel_btn.hover_sound_wave = "Bt_r_Default"
 	_create_cancel_btn.click_sound_wave = "Bt_c_Cancle"
 	_create_cancel_btn.bind_sprite(null, [], Vector2(316.0, 378.0), "HỦY BỎ", Vector2(98.0, 30.0), "red", true)
 	_create_cancel_btn.pressed.connect(_close_create_modal)
 	_create_modal_panel.add_child(_create_cancel_btn)
 
+	_layout_create_dialog()
 	_select_create_mode(GameplayEnums.EGameMode.MODE_NORMAL)
 
 
-static func _is_create_monster_layout(mode_id: int) -> bool:
-	return (
-		mode_id == GameplayEnums.EGameMode.MODE_MONSTER
-		or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
-		or mode_id == GameplayEnums.EGameMode.MODE_RPG
-	)
+func _is_create_event_mode_active(_slot_idx: int) -> bool:
+	# C++ sub_618A1A L440581-440586: event modes 5100..5105 are hidden unless explicitly active on server
+	return false
 
 
-func _sync_create_layout_coords(is_mon: bool) -> void:
-	if _create_title_edit != null:
-		_create_title_edit.set_orig_rect(234.0 if is_mon else 173.0, 279.0, 400.0, 19.0)
-	if _create_rule_toggles.size() >= 3:
-		_create_rule_toggles[0].set_orig_pos(232.0 if is_mon else 171.0, 304.0)
-		_create_rule_toggles[1].set_orig_pos(403.0 if is_mon else 306.0, 304.0)
-		_create_rule_toggles[2].set_orig_pos(539.0 if is_mon else 441.0, 304.0)
-	if _create_pwd_toggle != null:
-		_create_pwd_toggle.set_orig_pos(232.0 if is_mon else 171.0, 331.0)
-	if _create_password_edit != null:
-		_create_password_edit.set_orig_rect(472.0 if is_mon else 379.0, 331.0, 162.0 if is_mon else 200.0, 19.0)
-	if _create_ok_btn != null:
-		_create_ok_btn.set_orig_pos(264.0 if is_mon else 201.0, 378.0)
-	if _create_cancel_btn != null:
-		_create_cancel_btn.set_orig_pos(379.0 if is_mon else 316.0, 378.0)
+func _has_active_create_event_mode() -> bool:
+	for ei: int in range(6):
+		if _is_create_event_mode_active(ei):
+			return true
+	return false
 
 
-func _select_create_mode(mode_id: int) -> void:
-	_create_selected_mode = mode_id
-	for mi: int in range(_create_mode_btns.size()):
-		var btn: CACtrlButton = _create_mode_btns[mi]
-		var is_sel: bool = (mi < CREATE_MODE_DEFS.size() and int(CREATE_MODE_DEFS[mi]["id"]) == mode_id)
-		btn.modulate = Color(1.0, 0.92, 0.35) if is_sel else Color(0.85, 0.92, 1.0, 0.85)
-	var is_mon: bool = _is_create_monster_layout(mode_id)
+func _layout_create_dialog() -> void:
+	# C++ sub_61764D + sub_618A1A + sub_618BB7:
+	#   this[4009] == 0 (4-card standard): Lobby/Dlg_Creat_Mode_0 + sub_616D92
+	#   this[4009] == 1 (5-card event):    Lobby/Dlg_Creat_Mode   + sub_616F60
+	_create_is_wide_layout = _has_active_create_event_mode()
+	var has_create_bg: bool = false
 	if _create_modal_panel != null and img_lib != null:
-		var bg_key: String = "create_room_monster" if is_mon else "create_room"
-		var has_create_bg: bool = _create_modal_panel.apply_dialog_bg_skin(img_lib, bg_key)
+		var bg_key: String = "create_room_wide" if _create_is_wide_layout else "create_room"
+		has_create_bg = _create_modal_panel.apply_dialog_bg_skin(img_lib, bg_key)
 		if has_create_bg and _create_modal_panel.bg_image != null:
 			var csz: Vector2 = _create_modal_panel.bg_image.get_frame_size(0)
 			if csz.x > 0.0 and csz.y > 0.0:
 				_create_modal_panel.size = csz
 				_create_modal_panel.position = Vector2(roundf((800.0 - csz.x) * 0.5), roundf((600.0 - csz.y) * 0.5))
-	_sync_create_layout_coords(is_mon)
+	if _create_title_edit != null:
+		_create_title_edit.apply_orig_style(has_create_bg, 10)
+	if _create_password_edit != null:
+		_create_password_edit.apply_orig_style(has_create_bg, 10)
+
+	# Top row 5100..5109 (sub_618A1A): start at x=35, y=65; save gametype_card_x BEFORE advancing cur_x by (width - 5)
+	var cur_x: float = 35.0
+	var gametype_card_x: float = 35.0
+	for mi: int in range(mini(10, _create_mode_btns.size())):
+		var mbtn: CACtrlButton = _create_mode_btns[mi]
+		var is_vis: bool = (mi >= 6) or _is_create_event_mode_active(mi)
+		mbtn.visible = is_vis
+		mbtn.z_index = 10 - mi
+		if is_vis:
+			gametype_card_x = cur_x
+			mbtn.set_orig_pos(cur_x, 65.0)
+			var card_w: float = mbtn.size.x if (mbtn.has_orig_sprite and mbtn.size.x > 0.0) else 130.0
+			cur_x += maxf(24.0, card_w - 5.0)
+
+	# Right-column sub-mode buttons 5110..5113 (sub_618BB7): placed INSIDE card 5109 at x = card5109.x + 13, y = 116 + 32*ri
+	for ri: int in range(4):
+		var btn_idx: int = 10 + ri
+		if btn_idx >= _create_mode_btns.size():
+			break
+		var rbtn: CACtrlButton = _create_mode_btns[btn_idx]
+		rbtn.visible = true
+		rbtn.z_index = 12
+		rbtn.set_orig_pos(gametype_card_x + 13.0, 116.0 + 32.0 * float(ri))
+
+	_sync_create_layout_coords(_create_is_wide_layout)
+	if _create_back_overlay != null:
+		_create_back_overlay.queue_redraw()
+	if _create_overlay != null:
+		_create_overlay.queue_redraw()
+
+
+func _sync_create_layout_coords(is_wide: bool) -> void:
+	# Exact C++ coordinates: sub_616D92 (4-card) vs sub_616F60 (5-card wide)
+	if _create_title_edit != null:
+		_create_title_edit.set_orig_rect(235.0 if is_wide else 173.0, 279.0, 400.0, 19.0)
+	if _create_rule_toggles.size() >= 3:
+		_create_rule_toggles[0].set_orig_pos(233.0 if is_wide else 171.0, 304.0)
+		_create_rule_toggles[1].set_orig_pos(403.0 if is_wide else 306.0, 304.0)
+		_create_rule_toggles[2].set_orig_pos(538.0 if is_wide else 441.0, 304.0)
+	if _create_pwd_toggle != null:
+		_create_pwd_toggle.set_orig_pos(233.0 if is_wide else 171.0, 331.0)
+	if _create_password_edit != null:
+		_create_password_edit.set_orig_rect(474.0 if is_wide else 379.0, 331.0, 162.0 if is_wide else 200.0, 19.0)
+	if _create_ok_btn != null:
+		_create_ok_btn.set_orig_pos(263.0 if is_wide else 201.0, 378.0)
+	if _create_cancel_btn != null:
+		_create_cancel_btn.set_orig_pos(378.0 if is_wide else 316.0, 378.0)
+
+
+func _sync_create_password_visibility(is_priv: bool, focus_if_shown: bool = false) -> void:
+	# C++ sub_617DA5 L439951-439978: hide & clear password edit when unchecked; show & focus when checked
+	if _create_password_edit != null:
+		_create_password_edit.visible = is_priv
+		_create_password_edit.editable = is_priv
+		if not is_priv:
+			_create_password_edit.text = ""
+		elif focus_if_shown and _create_modal_backdrop != null and _create_modal_backdrop.visible:
+			_create_password_edit.grab_focus()
+	if _create_back_overlay != null:
+		_create_back_overlay.queue_redraw()
+	if _create_overlay != null:
+		_create_overlay.queue_redraw()
+
+
+func _sync_create_ok_enabled() -> void:
+	# C++ sub_616ABD L439024-439042: disable OK button when room title is empty
+	if _create_ok_btn == null or _create_title_edit == null:
+		return
+	_create_ok_btn.disabled = _create_title_edit.text.strip_edges().is_empty()
+
+
+func _update_create_rule_availability() -> void:
+	# C++ sub_617593 (ca_part1.c:439494-439526) & sub_975343 (ca_part2.c:252380-252391):
+	#   PvE (Monster/MonsterS2/RPG): only 5000 (Manner) enabled; auto-select Manner
+	#   Normal: 5000 (Manner), 5001 (Free), 5002 (Random) all enabled
+	#   Other PvP (AI Battle, Survival, Hedgehog, Captain, TimeBomb, events): 5000 & 5001 enabled, 5002 disabled
+	if _create_rule_toggles.size() < 3:
+		return
+	var tog_manner: CACtrlToggle = _create_rule_toggles[0]
+	var tog_free: CACtrlToggle = _create_rule_toggles[1]
+	var tog_random: CACtrlToggle = _create_rule_toggles[2]
+	var is_pve: bool = (
+		_create_selected_mode == GameplayEnums.EGameMode.MODE_MONSTER
+		or _create_selected_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
+		or _create_selected_mode == GameplayEnums.EGameMode.MODE_RPG
+	)
+	var is_normal: bool = (_create_selected_mode == GameplayEnums.EGameMode.MODE_NORMAL)
+	if is_pve:
+		tog_manner.set_enabled(true)
+		tog_free.set_enabled(false)
+		tog_random.set_enabled(false)
+		_create_rule_mode = 1
+		tog_manner.set_checked(true, false)
+	elif is_normal:
+		tog_manner.set_enabled(true)
+		tog_free.set_enabled(true)
+		tog_random.set_enabled(true)
+	else:
+		tog_manner.set_enabled(true)
+		tog_free.set_enabled(true)
+		tog_random.set_enabled(false)
+		if _create_rule_mode == 2:
+			_create_rule_mode = 0
+			tog_free.set_checked(true, false)
+
+
+static func _is_create_gametype_submode(mode_id: int) -> bool:
+	return (
+		mode_id == GameplayEnums.EGameMode.MODE_SURVIVAL
+		or mode_id == GameplayEnums.EGameMode.MODE_HEDGEHOG
+		or mode_id == GameplayEnums.EGameMode.MODE_CAPTAIN
+		or mode_id == GameplayEnums.EGameMode.MODE_TIME_BOMB
+	)
+
+
+func _is_selectable_in_create_dlg(mode_id: int) -> bool:
+	if mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+		return true
+	for mi: int in range(mini(_create_mode_btns.size(), CREATE_MODE_DEFS.size())):
+		if not _create_mode_btns[mi].visible:
+			continue
+		if int(CREATE_MODE_DEFS[mi]["id"]) == mode_id:
+			return true
+	return false
+
+
+func _select_create_mode(mode_id: int) -> void:
+	_create_selected_mode = mode_id
+	var is_sub: bool = _is_create_gametype_submode(mode_id)
+	for mi: int in range(mini(_create_mode_btns.size(), CREATE_MODE_DEFS.size())):
+		var btn: CACtrlButton = _create_mode_btns[mi]
+		var mdef: Dictionary = CREATE_MODE_DEFS[mi]
+		var is_sel: bool = false
+		if bool(mdef.get("is_gametype_group", false)):
+			# C++ sub_617BE3: card 5109 (Gametype_bt01) stays selected whenever any of 5110..5113 is selected
+			is_sel = is_sub
+		elif int(mdef["ctrl_id"]) == 5107:
+			is_sel = (mode_id == GameplayEnums.EGameMode.MODE_MONSTER or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2)
+		else:
+			is_sel = (int(mdef["id"]) == mode_id)
+		btn.set_selected(is_sel)
+		btn.modulate = Color.WHITE
+	_update_create_rule_availability()
+	if _create_back_overlay != null:
+		_create_back_overlay.queue_redraw()
 	if _create_overlay != null:
 		_create_overlay.queue_redraw()
 
@@ -1582,15 +1718,17 @@ func _open_create_modal() -> void:
 		return
 	if _create_modal_backdrop == null:
 		return
+	_layout_create_dialog()
 	if ctx != null and _create_title_edit != null:
 		_create_title_edit.text = "Phòng của %s" % ctx.player_name
-	if _create_password_edit != null:
-		_create_password_edit.text = ""
-		_create_password_edit.editable = (_create_pwd_toggle != null and _create_pwd_toggle.checked)
-	if ctx != null:
-		_select_create_mode(ctx.selected_game_mode)
-	else:
-		_update_create_layout_preview()
+	_sync_create_ok_enabled()
+	if _create_pwd_toggle != null:
+		_create_pwd_toggle.set_checked(false, false)
+	_sync_create_password_visibility(false, false)
+	var init_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
+	if ctx != null and _is_selectable_in_create_dlg(ctx.selected_game_mode):
+		init_mode = ctx.selected_game_mode
+	_select_create_mode(init_mode)
 	_create_modal_backdrop.visible = true
 	if ctx != null and ctx.window_man != null:
 		_create_uidialog = CreateDlgRenew.new()
@@ -1611,7 +1749,7 @@ func _confirm_create_room() -> void:
 		return
 	var title: String = _create_title_edit.text.strip_edges() if _create_title_edit != null else "Phòng Mới"
 	if title.is_empty():
-		title = "Phòng của %s" % ctx.player_name
+		return
 	var pwd: String = _create_password_edit.text if (_create_password_edit != null and _create_pwd_toggle != null and _create_pwd_toggle.checked) else ""
 	var chosen_mode: int = _create_selected_mode
 	ctx.emit_ui_sound("Bt_c_Success")
@@ -2138,6 +2276,37 @@ func _bind_feature_modal_hub() -> void:
 		_lobby_util_dlg.bind_context(ctx, img_lib)
 
 
+class _CreateDlgBackOverlay:
+	extends Control
+
+	var _owner: StageFlowUI = null
+
+	func _init(p_owner: StageFlowUI) -> void:
+		_owner = p_owner
+		position = Vector2.ZERO
+		size = Vector2(616.0, 436.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 1
+
+	func _draw() -> void:
+		if _owner == null:
+			return
+		var panel: CAUIPanel = _owner._create_modal_panel
+		if panel != null:
+			size = panel.size
+		var is_priv: bool = (_owner._create_pwd_toggle != null and _owner._create_pwd_toggle.checked)
+		if not is_priv:
+			return
+		# C++ sub_6188EF L440455-440460: Dlg_Password (376, 327) vs Dlg_Password_Mode (469, 327) drawn behind edit 5005
+		var is_wide: bool = _owner._create_is_wide_layout
+		var pwd_res: CAImageResource = _owner._create_pwd_mode_bg_res if is_wide else _owner._create_pwd_bg_res
+		if pwd_res != null and pwd_res.is_valid():
+			var ptex: Texture2D = pwd_res.get_frame_texture(0)
+			if ptex != null:
+				var px: float = 469.0 if is_wide else 376.0
+				draw_texture(ptex, Vector2(px, 327.0) + pwd_res.get_frame_offset(0))
+
+
 class _CreateDlgOverlay:
 	extends Control
 
@@ -2146,9 +2315,9 @@ class _CreateDlgOverlay:
 	func _init(p_owner: StageFlowUI) -> void:
 		_owner = p_owner
 		position = Vector2.ZERO
-		size = Vector2(650.0, 436.0)
+		size = Vector2(616.0, 436.0)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		z_index = 2
+		z_index = 15
 
 	func _draw() -> void:
 		if _owner == null:
@@ -2158,71 +2327,56 @@ class _CreateDlgOverlay:
 			size = panel.size
 
 		var sel_mode: int = _owner._create_selected_mode
-		var is_mon: bool = StageFlowUI._is_create_monster_layout(sel_mode)
+		var is_wide: bool = _owner._create_is_wide_layout
 		var is_priv: bool = (_owner._create_pwd_toggle != null and _owner._create_pwd_toggle.checked)
 
-		# 1. Password box sprite: Dlg_Password (376, 327) vs Dlg_Password_Mode (469, 327)
-		if is_priv:
-			var pwd_res: CAImageResource = _owner._create_pwd_mode_bg_res if is_mon else _owner._create_pwd_bg_res
-			if pwd_res == null or not pwd_res.is_valid():
-				pwd_res = _owner._create_pwd_bg_res
-			if pwd_res != null and pwd_res.is_valid():
-				var ptex: Texture2D = pwd_res.get_frame_texture(0)
-				if ptex != null:
-					var px: float = 469.0 if is_mon else 376.0
-					draw_texture_rect(ptex, Rect2(Vector2(px, 327.0), ptex.get_size()), false)
-
-		# 2. Mode previews: New_Big* & New_SmallG + New_Small*
-		var big_res: CAImageResource = _owner._create_preview_big_res.get(sel_mode, null) as CAImageResource
-		if big_res != null and big_res.is_valid():
-			var btex: Texture2D = big_res.get_frame_texture(0)
-			if btex != null:
-				var bsz: Vector2 = btex.get_size()
-				var bx: float = roundf((256.0 if is_mon else 198.0) + maxf(0.0, (340.0 - bsz.x) * 0.5))
-				var by: float = roundf(118.0 + maxf(0.0, (146.0 - bsz.y) * 0.5))
-				draw_texture_rect(btex, Rect2(Vector2(bx, by), bsz), false)
-
-		var small_res: CAImageResource = _owner._create_preview_small_res.get(sel_mode, null) as CAImageResource
-		if small_res != null and small_res.is_valid():
-			var stex: Texture2D = small_res.get_frame_texture(0)
-			if stex != null:
-				var ssz: Vector2 = stex.get_size()
-				var sx: float = roundf(35.0 + maxf(0.0, (155.0 - ssz.x) * 0.5))
-				var sy: float = roundf(118.0 + maxf(0.0, (146.0 - ssz.y) * 0.5))
-				if _owner._create_small_shadow_res != null and _owner._create_small_shadow_res.is_valid():
-					var gframe: int = 1 if _owner._create_small_shadow_res.get_frame_count() > 1 else 0
-					var gtex: Texture2D = _owner._create_small_shadow_res.get_frame_texture(gframe)
-					if gtex != null:
-						draw_texture_rect(gtex, Rect2(Vector2(sx, sy), gtex.get_size()), false, Color(1.0, 1.0, 1.0, 60.0 / 255.0))
-				draw_texture_rect(stex, Rect2(Vector2(sx, sy), ssz), false)
-
-		# 3. Gametype_On glow around selected mode button (x-2, y-2) matching sub_61833F
-		if _owner._create_gametype_on_res != null and _owner._create_gametype_on_res.is_valid():
-			var on_tex: Texture2D = _owner._create_gametype_on_res.get_frame_texture(0)
-			if on_tex != null:
-				for mi: int in range(mini(_owner._create_mode_btns.size(), StageFlowUI.CREATE_MODE_DEFS.size())):
-					if int(StageFlowUI.CREATE_MODE_DEFS[mi]["id"]) == sel_mode:
-						var mbtn: CACtrlButton = _owner._create_mode_btns[mi]
-						if mbtn != null:
-							draw_texture_rect(on_tex, Rect2(mbtn.position - Vector2(2.0, 2.0), on_tex.get_size()), false)
-						break
+		# 1. AI Battle (5108) corner badge stamp (ca_part1.c: sub_616B0A L439082-439110)
+		if _owner._create_mode_btns.size() > 8:
+			var bbtn: CACtrlButton = _owner._create_mode_btns[8]
+			if bbtn != null and bbtn.visible and bbtn.has_orig_sprite:
+				var is_ai_sel: bool = (sel_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE)
+				if is_ai_sel:
+					var big_res: CAImageResource = _owner._create_badge_big_battle_res
+					if big_res != null and big_res.is_valid():
+						var btex: Texture2D = big_res.get_frame_texture(0)
+						if btex != null:
+							var bsz: Vector2 = btex.get_size()
+							var bpos := Vector2(bbtn.position.x + bbtn.size.x - bsz.x - 2.0, bbtn.position.y + bbtn.size.y - bsz.y - 1.0)
+							draw_texture(btex, bpos + big_res.get_frame_offset(0))
+				else:
+					var sml_res: CAImageResource = _owner._create_badge_small_battle_res
+					if sml_res != null and sml_res.is_valid():
+						var stex: Texture2D = sml_res.get_frame_texture(0)
+						if stex != null:
+							var ssz: Vector2 = stex.get_size()
+							var spos := Vector2(bbtn.position.x + bbtn.size.x - ssz.x - 2.0, bbtn.position.y + bbtn.size.y - ssz.y - 1.0)
+							if _owner._create_small_shadow_res != null and _owner._create_small_shadow_res.is_valid():
+								var gframe: int = 1 if _owner._create_small_shadow_res.get_frame_count() > 1 else 0
+								var gtex: Texture2D = _owner._create_small_shadow_res.get_frame_texture(gframe)
+								if gtex != null:
+									draw_texture(gtex, spos + _owner._create_small_shadow_res.get_frame_offset(gframe), Color(1.0, 1.0, 1.0, 60.0 / 255.0))
+							draw_texture(stex, spos + sml_res.get_frame_offset(0))
 
 		var font: Font = ThemeDB.fallback_font
-		if font == null:
-			return
 
-		# 4. Right column sub-mode icons (Gametype_bt_Survival/Captain/Hedgehog/TimeBomb) + text labels (sub_61833F)
+		# 2. Right-column sub-mode buttons 5110..5113 (ca_part1.c: sub_61833F L440284-440358):
+		#    Gametype_On glow ONLY on selected 5110..5113 at (rbtn.x-2, rbtn.y-2),
+		#    sub-mode icon at (rbtn.x+5, rbtn.y), label at (rbtn.x+33, rbtn.y+9 + ascent 11)
 		for ri: int in range(4):
 			var btn_idx: int = 10 + ri
 			if btn_idx >= _owner._create_mode_btns.size() or btn_idx >= StageFlowUI.CREATE_MODE_DEFS.size():
 				continue
 			var rbtn: CACtrlButton = _owner._create_mode_btns[btn_idx]
-			if rbtn == null:
+			if rbtn == null or not rbtn.visible:
 				continue
 			var rdef: Dictionary = StageFlowUI.CREATE_MODE_DEFS[btn_idx]
 			var rmode_id: int = int(rdef["id"])
 			var is_rsel: bool = (rmode_id == sel_mode)
 			var is_rhov: bool = rbtn.is_hovered()
+			if is_rsel and _owner._create_gametype_on_res != null and _owner._create_gametype_on_res.is_valid():
+				var on_tex: Texture2D = _owner._create_gametype_on_res.get_frame_texture(0)
+				if on_tex != null:
+					draw_texture(on_tex, rbtn.position - Vector2(2.0, 2.0) + _owner._create_gametype_on_res.get_frame_offset(0))
 			var ico_res: CAImageResource = _owner._create_right_icon_res[ri] if ri < _owner._create_right_icon_res.size() else null
 			var has_ico: bool = (ico_res != null and ico_res.is_valid())
 			if has_ico:
@@ -2230,69 +2384,63 @@ class _CreateDlgOverlay:
 				var ico_frame: int = 0
 				if rbtn.disabled:
 					ico_frame = mini(2, fcount - 1)
+				elif rbtn._is_pressed_down:
+					ico_frame = mini(1, fcount - 1)
 				elif is_rsel or is_rhov:
 					ico_frame = mini(3, fcount - 1)
 				var itex: Texture2D = ico_res.get_frame_texture(ico_frame)
 				if itex != null:
-					draw_texture_rect(itex, Rect2(Vector2(rbtn.position.x + 5.0, rbtn.position.y), itex.get_size()), false)
-			if rbtn.has_orig_sprite or has_ico:
+					draw_texture(itex, Vector2(rbtn.position.x + 5.0, rbtn.position.y) + ico_res.get_frame_offset(ico_frame))
+			if font != null and (rbtn.has_orig_sprite or has_ico):
 				var c_txt: Color = Color(1.0, 219.0 / 255.0, 0.0) if (is_rsel or is_rhov) else Color(159.0 / 255.0, 246.0 / 255.0, 1.0)
 				var c_out: Color = Color(0.0, 48.0 / 255.0, 90.0 / 255.0) if (is_rsel or is_rhov) else Color(0.0, 98.0 / 255.0, 179.0 / 255.0)
 				var rlbl: String = str(rdef.get("short", rdef.get("label", "")))
-				draw_string_outline(font, Vector2(rbtn.position.x + 33.0, rbtn.position.y + 19.0), rlbl, HORIZONTAL_ALIGNMENT_LEFT, 76.0, 10, 2, c_out)
-				draw_string(font, Vector2(rbtn.position.x + 33.0, rbtn.position.y + 19.0), rlbl, HORIZONTAL_ALIGNMENT_LEFT, 76.0, 10, c_txt)
+				draw_string_outline(font, Vector2(rbtn.position.x + 33.0, rbtn.position.y + 20.0), rlbl, HORIZONTAL_ALIGNMENT_LEFT, 76.0, 10, 2, c_out)
+				draw_string(font, Vector2(rbtn.position.x + 33.0, rbtn.position.y + 20.0), rlbl, HORIZONTAL_ALIGNMENT_LEFT, 76.0, 10, c_txt)
 
-		var col_main := Color(119.0 / 255.0, 236.0 / 255.0, 1.0)
-		var col_out := Color(0.0, 86.0 / 255.0, 161.0 / 255.0)
-		var col_pwd := col_main if is_priv else Color(14.0 / 255.0, 128.0 / 255.0, 218.0 / 255.0)
-
-		var has_bg: bool = (panel != null and panel.bg_image != null and panel.bg_image.is_valid())
-		if not has_bg:
-			var dlg_hdr: String = "TẠO PHÒNG MỚI"
-			draw_string_outline(font, Vector2(35.0, 44.0), dlg_hdr, HORIZONTAL_ALIGNMENT_CENTER, 580.0, 14, 3, col_out)
-			draw_string(font, Vector2(35.0, 44.0), dlg_hdr, HORIZONTAL_ALIGNMENT_CENTER, 580.0, 14, Color(1.0, 0.94, 0.45))
-
-		# 5. Row headers & LB_Img rule/lock icons (sub_616C32 / sub_617F22)
-		var lbl_x: float = 160.0 if is_mon else 101.0
-		draw_string_outline(font, Vector2(lbl_x, 293.0), "Tên phòng", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
-		draw_string(font, Vector2(lbl_x, 293.0), "Tên phòng", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_main)
-
-		draw_string_outline(font, Vector2(lbl_x, 319.0), "Chế độ", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
-		draw_string(font, Vector2(lbl_x, 319.0), "Chế độ", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_main)
-
-		draw_string_outline(font, Vector2(lbl_x, 345.0), "Mật khẩu", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
-		draw_string(font, Vector2(lbl_x, 345.0), "Mật khẩu", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_pwd)
-
+		# 3. LB_Img rule & lock icons (ca_part1.c: sub_616C32, frames [1, 2, 22, 0] at y=301 / y=328)
 		var lb_res: CAImageResource = _owner._create_lb_img_res
-		var has_lb_img: bool = (lb_res != null and lb_res.is_valid())
-		var icon_xs: Array[float] = [191.0, 326.0, 461.0, 191.0]
-		if is_mon:
-			icon_xs = [252.0, 423.0, 559.0, 252.0]
-		var icon_ys: Array[float] = [304.0, 304.0, 304.0, 331.0]
-		var icon_frames: Array[int] = [1, 2, 22, 0]
-		if has_lb_img:
+		if lb_res != null and lb_res.is_valid():
+			var icon_xs: Array[float] = [191.0, 324.0, 460.0, 191.0]
+			if is_wide:
+				icon_xs = [253.0, 424.0, 560.0, 253.0]
+			var icon_ys: Array[float] = [301.0, 301.0, 301.0, 328.0]
+			var icon_frames: Array[int] = [1, 2, 22, 0]
 			for ii: int in range(4):
 				var fidx: int = mini(icon_frames[ii], lb_res.get_frame_count() - 1)
 				var itex: Texture2D = lb_res.get_frame_texture(fidx)
 				if itex != null:
-					draw_texture_rect(itex, Rect2(Vector2(icon_xs[ii], icon_ys[ii]), itex.get_size()), false)
+					draw_texture(itex, Vector2(icon_xs[ii], icon_ys[ii]) + lb_res.get_frame_offset(fidx))
 
-		var txt_shift: float = 20.0 if has_lb_img else 0.0
-		var rule_txt_xs: Array[float] = [192.0 + txt_shift, 329.0 + txt_shift, 465.0 + txt_shift]
-		if is_mon:
-			rule_txt_xs = [254.0 + txt_shift, 426.0 + txt_shift, 562.0 + txt_shift]
+		if font == null:
+			return
+
+		# 4. Row headers, rule labels, and private room label (ca_part1.c: sub_617F22 L440066-440196)
+		var col_main := Color(119.0 / 255.0, 236.0 / 255.0, 1.0)
+		var col_dis := Color(14.0 / 255.0, 128.0 / 255.0, 218.0 / 255.0)
+		var col_out := Color(0.0, 105.0 / 255.0, 189.0 / 255.0)
+
+		var lbl_x: float = 134.0 if is_wide else 101.0
+		draw_string_outline(font, Vector2(lbl_x, 290.0), "Tên phòng", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
+		draw_string(font, Vector2(lbl_x, 290.0), "Tên phòng", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_main)
+
+		draw_string_outline(font, Vector2(lbl_x, 318.0), "Chế độ", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
+		draw_string(font, Vector2(lbl_x, 318.0), "Chế độ", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_main)
+
+		draw_string_outline(font, Vector2(lbl_x, 344.0), "Mật khẩu", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, 2, col_out)
+		draw_string(font, Vector2(lbl_x, 344.0), "Mật khẩu", HORIZONTAL_ALIGNMENT_LEFT, 72.0, 11, col_main if is_priv else col_dis)
+
+		var rule_txt_xs: Array[float] = [212.0, 349.0, 485.0]
+		if is_wide:
+			rule_txt_xs = [274.0, 446.0, 582.0]
 		var rule_names: Array[String] = ["Lịch sự", "Tự do", "Ngẫu nhiên"]
 		for ri2: int in range(3):
-			draw_string_outline(font, Vector2(rule_txt_xs[ri2], 317.0), rule_names[ri2], HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, 2, col_out)
-			draw_string(font, Vector2(rule_txt_xs[ri2], 317.0), rule_names[ri2], HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, col_main)
+			var r_en: bool = (ri2 < _owner._create_rule_toggles.size() and _owner._create_rule_toggles[ri2].enabled)
+			var r_col: Color = col_main if r_en else col_dis
+			draw_string_outline(font, Vector2(rule_txt_xs[ri2], 318.0), rule_names[ri2], HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, 2, col_out)
+			draw_string(font, Vector2(rule_txt_xs[ri2], 318.0), rule_names[ri2], HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, r_col)
 
-		var lock_tx: float = (254.0 if is_mon else 192.0) + txt_shift
+		var lock_tx: float = 274.0 if is_wide else 212.0
 		draw_string_outline(font, Vector2(lock_tx, 344.0), "Khóa phòng", HORIZONTAL_ALIGNMENT_LEFT, 100.0, 10, 2, col_out)
-		draw_string(font, Vector2(lock_tx, 344.0), "Khóa phòng", HORIZONTAL_ALIGNMENT_LEFT, 100.0, 10, col_pwd)
-
-		var mode_title: String = CAOrigUI.get_mode_vn_name(sel_mode)
-		var mode_desc: String = StageFlowUI._layout_summary_text(sel_mode)
-		var mode_line: String = "%s — %s" % [mode_title, mode_desc]
-		draw_string_outline(font, Vector2(234.0 if is_mon else 173.0, 366.0), mode_line, HORIZONTAL_ALIGNMENT_LEFT, 410.0, 10, 2, col_out)
-		draw_string(font, Vector2(234.0 if is_mon else 173.0, 366.0), mode_line, HORIZONTAL_ALIGNMENT_LEFT, 410.0, 10, Color(1.0, 0.95, 0.68))
+		draw_string(font, Vector2(lock_tx, 344.0), "Khóa phòng", HORIZONTAL_ALIGNMENT_LEFT, 100.0, 10, col_main)
 

@@ -461,4 +461,117 @@ func run() -> Array[String]:
 
 	prep_view.free()
 
+	# 7) CCreateDlgRenew (ca_part1.c: sub_616D92, sub_618A1A, sub_618BB7, sub_617BE3, sub_617593, sub_617DA5) & CACtrlToggle (sub_A7A804)
+	var sf_create := StageFlowUI.new()
+	sf_create._build_create_room_modal()
+	var events_hidden: bool = true
+	for ei: int in range(6):
+		if sf_create._create_mode_btns[ei].visible:
+			events_hidden = false
+	var std_cards_ok: bool = (
+		sf_create._create_mode_btns[6].visible and sf_create._create_mode_btns[6].position == Vector2(35.0, 65.0)
+		and sf_create._create_mode_btns[7].visible and sf_create._create_mode_btns[7].position == Vector2(160.0, 65.0)
+		and sf_create._create_mode_btns[8].visible and sf_create._create_mode_btns[8].position == Vector2(285.0, 65.0)
+		and sf_create._create_mode_btns[9].visible and sf_create._create_mode_btns[9].position == Vector2(410.0, 65.0)
+	)
+	_check(not sf_create._create_is_wide_layout and events_hidden and std_cards_ok, "CCreateDlgRenew defaults to 4-card layout (5106..5109 at x=35/160/285/410, 5100..5105 hidden)", failures)
+	var sub_x: float = sf_create._create_mode_btns[9].position.x + 13.0
+	var sub_order_ok: bool = (
+		int(StageFlowUI.CREATE_MODE_DEFS[10]["id"]) == GameplayEnums.EGameMode.MODE_SURVIVAL
+		and int(StageFlowUI.CREATE_MODE_DEFS[11]["id"]) == GameplayEnums.EGameMode.MODE_HEDGEHOG
+		and int(StageFlowUI.CREATE_MODE_DEFS[12]["id"]) == GameplayEnums.EGameMode.MODE_CAPTAIN
+		and int(StageFlowUI.CREATE_MODE_DEFS[13]["id"]) == GameplayEnums.EGameMode.MODE_TIME_BOMB
+		and sf_create._create_mode_btns[10].position == Vector2(sub_x, 116.0)
+		and sf_create._create_mode_btns[11].position == Vector2(sub_x, 148.0)
+		and sf_create._create_mode_btns[12].position == Vector2(sub_x, 180.0)
+		and sf_create._create_mode_btns[13].position == Vector2(sub_x, 212.0)
+	)
+	_check(sub_order_ok, "CCreateDlgRenew places 5110..5113 inside card 5109 at (card5109.x+13, 116/148/180/212) in exact C++ order", failures)
+	_check(
+		sf_create._create_mode_btns[6].ca_frame_mode == CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+		and sf_create._create_ok_btn.ca_frame_mode == CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
+		and sf_create._create_cancel_btn.ca_frame_mode == CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH,
+		"CCreateDlgRenew uses MODE_CA_RADIO_TAB for mode buttons and MODE_CA_PUSH for OK/Cancel",
+		failures
+	)
+	sf_create._create_mode_btns[9].pressed.emit()
+	_check(
+		sf_create._create_selected_mode == GameplayEnums.EGameMode.MODE_SURVIVAL
+		and sf_create._create_mode_btns[9].is_selected
+		and sf_create._create_mode_btns[10].is_selected
+		and not sf_create._create_mode_btns[6].is_selected,
+		"CCreateDlgRenew clicking 5109 (Gametype_bt01) selects 5110 (Survival) and keeps 5109 selected",
+		failures
+	)
+	_check(
+		sf_create._create_title_edit.position == Vector2(173.0, 279.0)
+		and sf_create._create_rule_toggles[0].position == Vector2(171.0, 304.0)
+		and sf_create._create_rule_toggles[1].position == Vector2(306.0, 304.0)
+		and sf_create._create_rule_toggles[2].position == Vector2(441.0, 304.0)
+		and sf_create._create_pwd_toggle.position == Vector2(171.0, 331.0)
+		and sf_create._create_password_edit.position == Vector2(379.0, 331.0)
+		and sf_create._create_ok_btn.position == Vector2(201.0, 378.0)
+		and sf_create._create_cancel_btn.position == Vector2(316.0, 378.0),
+		"CCreateDlgRenew matches exact sub_616D92 4-card control coordinates",
+		failures
+	)
+	_check(not sf_create._create_password_edit.visible and not sf_create._create_password_edit.editable, "CCreateDlgRenew hides password edit when private checkbox is unchecked", failures)
+	sf_create._create_pwd_toggle.set_checked(true, true)
+	_check(sf_create._create_password_edit.visible and sf_create._create_password_edit.editable and sf_create._create_back_overlay.z_index < sf_create._create_password_edit.z_index, "CCreateDlgRenew shows password edit above Dlg_Password when private checkbox is checked", failures)
+	sf_create._create_password_edit.text = "1234"
+	sf_create._create_pwd_toggle.set_checked(false, true)
+	_check(not sf_create._create_password_edit.visible and sf_create._create_password_edit.text.is_empty(), "CCreateDlgRenew hides and clears password edit when private checkbox is unchecked", failures)
+	sf_create._select_create_mode(GameplayEnums.EGameMode.MODE_MONSTER)
+	_check(
+		not sf_create._create_is_wide_layout
+		and sf_create._create_rule_toggles[0].enabled
+		and sf_create._create_rule_toggles[0].checked
+		and not sf_create._create_rule_toggles[1].enabled
+		and not sf_create._create_rule_toggles[2].enabled,
+		"CCreateDlgRenew MODE_MONSTER keeps 4-card layout, disables Free/Random, and forces Manner",
+		failures
+	)
+	sf_create._select_create_mode(GameplayEnums.EGameMode.MODE_NORMAL)
+	_check(
+		sf_create._create_rule_toggles[0].enabled
+		and sf_create._create_rule_toggles[1].enabled
+		and sf_create._create_rule_toggles[2].enabled,
+		"CCreateDlgRenew MODE_NORMAL enables all 3 rule checkboxes",
+		failures
+	)
+	sf_create._select_create_mode(GameplayEnums.EGameMode.MODE_AI_BATTLE)
+	_check(
+		sf_create._create_rule_toggles[0].enabled
+		and sf_create._create_rule_toggles[1].enabled
+		and not sf_create._create_rule_toggles[2].enabled,
+		"CCreateDlgRenew MODE_AI_BATTLE enables Manner/Free and disables Random",
+		failures
+	)
+	sf_create.free()
+
+	var cb5_res := CAImageResource.new()
+	var dummy_img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	var dummy_tex := ImageTexture.create_from_image(dummy_img)
+	for _fi: int in range(5):
+		cb5_res.append_frame(dummy_tex)
+	var cb5_tog := CACtrlToggle.new(5004, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	cb5_tog.sprite_res = cb5_res
+	var f_un_idle: int = cb5_tog._resolve_sprite_frame()
+	cb5_tog._pressed = true
+	var f_un_press: int = cb5_tog._resolve_sprite_frame()
+	cb5_tog._pressed = false
+	cb5_tog.checked = true
+	var f_ch_idle: int = cb5_tog._resolve_sprite_frame()
+	cb5_tog._pressed = true
+	var f_ch_press: int = cb5_tog._resolve_sprite_frame()
+	cb5_tog._pressed = false
+	cb5_tog.enabled = false
+	var f_dis: int = cb5_tog._resolve_sprite_frame()
+	_check(
+		f_un_idle == 0 and f_un_press == 1 and f_ch_press == 2 and f_ch_idle == 3 and f_dis == 4,
+		"CACtrlToggle maps 5-frame Etc/BtCheckBox per C++ sub_A7A804 (0=UnIdle,1=UnPress,2=ChPress,3=ChIdle,4=Dis)",
+		failures
+	)
+	cb5_tog.free()
+
 	return failures

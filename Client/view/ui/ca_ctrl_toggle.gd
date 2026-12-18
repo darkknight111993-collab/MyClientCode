@@ -21,6 +21,7 @@ var enabled: bool = true
 var caption: String = ""
 var orig_pos: Vector2 = Vector2.ZERO
 var _hovered: bool = false
+var _pressed: bool = false
 var no_fallback_draw: bool = false
 var click_sound_wave: String = "Bt_c_CheckBox"
 var hover_sound_wave: String = "Bt_r_Default"
@@ -46,6 +47,7 @@ func _init(p_id: int = 0, p_mode: int = EToggleMode.MODE_CHECKBOX, p_caption: St
 	)
 	mouse_exited.connect(func() -> void:
 		_hovered = false
+		_pressed = false
 		queue_redraw()
 	)
 
@@ -135,13 +137,22 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			if AppContext.active_instance != null and not click_sound_wave.is_empty():
-				AppContext.active_instance.emit_ui_sound(click_sound_wave)
-			if toggle_mode == EToggleMode.MODE_RADIO:
-				set_checked(true, true)
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_pressed = true
+				queue_redraw()
 			else:
-				set_checked(not checked, true)
+				var was_pressed: bool = _pressed
+				_pressed = false
+				if was_pressed and Rect2(Vector2.ZERO, size).has_point(mb.position):
+					if AppContext.active_instance != null and not click_sound_wave.is_empty():
+						AppContext.active_instance.emit_ui_sound(click_sound_wave)
+					if toggle_mode == EToggleMode.MODE_RADIO:
+						set_checked(true, true)
+					else:
+						set_checked(not checked, true)
+				else:
+					queue_redraw()
 			accept_event()
 
 
@@ -150,21 +161,23 @@ func _resolve_sprite_frame() -> int:
 		return 0
 	var count: int = sprite_res.get_frame_count()
 	if count >= 8:
-		# 8-frame CA CheckBox sheet: 0..3 unchecked (idle, pressed/hover, disabled, hover), 4..7 checked
+		# 8-frame CA CheckBox sheet: 0..3 unchecked (idle, pressed, disabled, hover), 4..7 checked
 		var base: int = 4 if checked else 0
 		if not enabled:
 			return mini(base + 2, count - 1)
+		if _pressed:
+			return mini(base + 1, count - 1)
 		if _hovered:
 			return mini(base + 3, count - 1)
 		return base
 	if count >= 4:
 		# Authentic C++ CCtrlButton 0x10 CheckBox (ca_part2.c: sub_A7A804 L476656-476687):
-		#   0=Unchecked Idle, 1=Unchecked Active/Hover, 2=Checked Idle, 3=Checked Active/Hover, 4=Disabled
+		#   0=Unchecked Idle, 1=Unchecked Pressed, 2=Checked Pressed, 3=Checked Idle, 4=Disabled
 		if not enabled and count >= 5:
 			return 4
 		if checked:
-			return 3 if _hovered else 2
-		return 1 if _hovered else 0
+			return 2 if _pressed else 3
+		return 1 if _pressed else 0
 	if count >= 2:
 		return 1 if checked else 0
 	return 0
