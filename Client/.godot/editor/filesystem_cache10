@@ -1014,8 +1014,8 @@ test_runtime_vertical_slice.gd::GDScript::5093127504934775130::1797350186::0::1:
 test_ship_mechanics.gd::GDScript::2673304212060513130::1797414098::0::1::::TestShipMechanics<>RefCounted<><>0<>0<><>::
 test_special_tiles.gd::GDScript::6189560766143923179::1797407002::0::1::::TestSpecialTiles<>RefCounted<><>0<>0<><>::
 test_three_phases_e2e.gd::GDScript::3649495335796056293::1797411650::0::1::::TestThreePhasesE2E<>RefCounted<><>0<>0<><>::
-::res://tests/stage/::1797558620
-test_stage_screens.gd::GDScript::369625091162323871::1797558620::0::1::::TestStageScreens<>RefCounted<><>0<>0<><>::
+::res://tests/stage/::1797562071
+test_stage_screens.gd::GDScript::369625091162323871::1797562071::0::1::::TestStageScreens<>RefCounted<><>0<>0<><>::
 ::res://tests/system/::1797350653
 test_map_action.gd::GDScript::8208196268629527744::1797167581::0::1::::TestMapAction<>RefCounted<><>0<>0<><>::
 test_system_managers.gd::GDScript::6079385578820510898::1797350653::0::1::::TestSystemManagers<>RefCounted<><>0<>0<><>::
@@ -1064,7 +1064,7 @@ ca_image_lib.gd::GDScript::2992514323446933967::1797167581::0::1::::CAImageLib<>
 ca_image_resource.gd::GDScript::7540056127262293375::1797167581::0::1::::CAImageResource<>RefCounted<><>0<>0<><>::
 ca_ui_texture_view.gd::GDScript::3717404195886710300::1797167581::0::1::::CAUITextureView<>Control<><>0<>0<><>::
 ca_wda_agent.gd::GDScript::4903321045537657516::1797167581::0::1::::CAWDAAgent<>RefCounted<><>0<>0<><>::
-::res://view/runtime/::1797558620
+::res://view/runtime/::1797560676
 audio_bridge.gd::GDScript::4096225483824434735::1797350186::0::1::::AudioBridge<>Node<><>0<>0<><>::
 ca_flag_audio_player.gd::GDScript::4305138858227613296::1797344970::0::1::::CAFlagAudioPlayer<>Node<><>0<>0<><>::
 ca_orig_ui.gd::GDScript::4652113291709268555::1797430705::0::1::::CAOrigUI<>RefCounted<><>0<>0<><>::
@@ -1073,7 +1073,7 @@ input_bridge.gd::GDScript::8424964347556312886::1797167581::0::1::::InputBridge<
 lan_net_bridge.gd::GDScript::8580630130512976546::1797167581::0::1::::LanNetBridge<>Node<><>0<>0<><>::
 main.gd::GDScript::1539421629380747828::1797422530::0::1::::MainRuntime<>Node<><>0<>0<><>::
 meta_overlay_ui.gd::GDScript::5100985282562460211::1797348264::0::1::::MetaOverlayUI<>CanvasLayer<><>0<>0<><>::
-stage_flow_ui.gd::GDScript::344198246440878924::1797558620::0::1::::StageFlowUI<>CanvasLayer<><>0<>0<><>::
+stage_flow_ui.gd::GDScript::344198246440878924::1797560676::0::1::::StageFlowUI<>CanvasLayer<><>0<>0<><>::
 ::res://view/social/::1797428887
 couple_dlg_view.gd::GDScript::2604167439618936592::1797251302::0::1::::CoupleDlgView<>CAUIPanel<><>0<>0<><>::
 event_navi_wnd_view.gd::GDScript::7419857656567488350::1797252751::0::1::::EventNaviWndView<>CAUIPanel<><>0<>0<><>::
@@ -1098,8 +1098,8 @@ lobby_utility_dialogs.gd::GDScript::902311014333570727::1797290230::0::1::::Lobb
 login_find_password_dlg_view.gd::GDScript::6835193572137818240::1797251302::0::1::::LoginFindPasswordDlgView<>CAUIPanel<><>0<>0<><>::
 login_register_dlg_view.gd::GDScript::7207812077073444722::1797251302::0::1::::LoginRegisterDlgView<>CAUIPanel<><>0<>0<><>::
 login_security_dlg_view.gd::GDScript::3211768034535095996::1797251302::0::1::::LoginSecurityDlgView<>CAUIPanel<><>0<>0<><>::
-::res://view/stage/prepare/::1797432776
-map_select_dlg_view.gd::GDScript::1974453595484314436::1797425710::0::1::::MapSelectDlgView<>CAUIPanel<><>0<>0<><>::
+::res://view/stage/prepare/::1797562071
+map_select_dlg_view.gd::GDScript::1974453595484314436::1797562071::0::1::::MapSelectDlgView<>CAUIPanel<><>0<>0<><>::
 prepare_stage_view.gd::GDScript::3717217850961368590::1797430705::0::1::::PrepareStageView<>CAStageBaseView<><>0<>0<><>::
 slot_viewer_view.gd::GDScript::4269663942550745032::1797432776::0::1::::CASlotViewerView<>Control<><>0<>0<><>::
 ::res://view/stage/result/::1797351167
@@ -1121,7 +1121,7 @@ shop_stage_view.gd::GDScript::733848321297453961::1797428887::0::1::::ShopStageV
 ::res://view/tile/::1797256836
 component_add_on_special_tile_view.gd::GDScript::7943265410459540723::1797167582::0::1::::ComponentAddOnSpecialTileView<>Node2D<><>0<>0<><>::
 go_tile_static_button_view.gd::GDScript::8882057573020159118::1797167582::0::1::::GOTileStaticButtonView<>Node2D<><>0<>0<><>::
-::res://view/ui/::1797558620
+::res://view/ui/::1797562072
 ca_ctrl_bar_slider.gd::GDScript::3835399073763515000::1797167582::0::1::::CACtrlBarSlider<>Control<><>0<>0<><>::
 ca_ctrl_button.gd::GDScript::4968543183797992720::1797333717::0::1::::CACtrlButton<>Button<><>0<>0<><>::
 ca_ctrl_chat_edit.gd::GDScript::1793458179286401704::1797290230::0::1::::CACtrlChatEdit<>LineEdit<><>0<>0<><>::
@@ -1140,6 +1140,6 @@ ca_ctrl_toggle.gd::GDScript::981998228636494843::1797558620::0::1::::CACtrlToggl
 ca_ctrl_tooltip.gd::GDScript::6079776148749357573::1797167582::0::1::::CACtrlTooltip<>PanelContainer<><>0<>0<><>::
 ca_ui_config_view.gd::GDScript::8672826368283379106::1797167582::0::1::::CAUIConfigView<>RefCounted<><>0<>0<><>::
 ca_ui_panel.gd::GDScript::329529476333797858::1797290230::0::1::::CAUIPanel<>CAWndView<><>0<>0<><>::
-ca_ui_skin_registry.gd::GDScript::6293173822617699900::1797558620::0::1::::CAUISkinRegistry<>RefCounted<><>0<>0<><>::
+ca_ui_skin_registry.gd::GDScript::6293173822617699900::1797562072::0::1::::CAUISkinRegistry<>RefCounted<><>0<>0<><>::
 ca_window_manager_view.gd::GDScript::120779939587626228::1797167582::0::1::::CAWindowManagerView<>Control<><>0<>0<><>::
 ca_wnd_view.gd::GDScript::1871795842636193993::1797252751::0::1::::CAWndView<>Control<><>0<>0<><>::
