@@ -149,15 +149,20 @@ func _test_scenario_a_walk_onto_field_mount_and_hop_lock(failures: Array[String]
 	_check(mounted_turtle and p0.is_mounted_ship, "Walking onto ITEM_TURTLE0 mounts bomber onto Ship/Turtle0", failures)
 	_check(p0.ship != null and p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE0 and p0.ship.template_name == "Ship/Turtle0", "Mounted ship is Ship/Turtle0 (ship_id=3)", failures)
 	_check(p0.get_base_speed() == 2, "Ship/Turtle0 sets bomber base speed to 2", failures)
-	_check(p0.mount_hop_ticks == 12, "Mounting Ship/Turtle0 initializes mount_hop_ticks == 12", failures)
+	_check(p0.ship_ride_counter == GOBomber.SHIP_RIDE_MOUNT_TICKS and p0.mount_hop_ticks == GOBomber.SHIP_RIDE_MOUNT_TICKS, "Mounting Ship/Turtle0 initializes 15-tick mount counter", failures)
+	_check(p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Mounting Ship/Turtle0 uses StopRide pose instead of Jump", failures)
 	_check(sounds.has(70), "Mounting Ship/Turtle0 emits authentic Wave/Obj_ItemShip00 (70)", failures)
 
-	# Airborne hop lock: cannot place bomb while mount_hop_ticks > 0, can immediately once landed.
+	# Airborne lock: cannot move or place bomb while mounting (ship_ride_counter > 0), unlocked at tick 15.
+	var mount_start_x: int = p0.pos_x
+	p0.move_input_dir = GOBomberBase.DIR_RIGHT
 	_check(not mc.try_place_bomb(0), "try_place_bomb(0) returns false while mount_hop_ticks > 0", failures)
-	for _t in range(12):
+	for _t in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
-	_check(p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Mount hop completes cleanly after 12 ticks", failures)
-	_check(mc.try_place_bomb(0), "try_place_bomb(0) returns true once landed (mount_hop_ticks == 0)", failures)
+	p0.move_input_dir = -1
+	_check(p0.ship_ride_counter == 0 and p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Mount hop completes cleanly after 15 ticks", failures)
+	_check(p0.pos_x == mount_start_x, "Bomber cannot walk away before mount animation finishes", failures)
+	_check(mc.try_place_bomb(0), "try_place_bomb(0) returns true once landed (ship_ride_counter == 0)", failures)
 
 
 func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[String]) -> void:
@@ -168,6 +173,8 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 
 	# 1. Ship/Turtle0 (id=3, spd 2) + ITEM_CAN -> Ship/Turtle1 (id=4, spd 9) + RedSpark FX.
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_TURTLE0, 20), "Walks onto ITEM_TURTLE0 before Can upgrade", failures)
+	for _mt in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
+		mc.step_tick()
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE0 and p0.get_base_speed() == 2, "Pre-upgrade Turtle0 has id=3, speed=2", failures)
 	mc.active_effects.clear()
 	var can_slot_1: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_CAN, 1)
@@ -178,6 +185,8 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	# 2. Ship/Octopus0 (id=6, spd 2) + ITEM_CAN (p6=6 -> p5=7) -> Ship/Octopus1 (id=7, spd 9).
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_OCTOPUS0, 20), "Walks onto ITEM_OCTOPUS0 before Can upgrade", failures)
+	for _mo in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
+		mc.step_tick()
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_OCTOPUS0 and p0.get_base_speed() == 2, "Pre-upgrade Octopus0 has id=6, speed=2", failures)
 	var can_slot_2: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_CAN, 1)
 	_check(mc.use_belt_slot(0, can_slot_2), "ITEM_CAN upgrades Octopus0 via p6=6 -> p5=7", failures)
@@ -186,6 +195,8 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	# 3. Ship/AirshipBroken (id=5, spd 2) + ITEM_SPANNER -> Ship/Airship (id=1, spd 10, flying over Box01 & bombs, blocked by Rock01).
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_AIRSHIP_BROKEN - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_AIRSHIP_BROKEN - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN, 20), "Walks onto ITEM_AIRSHIP_BROKEN before Spanner upgrade", failures)
+	for _ma in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
+		mc.step_tick()
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN and p0.get_base_speed() == 2, "Pre-upgrade AirshipBroken has id=5, speed=2", failures)
 	var spanner_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_SPANNER, 1)
 	_check(mc.use_belt_slot(0, spanner_slot), "ITEM_SPANNER upgrades AirshipBroken via p4=5 -> p3=1", failures)
@@ -193,8 +204,6 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	_check(p0.is_flying_mount(), "Upgraded Ship/Airship reports is_flying_mount() == true", failures)
 
 	# Verify flying Airship passes over Box01 (5,3) and bomb at (6,3), and is still blocked by Rock01 (7,3).
-	for _land in range(12):
-		mc.step_tick()
 	var bomb_cell := Vector2i(6, 3)
 	var obstacle_bomb: GOBomb = mc._spawn_bomb_object_at(1, bomb_cell, 0, 0, 1, 200)
 	_check(obstacle_bomb != null, "Placed stationary bomb at (6,3) between Box01 and Rock01", failures)
@@ -209,6 +218,8 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 
 	# 4. Ship/RailCar (id=8, spd 2) + ITEM_MOTOR (GRP_SHIP_MOTOR) -> ship_turbo_override == true, speed >= 9, SFX 169.
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_RAIL_CAR, false)
+	for _mr in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
+		mc.step_tick()
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_RAIL_CAR and p0.get_base_speed() == 2 and not p0.ship_turbo_override, "Pre-motor RailCar has id=8, speed=2, ship_turbo_override == false", failures)
 	var motor_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_MOTOR, 1)
 	ctx.drain_sounds()
@@ -227,36 +238,40 @@ func _test_scenario_c_bomb_blast_dismount_and_fall_lock(failures: Array[String])
 	# Mount Ship/Turtle1, land cleanly, place bomb on (3,5), and stand in blast radius with invuln_timer = 0.
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 5).x, TileGrid.grid_to_pixel_anchor(3, 5).y, mc.tile_grid.rows)
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_TURTLE1, false)
-	for _l in range(12):
+	for _l in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
-	_check(p0.mount_hop_ticks == 0 and p0.is_mounted_ship, "Ship/Turtle1 landed and ready to place bomb", failures)
+	_check(p0.ship_ride_counter == 0 and p0.mount_hop_ticks == 0 and p0.is_mounted_ship, "Ship/Turtle1 landed and ready to place bomb", failures)
 	p0.invuln_timer = 0
 	_check(mc.try_place_bomb(0), "Mounted Ship/Turtle1 places bomb at (3,5)", failures)
 	ctx.drain_sounds()
 
-	var dismounted_by_blast: bool = false
+	var dismount_started_by_blast: bool = false
 	var blast_sounds: Array[int] = []
 	for _wait in range(120):
 		mc.step_tick()
 		blast_sounds.append_array(ctx.drain_sounds())
-		if not p0.is_mounted_ship:
-			dismounted_by_blast = true
+		if p0.ship_ride_counter < 0:
+			dismount_started_by_blast = true
 			break
 
-	_check(dismounted_by_blast and not p0.is_mounted_ship, "Bomb detonation dismounts bomber from Ship/Turtle1", failures)
+	_check(dismount_started_by_blast and p0.is_mounted_ship, "Bomb detonation starts 50-tick dismount while ship stays visible to blink", failures)
 	_check(not p0.is_trapped and not p0.is_dead, "Ship absorbs bomb blast so bomber is NOT trapped or killed", failures)
 	_check(int(mc.bomber_stats[0]["ship_id"]) == 0, "Dismount clears bomber_stats ship_id to 0", failures)
 	_check(p0.invuln_timer >= 45, "Dismount grants invuln_timer >= 45", failures)
-	_check(p0.mount_hop_ticks == 14, "Dismount sets mount_hop_ticks == 14", failures)
-	_check(p0.state == GOBomber.STATE_RELEASE, "Dismount plays STATE_RELEASE animation", failures)
+	_check(p0.ship_ride_counter < 0 and p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Dismount holds StopRide pose during -50 tick transition", failures)
 	_check(blast_sounds.has(71), "Dismount emits authentic Wave/Obj_ItemShip01 (71)", failures)
 
-	# Airborne fall lock while hopping off ship, unlocked immediately upon landing.
-	_check(not mc.try_place_bomb(0), "try_place_bomb(0) returns false while falling off ship (mount_hop_ticks > 0)", failures)
-	for _fall in range(14):
+	# Locked while dismounting: cannot move or place bomb until ship_ride_counter reaches 0.
+	var dm_start_x: int = p0.pos_x
+	p0.move_input_dir = GOBomberBase.DIR_RIGHT
+	_check(not mc.try_place_bomb(0), "try_place_bomb(0) returns false while dismounting (ship_ride_counter < 0)", failures)
+	while p0.ship_ride_counter < 0:
 		mc.step_tick()
-	_check(p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Fall-off hop finishes cleanly after 14 ticks", failures)
-	_check(mc.try_place_bomb(0), "try_place_bomb(0) returns true immediately after landing from dismount", failures)
+	p0.move_input_dir = -1
+	_check(p0.pos_x == dm_start_x, "Bomber cannot walk away before dismount animation finishes", failures)
+	_check(not p0.is_mounted_ship and p0.ship_ride_counter == 0 and p0.get_jump_z_offset() == 0, "Dismount completes cleanly at counter == 0 and clears ship", failures)
+	_check(p0.state >= GOBomber.STATE_STOP_BASE and p0.state <= GOBomber.STATE_STOP_BASE + 3, "Dismount end converts StopRide (8..11) to Stop (12..15)", failures)
+	_check(mc.try_place_bomb(0), "try_place_bomb(0) returns true immediately after dismount finishes", failures)
 
 
 func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -> void:
@@ -268,7 +283,7 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	# 1. Tank (id=12): walk onto field ITEM_TANK, fire thrown bomb (state 8 + facing, cd 26, SFX 155), respect max_bombs.
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_TANK, 20), "Walks onto field ITEM_TANK to mount Ship/Tank (id=12)", failures)
-	for _lt in range(12):
+	for _lt in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 7).x, TileGrid.grid_to_pixel_anchor(2, 7).y, mc.tile_grid.rows)
 	p0.move_dir = GOBomberBase.DIR_RIGHT
@@ -295,7 +310,7 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	mc.bomb_fuses.clear()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_SHARK, 20), "Walks onto field ITEM_SHARK to mount Ship/Shark (id=16)", failures)
-	for _ls in range(12):
+	for _ls in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 7).x, TileGrid.grid_to_pixel_anchor(3, 7).y, mc.tile_grid.rows)
 	p0.move_dir = GOBomberBase.DIR_RIGHT

@@ -22,7 +22,6 @@ const BTN_SIZE_STD: Vector2 = Vector2(98.0, 98.0)
 const BTN_SIZE_RPG: Vector2 = Vector2(131.0, 110.0)
 const AI_FLAG_DEFAULT_POS: Vector2 = Vector2(55.0, 20.0)
 const AI_FLAG_DEFAULT_SIZE: Vector2 = Vector2(39.0, 68.0)
-const AI_LEVEL_BADGE_MAP: Array[int] = [3, 10, 52, 109, 163, 226, 43] # sub_96EF69 (0x00E54644)
 const AI_LEVEL_ICON_POS: Vector2 = Vector2(72.0, 60.0) # sub_64FFFE L480838 / sub_64FB6D L27693
 const AI_FLAG_BADGE_OFFSET: Vector2 = Vector2(17.0, 30.0)
 const AI_FLAG_BADGE_BOX_SIZE: Vector2 = Vector2(19.0, 19.0)
@@ -240,8 +239,7 @@ func set_skin_mode(p_mode: String) -> void:
 
 
 static func get_ai_badge_level(p_ai_level: int) -> int:
-	var idx: int = clampi(p_ai_level - 1, 0, mini(4, AI_LEVEL_BADGE_MAP.size() - 1))
-	return AI_LEVEL_BADGE_MAP[idx]
+	return AIBattleUtil.get_ai_level_badge_value(p_ai_level)
 
 
 func get_ai_badge_composite_frames() -> Array[int]:

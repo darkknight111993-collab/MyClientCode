@@ -18,6 +18,7 @@ func run() -> Array[String]:
 	_test_step_anim_delay_arc_and_idle()
 	_test_step_bounce_phases_and_wall_stop()
 	_test_arc_draw_pos_truncation_and_y_sort_bias()
+	_test_outline_and_field_item_bobbing()
 	return _failures
 
 
@@ -236,3 +237,70 @@ func _test_arc_draw_pos_truncation_and_y_sort_bias() -> void:
 	_expect_eq(item.get_y_sort_key(), 220, "z_bias.y_sort_key")
 	item.set_draw_z_bias(-10)
 	_expect_eq(item.get_y_sort_key(), 110, "z_bias.negative")
+
+
+func _test_outline_and_field_item_bobbing() -> void:
+	# 1. sub_89F9E0: only "SItem/*" templates are animated ObjectTable items.
+	_expect_eq(GOItem.is_animated_item_template_name("SItem/TestAnim"), true, "outline.sitem_animated")
+	_expect_eq(GOItem.is_animated_item_template_name("sitem/"), false, "outline.sitem_prefix_only_false")
+	_expect_eq(GOItem.is_animated_item_template_name("Item/Bomb"), false, "outline.item_bomb_not_animated")
+	_expect_eq(GOItem.is_animated_item_template_name("Item/Lucci"), false, "outline.item_lucci_predicate_false")
+
+	# 2. sub_5B5940: 3-frame outline index cycles 0,0,0,1,1,1,2,2,2,0 every 9 ticks.
+	var item := GOItem.new()
+	item.bind_icon(GOItem.OUTLINE_FRAME_COUNT)
+	item.set_valid(true)
+	item.state = 0
+	var seq: Array[int] = []
+	for t in range(10):
+		item.idle_bob_tick = t
+		seq.append(item.get_outline_frame_index(GOItem.OUTLINE_FRAME_COUNT))
+	_expect_eq(seq, [0, 0, 0, 1, 1, 1, 2, 2, 2, 0], "outline.cycle_3ticks_per_color")
+	item.is_bouncing = true
+	_expect_eq(item.get_outline_frame_index(GOItem.OUTLINE_FRAME_COUNT), 0, "outline.zero_while_bouncing")
+	item.is_bouncing = false
+	item.state = -1
+	_expect_eq(item.get_outline_frame_index(GOItem.OUTLINE_FRAME_COUNT), 0, "outline.zero_while_arc")
+
+	# 3. sub_8D650F / sub_8D661F: 1px 4-cardinal-neighbor outline (padded and tightly cropped).
+	var padded := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	padded.fill(Color(0, 0, 0, 0))
+	var core_col := Color8(51, 102, 230, 255)
+	padded.set_pixel(1, 1, core_col)
+	var built_pad: Dictionary = CatalogDB.build_outlined_item_image(padded, GOItem.OUTLINE_COLORS[1])
+	_expect_eq(int(built_pad.get("pad", -1)), 0, "outline.padded_no_expand")
+	var out_pad: Image = built_pad.get("image", null) as Image
+	_expect_eq(out_pad.get_pixel(1, 1), core_col, "outline.padded_preserves_center")
+	_expect_eq(out_pad.get_pixel(0, 1), GOItem.OUTLINE_COLORS[1], "outline.padded_left_yellow")
+	_expect_eq(out_pad.get_pixel(2, 1), GOItem.OUTLINE_COLORS[1], "outline.padded_right_yellow")
+	_expect_eq(out_pad.get_pixel(1, 0), GOItem.OUTLINE_COLORS[1], "outline.padded_up_yellow")
+	_expect_eq(out_pad.get_pixel(1, 2), GOItem.OUTLINE_COLORS[1], "outline.padded_down_yellow")
+	_expect_eq(out_pad.get_pixel(0, 0).a, 0.0, "outline.padded_corner_transparent")
+
+	var tight := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	tight.set_pixel(0, 0, core_col)
+	var built_tight: Dictionary = CatalogDB.build_outlined_item_image(tight, GOItem.OUTLINE_COLORS[2])
+	_expect_eq(int(built_tight.get("pad", -1)), 1, "outline.tight_expands_1px")
+	var out_tight: Image = built_tight.get("image", null) as Image
+	_expect_eq(out_tight.get_width(), 3, "outline.tight_w_3")
+	_expect_eq(out_tight.get_height(), 3, "outline.tight_h_3")
+	_expect_eq(out_tight.get_pixel(1, 1), core_col, "outline.tight_center")
+	_expect_eq(out_tight.get_pixel(1, 0), GOItem.OUTLINE_COLORS[2], "outline.tight_up_orange")
+	_expect_eq(out_tight.get_pixel(0, 0).a, 0.0, "outline.tight_corner_transparent")
+
+	# 4. MatchController spawns regular items with is_animated_template == false (bob + outline enabled),
+	# while keeping multi-state Item/Lucci coins animated to preserve Bronze/Silver/Gold states.
+	var ctx := AppContext.new()
+	var mc := MatchController.new(ctx)
+	var bomb_it: GOItem = mc._create_field_item_obj(1, 1, AssetEnums.EItemCode.ITEM_BOMB, "Item/Bomb")
+	_expect_eq(bomb_it.is_animated_template, false, "mc.bomb_item_not_animated")
+	_expect_eq(bomb_it.sprite_anim_count, GOItem.OUTLINE_FRAME_COUNT, "mc.bomb_item_3_outline_frames")
+	for _i in range(30):
+		bomb_it.step_anim()
+	_expect_eq(bomb_it.get_bob_y_offset(), 3, "mc.bomb_item_bobs_plus_3_at_t30")
+	var arc_it: GOItem = mc._create_field_item_obj_arc(2, 1, AssetEnums.EItemCode.ITEM_SHOE, "Item/Shoe", 40, 79)
+	_expect_eq(arc_it.is_animated_template, false, "mc.arc_shoe_not_animated")
+	var coin_it: GOItem = mc._create_field_item_obj(3, 1, AssetEnums.EItemCode.ITEM_COIN_SILVER, "LucciSilver")
+	_expect_eq(coin_it.is_animated_template, true, "mc.lucci_coin_keeps_animated_states")
+	_expect_eq(coin_it.default_idle_state, 1, "mc.lucci_silver_state_1")
+

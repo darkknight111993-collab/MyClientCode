@@ -47,119 +47,9 @@ func resize(p_cols: int, p_rows: int) -> void:
 		object_infos[i] = {}
 
 
-static func _u32_le(bytes: PackedByteArray, offset: int) -> int:
-	return (
-		int(bytes[offset])
-		| (int(bytes[offset + 1]) << 8)
-		| (int(bytes[offset + 2]) << 16)
-		| (int(bytes[offset + 3]) << 24)
-	)
-
-
-static func _s32_le(bytes: PackedByteArray, offset: int) -> int:
-	var v: int = _u32_le(bytes, offset)
-	return v - 0x100000000 if (v & 0x80000000) != 0 else v
-
-
-static func _s16_le(bytes: PackedByteArray, offset: int) -> int:
-	var v: int = int(bytes[offset]) | (int(bytes[offset + 1]) << 8)
-	return v - 0x10000 if (v & 0x8000) != 0 else v
-
-
-# @c_ref: sub_977FFB / sub_9779EB / sub_991C6D (52-byte CTileInfo hex layout)
+# @c_ref: sub_977FFB / sub_9779EB / sub_991C6D (52-byte CTileInfo hex layout via MapObjToTileInfo)
 static func decode_tile_info_hex(hex_str: String) -> Dictionary:
-	var clean: String = hex_str.strip_edges()
-	if clean.length() != 104:
-		return {}
-	var raw: PackedByteArray = clean.hex_decode()
-	if raw.size() != 52:
-		return {}
-	var ttype: int = _s32_le(raw, 0)
-	var u32_1: int = _u32_le(raw, 4)
-	var u32_2: int = _u32_le(raw, 8)
-	var s32_1: int = _s32_le(raw, 4)
-	var s32_2: int = _s32_le(raw, 8)
-	var s32_3: int = _s32_le(raw, 12)
-	var s32_4: int = _s32_le(raw, 16)
-	var s32_5: int = _s32_le(raw, 20)
-	var s32_6: int = _s32_le(raw, 24)
-	var s32_7: int = _s32_le(raw, 28)
-	var s32_8: int = _s32_le(raw, 32)
-	var s32_9: int = _s32_le(raw, 36)
-	var s32_10: int = _s32_le(raw, 40)
-	var s32_11: int = _s32_le(raw, 44)
-	var s32_12: int = _s32_le(raw, 48)
-	var pass_in_mask := PackedByteArray([raw[4], raw[5], raw[6], raw[7]])
-	var pass_out_mask := PackedByteArray([raw[8], raw[9], raw[10], raw[11]])
-	var blast_pass_mask := PackedByteArray([raw[12], raw[13], raw[14], raw[15]])
-	var b16 := PackedByteArray([raw[16], raw[17], raw[18], raw[19]])
-	var pin_dir_mask := PackedByteArray([raw[20], raw[21], raw[22], raw[23]])
-	var has_pin_mask: bool = (
-		ttype == MapEnums.ETileType.TILE_STATIC
-		and (raw[20] != 0 or raw[21] != 0 or raw[22] != 0 or raw[23] != 0)
-	)
-	var ground_flag0: int = s32_3 if ttype == MapEnums.ETileType.TILE_GROUND else 0
-	var ground_flag1: int = s32_4 if ttype == MapEnums.ETileType.TILE_GROUND else 0
-	var ground_flag2: int = s32_5 if ttype == MapEnums.ETileType.TILE_GROUND else -1
-	var ground_sub_flags: Array[int] = [0, 0, 0, 0]
-	if ttype == MapEnums.ETileType.TILE_GROUND:
-		ground_sub_flags[0] = s32_7
-		ground_sub_flags[1] = s32_8
-		ground_sub_flags[2] = s32_9
-		ground_sub_flags[3] = int(raw[40])
-	var extra_s16: int = _s16_le(raw, 42) if ttype == MapEnums.ETileType.TILE_GROUND else 0
-	return {
-		"tile_type": ttype,
-		"u32_1": u32_1,
-		"u32_2": u32_2,
-		"width_tiles": maxi(s32_1, 1) if (ttype == MapEnums.ETileType.TILE_GROUND or ttype == MapEnums.ETileType.TILE_STATIC) else 1,
-		"height_tiles": maxi(s32_2, 1) if (ttype == MapEnums.ETileType.TILE_GROUND or ttype == MapEnums.ETileType.TILE_STATIC) else 1,
-		# Ground (type 0: CGOTileGround::InitGround 0x005C02AA + sub_5CA167 + sub_9779EB)
-		"flag0": ground_flag0,
-		"flag1": ground_flag1,
-		"flag2": ground_flag2,
-		"ground_blocked": ttype == MapEnums.ETileType.TILE_GROUND and s32_6 != 0,
-		"sub_flags": ground_sub_flags,
-		"is_hole_ground": ttype == MapEnums.ETileType.TILE_GROUND and s32_7 != 0,
-		"is_ice_ground": ttype == MapEnums.ETileType.TILE_GROUND and s32_8 != 0,
-		"is_water_ground": ttype == MapEnums.ETileType.TILE_GROUND and s32_9 != 0,
-		"is_lap_ground": ttype == MapEnums.ETileType.TILE_GROUND and raw[40] != 0,
-		"extra_s16": extra_s16,
-		# Static (type 1: sub_9779EB + sub_5CA183 + sub_5C15DF + CGOTileStaticLucci 0x00752827)
-		"static_flag_12": s32_3 if ttype == MapEnums.ETileType.TILE_STATIC else 0,
-		"static_attr_16": s32_4 if ttype == MapEnums.ETileType.TILE_STATIC else 0,
-		"pin_dir_mask": pin_dir_mask,
-		"has_pin_dir_mask": has_pin_mask,
-		"u8_24": int(raw[24]),
-		"has_lucci_drop": ttype == MapEnums.ETileType.TILE_STATIC and int(raw[24]) == 1,
-		"bronze_cnt": s32_7,
-		"silver_cnt": s32_8,
-		"gold_cnt": s32_9,
-		"static_extra_40": s32_10 if ttype == MapEnums.ETileType.TILE_STATIC else 0,
-		"static_extra_44": s32_11 if ttype == MapEnums.ETileType.TILE_STATIC else 0,
-		"static_extra_48": s32_12 if ttype == MapEnums.ETileType.TILE_STATIC else 0,
-		# Box (type 2: CGOTileFixedBox 0x005BF3C0 + CGOTileMoveAbleBox 0x005C0894 + sub_9779EB)
-		"damage_count": s32_1 if ttype == MapEnums.ETileType.TILE_BOX else 0,
-		"movable": ttype == MapEnums.ETileType.TILE_BOX and s32_2 == MapEnums.EBoxMovability.BOX_MOVABLE,
-		"template_flag_68": int(raw[12]) if ttype == MapEnums.ETileType.TILE_BOX else 0,
-		"drop_trigger_flag": int(raw[13]) if ttype == MapEnums.ETileType.TILE_BOX else 0,
-		"box_extra_14": _s16_le(raw, 14) if ttype == MapEnums.ETileType.TILE_BOX else 0,
-		# Passable (type 3: CGOTilePassable 0x005C0E98..0x005C14A0 + sub_9779EB)
-		"pass_in_mask": pass_in_mask,
-		"pass_out_mask": pass_out_mask,
-		"blast_pass_mask": blast_pass_mask,
-		"b16": b16,
-		"show_flame_under": raw[16] != 0,
-		"show_bomb_on_tile": raw[17] != 0,
-		"show_item_on_tile": raw[18] != 0,
-		"tile_attr_19": int(raw[19]),
-		"draw_under_entities": ttype == MapEnums.ETileType.TILE_PASSABLE and s32_5 != 0,
-		"dw6": s32_6,
-		"pass_extra_28": s32_7 if ttype == MapEnums.ETileType.TILE_PASSABLE else 0,
-		"tile_attr_32": s32_8,
-		"tile_sub_type": s32_9,
-		"rehide_ms": s32_10,
-	}
+	return MapObjToTileInfo.decode_tile_info_hex(hex_str)
 
 
 static func pixel_to_grid(px: int, py: int) -> Vector2i:
@@ -358,6 +248,25 @@ func destroy_box(col: int, row: int) -> bool:
 		object_names[i] = ""
 		object_infos[i] = {}
 	return true
+
+
+func destroy_passable(col: int, row: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
+	var i: int = _idx(col, row)
+	var cp := Vector2i(col, row)
+	if tile_types[i] == MapEnums.ETileType.TILE_PASSABLE:
+		tile_types[i] = MapEnums.ETileType.TILE_GROUND
+		object_ids[i] = -1
+		object_names[i] = ""
+		object_infos[i] = {}
+		return true
+	if _under_box_tiles.has(cp):
+		var prev: Dictionary = _under_box_tiles[cp] as Dictionary
+		if int(prev.get("tile_type", -1)) == MapEnums.ETileType.TILE_PASSABLE:
+			_under_box_tiles.erase(cp)
+			return true
+	return false
 
 
 func move_box(from_col: int, from_row: int, to_col: int, to_row: int) -> bool:

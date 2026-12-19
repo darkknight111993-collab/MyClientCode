@@ -982,7 +982,7 @@ func _rebuild_scene_nodes() -> void:
 					var pt_layer: GOTilePassable = match_ctrl.passable_tiles.get(cp, null) as GOTilePassable
 					if pt_layer != null and (pt_layer.has_opaque_cover or not pt_layer.draw_under_entities):
 						o_node.z_index = r * TILE_PX + 39
-						_overlay_layer.add_child(o_node)
+						_entity_layer.add_child(o_node)
 					else:
 						o_node.z_index = -50
 						_entity_layer.add_child(o_node)
@@ -1111,12 +1111,13 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		if node == null:
 			continue
 		var ttype: int = grid.get_tile_type(cp.x, cp.y)
-		node.visible = (ttype != MapEnums.ETileType.TILE_GROUND)
+		node.visible = (ttype != MapEnums.ETileType.TILE_GROUND) and (ttype != MapEnums.ETileType.TILE_PASSABLE or match_ctrl.passable_tiles.has(cp))
 		if not node.visible:
 			continue
 		if ttype == MapEnums.ETileType.TILE_PASSABLE or (ttype == MapEnums.ETileType.TILE_BOX and match_ctrl.passable_tiles.has(cp)):
 			var pt: GOTilePassable = match_ctrl.passable_tiles.get(cp, null) as GOTilePassable
-			node.modulate.a = 0.42 if match_ctrl.should_fade_passable_at(cp.x, cp.y) else 1.0
+			# @c_ref: 0x005BEF4E CGOTilePassable::Draw — matches CGOTileFixed::Draw with no alpha fade override.
+			node.modulate.a = 1.0
 			if pt != null and catalog != null and not pt.tile_name.is_empty() and node is Sprite2D:
 				var pvis: Dictionary = catalog.get_frame_visual(pt.tile_name, pt.state, pt.anim_index)
 				if not pvis.is_empty() and pvis.get("texture", null) != null:
@@ -1215,7 +1216,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			bview.bind_bomb(bomb, catalog)
 			_bomb_views[bid] = bview
 		var bv_node: GOBombView = _bomb_views[bid] as GOBombView
-		var hidden_in_cover: bool = match_ctrl.is_cell_hidden_from_local_viewer(bomb.grid_col, bomb.grid_row)
+		var hidden_in_cover: bool = match_ctrl.is_bomb_hidden_at(bomb.grid_col, bomb.grid_row)
 		bv_node.is_local_or_ally_viewer = match_ctrl.is_slot_ally_of_local_viewer(bomb.owner_slot)
 		bv_node.tile_allows_bomb = not hidden_in_cover
 		bv_node.tile_has_shadow_suppression = hidden_in_cover
@@ -1232,20 +1233,20 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	var is_rpg_mode: bool = (match_ctrl.ctx != null and match_ctrl.ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG)
 	for fl: GOFlame in match_ctrl.flames:
 		if fl != null and fl.is_valid:
-			fl.prepare_render(is_rpg_mode, not match_ctrl.is_cell_hidden_from_local_viewer(fl.grid_col, fl.grid_row))
+			fl.prepare_render(is_rpg_mode, not match_ctrl.is_flame_hidden_at(fl.grid_col, fl.grid_row))
 	_sync_object_view_pool(_flame_views, match_ctrl.flames, elapsed_ms)
 	for fl2: GOFlame in match_ctrl.flames:
 		if fl2 == null or not fl2.is_valid:
 			continue
 		var fv: GameObjectView = _flame_views.get(fl2.get_instance_id(), null) as GameObjectView
 		if fv != null:
-			fv.visible = fl2.has_active_visible_layer() and not match_ctrl.is_cell_hidden_from_local_viewer(fl2.grid_col, fl2.grid_row)
+			fv.visible = fl2.has_active_visible_layer() and not match_ctrl.is_flame_hidden_at(fl2.grid_col, fl2.grid_row)
 	_sync_object_view_pool(_bomb_explosion_views, match_ctrl.bomb_explosion_effects, elapsed_ms)
 	_sync_object_view_pool(_item_views, match_ctrl.field_item_objs, elapsed_ms)
 	for it_dict: Dictionary in match_ctrl.field_items:
 		var it_o: GOItem = it_dict.get("obj", null) as GOItem
 		if it_o != null and _item_views.has(it_o.get_instance_id()):
-			if it_o.state != -1 and match_ctrl.is_cell_hidden_from_local_viewer(int(it_dict["col"]), int(it_dict["row"])):
+			if it_o.state != -1 and match_ctrl.is_item_hidden_at(int(it_dict["col"]), int(it_dict["row"])):
 				(_item_views[it_o.get_instance_id()] as GameObjectView).visible = false
 	_sync_object_view_pool(_fx_views, match_ctrl.active_effects, elapsed_ms)
 

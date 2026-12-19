@@ -143,6 +143,8 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 		ctx.selected_map_name = pref_map
 	ctx.selected_game_mode = int(acc.get("preferred_mode", GameplayEnums.EGameMode.MODE_NORMAL))
 	ctx.ai_battle_tier = clampi(int(acc.get("ai_battle_tier", 2)), 1, 5)
+	for i_lv: int in range(ctx.ai_slot_levels.size()):
+		ctx.ai_slot_levels[i_lv] = ctx.ai_battle_tier
 	ctx.pve_difficulty = clampi(int(acc.get("pve_difficulty", 1)), 1, 3)
 
 	# Profile stats

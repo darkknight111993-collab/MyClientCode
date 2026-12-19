@@ -557,7 +557,7 @@ func _sync_ship_sprite(bomber: GOBomber, jump_z: int) -> void:
 		return
 	_ship_back_sprite.texture = tex
 	_ship_back_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
-	_ship_back_sprite.position = Vector2(0.0, float(jump_z) * 0.15)
+	_ship_back_sprite.position = Vector2(0.0, float(jump_z))
 	_ship_back_sprite.visible = true
 
 

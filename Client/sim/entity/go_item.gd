@@ -19,6 +19,13 @@ const BOUNCE_H_PHASE4: Array[int] = [-12, -17, -20, -17]
 const BOUNCE_SPD_PHASE4: Array[int] = [10, 10, 10, 10]
 const BOUNCE_DIR_X: Array[int] = [-1, 0, 1, 0]
 const BOUNCE_DIR_Y: Array[int] = [0, -1, 0, 1]
+# @c_ref: sub_8D661F / sub_8D68A5 / sub_8D6B63 (CDataI16Item 3-frame outline palette)
+const OUTLINE_FRAME_COUNT: int = 3
+const OUTLINE_COLORS: Array[Color] = [
+	Color8(255, 255, 255, 255),
+	Color8(255, 255, 20, 255),
+	Color8(255, 152, 0, 255),
+]
 
 var alpha: int = 255
 var spawn_delay_ticks: int = 0
@@ -152,6 +159,12 @@ func init_item(
 func bind_icon(p_anim_count: int = 1) -> void:
 	has_sprite = true
 	sprite_anim_count = maxi(p_anim_count, 0)
+
+
+# @c_ref: sub_89F9E0 (ca_part2.c:70472) — only "SItem/*" templates use animated ObjectTable playback.
+static func is_animated_item_template_name(tpl_name: String) -> bool:
+	var clean: String = tpl_name.strip_edges().to_lower()
+	return clean.length() > 6 and clean.begins_with("sitem/")
 
 
 # @orig_method: 0x005B6436 CGOItem::BindTemplate
@@ -355,6 +368,13 @@ func get_bob_y_offset() -> int:
 		return 0
 	var phase: int = int(int(maxi(idle_bob_tick, 0) % 60) / 5)
 	return (9 - phase) if phase > 5 else (phase - 3)
+
+
+# @orig_method: 0x005B5940 CGOItem::Draw (3-tick frame cycle for outlined icon)
+func get_outline_frame_index(frame_count: int = OUTLINE_FRAME_COUNT) -> int:
+	if frame_count <= 1 or state == -1 or is_bouncing or is_animated_template:
+		return 0
+	return int(int(maxi(idle_bob_tick, 0) % (3 * frame_count)) / 3)
 
 
 # @orig_method: 0x005B5940 CGOItem::Draw

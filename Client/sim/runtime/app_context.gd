@@ -38,15 +38,12 @@ var mock_accounts: MockAccountStore = null
 var manifest_indexer: ManifestAssetIndexer = null
 var event_config: EventConfigManager = null
 
+var tile_info_man: MapObjToTileInfo = null
 var tile_info_by_name: Dictionary = {}
-var _tile_info_by_lower_name: Dictionary = {}
 var shop_catalog: Array[ShopItem] = []
 var shop_groups: Array[Dictionary] = []
 const SOUND_TABLE_PATH: String = "res://Assets/fx/SoundTable/sound_table.json"
-const TILE_INFO_XML_PATH: String = "res://Assets/fx/TileInfo/TileInfoList/data.xml"
-static var _cached_default_tile_info: Dictionary = {}
-static var _cached_default_tile_info_lower: Dictionary = {}
-static var _attempted_default_tile_info_load: bool = false
+const TILE_INFO_XML_PATH: String = MapObjToTileInfo.DEFAULT_XML_PATH
 
 var shop_catalog_loaded_from_json: bool = false
 var sound_table_loaded_from_json: bool = false
@@ -143,7 +140,8 @@ func _init() -> void:
 	event_mgr = EventManager.new()
 	chat_cmd = ChatCommand.new()
 	mock_accounts = MockAccountStore.new()
-	tile_info_by_name = {}
+	tile_info_man = MapObjToTileInfo.new()
+	tile_info_by_name = tile_info_man.tile_info_by_name
 	_pending_sounds = []
 	_register_default_character_names()
 	_register_default_bomb_decos()
@@ -1240,98 +1238,37 @@ func load_sound_table_dict(raw_table: Dictionary) -> int:
 	return count
 
 
-# @c_ref: sub_977FFB / sub_977786 (CMapObjToTileInfo XML load & case-insensitive lookup)
+# @c_ref: sub_977FFB / sub_977786 (delegated to CMapObjToTileInfo)
 func load_tile_info_xml(xml_text: String) -> int:
-	tile_info_by_name.clear()
-	_tile_info_by_lower_name.clear()
-	var count: int = 0
-	var tile_tag_re := RegEx.new()
-	tile_tag_re.compile("<Tile\\b([^>]*)>")
-	var name_re := RegEx.new()
-	name_re.compile("\\bName\\s*=\\s*[\"']([^\"']+)[\"']")
-	var data_re := RegEx.new()
-	data_re.compile("\\bData\\s*=\\s*[\"']([0-9a-fA-F\\s]+)[\"']")
-	var tags: Array[RegExMatch] = tile_tag_re.search_all(xml_text)
-	for tag_m: RegExMatch in tags:
-		var attrs: String = tag_m.get_string(1)
-		var nm: RegExMatch = name_re.search(attrs)
-		var dm: RegExMatch = data_re.search(attrs)
-		if nm == null or dm == null:
-			continue
-		var tname: String = nm.get_string(1).replace("\\", "/").strip_edges()
-		var hex_data: String = dm.get_string(1).replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "")
-		var decoded: Dictionary = TileGrid.decode_tile_info_hex(hex_data)
-		if not decoded.is_empty():
-			decoded["tile_name"] = tname
-			tile_info_by_name[tname] = decoded
-			_tile_info_by_lower_name[tname.to_lower()] = decoded
-			count += 1
+	if tile_info_man == null:
+		tile_info_man = MapObjToTileInfo.new()
+	var count: int = tile_info_man.load_xml_text(xml_text)
+	tile_info_by_name = tile_info_man.tile_info_by_name
 	return count
 
 
 static func infer_tile_info_from_name(obj_name: String) -> Dictionary:
-	var lower: String = obj_name.replace("\\", "/").strip_edges().to_lower()
-	if "_box/" in lower or "/box" in lower or "/block" in lower:
-		return {
-			"tile_name": obj_name,
-			"tile_type": MapEnums.ETileType.TILE_BOX,
-			"movable": false,
-		}
-	if "_passable" in lower or "_passble" in lower:
-		return {
-			"tile_name": obj_name,
-			"tile_type": MapEnums.ETileType.TILE_PASSABLE,
-			"movable": false,
-		}
-	if "_static/" in lower or "_event/" in lower:
-		return {
-			"tile_name": obj_name,
-			"tile_type": MapEnums.ETileType.TILE_STATIC,
-			"movable": false,
-		}
-	return {
-		"tile_name": obj_name,
-		"tile_type": MapEnums.ETileType.TILE_GROUND,
-		"movable": false,
-	}
+	return MapObjToTileInfo.infer_tile_info_from_name(obj_name)
 
 
 func ensure_tile_info_loaded() -> int:
-	if not tile_info_by_name.is_empty():
-		return tile_info_by_name.size()
-	if not _attempted_default_tile_info_load:
-		_attempted_default_tile_info_load = true
-		if FileAccess.file_exists(TILE_INFO_XML_PATH):
-			var xml_text: String = FileAccess.get_file_as_string(TILE_INFO_XML_PATH)
-			if not xml_text.is_empty():
-				load_tile_info_xml(xml_text)
-				_cached_default_tile_info = tile_info_by_name.duplicate(true)
-				_cached_default_tile_info_lower = _tile_info_by_lower_name.duplicate(true)
-				return tile_info_by_name.size()
-	if not _cached_default_tile_info.is_empty():
-		tile_info_by_name = _cached_default_tile_info.duplicate(true)
-		_tile_info_by_lower_name = _cached_default_tile_info_lower.duplicate(true)
-	return tile_info_by_name.size()
+	if tile_info_man == null:
+		tile_info_man = MapObjToTileInfo.new()
+	var count: int = tile_info_man.ensure_loaded(TILE_INFO_XML_PATH)
+	tile_info_by_name = tile_info_man.tile_info_by_name
+	return count
 
 
 func build_tile_info_by_id(id_to_name: Dictionary) -> Dictionary:
-	ensure_tile_info_loaded()
-	var out: Dictionary = {}
-	for raw_id in id_to_name.keys():
-		var oid: int = int(raw_id)
-		var obj_name: String = str(id_to_name[raw_id]).replace("\\", "/").strip_edges()
-		if tile_info_by_name.has(obj_name):
-			var info: Dictionary = (tile_info_by_name[obj_name] as Dictionary).duplicate()
-			info["tile_name"] = obj_name
-			out[oid] = info
-		else:
-			var lower_name: String = obj_name.to_lower()
-			if _tile_info_by_lower_name.has(lower_name):
-				var info_ci: Dictionary = (_tile_info_by_lower_name[lower_name] as Dictionary).duplicate()
-				info_ci["tile_name"] = obj_name
-				out[oid] = info_ci
-			else:
-				out[oid] = infer_tile_info_from_name(obj_name)
+	if tile_info_man == null:
+		tile_info_man = MapObjToTileInfo.new()
+	if tile_info_by_name != tile_info_man.tile_info_by_name:
+		tile_info_man.tile_info_by_name = tile_info_by_name
+		tile_info_man.rebuild_lower_index()
+	else:
+		tile_info_man.rebuild_lower_index()
+	var out: Dictionary = tile_info_man.build_tile_info_by_id(id_to_name)
+	tile_info_by_name = tile_info_man.tile_info_by_name
 	return out
 
 

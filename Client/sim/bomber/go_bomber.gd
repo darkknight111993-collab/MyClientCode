@@ -40,6 +40,10 @@ const STATE_GHOST_WALK_BASE: int = 44 # 44..47: Ghost Walk Left/Up/Right/Down
 const STATE_GHOST_STOP_BASE: int = 48 # 48..51: Ghost Stop Left/Up/Right/Down
 const STATE_GHOST_DISAPPEAR: int = 57 # 57: Ghost Cloak Disappear
 
+# @c_ref: CGOBomber ctor (ca_part1.c:348114-348115) — this[2623]=15 (mount), this[2626]=50 (dismount)
+const SHIP_RIDE_MOUNT_TICKS: int = 15
+const SHIP_RIDE_DISMOUNT_TICKS: int = 50
+
 const SHIELD_FX_TEMPLATES: Array[String] = [
 	"Item/ShieldOn",
 	"Item/ShieldFlash",
@@ -97,6 +101,10 @@ var action_state_ticks: int = 0
 var idle_ticks: int = 0
 var mount_hop_ticks: int = 0
 var mount_hop_duration: int = 0
+# @c_ref: m_nShipRideCounter (this+2380 / this[595]) — >0 mounting (15..1), <0 dismounting (-50..-1), 0 idle
+var ship_ride_counter: int = 0
+var ship_ride_target_x: int = 0
+var ship_ride_target_y: int = 0
 
 var active_item_id: int = -1
 var active_item_charges: int = 0
@@ -358,7 +366,7 @@ func get_flame_overlap_percent() -> int:
 
 # @orig_method: 0x005A6184 CGOBomber::CanBeHitByFlame
 func can_be_hit_by_flame() -> bool:
-	if not is_valid or is_dead or is_trapped or invuln_timer > 0 or jump_duration > 0:
+	if not is_valid or is_dead or is_trapped or invuln_timer > 0 or jump_duration > 0 or is_ship_transitioning():
 		return false
 	if int(buff_timers.get("shield", 0)) > 0 or int(buff_timers.get("team_shield", 0)) > 0:
 		return false
@@ -494,10 +502,14 @@ func get_char_deco_dir_offset(p_dir: int = -1) -> Vector2i:
 			return Vector2i.ZERO
 
 
-# @orig_method: 0x0059923A CGOBomber::DrawShip (blink cadence (-timer) % 8 >= 4)
+# @orig_method: 0x0059923A CGOBomber::DrawShip (ca_part1.c:339701-339715)
 func is_ship_blink_visible() -> bool:
 	if not is_mounted_ship or ship == null or not ship.is_valid:
 		return false
+	if ship_ride_counter < 0:
+		return ship_ride_counter <= -10 and ((-ship_ride_counter) % 8) >= 4
+	if ship_ride_counter > 0:
+		return true
 	if invuln_timer > 0 and (invuln_timer % 8) >= 4:
 		return false
 	return true
@@ -735,16 +747,62 @@ func play_action_state(p_state: int, p_ticks: int) -> void:
 	idle_ticks = 0
 
 
+func is_ship_transitioning() -> bool:
+	return ship_ride_counter != 0 or mount_hop_ticks > 0
+
+
+# @c_ref: sub_5992A0 (ca_part1.c:339718-339744)
+func start_ship_mount(p_target_x: int, p_target_y: int, p_duration: int = SHIP_RIDE_MOUNT_TICKS) -> void:
+	var dur: int = maxi(p_duration, 1)
+	ship_ride_target_x = p_target_x
+	ship_ride_target_y = p_target_y
+	ship_ride_counter = s32(dur)
+	mount_hop_duration = dur
+	mount_hop_ticks = dur
+
+
+# @c_ref: sub_59F248 (ca_part1.c:344380-344425)
+func start_ship_dismount(p_duration: int = SHIP_RIDE_DISMOUNT_TICKS) -> void:
+	var dur: int = maxi(p_duration, 1)
+	ship_ride_counter = s32(-dur)
+	mount_hop_duration = dur
+	mount_hop_ticks = dur
+
+
+# @c_ref: sub_59937D (ca_part1.c:339747-339781)
+func finalize_ship_dismount() -> void:
+	ship_ride_counter = 0
+	mount_hop_ticks = 0
+	ship_turbo_override = false
+	if ship != null and ship.is_valid:
+		ship.set_valid(false)
+	is_mounted_ship = false
+	if state >= STATE_STOP_RIDE_BASE and state <= STATE_STOP_RIDE_BASE + 3:
+		set_state_and_reset(state + 4)
+	action_state_ticks = 0
+
+
 func start_mount_hop(p_duration: int = 12) -> void:
 	mount_hop_duration = maxi(p_duration, 1)
 	mount_hop_ticks = mount_hop_duration
 
 
+# @c_ref: sub_5990D6 (ca_part1.c:339661-339698)
 func get_jump_z_offset() -> int:
 	if jump_duration > 0 and jump_step < jump_duration:
 		var dt: int = jump_step - jump_half_dur
 		var h: int = jump_peak - int((dt * dt) / maxi(jump_denom, 1))
 		return maxi(h, 0)
+	if ship_ride_counter > 0:
+		var t_m: int = int((3 * ship_ride_counter) / 2) - 13
+		var dy_m: int = int((16 * t_m * t_m) / 169) - 16
+		return maxi(-dy_m, 0)
+	if ship_ride_counter < 0:
+		if ship_ride_counter <= -30:
+			return 0
+		var t_d: int = ship_ride_counter + 17
+		var dy_d: int = int((36 * t_d * t_d) / 169) - 36
+		return maxi(-dy_d, 0)
 	if mount_hop_ticks > 0 and mount_hop_duration > 0:
 		var t: float = 1.0 - float(mount_hop_ticks) / float(mount_hop_duration + 1)
 		return int(round(4.0 * 22.0 * t * (1.0 - t)))
@@ -1174,6 +1232,26 @@ func step_anim() -> int:
 	var before_pos := Vector2i(pos_x, pos_y)
 	_record_pos_history()
 
+	# @c_ref: sub_5A6244 (ca_part1.c:349542-349549, 349757-349775)
+	if ship_ride_counter > 0:
+		ship_ride_counter = s32(ship_ride_counter - 1)
+		if ship_ride_counter == 0:
+			set_pos(ship_ride_target_x, ship_ride_target_y)
+			mount_hop_ticks = 0
+		else:
+			if ship_ride_target_x > pos_x:
+				pos_x = s32(mini(pos_x + 4, ship_ride_target_x))
+			elif ship_ride_target_x < pos_x:
+				pos_x = s32(maxi(pos_x - 4, ship_ride_target_x))
+			if ship_ride_target_y > pos_y:
+				pos_y = s32(mini(pos_y + 4, ship_ride_target_y))
+			elif ship_ride_target_y < pos_y:
+				pos_y = s32(maxi(pos_y - 4, ship_ride_target_y))
+	elif ship_ride_counter < 0:
+		ship_ride_counter = s32(ship_ride_counter + 1)
+		if ship_ride_counter == 0:
+			finalize_ship_dismount()
+
 	if _slow_tile_cb.is_valid():
 		var cell: Vector2i = get_grid_cell()
 		var now_slow: bool = bool(_slow_tile_cb.call(cell.x, cell.y))
@@ -1186,7 +1264,7 @@ func step_anim() -> int:
 
 	var spd: int = apply_ship_speed_modifiers(get_effective_speed(in_slow_tile))
 	last_eff_speed = spd
-	if is_snapping:
+	if is_snapping and not is_ship_transitioning():
 		spd = maxi(0, spd - snap_to_tile_center(spd))
 
 	if jump_timer > 0:
@@ -1202,7 +1280,7 @@ func step_anim() -> int:
 			jump_duration = 0
 		else:
 			_step_toward_jump_target_4px()
-	elif move_input_dir >= 0 and move_input_dir <= 3 and not is_dead and is_normal_alive():
+	elif not is_ship_transitioning() and move_input_dir >= 0 and move_input_dir <= 3 and not is_dead and is_normal_alive():
 		move_in_direction(move_input_dir, spd)
 
 	var moved_now: bool = (pos_x != before_pos.x or pos_y != before_pos.y)

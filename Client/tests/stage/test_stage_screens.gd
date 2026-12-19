@@ -416,12 +416,14 @@ func run() -> Array[String]:
 	ai_ctx.ai_slot_levels = [2, 3, 2, 2, 5, 1, 2, 2]
 	var mc_ai_lv: MatchController = ai_router.start_match_from_context(ai_map, {1: "Tile00_Static/Pillar"}, 0, 55)
 	_check(mc_ai_lv.ai_players.size() == 3 and mc_ai_lv.ai_players[0].ability.difficulty_level == 3 and mc_ai_lv.ai_players[1].ability.difficulty_level == 5 and mc_ai_lv.ai_players[2].ability.difficulty_level == 1, "MatchController preserves per-slot ai_slot_levels into AIBattlePlayer.ability.difficulty_level", failures)
+	_check(int(mc_ai_lv.bomber_stats[2].get("level", 0)) == AIBattleUtil.get_ai_level_badge_value(5) and int(mc_ai_lv.bomber_stats[3].get("level", 0)) == AIBattleUtil.get_ai_level_badge_value(1) and int(mc_ai_lv.bomber_stats[2].get("ai_level", 0)) == 5 and int(mc_ai_lv.bomber_stats[3].get("ai_level", 0)) == 1, "MatchController maps AI Battle enemy portrait levels via dword_E54644 (Lv.5->163, Lv.1->3)", failures)
 	_check(mc_ai_lv.bombers[2].speed_cap == 9 and mc_ai_lv.bombers[3].speed_cap == 3 and int(mc_ai_lv.bomber_stats[2].get("max_bombs_cap", 0)) == 10 and int(mc_ai_lv.bomber_stats[3].get("max_bombs_cap", 0)) == 1, "MatchController applies per-slot AIBattleUtil stat overrides for Lv.5 vs Lv.1 enemies", failures)
 	ai_ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_PRACTICE
 	ai_ctx.practice_dummy_enabled = true
 	ai_ctx.practice_bot_levels = [1, 4, 1, 1, 1, 1, 1, 1]
 	var mc_pr_lv: MatchController = ai_router.start_match_from_context(ai_map, {1: "Tile00_Static/Pillar"}, 0, 56)
 	_check(mc_pr_lv.ai_players.size() == 1 and mc_pr_lv.ai_players[0].ability.difficulty_level == 4, "MatchController applies AppContext.practice_bot_levels in MODE_PRACTICE", failures)
+	_check(int(mc_pr_lv.bomber_stats[1].get("level", 0)) == AIBattleUtil.get_ai_level_badge_value(4) and int(mc_pr_lv.bomber_stats[1].get("ai_level", 0)) == 4, "MatchController maps Practice bot portrait level via dword_E54644 (Lv.4->109)", failures)
 
 	gs_std.free()
 	gs_id.free()

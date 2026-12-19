@@ -1144,6 +1144,90 @@ func get_sprite_frame_direct(sprite_rel: String, frame_idx: int = 0) -> Dictiona
 	return _load_sprite_frame(sprite_rel, frame_idx)
 
 
+# @c_ref: sub_8D650F / sub_8D661F (CDataI16Item, ca_part2.c:119042-119213)
+# Generates a 1px 4-cardinal-neighbor outline around opaque pixels. Keeps exact (w, h) when
+# a 1px transparent border already exists; pads by +1px per side only when opaque pixels touch an edge.
+static func build_outlined_item_image(src_img: Image, outline_color: Color) -> Dictionary:
+	if src_img == null or src_img.is_empty():
+		return {}
+	var img: Image = src_img.duplicate() as Image
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	if w <= 0 or h <= 0:
+		return {}
+	var touches_edge: bool = false
+	for x in range(w):
+		if img.get_pixel(x, 0).a > 0.0 or img.get_pixel(x, h - 1).a > 0.0:
+			touches_edge = true
+			break
+	if not touches_edge:
+		for y in range(h):
+			if img.get_pixel(0, y).a > 0.0 or img.get_pixel(w - 1, y).a > 0.0:
+				touches_edge = true
+				break
+	var pad: int = 1 if touches_edge else 0
+	var ow: int = w + pad * 2
+	var oh: int = h + pad * 2
+	var out_img: Image = Image.create(ow, oh, false, Image.FORMAT_RGBA8)
+	out_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	var opaque := PackedByteArray()
+	opaque.resize(ow * oh)
+	for y in range(h):
+		for x in range(w):
+			var px: Color = img.get_pixel(x, y)
+			if px.a > 0.0:
+				var ox: int = x + pad
+				var oy: int = y + pad
+				opaque[oy * ow + ox] = 1
+				out_img.set_pixel(ox, oy, px)
+	for y in range(oh):
+		for x in range(ow):
+			var idx: int = y * ow + x
+			if opaque[idx] != 0:
+				continue
+			if (
+				(x > 0 and opaque[idx - 1] != 0)
+				or (y > 0 and opaque[idx - ow] != 0)
+				or (x < ow - 1 and opaque[idx + 1] != 0)
+				or (y < oh - 1 and opaque[idx + ow] != 0)
+			):
+				out_img.set_pixel(x, y, outline_color)
+	return {"image": out_img, "pad": pad}
+
+
+# @c_ref: sub_8D98E8 (ca_part2.c:122378) — caches "%s(Outlined)" 3-frame White/Yellow/Orange icon variants.
+func get_outlined_sprite_frame(sprite_rel: String, base_frame_idx: int = 0, outline_idx: int = 0) -> Dictionary:
+	if sprite_rel.is_empty():
+		return {}
+	var oi: int = clampi(outline_idx, 0, GOItem.OUTLINE_FRAME_COUNT - 1)
+	var cache_key: String = "%s(Outlined)#%d#%d" % [sprite_rel, base_frame_idx, oi]
+	if _texture_cache.has(cache_key):
+		return _texture_cache[cache_key]
+	var base_vis: Dictionary = _load_sprite_frame(sprite_rel, base_frame_idx)
+	if base_vis.is_empty():
+		return {}
+	var base_tex: Texture2D = base_vis.get("texture", null) as Texture2D
+	if base_tex == null:
+		return base_vis
+	var src_img: Image = base_tex.get_image()
+	var built: Dictionary = build_outlined_item_image(src_img, GOItem.OUTLINE_COLORS[oi])
+	if built.is_empty():
+		return base_vis
+	var out_img: Image = built["image"] as Image
+	var pad: int = int(built["pad"])
+	var base_off: Vector2 = base_vis.get("offset", Vector2.ZERO) as Vector2
+	var result: Dictionary = {
+		"texture": ImageTexture.create_from_image(out_img),
+		"offset": base_off - Vector2(float(pad), float(pad)),
+		"flag": int(base_vis.get("flag", -1)),
+		"extra": base_vis.get("extra", []),
+	}
+	_texture_cache[cache_key] = result
+	return result
+
+
 func get_sprite_frame_count(sprite_rel: String) -> int:
 	if sprite_rel.is_empty():
 		return 0

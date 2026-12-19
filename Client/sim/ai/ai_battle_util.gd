@@ -296,6 +296,17 @@ static func get_ai_battle_level_stats(char_id: int, ai_level: int) -> Dictionary
 	}
 
 
+# Exact AI level badge mapping from sub_96EF69 (0x00E54644) / CAIBattleClientUtil::sub_67AAA4.
+# UI levels 1..5 map to indices 0..4 -> [3, 10, 52, 109, 163].
+const AI_LEVEL_BADGE_MAP: Array[int] = [3, 10, 52, 109, 163, 226, 43]
+
+
+# @orig_method: 0x0067AAA4 CAIBattleClientUtil::GetAIBattleLevelBadge / 0x0096EF69 sub_96EF69
+static func get_ai_level_badge_value(p_ai_level: int) -> int:
+	var idx: int = clampi(p_ai_level - 1, 0, mini(4, AI_LEVEL_BADGE_MAP.size() - 1))
+	return AI_LEVEL_BADGE_MAP[idx]
+
+
 # @orig_method: 0x00786A14 CGOAIBattleBomber::ApplyAIBattleStats
 static func apply_ai_battle_stat_override(base_stats: Dictionary, char_id: int, ai_level: int) -> Dictionary:
 	var out: Dictionary = base_stats.duplicate()

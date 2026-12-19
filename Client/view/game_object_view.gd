@@ -11,6 +11,7 @@ var _base_offset: Vector2 = Vector2.ZERO
 var _base_shadow_flag: int = -1
 var _item_shadow_sprite: Sprite2D = null
 var _last_item_shadow_idx: int = -1
+var _last_item_outline_idx: int = -1
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func bind(obj: GameObject, db: CatalogDB) -> void:
 	_base_offset = Vector2.ZERO
 	_base_shadow_flag = -1
 	_last_item_shadow_idx = -1
+	_last_item_outline_idx = -1
 	if _item_shadow_sprite != null:
 		_item_shadow_sprite.visible = false
 	sync_from_sim(0)
@@ -45,6 +47,8 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	var is_item: bool = sim_obj is GOItem
 	var bob_y: int = 0
 	var item_o: GOItem = null
+	var item_fcnt: int = 0
+	var item_outline_idx: int = -1
 	if is_item:
 		item_o = sim_obj as GOItem
 		modulate.a = float(item_o.alpha) / 255.0
@@ -53,9 +57,15 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			visual_state = item_o.default_idle_state
 		bob_y = item_o.get_bob_y_offset()
 		if not item_o.is_animated_template and catalog != null and sim_obj.has_template():
-			var fcnt: int = catalog.get_sprite_frame_count(sim_obj.template_name)
-			if fcnt > 1:
-				visual_anim_index = int(int(maxi(item_o.idle_bob_tick, 0) / 3)) % fcnt
+			item_fcnt = catalog.get_sprite_frame_count(sim_obj.template_name)
+			if item_fcnt > 1:
+				visual_anim_index = int(int(maxi(item_o.idle_bob_tick, 0) / 3)) % item_fcnt
+			elif item_fcnt == 1:
+				if item_o.state != -1 and not item_o.is_bouncing:
+					item_outline_idx = item_o.get_outline_frame_index(GOItem.OUTLINE_FRAME_COUNT)
+					visual_anim_index = item_outline_idx
+				else:
+					visual_anim_index = 0
 	if sim_obj is GOSimpleShowEffect and catalog != null and sim_obj._template_states.is_empty():
 		var fx_cnt: int = catalog.get_sprite_frame_count(sim_obj.template_name)
 		if fx_cnt > 0:
@@ -73,13 +83,20 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		_last_template != sim_obj.template_name
 		or _last_state != visual_state
 		or _last_anim_index != visual_anim_index
+		or _last_item_outline_idx != item_outline_idx
 	):
 		_last_template = sim_obj.template_name
 		_last_state = visual_state
 		_last_anim_index = visual_anim_index
+		_last_item_outline_idx = item_outline_idx
 		var visual: Dictionary = {}
-		if is_item and not item_o.is_animated_template and catalog.get_sprite_frame_count(sim_obj.template_name) > 1:
-			visual = catalog.get_sprite_frame_direct(sim_obj.template_name, visual_anim_index)
+		if is_item and not item_o.is_animated_template:
+			if item_fcnt > 1:
+				visual = catalog.get_sprite_frame_direct(sim_obj.template_name, visual_anim_index)
+			elif item_fcnt == 1 and item_outline_idx >= 0:
+				visual = catalog.get_outlined_sprite_frame(sim_obj.template_name, 0, item_outline_idx)
+			elif item_fcnt == 1:
+				visual = catalog.get_sprite_frame_direct(sim_obj.template_name, 0)
 		if visual.is_empty():
 			visual = catalog.get_frame_visual(sim_obj.template_name, visual_state, visual_anim_index)
 		if visual.is_empty() and sim_obj is GOTileBox and visual_state > 1:

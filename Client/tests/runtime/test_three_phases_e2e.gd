@@ -572,9 +572,9 @@ func test_character_state_animations_and_effects() -> void:
 	ctx.drain_sounds()
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_TURTLE0, false)
 	_expect(ctx.drain_sounds().has(70), "mount_ship emits authentic Obj_ItemShip00 (70)")
-	_expect(p0.is_mounted_ship and p0.mount_hop_ticks > 0 and p0.get_jump_z_offset() > 0, "Mounting ship triggers hop arc")
-	_expect(p0.state >= GOBomber.STATE_JUMP_BASE and p0.state <= GOBomber.STATE_JUMP_BASE + 3, "Mounting ship plays Jump animation")
-	for _m in range(14):
+	_expect(p0.is_mounted_ship and p0.ship_ride_counter == GOBomber.SHIP_RIDE_MOUNT_TICKS and p0.get_jump_z_offset() > 0, "Mounting ship triggers 15-tick hop arc")
+	_expect(p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Mounting ship holds StopRide pose")
+	for _m in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
 	_expect(p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Idle mounted bomber transitions to STATE_STOP_RIDE")
 	p0.move_dir = GOBomberBase.DIR_RIGHT
@@ -585,10 +585,11 @@ func test_character_state_animations_and_effects() -> void:
 	ctx.drain_sounds()
 	mc.dismount_ship(0)
 	_expect(ctx.drain_sounds().has(71), "dismount_ship emits authentic Obj_ItemShip01 (71)")
-	_expect(not p0.is_mounted_ship and p0.state == GOBomber.STATE_RELEASE and p0.mount_hop_ticks > 0, "Dismount plays STATE_RELEASE and hop arc")
+	_expect(p0.is_mounted_ship and p0.ship_ride_counter == -GOBomber.SHIP_RIDE_DISMOUNT_TICKS and p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Dismount starts -50 tick transition holding StopRide")
 	_expect(_has_active_fx(mc, "Effect/SnowDust") and _has_active_fx(mc, "Item/RedSpark"), "Dismount emits verified SnowDust + RedSpark FX")
 
 	# 4. Spring Jump parabolic arc + STATE_JUMP_BASE + dir.
+	p0.finalize_ship_dismount()
 	p0.action_state_ticks = 0
 	p0.mount_hop_ticks = 0
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(4, 5).x, TileGrid.grid_to_pixel_anchor(4, 5).y, mc.tile_grid.rows)
@@ -621,6 +622,7 @@ func test_character_state_animations_and_effects() -> void:
 	_expect(p1.state >= GOBomber.STATE_SLIDE_BASE and p1.state <= GOBomber.STATE_SLIDE_BASE + 3, "Banana slip on foot plays STATE_SLIDE")
 
 	mc.mount_ship(1, AssetEnums.EShipId.SHIP_TURTLE0, false)
+	p1.ship_ride_counter = 0
 	p1.action_state_ticks = 0
 	p1.mount_hop_ticks = 0
 	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y, mc.tile_grid.rows)
@@ -629,6 +631,7 @@ func test_character_state_animations_and_effects() -> void:
 	_expect(p1.state >= GOBomber.STATE_SLIDE_RIDE_BASE and p1.state <= GOBomber.STATE_SLIDE_RIDE_BASE + 3, "Banana slip on mount plays STATE_SLIDE_RIDE")
 
 	mc.dismount_ship(1)
+	p1.finalize_ship_dismount()
 	p1.action_state_ticks = 0
 	p1.invuln_timer = 0
 	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y, mc.tile_grid.rows)
@@ -1221,11 +1224,11 @@ func test_ship_specials_airborne_lock_and_bomb_flight() -> void:
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y, mc.tile_grid.rows)
 	p0.move_dir = GOBomberBase.DIR_RIGHT
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_TANK, false)
-	_expect(p0.mount_hop_ticks > 0 and p0.get_jump_z_offset() > 0, "Mounting Tank starts hop arc")
+	_expect(p0.ship_ride_counter == GOBomber.SHIP_RIDE_MOUNT_TICKS and p0.get_jump_z_offset() > 0, "Mounting Tank starts 15-tick hop arc")
 	_expect(not mc.try_place_bomb(0), "try_place_bomb() returns false while mount_hop_ticks > 0")
-	for _mh in range(14):
+	for _mh in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
-	_expect(p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Mount hop finishes cleanly with jump_z_offset == 0")
+	_expect(p0.ship_ride_counter == 0 and p0.mount_hop_ticks == 0 and p0.get_jump_z_offset() == 0, "Mount hop finishes cleanly with jump_z_offset == 0")
 
 	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(4, 4).x, TileGrid.grid_to_pixel_anchor(4, 4).y, mc.tile_grid.rows)
 	p1.move_dir = GOBomberBase.DIR_RIGHT
@@ -1252,6 +1255,7 @@ func test_ship_specials_airborne_lock_and_bomb_flight() -> void:
 
 	# 4. Shark eat & throw (special_type == 6): eats adjacent stationary bomb (SFX 156, state 12 + facing), then throws after 26-tick cd (SFX 157, state 8 + facing).
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_SHARK, false)
+	p0.ship_ride_counter = 0
 	p0.mount_hop_ticks = 0
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 2).x, TileGrid.grid_to_pixel_anchor(3, 2).y, mc.tile_grid.rows)
 	p0.move_dir = GOBomberBase.DIR_RIGHT
@@ -1272,12 +1276,12 @@ func test_ship_specials_airborne_lock_and_bomb_flight() -> void:
 	_expect(ctx.drain_sounds().has(157), "Shark throw emits authentic Itm_SharkThrowBomb (157)")
 	mc.dismount_ship(0)
 	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0 and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0, "dismount_ship resets ship_fire_cd and shark_eaten_bombs")
-	_expect(p0.mount_hop_ticks > 0 and not mc.try_place_bomb(0), "try_place_bomb() returns false while hopping off ship")
+	_expect(p0.ship_ride_counter == -GOBomber.SHIP_RIDE_DISMOUNT_TICKS and not mc.try_place_bomb(0), "try_place_bomb() returns false while hopping off ship")
 
 	# 5. Bomb flight over passable tile during phase 1 + repeated bounce at end of throw_phase 4 when landing cell is still blocked.
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
-	p0.mount_hop_ticks = 0
+	p0.finalize_ship_dismount()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y, mc.tile_grid.rows)
 	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(13, 11).x, TileGrid.grid_to_pixel_anchor(13, 11).y, mc.tile_grid.rows)
 	mc.tile_grid.set_cell(2, 2, MapEnums.ETileType.TILE_PASSABLE, 0, 0, false)

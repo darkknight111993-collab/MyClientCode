@@ -657,14 +657,16 @@ func _spawn_bombers(bot_count: int) -> void:
 			ctx.player2_name if is_local_p2 else CharacterCatalog.get_char_name_vn(b.char_id)
 		)
 		var base_lv: int = maxi(ctx.profile_mgr.level, 1) if (ctx != null and ctx.profile_mgr != null) else 1
+		var is_practice_bot: bool = is_ai_slot and ctx != null and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_PRACTICE
 		var slot_lv: int = base_lv if (slot == 0 or is_local_p2) else (
-			maxi(1, slot_ai_lv * 12 + slot * 4) if is_ai_battle_enemy else maxi(1, base_lv + slot * 3)
+			AIBattleUtil.get_ai_level_badge_value(slot_ai_lv) if (is_ai_battle_enemy or is_practice_bot) else maxi(1, base_lv + slot * 3)
 		)
 		bomber_stats.append({
 			"is_ai": is_ai_slot,
 			"is_human": not is_ai_slot,
 			"display_name": label_name,
 			"level": slot_lv,
+			"ai_level": slot_ai_lv if is_ai_slot else 0,
 			"init_bombs": init_bombs,
 			"max_bombs_cap": max_bombs_cap,
 			"max_bombs": init_bombs,
@@ -843,7 +845,8 @@ func _is_cell_blocked_for_sliding_bomb(col: int, row: int, self_bomb: GOBomb) ->
 		if src_pt != null and not src_pt.can_pass_out_raw(self_bomb.kick_dir):
 			return true
 		var dst_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
-		if dst_pt != null and not dst_pt.can_exit_dir(self_bomb.kick_dir):
+		# @c_ref: 0x0058F9A6 (ca_part1.c:331579) — require both sub_5C107A (pass_out) and sub_5C0EE2 (pass_in).
+		if dst_pt != null and (not dst_pt.can_exit_dir(self_bomb.kick_dir) or not dst_pt.can_enter_dir(self_bomb.kick_dir)):
 			return true
 	return _is_cell_occupied_by_actor(col, row, -1)
 
@@ -1048,7 +1051,10 @@ func step_tick() -> void:
 		_prepare_special_floor_movement(i)
 		b.step_anim()
 		if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
-			b.ship.set_pos(b.pos_x, b.pos_y)
+			if b.ship_ride_counter > 0:
+				b.ship.set_pos(b.ship_ride_target_x, b.ship_ride_target_y)
+			elif b.ship_ride_counter == 0:
+				b.ship.set_pos(b.pos_x, b.pos_y)
 		_try_kick_or_push_for_bomber(i)
 		_check_teleport_for_bomber(i)
 		_update_bomber_visual_state(b)
@@ -1314,6 +1320,17 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 			b.set_state_and_reset(jstate)
 		return
 
+	# 1b. Active ship mount / dismount transition (m_nShipRideCounter != 0).
+	if b.ship_ride_counter != 0:
+		b.idle_ticks = 0
+		if b.state < GOBomber.STATE_RIDE_BASE or b.state > GOBomber.STATE_STOP_RIDE_BASE + 3:
+			b.set_state_and_reset(GOBomber.STATE_STOP_RIDE_BASE + facing)
+		if b.ship != null and b.ship.is_valid:
+			if not b.ship.is_mount_anim() and not b.ship.is_shark_eat_anim() and not b.ship.is_special_mount_anim():
+				if b.ship.state != facing:
+					b.ship.set_state_and_reset(facing)
+		return
+
 	# 2. Locked transient action state (Start, Release, Drill, Throw, Slide/SlideRide, Faint, MountHop, Hurrah).
 	if b.action_state_ticks > 0:
 		if b.state == GOBomber.STATE_START and b.move_input_dir >= 0:
@@ -1381,6 +1398,8 @@ func _process_bomber_events(slot: int) -> void:
 	for ev: Dictionary in events:
 		var ev_type: String = str(ev.get("type", ""))
 		if ev_type == "bomb_place":
+			if b.is_ship_transitioning():
+				continue
 			var is_special_ship: bool = false
 			if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
 				var stype: int = int(ActiveItemMan.get_ship_spec(b.ship.ship_id).get("special_type", 0))
@@ -1540,7 +1559,7 @@ func try_place_bomb(
 	var st: Dictionary = bomber_stats[slot]
 	if b.is_dead or not b.is_normal_alive():
 		return false
-	if (b.jump_duration > 0 and b.jump_step < b.jump_duration) or b.mount_hop_ticks > 0:
+	if (b.jump_duration > 0 and b.jump_step < b.jump_duration) or b.is_ship_transitioning():
 		return false
 
 	var cell: Vector2i = b.get_grid_cell()
@@ -1652,7 +1671,7 @@ func _reset_push_state(st: Dictionary) -> void:
 func _try_kick_or_push_for_bomber(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
-	if b.is_dead or b.is_trapped or b.move_input_dir < 0 or b.move_input_dir > 3:
+	if b.is_dead or b.is_trapped or b.is_ship_transitioning() or b.move_input_dir < 0 or b.move_input_dir > 3:
 		_reset_push_state(st)
 		return
 	var eff_dir: int = (b.move_input_dir + 2) % 4 if b.is_reverse_control_curse() else b.move_input_dir
@@ -1689,9 +1708,16 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 			or dest_ttype == MapEnums.ETileType.TILE_DECORATOR)
 			and not tile_grid.is_ground_blocked(dest.x, dest.y)
 		)
+		var dest_pt_check: GOTilePassable = passable_tiles.get(dest, null) as GOTilePassable
+		var adj_pt_check: GOTilePassable = passable_tiles.get(adj, null) as GOTilePassable
+		var pass_ok: bool = (
+			(adj_pt_check == null or adj_pt_check.can_pass_out_raw(eff_dir))
+			and (dest_pt_check == null or dest_pt_check.can_enter_dir(eff_dir))
+		)
 		var dest_free: bool = (
 			not box_mid_slide
 			and dest_type_ok
+			and pass_ok
 			and find_bomb_at_cell(dest.x, dest.y) < 0
 			and not _is_cell_occupied_by_actor(dest.x, dest.y, -1)
 		)
@@ -1717,10 +1743,13 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 					if passable_tiles.has(dest):
 						var dest_pt: GOTilePassable = passable_tiles[dest] as GOTilePassable
 						if dest_pt != null:
-							dest_pt.set_pass_state(1 if (eff_dir == 0 or eff_dir == 2) else 2, true)
-							for sid: int in dest_pt.emitted_sounds:
-								ctx.emit_sound(sid)
-							dest_pt.emitted_sounds.clear()
+							if not dest_pt.blast_gate:
+								_destroy_passable_if_breakable(dest.x, dest.y)
+							else:
+								dest_pt.set_pass_state(2 if (eff_dir == GOBomberBase.DIR_LEFT or eff_dir == GOBomberBase.DIR_RIGHT) else 1, true)
+								for sid: int in dest_pt.emitted_sounds:
+									ctx.emit_sound(sid)
+								dest_pt.emitted_sounds.clear()
 					_box_move_events.append({
 						"from": adj,
 						"to": dest,
@@ -1752,7 +1781,8 @@ func _step_bombs() -> void:
 			var pt: GOTilePassable = passable_tiles.get(Vector2i(bm.grid_col, bm.grid_row), null) as GOTilePassable
 			if pt != null and pt.tile_attr_32 != 100:
 				var dir: int = bm.kick_dir if (bm.slide_state == GOBomb.SLIDE_KICK or prev_slide == GOBomb.SLIDE_KICK) else bm.throw_dir
-				var shake_state: int = 1 if (dir == GOBomberBase.DIR_LEFT or dir == GOBomberBase.DIR_RIGHT) else 2
+				# @c_ref: ca_part2.c:224306 — sub_5C1175(2 - (dir % 2 != 0), 1)
+				var shake_state: int = 2 if (dir == GOBomberBase.DIR_LEFT or dir == GOBomberBase.DIR_RIGHT) else 1
 				pt.set_pass_state(shake_state, true)
 				for sid: int in pt.emitted_sounds:
 					ctx.emit_sound(sid)
@@ -2007,7 +2037,10 @@ func _spawn_blast_cell(
 			_spawn_simple_fx(anchor.x, anchor.y, "Monster2nd/Effect_MonExplosion00", 18)
 	var blast_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
 	if blast_pt != null:
-		blast_pt.set_pass_state(2 if (dir == GOBomberBase.DIR_UP or dir == GOBomberBase.DIR_DOWN) else 1, false)
+		if delay_ticks == 0 and not blast_pt.blast_gate:
+			_destroy_passable_if_breakable(col, row)
+		else:
+			blast_pt.set_pass_state(1 if (dir == GOBomberBase.DIR_UP or dir == GOBomberBase.DIR_DOWN) else 2, false)
 	_trigger_lucci_tiles_adjacent_to(col, row)
 	# Chain-explosion Hole ground tiles (Hole00 / Hole01).
 	var hpos := Vector2i(col, row)
@@ -2022,7 +2055,10 @@ func _spawn_blast_cell(
 			var l_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(linked.x, linked.y)
 			_spawn_simple_fx(l_anchor.x, l_anchor.y, "Effect/BubbleEffect", 14)
 			_spawn_blast_cell(linked.x, linked.y, -1, false, true, chain_queue, is_snow, bomb_deco_id, 0, 0, owner_slot, team_color, eff_power, time64)
+			var hole_center_pt: GOTilePassable = passable_tiles.get(linked, null) as GOTilePassable
 			for ld in range(4):
+				if hole_center_pt != null and not hole_center_pt.can_blast_pass_dir(ld):
+					continue
 				var ldelta: Vector2i = GOBomb.BOMB_DIR_DELTAS[ld]
 				var lnc: int = linked.x + ldelta.x
 				var lnr: int = linked.y + ldelta.y
@@ -2032,6 +2068,9 @@ func _spawn_blast_cell(
 					var reactive_stl: Variant = static_tiles.get(Vector2i(lnc, lnr), null)
 					if reactive_stl is GOTileStaticReactive:
 						(reactive_stl as GOTileStaticReactive).set_state_and_reset(3)
+					continue
+				var hole_next_pt: GOTilePassable = passable_tiles.get(Vector2i(lnc, lnr), null) as GOTilePassable
+				if hole_next_pt != null and not hole_next_pt.can_blast_pass_dir(GOTilePassable._remap_dir(ld)):
 					continue
 				if tile_grid.is_box_blocked(lnc, lnr):
 					if _hit_box_at_cell(lnc, lnr):
@@ -2049,6 +2088,7 @@ func _step_blasts() -> void:
 			bl["delay_ticks"] = dly
 			if dly == 0:
 				_destroy_traps_at_cell(int(bl["col"]), int(bl["row"]), true)
+				_destroy_passable_if_breakable(int(bl["col"]), int(bl["row"]))
 			remaining.append(bl)
 			continue
 		var t: int = int(bl["remaining_ticks"]) - 1
@@ -2407,15 +2447,21 @@ func _kill_bomber(slot: int) -> void:
 	ctx.emit_sound(42) # Wave/Cha_Die
 
 
+# @c_ref: sub_89F9E0 (ca_part2.c:70472) — only SItem/* (plus multi-state Item/Lucci coins) use animated ObjectTable playback.
+static func _is_animated_field_item_template(tpl_name: String) -> bool:
+	return GOItem.is_animated_item_template_name(tpl_name) or tpl_name == "Item/Lucci"
+
+
 func _create_field_item_obj(col: int, row: int, item_code: int, raw_name: String) -> GOItem:
 	var item_obj: GOItem = GOItem.new()
 	item_obj.set_map_grid(tile_grid)
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	item_obj.init_item(game_stage, field_item_objs.size(), item_code, 0, -1, -1, -1, anchor.x, anchor.y)
-	item_obj.bind_icon(1)
 	item_obj.sync_last_update_pos()
-	item_obj.is_animated_template = true
-	item_obj.template_name = _resolve_item_template_name(item_code, raw_name)
+	var tpl_name: String = _resolve_item_template_name(item_code, raw_name)
+	item_obj.template_name = tpl_name
+	item_obj.is_animated_template = _is_animated_field_item_template(tpl_name)
+	item_obj.bind_icon(1 if item_obj.is_animated_template else GOItem.OUTLINE_FRAME_COUNT)
 	item_obj.default_idle_state = _resolve_coin_idle_state(item_code)
 	item_obj.set_state_and_reset(item_obj.default_idle_state)
 	item_obj.set_draw_z_bias(15)
@@ -2428,10 +2474,11 @@ func _create_field_item_obj_arc(col: int, row: int, item_code: int, raw_name: St
 	item_obj.set_map_grid(tile_grid)
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	item_obj.init_item(game_stage, field_item_objs.size(), item_code, 0, src_x, src_y, -1, anchor.x, anchor.y)
-	item_obj.bind_icon(1)
 	item_obj.sync_last_update_pos()
-	item_obj.is_animated_template = true
-	item_obj.template_name = _resolve_item_template_name(item_code, raw_name)
+	var tpl_name: String = _resolve_item_template_name(item_code, raw_name)
+	item_obj.template_name = tpl_name
+	item_obj.is_animated_template = _is_animated_field_item_template(tpl_name)
+	item_obj.bind_icon(1 if item_obj.is_animated_template else GOItem.OUTLINE_FRAME_COUNT)
 	item_obj.default_idle_state = _resolve_coin_idle_state(item_code)
 	# Keep state == -1 so GOItem.step_anim() animates the 15-tick parabolic scatter arc before landing at default_idle_state.
 	item_obj.set_draw_z_bias(25)
@@ -2648,7 +2695,7 @@ func _destroy_traps_at_cell(col: int, row: int, _with_fx: bool = true) -> bool:
 
 func _check_item_pickup_for_bomber(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
-	if b.is_dead or b.is_trapped:
+	if b.is_dead or b.is_trapped or b.is_ship_transitioning():
 		return
 	# sub_704AFA (ca_part1.c:626615): item pickup uses sub_5A02DF(bomber, rect, 4) -> get_core_hitbox(true)
 	var pickup_rect: Rect2i = b.get_core_hitbox(true)
@@ -2730,19 +2777,27 @@ func _sync_belt_to_bomber(slot: int) -> void:
 		b.active_item_charges = int(cur["charges"])
 
 
-func mount_ship(slot: int, ship_id: int, _is_upgrade: bool = false) -> bool:
+# @c_ref: sub_5992A0 (ca_part1.c:339718-339744)
+func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false, target_col: int = -1, target_row: int = -1) -> bool:
 	if slot < 0 or slot >= bombers.size():
 		return false
 	var b: GOBomber = bombers[slot]
 	if b.is_dead or b.is_trapped:
 		return false
+	var was_mounted: bool = b.is_mounted_ship
 	var sspec: Dictionary = ActiveItemMan.get_ship_spec(ship_id)
 	var spd: int = int(sspec.get("speed", 5))
 	var tpl: String = str(sspec.get("template", "Ship/Owl"))
+	var target_x: int = b.pos_x
+	var target_y: int = b.pos_y
+	if not is_upgrade and target_col >= 0 and target_row >= 0:
+		var anc: Vector2i = TileGrid.grid_to_pixel_anchor(target_col, target_row)
+		target_x = anc.x
+		target_y = anc.y
 	if b.ship == null:
 		b.ship = GOShip.new(b)
 	b.ship.init_ship(ship_id, 0, {"attr_speed": [spd, maxi(spd - 1, 2)]}, tpl, [])
-	b.ship.set_pos(b.pos_x, b.pos_y)
+	b.ship.set_pos(target_x, target_y)
 	b.ship.sync_last_update_pos()
 	b.ship.set_draw_z_bias(-5)
 	b.is_mounted_ship = true
@@ -2752,8 +2807,13 @@ func mount_ship(slot: int, ship_id: int, _is_upgrade: bool = false) -> bool:
 	bomber_stats[slot]["ship_fire_cd"] = 0
 	bomber_stats[slot]["shark_eaten_bombs"] = 0
 	var facing: int = clampi(b.get_mount_dir(), 0, 3)
-	b.start_mount_hop(12)
-	b.play_action_state(GOBomber.STATE_JUMP_BASE + facing, 10)
+	if b.ship.state != facing:
+		b.ship.set_state_and_reset(facing)
+	if not (is_upgrade and was_mounted):
+		b.set_state_and_reset(GOBomber.STATE_STOP_RIDE_BASE + facing)
+		b.action_state_ticks = 0
+		b.idle_ticks = 0
+		b.start_ship_mount(target_x, target_y, GOBomber.SHIP_RIDE_MOUNT_TICKS)
 	# sub_89CAC8 L68456-68459: only Tank mount (ship_id == 12) on local player plays 154 (Wave/Itm_TankRide).
 	var is_local_rider: bool = (slot == 0) or (is_two_player_match() and slot == 1)
 	if ship_id == AssetEnums.EShipId.SHIP_TANK and is_local_rider:
@@ -2761,22 +2821,27 @@ func mount_ship(slot: int, ship_id: int, _is_upgrade: bool = false) -> bool:
 	return true
 
 
+# @c_ref: sub_59F248 (ca_part1.c:344380-344425) — starts -50 tick dismount blink+hop; ship invalidates in sub_59937D at tick 0
 func dismount_ship(slot: int) -> bool:
 	if slot < 0 or slot >= bombers.size():
 		return false
 	var b: GOBomber = bombers[slot]
-	if not b.is_mounted_ship:
+	if not b.is_mounted_ship or b.ship_ride_counter < 0:
 		return false
-	b.is_mounted_ship = false
 	b.ship_turbo_override = false
-	if b.ship != null:
-		b.ship.set_valid(false)
 	bomber_stats[slot]["ship_id"] = 0
 	bomber_stats[slot]["ship_fire_cd"] = 0
 	bomber_stats[slot]["shark_eaten_bombs"] = 0
 	b.invuln_timer = maxi(b.invuln_timer, 45)
-	b.start_mount_hop(14)
-	b.play_action_state(GOBomber.STATE_RELEASE, 16) # Jump off mount animation
+	b.idle_ticks = 0
+	b.action_state_ticks = 0
+	if b.state >= GOBomber.STATE_SLIDE_RIDE_BASE and b.state <= GOBomber.STATE_SLIDE_RIDE_BASE + 3:
+		b.set_state_and_reset(b.state - 31)
+	elif b.state >= GOBomber.STATE_RIDE_BASE and b.state <= GOBomber.STATE_RIDE_BASE + 3:
+		b.set_state_and_reset(b.state + 4)
+	elif b.state < GOBomber.STATE_STOP_RIDE_BASE or b.state > GOBomber.STATE_STOP_RIDE_BASE + 3:
+		b.set_state_and_reset(GOBomber.STATE_STOP_RIDE_BASE + clampi(b.get_mount_dir(), 0, 3))
+	b.start_ship_dismount(GOBomber.SHIP_RIDE_DISMOUNT_TICKS)
 	return true
 
 
@@ -2858,7 +2923,7 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 	# Group 2: Rideable Mounts (Airship, AirshipBroken, Turtle0/1, Owl, Octopus0/1, RailCar, Tank, Shark...)
 	if ActiveItemMan.is_mount_item(item_code):
 		var mspec: Dictionary = ActiveItemMan.get_item_spec(item_code)
-		mount_ship(slot, int(mspec.get("p3", AssetEnums.EShipId.SHIP_OWL)))
+		mount_ship(slot, int(mspec.get("p3", AssetEnums.EShipId.SHIP_OWL)), false, item_col, item_row)
 		return
 
 	# All 27 Active Usable Item Groups -> place into bomber's 6-slot active item belt.
@@ -3336,7 +3401,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			return true
 
 		ActiveItemMan.GRP_SHIP_UPGRADE:
-			if not b.is_mounted_ship or b.ship == null or not b.ship.is_valid:
+			if not b.is_mounted_ship or b.ship == null or not b.ship.is_valid or b.is_ship_transitioning():
 				return false
 			var cur_sid: int = b.ship.ship_id
 			var target_sid: int = -1
@@ -3354,7 +3419,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			return true
 
 		ActiveItemMan.GRP_SHIP_MOTOR:
-			if not b.is_mounted_ship or b.ship == null or not b.ship.is_valid:
+			if not b.is_mounted_ship or b.ship == null or not b.ship.is_valid or b.is_ship_transitioning():
 				return false
 			if p3 > 0 and b.ship.ship_id != p3:
 				return false
@@ -3681,15 +3746,8 @@ func _step_active_items() -> void:
 			if tc.x != t_col or tc.y != t_row:
 				continue
 			if subtype == ActiveItemMan.TRAP_PUSHPIN_POP:
-				if tgt.is_trapped:
-					_kill_bomber(j)
-					consumed = true
-					break
-				elif tgt.invuln_timer <= 0:
-					_spawn_simple_fx(tgt.pos_x, tgt.pos_y, "Game/RPG_SkillHitStun", 16)
-					_trap_bomber_in_bubble(j)
-					consumed = true
-					break
+				# @c_ref: ca_part2.c:66890/67215 (sub_89B145/sub_89B623) — PushpinGround (overlay_type=4) ignores bombers; bombs trigger it.
+				continue
 			elif tgt.is_trapped:
 				continue
 			elif subtype == ActiveItemMan.TRAP_BOND_SLOW:
@@ -4258,6 +4316,9 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		var prev_tier: int = ai_battle_component.stage_level
 		var next_tier: int = ai_battle_component.on_round_finished(result == GameplayEnums.EGameResult.RESULT_WIN)
 		ctx.ai_battle_tier = next_tier
+		if next_tier != prev_tier:
+			for i_lv: int in range(ctx.ai_slot_levels.size()):
+				ctx.ai_slot_levels[i_lv] = next_tier
 		ai_battle_result_dlg = DlgAIBattleResult.new()
 		ai_battle_result_dlg.show_result(result, prev_tier, kills, next_tier > prev_tier)
 		if lucci_mult > 1.0:
@@ -4556,6 +4617,18 @@ func _get_passable_tile_rc(row: int, col: int) -> GOTilePassable:
 	return passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
 
 
+func _destroy_passable_if_breakable(col: int, row: int) -> bool:
+	# @c_ref: ca_part1.c:665774/665965/635700/635760 — CGOTilePassable with dw6==0 (!blast_gate) is destroyed (SetValid(0)).
+	var cp := Vector2i(col, row)
+	var pt: GOTilePassable = passable_tiles.get(cp, null) as GOTilePassable
+	if pt == null or pt.blast_gate:
+		return false
+	pt.set_valid(false)
+	passable_tiles.erase(cp)
+	tile_grid.destroy_passable(col, row)
+	return true
+
+
 func _remove_box_for_spawn(col: int, row: int) -> void:
 	if tile_grid.is_in_bounds(col, row) and tile_grid.is_box_blocked(col, row):
 		tile_grid.destroy_box(col, row)
@@ -4826,20 +4899,24 @@ func _can_bomber_cross_tile(from_col: int, from_row: int, to_col: int, to_row: i
 	return true
 
 
-func _on_bomber_crossed_cell(new_col: int, new_row: int, eff_dir: int, old_col: int, old_row: int, _slot: int) -> void:
-	var shake_state: int = 1 if (eff_dir == GOBomberBase.DIR_LEFT or eff_dir == GOBomberBase.DIR_RIGHT) else 2
+# @c_ref: 0x0059D894 (ca_part1.c:343298..343303) — tile_attr_32 != 100 || is_mounted_ship, state = 2 - (dir % 2 != 0).
+func _on_bomber_crossed_cell(new_col: int, new_row: int, eff_dir: int, old_col: int, old_row: int, slot: int) -> void:
+	var shake_state: int = 2 if (eff_dir == GOBomberBase.DIR_LEFT or eff_dir == GOBomberBase.DIR_RIGHT) else 1
+	var is_mounted: bool = slot >= 0 and slot < bombers.size() and bombers[slot].is_mounted_ship
 	var new_pt: GOTilePassable = passable_tiles.get(Vector2i(new_col, new_row), null) as GOTilePassable
 	if new_pt != null:
 		new_pt.has_overlapping_bomber = true
-		new_pt.set_pass_state(shake_state, true)
-		for sid: int in new_pt.emitted_sounds:
-			ctx.emit_sound(sid)
-		new_pt.emitted_sounds.clear()
+		if new_pt.tile_attr_32 != 100 or is_mounted:
+			new_pt.set_pass_state(shake_state, true)
+			for sid: int in new_pt.emitted_sounds:
+				ctx.emit_sound(sid)
+			new_pt.emitted_sounds.clear()
 	if old_col != new_col or old_row != new_row:
 		var old_pt: GOTilePassable = passable_tiles.get(Vector2i(old_col, old_row), null) as GOTilePassable
 		if old_pt != null:
 			old_pt.has_overlapping_bomber = _has_any_bomber_in_cell_rc(old_row, old_col)
-			old_pt.set_pass_state(shake_state, false)
+			if old_pt.tile_attr_32 != 100 or is_mounted:
+				old_pt.set_pass_state(shake_state, false)
 
 
 func is_cell_opaque_cover(col: int, row: int) -> bool:
@@ -4865,6 +4942,24 @@ func is_local_viewer_in_cell(col: int, row: int) -> bool:
 
 func is_cell_hidden_from_local_viewer(col: int, row: int) -> bool:
 	return is_cell_opaque_cover(col, row) and not is_local_viewer_in_cell(col, row)
+
+
+# @c_ref: 0x00591C41 (ca_part1.c:333307) — TileInfo+17 controls bomb visibility under passable tiles.
+func is_bomb_hidden_at(col: int, row: int) -> bool:
+	var pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+	return pt != null and not pt.show_bomb_on_tile and not is_local_viewer_in_cell(col, row)
+
+
+# @c_ref: TileInfo+16 (show_flame_under) controls flame visibility under passable tiles.
+func is_flame_hidden_at(col: int, row: int) -> bool:
+	var pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+	return pt != null and not pt.show_flame_under and not is_local_viewer_in_cell(col, row)
+
+
+# @c_ref: TileInfo+18 (show_item_on_tile) controls item visibility under passable tiles.
+func is_item_hidden_at(col: int, row: int) -> bool:
+	var pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+	return pt != null and not pt.show_item_on_tile and not is_local_viewer_in_cell(col, row)
 
 
 func should_fade_passable_at(col: int, row: int) -> bool:
@@ -5033,7 +5128,7 @@ func trigger_lucci_tile_at(col: int, row: int) -> int:
 func _prepare_special_floor_movement(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
-	if b.is_dead or not b.is_normal_alive() or b.is_flying_mount() or b.jump_duration > 0:
+	if b.is_dead or not b.is_normal_alive() or b.is_flying_mount() or b.jump_duration > 0 or b.is_ship_transitioning():
 		b.is_ice_sliding = false
 		st["ice_last_dir"] = -1
 		return
@@ -5090,7 +5185,7 @@ func _check_teleport_for_bomber(slot: int) -> void:
 		return
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
-	if b.is_dead or not b.is_normal_alive() or int(st.get("teleport_cooldown", 0)) > 0:
+	if b.is_dead or not b.is_normal_alive() or b.is_ship_transitioning() or int(st.get("teleport_cooldown", 0)) > 0:
 		return
 	var cell: Vector2i = b.get_grid_cell()
 	if not teleport_links.has(cell):
@@ -5188,14 +5283,37 @@ func _get_bomb_spike_cell(bm: GOBomb) -> Vector2i:
 	return Vector2i(bm.grid_col, bm.grid_row)
 
 
+func _consume_pushpin_trap_at_cell(col: int, row: int) -> bool:
+	# @c_ref: ca_part1.c:331560 (sub_58F957) + ca_part1.c:332994/369583 — PushpinGround (overlay_type=4) clears and detonates bomb.
+	for i in range(active_traps.size() - 1, -1, -1):
+		var t_rec: Dictionary = active_traps[i]
+		if int(t_rec.get("subtype", -1)) != ActiveItemMan.TRAP_PUSHPIN_POP:
+			continue
+		if bool(t_rec.get("destroying", false)):
+			continue
+		if int(t_rec.get("col", -1)) != col or int(t_rec.get("row", -1)) != row:
+			continue
+		var tobj: GOObstacleTrap = t_rec.get("obj", null) as GOObstacleTrap
+		if tobj == null or not tobj.is_valid or not tobj.armed:
+			continue
+		tobj.set_valid(false)
+		active_traps.remove_at(i)
+		return true
+	return false
+
+
 func _trigger_bomb_if_on_active_spike(bm: GOBomb, active_spike_cells: Dictionary) -> bool:
-	if bm == null or not bm.is_valid or active_spike_cells.is_empty():
+	if bm == null or not bm.is_valid:
 		return false
 	var cell: Vector2i = _get_bomb_spike_cell(bm)
-	if active_spike_cells.has(cell):
+	var hit_spike: bool = not active_spike_cells.is_empty() and active_spike_cells.has(cell)
+	var hit_pushpin: bool = _consume_pushpin_trap_at_cell(cell.x, cell.y)
+	if hit_spike or hit_pushpin:
 		if bm.slide_state == GOBomb.SLIDE_KICK or bm.is_thrown_arc != 0:
 			bm.grid_col = GOBomb.s32(cell.x)
 			bm.grid_row = GOBomb.s32(cell.y)
+		if hit_pushpin:
+			ctx.emit_sound(137) # Wave/Itm_SJNeedle1
 		bm.detonation_pending = true
 		return true
 	return false
@@ -5234,18 +5352,14 @@ func _step_spike_hazards() -> void:
 			)
 			for i in range(bombers.size()):
 				var b: GOBomber = bombers[i]
-				if b.is_dead or b.invuln_timer > 0 or b.is_flying_mount() or b.get_jump_z_offset() > 8:
+				if b.is_dead or not b.is_trapped or b.invuln_timer > 0 or b.is_flying_mount() or b.get_jump_z_offset() > 8 or b.is_ship_transitioning():
 					continue
 				if int(b.buff_timers.get("shield", 0)) > 0 or int(b.buff_timers.get("team_shield", 0)) > 0:
 					continue
 				if not b.get_core_hitbox(false).intersects(cell_rect):
 					continue
-				if b.is_trapped:
-					_kill_bomber(i)
-				elif b.is_mounted_ship:
-					dismount_ship(i)
-				else:
-					_trap_bomber_in_bubble(i)
+				ctx.emit_sound(137) # Wave/Itm_SJNeedle1
+				_kill_bomber(i)
 			for bomb: GOBomb in bombs:
 				if bomb == null or not bomb.is_valid:
 					continue

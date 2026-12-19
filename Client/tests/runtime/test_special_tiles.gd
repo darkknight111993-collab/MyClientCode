@@ -89,6 +89,7 @@ func run() -> Array[String]:
 
 func _test_tile_info_52_byte_decoding(failures: Array[String]) -> void:
 	var ctx: AppContext = _setup_ctx_with_xml()
+	_check(ctx.tile_info_man != null and ctx.tile_info_man.has_tile_info("tile16_passble\\armytent01"), "MapObjToTileInfo resolves normalized case-insensitive tile names", failures)
 	var bp: Dictionary = ctx.tile_info_by_name.get("Tile16_Passble/BombProof01", {})
 	_check(int(bp.get("tile_type", -1)) == MapEnums.ETileType.TILE_PASSABLE, "BombProof01 decodes as TILE_PASSABLE", failures)
 	_check((bp.get("pass_in_mask", PackedByteArray()) as PackedByteArray) == PackedByteArray([0, 0, 0, 1]), "BombProof01 pass_in_mask=[0,0,0,1]", failures)
@@ -99,6 +100,7 @@ func _test_tile_info_52_byte_decoding(failures: Array[String]) -> void:
 	_check((line.get("pass_out_mask", PackedByteArray()) as PackedByteArray) == PackedByteArray([1, 0, 1, 0]), "Line01 pass_out_mask=[1,0,1,0]", failures)
 	_check((line.get("blast_pass_mask", PackedByteArray()) as PackedByteArray) == PackedByteArray([1, 1, 1, 1]), "Line01 blast_pass_mask=[1,1,1,1]", failures)
 	_check(int(line.get("tile_attr_19", 0)) == 1, "Line01 decodes tile_attr_19", failures)
+	_check(bool(line.get("show_flame_under", false)) and not bool(line.get("show_bomb_on_tile", true)) and not bool(line.get("show_item_on_tile", true)), "Line01 decodes b16=[1,0,0,1] per-layer visibility flags", failures)
 
 	var pp: Dictionary = ctx.tile_info_by_name.get("Tile16_Static/PinPillar02", {})
 	_check(int(pp.get("tile_type", -1)) == MapEnums.ETileType.TILE_STATIC, "PinPillar02 decodes as TILE_STATIC", failures)
@@ -242,7 +244,7 @@ func _test_pin_ground_and_pin_pillar(failures: Array[String]) -> void:
 	bot.invuln_timer = 0
 	bot.action_state_ticks = 0
 
-	# Step 49 ticks -> PinPillar02 activates at tick 33 (trapping bot at (4,2)), PinGround01 hits tick 50 next!
+	# Step 49 ticks -> PinPillar02 activates at tick 33, PinGround01 hits tick 50 next!
 	pg["cycle_tick"] = 48
 	pp["cycle_tick"] = 31
 	mc.step_tick()
@@ -251,8 +253,18 @@ func _test_pin_ground_and_pin_pillar(failures: Array[String]) -> void:
 	mc.step_tick()
 	_check(mc.is_spike_hazard_active(pg), "PinGround01 becomes active at tick 50", failures)
 	_check(mc.is_spike_hazard_active(pp), "PinPillar02 becomes active at tick 33", failures)
-	_check(p1.is_trapped, "Active PinGround01 traps P1 standing on it", failures)
-	_check(bot.is_trapped, "Active PinPillar02 traps bot standing in attacked neighbor (4,2)", failures)
+	_check(not p1.is_trapped and not p1.is_dead, "Active PinGround01 does not trap standing P1", failures)
+	_check(not bot.is_trapped and not bot.is_dead, "Active PinPillar02 does not trap standing bot in neighbor (4,2)", failures)
+
+	# A trapped bomber in a water bubble pops immediately on active spike tiles.
+	mc._trap_bomber_in_bubble(0)
+	mc._trap_bomber_in_bubble(1)
+	ctx.drain_sounds()
+	pg["cycle_tick"] = 50
+	pp["cycle_tick"] = 33
+	mc._step_spike_hazards()
+	_check(p1.is_dead and bot.is_dead, "Active PinGround01 and PinPillar02 pop trapped bombers", failures)
+	_check(ctx.drain_sounds().has(137), "Spike popping trapped bubble emits Wave/Itm_SJNeedle1 sound 137", failures)
 
 
 func _test_hole_chain_explosion(failures: Array[String]) -> void:
@@ -396,14 +408,14 @@ func _test_box_lifecycle_passable_layering_and_tile_animations(failures: Array[S
 	var fb: GOTileBoxFixed = mc.fixed_boxes.get(Vector2i(2, 2), null) as GOTileBoxFixed
 	_check(fb != null and fb.state == 1 and fb.damage_count == 2, "GOTileBoxFixed spawns intact in state 1 with hp=2", failures)
 
-	# 2. Verify GameStageView passable layering (flat z=-50 in _entity_layer, cover in _overlay_layer) & _box_views
+	# 2. Verify GameStageView passable layering (flat z=-50, opaque cover row-sorted at r*40+39 in _entity_layer) & _box_views
 	var gsv := GameStageView.new()
 	gsv._ready()
 	gsv.bind_match(mc, null)
 	var flat_node: Node2D = gsv._object_sprites.get(Vector2i(2, 4), null) as Node2D
 	var cover_node: Node2D = gsv._object_sprites.get(Vector2i(4, 4), null) as Node2D
 	_check(flat_node != null and flat_node.get_parent() == gsv._entity_layer and flat_node.z_index == -50, "Flat floor GOTilePassable renders below entities at z_index=-50", failures)
-	_check(cover_node != null and cover_node.get_parent() == gsv._overlay_layer and cover_node.z_index == 4 * 40 + 39, "Opaque cover GOTilePassable renders above entities in cover layer", failures)
+	_check(cover_node != null and cover_node.get_parent() == gsv._entity_layer and cover_node.z_index == 4 * 40 + 39, "Opaque cover GOTilePassable row-sorts in _entity_layer at r*40+39", failures)
 	_check(not gsv._object_sprites.has(Vector2i(2, 2)) and gsv._box_views.has(fb.get_instance_id()), "GameStageView tracks boxes in _box_views instead of _object_sprites", failures)
 
 	# 3. Animated ground, static, and decorator tiles step cleanly across ticks
@@ -488,23 +500,26 @@ func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
 	bot.action_state_ticks = 0
 	mc.bomber_stats[0]["bomb_power"] = 3
 
-	# 1. Herb01: dw6=0 allows blast in all 4 dirs despite blast_pass_mask=[0,0,0,0], plus emits SFX 63
+	# 1. Herb01: dw6=0 hides layers when outside, emits SFX 63 on step, allows blast in all 4 dirs despite blast_pass_mask=[0,0,0,0], and is destroyed by blast (ca_part1.c:665774/665965)
 	ctx.drain_sounds()
 	var herb_pt: GOTilePassable = mc.passable_tiles.get(Vector2i(1, 1), null) as GOTilePassable
 	_check(herb_pt != null and not herb_pt.blast_gate, "Camp Herb01 decodes dw6=0 (blast_gate=false)", failures)
-	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y)
-	mc.try_place_bomb(0)
-	mc.bombs[0].detonation_pending = true
-	p1.invuln_timer = 10
-	mc._step_bombs()
-	_check(mc._has_blast_at_cell(0, 1) and mc._has_blast_at_cell(2, 1) and mc._has_blast_at_cell(1, 0) and mc._has_blast_at_cell(1, 2), "Herb01 dw6=0 lets flames pass in all 4 directions", failures)
-	mc.flames.clear()
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	_check(mc.is_flame_hidden_at(1, 1) and mc.is_bomb_hidden_at(1, 1) and mc.is_item_hidden_at(1, 1) and mc.is_cell_hidden_from_local_viewer(1, 1), "Herb01 hides flame/bomb/item/bomber when viewer is outside", failures)
 	mc.bombers[0].set_pos(TileGrid.grid_to_pixel_anchor(0, 1).x + 36, TileGrid.grid_to_pixel_anchor(0, 1).y)
 	p1.prev_cell_x = 0
 	p1.prev_cell_y = 1
 	p1.move_in_direction(GOBomberBase.DIR_RIGHT, 6)
 	mc.step_tick()
 	_check(ctx.drain_sounds().has(63), "Stepping into Camp Herb01 emits SFX 63", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y)
+	mc.try_place_bomb(0)
+	mc.bombs[0].detonation_pending = true
+	p1.invuln_timer = 10
+	mc._step_bombs()
+	_check(mc._has_blast_at_cell(0, 1) and mc._has_blast_at_cell(2, 1) and mc._has_blast_at_cell(1, 0) and mc._has_blast_at_cell(1, 2), "Herb01 dw6=0 lets flames pass in all 4 directions", failures)
+	_check(not mc.passable_tiles.has(Vector2i(1, 1)) and mc.tile_grid.get_tile_type(1, 1) == MapEnums.ETileType.TILE_GROUND, "Herb01 dw6=0 is destroyed by bomb blast", failures)
+	mc.flames.clear()
 
 	# 2. ArmyTent01: blocks LEFT/RIGHT walk & blast, allows UP/DOWN
 	_check(not mc._can_bomber_cross_tile(2, 1, 3, 1, GOBomberBase.DIR_RIGHT, 0), "ArmyTent01 blocks LEFT/RIGHT walk", failures)
@@ -527,6 +542,17 @@ func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
 	# Placing a bomb on Line01 is disallowed
 	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y)
 	_check(not mc.try_place_bomb(0), "Cannot place bomb on Line01 (pass_in=[0,0,0,0])", failures)
+	# Per-layer TileInfo+16..19 visibility on Line01 vs ArmyTent01/Herb01 (viewer outside at (2,3))
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	_check(not mc.is_flame_hidden_at(3, 3) and mc.is_bomb_hidden_at(3, 3) and mc.is_item_hidden_at(3, 3) and not mc.is_cell_hidden_from_local_viewer(3, 3), "Line01 uses TileInfo+16..19 per-layer visibility independently", failures)
+	_check(mc.is_flame_hidden_at(3, 1) and mc.is_bomb_hidden_at(3, 1) and mc.is_item_hidden_at(3, 1) and mc.is_cell_hidden_from_local_viewer(3, 1), "ArmyTent01 hides flame/bomb/item/bomber when viewer is outside", failures)
+	# Kicked bomb cannot enter Line01 (sub_58F9A6 requires pass_in && pass_out)
+	var kick_probe := GOBomb.new()
+	kick_probe.grid_col = 2
+	kick_probe.grid_row = 3
+	kick_probe.kick_dir = GOBomberBase.DIR_RIGHT
+	kick_probe.slide_state = GOBomb.SLIDE_KICK
+	_check(mc._is_cell_blocked_for_sliding_bomb(3, 3, kick_probe), "Kicked bomb is blocked from entering Line01 (pass_in=[0,0,0,0])", failures)
 	# Blocking (4,3) beyond Line01 prevents crossing from (2,3) into (3,3)
 	mc.tile_grid.set_cell(4, 3, MapEnums.ETileType.TILE_STATIC, 10, 6, false, "Tile00_Static/HouseBlue", "Tile16_Ground/Army01")
 	_check(not mc._can_bomber_cross_tile(2, 3, 3, 3, GOBomberBase.DIR_RIGHT, 0), "Line01 blocks crossing RIGHT when cell beyond is static-blocked", failures)
@@ -535,7 +561,7 @@ func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
 	_check(mc._can_bomber_cross_tile(7, 3, 7, 2, GOBomberBase.DIR_UP, 0), "BombProof01 allows entry UP from bottom", failures)
 	_check(not mc._can_bomber_cross_tile(7, 1, 7, 2, GOBomberBase.DIR_DOWN, 0), "BombProof01 blocks entry DOWN from top", failures)
 
-	# 5. PinTile01 partial hitbox overlap traps bomber & emits SFX 137; PinGround01 pops stationary bomb on activation
+	# 5. PinTile01 ignores standing bomber, pops trapped bubble & emits SFX 137; PinGround01 pops stationary bomb on activation
 	ctx.drain_sounds()
 	bot.invuln_timer = 0
 	bot.move_input_dir = -1
@@ -549,9 +575,13 @@ func _test_camp_tile16_special_tiles(failures: Array[String]) -> void:
 	var pg: Dictionary = mc.get_spike_visual_info(1, 5, "pin_ground")
 	pg["cycle_tick"] = 49
 	mc.step_tick()
-	_check(bot.is_trapped, "Partial hitbox overlap with PinTile01 traps bomber", failures)
-	_check(ctx.drain_sounds().has(137), "Spike trap emits Wave/Itm_SJNeedle1 sound 137", failures)
+	_check(not bot.is_trapped and not bot.is_dead, "Partial hitbox overlap with PinTile01 does not trap standing bomber", failures)
 	_check(mc._has_blast_at_cell(1, 5) and mc.bombs.is_empty(), "Active PinGround01 detonates stationary bomb on spike cell", failures)
+	mc._trap_bomber_in_bubble(1)
+	ctx.drain_sounds()
+	mc._step_spike_hazards()
+	_check(bot.is_dead, "Partial hitbox overlap with PinTile01 pops trapped bomber", failures)
+	_check(ctx.drain_sounds().has(137), "Spike trap emits Wave/Itm_SJNeedle1 sound 137", failures)
 	var pp1: Dictionary = mc.get_spike_visual_info(5, 4, "pin_pillar")
 	_check(not pp1.is_empty() and mc.get_spike_hazard_cells(pp1).size() == 4, "PinPillar01 targets all 4 adjacent open cells", failures)
 
@@ -610,7 +640,7 @@ func _test_tile_collision_events(failures: Array[String]) -> void:
 	kicked_bomb.start_kick_slide(GOBomberBase.DIR_RIGHT)
 	mc._step_bombs()
 	_check(kicked_bomb.grid_col == 2 and kicked_bomb.grid_row == 2, "Kicked bomb slides into Herb01 cell (2,2)", failures)
-	_check(herb.state == 1, "Kicked bomb sliding horizontally through Herb01 shakes it (state == 1)", failures)
+	_check(herb.state == 2, "Kicked bomb sliding horizontally through Herb01 shakes it (state == 2)", failures)
 	_check(ctx.drain_sounds().has(63), "Kicked bomb sliding into Herb01 emits SFX 63", failures)
 	for _slide_tick in range(12):
 		if not mc.bomb_fuses.is_empty():
@@ -624,25 +654,27 @@ func _test_tile_collision_events(failures: Array[String]) -> void:
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
 
-	# (b) Bomb flame sweeping through Herb01 shakes it.
-	herb.set_state_and_reset(0)
+	# (b) Vertical bomb flame sweeping through ArmyTent01 (dw6=1) keeps it intact and shakes it (state == 1);
+	#     bomb flame hitting Herb01 (dw6=0) destroys it per ca_part1.c:665774/665965.
+	var tent: GOTilePassable = mc.passable_tiles.get(Vector2i(4, 2), null) as GOTilePassable
+	_check(tent != null and tent.blast_gate, "ArmyTent01 decodes dw6=1 (blast_gate=true)", failures)
+	tent.set_state_and_reset(0)
 	mc.bomber_stats[0]["bomb_power"] = 2
-	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(4, 3).x, TileGrid.grid_to_pixel_anchor(4, 3).y)
 	p1.invuln_timer = 10
-	_check(mc.try_place_bomb(0), "Placed bomb below Herb01 for vertical flame shake test", failures)
+	_check(mc.try_place_bomb(0), "Placed bomb below ArmyTent01 for vertical flame shake test", failures)
 	mc.bombs[0].detonation_pending = true
 	mc._step_bombs()
-	_check(mc._has_blast_at_cell(2, 2) and herb.state == 2, "Vertical bomb flame sweeping through Herb01 shakes it (state == 2)", failures)
+	_check(mc._has_blast_at_cell(4, 2) and mc.passable_tiles.has(Vector2i(4, 2)) and tent.state == 1, "Vertical bomb flame shakes indestructible ArmyTent01 (state == 1)", failures)
 
-	herb.set_state_and_reset(0)
 	mc.blasts.clear()
 	mc.flames.clear()
-	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 2).x, TileGrid.grid_to_pixel_anchor(1, 2).y)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
 	p1.invuln_timer = 10
-	_check(mc.try_place_bomb(0), "Placed bomb left of Herb01 for horizontal flame shake test", failures)
+	_check(mc.try_place_bomb(0), "Placed bomb below Herb01 for destruction test", failures)
 	mc.bombs[0].detonation_pending = true
 	mc._step_bombs()
-	_check(mc._has_blast_at_cell(2, 2) and herb.state == 1, "Horizontal bomb flame sweeping through Herb01 shakes it (state == 1)", failures)
+	_check(mc._has_blast_at_cell(2, 2) and not mc.passable_tiles.has(Vector2i(2, 2)) and not herb.is_valid, "Bomb flame destroys Herb01 (dw6=0)", failures)
 
 	# (c) GOTileStaticReactive enters state 3 on bomber proximity and on bomb blast.
 	var reactive_st: GOTileStaticReactive = mc.static_tiles.get(Vector2i(5, 5), null) as GOTileStaticReactive
@@ -837,5 +869,32 @@ func _test_spike_hazards_detonate_all_bomb_states(failures: Array[String]) -> vo
 		mc.bomb_fuses[0] = 90
 		mc._step_bombs()
 	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(3, 1), "is_thrown_arc bomb detonates at PinTile01 (3,1) instead of destination (5,1)", failures)
+	mc.blasts.clear()
+	mc.flames.clear()
 
-
+	# 7. Item/PushpinGround (TRAP_PUSHPIN_POP) ignores standing bomber and detonates bomb (sub_58F957 / sub_89B623)
+	var pin_obj := GOObstacleTrap.new()
+	pin_obj.bind_template("Item/PushpinGround", -1, [{"frames": [{"delay": 1}]}])
+	pin_obj.place_at(2, 2)
+	mc.active_traps.append({
+		"obj": pin_obj,
+		"owner": 0,
+		"subtype": ActiveItemMan.TRAP_PUSHPIN_POP,
+		"col": 2,
+		"row": 2,
+		"grace_ticks": 0,
+		"ttl_ticks": 900,
+		"destroying": false,
+	})
+	var bot2: GOBomber = mc.bombers[1]
+	bot2.invuln_timer = 0
+	bot2.set_pos(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y)
+	mc._step_active_items()
+	_check(not bot2.is_trapped and not bot2.is_dead and mc.active_traps.size() == 1, "PushpinGround ignores standing bomber and stays armed", failures)
+	bot2.set_pos(TileGrid.grid_to_pixel_anchor(7, 5).x, TileGrid.grid_to_pixel_anchor(7, 5).y)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y)
+	ctx.drain_sounds()
+	_check(mc.try_place_bomb(0), "Placed bomb on PushpinGround at (2,2)", failures)
+	mc._step_bombs()
+	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(2, 2) and mc.active_traps.is_empty(), "PushpinGround detonates bomb at (2,2) and is consumed", failures)
+	_check(ctx.drain_sounds().has(137), "PushpinGround detonation emits Wave/Itm_SJNeedle1 sound 137", failures)
