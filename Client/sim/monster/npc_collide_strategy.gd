@@ -26,7 +26,7 @@ func _init(p_contact_action: int = ACT_TRAP_PLAYER, p_ignore_boxes: bool = false
 func can_enter_cell(grid: TileGrid, col: int, row: int, has_bomb: bool = false) -> bool:
 	if grid == null or not grid.is_in_bounds(col, row):
 		return false
-	if grid.is_static_blocked(col, row):
+	if grid.is_solid_blocked(col, row):
 		return false
 	if not ignore_boxes and grid.is_box_blocked(col, row):
 		return false

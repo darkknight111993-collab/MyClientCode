@@ -561,7 +561,7 @@ func _spawn_bombers(bot_count: int) -> void:
 				var cand := Vector2i(c, r)
 				if spawn_list.has(cand):
 					continue
-				if not tile_grid.is_static_blocked(c, r):
+				if not tile_grid.is_solid_blocked(c, r):
 					spawn_list.append(cand)
 			if spawn_list.size() >= requested_players:
 				break
@@ -1538,7 +1538,7 @@ func try_place_bomb(
 		return false
 	if not tile_grid.is_in_bounds(cell.x, cell.y):
 		return false
-	if tile_grid.is_static_blocked(cell.x, cell.y) or tile_grid.is_box_blocked(cell.x, cell.y):
+	if tile_grid.is_solid_blocked(cell.x, cell.y) or tile_grid.is_box_blocked(cell.x, cell.y):
 		return false
 	var cell_pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
 	if (
@@ -1616,9 +1616,10 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 		var box_mid_slide: bool = mbox != null and (mbox.get_pos() != mbox.get_target_pixel_pos())
 		var dest_ttype: int = tile_grid.get_tile_type(dest.x, dest.y) if tile_grid.is_in_bounds(dest.x, dest.y) else -1
 		var dest_type_ok: bool = (
-			dest_ttype == MapEnums.ETileType.TILE_GROUND
+			(dest_ttype == MapEnums.ETileType.TILE_GROUND
 			or dest_ttype == MapEnums.ETileType.TILE_PASSABLE
-			or dest_ttype == MapEnums.ETileType.TILE_DECORATOR
+			or dest_ttype == MapEnums.ETileType.TILE_DECORATOR)
+			and not tile_grid.is_ground_blocked(dest.x, dest.y)
 		)
 		var dest_free: bool = (
 			not box_mid_slide
@@ -1791,7 +1792,7 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 				var nr0: int = row + dr
 				if not tile_grid.is_in_bounds(nc0, nr0):
 					continue
-				if tile_grid.is_static_blocked(nc0, nr0):
+				if tile_grid.is_solid_blocked(nc0, nr0):
 					var reactive_st0: Variant = static_tiles.get(Vector2i(nc0, nr0), null)
 					if reactive_st0 is GOTileStaticReactive:
 						(reactive_st0 as GOTileStaticReactive).set_state_and_reset(3)
@@ -1818,7 +1819,7 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 			var nr: int = row + delta.y * (step0 + 1)
 			if not tile_grid.is_in_bounds(nc, nr):
 				break
-			if tile_grid.is_static_blocked(nc, nr):
+			if tile_grid.is_solid_blocked(nc, nr):
 				var reactive_st: Variant = static_tiles.get(Vector2i(nc, nr), null)
 				if reactive_st is GOTileStaticReactive:
 					(reactive_st as GOTileStaticReactive).set_state_and_reset(3)
@@ -1945,7 +1946,7 @@ func _spawn_blast_cell(
 			if _active_blast_hole_visited.has(linked):
 				continue
 			_active_blast_hole_visited[linked] = true
-			if tile_grid.is_static_blocked(linked.x, linked.y) or tile_grid.is_box_blocked(linked.x, linked.y):
+			if tile_grid.is_solid_blocked(linked.x, linked.y) or tile_grid.is_box_blocked(linked.x, linked.y):
 				continue
 			var l_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(linked.x, linked.y)
 			_spawn_simple_fx(l_anchor.x, l_anchor.y, "Effect/BubbleEffect", 14)
@@ -1956,7 +1957,7 @@ func _spawn_blast_cell(
 				var lnr: int = linked.y + ldelta.y
 				if not tile_grid.is_in_bounds(lnc, lnr):
 					continue
-				if tile_grid.is_static_blocked(lnc, lnr):
+				if tile_grid.is_solid_blocked(lnc, lnr):
 					var reactive_stl: Variant = static_tiles.get(Vector2i(lnc, lnr), null)
 					if reactive_stl is GOTileStaticReactive:
 						(reactive_stl as GOTileStaticReactive).set_state_and_reset(3)
@@ -3073,7 +3074,7 @@ func _scatter_items_for_green_devil(slot: int) -> int:
 					continue
 				if not tile_grid.is_in_bounds(c, r):
 					continue
-				if tile_grid.get_tile_type(c, r) != MapEnums.ETileType.TILE_GROUND:
+				if tile_grid.get_tile_type(c, r) != MapEnums.ETileType.TILE_GROUND or tile_grid.is_ground_blocked(c, r):
 					continue
 				if find_bomb_at_cell(c, r) >= 0 or _has_field_item_at_cell(c, r):
 					continue
@@ -3333,7 +3334,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			var hops: int = 2
 			for try_hops in [2, 3, 1]:
 				var tc: Vector2i = cell + delta * try_hops
-				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_static_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
+				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_solid_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
 					land_cell = tc
 					hops = try_hops
 					break
@@ -4746,7 +4747,7 @@ func _can_bomber_cross_tile(from_col: int, from_row: int, to_col: int, to_row: i
 			var beyond_row: int = to_row + delta.y
 			if (
 				tile_grid.is_in_bounds(beyond_col, beyond_row)
-				and not tile_grid.is_static_blocked(beyond_col, beyond_row)
+				and not tile_grid.is_solid_blocked(beyond_col, beyond_row)
 				and not tile_grid.is_box_blocked(beyond_col, beyond_row)
 			):
 				return true
@@ -4915,7 +4916,7 @@ func _find_lucci_drop_cells(col: int, row: int) -> Array[Vector2i]:
 					continue
 				if not tile_grid.is_in_bounds(c, r):
 					continue
-				if tile_grid.get_tile_type(c, r) != MapEnums.ETileType.TILE_GROUND:
+				if tile_grid.get_tile_type(c, r) != MapEnums.ETileType.TILE_GROUND or tile_grid.is_ground_blocked(c, r):
 					continue
 				if find_bomb_at_cell(c, r) >= 0 or _has_field_item_at_cell(c, r):
 					continue
@@ -5059,7 +5060,7 @@ func get_spike_hazard_cells(hz: Dictionary) -> Array[Vector2i]:
 	var row: int = int(hz["row"])
 	var kind: String = str(hz["kind"])
 	if kind == "pin_ground":
-		if tile_grid.get_tile_type(col, row) == MapEnums.ETileType.TILE_GROUND:
+		if tile_grid.get_tile_type(col, row) == MapEnums.ETileType.TILE_GROUND and not tile_grid.is_ground_blocked(col, row):
 			cells.append(Vector2i(col, row))
 	elif kind == "pin_tile":
 		cells.append(Vector2i(col, row))
@@ -5070,7 +5071,7 @@ func get_spike_hazard_cells(hz: Dictionary) -> Array[Vector2i]:
 		for d in range(4):
 			if d < mask.size() and mask[d] != 0:
 				var tc := Vector2i(col + dirs[d].x, row + dirs[d].y)
-				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_static_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
+				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_solid_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
 					cells.append(tc)
 	return cells
 
@@ -5080,7 +5081,9 @@ func is_spike_hazard_active(hz: Dictionary) -> bool:
 	if kind == "pin_tile":
 		return true
 	if kind == "pin_ground":
-		if tile_grid.get_tile_type(int(hz["col"]), int(hz["row"])) != MapEnums.ETileType.TILE_GROUND:
+		var hcol: int = int(hz["col"])
+		var hrow: int = int(hz["row"])
+		if tile_grid.get_tile_type(hcol, hrow) != MapEnums.ETileType.TILE_GROUND or tile_grid.is_ground_blocked(hcol, hrow):
 			return false
 	return int(hz["cycle_tick"]) >= int(hz["active_start"])
 

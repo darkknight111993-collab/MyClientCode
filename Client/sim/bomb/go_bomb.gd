@@ -440,7 +440,7 @@ func check_landing_collision() -> bool:
 		return false
 	if not map_grid.is_in_bounds(grid_col, grid_row):
 		return true
-	if map_grid.is_static_blocked(grid_col, grid_row) or map_grid.is_box_blocked(grid_col, grid_row):
+	if map_grid.is_solid_blocked(grid_col, grid_row) or map_grid.is_box_blocked(grid_col, grid_row):
 		return true
 	if _bomb_at_cell_cb.is_valid() and bool(_bomb_at_cell_cb.call(grid_col, grid_row, self)):
 		return true

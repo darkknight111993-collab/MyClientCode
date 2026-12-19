@@ -82,6 +82,7 @@ func run() -> Array[String]:
 	_test_box_lifecycle_passable_layering_and_tile_animations(failures)
 	_test_camp_tile16_special_tiles(failures)
 	_test_tile_collision_events(failures)
+	_test_ground_blocked_object_prop_collision(failures)
 	return failures
 
 
@@ -659,3 +660,59 @@ func _test_tile_collision_events(failures: Array[String]) -> void:
 	mc.bombs[0].detonation_pending = true
 	mc._step_bombs()
 	_check(reactive_st.state == 3, "GOTileStaticReactive enters state 3 when hit by bomb blast", failures)
+
+
+func _test_ground_blocked_object_prop_collision(failures: Array[String]) -> void:
+	var ctx: AppContext = AppContext.new()
+	# Backslash path and trailing whitespace in XML should normalize and match forward-slash lookup.
+	var prop_xml: String = "<TileInfo>" \
+		+ '<Tile Name="Tile00_Ground/Grass00" Data="0000000001000000010000000000000000000000ffffffff0000000000000000000000000000000000cc00000000000000000000" />' \
+		+ '<Tile Name="Tile00_Box/BoxGray" Data="02000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000" />' \
+		+ '<Tile Name="Tile14_Ground\\FlagPole01 " Data="0000000001000000010000000000000000000000000000000100000000000000000000000000000000cc00000000000000000000" />' \
+		+ "</TileInfo>"
+	ctx.load_tile_info_xml(prop_xml)
+	var id_to_name: Dictionary = _base_id_to_name()
+	id_to_name[50] = "Tile14_Ground/FlagPole01"
+	var norm_info: Dictionary = ctx.tile_info_by_name.get("Tile14_Ground/FlagPole01", {})
+	_check(bool(norm_info.get("ground_blocked", false)), "Backslash/whitespace TileInfo name normalizes and preserves ground_blocked", failures)
+
+	var grid: Array = _make_empty_grid(9, 7)
+	grid[2][3]["object"] = 50 # Ground-blocked decorative object at (3,2)
+	grid[2][2]["object"] = 20 # Movable box at (2,2), left of blocked prop
+	grid[2][2]["movable"] = true
+	var map_data: Dictionary = {
+		"cols": 9,
+		"rows": 7,
+		"spawns": [[1, 2], [7, 5]],
+		"grid": grid,
+		"item_drop_rate": 0,
+	}
+	var mc: MatchController = MatchController.new(ctx)
+	mc.load_map(map_data, id_to_name, "BlockedPropTest", 1, 77)
+
+	# 1. TileGrid flags and MatchController bomb placement
+	_check(mc.tile_grid.is_ground_blocked(3, 2) and mc.tile_grid.is_solid_blocked(3, 2), "Blocked prop object sets is_ground_blocked and is_solid_blocked", failures)
+	var p1: GOBomber = mc.bombers[0]
+	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 2).x, TileGrid.grid_to_pixel_anchor(3, 2).y, mc.tile_grid.rows)
+	p1.action_state_ticks = 0
+	_check(not mc.try_place_bomb(0), "Cannot place bomb on ground-blocked object tile", failures)
+
+	# 2. Corner-slide push suppression and actual push box reject blocked destination
+	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(1, 2).x, TileGrid.grid_to_pixel_anchor(1, 2).y, mc.tile_grid.rows)
+	p1.move_input_dir = GOBomber.DIR_RIGHT
+	_check(not p1._should_suppress_corner_slide_for_push(GOBomber.DIR_RIGHT), "Corner-slide push suppression rejects ground-blocked destination", failures)
+	for _pt in range(MatchController.PUSH_BOX_HOLD_TICKS + 1):
+		mc._try_kick_or_push_for_bomber(0)
+	_check(mc.tile_grid.is_box_blocked(2, 2) and mc.movable_boxes.has(Vector2i(2, 2)), "Movable box remains at (2,2) after blocked push attempt", failures)
+
+	# 3. Bomb blast ray stops before ground-blocked object tile
+	mc.bomber_stats[0]["bomb_power"] = 3
+	p1.move_input_dir = -1
+	p1.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 4).x, TileGrid.grid_to_pixel_anchor(3, 4).y, mc.tile_grid.rows)
+	p1.invuln_timer = 10
+	_check(mc.try_place_bomb(0), "Placed bomb below ground-blocked object tile for blast ray test", failures)
+	mc.bombs[0].detonation_pending = true
+	mc._step_bombs()
+	_check(mc._has_blast_at_cell(3, 3), "Blast reaches cell (3,3) adjacent to blocked prop", failures)
+	_check(not mc._has_blast_at_cell(3, 2) and not mc._has_blast_at_cell(3, 1), "Blast stops before ground-blocked object tile (3,2) and does not pierce to (3,1)", failures)
+

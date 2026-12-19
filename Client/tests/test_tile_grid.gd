@@ -17,6 +17,7 @@ func run() -> Array[String]:
 	_test_decode_tile_info_hex()
 	_test_blocked_and_destroy_box()
 	_test_is_blocked_modes()
+	_test_ground_blocked_object_and_solid_checks()
 	return _failures
 
 
@@ -136,3 +137,34 @@ func _test_is_blocked_modes() -> void:
 	# Default mode (check_boxes=true, a5=false) checks bomb blocker, ignores aux blocker
 	_expect_eq(g.is_blocked(3, 3, true, false, false, false, true), true, "modes.open_default_bomb")
 	_expect_eq(g.is_blocked(3, 3, true, false, false, true, false), false, "modes.open_default_ignores_aux")
+
+
+func _test_ground_blocked_object_and_solid_checks() -> void:
+	var g := TileGrid.new(7, 5)
+	var grid_rows: Array = []
+	for _r in range(5):
+		var row: Array = []
+		for _c in range(7):
+			row.append({"ground": 1, "object": -1})
+		grid_rows.append(row)
+	grid_rows[2][3]["object"] = 50
+	grid_rows[2][2]["object"] = 20
+	grid_rows[2][2]["movable"] = true
+	grid_rows[1][1]["object"] = 10
+	var tile_info_by_id: Dictionary = {
+		1: {"tile_type": MapEnums.ETileType.TILE_GROUND, "ground_blocked": false},
+		10: {"tile_type": MapEnums.ETileType.TILE_STATIC},
+		20: {"tile_type": MapEnums.ETileType.TILE_BOX, "movable": true, "damage_count": 1},
+		50: {"tile_type": MapEnums.ETileType.TILE_GROUND, "ground_blocked": true},
+	}
+	g.load_from_map_dict({"cols": 7, "rows": 5, "grid": grid_rows}, tile_info_by_id)
+
+	_expect_eq(g.get_tile_type(3, 2), MapEnums.ETileType.TILE_GROUND, "obj_blocked.type_is_ground")
+	_expect_eq(g.is_ground_blocked(3, 2), true, "obj_blocked.is_ground_blocked")
+	_expect_eq(g.is_static_blocked(3, 2), false, "obj_blocked.not_static")
+	_expect_eq(g.is_solid_blocked(3, 2), true, "obj_blocked.is_solid_blocked")
+	_expect_eq(g.is_solid_blocked(1, 1), true, "static.is_solid_blocked")
+	_expect_eq(g.is_solid_blocked(0, 0), false, "open.not_solid_blocked")
+	_expect_eq(g.is_blocked(3, 2, false, false, false, false, false), true, "obj_blocked.is_blocked_all_modes")
+	_expect_eq(g.move_box(2, 2, 3, 2), false, "obj_blocked.rejects_move_box")
+

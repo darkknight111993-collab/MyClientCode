@@ -876,9 +876,12 @@ func _should_suppress_corner_slide_for_push(eff_dir: int) -> bool:
 			return false
 		var dest_type: int = map_grid.get_tile_type(dest_col, lane_row)
 		if (
-			dest_type != MapEnums.ETileType.TILE_GROUND
-			and dest_type != MapEnums.ETileType.TILE_PASSABLE
-			and dest_type != MapEnums.ETileType.TILE_DECORATOR
+			(
+				dest_type != MapEnums.ETileType.TILE_GROUND
+				and dest_type != MapEnums.ETileType.TILE_PASSABLE
+				and dest_type != MapEnums.ETileType.TILE_DECORATOR
+			)
+			or map_grid.is_ground_blocked(dest_col, lane_row)
 		):
 			return false
 		if _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(dest_col, lane_row)):
@@ -899,9 +902,12 @@ func _should_suppress_corner_slide_for_push(eff_dir: int) -> bool:
 			return false
 		var dest_type: int = map_grid.get_tile_type(lane_col, dest_row)
 		if (
-			dest_type != MapEnums.ETileType.TILE_GROUND
-			and dest_type != MapEnums.ETileType.TILE_PASSABLE
-			and dest_type != MapEnums.ETileType.TILE_DECORATOR
+			(
+				dest_type != MapEnums.ETileType.TILE_GROUND
+				and dest_type != MapEnums.ETileType.TILE_PASSABLE
+				and dest_type != MapEnums.ETileType.TILE_DECORATOR
+			)
+			or map_grid.is_ground_blocked(lane_col, dest_row)
 		):
 			return false
 		if _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(lane_col, dest_row)):

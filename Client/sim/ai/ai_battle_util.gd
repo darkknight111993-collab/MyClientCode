@@ -35,7 +35,7 @@ static func is_in_blast_line(cell: Vector2i, bomb_cell: Vector2i, power: int, gr
 	for s in range(1, dist):
 		var cx: int = bomb_cell.x + step_x * s
 		var cy: int = bomb_cell.y + step_y * s
-		if grid.is_static_blocked(cx, cy) or grid.is_box_blocked(cx, cy):
+		if grid.is_solid_blocked(cx, cy) or grid.is_box_blocked(cx, cy):
 			return false
 	return true
 
@@ -49,7 +49,7 @@ static func _collect_bomb_blast_cells(bc: Vector2i, reach: int, grid: TileGrid) 
 			var nr: int = bc.y + delta.y * s
 			if grid != null and not grid.is_in_bounds(nc, nr):
 				break
-			if grid != null and grid.is_static_blocked(nc, nr):
+			if grid != null and grid.is_solid_blocked(nc, nr):
 				break
 			cells.append(Vector2i(nc, nr))
 			if grid != null and grid.is_box_blocked(nc, nr):

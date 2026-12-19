@@ -1258,7 +1258,7 @@ func load_tile_info_xml(xml_text: String) -> int:
 		var dm: RegExMatch = data_re.search(attrs)
 		if nm == null or dm == null:
 			continue
-		var tname: String = nm.get_string(1)
+		var tname: String = nm.get_string(1).replace("\\", "/").strip_edges()
 		var hex_data: String = dm.get_string(1).replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "")
 		var decoded: Dictionary = TileGrid.decode_tile_info_hex(hex_data)
 		if not decoded.is_empty():
@@ -1270,7 +1270,7 @@ func load_tile_info_xml(xml_text: String) -> int:
 
 
 static func infer_tile_info_from_name(obj_name: String) -> Dictionary:
-	var lower: String = obj_name.to_lower()
+	var lower: String = obj_name.replace("\\", "/").strip_edges().to_lower()
 	if "_box/" in lower or "/box" in lower or "/block" in lower:
 		return {
 			"tile_name": obj_name,
@@ -1319,7 +1319,7 @@ func build_tile_info_by_id(id_to_name: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for raw_id in id_to_name.keys():
 		var oid: int = int(raw_id)
-		var obj_name: String = str(id_to_name[raw_id])
+		var obj_name: String = str(id_to_name[raw_id]).replace("\\", "/").strip_edges()
 		if tile_info_by_name.has(obj_name):
 			var info: Dictionary = (tile_info_by_name[obj_name] as Dictionary).duplicate()
 			info["tile_name"] = obj_name

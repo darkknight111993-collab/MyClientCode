@@ -59,7 +59,7 @@ func get_beam_cells(grid: TileGrid = null) -> Array[Vector2i]:
 	for s in range(1, beam_length + 1):
 		var nc: int = grid_col + delta.x * s
 		var nr: int = grid_row + delta.y * s
-		if grid != null and (not grid.is_in_bounds(nc, nr) or grid.is_static_blocked(nc, nr)):
+		if grid != null and (not grid.is_in_bounds(nc, nr) or grid.is_solid_blocked(nc, nr)):
 			break
 		cells.append(Vector2i(nc, nr))
 		if grid != null and grid.is_box_blocked(nc, nr):

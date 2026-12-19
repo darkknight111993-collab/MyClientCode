@@ -42,7 +42,7 @@ func step_missile(grid: TileGrid) -> bool:
 	set_pos(pos_x + delta.x * speed_px, pos_y + delta.y * speed_px)
 	remaining_px -= speed_px
 	var c: Vector2i = get_cell()
-	if remaining_px <= 0 or grid == null or not grid.is_in_bounds(c.x, c.y) or grid.is_static_blocked(c.x, c.y):
+	if remaining_px <= 0 or grid == null or not grid.is_in_bounds(c.x, c.y) or grid.is_solid_blocked(c.x, c.y):
 		set_valid(false)
 		return false
 	return true

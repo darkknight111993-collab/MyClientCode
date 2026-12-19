@@ -269,7 +269,17 @@ func is_ground_blocked(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):
 		return false
 	var i: int = _idx(col, row)
-	return tile_types[i] == MapEnums.ETileType.TILE_GROUND and bool(ground_infos[i].get("ground_blocked", false))
+	return tile_types[i] == MapEnums.ETileType.TILE_GROUND and (
+		bool(ground_infos[i].get("ground_blocked", false))
+		or bool(object_infos[i].get("ground_blocked", false))
+	)
+
+
+# @c_ref: sub_5CA167 / sub_729890 (indestructible solid blocker: TILE_STATIC or blocked TILE_GROUND)
+func is_solid_blocked(col: int, row: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
+	return is_static_blocked(col, row) or is_ground_blocked(col, row)
 
 
 # @c_ref: sub_5BFDFE (CGOTileGround offset +204 / CTileInfo offset +32 marks ice/slippery ground)
@@ -316,7 +326,7 @@ func is_blocked(
 	has_aux_blocker: bool = false,
 	has_bomb_blocker: bool = false
 ) -> bool:
-	if not is_in_bounds(col, row) or is_static_blocked(col, row) or is_ground_blocked(col, row):
+	if not is_in_bounds(col, row) or is_solid_blocked(col, row):
 		return true
 	if entity_and_box:
 		if is_box_blocked(col, row):
@@ -357,9 +367,10 @@ func move_box(from_col: int, from_row: int, to_col: int, to_row: int) -> bool:
 		return false
 	var dst_type: int = get_tile_type(to_col, to_row)
 	if (
-		dst_type != MapEnums.ETileType.TILE_GROUND
+		(dst_type != MapEnums.ETileType.TILE_GROUND
 		and dst_type != MapEnums.ETileType.TILE_PASSABLE
-		and dst_type != MapEnums.ETileType.TILE_DECORATOR
+		and dst_type != MapEnums.ETileType.TILE_DECORATOR)
+		or is_ground_blocked(to_col, to_row)
 	):
 		return false
 	var src: int = _idx(from_col, from_row)

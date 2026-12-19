@@ -45,7 +45,7 @@ func update_target(current_cell: Vector2i, bombers: Array[GOBomber], grid: TileG
 		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
 		var nc: int = current_cell.x + delta.x
 		var nr: int = current_cell.y + delta.y
-		if grid.is_in_bounds(nc, nr) and not grid.is_static_blocked(nc, nr) and not grid.is_box_blocked(nc, nr):
+		if grid.is_in_bounds(nc, nr) and not grid.is_solid_blocked(nc, nr) and not grid.is_box_blocked(nc, nr):
 			move_dir = dir
 			return move_dir
 	return -1

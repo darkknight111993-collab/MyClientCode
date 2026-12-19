@@ -41,7 +41,7 @@ func step_dart(grid: TileGrid) -> Vector2i:
 	if remaining_range_px <= 0 or grid == null or not grid.is_in_bounds(cell.x, cell.y):
 		set_valid(false)
 		return Vector2i(-1, -1)
-	if grid.is_static_blocked(cell.x, cell.y) or grid.is_box_blocked(cell.x, cell.y):
+	if grid.is_solid_blocked(cell.x, cell.y) or grid.is_box_blocked(cell.x, cell.y):
 		set_valid(false)
 		return cell
 	return cell
