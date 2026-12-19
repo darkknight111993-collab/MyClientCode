@@ -1,0 +1,7 @@
+# Feature-to-C Matrix (Append-only JSONL, v3.2)
+# Lines starting with '#' are ignored by matrix_tool.py.
+# Later lines with the same "feature" key automatically override earlier ones.
+# Allowed status values: draft | in_progress | verified | deprecated
+# Never hand-write entries; generate via matrix_tool.build_entry() and save via `python matrix_tool.py append '<LINE>'`.
+# Schema example (keep commented until replaced by real records from build_entry):
+# {"feature": "bomb_explode", "aliases": ["no_bom", "chain_explosion"], "c_funcs": [{"name": "CBomb_Explode", "file": "ca_part1.c", "lines": [12450, 12610], "globals": ["g_MapGrid", "dword_6A1230"]}, {"name": "CMap_ClearTile", "file": "ca_part2.c", "lines": [3010, 3095], "globals": ["g_MapGrid"]}], "target_files": ["scripts/bomb/bomb_system.gd", "data/bomb_assets.json"], "status": "verified", "notes": "Chain reaction resolves synchronously in the same tick; visuals loaded via JSON registry."}
