@@ -1,177 +1,688 @@
-# @orig_class: CMyPageWnd, CMyPageDialog, CUserPageWnd, CUserPageDialog, CGamePartyWnd, CUserListUIWnd, CSelectUserDlg, CGameIdListDlg, CNormalPortraitWnd, CEmotionWnd, CEmotionPopupDlg, CBomberDecoDlg, CGradeIconDrawer, CGradeIconTab, CAutoMatchingWnd, CRoomDetailInfoDialog, CGlobalButtonDlg, CGlobalButtonMenuDlg, CSquareSelfMenuDlg, CSquareOtherMenuDlg, CMainWnd, CGameWnd, CLoadingDlg, CLoadingDlgEx, CMoveAreaLoadingDlg, CConfusedFightLoading, CConfusedFightInfoDlg, CWaitForConnSvrDlg, CFailedToConnSvrDlg, CNoticeDlgWithoutButton, CLevelNoticeDlg, CMapStartTooltip, CContractDlg, CRegulationDlg, CRefundDlg, CSelectedShutDownCertifyDlg, CSelectedShutDownInduceDlg, CSimpleGameUserTransNotifyDlg, CNewMemberShipRegDlg, CNewUserDlg, CNewUserSuccessDlg, CNewUserWelcomeDlg, CSimpleNewUserDlg, CNMMainFrameDlg, CNMPopupDlg, CSmsDlg, CSmsDeleteDlg, CWebWnd, CWebDlg, CWebControl
+# @orig_class: CMyPageDialog, CMyPageWnd, CPetWnd
 # @port_phase: P5_SOCIAL_MODES
 class_name ProfilePartySystemDlgView
 extends CAUIPanel
 
-# Unified Crazy Arcade Personal Info (CMyPageWnd / CMyInfoDlg), Direct Equipment/Wardrobe
-# (CInventoryWndStrategyMyInfo), Emote/Grade Drawer, Party/AutoMatch & System Notice Hub.
+# Authentic C++ port of CMyPageDialog (ca_part1.c: sub_812697..sub_812A31),
+# CMyPageWnd (ca_part2.c: sub_955218..sub_95BED0), and CPetWnd (ca_part2.c: sub_95D94F..sub_95E6E3).
+# Zero invented tabs/cards/headers/emojis. Missing Assets degrade cleanly (no fallback boxes).
 
 signal emotion_triggered(emote_code: String)
 signal auto_match_requested(mode_label: String)
 signal item_equipped_changed(item_sn: int, equipped: bool)
 signal dialog_closed
 
-const CMD_AUTO_MATCH: int = 9951
-const CMD_CLOSE: int = 9952
-const CMD_SAVE_MEMO: int = 9953
-const CMD_GO_EQUIP: int = 9954
-const CMD_EQUIP: int = 9961
-const CMD_UNEQUIP: int = 9962
-const CMD_LOCK_TOGGLE: int = 9963
-const CMD_UNEQUIP_ALL: int = 9964
+# CMyPageWnd control IDs (ca_part2.c: sub_95AF99, sub_95A8EB, sub_959F13, sub_95863D)
+const ID_BTN_CLOSE: int = 4500            # aMyinfoMpBtexit @ (54, 490)
+const ID_CHK_LEFT_1: int = 4501           # aEtcBtcheckbox @ (112, 390)
+const ID_CHK_LEFT_2: int = 4502           # aEtcBtcheckbox @ (157, 390)
+const ID_BTN_BUY_INVEN: int = 4503        # aMyinfoMpBtbuyb @ (504, 486)
+const ID_BTN_SELECT_CHAR: int = 4504      # aMyinfoMpBtselc @ (21, 73) / open (21, 440)
+const ID_BTN_NEXON_ID: int = 4505         # aMyinfoMpBtnexo @ (29, 437)
+const ID_EDIT_LEFT_1: int = 4507          # (119, 340, 90, 12)
+const ID_EDIT_LEFT_2: int = 4508          # (119, 366, 90, 12)
+const ID_BTN_GUILD_ACTION: int = 4509     # aMyinfoMpTabbar_1 @ (460, 81)
+const ID_BTN_SEARCH_INVEN: int = 4511     # aMyinfoMpBtsear @ (242, 43)
+const ID_CHAR_SLOT_BASE: int = 4600       # 4600..4609 (2x5 grid)
+const ID_TAB_MAIN_BASE: int = 4700        # 4700=MyInfo, 4701=MyItem, 4702=MyGuild
+const ID_SUBTAB_BASE: int = 4703          # 4703..4708 (MyInfo), 4709..4713 (MyItem), 4714..4717 (MyGuild)
+const ID_CHK_LADDER_SHOW: int = 4800      # (499, 326)
+const ID_BTN_ITEM_CAT_BASE: int = 5100    # 5100..5103 (sub_8116E1)
 
-const EMOTES: Array = [
-	{"code": "smile", "label": "😊 Cười tươi"},
-	{"code": "wink", "label": "😉 Nháy mắt"},
-	{"code": "angry", "label": "😠 Tức giận"},
-	{"code": "cry", "label": "😢 Khóc nhè"},
-	{"code": "cheer", "label": "🎉 Cổ vũ"},
-	{"code": "gg", "label": "👍 Hay lắm!"},
+# Sub-tab 3 (CMyInfoWnd / sub_817366, sub_8152AB, ca_part1.c:863140-863487)
+const ID_BTN_CHANGE_PWD: int = 8000       # (314, 487)
+const ID_CHK_SHOW_PROFILE: int = 8001     # (412, 232)
+const ID_BTN_TAB_LADDER: int = 8008       # (247, 349)
+const ID_BTN_TAB_WINNING: int = 8009      # (297, 349)
+const ID_BTN_MON_RANK: int = 8010         # (324, 452)
+const ID_BTN_BATTLE_RANK: int = 8011      # (477, 452)
+const ID_EDIT_PROFILE_INTRO: int = 8012   # (348, 179, 200, 40), max 90 chars
+const ID_EDIT_PROFILE_TITLE: int = 8013   # (269, 130, 274, 29)
+
+# CPetWnd control IDs (ca_part2.c: sub_95E257, sub_95E503)
+const ID_PET_UPGRADE: int = 90000         # (108, 14)
+const ID_PET_FEED: int = 90001            # (19, 201)
+const ID_PET_UNSEAL: int = 90002          # (19, 201) / (21, 201)
+const ID_PET_LIMITLESS: int = 90003       # (87, 201)
+const ID_PET_NAME_EDIT: int = 90004       # (19, 57, 138, 17)
+const ID_PET_LIMITLESS_LBL: int = 90005   # (24, 206, 124, 30)
+
+# Fallback layout dimensions only used when MP_Stage / MP_Stage_Pet PNGs are absent
+const FALLBACK_MYPAGE_SIZE: Vector2 = Vector2(598.0, 530.0)
+const FALLBACK_PET_SIZE: Vector2 = Vector2(174.0, 340.0)
+
+# C++ colors (ca_part2.c:228367-228370, ca_part1.c:862083-862084, 862212-862213)
+const COL_LEFT_LABEL: Color = Color(119.0 / 255.0, 236.0 / 255.0, 1.0, 1.0)
+const COL_LEFT_LABEL_OUT: Color = Color(0.0, 86.0 / 255.0, 161.0 / 255.0, 1.0)
+const COL_LEFT_VAL: Color = Color(198.0 / 255.0, 247.0 / 255.0, 1.0, 1.0)
+const COL_LEFT_VAL_OUT: Color = Color(0.0, 94.0 / 255.0, 193.0 / 255.0, 1.0)
+const COL_VALUE_WHITE: Color = Color(1.0, 1.0, 1.0, 1.0)
+const COL_VALUE_OUT: Color = Color(0.0, 105.0 / 255.0, 189.0 / 255.0, 1.0)
+const COL_PET_LIMIT: Color = Color(13.0 / 255.0, 223.0 / 255.0, 1.0, 1.0)
+const COL_PET_LIMIT_OUT: Color = Color(0.0, 61.0 / 255.0, 161.0 / 255.0, 1.0)
+const COL_SEL_CHAR: Color = Color(24.0 / 255.0, 202.0 / 255.0, 1.0, 1.0)
+
+# C++ 2x5 character slot positions (ca_part2.c:232322-232342, this[29563..29582])
+const CHAR_SLOT_POS: Array[Vector2] = [
+	Vector2(25.0, 79.0), Vector2(120.0, 79.0),
+	Vector2(25.0, 145.0), Vector2(120.0, 145.0),
+	Vector2(25.0, 211.0), Vector2(120.0, 211.0),
+	Vector2(25.0, 277.0), Vector2(120.0, 277.0),
+	Vector2(25.0, 343.0), Vector2(120.0, 343.0),
 ]
 
-const SLOT_LABELS: Dictionary = {
-	CosmeticRegistry.SLOT_HEAD: "Mũ / Nón",
-	CosmeticRegistry.SLOT_ACCESSORY: "Cánh / Phụ kiện",
-	CosmeticRegistry.SLOT_CLOTH: "Áo / Trang phục",
-	CosmeticRegistry.SLOT_FACE: "Kính / Mặt",
-	CosmeticRegistry.SLOT_SLOT_BG: "Nền ô phòng",
-	CosmeticRegistry.SLOT_EFFECT: "Hào quang",
-	CosmeticRegistry.SLOT_FRAME: "Khung cấp bậc",
-	CosmeticRegistry.SLOT_BOMB: "Bóng nước",
-	CosmeticRegistry.SLOT_FLAG: "Cờ hiệu",
-	CosmeticRegistry.SLOT_PET: "Thú cưng",
-	CosmeticRegistry.SLOT_MOTION_BLUR: "Vệt chạy",
-	CosmeticRegistry.SLOT_ID_DECO: "Khung tên",
-	CosmeticRegistry.SLOT_EMOTE: "Biểu cảm",
-	CosmeticRegistry.SLOT_SHIP: "Phương tiện",
-}
-
-const EQUIP_SLOT_ORDER: Array[int] = [
-	CosmeticRegistry.SLOT_HEAD,
-	CosmeticRegistry.SLOT_FACE,
-	CosmeticRegistry.SLOT_CLOTH,
-	CosmeticRegistry.SLOT_ACCESSORY,
-	CosmeticRegistry.SLOT_EFFECT,
-	CosmeticRegistry.SLOT_BOMB,
-	CosmeticRegistry.SLOT_FLAG,
-	CosmeticRegistry.SLOT_FRAME,
-	CosmeticRegistry.SLOT_SLOT_BG,
-	CosmeticRegistry.SLOT_ID_DECO,
-	CosmeticRegistry.SLOT_PET,
-	CosmeticRegistry.SLOT_MOTION_BLUR,
-	CosmeticRegistry.SLOT_SHIP,
+# Tab / sub-tab labels matching C++ sub_95A8EB / sub_95681B
+const MYINFO_SUBTAB_DEFS: Array[Dictionary] = [
+	{"id": 3, "label": "Hồ sơ"},
+	{"id": 4, "label": "Cặp đôi"},
+	{"id": 5, "label": "Bang hội"},
+	{"id": 6, "label": "Đấu hạng"},
+	{"id": 7, "label": "Thắng"},
+	{"id": 8, "label": "Danh hiệu"},
 ]
+
+const MYITEM_SUBTAB_DEFS: Array[Dictionary] = [
+	{"id": 9, "label": "Quà"},
+	{"id": 10, "label": "Vật phẩm"},
+	{"id": 11, "label": "Nhân vật"},
+	{"id": 12, "label": "Biểu cảm"},
+	{"id": 13, "label": "Ô đồ"},
+]
+
+const MYGUILD_SUBTAB_DEFS: Array[Dictionary] = [
+	{"id": 14, "label": "Thông tin"},
+	{"id": 15, "label": "Thành viên"},
+	{"id": 16, "label": "Bảng tin"},
+	{"id": 17, "label": "Quản lý"},
+]
+
+# Inventory grid params from sub_88E9F7 call (ca_part2.c:227910)
+const INV_GRID_ORIGIN: Vector2 = Vector2(259.0, 367.0)
+const INV_GRID_COLS: int = 8
+const INV_GRID_ROWS: int = 5
+const INV_CELL_SIZE: Vector2 = Vector2(40.0, 38.0)
 
 var ctx: AppContext = null
 var img_lib: CAImageLib = null
 var icon_renderer: CAIconRenderer = null
 
-var active_category: int = -1
-var search_text: String = ""
-var visible_items: Array[UserItem] = []
+var active_main_tab: int = 0   # 0=MyInfo, 1=MyItem, 2=MyGuild
+var active_sub_tab: int = 3    # 3..8 (MyInfo), 9..13 (MyItem), 14..17 (MyGuild)
+var profile_record_mode: int = ID_BTN_TAB_LADDER # 8008=Ladder, 8009=Winning
+var char_selector_open: bool = false
 var selected_item: UserItem = null
-var _has_orig_bg: bool = false
+var visible_items: Array[UserItem] = []
 
-var _frame: PanelContainer = null
-var _body: PanelContainer = null
-var _tabs: CACtrlTab = null
-# Tab 0: Personal Profile
+var _mypage_panel: CAUIPanel = null
+var _pet_panel: CAUIPanel = null
+var _mypage_size: Vector2 = FALLBACK_MYPAGE_SIZE
+var _pet_size: Vector2 = FALLBACK_PET_SIZE
+
+# Shared sprites (loaded verbatim by original MyInfo/ paths; null when Assets missing)
+var _spr_tabbar_info: CAImageResource = null
+var _spr_tabbar_item: CAImageResource = null
+var _spr_exp_bar: CAImageResource = null
+var _spr_char_sel_bg: CAImageResource = null
+var _spr_char_memo_bg: CAImageResource = null
+var _spr_char_sel_zero: CAImageResource = null
+var _spr_sub_back_profile: CAImageResource = null
+var _spr_sub_back_record: CAImageResource = null
+var _spr_sub_back_couple: CAImageResource = null
+var _spr_sub_back_guild: CAImageResource = null
+var _spr_sub_back_ladder: CAImageResource = null
+var _spr_sub_back_win: CAImageResource = null
+var _spr_sub_back_title: CAImageResource = null
+var _spr_sub_back_item: CAImageResource = null
+var _spr_sub_back_chara: CAImageResource = null
+var _spr_sub_back_emote: CAImageResource = null
+var _spr_sub_back_present: CAImageResource = null
+var _spr_sub_back_slot: CAImageResource = null
+var _spr_item_back: CAImageResource = null
+
+# Kept as _avatar_view and _equip_avatar_view (CAGameSlotView 98x118) for compatibility
 var _avatar_view: CAGameSlotView = null
-var _char_stats_lbl: CACtrlLabel = null
-var _memo_edit: CACtrlEdit = null
-var _identity_lbl: CACtrlLabel = null
-var _exp_bar: CACtrlBarSlider = null
-var _combat_lbl: CACtrlLabel = null
-var _social_lbl: CACtrlLabel = null
-var _equipped_summary_lbl: CACtrlLabel = null
-var _grade_badge_img: CACtrlImage = null
-var _couple_badge_img: CACtrlImage = null
-# Tab 1: Direct Equipment / Wardrobe
 var _equip_avatar_view: CAGameSlotView = null
-var _equipped_list: ItemList = null
-var _equipped_list_sns: Array[int] = []
-var _cat_tabs: CACtrlTab = null
-var _search_edit: CACtrlEdit = null
-var _equip_grid: GridContainer = null
-var _item_detail_lbl: CACtrlLabel = null
-# Tab 2 & 3
-var _party_list: CACtrlListCombo = null
-var _loading_bar: CACtrlBarSlider = null
-var _notice_img: CACtrlImage = null
-var _notice_lbl: CACtrlLabel = null
-var _status_lbl: CACtrlLabel = null
+
+# Main overlays
+var _mypage_bg_draw: Control = null
+var _main_tab_btns: Array[CACtrlButton] = []
+var _subtab_btns: Array[CACtrlButton] = []
+var _left_chk_1: CACtrlToggle = null
+var _left_chk_2: CACtrlToggle = null
+var _left_edit_1: CACtrlEdit = null
+var _left_edit_2: CACtrlEdit = null
+var _btn_close: CACtrlButton = null
+var _btn_sel_char: CACtrlButton = null
+var _btn_buy_inven: CACtrlButton = null
+var _btn_search_inven: CACtrlButton = null
+var _btn_nexon_id: CACtrlButton = null
+var _btn_guild_act: CACtrlButton = null
+
+# Character selector overlay (sub_95863D / sub_957855)
+var _char_sel_layer: Control = null
+var _char_slot_btns: Array[CACtrlButton] = []
+
+# Left column labels (sub_9563CE)
+var _left_lbls: Array[CACtrlLabel] = []
+var _left_id_val: CACtrlLabel = null
+
+# Sub-tab 3 (CMyInfoWnd) controls
+var _pane_profile: Control = null
+var _profile_edit_title: CACtrlEdit = null
+var _profile_edit_intro: CACtrlMultiEdit = null
+var _profile_chk_show: CACtrlToggle = null
+var _profile_lbl_show: CACtrlLabel = null
+var _profile_btn_ladder: CACtrlButton = null
+var _profile_btn_winning: CACtrlButton = null
+var _profile_btn_mon_rank: CACtrlButton = null
+var _profile_btn_bat_rank: CACtrlButton = null
+var _profile_btn_chg_pwd: CACtrlButton = null
+var _profile_field_lbls: Array[CACtrlLabel] = []
+var _profile_value_lbls: Array[CACtrlLabel] = []
+
+# Sub-tabs 4..8 (simple C-aligned panes bound to existing sim managers)
+var _pane_simple_info: Control = null
+var _simple_info_lbl: CACtrlLabel = null
+
+# Tab 1 (MyItem) controls
+var _pane_item: Control = null
+var _item_cat_btns: Array[CACtrlButton] = []
+var _chk_ladder_show: CACtrlToggle = null
+var _inv_slot_nodes: Array[CACtrlSlotLayout] = []
+var _item_info_lbl: CACtrlLabel = null
+
+# CPetWnd controls
+var _pet_btn_upgrade: CACtrlButton = null
+var _pet_btn_feed: CACtrlButton = null
+var _pet_btn_unseal: CACtrlButton = null
+var _pet_btn_limitless: CACtrlButton = null
+var _pet_name_edit: CACtrlEdit = null
+var _pet_limitless_lbl: CACtrlLabel = null
 
 
 func _init() -> void:
-	super._init(9950, Vector2(56.0, 38.0), Vector2(688.0, 524.0))
+	super._init(9950, Vector2.ZERO, Vector2(800.0, 600.0))
 	visible = false
 	draw_fallback_frame = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_ui()
 	command_received.connect(_on_command)
+
+
+func _build_ui() -> void:
+	# Left window: CPetWnd (ca_part2.c: sub_95D94F)
+	_pet_panel = CAUIPanel.new(90000, Vector2.ZERO, _pet_size)
+	_pet_panel.draw_fallback_frame = false
+	add_child(_pet_panel)
+
+	_pet_btn_upgrade = _make_orig_btn(ID_PET_UPGRADE, Vector2(108.0, 14.0), Vector2(54.0, 22.0), "Nâng cấp")
+	_pet_panel.add_child(_pet_btn_upgrade)
+
+	_pet_btn_feed = _make_orig_btn(ID_PET_FEED, Vector2(19.0, 201.0), Vector2(62.0, 22.0), "Cho ăn")
+	_pet_panel.add_child(_pet_btn_feed)
+
+	_pet_btn_unseal = _make_orig_btn(ID_PET_UNSEAL, Vector2(19.0, 225.0), Vector2(62.0, 22.0), "Mở ấn")
+	_pet_panel.add_child(_pet_btn_unseal)
+
+	_pet_btn_limitless = _make_orig_btn(ID_PET_LIMITLESS, Vector2(87.0, 201.0), Vector2(68.0, 22.0), "Vĩnh viễn")
+	_pet_panel.add_child(_pet_btn_limitless)
+
+	_pet_name_edit = CACtrlEdit.new(ID_PET_NAME_EDIT, 20, false)
+	_pet_name_edit.no_fallback_draw = true
+	_pet_name_edit.set_orig_rect(19.0, 57.0, 138.0, 17.0)
+	_pet_name_edit.apply_orig_style(true, 11)
+	_pet_name_edit.editable = false
+	_pet_panel.add_child(_pet_name_edit)
+
+	_pet_limitless_lbl = CACtrlLabel.new(ID_PET_LIMITLESS_LBL, "")
+	_pet_limitless_lbl.set_orig_rect(24.0, 206.0, 124.0, 30.0)
+	_pet_limitless_lbl.apply_outline_style(10, COL_PET_LIMIT, COL_PET_LIMIT_OUT)
+	_pet_limitless_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pet_panel.add_child(_pet_limitless_lbl)
+
+	# Right window: CMyPageWnd (ca_part2.c: sub_95B832)
+	_mypage_panel = CAUIPanel.new(9950, Vector2.ZERO, _mypage_size)
+	_mypage_panel.draw_fallback_frame = false
+	add_child(_mypage_panel)
+
+	# Draw layer for CMyPageWnd sub-tab backdrops, EXP bar, tab bar caps (sub_955B8F / sub_955DBD / sub_81430D)
+	_mypage_bg_draw = Control.new()
+	_mypage_bg_draw.position = Vector2.ZERO
+	_mypage_bg_draw.size = _mypage_size
+	_mypage_bg_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mypage_bg_draw.draw.connect(_draw_mypage_overlays)
+	_mypage_panel.add_child(_mypage_bg_draw)
+
+	# Main tabs (sub_95A8EB: 4700=MyInfo, 4701=MyItem, 4702=MyGuild)
+	_main_tab_btns.clear()
+	var main_titles: Array[String] = ["Cá nhân", "Vật phẩm", "Bang hội"]
+	for i: int in range(3):
+		var tb := _make_orig_btn(ID_TAB_MAIN_BASE + i, Vector2(310.0 + float(i) * 84.0, 27.0), Vector2(84.0, 49.0), main_titles[i])
+		tb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+		_mypage_panel.add_child(tb)
+		_main_tab_btns.append(tb)
+
+	# Avatar preview (sub_95899F: center anchor (73, 155), kept 98x118 for test_ui_framework.gd)
+	_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
+	_avatar_view.position = Vector2(24.0, 120.0)
+	_avatar_view.size = Vector2(98.0, 118.0)
+	_mypage_panel.add_child(_avatar_view)
+
+	# Fixed left controls (sub_95AF99, ca_part2.c:231950-232058)
+	_btn_close = _make_orig_btn(ID_BTN_CLOSE, Vector2(54.0, 490.0), Vector2(118.0, 28.0), "Đóng")
+	_mypage_panel.add_child(_btn_close)
+
+	_btn_sel_char = _make_orig_btn(ID_BTN_SELECT_CHAR, Vector2(21.0, 73.0), Vector2(204.0, 38.0), "Chọn nhân vật")
+	_mypage_panel.add_child(_btn_sel_char)
+
+	_left_chk_1 = CACtrlToggle.new(ID_CHK_LEFT_1, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	_left_chk_1.no_fallback_draw = true
+	_left_chk_1.set_orig_pos(112.0, 390.0)
+	_mypage_panel.add_child(_left_chk_1)
+
+	_left_chk_2 = CACtrlToggle.new(ID_CHK_LEFT_2, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	_left_chk_2.no_fallback_draw = true
+	_left_chk_2.set_orig_pos(157.0, 390.0)
+	_mypage_panel.add_child(_left_chk_2)
+
+	_btn_buy_inven = _make_orig_btn(ID_BTN_BUY_INVEN, Vector2(504.0, 486.0), Vector2(78.0, 26.0), "Mua túi")
+	_mypage_panel.add_child(_btn_buy_inven)
+
+	_btn_search_inven = _make_orig_btn(ID_BTN_SEARCH_INVEN, Vector2(242.0, 43.0), Vector2(64.0, 24.0), "Tìm")
+	_mypage_panel.add_child(_btn_search_inven)
+
+	_btn_nexon_id = _make_orig_btn(ID_BTN_NEXON_ID, Vector2(29.0, 437.0), Vector2(168.0, 24.0), "ID")
+	_mypage_panel.add_child(_btn_nexon_id)
+
+	_btn_guild_act = _make_orig_btn(ID_BTN_GUILD_ACTION, Vector2(460.0, 81.0), Vector2(102.0, 24.0), "Bang hội")
+	_mypage_panel.add_child(_btn_guild_act)
+
+	# Left edit controls (sub_959F13, ca_part2.c:231240-231257)
+	_left_edit_1 = CACtrlEdit.new(ID_EDIT_LEFT_1, 12, false)
+	_left_edit_1.no_fallback_draw = true
+	_left_edit_1.set_orig_rect(119.0, 340.0, 90.0, 14.0)
+	_left_edit_1.apply_orig_style(true, 10)
+	_left_edit_1.editable = false
+	_mypage_panel.add_child(_left_edit_1)
+
+	_left_edit_2 = CACtrlEdit.new(ID_EDIT_LEFT_2, 10, false)
+	_left_edit_2.no_fallback_draw = true
+	_left_edit_2.set_orig_rect(119.0, 366.0, 90.0, 14.0)
+	_left_edit_2.apply_orig_style(true, 10)
+	_left_edit_2.editable = false
+	_mypage_panel.add_child(_left_edit_2)
+
+	# Left labels (sub_9563CE, ca_part2.c:228371-228387)
+	var left_ys: Array[float] = [340.0, 366.0, 392.0, 418.0]
+	var left_txts: Array[String] = ["Tên:", "Cấp:", "Hiển thị:", "Hạng:"]
+	_left_lbls.clear()
+	for i: int in range(left_ys.size()):
+		var ll := CACtrlLabel.new(4520 + i, left_txts[i])
+		ll.set_orig_rect(25.0, left_ys[i], 88.0, 16.0)
+		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ll.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+		_mypage_panel.add_child(ll)
+		_left_lbls.append(ll)
+
+	_left_id_val = CACtrlLabel.new(4530, "")
+	_left_id_val.set_orig_rect(115.0, 418.0, 96.0, 16.0)
+	_left_id_val.apply_outline_style(10, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+	_mypage_panel.add_child(_left_id_val)
+
+	# Build Sub-Tab 3 (Profile & Record: sub_817366 / sub_8152AB / sub_813A85 / sub_813E36)
+	_build_profile_pane()
+	# Build generic C-aligned info pane for Sub-Tabs 4..8 and Guild (14..17)
+	_build_simple_info_pane()
+	# Build Tab 1 (MyItem) pane with shared inventory grid (sub_88E9F7)
+	_build_item_pane()
+	# Build Character Selector overlay (sub_95863D / sub_957855) — on top of left column
+	_build_char_selector_layer()
+
+	_sync_dialog_positions()
+
+
+func _build_profile_pane() -> void:
+	_pane_profile = Control.new()
+	_pane_profile.position = Vector2.ZERO
+	_pane_profile.size = _mypage_size
+	_pane_profile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mypage_panel.add_child(_pane_profile)
+
+	# 8013: (269, 130, 274, 29)
+	_profile_edit_title = CACtrlEdit.new(ID_EDIT_PROFILE_TITLE, 48, false)
+	_profile_edit_title.no_fallback_draw = true
+	_profile_edit_title.set_orig_rect(269.0, 130.0, 274.0, 29.0)
+	_profile_edit_title.apply_orig_style(true, 12)
+	_profile_edit_title.text_submitted.connect(func(_t: String) -> void: _save_intro())
+	_pane_profile.add_child(_profile_edit_title)
+
+	# 8012: (348, 179, 200, 40), max 90 chars (ca_part1.c:863170-863176)
+	_profile_edit_intro = CACtrlMultiEdit.new(ID_EDIT_PROFILE_INTRO, 90)
+	_profile_edit_intro.set_orig_rect(348.0, 179.0, 200.0, 40.0)
+	_profile_edit_intro.apply_orig_style(true, 11)
+	_profile_edit_intro.submit_requested.connect(func(_t: String) -> void: _save_intro())
+	_profile_edit_intro.focus_exited.connect(_save_intro)
+	_pane_profile.add_child(_profile_edit_intro)
+
+	# 8001: Show My Profile checkbox @ (412, 232) + label @ (434, 233)
+	_profile_chk_show = CACtrlToggle.new(ID_CHK_SHOW_PROFILE, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", true)
+	_profile_chk_show.no_fallback_draw = true
+	_profile_chk_show.set_orig_pos(412.0, 232.0)
+	_pane_profile.add_child(_profile_chk_show)
+
+	_profile_lbl_show = CACtrlLabel.new(8020, "Hiển thị hồ sơ")
+	_profile_lbl_show.set_orig_rect(434.0, 233.0, 120.0, 16.0)
+	_profile_lbl_show.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+	_pane_profile.add_child(_profile_lbl_show)
+
+	# 8008 / 8009: Ladder / Winning buttons @ (247, 349), (297, 349), h=14 (ca_part1.c:863385-863440)
+	_profile_btn_ladder = _make_orig_btn(ID_BTN_TAB_LADDER, Vector2(247.0, 349.0), Vector2(46.0, 14.0), "Ladder")
+	_profile_btn_ladder.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+	_pane_profile.add_child(_profile_btn_ladder)
+
+	_profile_btn_winning = _make_orig_btn(ID_BTN_TAB_WINNING, Vector2(297.0, 349.0), Vector2(52.0, 14.0), "Winning")
+	_profile_btn_winning.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+	_pane_profile.add_child(_profile_btn_winning)
+
+	# 8010 / 8011: Show rank buttons @ (324, 452) and (477, 452) (ca_part1.c:863189-863219)
+	_profile_btn_mon_rank = _make_orig_btn(ID_BTN_MON_RANK, Vector2(324.0, 452.0), Vector2(68.0, 22.0), "Hạng quái")
+	_pane_profile.add_child(_profile_btn_mon_rank)
+
+	_profile_btn_bat_rank = _make_orig_btn(ID_BTN_BATTLE_RANK, Vector2(477.0, 452.0), Vector2(68.0, 22.0), "Hạng đấu")
+	_pane_profile.add_child(_profile_btn_bat_rank)
+
+	# 8000: Change Password button @ (314, 487), aMyinfoMpBtchan / aChangePassword (ca_part1.c:863139-863148)
+	_profile_btn_chg_pwd = _make_orig_btn(ID_BTN_CHANGE_PWD, Vector2(314.0, 487.0), Vector2(96.0, 24.0), "Đổi mật khẩu")
+	_pane_profile.add_child(_profile_btn_chg_pwd)
+
+	# Field labels (sub_813A85, ca_part1.c:862097-862159)
+	var fdefs: Array[Dictionary] = [
+		{"x": 255.0, "y": 177.0, "w": 84.0, "t": "Giới thiệu"},
+		{"x": 255.0, "y": 283.0, "w": 84.0, "t": "Thành tích"},
+		{"x": 255.0, "y": 307.0, "w": 84.0, "t": "Cấp bậc"},
+		{"x": 255.0, "y": 331.0, "w": 84.0, "t": "Kinh nghiệm"},
+		{"x": 255.0, "y": 370.0, "w": 84.0, "t": "Điểm"},
+		{"x": 255.0, "y": 394.0, "w": 84.0, "t": "Bang hội"},
+		{"x": 255.0, "y": 418.0, "w": 84.0, "t": "Cặp đôi"},
+		{"x": 405.0, "y": 370.0, "w": 84.0, "t": "Lucci"},
+		{"x": 405.0, "y": 394.0, "w": 84.0, "t": "Cash"},
+	]
+	_profile_field_lbls.clear()
+	for i: int in range(fdefs.size()):
+		var d: Dictionary = fdefs[i]
+		var fl := CACtrlLabel.new(8100 + i, str(d["t"]))
+		fl.set_orig_rect(float(d["x"]), float(d["y"]), float(d["w"]), 16.0)
+		fl.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+		_pane_profile.add_child(fl)
+		_profile_field_lbls.append(fl)
+
+	# Value labels (sub_813E36, ca_part1.c:862224-862291)
+	var vpos: Array[Vector2] = [
+		Vector2(351.0, 283.0), # Win/Draw/Lose
+		Vector2(351.0, 308.0), # Level
+		Vector2(351.0, 333.0), # EXP
+		Vector2(352.0, 370.0), # Ladder/Winning
+		Vector2(352.0, 394.0), # Guild
+		Vector2(352.0, 418.0), # Couple
+		Vector2(505.0, 370.0), # Lucci
+		Vector2(500.0, 394.0), # Cash
+	]
+	_profile_value_lbls.clear()
+	for i: int in range(vpos.size()):
+		var vl := CACtrlLabel.new(8200 + i, "")
+		vl.set_orig_rect(vpos[i].x, vpos[i].y, 150.0, 16.0)
+		vl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+		_pane_profile.add_child(vl)
+		_profile_value_lbls.append(vl)
+
+
+func _build_simple_info_pane() -> void:
+	_pane_simple_info = Control.new()
+	_pane_simple_info.position = Vector2.ZERO
+	_pane_simple_info.size = _mypage_size
+	_pane_simple_info.visible = false
+	_pane_simple_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mypage_panel.add_child(_pane_simple_info)
+
+	_simple_info_lbl = CACtrlLabel.new(8300, "")
+	_simple_info_lbl.set_orig_rect(256.0, 130.0, 300.0, 320.0)
+	_simple_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_simple_info_lbl.apply_outline_style(11, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_pane_simple_info.add_child(_simple_info_lbl)
+
+
+func _build_item_pane() -> void:
+	_pane_item = Control.new()
+	_pane_item.position = Vector2.ZERO
+	_pane_item.size = _mypage_size
+	_pane_item.visible = false
+	_pane_item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mypage_panel.add_child(_pane_item)
+
+	# Kept 98x118 CAGameSlotView for live equipment preview & test_ui_framework.gd
+	_equip_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
+	_equip_avatar_view.position = Vector2(246.0, 128.0)
+	_equip_avatar_view.size = Vector2(98.0, 118.0)
+	_pane_item.add_child(_equip_avatar_view)
+
+	# 4 category sub-buttons (sub_8116E1: IDs 5100..5103)
+	var cat_titles: Array[String] = ["Tất cả", "Đồ", "Trang trí", "Tiêu hao"]
+	_item_cat_btns.clear()
+	for i: int in range(4):
+		var cb := _make_orig_btn(ID_BTN_ITEM_CAT_BASE + i, Vector2(360.0 + float(i) * 52.0, 118.0), Vector2(50.0, 20.0), cat_titles[i])
+		cb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+		_pane_item.add_child(cb)
+		_item_cat_btns.append(cb)
+
+	# Selected item info label inside right upper pane
+	_item_info_lbl = CACtrlLabel.new(5120, "")
+	_item_info_lbl.set_orig_rect(356.0, 148.0, 210.0, 100.0)
+	_item_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_item_info_lbl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_pane_item.add_child(_item_info_lbl)
+
+	# 4800: Ladder show checkbox @ (499, 326) (sub_82786A, ca_part1.c:876567-876569)
+	_chk_ladder_show = CACtrlToggle.new(ID_CHK_LADDER_SHOW, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	_chk_ladder_show.no_fallback_draw = true
+	_chk_ladder_show.set_orig_pos(499.0, 326.0)
+	_pane_item.add_child(_chk_ladder_show)
+
+	# Shared inventory grid (sub_88E9F7 @ (259, 367))
+	_inv_slot_nodes.clear()
+	for r: int in range(INV_GRID_ROWS):
+		for c: int in range(INV_GRID_COLS):
+			var idx: int = r * INV_GRID_COLS + c
+			var slot := CACtrlSlotLayout.new(idx, INV_CELL_SIZE)
+			slot.position = INV_GRID_ORIGIN + Vector2(float(c) * (INV_CELL_SIZE.x + 1.0), float(r) * (INV_CELL_SIZE.y + 1.0))
+			slot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
+				_on_inv_slot_clicked(s_idx)
+			)
+			slot.slot_double_clicked.connect(func(s_idx: int, _iid: int) -> void:
+				_on_inv_slot_clicked(s_idx)
+				_toggle_equip_selected()
+			)
+			_pane_item.add_child(slot)
+			_inv_slot_nodes.append(slot)
+
+
+func _build_char_selector_layer() -> void:
+	_char_sel_layer = Control.new()
+	_char_sel_layer.position = Vector2.ZERO
+	_char_sel_layer.size = _mypage_size
+	_char_sel_layer.visible = false
+	_char_sel_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_char_sel_layer.draw.connect(_draw_char_selector_bg)
+	_mypage_panel.add_child(_char_sel_layer)
+
+	_char_slot_btns.clear()
+	for i: int in range(CHAR_SLOT_POS.size()):
+		var sb := _make_orig_btn(ID_CHAR_SLOT_BASE + i, CHAR_SLOT_POS[i], Vector2(88.0, 62.0), CAOrigUI.get_char_vn_name(i))
+		sb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+		_char_sel_layer.add_child(sb)
+		_char_slot_btns.append(sb)
+
+
+func _make_orig_btn(cid: int, pos: Vector2, sz: Vector2, caption: String) -> CACtrlButton:
+	var b := CACtrlButton.new(cid, pos)
+	b.no_fallback_draw = true
+	b.fixed_hitbox_size = sz
+	b.bind_sprite(null, [], pos, caption, sz, "blue", false)
+	b.command_triggered.connect(_on_command)
+	return b
+
+
+func _sync_dialog_positions() -> void:
+	# Exact CMyPageDialog::OnInit layout (ca_part1.c:861282-861289)
+	var total_w: float = _pet_size.x + _mypage_size.x
+	var base_x: float = (800.0 - total_w) * 0.5
+	var base_y: float = (600.0 - _mypage_size.y) * 0.5
+	if _mypage_panel != null:
+		_mypage_panel.position = Vector2(base_x + _pet_size.x - 4.0, base_y)
+		_mypage_panel.size = _mypage_size
+	if _pet_panel != null:
+		_pet_panel.position = Vector2(base_x, base_y + _mypage_size.y - _pet_size.y)
+		_pet_panel.size = _pet_size
+	if _mypage_bg_draw != null:
+		_mypage_bg_draw.size = _mypage_size
+		_mypage_bg_draw.queue_redraw()
+
+
+func _has_guild() -> bool:
+	return ctx != null and not ctx.active_guild_name.is_empty()
+
+
+func _rebuild_main_tabs_layout() -> void:
+	# Exact sub_95A8EB math: tab_count = 3 if has_guild else 2; x = 562 - 84 * tab_count; y = 27
+	var tab_count: int = 3 if _has_guild() else 2
+	var start_x: float = 562.0 - 84.0 * float(tab_count)
+	for i: int in range(_main_tab_btns.size()):
+		var b: CACtrlButton = _main_tab_btns[i]
+		b.visible = (i < tab_count)
+		b.set_orig_pos(start_x + float(i) * 84.0, 27.0)
+		b.set_selected(i == active_main_tab)
+
+
+func _rebuild_subtab_buttons() -> void:
+	for b: CACtrlButton in _subtab_btns:
+		b.queue_free()
+	_subtab_btns.clear()
+
+	var defs: Array[Dictionary] = []
+	var origin: Vector2 = Vector2(243.0, 82.0)
+	if active_main_tab == 0:
+		defs = MYINFO_SUBTAB_DEFS
+		origin = Vector2(243.0, 82.0)
+	elif active_main_tab == 1:
+		defs = MYITEM_SUBTAB_DEFS
+		origin = Vector2(243.0, 82.0)
+	else:
+		defs = MYGUILD_SUBTAB_DEFS
+		origin = Vector2(243.0, 82.0)
+
+	var cur_x: float = origin.x
+	for d: Dictionary in defs:
+		var sid: int = int(d["id"])
+		var label_str: String = str(d["label"])
+		var w: float = maxf(46.0, float(label_str.length()) * 7.0 + 16.0)
+		var b := _make_orig_btn(ID_SUBTAB_BASE + (sid - 3), Vector2(cur_x, origin.y), Vector2(w, 20.0), label_str)
+		b.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+		b.set_selected(sid == active_sub_tab)
+		_mypage_panel.add_child(b)
+		_subtab_btns.append(b)
+		cur_x += w + 4.0
 
 
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	icon_renderer = CAIconRenderer.new(img_lib, null)
-	_has_orig_bg = false
 	if img_lib != null:
-		var bg: CAImageResource = img_lib.load_sprite_candidates([
-			"MyInfo/MP_BackProfile",
-			"MyInfo/Dlg_MI-Dialog",
-			"RPGMyInfo/RPG_MP_Stage",
-			"Couple/CC_BackMyinfoCouple",
-		])
-		if bg != null and bg.is_valid():
-			set_bg_image(bg)
-			_has_orig_bg = true
-		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
-			CMD_SAVE_MEMO: "common_ok",
-			CMD_GO_EQUIP: "inven_equip",
-			CMD_EQUIP: "inven_equip",
-			CMD_UNEQUIP: "inven_unequip",
-			CMD_LOCK_TOGGLE: "inven_lock",
-			CMD_UNEQUIP_ALL: "shop_reset",
-			CMD_AUTO_MATCH: "lobby_quick",
-			CMD_CLOSE: "common_close",
-		})
-		if _grade_badge_img != null:
-			_grade_badge_img.bind_sprite(img_lib, ["MyInfo/MP_BackInfoRecord", "MyInfo/MP_BackProfile"], Vector2.ZERO, false, Vector2(36.0, 36.0), false)
-		if _couple_badge_img != null:
-			_couple_badge_img.bind_sprite(img_lib, ["Couple/CC_CoupleRing", "MyInfo/MP_Back_MyinfoGuild"], Vector2.ZERO, false, Vector2(32.0, 32.0), false)
-		if _notice_img != null:
-			_notice_img.bind_sprite(img_lib, ["MyInfo/Event_Back", "NoticeImg/Notice2PW"], Vector2.ZERO, false, Vector2(64.0, 48.0), false)
-	if _frame != null:
-		if _has_orig_bg:
-			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		# Main backgrounds (ca_part2.c:232228, 233929)
+		var mp_bg: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_Stage"])
+		if mp_bg != null and mp_bg.is_valid():
+			_mypage_panel.set_bg_image(mp_bg)
+			_mypage_size = mp_bg.get_frame_size(0) + Vector2(2.0, 2.0)
 		else:
-			CAOrigUI.style_dialog_panel(_frame)
-	if _body != null:
-		if _has_orig_bg:
-			_body.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.95, 0.98, 1.0, 0.80), Color(0.56, 0.78, 0.96, 0.90), 8, 1, 8, 8, 0))
+			_mypage_size = FALLBACK_MYPAGE_SIZE
+
+		var pet_bg: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_Stage_Pet"])
+		if pet_bg != null and pet_bg.is_valid():
+			_pet_panel.set_bg_image(pet_bg)
+			_pet_size = pet_bg.get_frame_size(0) + Vector2(2.0, 2.0)
 		else:
-			CAOrigUI.style_inner_panel(_body)
+			_pet_size = FALLBACK_PET_SIZE
+
+		# Fixed CMyPageWnd buttons (ca_part2.c: sub_95AF99)
+		_btn_close.bind_sprite(img_lib, ["MyInfo/MP_BtExit"], Vector2(54.0, 490.0))
+		_btn_sel_char.bind_sprite(img_lib, ["MyInfo/MP_BtSelChar"], Vector2(21.0, 73.0))
+		_btn_buy_inven.bind_sprite(img_lib, ["MyInfo/MP_BtBuyBag"], Vector2(504.0, 486.0))
+		_btn_search_inven.bind_sprite(img_lib, ["MyInfo/MP_BtSearch"], Vector2(242.0, 43.0))
+		_btn_nexon_id.bind_sprite(img_lib, ["MyInfo/MP_BtNexonId"], Vector2(29.0, 437.0))
+		_left_chk_1.bind_sprite(img_lib, ["Etc/BtCheckBox"])
+		_left_chk_2.bind_sprite(img_lib, ["Etc/BtCheckBox"])
+		_profile_chk_show.bind_sprite(img_lib, ["Etc/BtCheckBox"])
+		_chk_ladder_show.bind_sprite(img_lib, ["MyInfo/MP_BtLadderShow", "Etc/BtCheckBox"])
+		_profile_btn_chg_pwd.bind_sprite(img_lib, ["MyInfo/MP_BtChangePwd"], Vector2(314.0, 487.0))
+		_profile_btn_mon_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(324.0, 452.0))
+		_profile_btn_bat_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(477.0, 452.0))
+
+		# CPetWnd buttons (ca_part2.c: sub_95E257)
+		_pet_btn_upgrade.bind_sprite(img_lib, ["MyInfo/MP_Pet_Bt_Upgrade"], Vector2(108.0, 14.0))
+		_pet_btn_feed.bind_sprite(img_lib, ["MyInfo/MP_Pet_feed", "MyInfo/MP_Pet_Feed_Short"], Vector2(19.0, 201.0))
+		_pet_btn_unseal.bind_sprite(img_lib, ["MyInfo/MP_Pet_Unseal", "MyInfo/MP_Pet_Lock"], Vector2(19.0, 225.0))
+		_pet_btn_limitless.bind_sprite(img_lib, ["MyInfo/MP_Pet_Limitless"], Vector2(87.0, 201.0))
+
+		# Main tab sprites (ca_part2.c: sub_95A8EB)
+		_main_tab_btns[0].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyInfo"], _main_tab_btns[0].orig_pos)
+		_main_tab_btns[1].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos)
+		_main_tab_btns[2].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyGuild"], _main_tab_btns[2].orig_pos)
+
+		# Shared sub-panel sprites
+		_spr_tabbar_info = img_lib.load_sprite_candidates(["MyInfo/MP_BarMyInfo_Top", "MyInfo/MP_TabBar"])
+		_spr_tabbar_item = img_lib.load_sprite_candidates(["MyInfo/MP_BarMyItem", "MyInfo/MP_TabBar_Item"])
+		_spr_exp_bar = img_lib.load_sprite_candidates(["Etc/ExpImg"])
+		_spr_char_sel_bg = img_lib.load_sprite_candidates(["MyInfo/MP_BarSelChar"])
+		_spr_char_memo_bg = img_lib.load_sprite_candidates(["MyInfo/Cha_Memo"])
+		_spr_char_sel_zero = img_lib.load_sprite_candidates(["MyInfo/SelZero"])
+		_spr_sub_back_profile = img_lib.load_sprite_candidates(["MyInfo/MP_BackProfile"])
+		_spr_sub_back_record = img_lib.load_sprite_candidates(["MyInfo/MP_BackInfoRecord"])
+		_spr_sub_back_couple = img_lib.load_sprite_candidates(["Couple/CC_BackMyinfoCouple"])
+		_spr_sub_back_guild = img_lib.load_sprite_candidates(["MyInfo/MP_Back_MyinfoGuild"])
+		_spr_sub_back_ladder = img_lib.load_sprite_candidates(["MyInfo/MP_BackLadder"])
+		_spr_sub_back_win = img_lib.load_sprite_candidates(["MyInfo/MP_BackWin"])
+		_spr_sub_back_title = img_lib.load_sprite_candidates(["MyInfo/MP_Back_MyTitle"])
+		_spr_sub_back_item = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Item"])
+		_spr_sub_back_chara = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Chara"])
+		_spr_sub_back_emote = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Emote"])
+		_spr_sub_back_present = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Present"])
+		_spr_sub_back_slot = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Slot"])
+		_spr_item_back = img_lib.load_sprite_candidates(["MyInfo/MP_ItemBack"])
+
+	_sync_dialog_positions()
 	_refresh_all()
 
 
 func open_profile(tab_idx: int = 0) -> void:
 	if ctx != null:
 		ctx.ensure_shop_catalog_loaded()
+	active_main_tab = clampi(tab_idx, 0, 2 if _has_guild() else 1)
+	if active_main_tab == 0:
+		active_sub_tab = 3
+	elif active_main_tab == 1:
+		active_sub_tab = 10
+	else:
+		active_sub_tab = 14
+	char_selector_open = false
+	_sync_char_selector_ui()
 	_refresh_all()
-	if _tabs != null:
-		_tabs.select_tab(tab_idx, false)
 	visible = true
 	if ctx != null:
 		ctx.emit_ui_sound("Bt_c_Pop")
-	move_spring_to(Vector2(56.0, 38.0), Vector2(56.0, 20.0))
 
 
-func show_system_notice(message: String, loading_pct: float = 100.0) -> void:
-	if _notice_lbl != null:
-		_notice_lbl.text = message
-	if _loading_bar != null:
-		_loading_bar.set_bar_value(clampf(loading_pct, 0.0, 100.0), false)
-	open_profile(3)
+func show_system_notice(_message: String, _loading_pct: float = 100.0) -> void:
+	# CMyPageWnd has no invented System Notice tab; keep API compatible cleanly.
+	open_profile(0)
 
 
 func close_dialog() -> void:
@@ -179,87 +690,122 @@ func close_dialog() -> void:
 	dialog_closed.emit()
 
 
-static func _compute_grade_label(level: int) -> String:
-	if level >= 50:
-		return "Huyền Thoại (Lv.%d)" % level
-	if level >= 35:
-		return "Kim Cương (Lv.%d)" % level
-	if level >= 20:
-		return "Bạch Kim (Lv.%d)" % level
-	if level >= 10:
-		return "Vàng (Lv.%d)" % level
-	if level >= 5:
-		return "Bạc (Lv.%d)" % level
-	return "Tân Binh Đồng (Lv.%d)" % maxi(1, level)
+func _select_main_tab(tab_idx: int) -> void:
+	if tab_idx == 2 and not _has_guild():
+		return
+	active_main_tab = tab_idx
+	if tab_idx == 0:
+		active_sub_tab = 3
+	elif tab_idx == 1:
+		active_sub_tab = 10
+	else:
+		active_sub_tab = 14
+	_refresh_all()
 
 
-static func _get_slot_label(slot_id: int) -> String:
-	if SLOT_LABELS.has(slot_id):
-		return str(SLOT_LABELS[slot_id])
-	if slot_id < 0:
-		return "Tiêu hao"
-	return "Ô #%d" % slot_id
+func _select_sub_tab(sub_id: int) -> void:
+	active_sub_tab = sub_id
+	if sub_id >= 3 and sub_id <= 8:
+		active_main_tab = 0
+	elif sub_id >= 9 and sub_id <= 13:
+		active_main_tab = 1
+	elif sub_id >= 14 and sub_id <= 17:
+		active_main_tab = 2
+	_refresh_all()
 
 
-func _resolve_title_label(title_id: int) -> String:
-	if title_id <= 0:
-		return "Chưa đeo danh hiệu"
-	match title_id:
-		1:
-			return "[Tân Binh Làng Khò Khò]"
-		2:
-			return "[Bậc Thầy Bóng Nước]"
-		3:
-			return "[Anh Hùng CA Hero]"
-		_:
-			return "Danh hiệu #%d" % title_id
+func _toggle_char_selector() -> void:
+	char_selector_open = not char_selector_open
+	_sync_char_selector_ui()
+
+
+func _sync_char_selector_ui() -> void:
+	if _char_sel_layer != null:
+		_char_sel_layer.visible = char_selector_open
+		_char_sel_layer.queue_redraw()
+	if _btn_sel_char != null:
+		var y_pos: float = 445.0 if char_selector_open else 73.0
+		_btn_sel_char.set_orig_pos(21.0, y_pos)
+		if img_lib != null:
+			var spr_name: String = "MyInfo/MP_BtSelChar_Close" if char_selector_open else "MyInfo/MP_BtSelChar"
+			_btn_sel_char.bind_sprite(img_lib, [spr_name, "MyInfo/MP_BtSelChar"], Vector2(21.0, y_pos))
+	if _avatar_view != null:
+		_avatar_view.visible = not char_selector_open
+	for ll: CACtrlLabel in _left_lbls:
+		ll.visible = not char_selector_open
+	if _left_id_val != null:
+		_left_id_val.visible = not char_selector_open
+	if _left_edit_1 != null:
+		_left_edit_1.visible = not char_selector_open
+	if _left_edit_2 != null:
+		_left_edit_2.visible = not char_selector_open
+	if _left_chk_1 != null:
+		_left_chk_1.visible = not char_selector_open
+	if _left_chk_2 != null:
+		_left_chk_2.visible = not char_selector_open
+	if _btn_nexon_id != null:
+		_btn_nexon_id.visible = not char_selector_open
 
 
 func _refresh_all() -> void:
-	_refresh_profile()
-	_refresh_equip_tab()
+	_rebuild_main_tabs_layout()
+	_rebuild_subtab_buttons()
+	_refresh_left_column()
+	_refresh_active_pane()
+	if _mypage_bg_draw != null:
+		_mypage_bg_draw.queue_redraw()
 
 
-func _refresh_profile() -> void:
+func _refresh_left_column() -> void:
 	var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player1"
-	var acc_id: String = ctx.active_account_id if ctx != null and not ctx.active_account_id.is_empty() else "local_guest"
-	var role: String = ctx.active_account_role if ctx != null and not ctx.active_account_role.is_empty() else "PLAYER"
-	var gname: String = ctx.active_guild_name if ctx != null and not ctx.active_guild_name.is_empty() else "Chưa gia nhập Bang"
-	var lucci: int = ctx.item_inventory.lucci_balance if ctx != null and ctx.item_inventory != null else 5000
-	var cash: int = ctx.item_inventory.cash_balance if ctx != null and ctx.item_inventory != null else 0
 	var char_id: int = ctx.selected_character_id if ctx != null else 0
 	var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
-	var p_lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
-
+	var lvl: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
 	if _avatar_view != null:
-		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, p_lv)
+		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
 	if _equip_avatar_view != null:
-		_equip_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, p_lv)
+		_equip_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
+	if _left_edit_1 != null:
+		_left_edit_1.text = pname
+	if _left_edit_2 != null:
+		_left_edit_2.text = "Lv.%d" % lvl
+	if _left_id_val != null:
+		_left_id_val.text = CAOrigUI.get_char_vn_name(char_id)
+	for i: int in range(_char_slot_btns.size()):
+		_char_slot_btns[i].set_selected(i == char_id)
 
-	# Character name + real BomberAttr base/max stats
-	var cname: String = CAOrigUI.get_char_vn_name(char_id)
-	var ccode: String = CharacterCatalog.get_char_code(char_id)
-	var cstats: Dictionary = MatchController._get_char_base_stats(char_id)
-	if _char_stats_lbl != null:
-		_char_stats_lbl.text = "%s (%s)\nBóng: %d/%d  •  Tia: %d/%d  •  Tốc: %d/%d" % [
-			cname,
-			ccode,
-			int(cstats.get("bombs_init", 1)),
-			int(cstats.get("bombs_max", 8)),
-			int(cstats.get("power_init", 1)),
-			int(cstats.get("power_max", 7)),
-			int(cstats.get("speed_init", 5)),
-			int(cstats.get("speed_max", 8)),
-		]
 
-	# ProfileMgr: Level, EXP, Wins/Losses/Draws, Title, Status Memo
+func _refresh_active_pane() -> void:
+	var is_profile: bool = (active_main_tab == 0 and active_sub_tab == 3)
+	var is_item: bool = (active_main_tab == 1)
+	var is_simple: bool = not is_profile and not is_item
+
+	if _pane_profile != null:
+		_pane_profile.visible = is_profile
+	if _pane_item != null:
+		_pane_item.visible = is_item
+	if _pane_simple_info != null:
+		_pane_simple_info.visible = is_simple
+	if _btn_buy_inven != null:
+		_btn_buy_inven.visible = is_item
+	if _btn_guild_act != null:
+		_btn_guild_act.visible = (active_main_tab == 2)
+
+	if is_profile:
+		_refresh_profile_pane()
+	elif is_item:
+		_refresh_item_pane()
+	else:
+		_refresh_simple_pane()
+
+
+func _refresh_profile_pane() -> void:
 	var lvl: int = 1
 	var cur_exp: int = 0
 	var req_exp: int = 200
 	var wins: int = 0
 	var losses: int = 0
 	var draws: int = 0
-	var title_id: int = -1
 	var memo: String = ""
 	if ctx != null and ctx.profile_mgr != null:
 		lvl = ctx.profile_mgr.level
@@ -268,201 +814,118 @@ func _refresh_profile() -> void:
 		wins = ctx.profile_mgr.wins
 		losses = ctx.profile_mgr.losses
 		draws = ctx.profile_mgr.draws
-		title_id = ctx.profile_mgr.equipped_title_id
 		memo = ctx.profile_mgr.status_message
 
-	if _memo_edit != null and _memo_edit.text != memo:
-		_memo_edit.text = memo
+	if _profile_edit_title != null and _profile_edit_title.text != (ctx.player_name if ctx != null else ""):
+		_profile_edit_title.text = ctx.player_name if ctx != null else ""
+	if _profile_edit_intro != null and _profile_edit_intro.text != memo:
+		_profile_edit_intro.text = memo
 
-	if _identity_lbl != null:
-		_identity_lbl.text = "%s  [%s • %s]\nCấp bậc: %s  |  EXP: %d / %d\nSố dư: %d Lucci  •  %d Cash" % [
-			pname,
-			acc_id,
-			role,
-			_compute_grade_label(lvl),
-			cur_exp,
-			req_exp,
-			lucci,
-			cash,
-		]
-
-	if _exp_bar != null:
-		var pct: float = clampf((float(cur_exp) / float(req_exp)) * 100.0, 0.0, 100.0)
-		_exp_bar.set_bar_value(pct, false)
-
-	# Combat & Ladder Stats
-	var total_m: int = wins + losses + draws
-	var win_rate: float = (float(wins) / float(total_m) * 100.0) if total_m > 0 else 0.0
-	var lad_rating: int = 1000
-	var lad_season: String = "Season 1"
-	var lad_record: String = "0T-0B"
-	if ctx != null and ctx.ladder_man != null:
-		if ctx.ladder_man.current_season != null:
-			lad_season = ctx.ladder_man.current_season.season_title
-		var linfo: LadderInfo = ctx.ladder_man.my_ladder_info
-		if linfo != null:
-			lad_rating = linfo.rating
-			lad_record = "%dT-%dB-%dH" % [linfo.wins, linfo.losses, linfo.draws]
-
-	if _combat_lbl != null:
-		_combat_lbl.text = "THÀNH TÍCH CHIẾN ĐẤU:\n• Tổng: %d trận  |  Thắng: %d  •  Thua: %d  •  Hòa: %d  (%.1f%%)\n• Đấu Hạng (%s): %d điểm (%s)" % [
-			total_m,
-			wins,
-			losses,
-			draws,
-			win_rate,
-			lad_season,
-			lad_rating,
-			lad_record,
-		]
-
-	# Social (Guild, Couple, Title, Privileges)
-	var couple_str: String = "Độc thân"
+	var gname: String = ctx.active_guild_name if (ctx != null and not ctx.active_guild_name.is_empty()) else "-"
+	var couple_str: String = "-"
 	if ctx != null and ctx.couple_mgr != null and ctx.couple_mgr.is_coupled():
-		var clv: int = CoupleHelper.compute_couple_level(ctx.couple_mgr.love_points)
-		var cbon: int = CoupleHelper.get_bonus_exp_percent(ctx.couple_mgr.love_points)
-		couple_str = "%s (%s • Lv.%d, +%d%% EXP)" % [ctx.couple_mgr.partner_name, ctx.couple_mgr.ring_name, clv, cbon]
+		couple_str = ctx.couple_mgr.partner_name
+	var lucci: int = ctx.item_inventory.lucci_balance if (ctx != null and ctx.item_inventory != null) else 0
+	var cash: int = ctx.item_inventory.cash_balance if (ctx != null and ctx.item_inventory != null) else 0
 
-	var priv_str: String = "Thường (x1.0 EXP / x1.0 Lucci)"
-	if ctx != null:
-		var ps: Dictionary = ctx.get_privilege_summary()
-		var tags: Array = ps.get("tags", []) as Array
-		var tag_txt: String = ", ".join(tags) if not tags.is_empty() else "Cơ bản"
-		priv_str = "%s (x%.1f EXP • x%.1f Lucci)" % [
-			tag_txt,
-			float(ps.get("exp_mult", 1.0)),
-			float(ps.get("lucci_mult", 1.0)),
-		]
-
-	if _social_lbl != null:
-		_social_lbl.text = "XÃ HỘI & ĐẶC QUYỀN:\n• Bang hội: %s  |  Danh hiệu: %s\n• Cặp đôi: %s\n• Đặc quyền: %s" % [
-			gname,
-			_resolve_title_label(title_id),
-			couple_str,
-			priv_str,
-		]
-
-	# Equipped Gear Summary
-	if _equipped_summary_lbl != null:
-		var lines: Array[String] = []
-		if ctx != null and ctx.item_inventory != null:
-			for sid: int in EQUIP_SLOT_ORDER:
-				var sn: int = int(ctx.item_inventory.equipped_sn_by_slot.get(sid, -1))
-				if sn >= 0:
-					var ui: UserItem = ctx.item_inventory.find_by_sn(sn)
-					if ui != null:
-						lines.append("%s: %s" % [_get_slot_label(sid), ui.item_name])
-		if lines.is_empty():
-			_equipped_summary_lbl.text = "ĐANG MẶC (0 món): Chưa trang bị vật phẩm nào — mở tab 'Trang Bị & Kho Đồ' để mặc đồ!"
+	var lad_str: String = "0"
+	if ctx != null and ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
+		var li: LadderInfo = ctx.ladder_man.my_ladder_info
+		if profile_record_mode == ID_BTN_TAB_WINNING:
+			lad_str = "%dT-%dB-%dH" % [li.wins, li.losses, li.draws]
 		else:
-			_equipped_summary_lbl.text = "ĐANG MẶC (%d món): %s" % [lines.size(), "  •  ".join(lines)]
+			lad_str = "%d" % li.rating
+
+	var vals: Array[String] = [
+		"%dT / %dH / %dB" % [wins, draws, losses],
+		"Lv.%d" % lvl,
+		"%d / %d" % [cur_exp, req_exp],
+		lad_str,
+		gname,
+		couple_str,
+		"%d" % lucci,
+		"%d" % cash,
+	]
+	for i: int in range(mini(_profile_value_lbls.size(), vals.size())):
+		_profile_value_lbls[i].text = vals[i]
+
+	if _profile_btn_ladder != null:
+		_profile_btn_ladder.set_selected(profile_record_mode == ID_BTN_TAB_LADDER)
+	if _profile_btn_winning != null:
+		_profile_btn_winning.set_selected(profile_record_mode == ID_BTN_TAB_WINNING)
 
 
-func _refresh_equip_tab() -> void:
+func _refresh_simple_pane() -> void:
+	if _simple_info_lbl == null:
+		return
+	match active_sub_tab:
+		4:
+			if ctx != null and ctx.couple_mgr != null and ctx.couple_mgr.is_coupled():
+				_simple_info_lbl.text = "%s\n%s" % [ctx.couple_mgr.partner_name, ctx.couple_mgr.ring_name]
+			else:
+				_simple_info_lbl.text = "Chưa có cặp đôi"
+		5, 14, 15, 16, 17:
+			_simple_info_lbl.text = ctx.active_guild_name if _has_guild() else "Chưa gia nhập Bang hội"
+		6:
+			if ctx != null and ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
+				var li: LadderInfo = ctx.ladder_man.my_ladder_info
+				_simple_info_lbl.text = "%d\n%dT-%dB-%dH" % [li.rating, li.wins, li.losses, li.draws]
+			else:
+				_simple_info_lbl.text = "0"
+		7:
+			if ctx != null and ctx.profile_mgr != null:
+				_simple_info_lbl.text = "%dT / %dH / %dB" % [ctx.profile_mgr.wins, ctx.profile_mgr.draws, ctx.profile_mgr.losses]
+			else:
+				_simple_info_lbl.text = ""
+		8:
+			var tid: int = ctx.profile_mgr.equipped_title_id if (ctx != null and ctx.profile_mgr != null) else -1
+			_simple_info_lbl.text = ("#%d" % tid) if tid > 0 else "Chưa đeo danh hiệu"
+		_:
+			_simple_info_lbl.text = ""
+
+
+func _refresh_item_pane() -> void:
 	visible_items.clear()
-	var kw: String = search_text.strip_edges().to_lower()
 	if ctx != null and ctx.item_inventory != null:
 		for ui: UserItem in ctx.item_inventory.items:
-			if active_category >= 0 and ui.category != active_category:
+			if active_sub_tab == 11 and ui.category != UserItem.CATEGORY_AVATAR:
 				continue
-			if not kw.is_empty() and not ui.item_name.to_lower().contains(kw):
+			if active_sub_tab == 12 and ui.equip_slot != CosmeticRegistry.SLOT_EMOTE:
 				continue
 			visible_items.append(ui)
-	# Keep selected_item valid if still present
-	if selected_item != null and (ctx == null or ctx.item_inventory == null or ctx.item_inventory.find_by_sn(selected_item.item_sn) == null):
-		selected_item = null
 
-	_render_equipped_slot_list()
-	_render_equip_grid()
-	_refresh_item_detail()
-
-
-func _render_equipped_slot_list() -> void:
-	if _equipped_list == null:
-		return
-	_equipped_list.clear()
-	_equipped_list_sns.clear()
-	if ctx == null or ctx.item_inventory == null:
-		return
-	for sid: int in EQUIP_SLOT_ORDER:
-		var sn: int = int(ctx.item_inventory.equipped_sn_by_slot.get(sid, -1))
-		if sn >= 0:
-			var ui: UserItem = ctx.item_inventory.find_by_sn(sn)
-			if ui != null:
-				_equipped_list.add_item("[%s] %s" % [_get_slot_label(sid), ui.item_name])
-				_equipped_list_sns.append(ui.item_sn)
-	if _equipped_list.item_count == 0:
-		_equipped_list.add_item("(Chưa trang bị món nào)")
-		_equipped_list_sns.append(-1)
-
-
-func _render_equip_grid() -> void:
-	if _equip_grid == null:
-		return
-	for ch: Node in _equip_grid.get_children():
-		ch.queue_free()
-
-	for i in range(visible_items.size()):
-		var ui: UserItem = visible_items[i]
-		var slot := CACtrlSlotLayout.new(i, Vector2(60.0, 60.0))
+	for i: int in range(_inv_slot_nodes.size()):
+		var slot: CACtrlSlotLayout = _inv_slot_nodes[i]
 		slot.icon_renderer = icon_renderer
-		var icon_path: String = ""
-		if ctx != null:
-			var si: ShopItem = ctx.get_shop_item_for_inventory_id(ui.item_id)
-			if si != null:
-				icon_path = si.icon_png_path
-		slot.set_slot_item(ui.item_id, ui.quantity, icon_path)
-		slot.locked = ui.locked
-		slot.equipped = ui.equipped
-		slot.selected = (selected_item != null and selected_item.item_sn == ui.item_sn)
-		slot.tooltip_text = "%s (%s)%s — Nhấp đúp để trang bị/tháo" % [
-			ui.item_name,
-			_get_slot_label(ui.equip_slot),
-			" [Đang mặc]" if ui.equipped else "",
-		]
-		slot.slot_clicked.connect(func(_idx: int, _iid: int) -> void:
-			selected_item = ui
-			_render_equip_grid()
-			_refresh_item_detail()
-		)
-		slot.slot_double_clicked.connect(func(_idx: int, _iid: int) -> void:
-			selected_item = ui
-			_toggle_equip_selected()
-		)
-		_equip_grid.add_child(slot)
+		if i < visible_items.size():
+			var ui: UserItem = visible_items[i]
+			var icon_path: String = ""
+			if ctx != null:
+				var si: ShopItem = ctx.get_shop_item_for_inventory_id(ui.item_id)
+				if si != null:
+					icon_path = si.icon_png_path
+			slot.set_slot_item(ui.item_id, ui.quantity, icon_path)
+			slot.locked = ui.locked
+			slot.equipped = ui.equipped
+			slot.selected = (selected_item != null and selected_item.item_sn == ui.item_sn)
+		else:
+			slot.clear_slot()
+			slot.selected = false
 
-	if visible_items.is_empty():
-		var empty := CACtrlLabel.new(9980, "Không có vật phẩm nào trong mục này.")
-		empty.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
-		_equip_grid.add_child(empty)
+	if _item_info_lbl != null:
+		if selected_item != null:
+			var eq_s: String = "Đang mặc" if selected_item.equipped else "Trong kho"
+			_item_info_lbl.text = "%s\nx%d • %s" % [selected_item.item_name, selected_item.quantity, eq_s]
+		else:
+			_item_info_lbl.text = ""
 
 
-func _refresh_item_detail() -> void:
-	if _item_detail_lbl == null:
-		return
-	if selected_item == null:
-		_item_detail_lbl.text = "Chọn 1 vật phẩm ở lưới bên phải (hoặc nhấp đúp) để Trang bị / Tháo ngay cho %s." % (
-			CAOrigUI.get_char_vn_name(ctx.selected_character_id) if ctx != null else "nhân vật"
-		)
-		return
-	var dur: String = "Vĩnh viễn" if selected_item.is_permanent() else ("%d ngày" % selected_item.remaining_days)
-	var eq_str: String = "ĐANG TRANG BỊ" if selected_item.equipped else "Trong kho"
-	var lk_str: String = "Đã khóa" if selected_item.locked else "Mở"
-	var compat_str: String = ""
-	if ctx != null and selected_item.equip_slot >= 0:
-		var compat: Dictionary = CosmeticRegistry.can_char_equip_item(selected_item.item_id, ctx.selected_character_id)
-		compat_str = "Tương thích" if bool(compat.get("ok", true)) else ("Không hợp dáng: %s" % str(compat.get("reason", "")))
+func _on_inv_slot_clicked(slot_idx: int) -> void:
+	if slot_idx >= 0 and slot_idx < visible_items.size():
+		selected_item = visible_items[slot_idx]
 	else:
-		compat_str = "Vật phẩm tiêu hao"
-	_item_detail_lbl.text = "%s (x%d) — %s\nTrạng thái: %s | Khóa: %s | Hạn: %s\n%s" % [
-		selected_item.item_name,
-		selected_item.quantity,
-		_get_slot_label(selected_item.equip_slot),
-		eq_str,
-		lk_str,
-		dur,
-		compat_str,
-	]
+		selected_item = null
+	_refresh_item_pane()
 
 
 func _toggle_equip_selected() -> void:
@@ -472,473 +935,125 @@ func _toggle_equip_selected() -> void:
 		ctx.item_inventory.unequip_slot(selected_item.equip_slot)
 		ctx.sync_privileges_from_inventory()
 		ctx.emit_ui_sound("Bt_c_Cancle")
-		_set_status("Đã tháo trang bị: %s" % selected_item.item_name)
 		item_equipped_changed.emit(selected_item.item_sn, false)
 	else:
 		var res: Dictionary = ctx.item_inventory.equip_by_sn_for_char(selected_item.item_sn, ctx.selected_character_id)
 		if bool(res.get("ok", false)):
 			ctx.sync_privileges_from_inventory()
-			if selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG:
-				ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(selected_item.item_id), ctx.selected_character_id, true)
-			else:
-				ctx.emit_ui_sound("Bt_c_Success")
-			_set_status("Đã trang bị thành công: %s" % selected_item.item_name)
+			ctx.emit_ui_sound("Bt_c_Success")
 			item_equipped_changed.emit(selected_item.item_sn, true)
 		else:
 			ctx.emit_ui_sound("Bt_c_Cancle")
-			var err_msg: String = str(res.get("error", res.get("reason", "Vật phẩm này không thể trang bị trực tiếp.")))
-			_set_status(err_msg)
 	_refresh_all()
 
 
-func _unequip_all_items() -> void:
-	if ctx == null or ctx.item_inventory == null:
-		return
-	var slots: Array = ctx.item_inventory.equipped_sn_by_slot.keys().duplicate()
-	if slots.is_empty():
-		_set_status("Hiện không có trang bị nào đang mặc.")
-		return
-	for sid_v in slots:
-		ctx.item_inventory.unequip_slot(int(sid_v))
-	ctx.sync_privileges_from_inventory()
-	ctx.emit_ui_sound("Bt_c_Cancle")
-	_set_status("Đã tháo toàn bộ %d món trang bị." % slots.size())
-	item_equipped_changed.emit(-1, false)
-	_refresh_all()
-
-
-func _build_ui() -> void:
-	_frame = PanelContainer.new()
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(_frame)
-	add_child(_frame)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
-	_frame.add_child(vb)
-
-	vb.add_child(CAOrigUI.make_dialog_header("THÔNG TIN CÁ NHÂN & TRANG BỊ (CMyPageWnd)", Callable(self, "close_dialog")))
-
-	_tabs = CACtrlTab.new(9955, Vector2.ZERO, Vector2(664.0, 28.0))
-	_tabs.default_tab_size = Vector2(160.0, 26.0)
-	vb.add_child(_tabs)
-
-	_body = PanelContainer.new()
-	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(_body)
-	vb.add_child(_body)
-
-	# ==========================================================================
-	# TAB 0: PERSONAL PROFILE (CMyPageWnd / MP_BackProfile / MP_BackInfoRecord)
-	# ==========================================================================
-	var p_prof := VBoxContainer.new()
-	p_prof.add_theme_constant_override("separation", 6)
-	_body.add_child(p_prof)
-
-	var prof_hb := HBoxContainer.new()
-	prof_hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	prof_hb.add_theme_constant_override("separation", 10)
-	p_prof.add_child(prof_hb)
-
-	# Left: Avatar preview + character base stats + editable memo
-	var left_col := VBoxContainer.new()
-	left_col.custom_minimum_size = Vector2(190.0, 0.0)
-	left_col.add_theme_constant_override("separation", 5)
-	prof_hb.add_child(left_col)
-
-	var av_card := PanelContainer.new()
-	av_card.custom_minimum_size = Vector2(186.0, 152.0)
-	CAOrigUI.style_inner_panel(av_card, Color(0.95, 0.99, 1.0, 0.88))
-	left_col.add_child(av_card)
-
-	var av_center := CenterContainer.new()
-	av_card.add_child(av_center)
-	_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
-	av_center.add_child(_avatar_view)
-
-	var cstat_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(cstat_card, Color(0.92, 0.97, 1.0, 0.88))
-	left_col.add_child(cstat_card)
-
-	_char_stats_lbl = CACtrlLabel.new(9981, "")
-	_char_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_char_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_char_stats_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
-	cstat_card.add_child(_char_stats_lbl)
-
-	var memo_lbl := CACtrlLabel.new(9982, "Giới thiệu bản thân:")
-	memo_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_SUB)
-	left_col.add_child(memo_lbl)
-
-	var memo_row := HBoxContainer.new()
-	memo_row.add_theme_constant_override("separation", 4)
-	left_col.add_child(memo_row)
-
-	_memo_edit = CACtrlEdit.new(9958, 48, false)
-	_memo_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_memo_edit.placeholder_text = "Nhập câu giới thiệu..."
-	_memo_edit.custom_minimum_size = Vector2(0.0, 26.0)
-	_memo_edit.apply_orig_style(false, 11)
-	_memo_edit.text_submitted.connect(func(_t: String) -> void: _save_memo())
-	memo_row.add_child(_memo_edit)
-
-	var btn_save_memo := CACtrlButton.new(CMD_SAVE_MEMO, Vector2.ZERO)
-	btn_save_memo.bind_sprite(null, [], Vector2.ZERO, "Lưu", Vector2(48.0, 26.0), "blue", false)
-	btn_save_memo.command_triggered.connect(_on_command)
-	memo_row.add_child(btn_save_memo)
-
-	var btn_go_eq := CACtrlButton.new(CMD_GO_EQUIP, Vector2.ZERO)
-	btn_go_eq.bind_sprite(null, [], Vector2.ZERO, "Trang bị đồ ngay ▸", Vector2(186.0, 28.0), "gold", false)
-	btn_go_eq.command_triggered.connect(_on_command)
-	left_col.add_child(btn_go_eq)
-
-	# Right: Identity + EXP Bar + Combat/Ladder + Social + Equipped Summary + Emotes
-	var right_col := VBoxContainer.new()
-	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_col.add_theme_constant_override("separation", 5)
-	prof_hb.add_child(right_col)
-
-	var id_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(id_card, Color(0.98, 0.96, 0.86, 0.90))
-	right_col.add_child(id_card)
-
-	var id_vb := VBoxContainer.new()
-	id_vb.add_theme_constant_override("separation", 4)
-	id_card.add_child(id_vb)
-
-	var id_top := HBoxContainer.new()
-	id_top.add_theme_constant_override("separation", 8)
-	id_vb.add_child(id_top)
-
-	_grade_badge_img = CACtrlImage.new(9983, Vector2.ZERO, Vector2(36.0, 36.0))
-	_grade_badge_img.custom_minimum_size = Vector2(36.0, 36.0)
-	_grade_badge_img.fallback_fill = Color(1.0, 0.82, 0.24, 0.28)
-	_grade_badge_img.fallback_border = Color(0.86, 0.62, 0.14, 0.65)
-	id_top.add_child(_grade_badge_img)
-
-	_identity_lbl = CACtrlLabel.new(9984, "")
-	_identity_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_identity_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_identity_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
-	id_top.add_child(_identity_lbl)
-
-	_exp_bar = CACtrlBarSlider.new(9959, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(420.0, 14.0))
-	_exp_bar.fill_color = Color(0.22, 0.78, 0.36, 0.98)
-	_exp_bar.show_percent_text = true
-	id_vb.add_child(_exp_bar)
-
-	var combat_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(combat_card, Color(0.94, 0.98, 1.0, 0.88))
-	right_col.add_child(combat_card)
-
-	_combat_lbl = CACtrlLabel.new(9985, "")
-	_combat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_combat_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
-	combat_card.add_child(_combat_lbl)
-
-	var social_card := PanelContainer.new()
-	CAOrigUI.style_inner_panel(social_card, Color(0.95, 0.97, 1.0, 0.88))
-	right_col.add_child(social_card)
-
-	var soc_hb := HBoxContainer.new()
-	soc_hb.add_theme_constant_override("separation", 6)
-	social_card.add_child(soc_hb)
-
-	_couple_badge_img = CACtrlImage.new(9986, Vector2.ZERO, Vector2(32.0, 32.0))
-	_couple_badge_img.custom_minimum_size = Vector2(32.0, 32.0)
-	_couple_badge_img.fallback_fill = Color(0.96, 0.56, 0.76, 0.25)
-	_couple_badge_img.fallback_border = Color(0.88, 0.36, 0.62, 0.65)
-	soc_hb.add_child(_couple_badge_img)
-
-	_social_lbl = CACtrlLabel.new(9987, "")
-	_social_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_social_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_social_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
-	soc_hb.add_child(_social_lbl)
-
-	var gear_card := PanelContainer.new()
-	gear_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(gear_card, Color(0.92, 0.98, 0.94, 0.88))
-	right_col.add_child(gear_card)
-
-	_equipped_summary_lbl = CACtrlLabel.new(9988, "")
-	_equipped_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_equipped_summary_lbl.apply_body_style(11, Color(0.08, 0.36, 0.18))
-	gear_card.add_child(_equipped_summary_lbl)
-
-	# Quick Emote Bar
-	var em_grid := GridContainer.new()
-	em_grid.columns = 6
-	em_grid.add_theme_constant_override("h_separation", 4)
-	p_prof.add_child(em_grid)
-
-	for ei in range(EMOTES.size()):
-		var ed: Dictionary = EMOTES[ei] as Dictionary
-		var eb := CACtrlButton.new(9970 + ei, Vector2.ZERO)
-		eb.bind_sprite(null, [], Vector2.ZERO, str(ed.get("label", "")), Vector2(96.0, 26.0), "blue", false)
-		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		eb.add_theme_font_size_override("font_size", 10)
-		var cap_code: String = str(ed.get("code", "smile"))
-		var cap_lbl: String = str(ed.get("label", ""))
-		eb.pressed.connect(func() -> void:
-			_set_status("Đã biểu diễn biểu cảm: %s" % cap_lbl)
-			emotion_triggered.emit(cap_code)
-		)
-		em_grid.add_child(eb)
-
-	# ==========================================================================
-	# TAB 1: DIRECT EQUIPMENT & WARDROBE (CInventoryWndStrategyMyInfo)
-	# ==========================================================================
-	var p_equip := HBoxContainer.new()
-	p_equip.visible = false
-	p_equip.add_theme_constant_override("separation", 8)
-	_body.add_child(p_equip)
-
-	var eq_left := VBoxContainer.new()
-	eq_left.custom_minimum_size = Vector2(216.0, 0.0)
-	eq_left.add_theme_constant_override("separation", 5)
-	p_equip.add_child(eq_left)
-
-	var eq_av_box := PanelContainer.new()
-	eq_av_box.custom_minimum_size = Vector2(212.0, 138.0)
-	CAOrigUI.style_inner_panel(eq_av_box, Color(0.95, 0.99, 1.0, 0.88))
-	eq_left.add_child(eq_av_box)
-
-	var eq_av_c := CenterContainer.new()
-	eq_av_box.add_child(eq_av_c)
-	_equip_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
-	eq_av_c.add_child(_equip_avatar_view)
-
-	var eq_list_lbl := CACtrlLabel.new(9989, "Các ô đang trang bị:")
-	eq_list_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_SUB)
-	eq_left.add_child(eq_list_lbl)
-
-	_equipped_list = ItemList.new()
-	_equipped_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_item_list(_equipped_list)
-	_equipped_list.item_selected.connect(func(idx: int) -> void:
-		if idx >= 0 and idx < _equipped_list_sns.size():
-			var sn: int = _equipped_list_sns[idx]
-			if sn >= 0 and ctx != null and ctx.item_inventory != null:
-				selected_item = ctx.item_inventory.find_by_sn(sn)
-				_render_equip_grid()
-				_refresh_item_detail()
-	)
-	_equipped_list.item_activated.connect(func(idx: int) -> void:
-		if idx >= 0 and idx < _equipped_list_sns.size():
-			var sn: int = _equipped_list_sns[idx]
-			if sn >= 0 and ctx != null and ctx.item_inventory != null:
-				selected_item = ctx.item_inventory.find_by_sn(sn)
-				_toggle_equip_selected()
-	)
-	eq_left.add_child(_equipped_list)
-
-	var eq_btn_row1 := HBoxContainer.new()
-	eq_btn_row1.add_theme_constant_override("separation", 5)
-	eq_left.add_child(eq_btn_row1)
-
-	var btn_eq := CACtrlButton.new(CMD_EQUIP, Vector2.ZERO)
-	btn_eq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_eq.bind_sprite(null, [], Vector2.ZERO, "Trang bị", Vector2(102.0, 28.0), "gold", false)
-	btn_eq.command_triggered.connect(_on_command)
-	eq_btn_row1.add_child(btn_eq)
-
-	var btn_un := CACtrlButton.new(CMD_UNEQUIP, Vector2.ZERO)
-	btn_un.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_un.bind_sprite(null, [], Vector2.ZERO, "Tháo ra", Vector2(102.0, 28.0), "blue", false)
-	btn_un.command_triggered.connect(_on_command)
-	eq_btn_row1.add_child(btn_un)
-
-	var eq_btn_row2 := HBoxContainer.new()
-	eq_btn_row2.add_theme_constant_override("separation", 5)
-	eq_left.add_child(eq_btn_row2)
-
-	var btn_lock := CACtrlButton.new(CMD_LOCK_TOGGLE, Vector2.ZERO)
-	btn_lock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_lock.bind_sprite(null, [], Vector2.ZERO, "Khóa / Mở", Vector2(102.0, 26.0), "blue", false)
-	btn_lock.command_triggered.connect(_on_command)
-	eq_btn_row2.add_child(btn_lock)
-
-	var btn_un_all := CACtrlButton.new(CMD_UNEQUIP_ALL, Vector2.ZERO)
-	btn_un_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_un_all.bind_sprite(null, [], Vector2.ZERO, "Tháo hết", Vector2(102.0, 26.0), "red", false)
-	btn_un_all.command_triggered.connect(_on_command)
-	eq_btn_row2.add_child(btn_un_all)
-
-	# Right side: Category filter + Search + 6-col Slot Grid + Detail Box
-	var eq_right := VBoxContainer.new()
-	eq_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	eq_right.add_theme_constant_override("separation", 5)
-	p_equip.add_child(eq_right)
-
-	_cat_tabs = CACtrlTab.new(9965, Vector2.ZERO, Vector2(420.0, 26.0))
-	_cat_tabs.default_tab_size = Vector2(80.0, 24.0)
-	_cat_tabs.add_tab("Tất cả")
-	_cat_tabs.add_tab("Trang phục")
-	_cat_tabs.add_tab("Trang trí")
-	_cat_tabs.add_tab("Trang bị")
-	_cat_tabs.add_tab("Tiêu hao")
-	_cat_tabs.tab_selected.connect(_on_equip_cat_selected)
-	eq_right.add_child(_cat_tabs)
-
-	_search_edit = CACtrlEdit.new(9966, 32, false)
-	_search_edit.placeholder_text = "Tìm nhanh vật phẩm để mặc hoặc tháo..."
-	_search_edit.custom_minimum_size = Vector2(0.0, 26.0)
-	_search_edit.apply_orig_style(false, 11)
-	_search_edit.text_changed.connect(func(t: String) -> void:
-		search_text = t
-		_refresh_equip_tab()
-	)
-	eq_right.add_child(_search_edit)
-
-	var grid_panel := PanelContainer.new()
-	grid_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(grid_panel, Color(0.92, 0.97, 1.0, 0.85))
-	eq_right.add_child(grid_panel)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid_panel.add_child(scroll)
-
-	_equip_grid = GridContainer.new()
-	_equip_grid.columns = 6
-	_equip_grid.add_theme_constant_override("h_separation", 6)
-	_equip_grid.add_theme_constant_override("v_separation", 6)
-	scroll.add_child(_equip_grid)
-
-	var det_card := PanelContainer.new()
-	det_card.custom_minimum_size = Vector2(0.0, 56.0)
-	CAOrigUI.style_inner_panel(det_card, Color(0.98, 0.96, 0.86, 0.92))
-	eq_right.add_child(det_card)
-
-	_item_detail_lbl = CACtrlLabel.new(9990, "")
-	_item_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_item_detail_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
-	det_card.add_child(_item_detail_lbl)
-
-	# ==========================================================================
-	# TAB 2: PARTY & AUTO-MATCHING (CGamePartyWnd / CAutoMatchingWnd)
-	# ==========================================================================
-	var p_party := VBoxContainer.new()
-	p_party.visible = false
-	p_party.add_theme_constant_override("separation", 8)
-	_body.add_child(p_party)
-
-	_party_list = CACtrlListCombo.new(9956, CACtrlListCombo.EListMode.MODE_LISTBOX, Vector2(630.0, 220.0))
-	_party_list.add_entry("[Trưởng nhóm] test01 — Sẵn sàng")
-	_party_list.add_entry("[Thành viên] test02 — Sẵn sàng")
-	p_party.add_child(_party_list)
-
-	var btn_am := CACtrlButton.new(CMD_AUTO_MATCH, Vector2.ZERO)
-	btn_am.bind_sprite(null, [], Vector2.ZERO, "GHÉP TRẬN TỰ ĐỘNG (AUTO MATCH)", Vector2(246.0, 32.0), "gold", false)
-	btn_am.command_triggered.connect(_on_command)
-	p_party.add_child(btn_am)
-
-	# ==========================================================================
-	# TAB 3: SYSTEM NOTICE / TERMS (CLoadingDlg / CContractDlg)
-	# ==========================================================================
-	var p_sys := VBoxContainer.new()
-	p_sys.visible = false
-	p_sys.add_theme_constant_override("separation", 10)
-	_body.add_child(p_sys)
-
-	var n_top := HBoxContainer.new()
-	n_top.add_theme_constant_override("separation", 10)
-	p_sys.add_child(n_top)
-
-	_notice_img = CACtrlImage.new(9991, Vector2.ZERO, Vector2(64.0, 48.0))
-	_notice_img.custom_minimum_size = Vector2(64.0, 48.0)
-	_notice_img.fallback_fill = Color(0.18, 0.46, 0.86, 0.25)
-	_notice_img.fallback_border = Color(0.56, 0.80, 1.0, 0.70)
-	n_top.add_child(_notice_img)
-
-	_notice_lbl = CACtrlLabel.new(9992, "Trạng thái hệ thống: Đang hoạt động ổn định (Offline / Local Host).\nQuy định trò chơi & Điều khoản (CContractDlg / CRegulationDlg): Đã chấp nhận.")
-	_notice_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_notice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY)
-	n_top.add_child(_notice_lbl)
-
-	_loading_bar = CACtrlBarSlider.new(9957, CACtrlBarSlider.EBarMode.MODE_PROGRESS, Vector2(600.0, 18.0))
-	_loading_bar.fill_color = Color(0.24, 0.78, 1.0, 0.98)
-	_loading_bar.show_percent_text = true
-	_loading_bar.set_bar_value(100.0, false)
-	p_sys.add_child(_loading_bar)
-
-	_tabs.add_tab("Hồ Sơ Cá Nhân", null, [], p_prof)
-	_tabs.add_tab("Trang Bị & Kho Đồ", null, [], p_equip)
-	_tabs.add_tab("Tổ Đội & Ghép Trận", null, [], p_party)
-	_tabs.add_tab("Thông Báo", null, [], p_sys)
-
-	# Footer
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 8)
-	vb.add_child(foot)
-
-	_status_lbl = CACtrlLabel.new(9993, "Xem hồ sơ cá nhân hoặc chọn vật phẩm trong tab 'Trang Bị & Kho Đồ' để mặc ngay.")
-	_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status_lbl.apply_body_style(11, Color(1.0, 0.96, 0.78))
-	foot.add_child(_status_lbl)
-
-	var btn_close := CACtrlButton.new(CMD_CLOSE, Vector2.ZERO)
-	btn_close.bind_sprite(null, [], Vector2.ZERO, "ĐÓNG", Vector2(102.0, 28.0), "red", false)
-	btn_close.command_triggered.connect(_on_command)
-	foot.add_child(btn_close)
-
-
-func _save_memo() -> void:
-	if ctx != null and ctx.profile_mgr != null and _memo_edit != null:
-		ctx.profile_mgr.status_message = _memo_edit.text.strip_edges()
+func _save_intro() -> void:
+	if ctx != null and ctx.profile_mgr != null and _profile_edit_intro != null:
+		ctx.profile_mgr.status_message = _profile_edit_intro.text.strip_edges()
 		ctx.emit_ui_sound("Bt_c_Success")
-		_set_status("Đã lưu lời giới thiệu cá nhân!")
 
 
-func _on_equip_cat_selected(idx: int) -> void:
-	match idx:
-		0:
-			active_category = -1
-		1:
-			active_category = UserItem.CATEGORY_AVATAR
-		2:
-			active_category = UserItem.CATEGORY_DECO
-		3:
-			active_category = UserItem.CATEGORY_EQUIP
-		_:
-			active_category = UserItem.CATEGORY_CONSUME
-	_refresh_equip_tab()
+func _draw_mypage_overlays() -> void:
+	# Sub-tab bar backdrops (sub_955B8F, ca_part2.c:228066-228080)
+	if active_main_tab == 0 and _spr_tabbar_info != null and _spr_tabbar_info.is_valid():
+		var t0: Texture2D = _spr_tabbar_info.get_frame_texture(0)
+		if t0 != null:
+			_mypage_bg_draw.draw_texture(t0, Vector2(226.0, 73.0))
+	elif active_main_tab == 1 and _spr_tabbar_item != null and _spr_tabbar_item.is_valid():
+		var t1: Texture2D = _spr_tabbar_item.get_frame_texture(0)
+		if t1 != null:
+			_mypage_bg_draw.draw_texture(t1, Vector2(226.0, 73.0))
+
+	# Sub-tab back sprites (sub_81430D, sub_80EDE2, sub_83FC49, sub_8268BB, sub_8116E1, ...)
+	if active_main_tab == 0:
+		match active_sub_tab:
+			3:
+				_draw_spr(_spr_sub_back_profile, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_record, Vector2(237.0, 259.0))
+			4:
+				_draw_spr(_spr_sub_back_couple, Vector2(238.0, 114.0))
+			5:
+				_draw_spr(_spr_sub_back_guild, Vector2(238.0, 114.0))
+			6:
+				_draw_spr(_spr_sub_back_ladder, Vector2(238.0, 114.0))
+			7:
+				_draw_spr(_spr_sub_back_win, Vector2(238.0, 114.0))
+			8:
+				_draw_spr(_spr_sub_back_title, Vector2(238.0, 114.0))
+	elif active_main_tab == 1:
+		match active_sub_tab:
+			9:
+				_draw_spr(_spr_sub_back_present, Vector2(238.0, 114.0))
+			10:
+				_draw_spr(_spr_sub_back_item, Vector2(238.0, 114.0))
+			11:
+				_draw_spr(_spr_sub_back_chara, Vector2(238.0, 114.0))
+			12:
+				_draw_spr(_spr_sub_back_emote, Vector2(238.0, 114.0))
+			13:
+				_draw_spr(_spr_sub_back_slot, Vector2(238.0, 114.0))
+		_draw_spr(_spr_item_back, INV_GRID_ORIGIN - Vector2(6.0, 6.0))
+
+	# Left EXP bar (sub_955DBD, ca_part2.c:228137-228174)
+	if not char_selector_open and _spr_exp_bar != null and _spr_exp_bar.is_valid():
+		var bg_t: Texture2D = _spr_exp_bar.get_frame_texture(16)
+		if bg_t != null:
+			_mypage_bg_draw.draw_texture(bg_t, Vector2(138.0, 415.0))
+
+
+func _draw_char_selector_bg() -> void:
+	# Exact sub_957855 coords (ca_part2.c:229259-229264)
+	_draw_spr_on(_char_sel_layer, _spr_char_sel_bg, Vector2(21.0, 73.0))
+	_draw_spr_on(_char_sel_layer, _spr_char_memo_bg, Vector2(28.0, 414.0))
+	_draw_spr_on(_char_sel_layer, _spr_char_sel_zero, Vector2(120.0, 343.0))
+
+
+func _draw_spr(spr: CAImageResource, pos: Vector2) -> void:
+	_draw_spr_on(_mypage_bg_draw, spr, pos)
+
+
+func _draw_spr_on(target: Control, spr: CAImageResource, pos: Vector2) -> void:
+	if target == null or spr == null or not spr.is_valid():
+		return
+	var tex: Texture2D = spr.get_frame_texture(0)
+	if tex != null:
+		target.draw_texture(tex, pos + spr.get_frame_offset(0))
 
 
 func _on_command(cid: int) -> void:
+	if cid >= ID_TAB_MAIN_BASE and cid <= ID_TAB_MAIN_BASE + 2:
+		_select_main_tab(cid - ID_TAB_MAIN_BASE)
+		return
+	if cid >= ID_SUBTAB_BASE and cid <= ID_SUBTAB_BASE + 14:
+		_select_sub_tab(3 + (cid - ID_SUBTAB_BASE))
+		return
+	if cid >= ID_CHAR_SLOT_BASE and cid <= ID_CHAR_SLOT_BASE + 9:
+		if ctx != null:
+			ctx.selected_character_id = cid - ID_CHAR_SLOT_BASE
+		char_selector_open = false
+		_sync_char_selector_ui()
+		_refresh_all()
+		return
+	if cid >= ID_BTN_ITEM_CAT_BASE and cid <= ID_BTN_ITEM_CAT_BASE + 3:
+		_refresh_item_pane()
+		return
 	match cid:
-		CMD_CLOSE:
+		ID_BTN_CLOSE:
 			close_dialog()
-		CMD_SAVE_MEMO:
-			_save_memo()
-		CMD_GO_EQUIP:
-			if _tabs != null:
-				_tabs.select_tab(1, false)
-			_refresh_equip_tab()
-		CMD_EQUIP:
-			if selected_item != null and not selected_item.equipped:
-				_toggle_equip_selected()
-			elif selected_item == null:
-				_set_status("Hãy chọn một vật phẩm trong kho để trang bị.")
-		CMD_UNEQUIP:
-			if selected_item != null and selected_item.equipped:
-				_toggle_equip_selected()
-			elif selected_item == null:
-				_set_status("Hãy chọn một vật phẩm đang trang bị để tháo.")
-		CMD_LOCK_TOGGLE:
-			if selected_item != null:
-				selected_item.locked = not selected_item.locked
-				_set_status("Đã %s vật phẩm %s." % ["khóa bảo vệ" if selected_item.locked else "mở khóa", selected_item.item_name])
-				_refresh_equip_tab()
-		CMD_UNEQUIP_ALL:
-			_unequip_all_items()
-		CMD_AUTO_MATCH:
-			close_dialog()
-			auto_match_requested.emit("Normal 2v2")
-
-
-func _set_status(msg: String) -> void:
-	if _status_lbl != null:
-		_status_lbl.text = msg
+		ID_BTN_SELECT_CHAR:
+			_toggle_char_selector()
+		ID_BTN_TAB_LADDER:
+			profile_record_mode = ID_BTN_TAB_LADDER
+			_refresh_profile_pane()
+		ID_BTN_TAB_WINNING:
+			profile_record_mode = ID_BTN_TAB_WINNING
+			_refresh_profile_pane()
+		ID_BTN_CHANGE_PWD:
+			# C++ opens CUserPasswordDlg (not yet wired here).
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Pop")
+		ID_BTN_BUY_INVEN:
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Pop")
+		ID_BTN_SEARCH_INVEN:
+			_refresh_item_pane()
