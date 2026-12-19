@@ -1893,14 +1893,41 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 				var nr0: int = row + dr
 				if not tile_grid.is_in_bounds(nc0, nr0):
 					continue
+				var dir_out: int = -1
+				if dc == 0 and dr == -1:
+					dir_out = GOBomberBase.DIR_UP
+				elif dc == 0 and dr == 1:
+					dir_out = GOBomberBase.DIR_DOWN
+				elif dc == -1 and dr == 0:
+					dir_out = GOBomberBase.DIR_LEFT
+				elif dc == 1 and dr == 0:
+					dir_out = GOBomberBase.DIR_RIGHT
+				if dir_out >= 0:
+					if center_pt != null and not center_pt.can_blast_pass_dir(dir_out):
+						continue
+					var next_pt0: GOTilePassable = passable_tiles.get(Vector2i(nc0, nr0), null) as GOTilePassable
+					if next_pt0 != null:
+						var in_face: int = GOTilePassable._remap_dir(dir_out)
+						if not next_pt0.can_blast_pass_dir(in_face):
+							continue
+				elif center_pt != null and not center_pt.can_blast_pass_dir(0) and not center_pt.can_blast_pass_dir(1) and not center_pt.can_blast_pass_dir(2) and not center_pt.can_blast_pass_dir(3):
+					continue
 				if tile_grid.is_solid_blocked(nc0, nr0):
+					var st_obj0: GOTileStatic = static_tiles.get(Vector2i(nc0, nr0), null) as GOTileStatic
+					if st_obj0 != null:
+						var attr16_0: int = st_obj0.get_attr_16()
+						if attr16_0 >= 10101 and attr16_0 <= 10199:
+							st_obj0.template_name = "Tile15_Static/Aft%02d" % (attr16_0 - 10100)
+							st_obj0.set_state_and_reset(0)
 					var reactive_st0: Variant = static_tiles.get(Vector2i(nc0, nr0), null)
 					if reactive_st0 is GOTileStaticReactive:
 						(reactive_st0 as GOTileStaticReactive).set_state_and_reset(3)
 					continue
 				if tile_grid.is_box_blocked(nc0, nr0):
+					var fb0: GOTileBoxFixed = fixed_boxes.get(Vector2i(nc0, nr0), null) as GOTileBoxFixed
+					var drop_ok0: bool = fb0 == null or fb0.drop_trigger_flag != 0
 					if _hit_box_at_cell(nc0, nr0):
-						_maybe_spawn_item_at(nc0, nr0)
+						_maybe_spawn_item_at(nc0, nr0, drop_ok0)
 					continue
 				var dist: int = maxi(absi(dc), absi(dr))
 				if dist == reach and absi(dc) == absi(dr):
@@ -1921,6 +1948,12 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 			if not tile_grid.is_in_bounds(nc, nr):
 				break
 			if tile_grid.is_solid_blocked(nc, nr):
+				var st_obj: GOTileStatic = static_tiles.get(Vector2i(nc, nr), null) as GOTileStatic
+				if st_obj != null:
+					var attr16: int = st_obj.get_attr_16()
+					if attr16 >= 10101 and attr16 <= 10199:
+						st_obj.template_name = "Tile15_Static/Aft%02d" % (attr16 - 10100)
+						st_obj.set_state_and_reset(0)
 				var reactive_st: Variant = static_tiles.get(Vector2i(nc, nr), null)
 				if reactive_st is GOTileStaticReactive:
 					(reactive_st as GOTileStaticReactive).set_state_and_reset(3)
@@ -1931,8 +1964,10 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 				if not next_pt.can_blast_pass_dir(incoming_face):
 					break
 			if tile_grid.is_box_blocked(nc, nr):
+				var fb: GOTileBoxFixed = fixed_boxes.get(Vector2i(nc, nr), null) as GOTileBoxFixed
+				var drop_ok: bool = fb == null or fb.drop_trigger_flag != 0
 				if _hit_box_at_cell(nc, nr):
-					_maybe_spawn_item_at(nc, nr)
+					_maybe_spawn_item_at(nc, nr, drop_ok)
 				break
 			var arm_state: int = 15 * (d + 1) + clampi(reach - 1 - step0, 0, 14)
 			var arm_start_frame: int = -step0
@@ -2073,8 +2108,10 @@ func _spawn_blast_cell(
 				if hole_next_pt != null and not hole_next_pt.can_blast_pass_dir(GOTilePassable._remap_dir(ld)):
 					continue
 				if tile_grid.is_box_blocked(lnc, lnr):
+					var lfb: GOTileBoxFixed = fixed_boxes.get(Vector2i(lnc, lnr), null) as GOTileBoxFixed
+					var ldrop_ok: bool = lfb == null or lfb.drop_trigger_flag != 0
 					if _hit_box_at_cell(lnc, lnr):
-						_maybe_spawn_item_at(lnc, lnr)
+						_maybe_spawn_item_at(lnc, lnr, ldrop_ok)
 				else:
 					_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id, 15 * (ld + 1), 0, owner_slot, team_color, eff_power, time64)
 
@@ -2622,7 +2659,7 @@ static func _resolve_item_template_name(item_code: int, raw_name: String) -> Str
 			return "Item/Bomb"
 
 
-func _maybe_spawn_item_at(col: int, row: int) -> void:
+func _maybe_spawn_item_at(col: int, row: int, allow_random_drop: bool = true) -> void:
 	var key: Vector2i = Vector2i(col, row)
 	if cell_item_map.has(key):
 		var ci: Dictionary = cell_item_map[key]
@@ -2639,6 +2676,9 @@ func _maybe_spawn_item_at(col: int, row: int) -> void:
 				"obj": ci_obj,
 			})
 			return
+
+	if not allow_random_drop:
+		return
 
 	# Exact CItemMan::RollRandomItem (sub_89B521, ca_part2.c:67143-67149):
 	# Roll index in 0..32767 (0x8000); slots >= weighted_drops_total are empty (-1 -> no drop).
@@ -4699,8 +4739,14 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 
 			if gid >= 0 or not gname.is_empty():
 				var g_states: Array = ginfo.get("states", []) if ginfo.get("states", null) is Array else []
-				var gt := GOTileGround.new()
-				gt.init_ground(ctx, gname, r, c, 0, 0, g_states, ginfo)
+				var gt: GOTileGround
+				if bool(ginfo.get("is_lap_ground", false)):
+					var lap := GOTileLap.new()
+					lap.init_lap(ctx, gname, r, c, 0, 0, g_states, ginfo)
+					gt = lap
+				else:
+					gt = GOTileGround.new()
+					gt.init_ground(ctx, gname, r, c, 0, 0, g_states, ginfo)
 				gt.sync_last_update_pos()
 				ground_tiles[cp] = gt
 
@@ -4809,13 +4855,20 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 				static_tiles[cp] = st_tile
 
 			var lower_g: String = gname.to_lower()
-			if "pinground" in lower_g:
+			var is_pin_ground: bool = "pinground" in lower_g or (int(ginfo.get("extra_s16", 0)) >= 10000)
+			if is_pin_ground:
+				var pin_mask: PackedByteArray = PackedByteArray([0, 0, 0, 0])
+				var raw_pdm: Variant = ginfo.get("pin_dir_mask", null)
+				if raw_pdm is PackedByteArray and (raw_pdm as PackedByteArray).size() >= 4:
+					pin_mask = (raw_pdm as PackedByteArray).duplicate()
+				elif raw_pdm is Array and (raw_pdm as Array).size() >= 4:
+					pin_mask = PackedByteArray(raw_pdm as Array)
 				spike_hazards.append({
 					"col": c,
 					"row": r,
 					"kind": "pin_ground",
 					"tile_name": gname,
-					"pin_dir_mask": PackedByteArray([0, 0, 0, 0]),
+					"pin_dir_mask": pin_mask,
 					"cycle_tick": 0,
 					"cycle_len": 71,
 					"active_start": 50,
@@ -5038,6 +5091,12 @@ func _step_box_and_tile_objects() -> void:
 		if bb == null or not bb.is_valid:
 			continue
 		bb.step_anim()
+		if not bb.break_events.is_empty():
+			for bev: Dictionary in bb.break_events:
+				var be_effect: String = str(bev.get("destroy_effect", ""))
+				if not be_effect.is_empty():
+					ctx.emit_effect(be_effect, Vector2(bb.pos_x, bb.pos_y))
+			bb.break_events.clear()
 		if bb.is_valid:
 			next_breaking.append(bb)
 	breaking_boxes = next_breaking
@@ -5134,13 +5193,26 @@ func _prepare_special_floor_movement(slot: int) -> void:
 		return
 	var cell: Vector2i = b.get_grid_cell()
 	var pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
+	# @c_ref: sub_5C10B9 / sub_7D5E4B (ca_part1.c:811778, 811808) — bush rustle SFX 389 when entering passable tile_sub_type == 1
+	if pt != null and pt.tile_sub_type == 1:
+		var last_c: Vector2i = st.get("last_bush_cell", Vector2i(-1, -1))
+		if last_c != cell:
+			st["last_bush_cell"] = cell
+			ctx.emit_sound(389)
+	elif st.has("last_bush_cell"):
+		st.erase("last_bush_cell")
 	if pt != null and pt.is_conveyor_pass and pt.conveyor_dir >= 0:
 		b.is_ice_sliding = false
 		st["ice_last_dir"] = pt.conveyor_dir
 		b.move_in_direction(pt.conveyor_dir, 2)
 		return
+
 	# @c_ref: 0x005BFA43 CGOTileGround::ApplyConveyor (flag0=speed, flag1=center-pull bitmask, flag2=push dir)
 	var gt: GOTileGround = ground_tiles.get(cell, null) as GOTileGround
+	# @c_ref: sub_5C04D9 (CGOTileLap::TriggerSlot, ca_part1.c:659895)
+	if gt is GOTileLap:
+		var slot_idx: int = b.slot_id % 2 if b.slot_id >= 0 else 0
+		(gt as GOTileLap).trigger_slot(slot_idx)
 	if gt != null and gt.tile_info_flag0 > 0:
 		b.is_ice_sliding = false
 		var rem: int = gt.tile_info_flag0

@@ -186,6 +186,29 @@ func is_ice_ground_tile(col: int, row: int) -> bool:
 	return "/ice" in lower and not "icehouse" in lower
 
 
+# @c_ref: sub_5BFE05 (CGOTileGround offset +208 / CTileInfo offset +36 marks water ground)
+func is_water_ground_tile(col: int, row: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
+	var i: int = _idx(col, row)
+	if bool(ground_infos[i].get("is_water_ground", false)):
+		return true
+	var gname: String = ground_names[i]
+	if gname.is_empty():
+		return false
+	var lower: String = gname.to_lower()
+	return "/water" in lower or "waterground" in lower
+
+
+# @c_ref: sub_5BFBFE (CGOTileGround offset +212 / CTileInfo offset +40 marks lap/racing ground)
+func is_lap_ground_tile(col: int, row: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
+	var i: int = _idx(col, row)
+	return bool(ground_infos[i].get("is_lap_ground", false))
+
+
+
 # @orig_method: 0x00729B30 CMap::IsBoxBlocked
 func is_box_blocked(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):

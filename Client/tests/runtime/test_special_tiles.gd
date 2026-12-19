@@ -84,6 +84,7 @@ func run() -> Array[String]:
 	_test_tile_collision_events(failures)
 	_test_ground_blocked_object_prop_collision(failures)
 	_test_spike_hazards_detonate_all_bomb_states(failures)
+	_test_audited_tile_behaviors(failures)
 	return failures
 
 
@@ -898,3 +899,114 @@ func _test_spike_hazards_detonate_all_bomb_states(failures: Array[String]) -> vo
 	mc._step_bombs()
 	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(2, 2) and mc.active_traps.is_empty(), "PushpinGround detonates bomb at (2,2) and is consumed", failures)
 	_check(ctx.drain_sounds().has(137), "PushpinGround detonation emits Wave/Itm_SJNeedle1 sound 137", failures)
+
+
+func _test_audited_tile_behaviors(failures: Array[String]) -> void:
+	var ctx: AppContext = _setup_ctx_with_xml()
+	var id_to_name: Dictionary = _base_id_to_name()
+
+	ctx.tile_info_by_name["Tile16_Ground/LapGround01"] = {
+		"tile_type": MapEnums.ETileType.TILE_GROUND,
+		"is_lap_ground": true,
+		"extra_s16": 0,
+	}
+	id_to_name[51] = "Tile16_Ground/LapGround01"
+
+	ctx.tile_info_by_name["Tile16_Ground/CustomSpike"] = {
+		"tile_type": MapEnums.ETileType.TILE_GROUND,
+		"extra_s16": 10012,
+		"pin_dir_mask": PackedByteArray([1, 1, 0, 0]),
+	}
+	id_to_name[52] = "Tile16_Ground/CustomSpike"
+
+	ctx.tile_info_by_name["Tile15_Static/Territory03"] = {
+		"tile_type": MapEnums.ETileType.TILE_STATIC,
+		"static_attr_16": 10103,
+	}
+	id_to_name[53] = "Tile15_Static/Territory03"
+
+	ctx.tile_info_by_name["Tile00_Box/NoDropBox"] = {
+		"tile_type": MapEnums.ETileType.TILE_BOX,
+		"damage_count": 1,
+		"drop_trigger_flag": 0,
+	}
+	id_to_name[54] = "Tile00_Box/NoDropBox"
+
+	ctx.tile_info_by_name["Tile00_Passable/Bush01"] = {
+		"tile_type": MapEnums.ETileType.TILE_PASSABLE,
+		"tile_sub_type": 1,
+		"pass_in_mask": PackedByteArray([1, 1, 1, 1]),
+		"pass_out_mask": PackedByteArray([1, 1, 1, 1]),
+		"blast_pass_mask": PackedByteArray([1, 1, 1, 1]),
+		"dw6": 1,
+	}
+	id_to_name[55] = "Tile00_Passable/Bush01"
+
+	ctx.tile_info_by_name["Tile00_Ground/Water01"] = {
+		"tile_type": MapEnums.ETileType.TILE_GROUND,
+		"is_water_ground": true,
+	}
+	id_to_name[56] = "Tile00_Ground/Water01"
+
+	var grid: Array = _make_empty_grid(7, 7)
+	grid[3][3]["ground"] = 51 # LapGround01 at (3,3)
+	grid[4][2]["ground"] = 52 # CustomSpike at (2,4)
+	grid[3][1]["object"] = 53 # Territory03 at (1,3)
+	grid[3][4]["object"] = 54 # NoDropBox at (4,3)
+	grid[2][3]["object"] = 55 # Bush01 at (3,2)
+	grid[5][5]["ground"] = 56 # Water01 at (5,5)
+
+	var map_data: Dictionary = {
+		"cols": 7,
+		"rows": 7,
+		"spawns": [[1, 1], [5, 5]],
+		"grid": grid,
+	}
+	var mc: MatchController = MatchController.new(ctx)
+	mc.load_map(map_data, id_to_name, "AuditTestMap", 1, 12)
+
+	# 1. GOTileLap instantiation and slot trigger (sub_5C04D9)
+	var lap_tile: Variant = mc.ground_tiles.get(Vector2i(3, 3), null)
+	_check(lap_tile is GOTileLap, "is_lap_ground instantiates GOTileLap in ground_tiles", failures)
+	_check(mc.tile_grid.is_lap_ground_tile(3, 3), "TileGrid.is_lap_ground_tile is true for LapGround01", failures)
+	var p1: GOBomber = mc.bombers[0]
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y)
+	mc._prepare_special_floor_movement(0)
+	var lap_obj: GOTileLap = lap_tile as GOTileLap
+	_check(lap_obj != null and lap_obj.lap_mask == 1 and lap_obj.slot_count_0 == 1, "Stepping on GOTileLap triggers slot 0 (lap_mask=1, slot_count_0=1)", failures)
+
+	# 2. Pin ground detection via extra_s16 >= 10000 (sub_71F913 / sub_71F938)
+	var custom_spike: Dictionary = mc.get_spike_visual_info(2, 4, "pin_ground")
+	_check(not custom_spike.is_empty(), "extra_s16 >= 10000 registers as pin_ground hazard", failures)
+	_check(custom_spike.get("pin_dir_mask", PackedByteArray()) == PackedByteArray([1, 1, 0, 0]), "Custom pin_ground loads pin_dir_mask [1,1,0,0]", failures)
+
+	# 3. Water ground query (sub_5BFE05)
+	_check(mc.tile_grid.is_water_ground_tile(5, 5), "TileGrid.is_water_ground_tile is true for Water01", failures)
+
+	# 4. Passable tile_sub_type == 1 bush sound 389 (sub_7D5E4B)
+	ctx.drain_sounds()
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 2).x, TileGrid.grid_to_pixel_anchor(3, 2).y)
+	mc._prepare_special_floor_movement(0)
+	_check(ctx.drain_sounds().has(389), "Entering passable tile_sub_type == 1 emits bush sound 389", failures)
+
+	# 5. Box drop_trigger_flag == 0 suppresses random drop (sub_5BF5BD)
+	mc.weighted_drops = [{"code": 1, "name": "Item/Bomb", "weight": 32767}]
+	mc.weighted_drops_total = 32767
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y)
+	_check(mc.try_place_bomb(0), "Placed bomb at (3,3) next to NoDropBox at (4,3)", failures)
+	var placed_bomb: GOBomb = mc.bombs[0]
+	placed_bomb.fuse_timer = 1
+	mc._step_bombs()
+	_check(mc.tile_grid.get_tile_type(4, 3) != MapEnums.ETileType.TILE_BOX, "Bomb blast broke NoDropBox at (4,3)", failures)
+	_check(mc.field_items.is_empty(), "NoDropBox with drop_trigger_flag == 0 did not drop random item", failures)
+
+	# 6. Static tile territory transformation to Tile15_Static/Aft%02d (sub_7453F6 / ca_part1.c:681728)
+	var st_obj: GOTileStatic = mc.static_tiles.get(Vector2i(1, 3), null) as GOTileStatic
+	_check(st_obj != null and st_obj.get_attr_16() == 10103, "GOTileStatic stored static_attr_16 == 10103", failures)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
+	_check(mc.try_place_bomb(0), "Placed bomb at (2,3) next to Territory03 at (1,3)", failures)
+	var bomb2: GOBomb = mc.bombs[0]
+	bomb2.fuse_timer = 1
+	mc._step_bombs()
+	_check(st_obj.template_name == "Tile15_Static/Aft03", "Flame hitting static tile with attr 10103 transforms template to Tile15_Static/Aft03", failures)
+
