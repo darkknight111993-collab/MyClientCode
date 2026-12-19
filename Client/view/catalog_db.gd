@@ -688,18 +688,34 @@ func _try_synthesize_character_states(obj_name: String) -> Dictionary:
 	if is_primary_part:
 		lock_cands.append("Character/%s-LockingLayerStatic" % ccode)
 	lock_cands.append("Character/%s-Locking_%s" % [ccode, layer_suffix])
+	var idx_lock: String = get_character_state_folder(ccode, "Locking", variant_tag, "static")
+	if not idx_lock.is_empty() and not lock_cands.has(idx_lock):
+		lock_cands.append(idx_lock)
 	if is_primary_part:
 		lock_cands.append("Character/%s-FaintLayerStatic" % ccode)
 	lock_cands.append("Character/%s-Faint_%s" % [ccode, layer_suffix])
+	var idx_faint: String = get_character_state_folder(ccode, "Faint", variant_tag, "static")
+	if not idx_faint.is_empty() and not lock_cands.has(idx_faint):
+		lock_cands.append(idx_faint)
 	if is_primary_part:
 		lock_cands.append("Character/%s-DieLayerStatic" % ccode)
 	lock_cands.append("Character/%s-Die_%s" % [ccode, layer_suffix])
+	var idx_die: String = get_character_state_folder(ccode, "Die", variant_tag, "static")
+	if not idx_die.is_empty() and not lock_cands.has(idx_die):
+		lock_cands.append(idx_die)
 	states.append(resolve_state.call("24 Start", [
 		"Character/%s-Start_%s" % [ccode, layer_suffix],
 		"Character/%s-BeforeAttackB_%s" % [ccode, layer_suffix],
 		"Character/%s-BeforeAttack_%s" % [ccode, layer_suffix],
 	], false))
-	states.append(resolve_state.call("25 LockedIn", lock_cands, false))
+	var locked_state: Dictionary = {}
+	for lc: String in lock_cands:
+		locked_state = _build_synth_state("25 LockedIn", lc, false)
+		if not locked_state.is_empty():
+			break
+	if locked_state.is_empty():
+		locked_state = {"state": "25 LockedIn", "sprite": "", "frames": []}
+	states.append(locked_state)
 	states.append(resolve_state.call("26 Release", [
 		"Character/%s-SlideJump_%s" % [ccode, layer_suffix],
 		"Character/%s-Jump_Down_%s" % [ccode, layer_suffix],

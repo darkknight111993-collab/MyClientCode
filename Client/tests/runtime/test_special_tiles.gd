@@ -83,6 +83,7 @@ func run() -> Array[String]:
 	_test_camp_tile16_special_tiles(failures)
 	_test_tile_collision_events(failures)
 	_test_ground_blocked_object_prop_collision(failures)
+	_test_spike_hazards_detonate_all_bomb_states(failures)
 	return failures
 
 
@@ -715,4 +716,126 @@ func _test_ground_blocked_object_prop_collision(failures: Array[String]) -> void
 	mc._step_bombs()
 	_check(mc._has_blast_at_cell(3, 3), "Blast reaches cell (3,3) adjacent to blocked prop", failures)
 	_check(not mc._has_blast_at_cell(3, 2) and not mc._has_blast_at_cell(3, 1), "Blast stops before ground-blocked object tile (3,2) and does not pierce to (3,1)", failures)
+
+
+func _test_spike_hazards_detonate_all_bomb_states(failures: Array[String]) -> void:
+	var ctx: AppContext = _setup_ctx_with_xml()
+	var grid: Array = _make_empty_grid(9, 7)
+	grid[1][3]["object"] = 34 # PinTile01 at (3,1) - always active
+	grid[3][4]["ground"] = 2 # PinGround01 at (4,3) - cyclic
+	grid[4][6]["object"] = 11 # PinPillar02 at (6,4) -> pin DOWN (6,5)
+	var map_data: Dictionary = {
+		"cols": 9,
+		"rows": 7,
+		"spawns": [[1, 1], [1, 5]],
+		"grid": grid,
+		"item_drop_rate": 0,
+	}
+	var mc: MatchController = MatchController.new(ctx)
+	mc.load_map(map_data, _base_id_to_name(), "SpikeBombStatesTest", 1, 88)
+	var p1: GOBomber = mc.bombers[0]
+	p1.invuln_timer = 100
+	mc.bomber_stats[0]["bomb_power"] = 1
+	mc.bomber_stats[0]["max_bombs"] = 4
+
+	# 1. Stationary bomb placed on always-active PinTile01 detonates on _step_bombs()
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 1).x, TileGrid.grid_to_pixel_anchor(3, 1).y)
+	p1.action_state_ticks = 0
+	_check(mc.try_place_bomb(0), "Placed stationary bomb on PinTile01 at (3,1)", failures)
+	mc._step_bombs()
+	_check(mc._has_blast_at_cell(3, 1) and mc.bombs.is_empty(), "PinTile01 detonates stationary bomb immediately", failures)
+	mc.blasts.clear()
+	mc.flames.clear()
+
+	# 2. Kicked bomb (SLIDE_KICK) sliding into PinTile01 detonates right at (3,1)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y)
+	_check(mc.try_place_bomb(0), "Placed bomb at (1,1) to kick into PinTile01", failures)
+	var kicked: GOBomb = mc.bombs[0]
+	kicked.start_kick_slide(GOBomberBase.DIR_RIGHT)
+	for _t in range(15):
+		if mc.bombs.is_empty():
+			break
+		mc.bomb_fuses[0] = 90
+		mc._step_bombs()
+	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(3, 1), "Kicked bomb sliding into PinTile01 detonates at (3,1)", failures)
+	mc.blasts.clear()
+	mc.flames.clear()
+
+	# 3. Flying thrown bomb (SLIDE_THROW_NORMAL) passing over PinTile01 detonates mid-flight at (3,1)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(0, 1).x, TileGrid.grid_to_pixel_anchor(0, 1).y)
+	_check(mc.try_place_bomb(0), "Placed bomb at (0,1) to throw over PinTile01", failures)
+	var thrown: GOBomb = mc.bombs[0]
+	thrown.start_throw(GOBomberBase.DIR_RIGHT, false, 0, 1)
+	for _t in range(25):
+		if mc.bombs.is_empty():
+			break
+		mc.bomb_fuses[0] = 90
+		mc._step_bombs()
+	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(3, 1), "Flying thrown bomb over PinTile01 detonates at (3,1)", failures)
+	mc.blasts.clear()
+	mc.flames.clear()
+
+	# 4. Retracted PinGround01 does NOT detonate kicked bomb; active PinGround01 DOES detonate kicked bomb
+	var pg: Dictionary = mc.get_spike_visual_info(4, 3, "pin_ground")
+	pg["cycle_tick"] = 0
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y)
+	_check(mc.try_place_bomb(0), "Placed bomb at (3,3) to kick over retracted PinGround01", failures)
+	var pg_bomb_safe: GOBomb = mc.bombs[0]
+	pg_bomb_safe.start_kick_slide(GOBomberBase.DIR_RIGHT)
+	for _t in range(10):
+		mc.bomb_fuses[0] = 90
+		mc._step_bombs()
+	_check(not mc.bombs.is_empty(), "Retracted PinGround01 does not detonate kicked bomb", failures)
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+
+	pg["cycle_tick"] = 50
+	_check(mc.try_place_bomb(0), "Placed bomb at (3,3) to kick into active PinGround01", failures)
+	var pg_bomb_hit: GOBomb = mc.bombs[0]
+	pg_bomb_hit.start_kick_slide(GOBomberBase.DIR_RIGHT)
+	for _t in range(10):
+		if mc.bombs.is_empty():
+			break
+		mc.bomb_fuses[0] = 90
+		mc._step_bombs()
+	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(4, 3), "Active PinGround01 detonates kicked bomb at (4,3)", failures)
+	mc.blasts.clear()
+	mc.flames.clear()
+
+	# 5. Active PinPillar02 neighbor cell (6,5) detonates flying bomb
+	var pp: Dictionary = mc.get_spike_visual_info(6, 4, "pin_pillar")
+	pp["cycle_tick"] = 33
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 5).x, TileGrid.grid_to_pixel_anchor(3, 5).y)
+	_check(mc.try_place_bomb(0), "Placed bomb at (3,5) to throw through active PinPillar02 spike cell (6,5)", failures)
+	var pp_bomb: GOBomb = mc.bombs[0]
+	pp_bomb.start_throw(GOBomberBase.DIR_RIGHT, false, 3, 5)
+	for _t in range(25):
+		if mc.bombs.is_empty():
+			break
+		mc.bomb_fuses[0] = 90
+		mc._step_bombs()
+	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(6, 5), "Active PinPillar02 detonates flying bomb at (6,5)", failures)
+	mc.blasts.clear()
+	mc.flames.clear()
+
+	# 6. is_thrown_arc bomb passing over PinTile01 at (3,1) detonates at (3,1), not destination (5,1)
+	p1.set_pos(TileGrid.grid_to_pixel_anchor(1, 1).x, TileGrid.grid_to_pixel_anchor(1, 1).y)
+	_check(mc.try_place_bomb(0), "Placed bomb at (1,1) for is_thrown_arc spike test", failures)
+	var arc_bomb: GOBomb = mc.bombs[0]
+	var start_anc: Vector2i = TileGrid.grid_to_pixel_anchor(1, 1)
+	arc_bomb.grid_col = 5
+	arc_bomb.grid_row = 1
+	arc_bomb.throw_start_x = start_anc.x
+	arc_bomb.throw_start_y = start_anc.y
+	arc_bomb.pos_x = start_anc.x
+	arc_bomb.pos_y = start_anc.y
+	arc_bomb.is_thrown_arc = 1
+	arc_bomb.throw_step = 0
+	for _t in range(20):
+		if mc.bombs.is_empty():
+			break
+		mc.bomb_fuses[0] = 90
+		mc._step_bombs()
+	_check(mc.bombs.is_empty() and mc._has_blast_at_cell(3, 1), "is_thrown_arc bomb detonates at PinTile01 (3,1) instead of destination (5,1)", failures)
+
 

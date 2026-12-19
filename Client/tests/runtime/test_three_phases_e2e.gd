@@ -410,6 +410,34 @@ func test_bomb_kick_and_movable_box_push() -> void:
 		router.step_tick(1030 + t * 30)
 	_expect(mc.bombs[0].grid_col == 5 and mc.bombs[0].grid_row == 4 and mc.bombs[0].slide_state == GOBomb.SLIDE_LANDED, "Kicked bomb slides across corridor and stops cleanly at (5,4) before static wall (6,4)")
 
+	# 2b. Real field_items pickup of Item/Shoe + perpendicular offset kick (10x10 inner core corner check, sub_59DA6F) + flying mount suppression
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+	mc.bomber_stats[0]["can_kick"] = false
+	mc.field_items.clear()
+	mc.field_item_objs.clear()
+	var shoe_obj: GOItem = mc._create_field_item_obj(1, 5, AssetEnums.EItemCode.ITEM_SHOE, "Item/Shoe")
+	mc.field_items.append({"col": 1, "row": 5, "item_code": AssetEnums.EItemCode.ITEM_SHOE, "name": "Item/Shoe", "obj": shoe_obj})
+	mc.bombers[0].clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(1, 5).x, TileGrid.grid_to_pixel_anchor(1, 5).y, mc.tile_grid.rows)
+	mc._check_item_pickup_for_bomber(0)
+	_expect(bool(mc.bomber_stats[0]["can_kick"]), "Picking up Item/Shoe from field_items enables can_kick")
+	var off_bomb := GOBomb.new()
+	off_bomb.set_stage(mc.game_stage)
+	off_bomb.spawn_init({"owner_slot": 1, "power": 1, "col": 2, "row": 4}, mc.tile_grid, ctx.bomb_deco_man)
+	mc.bombs.append(off_bomb)
+	mc.bomb_fuses.append(90)
+	# pos_x=55 (right core edge 79), pos_y=215 (row 4 bomb hit by top core 191 while get_grid_cell().y == 5)
+	mc.bombers[0].set_pos(55, 215)
+	mc.bombers[0].move_input_dir = GOBomberBase.DIR_RIGHT
+	mc._try_kick_or_push_for_bomber(0)
+	_expect(off_bomb.slide_state == GOBomb.SLIDE_KICK, "Shoe kicks bomb at perpendicular core offset where get_grid_cell() lands in neighbor row")
+	off_bomb.slide_state = GOBomb.SLIDE_IDLE
+	mc.mount_ship(0, AssetEnums.EShipId.SHIP_AIRSHIP)
+	mc._try_kick_or_push_for_bomber(0)
+	_expect(off_bomb.slide_state == GOBomb.SLIDE_IDLE, "Flying mount does not kick ground bombs")
+	mc.bombers[0].is_mounted_ship = false
+	mc.bombers[0].ship = null
+
 
 func test_active_item_groups_and_mounts() -> void:
 	var ctx := AppContext.new()
@@ -664,6 +692,35 @@ func test_field_items_devils_and_glove_throw() -> void:
 	for _t in range(25):
 		mc.step_tick()
 	_expect(not mc.bombs.is_empty() and mc.bombs[0].grid_col > start_col, "Thrown bomb flies forward across tiles")
+
+	# 2b. Real field_items pickup of Item/Punch + Space facing adjacent bomb punches/throws it even with spare bomb capacity,
+	#     while facing away still places a new bomb normally.
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+	mc.bomber_stats[0]["can_punch"] = false
+	mc.bomber_stats[0]["max_bombs"] = 3
+	mc.field_items.clear()
+	mc.field_item_objs.clear()
+	var punch_obj: GOItem = mc._create_field_item_obj(1, 4, AssetEnums.EItemCode.ITEM_PUNCH, "Item/Punch")
+	mc.field_items.append({"col": 1, "row": 4, "item_code": AssetEnums.EItemCode.ITEM_PUNCH, "name": "Item/Punch", "obj": punch_obj})
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(1, 4).x, TileGrid.grid_to_pixel_anchor(1, 4).y, mc.tile_grid.rows)
+	mc._check_item_pickup_for_bomber(0)
+	_expect(bool(mc.bomber_stats[0]["can_punch"]), "Picking up Item/Punch from field_items enables can_punch")
+	var adj_bomb := GOBomb.new()
+	adj_bomb.set_stage(mc.game_stage)
+	adj_bomb.spawn_init({"owner_slot": 1, "power": 1, "col": 2, "row": 4}, mc.tile_grid, ctx.bomb_deco_man)
+	mc.bombs.append(adj_bomb)
+	mc.bomb_fuses.append(90)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	p0.move_input_dir = GOBomberBase.DIR_RIGHT
+	p0.trigger_bomb_or_action()
+	mc._process_bomber_events(0)
+	_expect(mc.bombs.size() == 1 and adj_bomb.slide_state == GOBomb.SLIDE_THROW_NORMAL, "Pressing Space facing adjacent bomb with Punch throws it instead of dropping a second bomb")
+	p0.move_dir = GOBomberBase.DIR_LEFT
+	p0.move_input_dir = GOBomberBase.DIR_LEFT
+	p0.trigger_bomb_or_action()
+	mc._process_bomber_events(0)
+	_expect(mc.bombs.size() == 2, "Pressing Space facing away from adjacent bomb still places a new bomb normally")
 
 	# 3. Per-character caps (Bazzi C00: speed 5..7, bombs 1..10, power 1..7) & Mặt quỷ đỏ (ITEM_RED_DEVIL): sets speed to character's OWN max speed_cap (7, NOT 10!) + can_kick + red_devil aura.
 	_expect(p0.speed_cap == 7 and int(mc.bomber_stats[0]["max_bombs_cap"]) == 10 and int(mc.bomber_stats[0]["max_power_cap"]) == 7, "Bazzi (C00) loads authentic bomber_attr.json caps (speed 7, bombs 10, power 7)")

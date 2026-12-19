@@ -733,6 +733,12 @@ func _test_locked_in_and_blink_state_rules() -> void:
 	var c03_lock_st: Dictionary = (c03_synth.get("states", []) as Array)[GOBomber.STATE_LOCKED_IN] as Dictionary
 	_expect_eq(str(c03_lock_st.get("sprite", "")), "Character/C03-FaintLayerStatic", "synth.state25_falls_back_faint_never_blink")
 
+	var db_only_blink := CatalogDB.new()
+	_register_mock_sprite(db_only_blink, "Character/C04-Blink_ALayerStatic")
+	var c04_synth: Dictionary = db_only_blink.get_by_name("Character/C04_A")
+	var c04_lock_st: Dictionary = (c04_synth.get("states", []) as Array)[GOBomber.STATE_LOCKED_IN] as Dictionary
+	_expect_eq(str(c04_lock_st.get("sprite", "")), "", "synth.state25_never_falls_back_to_blink")
+
 	# 2. MatchController C rules: StopRight stays StopRight; StopDown -> Blink after 90 ticks; LockedIn NEVER -> Blink; Release -> DIR_DOWN -> StopDown -> Blink
 	var rows: Array = []
 	for _r in range(7):
@@ -758,6 +764,18 @@ func _test_locked_in_and_blink_state_rules() -> void:
 	# Trap bomber in water bubble while idle -> stays STATE_LOCKED_IN (25) for 120+ ticks, never Blink
 	mc._trap_bomber_in_bubble(0)
 	_expect_eq(p0.state, GOBomber.STATE_LOCKED_IN, "rules.trap_enters_locked_in")
+	p0.idle_ticks = 120
+	p0.custom_state_name = "Blink"
+	p0.set_state(GOBomber.STATE_BLINK)
+	_expect_eq(p0.state, GOBomber.STATE_LOCKED_IN, "rules.trapped_set_state_locked")
+	p0.set_state_and_reset(GOBomber.STATE_BLINK)
+	_expect_eq(p0.state, GOBomber.STATE_LOCKED_IN, "rules.trapped_set_state_and_reset_locked")
+	p0.play_action_state(GOBomber.STATE_BLINK, 12)
+	_expect_eq(p0.state, GOBomber.STATE_LOCKED_IN, "rules.trapped_play_action_state_locked")
+	_expect_eq(p0.idle_ticks, 0, "rules.trapped_resets_idle_ticks")
+	_expect_eq(p0.action_state_ticks, 0, "rules.trapped_resets_action_state_ticks")
+	_expect_eq(p0.custom_state_name, "", "rules.trapped_clears_custom_state_name")
+	_expect_eq(p0.get_active_state_name(), "Locking", "rules.trapped_active_state_name_locking")
 	var trapped_ever_blinked: bool = false
 	for t in range(120):
 		router.step_tick(5000 + t * GameObject.TICK_MS)
@@ -776,4 +794,11 @@ func _test_locked_in_and_blink_state_rules() -> void:
 	for t in range(90):
 		router.step_tick(11000 + t * GameObject.TICK_MS)
 	_expect_eq(p0.state, GOBomber.STATE_BLINK, "rules.stop_down_blinks_after_90_ticks")
+
+	# Net snapshot marking bomber trapped locks state back to STATE_LOCKED_IN from STATE_BLINK
+	p0.custom_state_name = "Blink"
+	mc.apply_net_snapshot({"bombers": [{"slot": 0, "x": p0.pos_x, "y": p0.pos_y, "dir": GOBomberBase.DIR_DOWN, "trapped": true, "dead": false}]})
+	_expect_eq(p0.state, GOBomber.STATE_LOCKED_IN, "rules.snapshot_trapped_locks_state")
+	_expect_eq(p0.idle_ticks, 0, "rules.snapshot_trapped_resets_idle_ticks")
+	_expect_eq(p0.custom_state_name, "", "rules.snapshot_trapped_clears_custom_state")
 

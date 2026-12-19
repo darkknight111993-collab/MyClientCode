@@ -504,6 +504,8 @@ func is_ship_blink_visible() -> bool:
 
 
 func get_active_state_name() -> String:
+	if is_trapped and not is_dead:
+		return "Locking"
 	if not custom_state_name.is_empty():
 		return custom_state_name
 	var dirs: Array[String] = ["Left", "Up", "Right", "Down"]
@@ -691,13 +693,43 @@ func start_spring_jump(target_col: int, target_row: int, tile_hops: int = 1, p_d
 	set_state_and_reset(STATE_JUMP_BASE + clampi(p_dir, 0, 3))
 
 
+func set_state(new_state: int) -> int:
+	if is_trapped and not is_dead and new_state != STATE_LOCKED_IN and new_state != STATE_DIE:
+		idle_ticks = 0
+		action_state_ticks = 0
+		custom_state_name = ""
+		if state != STATE_LOCKED_IN:
+			locked_in_ticks = 0
+			return super.set_state_and_reset(STATE_LOCKED_IN)
+		return state
+	if new_state == STATE_LOCKED_IN and state != STATE_LOCKED_IN:
+		locked_in_ticks = 0
+	return super.set_state(new_state)
+
+
 func set_state_and_reset(new_state: int) -> int:
+	if is_trapped and not is_dead and new_state != STATE_LOCKED_IN and new_state != STATE_DIE:
+		idle_ticks = 0
+		action_state_ticks = 0
+		custom_state_name = ""
+		if state != STATE_LOCKED_IN:
+			locked_in_ticks = 0
+			return super.set_state_and_reset(STATE_LOCKED_IN)
+		return state
 	if new_state == STATE_LOCKED_IN:
 		locked_in_ticks = 0
 	return super.set_state_and_reset(new_state)
 
 
 func play_action_state(p_state: int, p_ticks: int) -> void:
+	if is_trapped and not is_dead and p_state != STATE_DIE:
+		idle_ticks = 0
+		action_state_ticks = 0
+		custom_state_name = ""
+		if state != STATE_LOCKED_IN:
+			locked_in_ticks = 0
+			super.set_state_and_reset(STATE_LOCKED_IN)
+		return
 	set_state_and_reset(p_state)
 	action_state_ticks = maxi(p_ticks, 0)
 	idle_ticks = 0
@@ -1186,6 +1218,12 @@ func step_anim() -> int:
 		ship.step_anim()
 
 	anim_tick = s32(anim_tick + 1)
+	if is_trapped and not is_dead:
+		idle_ticks = 0
+		action_state_ticks = 0
+		custom_state_name = ""
+		if state != STATE_LOCKED_IN:
+			set_state_and_reset(STATE_LOCKED_IN)
 	if state == STATE_LOCKED_IN:
 		locked_in_ticks = s32(locked_in_ticks + 1)
 	else:

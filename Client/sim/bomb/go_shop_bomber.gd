@@ -156,7 +156,7 @@ func update_actions(delta_ms: int) -> void:
 		is_shield_active = false
 	if action_state_ticks <= 0 and not custom_state_name.is_empty():
 		custom_state_name = ""
-	if not is_trapped_in_bubble and action_state_ticks <= 0 and mount_hop_ticks <= 0:
+	if not is_trapped_in_bubble and not is_trapped and action_state_ticks <= 0 and mount_hop_ticks <= 0:
 		var d: int = clampi(preview_dir, DIR_LEFT, DIR_DOWN)
 		if preview_state == GameplayEnums.EBomberState.BOMBER_WALK:
 			if state != STATE_WALK_BASE + d:

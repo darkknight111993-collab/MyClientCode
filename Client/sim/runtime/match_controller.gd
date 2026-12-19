@@ -781,6 +781,12 @@ func apply_net_snapshot(snap: Dictionary) -> void:
 			if bool(bd.get("dead", false)) and not b.is_dead:
 				b.is_dead = true
 				b.is_popped = true
+			if b.is_trapped and not b.is_dead:
+				b.idle_ticks = 0
+				b.action_state_ticks = 0
+				b.custom_state_name = ""
+				if b.state != GOBomber.STATE_LOCKED_IN:
+					b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
 	var rs: int = int(snap.get("round_state", game_stage.round_state))
 	if rs == StageEnums.EGameRoundState.ROUND_RESULT and game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
 		game_stage.finish_match(int(snap.get("game_result", GameplayEnums.EGameResult.RESULT_DRAW)))
@@ -1029,6 +1035,7 @@ func step_tick() -> void:
 			else:
 				b.idle_ticks = 0
 				b.action_state_ticks = 0
+				b.custom_state_name = ""
 				if b.state != GOBomber.STATE_LOCKED_IN:
 					b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
 				b.step_anim()
@@ -1289,6 +1296,9 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 			b.set_state_and_reset(GOBomber.STATE_DIE)
 		return
 	if b.is_trapped:
+		b.idle_ticks = 0
+		b.action_state_ticks = 0
+		b.custom_state_name = ""
 		if b.state != GOBomber.STATE_LOCKED_IN:
 			b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
 		return
@@ -1376,12 +1386,9 @@ func _process_bomber_events(slot: int) -> void:
 				var stype: int = int(ActiveItemMan.get_ship_spec(b.ship.ship_id).get("special_type", 0))
 				is_special_ship = (stype == 5 or stype == 6)
 			if can_punch and not is_special_ship:
-				var cur_cell: Vector2i = b.get_grid_cell()
-				if find_bomb_at_cell(cur_cell.x, cur_cell.y) >= 0:
-					try_punch_throw_bomb(slot)
+				if try_punch_throw_bomb(slot):
 					continue
-			if not try_place_bomb(slot) and can_punch and not is_special_ship:
-				try_punch_throw_bomb(slot)
+			try_place_bomb(slot)
 		elif ev_type == "superstar_power_down":
 			if not b.is_dead:
 				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/SuperStarEffect", 22, 1)
@@ -1389,6 +1396,63 @@ func _process_bomber_events(slot: int) -> void:
 		elif ev_type == "superman_end":
 			if not b.is_dead:
 				ctx.emit_sound(149) # Wave/Itm_SuperMan_End (sub_599A24 L340152)
+
+
+func _find_throwable_bomb_at_cell(col: int, row: int) -> int:
+	for i in range(bombs.size()):
+		var bomb: GOBomb = bombs[i]
+		if (
+			bomb.is_valid
+			and bomb.grid_col == col
+			and bomb.grid_row == row
+			and (bomb.slide_state == GOBomb.SLIDE_IDLE or bomb.slide_state == GOBomb.SLIDE_LANDED)
+		):
+			return i
+	return -1
+
+
+# @c_ref: sub_59DA6F (10x10 inner core corners [pos_x+15..pos_x+24, pos_y-24..pos_y-15] across direction boundary)
+func _get_adjacent_core_cells(b: GOBomber, eff_dir: int) -> Array[Vector2i]:
+	var cands: Array[Vector2i] = []
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[clampi(eff_dir, 0, 3)]
+	var center_cell: Vector2i = b.get_grid_cell()
+	cands.append(center_cell + delta)
+	var ts: int = TileGrid.TILE_SIZE
+	var inset: int = GOBomber.BOMB_CORE_INSET
+	var max_off: int = ts - 1
+	var lc: int = int((b.pos_x + inset) / ts)
+	var rc: int = int((b.pos_x + max_off - inset) / ts)
+	var tr: int = int((b.pos_y - max_off + inset) / ts)
+	var br: int = int((b.pos_y - inset) / ts)
+	if eff_dir == GOBomberBase.DIR_LEFT:
+		var next_c: int = int((b.pos_x + inset - 1) / ts)
+		if next_c != lc:
+			for r in [tr, br]:
+				var t := Vector2i(next_c, r)
+				if not cands.has(t):
+					cands.append(t)
+	elif eff_dir == GOBomberBase.DIR_RIGHT:
+		var next_c: int = int((b.pos_x + max_off - inset + 1) / ts)
+		if next_c != rc:
+			for r in [tr, br]:
+				var t := Vector2i(next_c, r)
+				if not cands.has(t):
+					cands.append(t)
+	elif eff_dir == GOBomberBase.DIR_UP:
+		var next_r: int = int((b.pos_y - max_off + inset - 1) / ts)
+		if next_r != tr:
+			for c in [lc, rc]:
+				var t := Vector2i(c, next_r)
+				if not cands.has(t):
+					cands.append(t)
+	elif eff_dir == GOBomberBase.DIR_DOWN:
+		var next_r: int = int((b.pos_y - inset + 1) / ts)
+		if next_r != br:
+			for c in [lc, rc]:
+				var t := Vector2i(c, next_r)
+				if not cands.has(t):
+					cands.append(t)
+	return cands
 
 
 func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
@@ -1399,16 +1463,18 @@ func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
 	if b.is_dead or not b.is_normal_alive() or not bool(st.get("can_punch", false)):
 		return false
 	var facing: int = clampi(b.get_mount_dir(), 0, 3)
+	if b.move_input_dir >= 0 and b.move_input_dir <= 3:
+		facing = (b.move_input_dir + 2) % 4 if b.is_reverse_control_curse() else b.move_input_dir
 	var cell: Vector2i = b.get_grid_cell()
-	var target_idx: int = find_bomb_at_cell(cell.x, cell.y)
+	var target_idx: int = _find_throwable_bomb_at_cell(cell.x, cell.y)
 	if target_idx < 0:
-		var adj: Vector2i = cell + GOBomb.BOMB_DIR_DELTAS[facing]
-		target_idx = find_bomb_at_cell(adj.x, adj.y)
+		for adj_cell: Vector2i in _get_adjacent_core_cells(b, facing):
+			target_idx = _find_throwable_bomb_at_cell(adj_cell.x, adj_cell.y)
+			if target_idx >= 0:
+				break
 	if target_idx < 0:
 		return false
 	var bomb: GOBomb = bombs[target_idx]
-	if bomb.slide_state != GOBomb.SLIDE_IDLE and bomb.slide_state != GOBomb.SLIDE_LANDED:
-		return false
 	bomb.start_throw(facing, far, bomb.grid_col, bomb.grid_row)
 	bomb.set_draw_z_bias(40)
 	b.play_action_state(GOBomber.STATE_THROW_BASE + facing, 10)
@@ -1599,12 +1665,14 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 	var dest: Vector2i = adj + delta
 
 	# 1. Kick adjacent stationary bomb when equipped with Shoe (ITEM_SHOE).
-	if bool(st.get("can_kick", false)):
-		var b_idx: int = find_bomb_at_cell(adj.x, adj.y)
-		if b_idx >= 0:
-			var bomb: GOBomb = bombs[b_idx]
-			if bomb.slide_state == GOBomb.SLIDE_IDLE or bomb.slide_state == GOBomb.SLIDE_LANDED:
-				if tile_grid.is_in_bounds(dest.x, dest.y) and not tile_grid.is_blocked(dest.x, dest.y, true) and not _is_cell_blocked_for_sliding_bomb(dest.x, dest.y, bomb):
+	# Flying mounts fly over ground bombs and do not kick them (sub_59DA6F vtable+392).
+	if bool(st.get("can_kick", false)) and not b.is_flying_mount():
+		for cand_cell: Vector2i in _get_adjacent_core_cells(b, eff_dir):
+			var b_idx: int = _find_throwable_bomb_at_cell(cand_cell.x, cand_cell.y)
+			if b_idx >= 0:
+				var bomb: GOBomb = bombs[b_idx]
+				var kick_dest: Vector2i = cand_cell + delta
+				if tile_grid.is_in_bounds(kick_dest.x, kick_dest.y) and not tile_grid.is_blocked(kick_dest.x, kick_dest.y, true) and not _is_cell_blocked_for_sliding_bomb(kick_dest.x, kick_dest.y, bomb):
 					bomb.start_kick_slide(eff_dir)
 					ctx.emit_sound(76) # Wave/Cha_KickBomb
 					_reset_push_state(st)
@@ -1667,6 +1735,7 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 
 func _step_bombs() -> void:
 	var to_detonate: Array[int] = []
+	var active_spike_cells: Dictionary = _collect_active_spike_cells()
 	for i in range(bombs.size()):
 		if not bombs[i].is_valid:
 			continue
@@ -1674,7 +1743,8 @@ func _step_bombs() -> void:
 		var prev_col: int = bm.grid_col
 		var prev_row: int = bm.grid_row
 		var prev_slide: int = bm.slide_state
-		bm.step_anim()
+		if not bm.detonation_pending:
+			bm.step_anim()
 		if (
 			(bm.slide_state == GOBomb.SLIDE_KICK and (bm.grid_col != prev_col or bm.grid_row != prev_row))
 			or (prev_slide != GOBomb.SLIDE_LANDED and bm.slide_state == GOBomb.SLIDE_LANDED)
@@ -1689,6 +1759,7 @@ func _step_bombs() -> void:
 				pt.emitted_sounds.clear()
 		if bm.is_sliding_or_thrown() and _has_blast_at_cell(bm.grid_col, bm.grid_row):
 			bm.detonation_pending = true
+		_trigger_bomb_if_on_active_spike(bm, active_spike_cells)
 		# Proximity Sensor Mine (FLAG_EXTRA_32): arms after 25 ticks and detonates when an enemy approaches within 1 tile.
 		if (bm.bomb_flags & GOBomb.FLAG_EXTRA_32) != 0 and (REMOTE_BOMB_FUSE_TICKS - bomb_fuses[i]) >= 25:
 			for s_idx in range(bombers.size()):
@@ -4147,13 +4218,13 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		elif match_winner_slot == 1:
 			winning_team = p2.team_color
 		for b: GOBomber in bombers:
-			if b.is_dead:
+			if b.is_dead or b.is_trapped:
 				continue
 			if winning_team >= 0 and b.team_color == winning_team:
 				b.play_action_state(GOBomber.STATE_HURRAH, 204)
 			elif result != GameplayEnums.EGameResult.RESULT_DRAW:
 				b.play_action_state(GOBomber.STATE_FAINT, 85)
-	elif player != null and not player.is_dead:
+	elif player != null and not player.is_dead and not player.is_trapped:
 		if result == GameplayEnums.EGameResult.RESULT_WIN:
 			player.play_action_state(GOBomber.STATE_HURRAH, 204) # 03 = Hurrah
 		elif result == GameplayEnums.EGameResult.RESULT_LOSE:
@@ -5096,6 +5167,40 @@ func get_spike_visual_info(col: int, row: int, kind: String = "") -> Dictionary:
 	return {}
 
 
+func _collect_active_spike_cells() -> Dictionary:
+	var cells: Dictionary = {}
+	for hz: Dictionary in spike_hazards:
+		if not is_spike_hazard_active(hz):
+			continue
+		for tc: Vector2i in get_spike_hazard_cells(hz):
+			cells[tc] = true
+	return cells
+
+
+func _get_bomb_spike_cell(bm: GOBomb) -> Vector2i:
+	if bm == null:
+		return Vector2i(-1, -1)
+	if bm.slide_state == GOBomb.SLIDE_KICK or bm.is_thrown_arc != 0:
+		return Vector2i(
+			floori(float(bm.pos_x + 20) / float(TileGrid.TILE_SIZE)),
+			floori(float(bm.pos_y - 19) / float(TileGrid.TILE_SIZE))
+		)
+	return Vector2i(bm.grid_col, bm.grid_row)
+
+
+func _trigger_bomb_if_on_active_spike(bm: GOBomb, active_spike_cells: Dictionary) -> bool:
+	if bm == null or not bm.is_valid or active_spike_cells.is_empty():
+		return false
+	var cell: Vector2i = _get_bomb_spike_cell(bm)
+	if active_spike_cells.has(cell):
+		if bm.slide_state == GOBomb.SLIDE_KICK or bm.is_thrown_arc != 0:
+			bm.grid_col = GOBomb.s32(cell.x)
+			bm.grid_row = GOBomb.s32(cell.y)
+		bm.detonation_pending = true
+		return true
+	return false
+
+
 func _step_spike_hazards() -> void:
 	for hz: Dictionary in spike_hazards:
 		var cycle_len: int = maxi(int(hz["cycle_len"]), 1)
@@ -5144,8 +5249,10 @@ func _step_spike_hazards() -> void:
 			for bomb: GOBomb in bombs:
 				if bomb == null or not bomb.is_valid:
 					continue
-				if bomb.slide_state != GOBomb.SLIDE_IDLE and bomb.slide_state != GOBomb.SLIDE_LANDED:
-					continue
-				if bomb.grid_col == tc.x and bomb.grid_row == tc.y:
+				var bc: Vector2i = _get_bomb_spike_cell(bomb)
+				if bc.x == tc.x and bc.y == tc.y:
+					if bomb.slide_state == GOBomb.SLIDE_KICK or bomb.is_thrown_arc != 0:
+						bomb.grid_col = GOBomb.s32(bc.x)
+						bomb.grid_row = GOBomb.s32(bc.y)
 					bomb.detonation_pending = true
 
