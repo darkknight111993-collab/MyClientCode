@@ -106,6 +106,9 @@ var ctx: AppContext = null
 var img_lib: CAImageLib = null
 var icon_renderer: CAIconRenderer = null
 
+# Single CMyPageDialog sim instance (docks PetWnd, PetBagDialog, MyPageWnd, MyInfoWnd & reused sim sub-windows)
+var sim_dialog: MyPageDialog = null
+
 var active_main_tab: int = 0   # 0=MyInfo, 1=MyItem, 2=MyGuild
 var active_sub_tab: int = 3    # 3..8 (MyInfo), 9..13 (MyItem), 14..17 (MyGuild)
 var profile_record_mode: int = ID_BTN_TAB_LADDER # 8008=Ladder, 8009=Winning
@@ -205,8 +208,14 @@ func _init() -> void:
 	visible = false
 	draw_fallback_frame = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_ensure_sim_windows()
 	_build_ui()
 	command_received.connect(_on_command)
+
+
+func _ensure_sim_windows() -> void:
+	if sim_dialog == null:
+		sim_dialog = MyPageDialog.new()
 
 
 func _build_ui() -> void:
@@ -532,15 +541,14 @@ func _make_orig_btn(cid: int, pos: Vector2, sz: Vector2, caption: String) -> CAC
 
 
 func _sync_dialog_positions() -> void:
-	# Exact CMyPageDialog::OnInit layout (ca_part1.c:861282-861289)
-	var total_w: float = _pet_size.x + _mypage_size.x
-	var base_x: float = (800.0 - total_w) * 0.5
-	var base_y: float = (600.0 - _mypage_size.y) * 0.5
+	# Exact CMyPageDialog::OnInit layout via sim_dialog (ca_part1.c:861282-861289)
+	_ensure_sim_windows()
+	var layout: Dictionary = sim_dialog.compute_dock_layout(Vector2(800.0, 600.0), _pet_size, _mypage_size)
 	if _mypage_panel != null:
-		_mypage_panel.position = Vector2(base_x + _pet_size.x - 4.0, base_y)
+		_mypage_panel.position = layout["mypage_pos"]
 		_mypage_panel.size = _mypage_size
 	if _pet_panel != null:
-		_pet_panel.position = Vector2(base_x, base_y + _mypage_size.y - _pet_size.y)
+		_pet_panel.position = layout["pet_pos"]
 		_pet_panel.size = _pet_size
 	if _mypage_bg_draw != null:
 		_mypage_bg_draw.size = _mypage_size
@@ -552,9 +560,11 @@ func _has_guild() -> bool:
 
 
 func _rebuild_main_tabs_layout() -> void:
-	# Exact sub_95A8EB math: tab_count = 3 if has_guild else 2; x = 562 - 84 * tab_count; y = 27
-	var tab_count: int = 3 if _has_guild() else 2
-	var start_x: float = 562.0 - 84.0 * float(tab_count)
+	# Exact sub_95A8EB math via MyPageWnd
+	_ensure_sim_windows()
+	sim_dialog.my_page_wnd.has_guild = _has_guild()
+	var tab_count: int = sim_dialog.my_page_wnd.get_main_tab_count()
+	var start_x: float = sim_dialog.my_page_wnd.get_main_tab_start_x()
 	for i: int in range(_main_tab_btns.size()):
 		var b: CACtrlButton = _main_tab_btns[i]
 		b.visible = (i < tab_count)
@@ -596,6 +606,9 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
 	icon_renderer = CAIconRenderer.new(img_lib, null)
+	_ensure_sim_windows()
+	if ctx != null:
+		sim_dialog.sync_from_context(ctx)
 	if img_lib != null:
 		# Main backgrounds (ca_part2.c:232228, 233929)
 		var mp_bg: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_Stage"])
@@ -665,14 +678,12 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 func open_profile(tab_idx: int = 0) -> void:
 	if ctx != null:
 		ctx.ensure_shop_catalog_loaded()
-	active_main_tab = clampi(tab_idx, 0, 2 if _has_guild() else 1)
-	if active_main_tab == 0:
-		active_sub_tab = 3
-	elif active_main_tab == 1:
-		active_sub_tab = 10
-	else:
-		active_sub_tab = 14
-	char_selector_open = false
+	_ensure_sim_windows()
+	sim_dialog.sync_from_context(ctx)
+	sim_dialog.open_tab(tab_idx)
+	active_main_tab = sim_dialog.my_page_wnd.active_main_tab
+	active_sub_tab = sim_dialog.my_page_wnd.active_sub_tab
+	char_selector_open = sim_dialog.my_page_wnd.char_selector_open
 	_sync_char_selector_ui()
 	_refresh_all()
 	visible = true
@@ -686,36 +697,33 @@ func show_system_notice(_message: String, _loading_pct: float = 100.0) -> void:
 
 
 func close_dialog() -> void:
+	_ensure_sim_windows()
+	sim_dialog.close()
 	visible = false
 	dialog_closed.emit()
 
 
 func _select_main_tab(tab_idx: int) -> void:
-	if tab_idx == 2 and not _has_guild():
-		return
-	active_main_tab = tab_idx
-	if tab_idx == 0:
-		active_sub_tab = 3
-	elif tab_idx == 1:
-		active_sub_tab = 10
-	else:
-		active_sub_tab = 14
+	_ensure_sim_windows()
+	sim_dialog.my_page_wnd.has_guild = _has_guild()
+	sim_dialog.my_page_wnd.change_tab(tab_idx)
+	active_main_tab = sim_dialog.my_page_wnd.active_main_tab
+	active_sub_tab = sim_dialog.my_page_wnd.active_sub_tab
 	_refresh_all()
 
 
 func _select_sub_tab(sub_id: int) -> void:
-	active_sub_tab = sub_id
-	if sub_id >= 3 and sub_id <= 8:
-		active_main_tab = 0
-	elif sub_id >= 9 and sub_id <= 13:
-		active_main_tab = 1
-	elif sub_id >= 14 and sub_id <= 17:
-		active_main_tab = 2
+	_ensure_sim_windows()
+	sim_dialog.my_page_wnd.has_guild = _has_guild()
+	sim_dialog.my_page_wnd.change_tab(sub_id)
+	active_main_tab = sim_dialog.my_page_wnd.active_main_tab
+	active_sub_tab = sim_dialog.my_page_wnd.active_sub_tab
 	_refresh_all()
 
 
 func _toggle_char_selector() -> void:
-	char_selector_open = not char_selector_open
+	_ensure_sim_windows()
+	char_selector_open = sim_dialog.my_page_wnd.toggle_char_selector()
 	_sync_char_selector_ui()
 
 
@@ -771,8 +779,24 @@ func _refresh_left_column() -> void:
 		_left_edit_2.text = "Lv.%d" % lvl
 	if _left_id_val != null:
 		_left_id_val.text = CAOrigUI.get_char_vn_name(char_id)
+	if sim_dialog != null and sim_dialog.my_page_wnd.avatar_ctx != null and sim_dialog.my_page_wnd.avatar_ctx.preview_data != null:
+		sim_dialog.my_page_wnd.avatar_ctx.preview_data.char_id = char_id
 	for i: int in range(_char_slot_btns.size()):
 		_char_slot_btns[i].set_selected(i == char_id)
+	_refresh_pet_pane()
+
+
+func _refresh_pet_pane() -> void:
+	_ensure_sim_windows()
+	if ctx != null:
+		sim_dialog.sync_from_context(ctx)
+	if _pet_name_edit != null:
+		_pet_name_edit.text = sim_dialog.active_pet_name
+	if _pet_limitless_lbl != null:
+		if sim_dialog.pet_wnd.active_pet_id >= 0:
+			_pet_limitless_lbl.text = "%d / %d" % [sim_dialog.pet_wnd.satiety, sim_dialog.pet_wnd.max_satiety]
+		else:
+			_pet_limitless_lbl.text = ""
 
 
 func _refresh_active_pane() -> void:
@@ -800,99 +824,81 @@ func _refresh_active_pane() -> void:
 
 
 func _refresh_profile_pane() -> void:
-	var lvl: int = 1
-	var cur_exp: int = 0
-	var req_exp: int = 200
-	var wins: int = 0
-	var losses: int = 0
-	var draws: int = 0
-	var memo: String = ""
-	if ctx != null and ctx.profile_mgr != null:
-		lvl = ctx.profile_mgr.level
-		cur_exp = ctx.profile_mgr.exp
-		req_exp = maxi(1, ctx.profile_mgr.get_required_exp_for_next_level())
-		wins = ctx.profile_mgr.wins
-		losses = ctx.profile_mgr.losses
-		draws = ctx.profile_mgr.draws
-		memo = ctx.profile_mgr.status_message
+	_ensure_sim_windows()
+	var mi: MyInfoWnd = sim_dialog.my_page_wnd.my_info_wnd
+	mi.sync_from_context(ctx)
+	mi.record_mode = profile_record_mode
 
-	if _profile_edit_title != null and _profile_edit_title.text != (ctx.player_name if ctx != null else ""):
-		_profile_edit_title.text = ctx.player_name if ctx != null else ""
-	if _profile_edit_intro != null and _profile_edit_intro.text != memo:
-		_profile_edit_intro.text = memo
+	if _profile_edit_title != null and _profile_edit_title.text != mi.title_text:
+		_profile_edit_title.text = mi.title_text
+	if _profile_edit_intro != null and _profile_edit_intro.text != mi.intro_text:
+		_profile_edit_intro.text = mi.intro_text
 
-	var gname: String = ctx.active_guild_name if (ctx != null and not ctx.active_guild_name.is_empty()) else "-"
-	var couple_str: String = "-"
-	if ctx != null and ctx.couple_mgr != null and ctx.couple_mgr.is_coupled():
-		couple_str = ctx.couple_mgr.partner_name
-	var lucci: int = ctx.item_inventory.lucci_balance if (ctx != null and ctx.item_inventory != null) else 0
-	var cash: int = ctx.item_inventory.cash_balance if (ctx != null and ctx.item_inventory != null) else 0
-
+	var gname: String = mi.guild_name if not mi.guild_name.is_empty() else "-"
+	var couple_str: String = mi.couple_name if not mi.couple_name.is_empty() else "-"
 	var lad_str: String = "0"
 	if ctx != null and ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
-		var li: LadderInfo = ctx.ladder_man.my_ladder_info
-		if profile_record_mode == ID_BTN_TAB_WINNING:
-			lad_str = "%dT-%dB-%dH" % [li.wins, li.losses, li.draws]
+		if mi.record_mode == MyInfoWnd.ID_BTN_TAB_WINNING:
+			lad_str = "%dT-%dB-%dH" % [mi.ladder_wins, mi.ladder_losses, mi.ladder_draws]
 		else:
-			lad_str = "%d" % li.rating
+			lad_str = "%d" % mi.ladder_rating
 
 	var vals: Array[String] = [
-		"%dT / %dH / %dB" % [wins, draws, losses],
-		"Lv.%d" % lvl,
-		"%d / %d" % [cur_exp, req_exp],
+		"%dT / %dH / %dB" % [mi.wins, mi.draws, mi.losses],
+		"Lv.%d" % mi.level,
+		"%d / %d" % [mi.cur_exp, mi.req_exp],
 		lad_str,
 		gname,
 		couple_str,
-		"%d" % lucci,
-		"%d" % cash,
+		"%d" % mi.lucci_balance,
+		"%d" % mi.cash_balance,
 	]
 	for i: int in range(mini(_profile_value_lbls.size(), vals.size())):
 		_profile_value_lbls[i].text = vals[i]
 
 	if _profile_btn_ladder != null:
-		_profile_btn_ladder.set_selected(profile_record_mode == ID_BTN_TAB_LADDER)
+		_profile_btn_ladder.set_selected(mi.record_mode == MyInfoWnd.ID_BTN_TAB_LADDER)
 	if _profile_btn_winning != null:
-		_profile_btn_winning.set_selected(profile_record_mode == ID_BTN_TAB_WINNING)
+		_profile_btn_winning.set_selected(mi.record_mode == MyInfoWnd.ID_BTN_TAB_WINNING)
 
 
 func _refresh_simple_pane() -> void:
 	if _simple_info_lbl == null:
 		return
+	_ensure_sim_windows()
+	var mp: MyPageWnd = sim_dialog.my_page_wnd
+	mp.sync_from_context(ctx)
 	match active_sub_tab:
 		4:
-			if ctx != null and ctx.couple_mgr != null and ctx.couple_mgr.is_coupled():
-				_simple_info_lbl.text = "%s\n%s" % [ctx.couple_mgr.partner_name, ctx.couple_mgr.ring_name]
+			if not mp.couple_wnd.partner_display.is_empty():
+				var ring_txt: String = ctx.couple_mgr.ring_name if (ctx != null and ctx.couple_mgr != null) else ""
+				_simple_info_lbl.text = "%s\n%s\nLv.%d (+%d%% EXP)" % [mp.couple_wnd.partner_display, ring_txt, mp.couple_wnd.couple_level, mp.couple_wnd.bonus_exp_pct]
 			else:
 				_simple_info_lbl.text = "Chưa có cặp đôi"
 		5, 14, 15, 16, 17:
-			_simple_info_lbl.text = ctx.active_guild_name if _has_guild() else "Chưa gia nhập Bang hội"
+			var g_tab: int = clampi(active_sub_tab - 14, 0, 3) if active_sub_tab >= 14 else 0
+			mp.my_guild_wnd.select_tab(g_tab)
+			_simple_info_lbl.text = mp.my_guild_wnd.info_wnd.guild_name if mp.has_guild else "Chưa gia nhập Bang hội"
 		6:
 			if ctx != null and ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
 				var li: LadderInfo = ctx.ladder_man.my_ladder_info
-				_simple_info_lbl.text = "%d\n%dT-%dB-%dH" % [li.rating, li.wins, li.losses, li.draws]
+				var rank_s: String = ("#%d" % mp.ladder_wnd.local_rank) if mp.ladder_wnd.local_rank > 0 else "-"
+				_simple_info_lbl.text = "%s (%s)\n%d\n%dT-%dB-%dH" % [mp.ladder_wnd.season_title, rank_s, li.rating, li.wins, li.losses, li.draws]
 			else:
 				_simple_info_lbl.text = "0"
 		7:
-			if ctx != null and ctx.profile_mgr != null:
-				_simple_info_lbl.text = "%dT / %dH / %dB" % [ctx.profile_mgr.wins, ctx.profile_mgr.draws, ctx.profile_mgr.losses]
-			else:
-				_simple_info_lbl.text = ""
+			_simple_info_lbl.text = "%dT / %dH / %dB" % [mp.my_info_wnd.wins, mp.my_info_wnd.draws, mp.my_info_wnd.losses]
 		8:
-			var tid: int = ctx.profile_mgr.equipped_title_id if (ctx != null and ctx.profile_mgr != null) else -1
-			_simple_info_lbl.text = ("#%d" % tid) if tid > 0 else "Chưa đeo danh hiệu"
+			_simple_info_lbl.text = ("#%d" % mp.title_wnd.equipped_title_id) if mp.title_wnd.equipped_title_id > 0 else "Chưa đeo danh hiệu"
 		_:
 			_simple_info_lbl.text = ""
 
 
 func _refresh_item_pane() -> void:
-	visible_items.clear()
-	if ctx != null and ctx.item_inventory != null:
-		for ui: UserItem in ctx.item_inventory.items:
-			if active_sub_tab == 11 and ui.category != UserItem.CATEGORY_AVATAR:
-				continue
-			if active_sub_tab == 12 and ui.equip_slot != CosmeticRegistry.SLOT_EMOTE:
-				continue
-			visible_items.append(ui)
+	_ensure_sim_windows()
+	var mp: MyPageWnd = sim_dialog.my_page_wnd
+	mp.active_sub_tab = active_sub_tab
+	visible_items = mp.get_visible_items_for_active_subtab(ctx)
 
 	for i: int in range(_inv_slot_nodes.size()):
 		var slot: CACtrlSlotLayout = _inv_slot_nodes[i]
@@ -921,36 +927,46 @@ func _refresh_item_pane() -> void:
 
 
 func _on_inv_slot_clicked(slot_idx: int) -> void:
+	_ensure_sim_windows()
 	if slot_idx >= 0 and slot_idx < visible_items.size():
 		selected_item = visible_items[slot_idx]
+		sim_dialog.my_page_wnd.inven_wnd.selected_sn = selected_item.item_sn
 	else:
 		selected_item = null
+		sim_dialog.my_page_wnd.inven_wnd.selected_sn = -1
 	_refresh_item_pane()
 
 
 func _toggle_equip_selected() -> void:
 	if selected_item == null or ctx == null or ctx.item_inventory == null:
 		return
+	_ensure_sim_windows()
+	var mp: MyPageWnd = sim_dialog.my_page_wnd
 	if selected_item.equipped:
-		ctx.item_inventory.unequip_slot(selected_item.equip_slot)
-		ctx.sync_privileges_from_inventory()
-		ctx.emit_ui_sound("Bt_c_Cancle")
-		item_equipped_changed.emit(selected_item.item_sn, false)
+		if mp.inven_strategy.on_item_clicked(ctx.item_inventory, selected_item):
+			ctx.sync_privileges_from_inventory()
+			ctx.emit_ui_sound("Bt_c_Cancle")
+			item_equipped_changed.emit(selected_item.item_sn, false)
 	else:
 		var res: Dictionary = ctx.item_inventory.equip_by_sn_for_char(selected_item.item_sn, ctx.selected_character_id)
 		if bool(res.get("ok", false)):
+			if mp.avatar_ctx != null:
+				mp.avatar_ctx.equip_preview(selected_item.equip_slot, selected_item.item_id)
 			ctx.sync_privileges_from_inventory()
 			ctx.emit_ui_sound("Bt_c_Success")
 			item_equipped_changed.emit(selected_item.item_sn, true)
 		else:
 			ctx.emit_ui_sound("Bt_c_Cancle")
+	mp.item_wnd.sync_from_inventory(ctx.item_inventory)
 	_refresh_all()
 
 
 func _save_intro() -> void:
-	if ctx != null and ctx.profile_mgr != null and _profile_edit_intro != null:
-		ctx.profile_mgr.status_message = _profile_edit_intro.text.strip_edges()
-		ctx.emit_ui_sound("Bt_c_Success")
+	_ensure_sim_windows()
+	if _profile_edit_intro != null:
+		sim_dialog.my_page_wnd.my_info_wnd.save_intro(_profile_edit_intro.text, ctx)
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_Success")
 
 
 func _draw_mypage_overlays() -> void:
@@ -1043,10 +1059,14 @@ func _on_command(cid: int) -> void:
 		ID_BTN_SELECT_CHAR:
 			_toggle_char_selector()
 		ID_BTN_TAB_LADDER:
-			profile_record_mode = ID_BTN_TAB_LADDER
+			_ensure_sim_windows()
+			sim_dialog.my_page_wnd.my_info_wnd.on_ctrl_event(ID_BTN_TAB_LADDER)
+			profile_record_mode = sim_dialog.my_page_wnd.my_info_wnd.record_mode
 			_refresh_profile_pane()
 		ID_BTN_TAB_WINNING:
-			profile_record_mode = ID_BTN_TAB_WINNING
+			_ensure_sim_windows()
+			sim_dialog.my_page_wnd.my_info_wnd.on_ctrl_event(ID_BTN_TAB_WINNING)
+			profile_record_mode = sim_dialog.my_page_wnd.my_info_wnd.record_mode
 			_refresh_profile_pane()
 		ID_BTN_CHANGE_PWD:
 			# C++ opens CUserPasswordDlg (not yet wired here).
@@ -1057,3 +1077,9 @@ func _on_command(cid: int) -> void:
 				ctx.emit_ui_sound("Bt_c_Pop")
 		ID_BTN_SEARCH_INVEN:
 			_refresh_item_pane()
+		ID_PET_FEED:
+			_ensure_sim_windows()
+			if sim_dialog.pet_wnd.feed_pet():
+				_refresh_pet_pane()
+				if ctx != null:
+					ctx.emit_ui_sound("Bt_c_Success")
