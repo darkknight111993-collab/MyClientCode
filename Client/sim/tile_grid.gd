@@ -11,12 +11,16 @@ var ground_ids: PackedInt32Array = PackedInt32Array()
 var object_ids: PackedInt32Array = PackedInt32Array()
 var tile_types: PackedInt32Array = PackedInt32Array()
 var box_movable: PackedByteArray = PackedByteArray()
+var cell_pin_masks: PackedByteArray = PackedByteArray()
 var ground_names: PackedStringArray = PackedStringArray()
 var object_names: PackedStringArray = PackedStringArray()
 var ground_infos: Array[Dictionary] = []
 var object_infos: Array[Dictionary] = []
 var spawns: Array[Vector2i] = []
 var _under_box_tiles: Dictionary = {} # Vector2i -> {tile_type, object_id, object_name, object_info}
+var static_footprint_anchors: Dictionary = {} # Vector2i(covered) -> Vector2i(anchor)
+var ground_footprint_anchors: Dictionary = {} # Vector2i(covered) -> Vector2i(anchor)
+var _ground_blocked_footprints: Dictionary = {} # Vector2i(covered) -> true
 
 
 func _init(p_cols: int = 15, p_rows: int = 13) -> void:
@@ -31,15 +35,20 @@ func resize(p_cols: int, p_rows: int) -> void:
 	object_ids.resize(total)
 	tile_types.resize(total)
 	box_movable.resize(total)
+	cell_pin_masks.resize(total)
 	ground_names.resize(total)
 	object_names.resize(total)
 	ground_infos.resize(total)
 	object_infos.resize(total)
 	_under_box_tiles.clear()
+	static_footprint_anchors.clear()
+	ground_footprint_anchors.clear()
+	_ground_blocked_footprints.clear()
 	ground_ids.fill(-1)
 	object_ids.fill(-1)
 	tile_types.fill(MapEnums.ETileType.TILE_GROUND)
 	box_movable.fill(0)
+	cell_pin_masks.fill(0)
 	for i in range(total):
 		ground_names[i] = ""
 		object_names[i] = ""
@@ -148,10 +157,32 @@ func get_object_info(col: int, row: int) -> Dictionary:
 	return object_infos[_idx(col, row)]
 
 
+func get_static_anchor(col: int, row: int) -> Vector2i:
+	var cp := Vector2i(col, row)
+	if static_footprint_anchors.has(cp):
+		return static_footprint_anchors[cp] as Vector2i
+	return cp
+
+
+func get_ground_anchor(col: int, row: int) -> Vector2i:
+	var cp := Vector2i(col, row)
+	if ground_footprint_anchors.has(cp):
+		return ground_footprint_anchors[cp] as Vector2i
+	return cp
+
+
 func get_ground_info(col: int, row: int) -> Dictionary:
 	if not is_in_bounds(col, row):
 		return {}
-	return ground_infos[_idx(col, row)]
+	var info: Dictionary = ground_infos[_idx(col, row)]
+	if not info.is_empty():
+		return info
+	var cp := Vector2i(col, row)
+	if ground_footprint_anchors.has(cp):
+		var anc: Vector2i = ground_footprint_anchors[cp] as Vector2i
+		if is_in_bounds(anc.x, anc.y):
+			return ground_infos[_idx(anc.x, anc.y)]
+	return {}
 
 
 # @c_ref: sub_5CA167 (tile_type == 0 && offset 24 != 0 marks blocked ground)
@@ -159,10 +190,13 @@ func is_ground_blocked(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):
 		return false
 	var i: int = _idx(col, row)
-	return tile_types[i] == MapEnums.ETileType.TILE_GROUND and (
-		bool(ground_infos[i].get("ground_blocked", false))
-		or bool(object_infos[i].get("ground_blocked", false))
-	)
+	if tile_types[i] != MapEnums.ETileType.TILE_GROUND:
+		return false
+	var cp := Vector2i(col, row)
+	if _ground_blocked_footprints.has(cp):
+		return true
+	var ginfo: Dictionary = get_ground_info(col, row)
+	return bool(ginfo.get("ground_blocked", false)) or bool(object_infos[i].get("ground_blocked", false))
 
 
 # @c_ref: sub_5CA167 / sub_729890 (indestructible solid blocker: TILE_STATIC or blocked TILE_GROUND)
@@ -176,10 +210,11 @@ func is_solid_blocked(col: int, row: int) -> bool:
 func is_ice_ground_tile(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):
 		return false
-	var i: int = _idx(col, row)
-	if bool(ground_infos[i].get("is_ice_ground", false)):
+	var ginfo: Dictionary = get_ground_info(col, row)
+	if bool(ginfo.get("is_ice_ground", false)):
 		return true
-	var gname: String = ground_names[i]
+	var anc: Vector2i = get_ground_anchor(col, row)
+	var gname: String = ground_names[_idx(anc.x, anc.y)] if is_in_bounds(anc.x, anc.y) else ""
 	if gname.is_empty():
 		return false
 	var lower: String = gname.to_lower()
@@ -190,10 +225,11 @@ func is_ice_ground_tile(col: int, row: int) -> bool:
 func is_water_ground_tile(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):
 		return false
-	var i: int = _idx(col, row)
-	if bool(ground_infos[i].get("is_water_ground", false)):
+	var ginfo: Dictionary = get_ground_info(col, row)
+	if bool(ginfo.get("is_water_ground", false)):
 		return true
-	var gname: String = ground_names[i]
+	var anc: Vector2i = get_ground_anchor(col, row)
+	var gname: String = ground_names[_idx(anc.x, anc.y)] if is_in_bounds(anc.x, anc.y) else ""
 	if gname.is_empty():
 		return false
 	var lower: String = gname.to_lower()
@@ -204,8 +240,108 @@ func is_water_ground_tile(col: int, row: int) -> bool:
 func is_lap_ground_tile(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):
 		return false
+	var ginfo: Dictionary = get_ground_info(col, row)
+	return bool(ginfo.get("is_lap_ground", false))
+
+
+# @orig_method: 0x005BFDF7 CGOTileGround::IsHole
+# @c_ref: ca_part1.c:371261 (CGOTileGround offset +200 / CTileInfo offset +28 marks hole ground)
+func is_hole_ground_tile(col: int, row: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
+	var ginfo: Dictionary = get_ground_info(col, row)
+	if not ginfo.is_empty():
+		return bool(ginfo.get("is_hole_ground", false))
+	var anc: Vector2i = get_ground_anchor(col, row)
+	var gname: String = ground_names[_idx(anc.x, anc.y)] if is_in_bounds(anc.x, anc.y) else ""
+	if gname.is_empty():
+		return false
+	return "hole" in gname.to_lower()
+
+
+# @c_ref: 0x0071F913 (ca_part1.c:648798 — tile_type == 0 && extra_s16 >= 10000 marks pin ground)
+func is_pin_ground_tile(col: int, row: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
+	var ginfo: Dictionary = get_ground_info(col, row)
+	if not ginfo.is_empty():
+		return int(ginfo.get("extra_s16", 0)) >= 10000
+	var anc: Vector2i = get_ground_anchor(col, row)
+	var gname: String = ground_names[_idx(anc.x, anc.y)] if is_in_bounds(anc.x, anc.y) else ""
+	if gname.is_empty():
+		return false
+	return "pinground" in gname.to_lower()
+
+
+
+static func _pin_dir_to_bit(dir: int) -> int:
+	# @c_ref: 0x0072964B / 0x007299A8 (ca_part1.c:658524..658562, 658714..658749)
+	# dir == -1 -> 0x10 (center/floor pin on cell)
+	# dir == 0 (bomb moving LEFT -X)  -> 0x04 (RIGHT face, b20[2])
+	# dir == 1 (bomb moving UP -Y)    -> 0x08 (DOWN face,  b20[3])
+	# dir == 2 (bomb moving RIGHT +X) -> 0x01 (LEFT face,  b20[0])
+	# dir == 3 (bomb moving DOWN +Y)  -> 0x02 (UP face,    b20[1])
+	match dir:
+		-1:
+			return 0x10
+		0:
+			return 0x04
+		1:
+			return 0x08
+		2:
+			return 0x01
+		3:
+			return 0x02
+		_:
+			return 0
+
+
+# @orig_method: 0x0072964B CMap::SetCellPin
+func set_cell_pin_dir(col: int, row: int, dir: int, enabled: bool) -> void:
+	if not is_in_bounds(col, row):
+		return
+	var bit: int = _pin_dir_to_bit(dir)
+	if bit == 0:
+		return
 	var i: int = _idx(col, row)
-	return bool(ground_infos[i].get("is_lap_ground", false))
+	if enabled:
+		cell_pin_masks[i] = cell_pin_masks[i] | bit
+	else:
+		cell_pin_masks[i] = cell_pin_masks[i] & (~bit & 0xFF)
+
+
+# @c_ref: 0x0071F938 / 0x0072964B — CTileInfo b20[0..3] ([LEFT, UP, RIGHT, DOWN] faces) map directly to bits 0x01..0x08.
+func set_cell_pin_faces_mask(col: int, row: int, face_mask: PackedByteArray) -> void:
+	if not is_in_bounds(col, row):
+		return
+	var i: int = _idx(col, row)
+	var bits: int = cell_pin_masks[i] & 0x10
+	for face in range(mini(face_mask.size(), 4)):
+		if face_mask[face] != 0:
+			bits |= (1 << face)
+	cell_pin_masks[i] = bits
+
+
+# @orig_method: 0x007299A8 CMap::HasCellPin
+func has_cell_pin_dir(col: int, row: int, dir: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
+	var bit: int = _pin_dir_to_bit(dir)
+	if bit == 0:
+		return false
+	return (cell_pin_masks[_idx(col, row)] & bit) != 0
+
+
+# @orig_method: 0x00729701 CMap::MoveCellPins
+func move_cell_pins(from_col: int, from_row: int, to_col: int, to_row: int) -> void:
+	if not is_in_bounds(from_col, from_row) or not is_in_bounds(to_col, to_row):
+		return
+	var src: int = _idx(from_col, from_row)
+	var dst: int = _idx(to_col, to_row)
+	var src_dir_bits: int = cell_pin_masks[src] & 0x0F
+	if src_dir_bits != 0:
+		cell_pin_masks[dst] = (cell_pin_masks[dst] & 0x10) | src_dir_bits
+		cell_pin_masks[src] = cell_pin_masks[src] & 0x10
 
 
 
@@ -336,6 +472,8 @@ func move_box(from_col: int, from_row: int, to_col: int, to_row: int) -> bool:
 		object_ids[src] = -1
 		object_names[src] = ""
 		object_infos[src] = {}
+	# @c_ref: 0x00730EF4 -> 0x00729701 — move box pin bits alongside movable box
+	move_cell_pins(from_col, from_row, to_col, to_row)
 	return true
 
 
@@ -382,3 +520,70 @@ func load_from_map_dict(map_data: Dictionary, tile_info_by_id: Dictionary = {}) 
 			if cdict.has("movable") and ttype == MapEnums.ETileType.TILE_BOX:
 				movable = bool(cdict["movable"])
 			set_cell(c, r, ttype, o_id, g_id, movable, obj_name, ground_name, obj_info, ground_info)
+	expand_multi_tile_footprints()
+
+
+# @c_ref: 0x004C37CF / 0x004C37F1 / 0x007291C1 / CMap::Draw (ca_part1.c:658271..658328, 661324..661355, ca_part2.c:37438..37447)
+# Bottom-left anchor (c, r) spans cols [c, c + width_tiles - 1] and rows [r - height_tiles + 1, r].
+func expand_multi_tile_footprints() -> void:
+	static_footprint_anchors.clear()
+	ground_footprint_anchors.clear()
+	_ground_blocked_footprints.clear()
+	for r in range(rows):
+		for c in range(cols):
+			var i: int = _idx(c, r)
+			var anchor := Vector2i(c, r)
+			# 1. Multi-tile TILE_STATIC (object layer): block all covered cells without duplicating object_ids/names.
+			var oinfo: Dictionary = object_infos[i]
+			if tile_types[i] == MapEnums.ETileType.TILE_STATIC and not oinfo.is_empty():
+				var sw: int = maxi(int(oinfo.get("width_tiles", 1)), 1)
+				var sh: int = maxi(int(oinfo.get("height_tiles", 1)), 1)
+				if sw > 1 or sh > 1:
+					for dr in range(sh):
+						for dc in range(sw):
+							if dr == 0 and dc == 0:
+								continue
+							var fc: int = c + dc
+							var fr: int = r - dr
+							if not is_in_bounds(fc, fr):
+								continue
+							var fcp := Vector2i(fc, fr)
+							var fi: int = _idx(fc, fr)
+							static_footprint_anchors[fcp] = anchor
+							if tile_types[fi] == MapEnums.ETileType.TILE_GROUND and object_ids[fi] == -1:
+								tile_types[fi] = MapEnums.ETileType.TILE_STATIC
+			# 2. Multi-tile ground-blocked object prop (tile_type == 0, ground_blocked == true).
+			elif tile_types[i] == MapEnums.ETileType.TILE_GROUND and not oinfo.is_empty() and bool(oinfo.get("ground_blocked", false)):
+				var ow: int = maxi(int(oinfo.get("width_tiles", 1)), 1)
+				var oh: int = maxi(int(oinfo.get("height_tiles", 1)), 1)
+				if ow > 1 or oh > 1:
+					for dr in range(oh):
+						for dc in range(ow):
+							if dr == 0 and dc == 0:
+								continue
+							var fc: int = c + dc
+							var fr: int = r - dr
+							if is_in_bounds(fc, fr):
+								_ground_blocked_footprints[Vector2i(fc, fr)] = true
+			# 3. Multi-tile TILE_GROUND (ground layer): propagate ground info anchor across covered cells.
+			var ginfo: Dictionary = ground_infos[i]
+			if not ginfo.is_empty():
+				var gw: int = maxi(int(ginfo.get("width_tiles", 1)), 1)
+				var gh: int = maxi(int(ginfo.get("height_tiles", 1)), 1)
+				if gw > 1 or gh > 1:
+					var g_blocked: bool = bool(ginfo.get("ground_blocked", false))
+					for dr in range(gh):
+						for dc in range(gw):
+							if dr == 0 and dc == 0:
+								continue
+							var fc: int = c + dc
+							var fr: int = r - dr
+							if not is_in_bounds(fc, fr):
+								continue
+							var fcp := Vector2i(fc, fr)
+							var fi: int = _idx(fc, fr)
+							if ground_ids[fi] == -1 or ground_infos[fi].is_empty():
+								ground_footprint_anchors[fcp] = anchor
+							if g_blocked:
+								_ground_blocked_footprints[fcp] = true
+

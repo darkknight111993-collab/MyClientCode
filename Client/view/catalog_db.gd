@@ -139,22 +139,18 @@ func _load_name_table_xml(path: String) -> void:
 
 
 func _load_item_attr_file(path: String) -> void:
-	if not FileAccess.file_exists(path):
-		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	var items_arr: Array = []
-	if parsed is Dictionary:
-		var raw_items: Variant = (parsed as Dictionary).get("items", [])
-		if raw_items is Array:
-			items_arr = raw_items as Array
-	elif parsed is Array:
-		items_arr = parsed as Array
-	for raw_it in items_arr:
-		if not (raw_it is Dictionary):
+	var res_man: ItemResourceMan = ItemResourceMan.get_singleton()
+	if not res_man.is_loaded:
+		if not res_man.load_from_default_paths(ASSETS_ROOT):
+			if FileAccess.file_exists(path):
+				var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+				if parsed is Dictionary:
+					res_man.load_json_dict(parsed as Dictionary, path)
+	for it: ItemAttr in res_man.items:
+		if it == null:
 			continue
-		var d: Dictionary = raw_it as Dictionary
-		var code_s: String = str(d.get("code", "")).strip_edges()
-		var spr_s: String = str(d.get("name", "")).strip_edges()
+		var code_s: String = it.code.strip_edges()
+		var spr_s: String = it.template_name.strip_edges()
 		if not code_s.is_empty() and not spr_s.is_empty():
 			_item_code_to_sprite[code_s] = spr_s
 

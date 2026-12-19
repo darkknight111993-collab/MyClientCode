@@ -18,12 +18,19 @@ func _init(p_aggro_range: int = 7, p_repath_interval: int = 8) -> void:
 
 
 # @orig_method: 0x007790FD CPatternHandlerMonChase::ChooseDirection
-func choose_direction(mon_cell: Vector2i, bombers: Array[GOBomber], grid: TileGrid, strategy: NpcCollideStrategy) -> int:
+# @c_ref: 0x0095E8C8 (ca_part2.c:234669..234671)
+func choose_direction(
+	mon_cell: Vector2i,
+	bombers: Array[GOBomber],
+	grid: TileGrid,
+	strategy: NpcCollideStrategy,
+	passable_tiles: Dictionary = {}
+) -> int:
 	if cooldown_ticks > 0:
 		cooldown_ticks -= 1
 		if last_dir >= 0:
 			var prev_d: Vector2i = GOBomb.BOMB_DIR_DELTAS[last_dir]
-			if strategy == null or strategy.can_enter_cell(grid, mon_cell.x + prev_d.x, mon_cell.y + prev_d.y):
+			if strategy == null or strategy.can_move_between_cells(grid, mon_cell.x, mon_cell.y, mon_cell.x + prev_d.x, mon_cell.y + prev_d.y, last_dir, false, passable_tiles):
 				return last_dir
 
 	cooldown_ticks = repath_interval
@@ -42,13 +49,13 @@ func choose_direction(mon_cell: Vector2i, bombers: Array[GOBomber], grid: TileGr
 		var pref_dir: int = AIBattleUtil.direction_between(mon_cell, best_cell)
 		if pref_dir >= 0:
 			var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[pref_dir]
-			if strategy == null or strategy.can_enter_cell(grid, mon_cell.x + delta.x, mon_cell.y + delta.y):
+			if strategy == null or strategy.can_move_between_cells(grid, mon_cell.x, mon_cell.y, mon_cell.x + delta.x, mon_cell.y + delta.y, pref_dir, false, passable_tiles):
 				last_dir = pref_dir
 				return last_dir
 
 	for d in range(4):
 		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-		if strategy == null or strategy.can_enter_cell(grid, mon_cell.x + delta.x, mon_cell.y + delta.y):
+		if strategy == null or strategy.can_move_between_cells(grid, mon_cell.x, mon_cell.y, mon_cell.x + delta.x, mon_cell.y + delta.y, d, false, passable_tiles):
 			last_dir = d
 			return last_dir
 	last_dir = -1

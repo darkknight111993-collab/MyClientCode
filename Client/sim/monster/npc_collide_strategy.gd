@@ -35,6 +35,27 @@ func can_enter_cell(grid: TileGrid, col: int, row: int, has_bomb: bool = false) 
 	return true
 
 
+# @c_ref: 0x0095E8C8 (ca_part2.c:234669..234671) — NPCs check TILE_PASSABLE exit/enter walk masks
+func can_move_between_cells(
+	grid: TileGrid,
+	from_col: int,
+	from_row: int,
+	to_col: int,
+	to_row: int,
+	move_dir: int,
+	has_bomb: bool = false,
+	passable_tiles: Dictionary = {}
+) -> bool:
+	if not passable_tiles.is_empty() and move_dir >= 0 and move_dir <= 3:
+		var src_pt: GOTilePassable = passable_tiles.get(Vector2i(from_col, from_row), null) as GOTilePassable
+		if src_pt != null and not src_pt.can_walk_exit_dir(move_dir):
+			return false
+		var dst_pt: GOTilePassable = passable_tiles.get(Vector2i(to_col, to_row), null) as GOTilePassable
+		if dst_pt != null and not dst_pt.can_walk_enter_dir(move_dir):
+			return false
+	return can_enter_cell(grid, to_col, to_row, has_bomb)
+
+
 func resolve_bomber_contact(bomber: GOBomber) -> int:
 	if bomber == null or bomber.is_dead or bomber.invuln_timer > 0:
 		return ACT_NONE

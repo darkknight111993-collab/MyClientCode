@@ -191,37 +191,89 @@ func init_passable(
 		counter_active = false
 
 
-# @orig_method: 0x005C1030 CGOTilePassable::CanPassInRaw
-func can_pass_in_raw(raw_dir: int) -> bool:
-	if raw_dir < 0 or raw_dir >= 4:
+# @orig_method: 0x005C0E98 CGOTilePassable::CanWalkExitDir
+# @c_ref: 0x005C1027 (CTileInfo+4..7 pass_in_mask = entity walk/push/rest mask; exit raw dir)
+func can_walk_exit_dir(dir: int) -> bool:
+	if dir < 0 or dir >= 4:
 		return false
-	return pass_in_mask[raw_dir] != 0
+	return pass_in_mask[dir] != 0
 
 
-# @orig_method: 0x005C107A CGOTilePassable::CanEnterDir
-func can_enter_dir(dir: int) -> bool:
-	return can_pass_in_raw(_remap_dir(dir))
+# @orig_method: 0x005C0EE2 CGOTilePassable::CanWalkEnterDir
+# @c_ref: ca_part1.c:372310 (CTileInfo+4..7 pass_in_mask[opposite(dir)])
+func can_walk_enter_dir(dir: int) -> bool:
+	return can_walk_exit_dir(_remap_dir(dir))
 
 
-# @orig_method: 0x005C10E1 CGOTilePassable::CanPassOutRaw
-func can_pass_out_raw(raw_dir: int) -> bool:
-	if raw_dir < 0 or raw_dir >= 4:
+# @c_ref: 0x0072EE99 (ca_part1.c:663255 — entity/bomb can rest on tile only if any b4[0..3] != 0)
+func can_entity_rest_on_tile() -> bool:
+	return (
+		pass_in_mask[0] != 0
+		or pass_in_mask[1] != 0
+		or pass_in_mask[2] != 0
+		or pass_in_mask[3] != 0
+	)
+
+
+# @orig_method: 0x005C1030 CGOTilePassable::CanBombExitDir
+# @c_ref: 0x005C10B0 (CTileInfo+8..11 pass_out_mask = bomb kick/throw pass mask; exit raw dir)
+func can_bomb_exit_dir(dir: int) -> bool:
+	if dir < 0 or dir >= 4:
 		return false
-	return pass_out_mask[raw_dir] != 0
+	return pass_out_mask[dir] != 0
 
 
-# @orig_method: 0x005C1136 CGOTilePassable::CanExitDir
-func can_exit_dir(dir: int) -> bool:
-	return can_pass_out_raw(_remap_dir(dir))
+# @orig_method: 0x005C107A CGOTilePassable::CanBombEnterDir
+# @c_ref: ca_part1.c:372377 (CTileInfo+8..11 pass_out_mask[opposite(dir)])
+func can_bomb_enter_dir(dir: int) -> bool:
+	return can_bomb_exit_dir(_remap_dir(dir))
 
 
-# @orig_method: 0x005C116C CGOTilePassable::CanBlastPassDir
-func can_blast_pass_dir(dir: int) -> bool:
+# @c_ref: 0x0058F9A6 (ca_part1.c:331579 — thrown bomb landing requires both sub_5C107A (b8) and sub_5C0EE2 (b4))
+func can_bomb_land_dir(dir: int) -> bool:
+	return can_bomb_enter_dir(dir) and can_walk_enter_dir(dir)
+
+
+# @orig_method: 0x005C10E1 CGOTilePassable::CanBlastExitDir
+# @c_ref: 0x005C116C (CTileInfo+12..15 blast_pass_mask gated by dw6; exit raw dir)
+func can_blast_exit_dir(dir: int) -> bool:
 	if dir < 0 or dir >= 4:
 		return false
 	if not blast_gate:
 		return true
 	return blast_pass_mask[dir] != 0
+
+
+# @orig_method: 0x005C1136 CGOTilePassable::CanBlastEnterDir
+# @c_ref: ca_part1.c:372427 (CTileInfo+12..15 blast_pass_mask[opposite(dir)] gated by dw6)
+func can_blast_enter_dir(dir: int) -> bool:
+	var opp: int = _remap_dir(dir)
+	if opp < 0 or opp >= 4:
+		return false
+	if not blast_gate:
+		return true
+	return blast_pass_mask[opp] != 0
+
+
+# Compatibility aliases matching raw mask layout (b4=pass_in_mask, b8=pass_out_mask, b12=blast_pass_mask)
+func can_pass_in_raw(raw_dir: int) -> bool:
+	return can_walk_exit_dir(raw_dir)
+
+
+func can_enter_dir(dir: int) -> bool:
+	return can_walk_enter_dir(dir)
+
+
+func can_pass_out_raw(raw_dir: int) -> bool:
+	return can_bomb_exit_dir(raw_dir)
+
+
+func can_exit_dir(dir: int) -> bool:
+	return can_bomb_enter_dir(dir)
+
+
+func can_blast_pass_dir(dir: int) -> bool:
+	return can_blast_exit_dir(dir)
 
 
 # @orig_method: 0x005C1175 CGOTilePassable::SetPassState

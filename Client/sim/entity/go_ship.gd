@@ -20,6 +20,7 @@ var prev_bomber_state: int = -1
 var ship_effect: GOShipEffect = null
 var owner_mount_dir: int = 0
 var owner_tier: int = 0
+var base_template_name: String = ""
 
 
 # @orig_method: 0x005BC4E0 CGOShip::CGOShip
@@ -34,6 +35,7 @@ func _init(p_owner: GameObject = null) -> void:
 	ship_effect = null
 	owner_mount_dir = 0
 	owner_tier = 0
+	base_template_name = ""
 
 
 # @orig_method: 0x005BC742 CGOShip::BuildTemplateName
@@ -53,6 +55,8 @@ func init_ship(
 ) -> void:
 	ship_id = s32(p_ship_id)
 	variant = s32(p_variant)
+	owner_tier = 0
+	base_template_name = p_base_tpl
 	is_double_mode = int(p_item_info.get("double_flag", 0)) == 2
 	var raw_speed: Variant = p_item_info.get("attr_speed", [])
 	if raw_speed is Array:
@@ -72,8 +76,27 @@ func init_ship(
 	set_valid(true)
 	prev_bomber_state = -1
 	if ship_id == AssetEnums.EShipId.SHIP_SHARK:
-		ship_effect = GOShipEffect.new(self)
+		# @c_ref: 0x005BC14E CGOShipEffectSharkEatBomb (Effect/ShipEffect_EatBomb01)
+		ship_effect = GOShipEffectSharkEatBomb.new(self)
 		ship_effect.set_valid(false)
+	else:
+		ship_effect = null
+
+
+# @c_ref: sub_597EC6 (ca_part1.c:338827-338837) — secondary speed falls back to primary attr_speed[0] when 0
+func get_secondary_speed() -> int:
+	if attr_speed.size() >= 2 and attr_speed[1] != 0:
+		return attr_speed[1]
+	return attr_speed[0] if not attr_speed.is_empty() else 0
+
+
+func has_ability(ability_code: int) -> bool:
+	if ability_code == 0:
+		return false
+	for a: int in attr_stats:
+		if a == ability_code:
+			return true
+	return false
 
 
 # @orig_method: 0x005BC639 CGOShip::IsSpecialMountAnim
@@ -109,13 +132,36 @@ func on_action_end(p_owner_tier: int = -1, base_tpl: String = "") -> void:
 	var tier: int = p_owner_tier if p_owner_tier >= 0 else owner_tier
 	if ship_id == AssetEnums.EShipId.SHIP_SHARK:
 		variant = 0 if tier == 0 else (2 if tier >= 3 else 1)
-		if not base_tpl.is_empty():
+		var eff_base: String = base_tpl if not base_tpl.is_empty() else base_template_name
+		if not eff_base.is_empty():
 			var cur_st: int = state
 			var cur_fr: int = anim_index
-			bind_template(build_template_name(base_tpl, ship_id, variant), ship_id, _template_states)
+			bind_template(build_template_name(eff_base, ship_id, variant), ship_id, _template_states)
 			state = cur_st
 			anim_index = cur_fr
 	prev_bomber_state = -1
+
+
+# @c_ref: 0x005BC7C9 CGOShip::OnActionEnd — update Shark tier (0->Shark00, 1..2->Shark01, >=3->Shark02)
+func set_shark_eaten_tier(eaten: int, immediate_rebind: bool = true) -> void:
+	owner_tier = clampi(eaten, 0, 3)
+	if ship_id == AssetEnums.EShipId.SHIP_SHARK:
+		variant = 0 if owner_tier == 0 else (2 if owner_tier >= 3 else 1)
+		if immediate_rebind and not base_template_name.is_empty():
+			var cur_st: int = state
+			var cur_fr: int = anim_index
+			bind_template(build_template_name(base_template_name, ship_id, variant), ship_id, _template_states)
+			state = cur_st
+			anim_index = cur_fr
+
+
+# @c_ref: 0x005BC3BD CGOShipEffectSharkEatBomb::Trigger
+func trigger_shark_eat_effect(states: Array = []) -> bool:
+	if ship_id != AssetEnums.EShipId.SHIP_SHARK:
+		return false
+	if ship_effect == null or not (ship_effect is GOShipEffectSharkEatBomb):
+		ship_effect = GOShipEffectSharkEatBomb.new(self)
+	return (ship_effect as GOShipEffectSharkEatBomb).trigger(states, 0)
 
 
 func _get_owner_mount_dir() -> int:

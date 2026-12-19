@@ -69,7 +69,7 @@ func apply_blast_at_cell(col: int, row: int, damage: int = 1) -> int:
 	return kills
 
 
-func step_all(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary = {}) -> Array[Dictionary]:
+func step_all(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary = {}, passable_tiles: Dictionary = {}) -> Array[Dictionary]:
 	var contacts: Array[Dictionary] = []
 	if not enabled:
 		return contacts
@@ -82,7 +82,7 @@ func step_all(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary =
 	for m: GONpcObject in monsters:
 		if m == null or not m.is_valid or m.hp <= 0:
 			continue
-		m.step_monster(grid, bombers, bomb_cells)
+		m.step_monster(grid, bombers, bomb_cells, passable_tiles)
 		var mcell: Vector2i = m.get_grid_cell()
 		for b: GOBomber in bombers:
 			if b == null or b.is_dead:

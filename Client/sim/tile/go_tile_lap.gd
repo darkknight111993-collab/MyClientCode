@@ -47,6 +47,13 @@ func trigger_slot(slot: int) -> void:
 		set_state_and_reset(lap_mask + 5)
 
 
+# @orig_method: 0x005C0525 CGOTileLap::ClearSlot
+func clear_slot(slot: int) -> void:
+	var slot_u8: int = u8(slot)
+	lap_mask = s32(lap_mask & ~(1 << slot_u8))
+	set_state_and_reset(4)
+
+
 # @orig_method: 0x005C056E CGOTileLap::ResetSlot
 func reset_slot(slot: int) -> void:
 	var slot_u8: int = u8(slot)
@@ -57,6 +64,7 @@ func reset_slot(slot: int) -> void:
 	else:
 		set_state_and_reset(9)
 	emitted_sounds.append(AssetEnums.ESoundId.SOUND_SMALL_BIRD)
+
 
 
 # @orig_method: 0x005C05BF CGOTileLap::InitLap

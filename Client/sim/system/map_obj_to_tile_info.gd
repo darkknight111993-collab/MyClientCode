@@ -157,6 +157,23 @@ static func decode_tile_info_hex(hex_str: String) -> Dictionary:
 	}
 
 
+# @c_ref: 0x005CA183 CTileInfo::GetExtraAttr (ca_part1.c:380282)
+# Returns static_flag_12 (+12) for TILE_STATIC, pass_extra_28 (+28) for TILE_PASSABLE,
+# 0 for TILE_GROUND / TILE_BOX / TILE_DECORATOR, and 1 for unknown tile types.
+static func get_tile_info_attr_5ca183(info: Dictionary) -> int:
+	var ttype: int = int(info.get("tile_type", 0))
+	match ttype:
+		MapEnums.ETileType.TILE_GROUND, MapEnums.ETileType.TILE_BOX, MapEnums.ETileType.TILE_DECORATOR:
+			return 0
+		MapEnums.ETileType.TILE_STATIC:
+			return int(info.get("static_flag_12", 0))
+		MapEnums.ETileType.TILE_PASSABLE:
+			return int(info.get("pass_extra_28", 0))
+		_:
+			return 1
+
+
+
 static func infer_tile_info_from_name(obj_name: String) -> Dictionary:
 	var norm: String = normalize_name(obj_name)
 	var lower: String = norm.to_lower()

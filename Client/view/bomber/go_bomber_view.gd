@@ -4,6 +4,7 @@ extends GameObjectView
 
 var sim_bomber: GOBomberBase = null
 var is_ally_of_local_viewer: bool = true
+var is_water_stealth: bool = false
 var portrait_mode: bool = false
 var bound_bubble: GOBubble = null
 var bound_id_tag: GOIdTag = null
@@ -411,6 +412,13 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			_hide_aux_layers()
 			return
 		alpha_val *= 0.5
+	# @c_ref: 0x00599864 + 0x005BFE05 (ca_part1.c:346297..346490) — diving unmounted on water ground
+	if is_water_stealth:
+		if not is_ally_of_local_viewer:
+			visible = false
+			_hide_aux_layers()
+			return
+		alpha_val *= (128.0 / 255.0)
 	if bool(rs.get("invuln_blink", false)):
 		alpha_val *= 0.5
 	modulate.a = alpha_val

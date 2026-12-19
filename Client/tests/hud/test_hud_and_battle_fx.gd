@@ -365,9 +365,12 @@ func _test_bomb_trap_interactions(failures: Array[String]) -> void:
 	var s_pin: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_PUSHPIN, 1)
 
 	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y)
+	_check(not mc.use_belt_slot(0, s_trap), "TrapGround (p4=1) rejects open-ground placement without corridor walls (sub_59AA2B)", failures)
 	_check(mc.use_belt_slot(0, s_bond) and not mc.use_belt_slot(0, s_bond), "BondGround deploys once and blocks duplicate trap on same tile", failures)
+	mc.tile_grid.set_cell(1, 3, MapEnums.ETileType.TILE_STATIC, 0, 0, false)
+	mc.tile_grid.set_cell(3, 3, MapEnums.ETileType.TILE_STATIC, 0, 0, false)
 	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 3).x, TileGrid.grid_to_pixel_anchor(2, 3).y)
-	_check(mc.use_belt_slot(0, s_trap), "TrapGround deploys at (2,3)", failures)
+	_check(mc.use_belt_slot(0, s_trap), "TrapGround deploys at corridor cell (2,3) between walls (1,3) and (3,3)", failures)
 	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 4).x, TileGrid.grid_to_pixel_anchor(2, 4).y)
 	_check(mc.use_belt_slot(0, s_ban), "BananaGround deploys at (2,4)", failures)
 	p1.set_pos(TileGrid.grid_to_pixel_anchor(2, 5).x, TileGrid.grid_to_pixel_anchor(2, 5).y)

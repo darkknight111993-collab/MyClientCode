@@ -184,6 +184,8 @@ var _bomb_explosion_views: Dictionary = {}      # instance_id -> GameObjectView
 var _item_views: Dictionary = {}                # instance_id -> GameObjectView
 var _monster_views: Dictionary = {}             # instance_id -> GameObjectView
 var _fx_views: Dictionary = {}                  # instance_id -> GameObjectView
+var _kicked_fx_views: Dictionary = {}           # instance_id -> GameObjectView
+var _ship_fx_views: Dictionary = {}             # instance_id -> GameObjectView
 var _dart_views: Dictionary = {}                # instance_id -> GameObjectView
 var _trap_views: Dictionary = {}                # instance_id -> GameObjectView
 var _clone_views: Dictionary = {}               # instance_id -> GameObjectView
@@ -921,6 +923,8 @@ func _rebuild_scene_nodes() -> void:
 	_item_views.clear()
 	_monster_views.clear()
 	_fx_views.clear()
+	_kicked_fx_views.clear()
+	_ship_fx_views.clear()
 	_dart_views.clear()
 	_trap_views.clear()
 	_clone_views.clear()
@@ -1131,44 +1135,23 @@ func sync_from_sim(elapsed_ms: int) -> void:
 					(node as Sprite2D).texture = lvis.get("texture", null) as Texture2D
 					(node as Sprite2D).offset = lvis.get("offset", Vector2.ZERO) as Vector2
 			else:
-				var shz: Dictionary = match_ctrl.get_spike_visual_info(cp.x, cp.y, "pin_pillar")
-				if not shz.is_empty():
-					var pvis2: Dictionary = catalog.get_frame_visual(str(shz["tile_name"]), 0, int(shz["frame_idx"]))
-					if not pvis2.is_empty() and pvis2.get("texture", null) != null:
-						(node as Sprite2D).texture = pvis2.get("texture", null) as Texture2D
-						(node as Sprite2D).offset = pvis2.get("offset", Vector2.ZERO) as Vector2
-				else:
-					var st_obj: GOTileStatic = match_ctrl.static_tiles.get(cp, null) as GOTileStatic
-					if st_obj != null and not st_obj.template_name.is_empty() and _get_obj_state_frame_count(st_obj, st_obj.state) > 1:
-						var sk := Vector2i(st_obj.state, st_obj.anim_index)
-						if _static_anim_keys.get(cp, Vector2i(-1, -1)) != sk:
-							_static_anim_keys[cp] = sk
-							var svis: Dictionary = catalog.get_frame_visual(st_obj.template_name, st_obj.state, st_obj.anim_index)
-							if not svis.is_empty() and svis.get("texture", null) != null:
-								(node as Sprite2D).texture = svis.get("texture", null) as Texture2D
-								(node as Sprite2D).offset = svis.get("offset", Vector2.ZERO) as Vector2
+				var st_obj: GOTileStatic = match_ctrl.static_tiles.get(cp, null) as GOTileStatic
+				if st_obj != null and not st_obj.template_name.is_empty() and _get_obj_state_frame_count(st_obj, st_obj.state) > 1:
+					var sk := Vector2i(st_obj.state, st_obj.anim_index)
+					if _static_anim_keys.get(cp, Vector2i(-1, -1)) != sk:
+						_static_anim_keys[cp] = sk
+						var svis: Dictionary = catalog.get_frame_visual(st_obj.template_name, st_obj.state, st_obj.anim_index)
+						if not svis.is_empty() and svis.get("texture", null) != null:
+							(node as Sprite2D).texture = svis.get("texture", null) as Texture2D
+							(node as Sprite2D).offset = svis.get("offset", Vector2.ZERO) as Vector2
 
 		var anc: Vector2i = TileGrid.grid_to_pixel_anchor(cp.x, cp.y)
 		node.position = Vector2(anc.x, anc.y)
 
-	# 2. PinGround animated floor spikes & multi-frame GOTileGround animations
+	# 2. Multi-frame GOTileGround animations (including PinGround01 and animated floors)
 	if catalog != null:
-		var pin_ground_cells: Dictionary = {}
-		for hz: Dictionary in match_ctrl.spike_hazards:
-			if str(hz.get("kind", "")) != "pin_ground":
-				continue
-			var hp := Vector2i(int(hz["col"]), int(hz["row"]))
-			pin_ground_cells[hp] = true
-			var gnode: Node2D = _ground_nodes.get(hp, null) as Node2D
-			if gnode is Sprite2D:
-				var gvis: Dictionary = catalog.get_frame_visual(str(hz["tile_name"]), 0, int(hz["frame_idx"]))
-				if not gvis.is_empty() and gvis.get("texture", null) != null:
-					(gnode as Sprite2D).texture = gvis.get("texture", null) as Texture2D
-					(gnode as Sprite2D).offset = gvis.get("offset", Vector2.ZERO) as Vector2
 		for gt_key in match_ctrl.ground_tiles.keys():
 			var gp: Vector2i = gt_key as Vector2i
-			if pin_ground_cells.has(gp):
-				continue
 			var gt_obj: GOTileGround = match_ctrl.ground_tiles[gp] as GOTileGround
 			if gt_obj == null or gt_obj.is_single_static_frame or gt_obj.template_name.is_empty():
 				continue
@@ -1192,6 +1175,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 				_bomber_bound_templates[i] = b_sim.template_name
 		var b_view: GOBomberView = _bomber_views[i]
 		b_view.is_ally_of_local_viewer = match_ctrl.is_slot_ally_of_local_viewer(i)
+		b_view.is_water_stealth = match_ctrl.is_bomber_water_stealth(i)
 		var bub: GOBubble = match_ctrl.bubbles.get(i, null) as GOBubble
 		if bub != null and catalog != null and bub._template_states.is_empty() and not bub.template_name.is_empty():
 			catalog.bind_game_object(bub, bub.template_name)
@@ -1249,6 +1233,13 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			if it_o.state != -1 and match_ctrl.is_item_hidden_at(int(it_dict["col"]), int(it_dict["row"])):
 				(_item_views[it_o.get_instance_id()] as GameObjectView).visible = false
 	_sync_object_view_pool(_fx_views, match_ctrl.active_effects, elapsed_ms)
+	_sync_object_view_pool(_kicked_fx_views, match_ctrl.kicked_object_effects, elapsed_ms)
+	var active_ship_effects: Array = []
+	for b_se: GOBomber in match_ctrl.bombers:
+		if b_se != null and b_se.is_mounted_ship and b_se.ship != null and b_se.ship.is_valid:
+			if b_se.ship.ship_effect != null and b_se.ship.ship_effect.is_valid:
+				active_ship_effects.append(b_se.ship.ship_effect)
+	_sync_object_view_pool(_ship_fx_views, active_ship_effects, elapsed_ms)
 
 	var dart_objs: Array = []
 	for d_rec: Dictionary in match_ctrl.active_darts:

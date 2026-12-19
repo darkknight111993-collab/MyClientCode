@@ -133,6 +133,11 @@ var ghost_flag: bool = false
 var anim_tick: int = 0
 var locked_in_ticks: int = 0
 var ship_fuel: int = DEFAULT_SHIP_FUEL
+# @c_ref: sub_89B0D4 / sub_599BAC..sub_599CB5 — active CShipAttr ability flags (1..6)
+var ship_ability_flags: Dictionary = {1: false, 2: false, 3: false, 4: false, 5: false, 6: false}
+# @c_ref: ca_part1.c:630876-630887 — shield flash threshold in ticks derived from ItemAttr p4 / 30
+var shield_flash_ticks: int = 33
+var team_shield_flash_ticks: int = 33
 var invuln_timer: int = 0
 var rescue_timer: int = 0
 var state_snapshot: Dictionary = {}
@@ -217,7 +222,12 @@ func reset_attrs() -> void:
 		"superman": 0,
 		"superstar": 0,
 		"clone_bomber": 0,
+		"dive": 0,
+		"mask": 0,
 	}
+	ship_ability_flags = {1: false, 2: false, 3: false, 4: false, 5: false, 6: false}
+	shield_flash_ticks = 33
+	team_shield_flash_ticks = 33
 	in_slow_tile = false
 	trap_protected = false
 
@@ -420,17 +430,32 @@ func clear_all_curses() -> void:
 func get_base_speed(on_water_or_slow_tile: bool = false) -> int:
 	if curse_override_active:
 		if is_mounted_ship and ship != null and ship.is_valid and jump_timer >= 0:
-			return ship.attr_speed[1] if on_water_or_slow_tile else ship.attr_speed[0]
+			return ship.get_secondary_speed() if on_water_or_slow_tile else ship.attr_speed[0]
 		return max_speed_override
 	if slow_curse_active:
 		return 2
 	if is_mounted_ship and ship != null and ship.is_valid and jump_timer >= 0:
-		return ship.attr_speed[1] if on_water_or_slow_tile else ship.attr_speed[0]
+		return ship.get_secondary_speed() if on_water_or_slow_tile else ship.attr_speed[0]
 	if speed_boost_active:
 		return mini(base_speed + 4, speed_cap)
 	if int(buff_timers.get("superstar", 0)) > 0:
 		return mini(base_speed + 2, speed_cap)
 	return base_speed
+
+
+# @c_ref: sub_89B0D4 (ca_part2.c:66858-66879) + sub_599BAC..sub_599CB5 (ca_part1.c:340215-340306)
+func apply_ship_abilities(abilities: Array, enable: bool) -> void:
+	for raw_code in abilities:
+		var code: int = int(raw_code)
+		if code >= 1 and code <= 6:
+			ship_ability_flags[code] = enable
+			if code == 4:
+				# sub_599C0F (ca_part1.c:340267): Kart ability initializes fuel gauge to 168 ticks.
+				ship_fuel = DEFAULT_SHIP_FUEL
+
+
+func has_ship_ability(code: int) -> bool:
+	return bool(ship_ability_flags.get(code, false))
 
 
 # @orig_method: 0x0058ED4D CGOAvatar::SetCharacter (via CGOBomber)
@@ -774,8 +799,10 @@ func finalize_ship_dismount() -> void:
 	ship_ride_counter = 0
 	mount_hop_ticks = 0
 	ship_turbo_override = false
-	if ship != null and ship.is_valid:
-		ship.set_valid(false)
+	if ship != null:
+		apply_ship_abilities(ship.attr_stats, false)
+		if ship.is_valid:
+			ship.set_valid(false)
 	is_mounted_ship = false
 	if state >= STATE_STOP_RIDE_BASE and state <= STATE_STOP_RIDE_BASE + 3:
 		set_state_and_reset(state + 4)
@@ -1342,6 +1369,16 @@ func get_mode_render_extras() -> Dictionary:
 	return {}
 
 
+# @c_ref: 0x00599864 (ca_part1.c:340034, 344878) — m_nDiveTimer (this+1840) > 0
+func is_diving() -> bool:
+	return int(buff_timers.get("dive", 0)) > 0
+
+
+# @c_ref: 0x00599864 + 0x005BFE05 (ca_part1.c:346297..346490) — diving unmounted on water ground hides from enemies & renders 128/255 for allies
+func is_water_stealth(on_water_ground: bool) -> bool:
+	return is_diving() and not is_mounted_ship and on_water_ground
+
+
 # @orig_method: 0x005A700B CGOBomber::Draw
 func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 	var trail_count: int = get_motion_blur_trail_count(last_eff_speed)
@@ -1370,7 +1407,7 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"invuln_blink": invuln_timer > 0 and (invuln_timer & 1) == 1,
 		"shield_active": sh_ticks > 0,
 		"team_shield_active": tsh_ticks > 0,
-		"shield_flash": (sh_ticks > 0 and sh_ticks <= 15) or (tsh_ticks > 0 and tsh_ticks <= 15),
+		"shield_flash": (sh_ticks > 0 and sh_ticks <= shield_flash_ticks) or (tsh_ticks > 0 and tsh_ticks <= team_shield_flash_ticks),
 		"slow_curse_active": slow_curse_active,
 		"reverse_curse_active": is_reverse_control_curse(),
 		"black_devil_active": black_devil_ticks > 0,
@@ -1378,6 +1415,8 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"superman_active": int(buff_timers.get("superman", 0)) > 0,
 		"superstar_active": int(buff_timers.get("superstar", 0)) > 0,
 		"clone_bomber_active": int(buff_timers.get("clone_bomber", 0)) > 0,
+		"dive_active": is_diving(),
+		"mask_active": int(buff_timers.get("mask", 0)) > 0,
 		"moonwalk_active": int(buff_timers.get("moonwalk", 0)) > 0,
 		"speed_boost_active": speed_boost_active or int(buff_timers.get("speed_boost", 0)) > 0,
 		"no_bomb_curse_active": int(buff_timers.get("no_bomb_curse", 0)) > 0,

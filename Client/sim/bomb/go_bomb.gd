@@ -92,6 +92,7 @@ var throw_y: int = 0
 var throw_z_offset: int = 0
 var throw_dir: int = 0
 var throw_bounce_count: int = 0
+var throw_has_dest: bool = false
 var last_z_bias: int = 0
 
 var sensor_registered: bool = false
@@ -110,6 +111,7 @@ var _wrap_x_cb: Callable = Callable()
 var _wrap_y_cb: Callable = Callable()
 var _bomb_at_cell_cb: Callable = Callable()
 var _passable_cell_cb: Callable = Callable()
+var _high_wall_cb: Callable = Callable()
 
 
 static func u8(v: int) -> int:
@@ -159,6 +161,7 @@ func _init() -> void:
 	throw_phase = 0
 	throw_ticks = 0
 	throw_bounce_count = 0
+	throw_has_dest = false
 	throw_x = 0
 	throw_y = 0
 	throw_z_offset = 0
@@ -166,6 +169,18 @@ func _init() -> void:
 	last_z_bias = 0
 	sensor_registered = false
 	detonation_pending = false
+
+
+# @orig_method: 0x00951748 CMovable::CalcSlideStep (ca_part2.c:224205..224217)
+static func calc_slide_step(from_px: int, to_px: int) -> int:
+	var dist: int = absi(to_px - from_px)
+	if dist > 520:
+		return 40
+	if dist > 152:
+		return int((dist - 1) / 8) + 1
+	if dist > 20:
+		return 20
+	return dist
 
 
 # @orig_method: 0x0058FA55 CGOBomb::SetStage
@@ -192,9 +207,14 @@ func set_wrap_callbacks(on_wrap_x: Callable = Callable(), on_wrap_y: Callable = 
 	_wrap_y_cb = on_wrap_y
 
 
-func set_cell_callbacks(on_bomb_at: Callable = Callable(), on_passable: Callable = Callable()) -> void:
+func set_cell_callbacks(
+	on_bomb_at: Callable = Callable(),
+	on_passable: Callable = Callable(),
+	on_high_wall: Callable = Callable()
+) -> void:
 	_bomb_at_cell_cb = on_bomb_at
 	_passable_cell_cb = on_passable
+	_high_wall_cb = on_high_wall
 
 
 # @orig_method: 0x0059107C CGOBomb::GetGridRow
@@ -205,6 +225,18 @@ func get_grid_row() -> int:
 # @orig_method: 0x00591087 CGOBomb::GetGridCol
 func get_grid_col() -> int:
 	return grid_col
+
+
+# Current physical cell while sliding/flying (ca_part1.c:332984..332985 sub_59164B: pos_x / 40, pos_y / 40).
+func get_current_grid_cell() -> Vector2i:
+	if is_sliding_or_thrown():
+		var cx: int = int(floor(float(pos_x + 20) / float(TILE_SIZE)))
+		var cy: int = int(floor(float(pos_y - 19) / float(TILE_SIZE)))
+		if map_grid != null:
+			cx = clampi(cx, 0, maxi(map_grid.cols - 1, 0))
+			cy = clampi(cy, 0, maxi(map_grid.rows - 1, 0))
+		return Vector2i(cx, cy)
+	return Vector2i(grid_col, grid_row)
 
 
 # @orig_method: 0x00591092 CGOBomb::GetPower
@@ -312,6 +344,8 @@ func reset_bomb(p_mode: int = 0) -> void:
 	slide_blocked = false
 	throw_phase = 0
 	throw_ticks = 0
+	throw_bounce_count = 0
+	throw_has_dest = false
 	throw_z_offset = 0
 	last_z_bias = 0
 	set_draw_z_bias(0)
@@ -366,22 +400,175 @@ func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan 
 	bind_template(tpl, -1, _template_states)
 
 
-# @orig_method: 0x005903C2 CGOBomb::StartKickSlide
-func start_kick_slide(dir: int) -> void:
-	kick_flag = 1
-	kick_dir = s32(dir)
+func _wrap_grid_coords(c: int, r: int) -> Vector2i:
+	if map_grid == null or map_grid.cols <= 0 or map_grid.rows <= 0:
+		return Vector2i(c, r)
+	var wc: int = c
+	var wr: int = r
+	while wc < 0:
+		wc += map_grid.cols
+	while wc >= map_grid.cols:
+		wc -= map_grid.cols
+	while wr < 0:
+		wr += map_grid.rows
+	while wr >= map_grid.rows:
+		wr -= map_grid.rows
+	return Vector2i(wc, wr)
+
+
+# @orig_method: 0x0058F9A6 CGOBomb::CanLandAtCell (ca_part1.c:331573..331586)
+func can_land_at_cell(col: int, row: int, dir: int) -> bool:
+	if map_grid == null:
+		return true
+	if not map_grid.is_in_bounds(col, row):
+		return false
+	if map_grid.is_solid_blocked(col, row) or map_grid.is_box_blocked(col, row):
+		return false
+	if _passable_cell_cb.is_valid() and not bool(_passable_cell_cb.call(col, row, dir)):
+		return false
+	var prev_state: int = slide_state
+	var prev_dir: int = throw_dir
+	slide_state = SLIDE_THROW_NORMAL
+	throw_dir = clampi(dir, 0, 3)
+	var blocked: bool = _bomb_at_cell_cb.is_valid() and bool(_bomb_at_cell_cb.call(col, row, self))
+	slide_state = prev_state
+	throw_dir = prev_dir
+	return not blocked
+
+
+# @orig_method: 0x0059187C CGOBomb::CalcThrowTarget (ca_part1.c:333032..333192)
+func calc_throw_target(
+	dir: int,
+	can_land_cb: Callable = Callable(),
+	is_high_wall_cb: Callable = Callable()
+) -> Dictionary:
+	var dir_idx: int = clampi(dir, 0, 3)
+	var delta: Vector2i = BOMB_DIR_DELTAS[dir_idx]
+	var start_col: int = grid_col
+	var start_row: int = grid_row
+	var c: int = start_col
+	var r: int = start_row
+	var extra_ms: int = 300
+	var high_cb: Callable = is_high_wall_cb if is_high_wall_cb.is_valid() else _high_wall_cb
+	var steps: int = 0
+	while steps < 6:
+		var wrapped: Vector2i = _wrap_grid_coords(c + delta.x, r + delta.y)
+		c = wrapped.x
+		r = wrapped.y
+		extra_ms += 75
+		if high_cb.is_valid() and bool(high_cb.call(c, r)):
+			break
+		steps += 1
+	if steps < 6:
+		extra_ms += 360
+		var w2: Vector2i = _wrap_grid_coords(c + 3 * delta.x, r + 3 * delta.y)
+		c = w2.x
+		r = w2.y
+	extra_ms += 360
+	var w3: Vector2i = _wrap_grid_coords(c + 3 * delta.x, r + 3 * delta.y)
+	c = w3.x
+	r = w3.y
+	var loop_mark_c: int = c
+	var loop_mark_r: int = r
+	var wrapped_once: bool = false
+	var guard: int = 0
+	var max_guard: int = maxi((map_grid.cols + map_grid.rows) * 4, 64) if map_grid != null else 64
+	while guard < max_guard:
+		guard += 1
+		var wn: Vector2i = _wrap_grid_coords(c + delta.x, r + delta.y)
+		c = wn.x
+		r = wn.y
+		extra_ms += 120
+		var ok: bool = bool(can_land_cb.call(c, r, dir_idx, self)) if can_land_cb.is_valid() else can_land_at_cell(c, r, dir_idx)
+		if ok:
+			break
+		if wrapped_once:
+			if c == start_col and r == start_row:
+				break
+		elif c == loop_mark_c and r == loop_mark_r:
+			wrapped_once = true
+	extra_ms += 200
+	return {
+		"col": c,
+		"row": r,
+		"extra_ms": extra_ms,
+		"hit_high_wall": steps < 6,
+	}
+
+
+# @orig_method: 0x00591E1D CGOBomb::CalcSharkSpitTarget (ca_part1.c:333377..333423)
+func calc_shark_spit_target(
+	dir: int,
+	occupied_cells: Dictionary,
+	can_land_cb: Callable = Callable()
+) -> Dictionary:
+	if map_grid == null:
+		return {"ok": false}
+	var dir_idx: int = clampi(dir, 0, 3)
+	var delta: Vector2i = BOMB_DIR_DELTAS[dir_idx]
+	var dist: int = 10
+	while dist > 0:
+		var tc: int = grid_col + dist * delta.x
+		var tr: int = grid_row + dist * delta.y
+		if map_grid.is_in_bounds(tc, tr):
+			var ok: bool = bool(can_land_cb.call(tc, tr, dir_idx, self)) if can_land_cb.is_valid() else can_land_at_cell(tc, tr, dir_idx)
+			if ok and not occupied_cells.has(Vector2i(tc, tr)):
+				return {
+					"ok": true,
+					"col": tc,
+					"row": tr,
+					"flight_ms": 150 * (dist + 2),
+					"dist": dist,
+				}
+		dist -= 1
+	return {"ok": false}
+
+
+# @orig_method: 0x005903C2 CGOBomb::StartKickSlide (ca_part1.c:332061..332076)
+func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, slide_flag: int = 1) -> void:
+	kick_flag = s32(slide_flag)
+	kick_dir = clampi(dir, 0, 3)
 	slide_state = SLIDE_KICK
 	slide_blocked = false
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_SUPPRESSED_2
+	if dest_col >= 0 and dest_row >= 0:
+		grid_col = s32(dest_col)
+		grid_row = s32(dest_row)
+		return
+	# Fallback trace when caller didn't precompute sub_72EE99 destination (e.g. direct unit tests).
+	var delta: Vector2i = BOMB_DIR_DELTAS[kick_dir]
+	var cur_c: int = grid_col
+	var cur_r: int = grid_row
+	var best_c: int = cur_c
+	var best_r: int = cur_r
+	var max_steps: int = (map_grid.cols + map_grid.rows) if map_grid != null else 32
+	for _step in range(max_steps):
+		var nc: int = cur_c + delta.x
+		var nr: int = cur_r + delta.y
+		var blocked: bool = false
+		if map_grid != null and not map_grid.is_in_bounds(nc, nr):
+			blocked = true
+		elif _bomb_at_cell_cb.is_valid():
+			grid_col = s32(cur_c)
+			grid_row = s32(cur_r)
+			blocked = bool(_bomb_at_cell_cb.call(nc, nr, self))
+		elif map_grid != null:
+			blocked = map_grid.is_blocked(nc, nr, true)
+		if blocked:
+			break
+		cur_c = nc
+		cur_r = nr
+		best_c = nc
+		best_r = nr
+		if map_grid != null and map_grid.has_cell_pin_dir(nc, nr, -1):
+			break
+	grid_col = s32(best_c)
+	grid_row = s32(best_r)
 
 
-# @orig_method: 0x00590450 CGOBomb::StartThrow
-func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1) -> void:
-	if p_col >= 0:
-		grid_col = s32(p_col)
-	if p_row >= 0:
-		grid_row = s32(p_row)
-	throw_dir = s32(dir)
+# @orig_method: 0x00590450 CGOBomb::StartThrow (ca_part1.c:332079..332109)
+func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1, has_dest: bool = false) -> void:
+	throw_dir = clampi(dir, 0, 3)
 	slide_state = SLIDE_THROW_FAR if far else SLIDE_THROW_NORMAL
 	throw_phase = 0
 	throw_ticks = 0
@@ -391,9 +578,25 @@ func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1) 
 	throw_z_offset = 0
 	last_z_bias = draw_z_bias
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_SUPPRESSED_1
+	if has_dest and p_col >= 0 and p_row >= 0:
+		grid_col = s32(p_col)
+		grid_row = s32(p_row)
+		throw_has_dest = true
+		return
+	if p_col >= 0:
+		grid_col = s32(p_col)
+	if p_row >= 0:
+		grid_row = s32(p_row)
+	if not far and map_grid != null:
+		var tgt: Dictionary = calc_throw_target(throw_dir)
+		grid_col = s32(int(tgt.get("col", grid_col)))
+		grid_row = s32(int(tgt.get("row", grid_row)))
+		throw_has_dest = true
+	else:
+		throw_has_dest = (p_col >= 0 and p_row >= 0)
 
 
-# @orig_method: 0x00590533 CGOBomb::SnapToGrid
+# @orig_method: 0x00590533 CGOBomb::SnapToGrid (ca_part1.c:332112..332130)
 func snap_to_grid(col: int, row: int) -> void:
 	grid_col = s32(col)
 	grid_row = s32(row)
@@ -402,123 +605,139 @@ func snap_to_grid(col: int, row: int) -> void:
 	throw_phase = 0
 	throw_ticks = 0
 	throw_bounce_count = 0
+	throw_has_dest = false
 	throw_z_offset = 0
 	set_draw_z_bias(0)
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_ACTIVE
 	sensor_registered = owner_slot != -17
 
 
-func _apply_throw_wrap_and_grid() -> void:
-	if map_grid != null:
-		var map_w: int = TILE_SIZE * map_grid.cols
-		var map_h: int = TILE_SIZE * map_grid.rows
-		if map_w > 0:
-			if throw_x < 0:
-				throw_x = s32(throw_x + map_w)
-				if _wrap_x_cb.is_valid():
-					_wrap_x_cb.call(throw_x)
-			elif throw_x >= map_w:
-				throw_x = s32(throw_x - map_w)
-				if _wrap_x_cb.is_valid():
-					_wrap_x_cb.call(throw_x)
-		if map_h > 0:
-			if throw_y < 0:
-				throw_y = s32(throw_y + map_h)
-				if _wrap_y_cb.is_valid():
-					_wrap_y_cb.call(throw_y)
-			elif throw_y >= map_h:
-				throw_y = s32(throw_y - map_h)
-				if _wrap_y_cb.is_valid():
-					_wrap_y_cb.call(throw_y)
-	grid_col = s32(int((throw_x + 20) / TILE_SIZE))
-	grid_row = s32(int((throw_y - 19) / TILE_SIZE))
+func _apply_throw_bounds(is_far: bool) -> void:
+	if map_grid == null:
+		return
+	var map_w: int = TILE_SIZE * map_grid.cols
+	var map_h: int = TILE_SIZE * map_grid.rows
+	if map_w > 0:
+		if throw_x < 0:
+			throw_x = 0 if is_far else s32(throw_x + map_w)
+			if _wrap_x_cb.is_valid():
+				_wrap_x_cb.call(throw_x)
+		elif throw_x >= map_w:
+			throw_x = s32(map_w) if is_far else s32(throw_x - map_w)
+			if _wrap_x_cb.is_valid():
+				_wrap_x_cb.call(throw_x)
+	if map_h > 0:
+		if throw_y < 0:
+			throw_y = 0 if is_far else s32(throw_y + map_h)
+			if _wrap_y_cb.is_valid():
+				_wrap_y_cb.call(throw_y)
+		elif throw_y >= map_h:
+			throw_y = s32(map_h) if is_far else s32(throw_y - map_h)
+			if _wrap_y_cb.is_valid():
+				_wrap_y_cb.call(throw_y)
 
 
 # @orig_method: 0x0059164B CGOBomb::CheckLandingCollision
 func check_landing_collision() -> bool:
-	if map_grid == null:
-		return false
-	if not map_grid.is_in_bounds(grid_col, grid_row):
-		return true
-	if map_grid.is_solid_blocked(grid_col, grid_row) or map_grid.is_box_blocked(grid_col, grid_row):
-		return true
-	if _bomb_at_cell_cb.is_valid() and bool(_bomb_at_cell_cb.call(grid_col, grid_row, self)):
-		return true
-	return false
+	var cur_c: int = int(floor(float(throw_x + 20) / float(TILE_SIZE)))
+	var cur_r: int = int(floor(float(throw_y - 19) / float(TILE_SIZE)))
+	return not can_land_at_cell(cur_c, cur_r, throw_dir)
 
 
+# @orig_method: 0x005905C1 / 0x00590A6C CGOBomb::UpdateThrowArcNormal / UpdateThrowArcFar
+# (ca_part1.c:332139..332585)
 func _step_throw_arc(is_far: bool) -> void:
 	var dir_idx: int = clampi(throw_dir, 0, 3)
 	var delta: Vector2i = BOMB_DIR_DELTAS[dir_idx]
 
+	throw_ticks = s32(throw_ticks + 1)
 	if throw_phase == 0:
-		throw_ticks = s32(throw_ticks + 1)
 		if throw_ticks >= 3:
-			throw_phase = 1
-			throw_ticks = 0
-		return
-
-	if throw_phase == 1:
-		var spd_tbl: Array[int] = THROW_P1_SPD_FAR if is_far else THROW_P1_SPD_NORMAL
-		var z_tbl: Array[int] = THROW_P1_Z_FAR if is_far else THROW_P1_Z_NORMAL
-		var idx: int = mini(throw_ticks, spd_tbl.size() - 1)
-		var spd: int = spd_tbl[idx]
-		throw_z_offset = z_tbl[idx]
-		throw_x = s32(throw_x + delta.x * spd)
-		throw_y = s32(throw_y + delta.y * spd)
-		_apply_throw_wrap_and_grid()
-		set_pos(throw_x, throw_y)
-		throw_ticks = s32(throw_ticks + 1)
-		var limit: int = 9 if is_far else 14
-		if throw_ticks > limit:
-			if check_landing_collision():
-				throw_phase = 3
+			if is_far and throw_has_dest:
+				var cur_c0: int = int(throw_x / TILE_SIZE)
+				var cur_r0: int = int(throw_y / TILE_SIZE)
+				if absi(cur_c0 - grid_col) + absi(cur_r0 - grid_row) < 2:
+					throw_phase = 4
+				else:
+					throw_phase = 1
 			else:
-				snap_to_grid(grid_col, grid_row)
+				throw_phase = 1
 			throw_ticks = 0
-		return
-
-	if throw_phase == 2:
-		var idx2: int = mini(throw_ticks, THROW_P2_SPD.size() - 1)
-		throw_z_offset = THROW_P2_Z[idx2]
-		throw_x = s32(throw_x + delta.x * THROW_P2_SPD[idx2])
-		throw_y = s32(throw_y + delta.y * THROW_P2_SPD[idx2])
-		_apply_throw_wrap_and_grid()
-		set_pos(throw_x, throw_y)
-		throw_ticks = s32(throw_ticks + 1)
+	elif throw_phase == 1:
+		var limit1: int = 9 if is_far else 14
+		if throw_ticks > limit1:
+			throw_phase = 3
+			throw_ticks = 0
+	elif throw_phase == 2:
 		if throw_ticks > 11:
 			throw_phase = 3
 			throw_ticks = 0
-		return
-
-	if throw_phase == 3:
-		var idx3: int = mini(throw_ticks, THROW_P3_SPD.size() - 1)
-		throw_z_offset = THROW_P3_Z[idx3]
-		throw_x = s32(throw_x + delta.x * THROW_P3_SPD[idx3])
-		throw_y = s32(throw_y + delta.y * THROW_P3_SPD[idx3])
-		_apply_throw_wrap_and_grid()
-		set_pos(throw_x, throw_y)
-		throw_ticks = s32(throw_ticks + 1)
+	elif throw_phase == 3:
 		if throw_ticks > 11:
 			throw_phase = 4
 			throw_ticks = 0
+	elif throw_phase == 4:
+		if throw_ticks > 3:
+			throw_ticks = 0
+			throw_bounce_count = s32(throw_bounce_count + 1)
+
+	if throw_phase == 0:
 		return
 
-	if throw_phase == 4:
-		var idx4: int = mini(throw_ticks, THROW_P4_SPD.size() - 1)
+	var spd: int = 0
+	if throw_phase == 1:
+		var spd_tbl: Array[int] = THROW_P1_SPD_FAR if is_far else THROW_P1_SPD_NORMAL
+		var z_tbl: Array[int] = THROW_P1_Z_FAR if is_far else THROW_P1_Z_NORMAL
+		var idx1: int = clampi(throw_ticks, 0, spd_tbl.size() - 1)
+		spd = spd_tbl[idx1]
+		throw_z_offset = z_tbl[idx1]
+	elif throw_phase == 2:
+		var idx2: int = clampi(throw_ticks, 0, THROW_P2_SPD.size() - 1)
+		spd = THROW_P2_SPD[idx2]
+		throw_z_offset = THROW_P2_Z[idx2]
+	elif throw_phase == 3:
+		var idx3: int = clampi(throw_ticks, 0, THROW_P3_SPD.size() - 1)
+		spd = THROW_P3_SPD[idx3]
+		throw_z_offset = THROW_P3_Z[idx3]
+	elif throw_phase == 4:
+		var idx4: int = clampi(throw_ticks, 0, THROW_P4_SPD.size() - 1)
+		spd = THROW_P4_SPD[idx4]
 		throw_z_offset = THROW_P4_Z[idx4]
-		throw_x = s32(throw_x + delta.x * THROW_P4_SPD[idx4])
-		throw_y = s32(throw_y + delta.y * THROW_P4_SPD[idx4])
-		_apply_throw_wrap_and_grid()
-		set_pos(throw_x, throw_y)
-		throw_ticks = s32(throw_ticks + 1)
-		if throw_ticks > 3:
-			if check_landing_collision() and throw_bounce_count < MAX_THROW_BOUNCES:
-				throw_bounce_count = s32(throw_bounce_count + 1)
-				throw_phase = 3
-				throw_ticks = 0
-			else:
-				snap_to_grid(grid_col, grid_row)
+
+	throw_x = s32(throw_x + delta.x * spd)
+	throw_y = s32(throw_y + delta.y * spd)
+	_apply_throw_bounds(is_far)
+	set_pos(throw_x, throw_y)
+
+	var aligned: bool = ((throw_y - TILE_BOTTOM_OFFSET) % TILE_SIZE == 0) and (throw_x % TILE_SIZE == 0)
+	var cur_c: int = int(throw_x / TILE_SIZE)
+	var cur_r: int = int(throw_y / TILE_SIZE)
+
+	# @c_ref: ca_part1.c:332521..332535 (sub_590A6C) — Shark/Far throw drops to phase 4 once within < 2 tiles of target.
+	if is_far and throw_has_dest and throw_phase >= 1 and throw_phase <= 3 and aligned:
+		if absi(cur_c - grid_col) + absi(cur_r - grid_row) < 2:
+			throw_phase = 4
+			throw_ticks = 0
+
+	# @c_ref: ca_part1.c:332295..332307 & 332536..332548 — land on exact target cell when phase == 4 and aligned.
+	if throw_phase == 4 and aligned:
+		if throw_has_dest:
+			if cur_c == grid_col and cur_r == grid_row:
+				snap_to_grid(cur_c, cur_r)
+				return
+		else:
+			if not check_landing_collision() or throw_bounce_count >= MAX_THROW_BOUNCES:
+				snap_to_grid(cur_c, cur_r)
+				return
+
+	# @c_ref: ca_part1.c:332310..332336 & 332551..332578 — phase 1 hits tall obstacle (sub_729B30) -> enter phase 2.
+	if throw_phase == 1 and _high_wall_cb.is_valid() and map_grid != null and map_grid.is_in_bounds(cur_c, cur_r):
+		if bool(_high_wall_cb.call(cur_c, cur_r)):
+			throw_x = s32(TILE_SIZE * cur_c)
+			throw_y = s32(TILE_SIZE * cur_r + TILE_BOTTOM_OFFSET)
+			set_pos(throw_x, throw_y)
+			throw_phase = 2
+			throw_ticks = 0
 
 
 # @orig_method: 0x005905C1 CGOBomb::UpdateThrowArcNormal
@@ -531,41 +750,70 @@ func update_throw_arc_far() -> void:
 	_step_throw_arc(true)
 
 
-# @orig_method: 0x005913AF CGOBomb::UpdateSlide
+# @orig_method: 0x005913AF CGOBomb::UpdateSlide (ca_part1.c:332845..332964)
 func update_slide() -> void:
 	if slide_state != SLIDE_KICK:
 		return
 	var target_x: int = TILE_SIZE * grid_col
 	var target_y: int = TILE_SIZE * grid_row + TILE_BOTTOM_OFFSET
-	var step_px: int = 8
-	var nx: int = pos_x
-	var ny: int = pos_y
-	if nx < target_x:
-		nx = mini(target_x, nx + step_px)
-	elif nx > target_x:
-		nx = maxi(target_x, nx - step_px)
-	if ny < target_y:
-		ny = mini(target_y, ny + step_px)
-	elif ny > target_y:
-		ny = maxi(target_y, ny - step_px)
-	set_pos(nx, ny)
-	if nx == target_x and ny == target_y:
+	if pos_x != target_x or pos_y != target_y:
+		var step_x: int = calc_slide_step(pos_x, target_x)
+		var step_y: int = calc_slide_step(pos_y, target_y)
+		var nx: int = pos_x
+		var ny: int = pos_y
+		if nx < target_x:
+			nx = mini(target_x, nx + step_x)
+		elif nx > target_x:
+			nx = maxi(target_x, nx - step_x)
+		if ny < target_y:
+			ny = mini(target_y, ny + step_y)
+		elif ny > target_y:
+			ny = maxi(target_y, ny - step_y)
+		# @c_ref: ca_part1.c:332898..332934 (sub_58F806) — center pin hit while sliding across intermediate cells.
+		if map_grid != null:
+			var old_c: int = int(pos_x / TILE_SIZE)
+			var old_r: int = int(pos_y / TILE_SIZE)
+			var new_c: int = int(nx / TILE_SIZE)
+			var new_r: int = int(ny / TILE_SIZE)
+			if new_c != old_c:
+				var dc: int = 1 if new_c > old_c else -1
+				var cc: int = old_c + dc
+				while true:
+					if map_grid.has_cell_pin_dir(cc, old_r, -1):
+						slide_blocked = true
+						snap_to_grid(cc, old_r)
+						detonation_pending = true
+						return
+					if cc == new_c:
+						break
+					cc += dc
+			if new_r != old_r:
+				var dr: int = 1 if new_r > old_r else -1
+				var rr: int = old_r + dr
+				while true:
+					if map_grid.has_cell_pin_dir(new_c, rr, -1):
+						slide_blocked = true
+						snap_to_grid(new_c, rr)
+						detonation_pending = true
+						return
+					if rr == new_r:
+						break
+					rr += dr
+		set_pos(nx, ny)
+
+	if pos_x == target_x and pos_y == target_y:
 		var dir_idx: int = clampi(kick_dir, 0, 3)
+		slide_blocked = true
+		snap_to_grid(grid_col, grid_row)
+		if map_grid != null and map_grid.has_cell_pin_dir(grid_col, grid_row, -1):
+			detonation_pending = true
+			return
+		# @c_ref: ca_part1.c:332949..332960 (sub_7299A8(dest_row + dy, dest_col + dx, kick_dir))
 		var delta: Vector2i = BOMB_DIR_DELTAS[dir_idx]
 		var next_col: int = grid_col + delta.x
 		var next_row: int = grid_row + delta.y
-		var blocked: bool = false
-		if map_grid != null:
-			blocked = map_grid.is_blocked(next_col, next_row, true)
-		if not blocked and _bomb_at_cell_cb.is_valid():
-			blocked = bool(_bomb_at_cell_cb.call(next_col, next_row, self))
-		if blocked:
-			slide_blocked = true
-			snap_to_grid(grid_col, grid_row)
-		else:
-			slide_blocked = false
-			grid_col = s32(next_col)
-			grid_row = s32(next_row)
+		if map_grid != null and map_grid.is_in_bounds(next_col, next_row) and map_grid.has_cell_pin_dir(next_col, next_row, dir_idx):
+			detonation_pending = true
 
 
 # @orig_method: 0x00591263 CGOBomb::Tick

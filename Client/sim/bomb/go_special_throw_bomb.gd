@@ -59,12 +59,14 @@ static func grid_to_pixel(col: int, row: int) -> Vector2i:
 
 
 # @orig_method: 0x005BE52B CGOSpecialThrowBomb::StartKickSlide
-func start_kick_slide(dir: int) -> void:
-	start_throw(dir, false, grid_col, grid_row)
+func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, _slide_flag: int = 1) -> void:
+	var tc: int = dest_col if dest_col >= 0 else grid_col
+	var tr: int = dest_row if dest_row >= 0 else grid_row
+	start_throw(dir, false, tc, tr, dest_col >= 0 and dest_row >= 0)
 
 
 # @orig_method: 0x005BE87E CGOSpecialThrowBomb::StartThrow
-func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1) -> void:
+func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1, has_dest: bool = false) -> void:
 	var dest_col: int = p_col if p_col >= 0 else grid_col
 	var dest_row: int = p_row if p_row >= 0 else grid_row
 	special_throw_dir = compute_throw_dir(grid_row, grid_col, dest_row, dest_col)
@@ -86,7 +88,7 @@ func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1) 
 		origin_y = s32(pos_y - 5)
 
 	var effective_dir: int = special_throw_dir if dir < 0 else dir
-	super.start_throw(effective_dir, far, dest_col, dest_row)
+	super.start_throw(effective_dir, far, dest_col, dest_row, has_dest or (p_col >= 0 and p_row >= 0))
 
 
 # @orig_method: 0x005BE618 CGOSpecialThrowBomb::StepTarget15Px

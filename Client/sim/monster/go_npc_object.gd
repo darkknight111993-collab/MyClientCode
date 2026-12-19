@@ -65,7 +65,8 @@ func take_damage(amount: int = 1) -> bool:
 	return false
 
 
-func step_monster(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary = {}) -> void:
+# @c_ref: 0x0095E8C8 (ca_part2.c:234669..234671)
+func step_monster(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary = {}, passable_tiles: Dictionary = {}) -> void:
 	if not is_valid or hp <= 0:
 		return
 	if invuln_ticks > 0:
@@ -76,7 +77,7 @@ func step_monster(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictiona
 	if move_speed <= 0.0 or grid == null:
 		return
 	var cur: Vector2i = get_grid_cell()
-	var dir: int = chase_handler.choose_direction(cur, bombers, grid, collide_strategy)
+	var dir: int = chase_handler.choose_direction(cur, bombers, grid, collide_strategy, passable_tiles)
 	if dir < 0:
 		var idle_st: int = 6 + clampi(move_dir, 0, 3)
 		if state != idle_st:
@@ -88,7 +89,7 @@ func step_monster(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictiona
 		set_state_and_reset(walk_st)
 	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
 	var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
-	if collide_strategy.can_enter_cell(grid, nxt.x, nxt.y, bomb_cells.has(nxt)):
+	if collide_strategy.can_move_between_cells(grid, cur.x, cur.y, nxt.x, nxt.y, dir, bomb_cells.has(nxt), passable_tiles):
 		move_accum_px += move_speed
 		var step_px: int = int(move_accum_px)
 		if step_px > 0:

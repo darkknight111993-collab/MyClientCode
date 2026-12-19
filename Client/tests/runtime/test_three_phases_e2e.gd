@@ -405,6 +405,7 @@ func test_bomb_kick_and_movable_box_push() -> void:
 	router.step_tick(1000)
 	ctx.input_man.dispatch_window_message(SystemEnums.EWindowMessage.WM_KEYUP, MatchController.VK_RIGHT)
 	_expect(mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_KICK, "Kicking adjacent bomb starts SLIDE_KICK")
+	_expect(mc.kicked_object_effects.size() >= 1 and mc.kicked_object_effects[0].template_name == "Effect/KickedObject", "Kicking adjacent bomb spawns authentic GOKickedObjectEffect (Effect/KickedObject)")
 	_expect(mc.bombs[0].can_draw(true), "Kicked sliding bomb remains visible via can_draw()")
 	for t in range(30):
 		router.step_tick(1030 + t * 30)
@@ -491,7 +492,7 @@ func test_active_item_groups_and_mounts() -> void:
 	_expect(mc.use_belt_slot(0, can_slot) and p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE1 and p0.get_base_speed(false) == 9, "Can upgrades Turtle0 into fast Turtle1")
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_RAIL_CAR)
 	var mot_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_MOTOR, 1)
-	_expect(mc.use_belt_slot(0, mot_slot) and p0.ship_turbo_override, "Motor upgrades RailCar with turbo boost")
+	_expect(mc.use_belt_slot(0, mot_slot) and p0.get_base_speed(false) == 9 and p0.ship.attr_speed[0] == 9, "Motor upgrades RailCar attr_speed to 9 (sub_59AEA1)")
 	p0.invuln_timer = 0
 	p0.buff_timers["shield"] = 0
 	mc._apply_blast_to_bombers(p0.get_grid_cell().x, p0.get_grid_cell().y)
@@ -681,23 +682,26 @@ func test_field_items_devils_and_glove_throw() -> void:
 	_expect(MatchController._item_name_to_code("Item/ItemSuperStar") == AssetEnums.EItemCode.ITEM_SUPER_STAR, "ItemSuperStar resolves to ITEM_SUPER_STAR")
 	_expect(MatchController._item_name_to_code("Item/CloneBomber") == AssetEnums.EItemCode.ITEM_CLONE_BOMBER, "CloneBomber resolves to ITEM_CLONE_BOMBER")
 
-	# 2. Bao tay (ITEM_PUNCH): Space on own bomb launches parabolic throw arc over tiles + Throw anim.
+	# 2. Bao tay (ITEM_PUNCH): Space on own bomb launches parabolic throw arc over tiles + Throw anim (sub_5B1D7B / sub_59187C).
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 4).x, TileGrid.grid_to_pixel_anchor(2, 4).y, mc.tile_grid.rows)
 	p0.move_dir = GOBomberBase.DIR_RIGHT
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_PUNCH)
 	_expect(bool(mc.bomber_stats[0]["can_punch"]), "ITEM_PUNCH enables can_punch")
 	_expect(mc.try_place_bomb(0) and mc.bombs.size() == 1, "Bomber places bomb before throwing")
+	var start_col: int = mc.bombs[0].grid_col
+	var pre_fuse: int = mc.bomb_fuses[0]
 	p0.trigger_bomb_or_action()
 	mc._process_bomber_events(0)
 	_expect(mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Second Space on own bomb with Punch starts parabolic throw")
 	_expect(p0.state == GOBomber.STATE_THROW_BASE + GOBomberBase.DIR_RIGHT, "Punch throw plays STATE_THROW_BASE + dir")
-	var start_col: int = mc.bombs[0].grid_col
-	for _t in range(25):
+	_expect(mc.bomb_fuses[0] > pre_fuse, "Punch throw extends bomb fuse by C calc_throw_target extra_ms")
+	_expect(not _has_active_fx(mc, "Effect/SnowDust"), "Punch throw does not spawn fabricated Effect/SnowDust")
+	for _t in range(40):
 		mc.step_tick()
-	_expect(not mc.bombs.is_empty() and mc.bombs[0].grid_col > start_col, "Thrown bomb flies forward across tiles")
+	_expect(not mc.bombs.is_empty() and mc.bombs[0].slide_state == GOBomb.SLIDE_LANDED and mc.bombs[0].grid_col != start_col, "Thrown bomb flies across tiles and lands cleanly at computed destination")
 
-	# 2b. Real field_items pickup of Item/Punch + Space facing adjacent bomb punches/throws it even with spare bomb capacity,
-	#     while facing away still places a new bomb normally.
+	# 2b. Real field_items pickup of Item/Punch: C sub_5B1D7B ONLY throws a bomb under the bomber's OWN cell;
+	#     pressing Space while standing adjacent to another bomb places a new bomb under foot instead, then second Space throws the under-foot bomb.
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
 	mc.bomber_stats[0]["can_punch"] = false
@@ -718,12 +722,10 @@ func test_field_items_devils_and_glove_throw() -> void:
 	p0.move_input_dir = GOBomberBase.DIR_RIGHT
 	p0.trigger_bomb_or_action()
 	mc._process_bomber_events(0)
-	_expect(mc.bombs.size() == 1 and adj_bomb.slide_state == GOBomb.SLIDE_THROW_NORMAL, "Pressing Space facing adjacent bomb with Punch throws it instead of dropping a second bomb")
-	p0.move_dir = GOBomberBase.DIR_LEFT
-	p0.move_input_dir = GOBomberBase.DIR_LEFT
+	_expect(mc.bombs.size() == 2 and adj_bomb.slide_state == GOBomb.SLIDE_IDLE, "Pressing Space while adjacent to a bomb places a new bomb under foot (C sub_5B1D7B never throws adjacent bombs)")
 	p0.trigger_bomb_or_action()
 	mc._process_bomber_events(0)
-	_expect(mc.bombs.size() == 2, "Pressing Space facing away from adjacent bomb still places a new bomb normally")
+	_expect(mc.bombs.size() == 2 and mc.bombs[1].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Second Space on the newly placed under-foot bomb throws it cleanly")
 
 	# 3. Per-character caps (Bazzi C00: speed 5..7, bombs 1..10, power 1..7) & Mặt quỷ đỏ (ITEM_RED_DEVIL): sets speed to character's OWN max speed_cap (7, NOT 10!) + can_kick + red_devil aura.
 	_expect(p0.speed_cap == 7 and int(mc.bomber_stats[0]["max_bombs_cap"]) == 10 and int(mc.bomber_stats[0]["max_power_cap"]) == 7, "Bazzi (C00) loads authentic bomber_attr.json caps (speed 7, bombs 10, power 7)")
@@ -804,7 +806,7 @@ func test_field_items_devils_and_glove_throw() -> void:
 	# 7. SuperStar (PowerUp state 0 -> PowerDown state 1 on expiry) & CloneBomber (autonomous decoy + blast pop).
 	mc.active_effects.clear()
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_SUPER_STAR)
-	_expect(int(p0.buff_timers["superstar"]) > 0 and int(p0.buff_timers["shield"]) >= 120, "ITEM_SUPER_STAR activates superstar and shield timers")
+	_expect(int(p0.buff_timers["superstar"]) == 144, "ITEM_SUPER_STAR activates authentic 144-tick superstar timer (sub_5971BE)")
 	var has_powerup_fx: bool = false
 	for fx_u: GOSimpleShowEffect in mc.active_effects:
 		if fx_u.effect_name == "Item/SuperStarEffect" and fx_u.state == 0:
@@ -1241,44 +1243,48 @@ func test_ship_specials_airborne_lock_and_bomb_flight() -> void:
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
 
-	# 3. Tank firing (special_type == 5): launches thrown bomb forward, sets state 8 + facing, 26-tick cooldown, SFX 155.
+	# 3. Tank firing (special_type == 5): launches ground-sliding bomb forward (SLIDE_KICK), sets state 8 + facing, 26-tick cooldown, SFX 152 & 155.
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 2).x, TileGrid.grid_to_pixel_anchor(2, 2).y, mc.tile_grid.rows)
 	p0.move_dir = GOBomberBase.DIR_RIGHT
 	ctx.drain_sounds()
 	var tank_ok: bool = mc.try_place_bomb(0)
-	_expect(tank_ok and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Tank firing launches a thrown bomb forward")
-	_expect(ctx.drain_sounds().has(155), "Tank firing emits authentic Itm_SharkFire (155)")
+	var tank_sfx: Array[int] = ctx.drain_sounds()
+	_expect(tank_ok and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_KICK, "Tank firing launches a ground-sliding bomb forward (SLIDE_KICK)")
+	_expect(tank_sfx.has(152) and tank_sfx.has(155), "Tank firing emits authentic Tank/Ship fire SFX (152 & 155)")
 	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 26 and p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Tank firing sets 26-tick cooldown and ship state 8 + facing")
 	_expect(not mc.try_place_bomb(0), "Tank firing is blocked during 26-tick cooldown")
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
 
-	# 4. Shark eat & throw (special_type == 6): eats adjacent stationary bomb (SFX 156, state 12 + facing), then throws after 26-tick cd (SFX 157, state 8 + facing).
+	# 4. Shark eat & spit (special_type == 6): auto-eats adjacent stationary bomb on walk contact (SFX 156, state 12 + facing, Ship/Shark01, GOShipEffectSharkEatBomb),
+	#    then Space spits 2 * eaten bombs via SLIDE_THROW_FAR to distinct targets (SFX 157, state 8 + facing, Ship/Shark00).
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_SHARK, false)
 	p0.ship_ride_counter = 0
 	p0.mount_hop_ticks = 0
+	mc.bomber_stats[0]["ship_fire_cd"] = 0
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 2).x, TileGrid.grid_to_pixel_anchor(3, 2).y, mc.tile_grid.rows)
 	p0.move_dir = GOBomberBase.DIR_RIGHT
+	p0.move_input_dir = GOBomberBase.DIR_RIGHT
 	var adj_bomb: GOBomb = mc._spawn_bomb_object_at(1, Vector2i(4, 2), 0, 0, 1, 200)
 	_expect(adj_bomb != null and mc.bombs.size() == 1, "Spawned stationary bomb adjacent to Shark at (4,2)")
 	ctx.drain_sounds()
-	var eat_ok: bool = mc.try_place_bomb(0)
-	_expect(eat_ok and mc.bombs.is_empty() and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 1, "Shark eats adjacent stationary bomb and increments shark_eaten_bombs")
+	mc._try_kick_or_push_for_bomber(0)
+	p0.move_input_dir = -1
+	_expect(mc.bombs.is_empty() and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 1, "Shark walk-contact automatically eats adjacent stationary bomb and increments shark_eaten_bombs")
+	_expect(p0.ship.template_name == "Ship/Shark01" and p0.ship.ship_effect is GOShipEffectSharkEatBomb and p0.ship.ship_effect.is_valid, "Shark eat switches template to Ship/Shark01 and triggers GOShipEffectSharkEatBomb")
 	_expect(ctx.drain_sounds().has(156), "Shark eat emits authentic Itm_SharkEatBomb (156)")
-	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 26 and p0.ship.state == 12 + GOBomberBase.DIR_RIGHT, "Shark eat sets 26-tick cooldown and ship state 12 + facing")
-	for _cd in range(26):
-		mc.step_tick()
-	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0, "Shark 26-tick cooldown decrements to 0 after 26 ticks")
+	_expect(p0.ship.state == 12 + GOBomberBase.DIR_RIGHT, "Shark eat sets ship state 12 + facing")
 	ctx.drain_sounds()
 	var throw_ok: bool = mc.try_place_bomb(0)
-	_expect(throw_ok and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Shark throws eaten bomb forward")
-	_expect(int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0 and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26 and p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Shark throw resets shark_eaten_bombs, sets 26-tick cooldown and ship state 8 + facing")
-	_expect(ctx.drain_sounds().has(157), "Shark throw emits authentic Itm_SharkThrowBomb (157)")
+	_expect(throw_ok and mc.bombs.size() == 2 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_FAR and mc.bombs[1].slide_state == GOBomb.SLIDE_THROW_FAR, "Shark with eaten==1 spits 2*1=2 bombs via SLIDE_THROW_FAR")
+	_expect(Vector2i(mc.bombs[0].grid_col, mc.bombs[0].grid_row) != Vector2i(mc.bombs[1].grid_col, mc.bombs[1].grid_row), "Shark spat bombs target distinct valid cells")
+	_expect(int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0 and p0.ship.template_name == "Ship/Shark00" and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26 and p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Shark spit resets shark_eaten_bombs, restores Ship/Shark00, sets 26-tick cooldown and ship state 8 + facing")
+	_expect(ctx.drain_sounds().has(157), "Shark spit emits authentic Itm_SharkThrowBomb (157)")
 	mc.dismount_ship(0)
 	_expect(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0 and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0, "dismount_ship resets ship_fire_cd and shark_eaten_bombs")
 	_expect(p0.ship_ride_counter == -GOBomber.SHIP_RIDE_DISMOUNT_TICKS and not mc.try_place_bomb(0), "try_place_bomb() returns false while hopping off ship")
 
-	# 5. Bomb flight over passable tile during phase 1 + repeated bounce at end of throw_phase 4 when landing cell is still blocked.
+	# 5. Bomb flight over passable tile during phase 1 + C phase-4 1-tile bounce past blocked box at (10,2) onto open tile (11,2).
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
 	p0.finalize_ship_dismount()
@@ -1287,21 +1293,22 @@ func test_ship_specials_airborne_lock_and_bomb_flight() -> void:
 	mc.tile_grid.set_cell(2, 2, MapEnums.ETileType.TILE_PASSABLE, 0, 0, false)
 	mc.tile_grid.set_cell(6, 2, MapEnums.ETileType.TILE_STATIC, 1, 0, false)
 	mc.tile_grid.set_cell(10, 2, MapEnums.ETileType.TILE_BOX, 2, 0, false)
-	mc.tile_grid.set_cell(14, 2, MapEnums.ETileType.TILE_GROUND, -1, 0, false)
+	mc.tile_grid.set_cell(11, 2, MapEnums.ETileType.TILE_GROUND, -1, 0, false)
 	var fly_bomb: GOBomb = mc._spawn_bomb_object_at(0, Vector2i(0, 2), 0, 0, 1, 200)
 	fly_bomb.start_throw(GOBomberBase.DIR_RIGHT, false, 0, 2)
+	_expect(fly_bomb.grid_col == 11 and fly_bomb.grid_row == 2, "C calc_throw_target skips blocked (10,2) and precomputes landing cell (11,2)")
 	var saw_phase2: bool = false
 	for _f1 in range(18):
 		mc.step_tick()
 		if fly_bomb.throw_phase == 2:
 			saw_phase2 = true
-	_expect(not saw_phase2 and fly_bomb.throw_phase == 3 and fly_bomb.grid_col == 6, "Thrown bomb flies cleanly over passable tile at (2,2) without aborting into phase 2 and bounces off wall at (6,2)")
+	_expect(not saw_phase2 and fly_bomb.throw_phase == 3, "Thrown bomb flies cleanly over passable tile at (2,2) without aborting into phase 2 and enters phase 3 after 6 tiles")
 	for _f2 in range(16):
 		mc.step_tick()
-	_expect(fly_bomb.slide_state == GOBomb.SLIDE_THROW_NORMAL and fly_bomb.throw_phase == 3 and fly_bomb.throw_bounce_count == 1, "Thrown bomb re-checks check_landing_collision() at end of phase 4 and bounces past blocked box at (10,2)")
-	for _f3 in range(16):
+	_expect(fly_bomb.slide_state == GOBomb.SLIDE_THROW_NORMAL and fly_bomb.throw_phase == 4 and fly_bomb.throw_bounce_count == 1, "Thrown bomb stays in phase 4 (1-tile hops, never resetting to phase 3) past blocked box at (10,2)")
+	for _f3 in range(6):
 		mc.step_tick()
-	_expect(fly_bomb.slide_state == GOBomb.SLIDE_LANDED and fly_bomb.grid_col == 14 and fly_bomb.grid_row == 2, "Thrown bomb lands cleanly on open tile (14,2) after second bounce")
+	_expect(fly_bomb.slide_state == GOBomb.SLIDE_LANDED and fly_bomb.grid_col == 11 and fly_bomb.grid_row == 2, "Thrown bomb lands cleanly on open tile (11,2) after single phase-4 bounce")
 	_expect(not mc.tile_grid.is_static_blocked(fly_bomb.grid_col, fly_bomb.grid_row) and not mc.tile_grid.is_box_blocked(fly_bomb.grid_col, fly_bomb.grid_row), "Landed bomb never rests inside a blocked wall or box")
 
 

@@ -216,16 +216,17 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	var landed_cell: Vector2i = p0.get_grid_cell()
 	_check(landed_cell.x == 6 and landed_cell.y == 3, "Flying Airship flies right across Box01 (5,3) and bomb (6,3) and stops at Rock01 (7,3)", failures)
 
-	# 4. Ship/RailCar (id=8, spd 2) + ITEM_MOTOR (GRP_SHIP_MOTOR) -> ship_turbo_override == true, speed >= 9, SFX 169.
+	# 4. Ship/RailCar (id=8, spd 2) + ITEM_MOTOR (GRP_SHIP_MOTOR, sub_59AEA1) -> attr_speed = [9, 0], speed == 9, SFX 169.
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_RAIL_CAR, false)
 	for _mr in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_RAIL_CAR and p0.get_base_speed() == 2 and not p0.ship_turbo_override, "Pre-motor RailCar has id=8, speed=2, ship_turbo_override == false", failures)
-	var motor_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_MOTOR, 1)
+	var motor_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_MOTOR, 2)
 	ctx.drain_sounds()
 	_check(mc.use_belt_slot(0, motor_slot), "ITEM_MOTOR activates GRP_SHIP_MOTOR on Ship/RailCar", failures)
 	var motor_sounds: Array[int] = ctx.drain_sounds()
-	_check(p0.ship_turbo_override and p0.get_base_speed() >= 9, "ITEM_MOTOR enables ship_turbo_override == true and speed >= 9", failures)
+	_check(p0.ship.attr_speed == [9, 0] and p0.get_base_speed() == 9 and not p0.ship_turbo_override, "ITEM_MOTOR sets attr_speed=[9, 0] and speed==9 without fabricated turbo override", failures)
+	_check(not mc.use_belt_slot(0, motor_slot), "ITEM_MOTOR rejects duplicate activation when attr_speed already matches (sub_59AEA1)", failures)
 	_check(motor_sounds.has(169), "ITEM_MOTOR emits authentic Wave/Itm_UseMotor (169)", failures)
 
 
@@ -280,7 +281,7 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	var mc: MatchController = env["mc"] as MatchController
 	var p0: GOBomber = mc.bombers[0]
 
-	# 1. Tank (id=12): walk onto field ITEM_TANK, fire thrown bomb (state 8 + facing, cd 26, SFX 155), respect max_bombs.
+	# 1. Tank (id=12): walk onto field ITEM_TANK, fire ground-sliding bomb (SLIDE_KICK, state 8 + facing, cd 26, SFX 152+155), respect max_bombs.
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_TANK, 20), "Walks onto field ITEM_TANK to mount Ship/Tank (id=12)", failures)
 	for _lt in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
@@ -291,10 +292,10 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	ctx.drain_sounds()
 	var tank_fired: bool = mc.try_place_bomb(0)
 	var tank_sounds: Array[int] = ctx.drain_sounds()
-	_check(tank_fired and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Tank firing launches a thrown bomb forward", failures)
+	_check(tank_fired and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_KICK, "Tank firing launches a ground-sliding bomb forward (SLIDE_KICK)", failures)
 	_check(p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Tank firing sets ship.state == 8 + facing", failures)
 	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Tank firing sets ship_fire_cd == 26", failures)
-	_check(tank_sounds.has(155), "Tank firing emits authentic Wave/Itm_SharkFire (155)", failures)
+	_check(tank_sounds.has(152) and tank_sounds.has(155), "Tank firing emits authentic Tank/Ship fire SFX (152 & 155)", failures)
 	_check(not mc.try_place_bomb(0), "Tank firing is blocked while 26-tick cooldown is active", failures)
 
 	# Step 26 ticks so cooldown clears, while first bomb is still active on map -> max_bombs=1 still blocks 2nd shot.
@@ -303,32 +304,84 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0 and mc.count_active_bombs_for_slot(0) == 1, "Tank cooldown cleared while first bomb remains active", failures)
 	_check(not mc.try_place_bomb(0), "Tank firing respects bomber max_bombs limit (1 active / 1 max)", failures)
 	mc.bomber_stats[0]["max_bombs"] = 2
-	_check(mc.try_place_bomb(0) and mc.count_active_bombs_for_slot(0) == 2, "Tank fires second thrown bomb once max_bombs is raised to 2", failures)
+	_check(mc.try_place_bomb(0) and mc.count_active_bombs_for_slot(0) == 2 and mc.bombs[1].slide_state == GOBomb.SLIDE_KICK, "Tank fires second sliding bomb once max_bombs is raised to 2", failures)
 
-	# 2. Shark (id=16): walk onto field ITEM_SHARK, eat adjacent bomb (state 12 + facing, SFX 156), throw after 26 ticks (state 8 + facing, SFX 157).
+	# Tank blocked directly ahead by a wall places a stationary bomb under itself (sub_5B0053 fallback).
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
+	mc.bomber_stats[0]["ship_fire_cd"] = 0
+	mc.tile_grid.set_cell(3, 7, MapEnums.ETileType.TILE_STATIC, 1, 0, false)
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 7).x, TileGrid.grid_to_pixel_anchor(2, 7).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	_check(mc.try_place_bomb(0) and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_IDLE and mc.bombs[0].grid_col == 2 and mc.bombs[0].grid_row == 7, "Blocked Tank drops stationary bomb under itself instead of sliding into wall", failures)
+	mc.tile_grid.set_cell(3, 7, MapEnums.ETileType.TILE_GROUND, -1, 0, false)
+
+	# 2. Shark (id=16): walk onto field ITEM_SHARK.
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+	mc.bomber_stats[0]["ship_fire_cd"] = 0
+	mc.bomber_stats[0]["max_bombs"] = 6
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_SHARK, 20), "Walks onto field ITEM_SHARK to mount Ship/Shark (id=16)", failures)
 	for _ls in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
-	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(3, 7).x, TileGrid.grid_to_pixel_anchor(3, 7).y, mc.tile_grid.rows)
-	p0.move_dir = GOBomberBase.DIR_RIGHT
-	var snack_bomb: GOBomb = mc._spawn_bomb_object_at(1, Vector2i(4, 7), 0, 0, 1, 200)
-	_check(snack_bomb != null and mc.bombs.size() == 1, "Placed adjacent stationary bomb at (4,7) for Shark eat test", failures)
-	ctx.drain_sounds()
-	var shark_ate: bool = mc.try_place_bomb(0)
-	var eat_sounds: Array[int] = ctx.drain_sounds()
-	_check(shark_ate and mc.bombs.is_empty() and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 1, "Shark eats adjacent bomb and increments shark_eaten_bombs", failures)
-	_check(p0.ship.state == 12 + GOBomberBase.DIR_RIGHT and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Shark eat sets ship.state == 12 + facing and ship_fire_cd == 26", failures)
-	_check(eat_sounds.has(156), "Shark eat emits authentic Wave/Itm_SharkEatBomb (156)", failures)
 
-	for _scd in range(26):
-		mc.step_tick()
-	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0, "Shark 26-tick cooldown expires cleanly", failures)
+	# 2a. Empty Shark (eaten == 0) fires a single ground-sliding bomb like Tank (sub_5B19B3 -> sub_5B0053).
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 7).x, TileGrid.grid_to_pixel_anchor(2, 7).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
 	ctx.drain_sounds()
-	var shark_threw: bool = mc.try_place_bomb(0)
-	var throw_sounds: Array[int] = ctx.drain_sounds()
-	_check(shark_threw and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_THROW_NORMAL, "Shark throws eaten bomb forward", failures)
-	_check(int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0 and p0.ship.state == 8 + GOBomberBase.DIR_RIGHT and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Shark throw resets eaten count, sets ship.state == 8 + facing and ship_fire_cd == 26", failures)
-	_check(throw_sounds.has(157), "Shark throw emits authentic Wave/Itm_SharkThrowBomb (157)", failures)
+	var empty_shark_fired: bool = mc.try_place_bomb(0)
+	var empty_shark_sounds: Array[int] = ctx.drain_sounds()
+	_check(empty_shark_fired and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_KICK, "Empty Shark (eaten==0) fires a ground-sliding bomb (SLIDE_KICK)", failures)
+	_check(empty_shark_sounds.has(155), "Empty Shark fire emits authentic Wave/Itm_SharkFire (155)", failures)
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+	mc.bomber_stats[0]["ship_fire_cd"] = 0
+
+	# 2b. Shark automatically eats adjacent stationary bombs on walk contact (up to 3), updating Ship/Shark00 -> Shark01 -> Shark02 + GOShipEffectSharkEatBomb + SFX 156.
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 7).x, TileGrid.grid_to_pixel_anchor(2, 7).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	p0.move_input_dir = GOBomberBase.DIR_RIGHT
+	mc.bomber_stats[0]["can_kick"] = true
+	for eat_n in range(1, 4):
+		var snack: GOBomb = mc._spawn_bomb_object_at(1, Vector2i(3, 7), 0, 0, 1, 200)
+		_check(snack != null, "Spawned snack bomb #%d at (3,7) for Shark walk-eat" % eat_n, failures)
+		ctx.drain_sounds()
+		mc._try_kick_or_push_for_bomber(0)
+		var eat_sounds: Array[int] = ctx.drain_sounds()
+		_check(mc.bombs.is_empty() and int(mc.bomber_stats[0]["shark_eaten_bombs"]) == eat_n, "Shark walk-contact automatically eats bomb #%d without pressing Space" % eat_n, failures)
+		_check(p0.ship.state == 12 + GOBomberBase.DIR_RIGHT and eat_sounds.has(156), "Shark eat #%d sets ship.state == 12 + facing and emits SFX 156" % eat_n, failures)
+		var expected_tpl: String = "Ship/Shark01" if eat_n < 3 else "Ship/Shark02"
+		_check(p0.ship.template_name == expected_tpl, "Shark template updates to %s at eaten=%d" % [expected_tpl, eat_n], failures)
+		_check(p0.ship.ship_effect is GOShipEffectSharkEatBomb and p0.ship.ship_effect.is_valid, "Shark eat #%d triggers GOShipEffectSharkEatBomb visual effect" % eat_n, failures)
+
+	# 2c. When full (eaten == 3), walking into a 4th bomb with Shoe kicks it instead of eating (cap stays 3).
+	var fourth_bomb: GOBomb = mc._spawn_bomb_object_at(1, Vector2i(3, 7), 0, 0, 1, 200)
+	_check(fourth_bomb != null, "Spawned 4th bomb at (3,7) while Shark stomach is full (eaten==3)", failures)
+	mc._try_kick_or_push_for_bomber(0)
+	_check(int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 3 and mc.bombs.size() == 1 and fourth_bomb.slide_state == GOBomb.SLIDE_KICK, "Full Shark (eaten==3) does not exceed cap and falls back to kick when equipped with Shoe", failures)
+	mc.bombs.clear()
+	mc.bomb_fuses.clear()
+	p0.move_input_dir = -1
+
+	# 2d. Shark spit (eaten == 2 -> spits 2 * 2 = 4 bombs via SLIDE_THROW_FAR to distinct valid cells, resets to Shark00, emits SFX 157).
+	mc.bomber_stats[0]["shark_eaten_bombs"] = 2
+	p0.ship.set_shark_eaten_tier(2, true)
+	mc.bomber_stats[0]["ship_fire_cd"] = 0
+	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(2, 7).x, TileGrid.grid_to_pixel_anchor(2, 7).y, mc.tile_grid.rows)
+	p0.move_dir = GOBomberBase.DIR_RIGHT
+	ctx.drain_sounds()
+	var shark_spit: bool = mc.try_place_bomb(0)
+	var spit_sounds: Array[int] = ctx.drain_sounds()
+	_check(shark_spit and mc.bombs.size() == 4, "Shark with eaten==2 spits 2*2=4 bombs (sub_5B19B3 / sub_591E1D)", failures)
+	var distinct_targets: Dictionary = {}
+	var all_far_throw: bool = true
+	for sb: GOBomb in mc.bombs:
+		if sb.slide_state != GOBomb.SLIDE_THROW_FAR:
+			all_far_throw = false
+		distinct_targets[Vector2i(sb.grid_col, sb.grid_row)] = true
+	_check(all_far_throw and distinct_targets.size() == 4, "All 4 spat Shark bombs use SLIDE_THROW_FAR and target 4 distinct valid cells", failures)
+	_check(int(mc.bomber_stats[0]["shark_eaten_bombs"]) == 0 and p0.ship.template_name == "Ship/Shark00", "Shark spit resets eaten count to 0 and restores Ship/Shark00 template", failures)
+	_check(p0.ship.state == 8 + GOBomberBase.DIR_RIGHT and int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Shark spit sets ship.state == 8 + facing and ship_fire_cd == 26", failures)
+	_check(spit_sounds.has(157), "Shark spit emits authentic Wave/Itm_SharkThrowBomb (157)", failures)
+
