@@ -1082,7 +1082,7 @@ func _on_global_bar_action(action_key: String) -> void:
 		"shop":
 			open_meta_tab_requested.emit(0)
 		"myitem":
-			feature_dialog_requested.emit("inventory")
+			feature_dialog_requested.emit("profile_item")
 		"option":
 			feature_dialog_requested.emit("option")
 		"market":

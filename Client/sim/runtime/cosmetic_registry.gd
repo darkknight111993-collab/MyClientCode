@@ -16,6 +16,11 @@ const SLOT_MOTION_BLUR: int = 11 # Vet bong mo khi chay (MotionBlur/*)
 const SLOT_ID_DECO: int = 12   # Trang tri khung ten / ID (emote/IDDeco/IDDeco_C*)
 const SLOT_EMOTE: int = 13     # Bieu cam nhan vat (emote/Character/*)
 const SLOT_SHIP: int = 14      # Phuong tien / Thuyen / Xe (fx/Ship/*)
+const SLOT_EXPRESSION: int = 15 # Bieu hien khuon mat (CMyPageCharaWnd slot 0)
+const SLOT_WIG: int = 16       # Toc gia (CMyPageCharaWnd slot 1)
+const SLOT_BAG: int = 17       # Tui xach (CMyPageCharaWnd slot 5)
+const SLOT_POWERUP_1: int = 18 # PowerUP 1 (CMyPageCharaWnd slot 10)
+const SLOT_POWERUP_2: int = 19 # PowerUP 2 (CMyPageCharaWnd slot 11)
 
 # Character body groups matching CharTEObjectTable AvatarDeco prefixes
 const GROUP_SHARED: String = ""
@@ -41,32 +46,34 @@ const KIND_SHIP: String = "ship"
 
 const EMOTE_DEFAULT_IDS: Array[int] = [6401, 6402, 6403, 6404, 6405, 6406, 6407, 6408]
 
-# 10 paper-doll slots for CMyPageCharaWnd (MpCharSlot00..09)
+# 12 paper-doll slots (4x3) for CMyPageCharaWnd (ca_part1.c:855843-855857)
 const CHARA_SLOT_DEFS: Array[Dictionary] = [
-	{"slot_idx": 0, "equip_slot": SLOT_HEAD, "label": "Nón/Mũ"},
-	{"slot_idx": 1, "equip_slot": SLOT_FACE, "label": "Kính/Mặt"},
-	{"slot_idx": 2, "equip_slot": SLOT_CLOTH, "label": "Áo/Đồ"},
-	{"slot_idx": 3, "equip_slot": SLOT_ACCESSORY, "label": "Cánh/Đuôi"},
-	{"slot_idx": 4, "equip_slot": SLOT_EFFECT, "label": "Hào quang"},
-	{"slot_idx": 5, "equip_slot": SLOT_BOMB, "label": "Bóng nước"},
-	{"slot_idx": 6, "equip_slot": SLOT_MOTION_BLUR, "label": "Vệt chạy"},
-	{"slot_idx": 7, "equip_slot": SLOT_SHIP, "label": "Xe/Thuyền"},
-	{"slot_idx": 8, "equip_slot": SLOT_PET, "label": "Thú cưng"},
-	{"slot_idx": 9, "equip_slot": SLOT_EMOTE, "label": "Biểu cảm"},
+	{"slot_idx": 0, "equip_slot": SLOT_EXPRESSION, "label": "Biểu hiện"},
+	{"slot_idx": 1, "equip_slot": SLOT_WIG, "label": "Tóc giả"},
+	{"slot_idx": 2, "equip_slot": SLOT_HEAD, "label": "Mũ"},
+	{"slot_idx": 3, "equip_slot": SLOT_FACE, "label": "Mặt nạ"},
+	{"slot_idx": 4, "equip_slot": SLOT_CLOTH, "label": "Y phục"},
+	{"slot_idx": 5, "equip_slot": SLOT_BAG, "label": "Túi xách"},
+	{"slot_idx": 6, "equip_slot": SLOT_ACCESSORY, "label": "Đôi cánh"},
+	{"slot_idx": 7, "equip_slot": SLOT_EFFECT, "label": "Đặc biệt"},
+	{"slot_idx": 8, "equip_slot": SLOT_BOMB, "label": "Bom nước"},
+	{"slot_idx": 9, "equip_slot": SLOT_MOTION_BLUR, "label": "Bóng mờ"},
+	{"slot_idx": 10, "equip_slot": SLOT_POWERUP_1, "label": "PowerUP 1"},
+	{"slot_idx": 11, "equip_slot": SLOT_POWERUP_2, "label": "PowerUP 2"},
 ]
 
-# 10 slot-decoration slots for CSlotDecoWnd (MpDecoSlot0..9)
+# 10 slot-decoration slots (5x2) for CSlotDecoWnd (ca_part1.c:876126-876139)
 const DECO_SLOT_DEFS: Array[Dictionary] = [
-	{"slot_idx": 0, "equip_slot": SLOT_SLOT_BG, "layer_idx": 1, "label": "Nền 01"},
-	{"slot_idx": 1, "equip_slot": SLOT_SLOT_BG, "layer_idx": 2, "label": "Nền 02"},
-	{"slot_idx": 2, "equip_slot": SLOT_SLOT_BG, "layer_idx": 3, "label": "Nền 03"},
-	{"slot_idx": 3, "equip_slot": SLOT_SLOT_BG, "layer_idx": 4, "label": "Bóng/04"},
-	{"slot_idx": 4, "equip_slot": SLOT_SLOT_BG, "layer_idx": 5, "label": "Hiệu ứng 05"},
-	{"slot_idx": 5, "equip_slot": SLOT_SLOT_BG, "layer_idx": 6, "label": "Khung 06"},
-	{"slot_idx": 6, "equip_slot": SLOT_SLOT_BG, "layer_idx": 7, "label": "Góc 07"},
-	{"slot_idx": 7, "equip_slot": SLOT_FRAME, "layer_idx": -1, "label": "Cấp bậc"},
-	{"slot_idx": 8, "equip_slot": SLOT_FLAG, "layer_idx": -1, "label": "Cờ hạng"},
-	{"slot_idx": 9, "equip_slot": SLOT_ID_DECO, "layer_idx": -1, "label": "Khung tên"},
+	{"slot_idx": 0, "equip_slot": SLOT_SLOT_BG, "layer_idx": 1, "label": "Hình nền"},
+	{"slot_idx": 1, "equip_slot": SLOT_FLAG, "layer_idx": -1, "label": "Cờ"},
+	{"slot_idx": 2, "equip_slot": SLOT_SLOT_BG, "layer_idx": 3, "label": "Trang trí"},
+	{"slot_idx": 3, "equip_slot": SLOT_SLOT_BG, "layer_idx": 4, "label": "Viền"},
+	{"slot_idx": 4, "equip_slot": SLOT_SLOT_BG, "layer_idx": 2, "label": "Kèn hiệu"},
+	{"slot_idx": 5, "equip_slot": SLOT_ID_DECO, "layer_idx": -1, "label": "Nhãn"},
+	{"slot_idx": 6, "equip_slot": SLOT_SLOT_BG, "layer_idx": 5, "label": "Hiệu ứng"},
+	{"slot_idx": 7, "equip_slot": SLOT_SLOT_BG, "layer_idx": 6, "label": "Huy hiệu"},
+	{"slot_idx": 8, "equip_slot": SLOT_FRAME, "layer_idx": -1, "label": "Cấp"},
+	{"slot_idx": 9, "equip_slot": SLOT_SLOT_BG, "layer_idx": 7, "label": "Nền cấp"},
 ]
 
 static var _catalog: Dictionary = {}
@@ -742,6 +749,16 @@ static func get_slot_vn_label(equip_slot: int) -> String:
 			return "Biểu cảm"
 		SLOT_SHIP:
 			return "Phương tiện"
+		SLOT_EXPRESSION:
+			return "Biểu hiện"
+		SLOT_WIG:
+			return "Tóc giả"
+		SLOT_BAG:
+			return "Túi xách"
+		SLOT_POWERUP_1:
+			return "PowerUP 1"
+		SLOT_POWERUP_2:
+			return "PowerUP 2"
 		_:
 			return "Tiêu hao"
 
@@ -799,13 +816,18 @@ static func get_emote_custom_state_name(item_id: int) -> String:
 
 static func is_chara_subtab_slot(equip_slot: int) -> bool:
 	return equip_slot in [
+		SLOT_EXPRESSION,
+		SLOT_WIG,
 		SLOT_HEAD,
 		SLOT_FACE,
 		SLOT_CLOTH,
+		SLOT_BAG,
 		SLOT_ACCESSORY,
 		SLOT_EFFECT,
 		SLOT_BOMB,
 		SLOT_MOTION_BLUR,
+		SLOT_POWERUP_1,
+		SLOT_POWERUP_2,
 		SLOT_SHIP,
 		SLOT_PET,
 	]

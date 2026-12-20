@@ -77,7 +77,8 @@ func draw_icon(
 	frame_idx: int = 0,
 	dst_size: Vector2 = Vector2.ZERO,
 	fallback_rel_path: String = "",
-	modulate_col: Color = Color(1.0, 1.0, 1.0, 1.0)
+	modulate_col: Color = Color(1.0, 1.0, 1.0, 1.0),
+	no_fallback_draw: bool = false
 ) -> bool:
 	if canvas == null:
 		return false
@@ -89,6 +90,8 @@ func draw_icon(
 			var off: Vector2 = res.get_frame_offset(frame_idx) if dst_size == Vector2.ZERO else Vector2.ZERO
 			canvas.draw_texture_rect(tex, Rect2(pos + off, sz), false, modulate_col)
 			return true
+	if no_fallback_draw:
+		return false
 	# Minimal badge fallback if icon asset is absent
 	var fb_sz: Vector2 = dst_size if (dst_size.x > 0.0 and dst_size.y > 0.0) else Vector2(20.0, 20.0)
 	canvas.draw_rect(Rect2(pos, fb_sz), Color(0.14, 0.36, 0.72, 0.85) * modulate_col, true)

@@ -362,8 +362,9 @@ func run() -> Array[String]:
 	_check(prof_dlg._avatar_view is CAGameSlotView and prof_dlg._avatar_view.size == Vector2(98.0, 118.0), "ProfilePartySystemDlgView uses single left-column CAGameSlotView", failures)
 	_check(prof_dlg._pet_name_edit.text == "Thú Cưng #01", "ProfilePartySystemDlgView shows Vietnamese pet name from item_master_table (got '%s')" % prof_dlg._pet_name_edit.text, failures)
 
-	# 1. SUBTAB_ITEM: Vietnamese names + category 3 ('Tiêu hao') filtering for 1001 'Kim Tự Cứu'
+	# 1. SUBTAB_ITEM: 4x2 (8 slots) + 5-page pager + docked CPetWnd 2x2 (4 slots) + Vietnamese names
 	prof_dlg.open_profile(MyPageWnd.SUBTAB_ITEM)
+	_check(prof_dlg._inv_slot_nodes.size() == 8 and prof_dlg._inv_page_btns.size() == 5 and prof_dlg._pet_slot_nodes.size() == 4 and prof_dlg._pet_page_btns.size() == 2, "ProfilePartySystemDlgView uses C++ 4x2 bag (5 pages) + docked 2x2 pet bag (2 pages)", failures)
 	var item_hat_idx: int = prof_dlg.visible_items.find(ui_hat)
 	_check(item_hat_idx == 0 and prof_dlg._inv_slot_nodes[item_hat_idx].tooltip_text.begins_with("Mũ Tai Mèo Trắng"), "ProfilePartySystemDlgView Vật phẩm slot tooltip uses Vietnamese name from item_master_table (got '%s')" % prof_dlg._inv_slot_nodes[maxi(0, item_hat_idx)].tooltip_text, failures)
 	prof_dlg._on_inv_slot_clicked(item_hat_idx)
@@ -373,21 +374,29 @@ func run() -> Array[String]:
 	_check(prof_dlg.visible_items.size() == 1 and prof_dlg._inv_slot_nodes[0].tooltip_text.begins_with("Kim Tự Cứu"), "ProfilePartySystemDlgView category 3 resolves consumable 1001 to 'Kim Tự Cứu' (got '%s')" % prof_dlg._inv_slot_nodes[0].tooltip_text, failures)
 	prof_dlg._on_command(MyPageWnd.ID_BTN_ITEM_CAT_BASE)
 
-	# 2. Sim-level search & Bag expansion (4503) & single Avatar preview facing rotation
+	# 2. Search toggle (4511) & query filter & Bag expansion (4503) & single Avatar preview facing rotation
+	prof_dlg._on_command(ProfilePartySystemDlgView.ID_BTN_SEARCH_INVEN)
+	_check(prof_dlg._search_edit.visible and not Rect2(prof_dlg._search_edit.position, prof_dlg._search_edit.size).intersects(Rect2(prof_dlg._btn_search_inven.position, prof_dlg._btn_search_inven.size)), "ProfilePartySystemDlgView 4511 opens search edit without overlapping 4511 button", failures)
+	prof_dlg._on_command(ProfilePartySystemDlgView.ID_BTN_SEARCH_INVEN)
+	_check(not prof_dlg._search_edit.visible, "ProfilePartySystemDlgView 4511 toggles search edit closed", failures)
 	prof_dlg.sim_dialog.my_page_wnd.item_search_query = "Mèo"
 	prof_dlg._refresh_item_pane()
 	_check(prof_dlg.visible_items.size() == 1 and prof_dlg.visible_items[0].item_id == 2001, "ProfilePartySystemDlgView search filters items by Vietnamese name", failures)
 	prof_dlg.sim_dialog.my_page_wnd.item_search_query = ""
-	prof_dlg._refresh_item_pane()
+	prof_dlg._on_command(ProfilePartySystemDlgView.ID_INV_PAGE_BASE + 1)
+	_check(prof_dlg.sim_dialog.my_page_wnd.item_page_index == 1, "ProfilePartySystemDlgView bag pager switches to page 02", failures)
+	prof_dlg._on_command(ProfilePartySystemDlgView.ID_INV_PAGE_BASE)
+	prof_dlg._on_command(ProfilePartySystemDlgView.ID_PET_PAGE_BASE + 1)
+	_check(prof_dlg.sim_dialog.pet_wnd.pet_page_index == 1, "CPetWnd pager switches to page 02", failures)
 	var old_facing: int = prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing
 	prof_dlg._rotate_avatar_preview()
 	_check(prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing != old_facing and prof_dlg._avatar_view.facing_state == "left", "ProfilePartySystemDlgView right-click avatar preview rotates facing Down -> Left", failures)
 	prof_dlg._on_command(MyPageWnd.ID_BTN_BUY_INVEN)
 	_check(shop_ctx.item_inventory.max_bag_slots == 48 and shop_ctx.item_inventory.lucci_balance == 4000, "ProfilePartySystemDlgView 4503 expands bag from 40 to 48 for 1000 Lucci", failures)
 
-	# 3. SUBTAB_CHARA: 4-col C++ layout + wearable items (2001) + paper-doll equipping
+	# 3. SUBTAB_CHARA: 4x3 = 12 slots C++ layout + wearable items (2001) + paper-doll equipping
 	prof_dlg.open_profile(MyPageWnd.SUBTAB_CHARA)
-	_check(prof_dlg._chara_slots_root.visible and prof_dlg._chara_slot_nodes.size() == 10 and prof_dlg._chara_slot_lbls[1].position.x - prof_dlg._chara_slot_lbls[0].position.x == 75.0, "ProfilePartySystemDlgView SUBTAB_CHARA renders 10 slots in 4-col C++ spacing", failures)
+	_check(prof_dlg._chara_slots_root.visible and prof_dlg._chara_slot_nodes.size() == 12 and prof_dlg._chara_slot_lbls[1].position.x - prof_dlg._chara_slot_lbls[0].position.x == 75.0, "ProfilePartySystemDlgView SUBTAB_CHARA renders 12 slots in 4x3 C++ spacing", failures)
 	var hat_idx: int = prof_dlg.visible_items.find(ui_hat)
 	_check(hat_idx >= 0, "SUBTAB_CHARA includes compatible hat 2001", failures)
 	if hat_idx >= 0:
@@ -438,6 +447,9 @@ func run() -> Array[String]:
 	stage_view.bind_match(null, shared_cat)
 	stage_view._build_hud()
 	_check(shared_lib != null and flow_ui.img_lib == shared_lib and meta_ui.img_lib == shared_lib and stage_view._img_lib == shared_lib, "StageFlowUI, MetaOverlayUI, and GameStageView share exact same CatalogDB CAImageLib instance", failures)
+	flow_ui.open_feature_dialog("profile_item")
+	_check(flow_ui._profile_party_dlg != null and flow_ui._profile_party_dlg.visible and flow_ui._profile_party_dlg.active_main_tab == 1, "StageFlowUI 'profile_item' opens ProfilePartySystemDlgView on VẬT PHẨM tab", failures)
+	flow_ui.open_feature_dialog("")
 	_check(stage_view._portrait_slots.size() == 8, "GameStageView builds 8 portrait slots", failures)
 	if not stage_view._portrait_slots.is_empty():
 		var holder0: Node2D = stage_view._portrait_slots[0].get("holder", null) as Node2D

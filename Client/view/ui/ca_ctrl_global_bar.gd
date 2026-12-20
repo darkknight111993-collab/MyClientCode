@@ -116,12 +116,12 @@ const BUTTON_SPECS: Array[Dictionary] = [
 		"id": ID_MYITEM,
 		"x": 627.0,
 		"y": 6.0,
-		"sprites": ["GlobalUI/BtMyitem"],
-		"label": "Túi đồ",
+		"sprites": ["GlobalUI/BtMyInfo", "GlobalUI/BtMyitem"],
+		"label": "Cá nhân",
 		"fallback_size": Vector2(67.0, 24.0),
 		"variant": "blue",
 		"sound": "Bt_c_Pop",
-		"tooltip": "Túi đồ của tôi",
+		"tooltip": "Cá nhân",
 	},
 	{
 		"key": "messenger",
@@ -152,7 +152,7 @@ const BUTTON_SPECS: Array[Dictionary] = [
 # Exact 11 CGlobalButtonMenuDlg vertical popup entries (sub_4ADE07 / sub_4AD4E5, items 0..10)
 const MENU_ITEM_SPECS: Array[Dictionary] = [
 	{"key": "shop", "id": ID_SHOP, "label": "Cửa hàng", "variant": "blue", "sound": "Bt_c_Pop"},
-	{"key": "myitem", "id": ID_MYITEM, "label": "Túi đồ", "variant": "blue", "sound": "Bt_c_Pop"},
+	{"key": "myitem", "id": ID_MYITEM, "label": "Cá nhân", "variant": "blue", "sound": "Bt_c_Pop"},
 	{"key": "profile", "id": ID_MENU_MYINFO, "label": "Hồ sơ", "variant": "blue", "sound": "Bt_c_Pop"},
 	{"key": "guild", "id": ID_MENU_MYGUILD, "label": "Bang hội", "variant": "blue", "sound": "Bt_c_Pop"},
 	{"key": "quest", "id": ID_QUEST, "label": "Nhiệm vụ", "variant": "blue", "sound": "Bt_c_Pop"},
@@ -398,7 +398,7 @@ func configure_for_stage(p_stage_key: String) -> void:
 			set_action_enabled("shop", false, "Cửa hàng (Vào kênh để mở)")
 			set_action_enabled("market", false, "Chợ giao dịch (Vào kênh để mở)")
 			set_action_enabled("quest", false, "Nhiệm vụ (Vào kênh để mở)")
-			set_action_enabled("myitem", false, "Túi đồ của tôi (Vào kênh để mở)")
+			set_action_enabled("myitem", false, "Cá nhân (Vào kênh để mở)")
 			set_action_enabled("profile", false)
 			set_action_enabled("guild", false)
 			set_action_enabled("messenger", true, "Bạn bè / Tin nhắn")

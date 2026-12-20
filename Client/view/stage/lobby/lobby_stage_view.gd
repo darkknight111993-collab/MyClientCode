@@ -1102,7 +1102,7 @@ func _on_global_bar_action(action_key: String) -> void:
 		"guild":
 			feature_dialog_requested.emit("guild")
 		"myitem":
-			feature_dialog_requested.emit("inventory")
+			feature_dialog_requested.emit("profile_item")
 		"guide":
 			feature_dialog_requested.emit("guide")
 		"messenger":

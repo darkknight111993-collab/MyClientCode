@@ -63,7 +63,7 @@ var selected_item_category: int = 0
 var ladder_show_enabled: bool = true
 var item_search_query: String = ""
 var item_page_index: int = 0
-const ITEMS_PER_PAGE: int = 40
+const ITEMS_PER_PAGE: int = 8
 var left_opt_1: bool = false
 var left_opt_2: bool = false
 

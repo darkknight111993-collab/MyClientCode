@@ -439,6 +439,9 @@ func open_feature_dialog(dialog_key: String) -> void:
 		"profile":
 			if _profile_party_dlg != null:
 				_profile_party_dlg.open_profile(0)
+		"profile_item":
+			if _profile_party_dlg != null:
+				_profile_party_dlg.open_profile(MyPageWnd.SUBTAB_ITEM)
 		"utility":
 			if _utility_dlg != null:
 				_utility_dlg.open_utility(0)
@@ -675,7 +678,7 @@ func _build_shop_stage_screen() -> void:
 			_shop_buy_dlg.open_for_item(si, ShopBuyPresentDlgView.EShopDlgMode.MODE_RENT)
 			_sync_scrim_visibility()
 	)
-	_shop_stage_view.open_inventory_requested.connect(func() -> void: open_feature_dialog("inventory"))
+	_shop_stage_view.open_inventory_requested.connect(func() -> void: open_feature_dialog("profile_item"))
 	_shop_stage_view.open_special_shop_requested.connect(func() -> void: open_feature_dialog("special_market"))
 	_shop_stage_view.open_pet_window_requested.connect(func() -> void: open_feature_dialog("pet"))
 	_shop_stage_view.lucky_box_requested.connect(func() -> void: open_feature_dialog("magic_box"))
