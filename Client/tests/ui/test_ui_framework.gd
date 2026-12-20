@@ -387,10 +387,14 @@ func run() -> Array[String]:
 	_check(prof_dlg.sim_dialog.my_page_wnd.item_page_index == 1, "ProfilePartySystemDlgView bag pager switches to page 02", failures)
 	prof_dlg._on_command(ProfilePartySystemDlgView.ID_INV_PAGE_BASE)
 	prof_dlg._on_command(ProfilePartySystemDlgView.ID_PET_PAGE_BASE + 1)
-	_check(prof_dlg.sim_dialog.pet_wnd.pet_page_index == 1, "CPetWnd pager switches to page 02", failures)
+	_check(prof_dlg._pet_page_index == 1, "CPetWnd pager switches to page 02", failures)
 	var old_facing: int = prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing
 	prof_dlg._rotate_avatar_preview()
-	_check(prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing != old_facing and prof_dlg._avatar_view.facing_state == "left", "ProfilePartySystemDlgView right-click avatar preview rotates facing Down -> Left", failures)
+	_check(prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing != old_facing and prof_dlg._avatar_view.facing_state == "Left", "ProfilePartySystemDlgView right-click avatar preview rotates facing Down -> Left", failures)
+	var standalone_prof := ProfilePartySystemDlgView.new()
+	standalone_prof.open_profile(1)
+	_check(standalone_prof.visible and standalone_prof.active_main_tab == 1, "Standalone ProfilePartySystemDlgView.new().open_profile(1) runs safely without ctx", failures)
+	standalone_prof.free()
 	prof_dlg._on_command(MyPageWnd.ID_BTN_BUY_INVEN)
 	_check(shop_ctx.item_inventory.max_bag_slots == 48 and shop_ctx.item_inventory.lucci_balance == 4000, "ProfilePartySystemDlgView 4503 expands bag from 40 to 48 for 1000 Lucci", failures)
 

@@ -1052,7 +1052,7 @@ func _rebuild_main_tabs_layout() -> void:
 		_apply_text_tab_highlight(b, i == active_main_tab, false)
 	if img_lib != null and _main_tab_btns.size() >= 2:
 		var item_tab_spr: String = "MyInfo/MP_Tab_MyItem" if tab_count == 2 else "MyInfo/MP_Tab_MyItem_2"
-		_main_tab_btns[1].bind_sprite(img_lib, [item_tab_spr, "MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos)
+		_main_tab_btns[1].bind_sprite(img_lib, [item_tab_spr, "MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos, "", _main_tab_btns[1].fixed_hitbox_size)
 		_apply_text_tab_highlight(_main_tab_btns[1], 1 == active_main_tab, false)
 
 
@@ -1116,41 +1116,41 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			_pet_size = FALLBACK_PET_SIZE
 
 		# Fixed CMyPageWnd buttons (verified names in assets_compact.txt)
-		_btn_close.bind_sprite(img_lib, ["MyInfo/MP_BtExit"], Vector2(54.0, 490.0))
-		_btn_sel_char.bind_sprite(img_lib, ["MyInfo/MP_BtSelChaDown"], Vector2(21.0, 73.0))
-		_btn_buy_inven.bind_sprite(img_lib, ["MyInfo/MP_BtBuyBag"], Vector2(504.0, 486.0))
-		_btn_search_inven.bind_sprite(img_lib, ["MyInfo/MP_BtSearchItem"], Vector2(242.0, 43.0))
-		_btn_nexon_id.bind_sprite(img_lib, ["MyInfo/MP_BtNexonID"], Vector2(29.0, 444.0))
-		_btn_guild_act.bind_sprite(img_lib, ["MyInfo/MP_TabBar-Guildsearch"], Vector2(460.0, 81.0))
+		_btn_close.bind_sprite(img_lib, ["MyInfo/MP_BtExit"], Vector2(54.0, 490.0), "", Vector2(118.0, 28.0))
+		_btn_sel_char.bind_sprite(img_lib, ["MyInfo/MP_BtSelChaDown"], Vector2(21.0, 73.0), "", Vector2(204.0, 38.0))
+		_btn_buy_inven.bind_sprite(img_lib, ["MyInfo/MP_BtBuyBag"], Vector2(504.0, 486.0), "", Vector2(78.0, 26.0))
+		_btn_search_inven.bind_sprite(img_lib, ["MyInfo/MP_BtSearchItem"], Vector2(242.0, 43.0), "", Vector2(56.0, 24.0))
+		_btn_nexon_id.bind_sprite(img_lib, ["MyInfo/MP_BtNexonID"], Vector2(29.0, 444.0), "", Vector2(168.0, 24.0))
+		_btn_guild_act.bind_sprite(img_lib, ["MyInfo/MP_TabBar-Guildsearch"], Vector2(460.0, 81.0), "", Vector2(102.0, 24.0))
 		_left_chk_1.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_left_chk_2.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_left_chk_3.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_profile_chk_show.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_chk_ladder_show.bind_sprite(img_lib, ["MyInfo/MP_BtLadderCheckBox", "Etc/BtCheckBox"])
-		_profile_btn_chg_pwd.bind_sprite(img_lib, ["MyInfo/MP_BtChangePW"], Vector2(314.0, 487.0))
-		_profile_btn_mon_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(324.0, 452.0))
-		_profile_btn_bat_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(477.0, 452.0))
+		_profile_btn_chg_pwd.bind_sprite(img_lib, ["MyInfo/MP_BtChangePW"], Vector2(314.0, 487.0), "", Vector2(96.0, 24.0))
+		_profile_btn_mon_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(324.0, 452.0), "", Vector2(68.0, 22.0))
+		_profile_btn_bat_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(477.0, 452.0), "", Vector2(68.0, 22.0))
 
 		# Pager buttons (CInventoryWndNew / CPetWnd)
-		_inv_page_prev_btn.bind_sprite(img_lib, ["Etc/BtItemBagLeft"], Vector2(258.0, 488.0))
-		_inv_page_next_btn.bind_sprite(img_lib, ["Etc/BtItemBagRight"], Vector2(474.0, 488.0))
+		_inv_page_prev_btn.bind_sprite(img_lib, ["Etc/BtItemBagLeft"], Vector2(258.0, 488.0), "", Vector2(26.0, 22.0))
+		_inv_page_next_btn.bind_sprite(img_lib, ["Etc/BtItemBagRight"], Vector2(474.0, 488.0), "", Vector2(26.0, 22.0))
 		for ip: int in range(_inv_page_btns.size()):
-			_inv_page_btns[ip].bind_sprite(img_lib, ["MyInfo/MP_ScrNumBack"], Vector2(293.0 + float(ip) * 34.0, 489.0))
-		_pet_page_prev_btn.bind_sprite(img_lib, ["Etc/BtItemBagLeft"], Vector2(18.0, 377.0))
-		_pet_page_next_btn.bind_sprite(img_lib, ["Etc/BtItemBagRight"], Vector2(131.0, 377.0))
+			_inv_page_btns[ip].bind_sprite(img_lib, ["MyInfo/MP_ScrNumBack"], Vector2(293.0 + float(ip) * 34.0, 489.0), "", Vector2(30.0, 22.0))
+		_pet_page_prev_btn.bind_sprite(img_lib, ["Etc/BtItemBagLeft"], Vector2(18.0, 377.0), "", Vector2(22.0, 20.0))
+		_pet_page_next_btn.bind_sprite(img_lib, ["Etc/BtItemBagRight"], Vector2(131.0, 377.0), "", Vector2(22.0, 20.0))
 		for pp: int in range(_pet_page_btns.size()):
-			_pet_page_btns[pp].bind_sprite(img_lib, ["MyInfo/MP_ScrNumBack"], Vector2(54.0 + float(pp) * 34.0, 378.0))
+			_pet_page_btns[pp].bind_sprite(img_lib, ["MyInfo/MP_ScrNumBack"], Vector2(54.0 + float(pp) * 34.0, 378.0), "", Vector2(28.0, 20.0))
 
 		# CPetWnd buttons
-		_pet_btn_upgrade.bind_sprite(img_lib, ["MyInfo/MP_Pet_Bt_Upgrade"], Vector2(108.0, 14.0))
-		_pet_btn_feed.bind_sprite(img_lib, ["MyInfo/MP_Pet_feed", "MyInfo/MP_Pet_Feed_Short"], Vector2(19.0, 201.0))
-		_pet_btn_unseal.bind_sprite(img_lib, ["MyInfo/MP_Pet_Unseal", "MyInfo/MP_Pet_Lock"], Vector2(19.0, 201.0))
-		_pet_btn_limitless.bind_sprite(img_lib, ["MyInfo/MP_Pet_LimitlessUnseal"], Vector2(87.0, 201.0))
+		_pet_btn_upgrade.bind_sprite(img_lib, ["MyInfo/MP_Pet_Bt_Upgrade"], Vector2(108.0, 14.0), "", Vector2(54.0, 22.0))
+		_pet_btn_feed.bind_sprite(img_lib, ["MyInfo/MP_Pet_feed", "MyInfo/MP_Pet_Feed_Short"], Vector2(19.0, 201.0), "", Vector2(62.0, 22.0))
+		_pet_btn_unseal.bind_sprite(img_lib, ["MyInfo/MP_Pet_Unseal", "MyInfo/MP_Pet_Lock"], Vector2(19.0, 201.0), "", Vector2(62.0, 22.0))
+		_pet_btn_limitless.bind_sprite(img_lib, ["MyInfo/MP_Pet_LimitlessUnseal"], Vector2(87.0, 201.0), "", Vector2(68.0, 22.0))
 
 		# Main tab sprites
-		_main_tab_btns[0].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyInfo"], _main_tab_btns[0].orig_pos)
-		_main_tab_btns[1].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos)
-		_main_tab_btns[2].bind_sprite(img_lib, ["MyInfo/MP_Tab_Myguild"], _main_tab_btns[2].orig_pos)
+		_main_tab_btns[0].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyInfo"], _main_tab_btns[0].orig_pos, "", _main_tab_btns[0].fixed_hitbox_size)
+		_main_tab_btns[1].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos, "", _main_tab_btns[1].fixed_hitbox_size)
+		_main_tab_btns[2].bind_sprite(img_lib, ["MyInfo/MP_Tab_Myguild"], _main_tab_btns[2].orig_pos, "", _main_tab_btns[2].fixed_hitbox_size)
 
 		# Shared sub-panel and slot cell sprites
 		_spr_tabbar_info = img_lib.load_sprite_candidates(["MyInfo/MP_TabBarMyInfo"])
@@ -1193,7 +1193,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		_wire_slot_sprites(_deco_slot_nodes)
 
 		for ci: int in range(_item_cat_btns.size()):
-			_item_cat_btns[ci].bind_sprite(img_lib, ["MyInfo/MP_BtItemBack%02d" % ci], _item_cat_btns[ci].orig_pos)
+			_item_cat_btns[ci].bind_sprite(img_lib, ["MyInfo/MP_BtItemBack%02d" % ci], _item_cat_btns[ci].orig_pos, "", _item_cat_btns[ci].fixed_hitbox_size)
 
 		var dig_em: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_DigEmotion"])
 		if dig_em != null and dig_em.is_valid() and _emote_popup_panel != null:
@@ -1201,11 +1201,11 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			var dsz: Vector2 = dig_em.get_frame_size(0)
 			if dsz.x > 0.0 and dsz.y > 0.0:
 				_emote_popup_panel.size = dsz
-		_emote_popup_btn_ok.bind_sprite(img_lib, ["Etc/BtOk"], Vector2(88.0, 428.0))
-		_emote_popup_btn_cancel.bind_sprite(img_lib, ["Etc/BtCancel"], Vector2(204.0, 428.0))
-		_emote_popup_btn_none.bind_sprite(img_lib, ["MyInfo/MP_BtNoenter"], Vector2(38.0, 262.0))
-		_emote_popup_btn_prev.bind_sprite(img_lib, ["Etc/BtLeft"], Vector2(108.0, 380.0))
-		_emote_popup_btn_next.bind_sprite(img_lib, ["Etc/BtRight"], Vector2(258.0, 380.0))
+		_emote_popup_btn_ok.bind_sprite(img_lib, ["Etc/BtOk"], Vector2(88.0, 428.0), "", Vector2(88.0, 26.0))
+		_emote_popup_btn_cancel.bind_sprite(img_lib, ["Etc/BtCancel"], Vector2(204.0, 428.0), "", Vector2(88.0, 26.0))
+		_emote_popup_btn_none.bind_sprite(img_lib, ["MyInfo/MP_BtNoenter"], Vector2(38.0, 262.0), "", Vector2(62.0, 34.0))
+		_emote_popup_btn_prev.bind_sprite(img_lib, ["Etc/BtLeft"], Vector2(108.0, 380.0), "", Vector2(28.0, 22.0))
+		_emote_popup_btn_next.bind_sprite(img_lib, ["Etc/BtRight"], Vector2(258.0, 380.0), "", Vector2(28.0, 22.0))
 		_spr_emote_popup_pagenum = img_lib.load_sprite_candidates(["Etc/PageNum"])
 		if _emote_popup_page_lbl != null:
 			_emote_popup_page_lbl.visible = (_spr_emote_popup_pagenum == null or not _spr_emote_popup_pagenum.is_valid())
@@ -1286,7 +1286,7 @@ func _sync_char_selector_ui() -> void:
 		_btn_sel_char.set_orig_pos(21.0, y_pos)
 		if img_lib != null:
 			var spr_name: String = "MyInfo/MP_BtSelChaUp" if char_selector_open else "MyInfo/MP_BtSelChaDown"
-			_btn_sel_char.bind_sprite(img_lib, [spr_name], Vector2(21.0, y_pos))
+			_btn_sel_char.bind_sprite(img_lib, [spr_name], Vector2(21.0, y_pos), "", Vector2(204.0, 38.0))
 	var show_left: bool = not char_selector_open
 	if _avatar_view != null:
 		_avatar_view.visible = show_left
