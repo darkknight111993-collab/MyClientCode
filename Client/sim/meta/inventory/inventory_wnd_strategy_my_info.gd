@@ -15,5 +15,5 @@ func on_item_clicked(inventory: ItemInventoryNew, item: UserItem) -> bool:
 	if inventory == null or item == null:
 		return false
 	if item.equipped:
-		return inventory.unequip_slot(item.equip_slot)
+		return inventory.unequip_by_sn(item.item_sn)
 	return super.on_item_clicked(inventory, item)

@@ -531,7 +531,8 @@ func _rebuild_all_tiers() -> void:
 		_front_layers.append(_make_deco_layer("emote", em_res, "center_slot"))
 
 	# CGradeIconTab (sub_9049A5 / sub_904DEA): active ONLY for real player slots (AI NPCs have no grade/ladder flag)
-	if char_id >= 0 and show_grade_tab and not is_ai_npc:
+	var ladder_visible: bool = show_grade_tab and bool(cosmetic_loadout.get("ladder_show", true))
+	if char_id >= 0 and ladder_visible and not is_ai_npc:
 		var flag_cands: Array[String] = []
 		var fl_spec: Dictionary = cosmetic_loadout.get("flag", {}) as Dictionary
 		if not fl_spec.is_empty():

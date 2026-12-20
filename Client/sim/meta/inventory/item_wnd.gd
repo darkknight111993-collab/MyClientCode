@@ -18,7 +18,20 @@ func sync_from_inventory(inventory: ItemInventoryNew) -> void:
 	equipped_preview_ids.clear()
 	if inventory == null:
 		return
+	var seen: Dictionary = {}
 	for sn_val in inventory.equipped_sn_by_slot.values():
-		var it: UserItem = inventory.find_by_sn(int(sn_val))
+		var sn_i: int = int(sn_val)
+		if seen.has(sn_i):
+			continue
+		var it: UserItem = inventory.find_by_sn(sn_i)
 		if it != null:
+			seen[sn_i] = true
 			equipped_preview_ids.append(it.item_id)
+	for layer_sn_val in inventory.equipped_slot_deco_sn_by_layer.values():
+		var lsn: int = int(layer_sn_val)
+		if seen.has(lsn):
+			continue
+		var lit: UserItem = inventory.find_by_sn(lsn)
+		if lit != null:
+			seen[lsn] = true
+			equipped_preview_ids.append(lit.item_id)

@@ -124,12 +124,14 @@ var _pet_size: Vector2 = FALLBACK_PET_SIZE
 # Shared sprites (loaded verbatim by original MyInfo/ paths; null when Assets missing)
 var _spr_tabbar_info: CAImageResource = null
 var _spr_tabbar_item: CAImageResource = null
+var _spr_bar_sub_tap: CAImageResource = null
 var _spr_exp_bar: CAImageResource = null
 var _spr_char_sel_bg: CAImageResource = null
 var _spr_char_memo_bg: CAImageResource = null
 var _spr_char_sel_zero: CAImageResource = null
 var _spr_sub_back_profile: CAImageResource = null
 var _spr_sub_back_record: CAImageResource = null
+var _spr_sub_back_record_win: CAImageResource = null
 var _spr_sub_back_couple: CAImageResource = null
 var _spr_sub_back_guild: CAImageResource = null
 var _spr_sub_back_ladder: CAImageResource = null
@@ -142,9 +144,8 @@ var _spr_sub_back_present: CAImageResource = null
 var _spr_sub_back_slot: CAImageResource = null
 var _spr_item_back: CAImageResource = null
 
-# Kept as _avatar_view and _equip_avatar_view (CAGameSlotView 98x118) for compatibility
+# Single left-column avatar preview (sub_95899F: center anchor (73, 155))
 var _avatar_view: CAGameSlotView = null
-var _equip_avatar_view: CAGameSlotView = null
 
 # Main overlays
 var _mypage_bg_draw: Control = null
@@ -171,7 +172,7 @@ var _left_id_val: CACtrlLabel = null
 
 # Sub-tab 3 (CMyInfoWnd) controls
 var _pane_profile: Control = null
-var _profile_edit_title: CACtrlEdit = null
+var _profile_title_lbl: CACtrlLabel = null
 var _profile_edit_intro: CACtrlMultiEdit = null
 var _profile_chk_show: CACtrlToggle = null
 var _profile_lbl_show: CACtrlLabel = null
@@ -182,17 +183,91 @@ var _profile_btn_bat_rank: CACtrlButton = null
 var _profile_btn_chg_pwd: CACtrlButton = null
 var _profile_field_lbls: Array[CACtrlLabel] = []
 var _profile_value_lbls: Array[CACtrlLabel] = []
+var _profile_mon_rank_val: CACtrlLabel = null
+var _profile_bat_rank_val: CACtrlLabel = null
 
-# Sub-tabs 4..8 (simple C-aligned panes bound to existing sim managers)
-var _pane_simple_info: Control = null
-var _simple_info_lbl: CACtrlLabel = null
+
+class AvatarPreviewHitbox extends Control:
+	signal right_clicked
+	signal item_dropped(payload: Dictionary)
+	var accept_drop: bool = false
+
+	func _init(p_rect: Rect2, p_accept_drop: bool = false) -> void:
+		position = p_rect.position
+		size = p_rect.size
+		custom_minimum_size = p_rect.size
+		accept_drop = p_accept_drop
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			var mb: InputEventMouseButton = event as InputEventMouseButton
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+				right_clicked.emit()
+				accept_event()
+
+	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+		if not accept_drop or not (data is Dictionary):
+			return false
+		return str((data as Dictionary).get("tag", "")) == "mypage_inv"
+
+	func _drop_data(_at_position: Vector2, data: Variant) -> void:
+		if _can_drop_data(Vector2.ZERO, data):
+			item_dropped.emit((data as Dictionary).duplicate(true))
+
+
+const FACING_KEYS: Array[String] = ["Down", "Left", "Up", "Right"]
+# CEmotionPopupDlg control IDs (ca_part1.c:859446-859473, 859838-859939)
+const ID_EMOTE_POPUP_EDIT: int = 8000     # (159, 221, 180, 20), max 28 chars
+const CMD_EMOTE_POPUP_OK: int = 8001      # Etc/BtOk @ (88, 428)
+const ID_EMOTE_POPUP_CANCEL: int = 2      # Etc/BtCancel @ (204, 428)
+const CMD_EMOTE_POPUP_NONE: int = 8002    # MyInfo/MP_BtNoenter @ (38, 262)
+const CMD_EMOTE_POPUP_PREV: int = 8003    # Etc/BtLeft @ (108, 380)
+const CMD_EMOTE_POPUP_NEXT: int = 8004    # Etc/BtRight @ (258, 380)
+const ID_EMOTE_POPUP_TIP: int = 8005      # (33, 76, 330, 43)
 
 # Tab 1 (MyItem) controls
 var _pane_item: Control = null
+var _avatar_hitbox: AvatarPreviewHitbox = null
 var _item_cat_btns: Array[CACtrlButton] = []
 var _chk_ladder_show: CACtrlToggle = null
 var _inv_slot_nodes: Array[CACtrlSlotLayout] = []
-var _item_info_lbl: CACtrlLabel = null
+
+# CMyPageCharaWnd (subtab 11)
+var _chara_slots_root: Control = null
+var _chara_slot_nodes: Array[CACtrlSlotLayout] = []
+var _chara_slot_lbls: Array[CACtrlLabel] = []
+
+# CEmotionWnd & CEmotionPopupDlg (subtab 12)
+var _emote_slots_root: Control = null
+var _emote_slot_nodes: Array[CACtrlSlotLayout] = []
+var _emote_slot_lbls: Array[CACtrlLabel] = []
+var _selected_emote_slot: int = 0
+var _emote_popup_panel: CAUIPanel = null
+var _emote_popup_bg_draw: Control = null
+var _emote_popup_tip_lbl: CACtrlLabel = null
+var _emote_popup_hdr_0: CACtrlLabel = null
+var _emote_popup_slot_lbl: CACtrlLabel = null
+var _emote_popup_hdr_1: CACtrlLabel = null
+var _emote_popup_slots: Array[CACtrlSlotLayout] = []
+var _emote_popup_page_lbl: CACtrlLabel = null
+var _emote_popup_macro_edit: CACtrlEdit = null
+var _emote_popup_btn_ok: CACtrlButton = null
+var _emote_popup_btn_cancel: CACtrlButton = null
+var _emote_popup_btn_none: CACtrlButton = null
+var _emote_popup_btn_prev: CACtrlButton = null
+var _emote_popup_btn_next: CACtrlButton = null
+var _spr_emote_popup_pagenum: CAImageResource = null
+var _emote_popup_items: Array[UserItem] = []
+var _emote_popup_page: int = 0
+var _emote_popup_chosen_id: int = 0
+var _emote_popup_editing_slot: int = 0
+
+# CSlotDecoWnd (subtab 13)
+var _deco_slots_root: Control = null
+var _deco_slot_nodes: Array[CACtrlSlotLayout] = []
+var _deco_slot_lbls: Array[CACtrlLabel] = []
 
 # CPetWnd controls
 var _pet_btn_upgrade: CACtrlButton = null
@@ -230,7 +305,9 @@ func _build_ui() -> void:
 	_pet_btn_feed = _make_orig_btn(ID_PET_FEED, Vector2(19.0, 201.0), Vector2(62.0, 22.0), "Cho ăn")
 	_pet_panel.add_child(_pet_btn_feed)
 
-	_pet_btn_unseal = _make_orig_btn(ID_PET_UNSEAL, Vector2(19.0, 225.0), Vector2(62.0, 22.0), "Mở ấn")
+	# C++ sub_95E257: ID 90002 shares (19, 201) with ID 90001 (mutually exclusive feed vs unseal)
+	_pet_btn_unseal = _make_orig_btn(ID_PET_UNSEAL, Vector2(19.0, 201.0), Vector2(62.0, 22.0), "Mở ấn")
+	_pet_btn_unseal.visible = false
 	_pet_panel.add_child(_pet_btn_unseal)
 
 	_pet_btn_limitless = _make_orig_btn(ID_PET_LIMITLESS, Vector2(87.0, 201.0), Vector2(68.0, 22.0), "Vĩnh viễn")
@@ -243,6 +320,7 @@ func _build_ui() -> void:
 	_pet_name_edit.editable = false
 	_pet_panel.add_child(_pet_name_edit)
 
+	# C++ sub_95E503: 90005 shows aPetLimitlessun_0 ("Mở ấn vĩnh viễn"), not satiety
 	_pet_limitless_lbl = CACtrlLabel.new(ID_PET_LIMITLESS_LBL, "")
 	_pet_limitless_lbl.set_orig_rect(24.0, 206.0, 124.0, 30.0)
 	_pet_limitless_lbl.apply_outline_style(10, COL_PET_LIMIT, COL_PET_LIMIT_OUT)
@@ -277,6 +355,11 @@ func _build_ui() -> void:
 	_avatar_view.size = Vector2(98.0, 118.0)
 	_mypage_panel.add_child(_avatar_view)
 
+	_avatar_hitbox = AvatarPreviewHitbox.new(Rect2(_avatar_view.position, _avatar_view.size), false)
+	_avatar_hitbox.tooltip_text = "Chuột phải để xoay hướng nhân vật"
+	_avatar_hitbox.right_clicked.connect(_rotate_avatar_preview)
+	_mypage_panel.add_child(_avatar_hitbox)
+
 	# Fixed left controls (sub_95AF99, ca_part2.c:231950-232058)
 	_btn_close = _make_orig_btn(ID_BTN_CLOSE, Vector2(54.0, 490.0), Vector2(118.0, 28.0), "Đóng")
 	_mypage_panel.add_child(_btn_close)
@@ -287,11 +370,23 @@ func _build_ui() -> void:
 	_left_chk_1 = CACtrlToggle.new(ID_CHK_LEFT_1, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_left_chk_1.no_fallback_draw = true
 	_left_chk_1.set_orig_pos(112.0, 390.0)
+	_left_chk_1.toggled_state.connect(func(chk: bool) -> void:
+		_ensure_sim_windows()
+		sim_dialog.my_page_wnd.left_opt_1 = chk
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_CheckBox")
+	)
 	_mypage_panel.add_child(_left_chk_1)
 
 	_left_chk_2 = CACtrlToggle.new(ID_CHK_LEFT_2, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_left_chk_2.no_fallback_draw = true
 	_left_chk_2.set_orig_pos(157.0, 390.0)
+	_left_chk_2.toggled_state.connect(func(chk: bool) -> void:
+		_ensure_sim_windows()
+		sim_dialog.my_page_wnd.left_opt_2 = chk
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_CheckBox")
+	)
 	_mypage_panel.add_child(_left_chk_2)
 
 	_btn_buy_inven = _make_orig_btn(ID_BTN_BUY_INVEN, Vector2(504.0, 486.0), Vector2(78.0, 26.0), "Mua túi")
@@ -340,8 +435,6 @@ func _build_ui() -> void:
 
 	# Build Sub-Tab 3 (Profile & Record: sub_817366 / sub_8152AB / sub_813A85 / sub_813E36)
 	_build_profile_pane()
-	# Build generic C-aligned info pane for Sub-Tabs 4..8 and Guild (14..17)
-	_build_simple_info_pane()
 	# Build Tab 1 (MyItem) pane with shared inventory grid (sub_88E9F7)
 	_build_item_pane()
 	# Build Character Selector overlay (sub_95863D / sub_957855) — on top of left column
@@ -357,13 +450,12 @@ func _build_profile_pane() -> void:
 	_pane_profile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mypage_panel.add_child(_pane_profile)
 
-	# 8013: (269, 130, 274, 29)
-	_profile_edit_title = CACtrlEdit.new(ID_EDIT_PROFILE_TITLE, 48, false)
-	_profile_edit_title.no_fallback_draw = true
-	_profile_edit_title.set_orig_rect(269.0, 130.0, 274.0, 29.0)
-	_profile_edit_title.apply_orig_style(true, 12)
-	_profile_edit_title.text_submitted.connect(func(_t: String) -> void: _save_intro())
-	_pane_profile.add_child(_profile_edit_title)
+	# 8013: (269, 130, 274, 29) — static label in CMyInfoWnd (sub_41787F, ca_part1.c:863467-863482)
+	_profile_title_lbl = CACtrlLabel.new(ID_EDIT_PROFILE_TITLE, "")
+	_profile_title_lbl.set_orig_rect(269.0, 130.0, 274.0, 29.0)
+	_profile_title_lbl.apply_outline_style(12, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_profile_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pane_profile.add_child(_profile_title_lbl)
 
 	# 8012: (348, 179, 200, 40), max 90 chars (ca_part1.c:863170-863176)
 	_profile_edit_intro = CACtrlMultiEdit.new(ID_EDIT_PROFILE_INTRO, 90)
@@ -377,9 +469,16 @@ func _build_profile_pane() -> void:
 	_profile_chk_show = CACtrlToggle.new(ID_CHK_SHOW_PROFILE, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", true)
 	_profile_chk_show.no_fallback_draw = true
 	_profile_chk_show.set_orig_pos(412.0, 232.0)
+	_profile_chk_show.toggled_state.connect(func(chk: bool) -> void:
+		_ensure_sim_windows()
+		sim_dialog.my_page_wnd.my_info_wnd.show_profile = chk
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_CheckBox")
+	)
 	_pane_profile.add_child(_profile_chk_show)
 
-	_profile_lbl_show = CACtrlLabel.new(8020, "Hiển thị hồ sơ")
+	# sub_813A85 (ca_part1.c:862176-862179): draws aShowmyprofile text directly at (434, 233)
+	_profile_lbl_show = CACtrlLabel.new(0, "Hiển thị hồ sơ")
 	_profile_lbl_show.set_orig_rect(434.0, 233.0, 120.0, 16.0)
 	_profile_lbl_show.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
 	_pane_profile.add_child(_profile_lbl_show)
@@ -404,60 +503,59 @@ func _build_profile_pane() -> void:
 	_profile_btn_chg_pwd = _make_orig_btn(ID_BTN_CHANGE_PWD, Vector2(314.0, 487.0), Vector2(96.0, 24.0), "Đổi mật khẩu")
 	_pane_profile.add_child(_profile_btn_chg_pwd)
 
-	# Field labels (sub_813A85, ca_part1.c:862097-862159)
+	# Field labels (sub_813A85, ca_part1.c:862097-862159) — centered around x=291/290 and x=446
 	var fdefs: Array[Dictionary] = [
-		{"x": 255.0, "y": 177.0, "w": 84.0, "t": "Giới thiệu"},
-		{"x": 255.0, "y": 283.0, "w": 84.0, "t": "Thành tích"},
-		{"x": 255.0, "y": 307.0, "w": 84.0, "t": "Cấp bậc"},
-		{"x": 255.0, "y": 331.0, "w": 84.0, "t": "Kinh nghiệm"},
-		{"x": 255.0, "y": 370.0, "w": 84.0, "t": "Điểm"},
-		{"x": 255.0, "y": 394.0, "w": 84.0, "t": "Bang hội"},
-		{"x": 255.0, "y": 418.0, "w": 84.0, "t": "Cặp đôi"},
-		{"x": 405.0, "y": 370.0, "w": 84.0, "t": "Lucci"},
-		{"x": 405.0, "y": 394.0, "w": 84.0, "t": "Cash"},
+		{"x": 249.0, "y": 177.0, "w": 84.0, "t": "Giới thiệu"},
+		{"x": 249.0, "y": 283.0, "w": 84.0, "t": "Thành tích"},
+		{"x": 249.0, "y": 307.0, "w": 84.0, "t": "Cấp bậc"},
+		{"x": 249.0, "y": 331.0, "w": 84.0, "t": "Kinh nghiệm"},
+		{"x": 248.0, "y": 370.0, "w": 84.0, "t": "Điểm"},
+		{"x": 248.0, "y": 394.0, "w": 84.0, "t": "Bang hội"},
+		{"x": 248.0, "y": 418.0, "w": 84.0, "t": "Cặp đôi"},
+		{"x": 404.0, "y": 370.0, "w": 84.0, "t": "Lucci"},
+		{"x": 404.0, "y": 395.0, "w": 84.0, "t": "Cash"},
 	]
 	_profile_field_lbls.clear()
 	for i: int in range(fdefs.size()):
 		var d: Dictionary = fdefs[i]
 		var fl := CACtrlLabel.new(8100 + i, str(d["t"]))
 		fl.set_orig_rect(float(d["x"]), float(d["y"]), float(d["w"]), 16.0)
+		fl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		fl.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
 		_pane_profile.add_child(fl)
 		_profile_field_lbls.append(fl)
 
-	# Value labels (sub_813E36, ca_part1.c:862224-862291)
+	# Value labels (sub_813E36, ca_part1.c:862224-862299)
 	var vpos: Array[Vector2] = [
 		Vector2(351.0, 283.0), # Win/Draw/Lose
 		Vector2(351.0, 308.0), # Level
 		Vector2(351.0, 333.0), # EXP
 		Vector2(352.0, 370.0), # Ladder/Winning
-		Vector2(352.0, 394.0), # Guild
-		Vector2(352.0, 418.0), # Couple
-		Vector2(505.0, 370.0), # Lucci
+		Vector2(352.0, 394.0), # Guild / Win-Draw-Lose
+		Vector2(352.0, 418.0), # Couple / Win rate
+		Vector2(505.0, 370.0), # Lucci / Winning secondary
 		Vector2(500.0, 394.0), # Cash
 	]
 	_profile_value_lbls.clear()
 	for i: int in range(vpos.size()):
 		var vl := CACtrlLabel.new(8200 + i, "")
-		vl.set_orig_rect(vpos[i].x, vpos[i].y, 150.0, 16.0)
+		vl.set_orig_rect(vpos[i].x, vpos[i].y, 140.0, 16.0)
 		vl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
 		_pane_profile.add_child(vl)
 		_profile_value_lbls.append(vl)
 
+	# Map rank value labels (sub_813E36, ca_part1.c:862251, 862264)
+	_profile_mon_rank_val = CACtrlLabel.new(8210, "-")
+	_profile_mon_rank_val.set_orig_rect(256.0, 457.0, 60.0, 16.0)
+	_profile_mon_rank_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_profile_mon_rank_val.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_pane_profile.add_child(_profile_mon_rank_val)
 
-func _build_simple_info_pane() -> void:
-	_pane_simple_info = Control.new()
-	_pane_simple_info.position = Vector2.ZERO
-	_pane_simple_info.size = _mypage_size
-	_pane_simple_info.visible = false
-	_pane_simple_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mypage_panel.add_child(_pane_simple_info)
-
-	_simple_info_lbl = CACtrlLabel.new(8300, "")
-	_simple_info_lbl.set_orig_rect(256.0, 130.0, 300.0, 320.0)
-	_simple_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_simple_info_lbl.apply_outline_style(11, COL_VALUE_WHITE, COL_VALUE_OUT)
-	_pane_simple_info.add_child(_simple_info_lbl)
+	_profile_bat_rank_val = CACtrlLabel.new(8211, "-")
+	_profile_bat_rank_val.set_orig_rect(409.0, 457.0, 60.0, 16.0)
+	_profile_bat_rank_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_profile_bat_rank_val.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_pane_profile.add_child(_profile_bat_rank_val)
 
 
 func _build_item_pane() -> void:
@@ -468,32 +566,32 @@ func _build_item_pane() -> void:
 	_pane_item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mypage_panel.add_child(_pane_item)
 
-	# Kept 98x118 CAGameSlotView for live equipment preview & test_ui_framework.gd
-	_equip_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
-	_equip_avatar_view.position = Vector2(246.0, 128.0)
-	_equip_avatar_view.size = Vector2(98.0, 118.0)
-	_pane_item.add_child(_equip_avatar_view)
-
-	# 4 category sub-buttons (sub_8116E1: IDs 5100..5103)
+	# 4 category sub-buttons (sub_8116E1: IDs 5100..5103, MP_BtItemBack00..03)
 	var cat_titles: Array[String] = ["Tất cả", "Đồ", "Trang trí", "Tiêu hao"]
 	_item_cat_btns.clear()
 	for i: int in range(4):
-		var cb := _make_orig_btn(ID_BTN_ITEM_CAT_BASE + i, Vector2(360.0 + float(i) * 52.0, 118.0), Vector2(50.0, 20.0), cat_titles[i])
+		var cb := _make_orig_btn(ID_BTN_ITEM_CAT_BASE + i, Vector2(252.0 + float(i) * 76.0, 124.0), Vector2(72.0, 22.0), cat_titles[i])
 		cb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		_pane_item.add_child(cb)
 		_item_cat_btns.append(cb)
 
-	# Selected item info label inside right upper pane
-	_item_info_lbl = CACtrlLabel.new(5120, "")
-	_item_info_lbl.set_orig_rect(356.0, 148.0, 210.0, 100.0)
-	_item_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_item_info_lbl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
-	_pane_item.add_child(_item_info_lbl)
+	# Build specialized CMyPageCharaWnd (11), CEmotionWnd (12), and CSlotDecoWnd (13) slot panels
+	_build_chara_slots_ui()
+	_build_emote_slots_ui()
+	_build_deco_slots_ui()
 
-	# 4800: Ladder show checkbox @ (499, 326) (sub_82786A, ca_part1.c:876567-876569)
-	_chk_ladder_show = CACtrlToggle.new(ID_CHK_LADDER_SHOW, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
+	# 4800: Ladder show checkbox @ (499, 326) (sub_82786A, ca_part1.c:876567-876607) — visible only on SUBTAB_SLOT (13)
+	_chk_ladder_show = CACtrlToggle.new(ID_CHK_LADDER_SHOW, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Hiện hạng", true)
 	_chk_ladder_show.no_fallback_draw = true
 	_chk_ladder_show.set_orig_pos(499.0, 326.0)
+	_chk_ladder_show.toggled_state.connect(func(chk: bool) -> void:
+		_ensure_sim_windows()
+		sim_dialog.my_page_wnd.set_ladder_show(ctx, chk)
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_CheckBox")
+		_refresh_left_column()
+		item_equipped_changed.emit(-1, chk)
+	)
 	_pane_item.add_child(_chk_ladder_show)
 
 	# Shared inventory grid (sub_88E9F7 @ (259, 367))
@@ -503,15 +601,242 @@ func _build_item_pane() -> void:
 			var idx: int = r * INV_GRID_COLS + c
 			var slot := CACtrlSlotLayout.new(idx, INV_CELL_SIZE)
 			slot.position = INV_GRID_ORIGIN + Vector2(float(c) * (INV_CELL_SIZE.x + 1.0), float(r) * (INV_CELL_SIZE.y + 1.0))
+			slot.accept_drop_tags = ["mypage_equipped"]
 			slot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
 				_on_inv_slot_clicked(s_idx)
 			)
 			slot.slot_double_clicked.connect(func(s_idx: int, _iid: int) -> void:
 				_on_inv_slot_clicked(s_idx)
-				_toggle_equip_selected()
+				_activate_selected_item_by_subtab()
+			)
+			slot.slot_item_dropped.connect(func(_s_idx: int, payload: Dictionary) -> void:
+				_on_inv_slot_unequip_dropped(payload)
 			)
 			_pane_item.add_child(slot)
 			_inv_slot_nodes.append(slot)
+
+	_build_emote_popup_modal()
+
+
+func _build_chara_slots_ui() -> void:
+	# CMyPageCharaWnd (ca_part1.c:855851, 856265-856317): 4 cols, label centered @ (288 + 75*(i%4), 179 + 78*(i/4))
+	_chara_slots_root = Control.new()
+	_chara_slots_root.position = Vector2.ZERO
+	_chara_slots_root.size = _mypage_size
+	_chara_slots_root.visible = false
+	_chara_slots_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pane_item.add_child(_chara_slots_root)
+
+	_chara_slot_nodes.clear()
+	_chara_slot_lbls.clear()
+	for i: int in range(10):
+		var col: int = i % 4
+		var row: int = int(i / 4)
+		var lbl_cx: float = 288.0 + float(col) * 75.0
+		var lbl_y: float = 179.0 + float(row) * 78.0
+		var pos := Vector2(lbl_cx - 20.0, lbl_y - 40.0)
+		var cslot := CACtrlSlotLayout.new(i, Vector2(40.0, 38.0))
+		cslot.position = pos
+		cslot.accept_drop_tags = ["mypage_inv"]
+		cslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_on_chara_slot_clicked(s_idx)
+		)
+		cslot.slot_double_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_chara_slot_idx(s_idx)
+		)
+		cslot.slot_right_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_chara_slot_idx(s_idx)
+		)
+		cslot.slot_item_dropped.connect(func(_s_idx: int, payload: Dictionary) -> void:
+			_on_equip_payload_dropped(payload)
+		)
+		_chara_slots_root.add_child(cslot)
+		_chara_slot_nodes.append(cslot)
+
+		var lbl := CACtrlLabel.new(4900 + i, str(CosmeticRegistry.CHARA_SLOT_DEFS[i]["label"]))
+		lbl.set_orig_rect(lbl_cx - 34.0, lbl_y, 68.0, 14.0)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.apply_outline_style(9, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+		_chara_slots_root.add_child(lbl)
+		_chara_slot_lbls.append(lbl)
+
+
+func _build_emote_slots_ui() -> void:
+	# CEmotionWnd (ca_part1.c:858796): 8 slots (4x2), label centered @ (289 + 75*(i%4), 246 + 87*(i/4))
+	_emote_slots_root = Control.new()
+	_emote_slots_root.position = Vector2.ZERO
+	_emote_slots_root.size = _mypage_size
+	_emote_slots_root.visible = false
+	_emote_slots_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pane_item.add_child(_emote_slots_root)
+
+	_emote_slot_nodes.clear()
+	_emote_slot_lbls.clear()
+	for i: int in range(8):
+		var col: int = i % 4
+		var row: int = int(i / 4)
+		var lbl_cx: float = 289.0 + float(col) * 75.0
+		var lbl_y: float = 246.0 + float(row) * 87.0
+		var pos := Vector2(lbl_cx - 22.0, lbl_y - 42.0)
+		var eslot := CACtrlSlotLayout.new(i, Vector2(44.0, 38.0))
+		eslot.position = pos
+		eslot.accept_drop_tags = ["mypage_inv"]
+		eslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_on_emote_slot_clicked(s_idx, true)
+		)
+		eslot.slot_right_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_preview_emote_slot(s_idx)
+		)
+		eslot.slot_item_dropped.connect(func(s_idx: int, payload: Dictionary) -> void:
+			_on_emote_payload_dropped(s_idx, payload)
+		)
+		_emote_slots_root.add_child(eslot)
+		_emote_slot_nodes.append(eslot)
+
+		var lbl_txt: String = "Ô %d (Cặp)" % (i + 1) if i == 7 else "Phím %d" % (i + 1)
+		var lbl := CACtrlLabel.new(4920 + i, lbl_txt)
+		lbl.set_orig_rect(lbl_cx - 34.0, lbl_y, 68.0, 14.0)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.apply_outline_style(9, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+		_emote_slots_root.add_child(lbl)
+		_emote_slot_lbls.append(lbl)
+
+
+func _build_deco_slots_ui() -> void:
+	# CSlotDecoWnd (ca_part1.c:876136): 5x2 grid, label centered @ (279 + 62*(i%5) + (6 if i==9 else 0), 212 + 115*(i/5))
+	_deco_slots_root = Control.new()
+	_deco_slots_root.position = Vector2.ZERO
+	_deco_slots_root.size = _mypage_size
+	_deco_slots_root.visible = false
+	_deco_slots_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pane_item.add_child(_deco_slots_root)
+
+	_deco_slot_nodes.clear()
+	_deco_slot_lbls.clear()
+	for i: int in range(10):
+		var col: int = i % 5
+		var row: int = int(i / 5)
+		var extra_x: float = 6.0 if i == 9 else 0.0
+		var lbl_cx: float = 279.0 + float(col) * 62.0 + extra_x
+		var lbl_y: float = 212.0 + float(row) * 115.0
+		var pos := Vector2(lbl_cx - 20.0, lbl_y - 42.0)
+		var dslot := CACtrlSlotLayout.new(i, Vector2(40.0, 38.0))
+		dslot.position = pos
+		dslot.accept_drop_tags = ["mypage_inv"]
+		dslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_on_deco_slot_clicked(s_idx)
+		)
+		dslot.slot_double_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_deco_slot_idx(s_idx)
+		)
+		dslot.slot_right_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_deco_slot_idx(s_idx)
+		)
+		dslot.slot_item_dropped.connect(func(_s_idx: int, payload: Dictionary) -> void:
+			_on_equip_payload_dropped(payload)
+		)
+		_deco_slots_root.add_child(dslot)
+		_deco_slot_nodes.append(dslot)
+
+		var lbl := CACtrlLabel.new(4940 + i, str(CosmeticRegistry.DECO_SLOT_DEFS[i]["label"]))
+		lbl.set_orig_rect(lbl_cx - 28.0, lbl_y, 56.0, 14.0)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.apply_outline_style(9, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+		_deco_slots_root.add_child(lbl)
+		_deco_slot_lbls.append(lbl)
+
+
+func _build_emote_popup_modal() -> void:
+	# CEmotionPopupDlg (ca_part1.c:859147..859945): MyInfo/MP_DigEmotion backdrop, IDs 8000..8005 & 2
+	_emote_popup_panel = CAUIPanel.new(8000, Vector2(104.0, 34.0), Vector2(390.0, 466.0))
+	_emote_popup_panel.draw_fallback_frame = false
+	_emote_popup_panel.visible = false
+	_emote_popup_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_mypage_panel.add_child(_emote_popup_panel)
+
+	_emote_popup_bg_draw = Control.new()
+	_emote_popup_bg_draw.position = Vector2.ZERO
+	_emote_popup_bg_draw.size = Vector2(390.0, 466.0)
+	_emote_popup_bg_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_emote_popup_bg_draw.draw.connect(_draw_emote_popup_overlays)
+	_emote_popup_panel.add_child(_emote_popup_bg_draw)
+
+	# 8005: Static tip box @ (33, 76, 330, 43) (ca_part1.c:859715-859720)
+	_emote_popup_tip_lbl = CACtrlLabel.new(ID_EMOTE_POPUP_TIP, "")
+	_emote_popup_tip_lbl.set_orig_rect(33.0, 76.0, 330.0, 43.0)
+	_emote_popup_tip_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_emote_popup_tip_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_emote_popup_tip_lbl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_emote_popup_panel.add_child(_emote_popup_tip_lbl)
+
+	# sub_80FD86 (ca_part1.c:859223-859243): headers @ (159, 142) / (159, 194) and slot desc @ (159, 168)
+	_emote_popup_hdr_0 = CACtrlLabel.new(0, "Biểu cảm")
+	_emote_popup_hdr_0.set_orig_rect(99.0, 142.0, 120.0, 16.0)
+	_emote_popup_hdr_0.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_emote_popup_hdr_0.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+	_emote_popup_panel.add_child(_emote_popup_hdr_0)
+
+	_emote_popup_slot_lbl = CACtrlLabel.new(0, "")
+	_emote_popup_slot_lbl.set_orig_rect(159.0, 168.0, 180.0, 16.0)
+	_emote_popup_slot_lbl.apply_outline_style(10, COL_VALUE_WHITE, Color.BLACK)
+	_emote_popup_panel.add_child(_emote_popup_slot_lbl)
+
+	_emote_popup_hdr_1 = CACtrlLabel.new(0, "Câu nhanh")
+	_emote_popup_hdr_1.set_orig_rect(99.0, 194.0, 120.0, 16.0)
+	_emote_popup_hdr_1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_emote_popup_hdr_1.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+	_emote_popup_panel.add_child(_emote_popup_hdr_1)
+
+	# 8000: Macro text edit @ (159, 221, 180, 20), max 28 chars (ca_part1.c:859932-859938)
+	_emote_popup_macro_edit = CACtrlEdit.new(ID_EMOTE_POPUP_EDIT, 28, false)
+	_emote_popup_macro_edit.no_fallback_draw = true
+	_emote_popup_macro_edit.set_orig_rect(159.0, 221.0, 180.0, 20.0)
+	_emote_popup_macro_edit.apply_orig_style(true, 11)
+	_emote_popup_panel.add_child(_emote_popup_macro_edit)
+
+	# 8002: None button @ (38, 262) (ca_part1.c:859865-859876)
+	_emote_popup_btn_none = _make_orig_btn(CMD_EMOTE_POPUP_NONE, Vector2(38.0, 262.0), Vector2(62.0, 34.0), "Trống")
+	_emote_popup_panel.add_child(_emote_popup_btn_none)
+
+	# 9 emote tiles (3x3 between None button on left and Prev/Next row @ y=380)
+	_emote_popup_slots.clear()
+	for i: int in range(9):
+		var col: int = i % 3
+		var row: int = int(i / 3)
+		var pslot := CACtrlSlotLayout.new(i, Vector2(48.0, 36.0))
+		pslot.position = Vector2(118.0 + float(col) * 56.0, 260.0 + float(row) * 38.0)
+		pslot.slot_clicked.connect(func(idx: int, _iid: int) -> void:
+			_on_emote_popup_tile_clicked(idx)
+		)
+		pslot.slot_double_clicked.connect(func(idx: int, _iid: int) -> void:
+			_on_emote_popup_tile_clicked(idx)
+			_on_command(CMD_EMOTE_POPUP_OK)
+		)
+		_emote_popup_panel.add_child(pslot)
+		_emote_popup_slots.append(pslot)
+
+	# 8003: Left button @ (108, 380) (ca_part1.c:859882-859892)
+	_emote_popup_btn_prev = _make_orig_btn(CMD_EMOTE_POPUP_PREV, Vector2(108.0, 380.0), Vector2(28.0, 22.0), "<")
+	_emote_popup_panel.add_child(_emote_popup_btn_prev)
+
+	# Page label @ (164, 384) used only when Etc/PageNum sprite is absent
+	_emote_popup_page_lbl = CACtrlLabel.new(8012, "1 / 1")
+	_emote_popup_page_lbl.set_orig_rect(164.0, 384.0, 62.0, 18.0)
+	_emote_popup_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_emote_popup_page_lbl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_emote_popup_panel.add_child(_emote_popup_page_lbl)
+
+	# 8004: Right button @ (258, 380) (ca_part1.c:859899-859907)
+	_emote_popup_btn_next = _make_orig_btn(CMD_EMOTE_POPUP_NEXT, Vector2(258.0, 380.0), Vector2(28.0, 22.0), ">")
+	_emote_popup_panel.add_child(_emote_popup_btn_next)
+
+	# 8001: OK button @ (88, 428) (ca_part1.c:859838-859848)
+	_emote_popup_btn_ok = _make_orig_btn(CMD_EMOTE_POPUP_OK, Vector2(88.0, 428.0), Vector2(88.0, 26.0), "Đồng ý")
+	_emote_popup_panel.add_child(_emote_popup_btn_ok)
+
+	# 2: Cancel button @ (204, 428) (ca_part1.c:859852-859862)
+	_emote_popup_btn_cancel = _make_orig_btn(ID_EMOTE_POPUP_CANCEL, Vector2(204.0, 428.0), Vector2(88.0, 26.0), "Hủy")
+	_emote_popup_panel.add_child(_emote_popup_btn_cancel)
 
 
 func _build_char_selector_layer() -> void:
@@ -570,6 +895,10 @@ func _rebuild_main_tabs_layout() -> void:
 		b.visible = (i < tab_count)
 		b.set_orig_pos(start_x + float(i) * 84.0, 27.0)
 		b.set_selected(i == active_main_tab)
+	# sub_95A8EB (ca_part2.c:231742-231745): MyItem switches to MP_Tab_MyItem_2 when 3 tabs shown
+	if img_lib != null and _main_tab_btns.size() >= 2:
+		var item_tab_spr: String = "MyInfo/MP_Tab_MyItem" if tab_count == 2 else "MyInfo/MP_Tab_MyItem_2"
+		_main_tab_btns[1].bind_sprite(img_lib, [item_tab_spr, "MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos)
 
 
 func _rebuild_subtab_buttons() -> void:
@@ -590,11 +919,16 @@ func _rebuild_subtab_buttons() -> void:
 		origin = Vector2(243.0, 82.0)
 
 	var cur_x: float = origin.x
+	var can_guild_admin: bool = (sim_dialog != null and sim_dialog.my_page_wnd != null and sim_dialog.my_page_wnd.my_guild_wnd != null and sim_dialog.my_page_wnd.my_guild_wnd.can_access_admin())
 	for d: Dictionary in defs:
 		var sid: int = int(d["id"])
+		# sub_95AF99 (ca_part2.c:232164-232165): guild admin sub-tab 17 only when sub_99B18B(...) == 3
+		if sid == MyPageWnd.SUBTAB_GUILD_ADMIN and not can_guild_admin:
+			continue
 		var label_str: String = str(d["label"])
-		var w: float = maxf(46.0, float(label_str.length()) * 7.0 + 16.0)
-		var b := _make_orig_btn(ID_SUBTAB_BASE + (sid - 3), Vector2(cur_x, origin.y), Vector2(w, 20.0), label_str)
+		# sub_957B91 (ca_part2.c:229402-229408): width = measured_text + 8, height = 18
+		var w: float = maxf(38.0, float(label_str.length()) * 7.0 + 8.0)
+		var b := _make_orig_btn(ID_SUBTAB_BASE + (sid - 3), Vector2(cur_x, origin.y), Vector2(w, 18.0), label_str)
 		b.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		b.set_selected(sid == active_sub_tab)
 		_mypage_panel.add_child(b)
@@ -608,6 +942,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	icon_renderer = CAIconRenderer.new(img_lib, null)
 	_ensure_sim_windows()
 	if ctx != null:
+		ctx.ensure_shop_catalog_loaded()
 		sim_dialog.sync_from_context(ctx)
 	if img_lib != null:
 		# Main backgrounds (ca_part2.c:232228, 233929)
@@ -625,51 +960,74 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		else:
 			_pet_size = FALLBACK_PET_SIZE
 
-		# Fixed CMyPageWnd buttons (ca_part2.c: sub_95AF99)
+		# Fixed CMyPageWnd buttons (ca_part2.c: sub_95AF99) — exact verified names from assets_compact.txt
 		_btn_close.bind_sprite(img_lib, ["MyInfo/MP_BtExit"], Vector2(54.0, 490.0))
-		_btn_sel_char.bind_sprite(img_lib, ["MyInfo/MP_BtSelChar"], Vector2(21.0, 73.0))
+		_btn_sel_char.bind_sprite(img_lib, ["MyInfo/MP_BtSelChaDown"], Vector2(21.0, 73.0))
 		_btn_buy_inven.bind_sprite(img_lib, ["MyInfo/MP_BtBuyBag"], Vector2(504.0, 486.0))
-		_btn_search_inven.bind_sprite(img_lib, ["MyInfo/MP_BtSearch"], Vector2(242.0, 43.0))
-		_btn_nexon_id.bind_sprite(img_lib, ["MyInfo/MP_BtNexonId"], Vector2(29.0, 437.0))
+		_btn_search_inven.bind_sprite(img_lib, ["MyInfo/MP_BtSearchItem"], Vector2(242.0, 43.0))
+		_btn_nexon_id.bind_sprite(img_lib, ["MyInfo/MP_BtNexonID"], Vector2(29.0, 437.0))
+		_btn_guild_act.bind_sprite(img_lib, ["MyInfo/MP_TabBar-Guildsearch"], Vector2(460.0, 81.0))
 		_left_chk_1.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_left_chk_2.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_profile_chk_show.bind_sprite(img_lib, ["Etc/BtCheckBox"])
-		_chk_ladder_show.bind_sprite(img_lib, ["MyInfo/MP_BtLadderShow", "Etc/BtCheckBox"])
-		_profile_btn_chg_pwd.bind_sprite(img_lib, ["MyInfo/MP_BtChangePwd"], Vector2(314.0, 487.0))
+		_chk_ladder_show.bind_sprite(img_lib, ["MyInfo/MP_BtLadderCheckBox", "Etc/BtCheckBox"])
+		_profile_btn_chg_pwd.bind_sprite(img_lib, ["MyInfo/MP_BtChangePW"], Vector2(314.0, 487.0))
 		_profile_btn_mon_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(324.0, 452.0))
 		_profile_btn_bat_rank.bind_sprite(img_lib, ["MyInfo/MP_BtRank"], Vector2(477.0, 452.0))
 
 		# CPetWnd buttons (ca_part2.c: sub_95E257)
 		_pet_btn_upgrade.bind_sprite(img_lib, ["MyInfo/MP_Pet_Bt_Upgrade"], Vector2(108.0, 14.0))
 		_pet_btn_feed.bind_sprite(img_lib, ["MyInfo/MP_Pet_feed", "MyInfo/MP_Pet_Feed_Short"], Vector2(19.0, 201.0))
-		_pet_btn_unseal.bind_sprite(img_lib, ["MyInfo/MP_Pet_Unseal", "MyInfo/MP_Pet_Lock"], Vector2(19.0, 225.0))
-		_pet_btn_limitless.bind_sprite(img_lib, ["MyInfo/MP_Pet_Limitless"], Vector2(87.0, 201.0))
+		_pet_btn_unseal.bind_sprite(img_lib, ["MyInfo/MP_Pet_Unseal", "MyInfo/MP_Pet_Lock"], Vector2(19.0, 201.0))
+		_pet_btn_limitless.bind_sprite(img_lib, ["MyInfo/MP_Pet_LimitlessUnseal"], Vector2(87.0, 201.0))
 
 		# Main tab sprites (ca_part2.c: sub_95A8EB)
 		_main_tab_btns[0].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyInfo"], _main_tab_btns[0].orig_pos)
 		_main_tab_btns[1].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos)
-		_main_tab_btns[2].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyGuild"], _main_tab_btns[2].orig_pos)
+		_main_tab_btns[2].bind_sprite(img_lib, ["MyInfo/MP_Tab_Myguild"], _main_tab_btns[2].orig_pos)
 
-		# Shared sub-panel sprites
-		_spr_tabbar_info = img_lib.load_sprite_candidates(["MyInfo/MP_BarMyInfo_Top", "MyInfo/MP_TabBar"])
-		_spr_tabbar_item = img_lib.load_sprite_candidates(["MyInfo/MP_BarMyItem", "MyInfo/MP_TabBar_Item"])
+		# Shared sub-panel sprites (exact case-sensitive paths from assets_compact.txt & C++)
+		_spr_tabbar_info = img_lib.load_sprite_candidates(["MyInfo/MP_TabBarMyInfo"])
+		_spr_tabbar_item = img_lib.load_sprite_candidates(["MyInfo/MP_TabBarMyItem"])
+		_spr_bar_sub_tap = img_lib.load_sprite_candidates(["MyInfo/MP_BarSubTap"])
 		_spr_exp_bar = img_lib.load_sprite_candidates(["Etc/ExpImg"])
-		_spr_char_sel_bg = img_lib.load_sprite_candidates(["MyInfo/MP_BarSelChar"])
-		_spr_char_memo_bg = img_lib.load_sprite_candidates(["MyInfo/Cha_Memo"])
-		_spr_char_sel_zero = img_lib.load_sprite_candidates(["MyInfo/SelZero"])
+		_spr_char_sel_bg = img_lib.load_sprite_candidates(["MyInfo/MP_BarSelCha"])
+		_spr_char_memo_bg = img_lib.load_sprite_candidates(["MyInfo/Cha_memo"])
+		_spr_char_sel_zero = img_lib.load_sprite_candidates(["MyInfo/Selzero"])
 		_spr_sub_back_profile = img_lib.load_sprite_candidates(["MyInfo/MP_BackProfile"])
 		_spr_sub_back_record = img_lib.load_sprite_candidates(["MyInfo/MP_BackInfoRecord"])
+		_spr_sub_back_record_win = img_lib.load_sprite_candidates(["MyInfo/MP_BackWinningRecord"])
 		_spr_sub_back_couple = img_lib.load_sprite_candidates(["Couple/CC_BackMyinfoCouple"])
 		_spr_sub_back_guild = img_lib.load_sprite_candidates(["MyInfo/MP_Back_MyinfoGuild"])
-		_spr_sub_back_ladder = img_lib.load_sprite_candidates(["MyInfo/MP_BackLadder"])
-		_spr_sub_back_win = img_lib.load_sprite_candidates(["MyInfo/MP_BackWin"])
-		_spr_sub_back_title = img_lib.load_sprite_candidates(["MyInfo/MP_Back_MyTitle"])
-		_spr_sub_back_item = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Item"])
-		_spr_sub_back_chara = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Chara"])
-		_spr_sub_back_emote = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Emote"])
-		_spr_sub_back_present = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Present"])
-		_spr_sub_back_slot = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Slot"])
-		_spr_item_back = img_lib.load_sprite_candidates(["MyInfo/MP_ItemBack"])
+		_spr_sub_back_ladder = img_lib.load_sprite_candidates(["MyInfo/MP_BackLadderSn", "MyInfo/MP_BackLadderRecord"])
+		_spr_sub_back_win = img_lib.load_sprite_candidates(["MyInfo/MP_BackWinnigSeason"])
+		_spr_sub_back_title = img_lib.load_sprite_candidates(["MyInfo/MP_Back_MyTitleSee"])
+		_spr_sub_back_item = img_lib.load_sprite_candidates(["MyInfo/MP_Back_ItemDeco"])
+		_spr_sub_back_chara = img_lib.load_sprite_candidates(["MyInfo/MP_Back_CharDeco"])
+		_spr_sub_back_emote = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Emotion"])
+		_spr_sub_back_present = img_lib.load_sprite_candidates(["MyInfo/MP_Back_PremiumDeco"])
+		_spr_sub_back_slot = img_lib.load_sprite_candidates(["MyInfo/MP_Back_SlotDeco"])
+		_spr_item_back = img_lib.load_sprite_candidates(["MyInfo/MP_ItemBag"])
+
+		# CItemWnd category tab sprites (sub_8116E1, ca_part1.c:860458-860466)
+		for ci: int in range(_item_cat_btns.size()):
+			_item_cat_btns[ci].bind_sprite(img_lib, ["MyInfo/MP_BtItemBack%02d" % ci], _item_cat_btns[ci].orig_pos)
+
+		# CEmotionPopupDlg sprites (ca_part1.c:859188, 859844-859931)
+		var dig_em: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_DigEmotion"])
+		if dig_em != null and dig_em.is_valid() and _emote_popup_panel != null:
+			_emote_popup_panel.set_bg_image(dig_em)
+			var dsz: Vector2 = dig_em.get_frame_size(0)
+			if dsz.x > 0.0 and dsz.y > 0.0:
+				_emote_popup_panel.size = dsz
+		_emote_popup_btn_ok.bind_sprite(img_lib, ["Etc/BtOk"], Vector2(88.0, 428.0))
+		_emote_popup_btn_cancel.bind_sprite(img_lib, ["Etc/BtCancel"], Vector2(204.0, 428.0))
+		_emote_popup_btn_none.bind_sprite(img_lib, ["MyInfo/MP_BtNoenter"], Vector2(38.0, 262.0))
+		_emote_popup_btn_prev.bind_sprite(img_lib, ["Etc/BtLeft"], Vector2(108.0, 380.0))
+		_emote_popup_btn_next.bind_sprite(img_lib, ["Etc/BtRight"], Vector2(258.0, 380.0))
+		_spr_emote_popup_pagenum = img_lib.load_sprite_candidates(["Etc/PageNum"])
+		if _emote_popup_page_lbl != null:
+			_emote_popup_page_lbl.visible = (_spr_emote_popup_pagenum == null or not _spr_emote_popup_pagenum.is_valid())
 
 	_sync_dialog_positions()
 	_refresh_all()
@@ -735,10 +1093,12 @@ func _sync_char_selector_ui() -> void:
 		var y_pos: float = 445.0 if char_selector_open else 73.0
 		_btn_sel_char.set_orig_pos(21.0, y_pos)
 		if img_lib != null:
-			var spr_name: String = "MyInfo/MP_BtSelChar_Close" if char_selector_open else "MyInfo/MP_BtSelChar"
-			_btn_sel_char.bind_sprite(img_lib, [spr_name, "MyInfo/MP_BtSelChar"], Vector2(21.0, y_pos))
+			var spr_name: String = "MyInfo/MP_BtSelChaUp" if char_selector_open else "MyInfo/MP_BtSelChaDown"
+			_btn_sel_char.bind_sprite(img_lib, [spr_name], Vector2(21.0, y_pos))
 	if _avatar_view != null:
 		_avatar_view.visible = not char_selector_open
+	if _avatar_hitbox != null:
+		_avatar_hitbox.visible = not char_selector_open
 	for ll: CACtrlLabel in _left_lbls:
 		ll.visible = not char_selector_open
 	if _left_id_val != null:
@@ -771,14 +1131,15 @@ func _refresh_left_column() -> void:
 	var lvl: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
 	if _avatar_view != null:
 		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
-	if _equip_avatar_view != null:
-		_equip_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
+		_sync_avatar_facing(_avatar_view)
 	if _left_edit_1 != null:
 		_left_edit_1.text = pname
 	if _left_edit_2 != null:
 		_left_edit_2.text = "Lv.%d" % lvl
 	if _left_id_val != null:
-		_left_id_val.text = CAOrigUI.get_char_vn_name(char_id)
+		# sub_9563CE (ca_part2.c:228374-228378) & sub_95A25A (231610-231612): numeric field formatted from v2[41]
+		var rating: int = sim_dialog.my_page_wnd.my_info_wnd.ladder_rating if (sim_dialog != null and sim_dialog.my_page_wnd != null and sim_dialog.my_page_wnd.my_info_wnd != null) else 0
+		_left_id_val.text = str(rating) if rating > 0 else "-"
 	if sim_dialog != null and sim_dialog.my_page_wnd.avatar_ctx != null and sim_dialog.my_page_wnd.avatar_ctx.preview_data != null:
 		sim_dialog.my_page_wnd.avatar_ctx.preview_data.char_id = char_id
 	for i: int in range(_char_slot_btns.size()):
@@ -786,15 +1147,46 @@ func _refresh_left_column() -> void:
 	_refresh_pet_pane()
 
 
+func _sync_avatar_facing(slot_v: CAGameSlotView) -> void:
+	if slot_v == null or sim_dialog == null or sim_dialog.my_page_wnd.avatar_ctx == null:
+		return
+	var f_idx: int = posmod(sim_dialog.my_page_wnd.avatar_ctx.preview_facing, 4)
+	slot_v.set_facing(FACING_KEYS[f_idx])
+
+
+func _rotate_avatar_preview() -> void:
+	_ensure_sim_windows()
+	if sim_dialog.my_page_wnd.avatar_ctx == null:
+		return
+	sim_dialog.my_page_wnd.avatar_ctx.rotate_preview(1)
+	_sync_avatar_facing(_avatar_view)
+	if ctx != null:
+		ctx.emit_ui_sound("Bt_c_Pop")
+
+
 func _refresh_pet_pane() -> void:
 	_ensure_sim_windows()
 	if ctx != null:
 		sim_dialog.sync_from_context(ctx)
+	var pw: PetWnd = sim_dialog.pet_wnd
 	if _pet_name_edit != null:
 		_pet_name_edit.text = sim_dialog.active_pet_name
+	var has_pet: bool = pw.active_pet_id >= 0
+	if _pet_btn_feed != null:
+		_pet_btn_feed.visible = not pw.is_sealed
+		_pet_btn_feed.enable_btn(has_pet and not pw.is_sealed)
+	if _pet_btn_unseal != null:
+		_pet_btn_unseal.visible = pw.is_sealed
+		_pet_btn_unseal.enable_btn(has_pet and pw.is_sealed)
+	if _pet_btn_limitless != null:
+		_pet_btn_limitless.visible = has_pet and not pw.is_limitless
+		_pet_btn_limitless.enable_btn(has_pet and not pw.is_limitless)
 	if _pet_limitless_lbl != null:
-		if sim_dialog.pet_wnd.active_pet_id >= 0:
-			_pet_limitless_lbl.text = "%d / %d" % [sim_dialog.pet_wnd.satiety, sim_dialog.pet_wnd.max_satiety]
+		# C++ sub_95E503: 90005 shows aPetLimitlessun_0 ("Mở ấn vĩnh viễn"), not satiety
+		if has_pet and pw.is_limitless:
+			_pet_limitless_lbl.text = "Vĩnh viễn"
+		elif has_pet and pw.is_sealed:
+			_pet_limitless_lbl.text = "Mở ấn vĩnh viễn"
 		else:
 			_pet_limitless_lbl.text = ""
 
@@ -802,25 +1194,37 @@ func _refresh_pet_pane() -> void:
 func _refresh_active_pane() -> void:
 	var is_profile: bool = (active_main_tab == 0 and active_sub_tab == 3)
 	var is_item: bool = (active_main_tab == 1)
-	var is_simple: bool = not is_profile and not is_item
 
 	if _pane_profile != null:
 		_pane_profile.visible = is_profile
 	if _pane_item != null:
 		_pane_item.visible = is_item
-	if _pane_simple_info != null:
-		_pane_simple_info.visible = is_simple
 	if _btn_buy_inven != null:
 		_btn_buy_inven.visible = is_item
+	if _btn_search_inven != null:
+		_btn_search_inven.visible = is_item
 	if _btn_guild_act != null:
 		_btn_guild_act.visible = (active_main_tab == 2)
+	if not is_item and _emote_popup_panel != null:
+		_emote_popup_panel.visible = false
+	# sub_811521 (ca_part1.c:860311) & sub_8116E1: 5100..5103 handled by SUBTAB_PRESENT (9) and SUBTAB_ITEM (10)
+	for cb: CACtrlButton in _item_cat_btns:
+		cb.visible = (active_main_tab == 1 and (active_sub_tab == MyPageWnd.SUBTAB_PRESENT or active_sub_tab == MyPageWnd.SUBTAB_ITEM))
+	# sub_82786A (ca_part1.c:876555-876607): 4800 belongs to SUBTAB_SLOT (13) and gated by sub_943263()
+	if _chk_ladder_show != null:
+		_chk_ladder_show.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_SLOT and _is_slot_deco_extended())
+		_chk_ladder_show.set_checked(sim_dialog.my_page_wnd.ladder_show_enabled, false)
+	if _chara_slots_root != null:
+		_chara_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_CHARA)
+	if _emote_slots_root != null:
+		_emote_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_EMOTE)
+	if _deco_slots_root != null:
+		_deco_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_SLOT)
 
 	if is_profile:
 		_refresh_profile_pane()
 	elif is_item:
 		_refresh_item_pane()
-	else:
-		_refresh_simple_pane()
 
 
 func _refresh_profile_pane() -> void:
@@ -829,101 +1233,215 @@ func _refresh_profile_pane() -> void:
 	mi.sync_from_context(ctx)
 	mi.record_mode = profile_record_mode
 
-	if _profile_edit_title != null and _profile_edit_title.text != mi.title_text:
-		_profile_edit_title.text = mi.title_text
+	if _profile_title_lbl != null:
+		_profile_title_lbl.text = mi.title_text
 	if _profile_edit_intro != null and _profile_edit_intro.text != mi.intro_text:
 		_profile_edit_intro.text = mi.intro_text
+	if _profile_chk_show != null:
+		_profile_chk_show.set_checked(mi.show_profile, false)
 
+	var is_win_mode: bool = (mi.record_mode == MyInfoWnd.ID_BTN_TAB_WINNING)
 	var gname: String = mi.guild_name if not mi.guild_name.is_empty() else "-"
 	var couple_str: String = mi.couple_name if not mi.couple_name.is_empty() else "-"
-	var lad_str: String = "0"
-	if ctx != null and ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
-		if mi.record_mode == MyInfoWnd.ID_BTN_TAB_WINNING:
-			lad_str = "%dT-%dB-%dH" % [mi.ladder_wins, mi.ladder_losses, mi.ladder_draws]
+	var total_games: int = mi.wins + mi.losses + mi.draws
+	var win_rate_str: String = ("%d%%" % int(mi.wins * 100 / maxi(1, total_games))) if total_games > 0 else "0%"
+
+	# Swap field labels between Ladder (8008) and Winning (8009) modes (sub_813A85)
+	if _profile_field_lbls.size() >= 9:
+		if is_win_mode:
+			_profile_field_lbls[4].text = "Thắng"
+			_profile_field_lbls[5].text = "Bại"
+			_profile_field_lbls[6].text = "Hòa"
+			_profile_field_lbls[7].text = "Tỷ lệ"
+			_profile_field_lbls[8].text = ""
 		else:
-			lad_str = "%d" % mi.ladder_rating
+			_profile_field_lbls[4].text = "Điểm"
+			_profile_field_lbls[5].text = "Bang hội"
+			_profile_field_lbls[6].text = "Cặp đôi"
+			_profile_field_lbls[7].text = "Lucci"
+			_profile_field_lbls[8].text = "Cash"
+
+	# Swap value positions & contents (sub_813E36:L862286-L862299)
+	if _profile_value_lbls.size() >= 8:
+		if is_win_mode:
+			_profile_value_lbls[3].set_orig_pos(350.0, 370.0)
+			_profile_value_lbls[4].set_orig_pos(350.0, 394.0)
+			_profile_value_lbls[5].set_orig_pos(350.0, 418.0)
+			_profile_value_lbls[6].set_orig_pos(499.0, 370.0)
+			_profile_value_lbls[7].set_orig_pos(500.0, 394.0)
+		else:
+			_profile_value_lbls[3].set_orig_pos(352.0, 370.0)
+			_profile_value_lbls[4].set_orig_pos(352.0, 394.0)
+			_profile_value_lbls[5].set_orig_pos(352.0, 418.0)
+			_profile_value_lbls[6].set_orig_pos(505.0, 370.0)
+			_profile_value_lbls[7].set_orig_pos(500.0, 394.0)
 
 	var vals: Array[String] = [
 		"%dT / %dH / %dB" % [mi.wins, mi.draws, mi.losses],
 		"Lv.%d" % mi.level,
 		"%d / %d" % [mi.cur_exp, mi.req_exp],
-		lad_str,
-		gname,
-		couple_str,
-		"%d" % mi.lucci_balance,
-		"%d" % mi.cash_balance,
+		"%d" % mi.ladder_wins if is_win_mode else "%d" % mi.ladder_rating,
+		"%d" % mi.ladder_losses if is_win_mode else gname,
+		"%d" % mi.ladder_draws if is_win_mode else couple_str,
+		win_rate_str if is_win_mode else "%d" % mi.lucci_balance,
+		"" if is_win_mode else "%d" % mi.cash_balance,
 	]
 	for i: int in range(mini(_profile_value_lbls.size(), vals.size())):
 		_profile_value_lbls[i].text = vals[i]
 
+	if _profile_mon_rank_val != null:
+		_profile_mon_rank_val.text = mi.mon_rank_text
+	if _profile_bat_rank_val != null:
+		_profile_bat_rank_val.text = mi.battle_rank_text
+
 	if _profile_btn_ladder != null:
-		_profile_btn_ladder.set_selected(mi.record_mode == MyInfoWnd.ID_BTN_TAB_LADDER)
+		_profile_btn_ladder.set_selected(not is_win_mode)
 	if _profile_btn_winning != null:
-		_profile_btn_winning.set_selected(mi.record_mode == MyInfoWnd.ID_BTN_TAB_WINNING)
-
-
-func _refresh_simple_pane() -> void:
-	if _simple_info_lbl == null:
-		return
-	_ensure_sim_windows()
-	var mp: MyPageWnd = sim_dialog.my_page_wnd
-	mp.sync_from_context(ctx)
-	match active_sub_tab:
-		4:
-			if not mp.couple_wnd.partner_display.is_empty():
-				var ring_txt: String = ctx.couple_mgr.ring_name if (ctx != null and ctx.couple_mgr != null) else ""
-				_simple_info_lbl.text = "%s\n%s\nLv.%d (+%d%% EXP)" % [mp.couple_wnd.partner_display, ring_txt, mp.couple_wnd.couple_level, mp.couple_wnd.bonus_exp_pct]
-			else:
-				_simple_info_lbl.text = "Chưa có cặp đôi"
-		5, 14, 15, 16, 17:
-			var g_tab: int = clampi(active_sub_tab - 14, 0, 3) if active_sub_tab >= 14 else 0
-			mp.my_guild_wnd.select_tab(g_tab)
-			_simple_info_lbl.text = mp.my_guild_wnd.info_wnd.guild_name if mp.has_guild else "Chưa gia nhập Bang hội"
-		6:
-			if ctx != null and ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
-				var li: LadderInfo = ctx.ladder_man.my_ladder_info
-				var rank_s: String = ("#%d" % mp.ladder_wnd.local_rank) if mp.ladder_wnd.local_rank > 0 else "-"
-				_simple_info_lbl.text = "%s (%s)\n%d\n%dT-%dB-%dH" % [mp.ladder_wnd.season_title, rank_s, li.rating, li.wins, li.losses, li.draws]
-			else:
-				_simple_info_lbl.text = "0"
-		7:
-			_simple_info_lbl.text = "%dT / %dH / %dB" % [mp.my_info_wnd.wins, mp.my_info_wnd.draws, mp.my_info_wnd.losses]
-		8:
-			_simple_info_lbl.text = ("#%d" % mp.title_wnd.equipped_title_id) if mp.title_wnd.equipped_title_id > 0 else "Chưa đeo danh hiệu"
-		_:
-			_simple_info_lbl.text = ""
+		_profile_btn_winning.set_selected(is_win_mode)
+	if _mypage_bg_draw != null:
+		_mypage_bg_draw.queue_redraw()
 
 
 func _refresh_item_pane() -> void:
 	_ensure_sim_windows()
 	var mp: MyPageWnd = sim_dialog.my_page_wnd
 	mp.active_sub_tab = active_sub_tab
-	visible_items = mp.get_visible_items_for_active_subtab(ctx)
+	var paged: Dictionary = mp.get_paged_visible_items(ctx)
+	var all_items: Array[UserItem] = []
+	var raw_all: Variant = paged.get("all_items", [])
+	if raw_all is Array:
+		all_items.assign(raw_all as Array)
+	visible_items.clear()
+	var raw_page: Variant = paged.get("page_items", [])
+	if raw_page is Array:
+		visible_items.assign(raw_page as Array)
+	for i: int in range(_item_cat_btns.size()):
+		_item_cat_btns[i].set_selected(i == mp.selected_item_category)
+	if selected_item != null and not all_items.has(selected_item):
+		selected_item = null
+		mp.inven_wnd.selected_sn = -1
 
 	for i: int in range(_inv_slot_nodes.size()):
 		var slot: CACtrlSlotLayout = _inv_slot_nodes[i]
 		slot.icon_renderer = icon_renderer
 		if i < visible_items.size():
 			var ui: UserItem = visible_items[i]
-			var icon_path: String = ""
-			if ctx != null:
-				var si: ShopItem = ctx.get_shop_item_for_inventory_id(ui.item_id)
-				if si != null:
-					icon_path = si.icon_png_path
+			var icon_path: String = ctx.resolve_item_icon_path(ui) if ctx != null else ""
+			var disp_name: String = ctx.resolve_item_display_name(ui) if ctx != null else ui.item_name
 			slot.set_slot_item(ui.item_id, ui.quantity, icon_path)
 			slot.locked = ui.locked
 			slot.equipped = ui.equipped
 			slot.selected = (selected_item != null and selected_item.item_sn == ui.item_sn)
+			slot.drag_enabled = true
+			slot.drag_tag = "mypage_inv"
+			slot.drag_payload = {"tag": "mypage_inv", "item_sn": ui.item_sn, "item_id": ui.item_id, "equip_slot": ui.equip_slot}
+			var status_tag: String = "Đang mặc" if ui.equipped else "Trong kho"
+			var lock_tag: String = " • Đã khóa" if ui.locked else ""
+			var dur_tag: String = "Vĩnh viễn" if ui.is_permanent() else ("%d ngày" % ui.remaining_days)
+			slot.tooltip_text = "%s (x%d)\n%s%s • %s" % [disp_name, ui.quantity, status_tag, lock_tag, dur_tag]
 		else:
 			slot.clear_slot()
+			slot.locked = false
+			slot.drag_enabled = false
+			slot.drag_payload = {}
 			slot.selected = false
+			slot.tooltip_text = ""
 
-	if _item_info_lbl != null:
-		if selected_item != null:
-			var eq_s: String = "Đang mặc" if selected_item.equipped else "Trong kho"
-			_item_info_lbl.text = "%s\nx%d • %s" % [selected_item.item_name, selected_item.quantity, eq_s]
+	if active_sub_tab == MyPageWnd.SUBTAB_CHARA:
+		_refresh_chara_slots_ui()
+	elif active_sub_tab == MyPageWnd.SUBTAB_EMOTE:
+		_refresh_emote_slots_ui()
+	elif active_sub_tab == MyPageWnd.SUBTAB_SLOT:
+		_refresh_deco_slots_ui()
+
+
+func _refresh_chara_slots_ui() -> void:
+	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_chara_slot_entries(ctx)
+	for i: int in range(mini(entries.size(), _chara_slot_nodes.size())):
+		var e: Dictionary = entries[i]
+		var slot: CACtrlSlotLayout = _chara_slot_nodes[i]
+		slot.icon_renderer = icon_renderer
+		var bound: UserItem = e.get("bound_item", null) as UserItem
+		if bound != null:
+			var icon_p: String = ctx.resolve_item_icon_path(bound) if ctx != null else ""
+			var disp_n: String = ctx.resolve_item_display_name(bound) if ctx != null else bound.item_name
+			slot.set_slot_item(bound.item_id, bound.quantity, icon_p)
+			slot.equipped = true
+			slot.drag_enabled = true
+			slot.drag_tag = "mypage_equipped"
+			slot.drag_payload = {"tag": "mypage_equipped", "item_sn": bound.item_sn, "item_id": bound.item_id}
+			slot.tooltip_text = "%s: %s\n(Nhấp đúp hoặc chuột phải để tháo)" % [str(e["label"]), disp_n]
 		else:
-			_item_info_lbl.text = ""
+			slot.clear_slot()
+			slot.drag_enabled = false
+			slot.drag_payload = {}
+			slot.tooltip_text = "%s: Trống (kéo đồ vào đây hoặc chọn bên dưới)" % str(e["label"])
+
+
+func _refresh_emote_slots_ui() -> void:
+	if ctx != null:
+		ctx.ensure_emote_slots_size()
+	var is_coupled: bool = ctx != null and ctx.couple_mgr != null and ctx.couple_mgr.is_coupled()
+	for i: int in range(mini(8, _emote_slot_nodes.size())):
+		var slot: CACtrlSlotLayout = _emote_slot_nodes[i]
+		slot.icon_renderer = icon_renderer
+		var data: Dictionary = ctx.get_emote_slot(i) if ctx != null else {"item_id": 0, "text": ""}
+		var eid: int = int(data.get("item_id", 0))
+		var etxt: String = str(data.get("text", ""))
+		slot.selected = (i == _selected_emote_slot)
+		slot.locked = (i == 7 and not is_coupled)
+		if eid > 0:
+			var icon_p: String = ctx.resolve_item_icon_path_by_id(eid, UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE) if ctx != null else ""
+			var ename: String = ctx.resolve_item_name_by_id(eid, "", UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE) if ctx != null else ("Emote #%d" % eid)
+			slot.set_slot_item(eid, 1, icon_p)
+			slot.equipped = true
+			slot.tooltip_text = "Phím %d: %s\nCâu nhanh: \"%s\"\n(Click để sửa • Chuột phải để thử)" % [i + 1, ename, etxt]
+		else:
+			slot.clear_slot()
+			slot.tooltip_text = "Phím %d: Trống%s" % [i + 1, " (Cần kết đôi)" if (i == 7 and not is_coupled) else " (Click để gán)"]
+		# sub_80F3C3 (ca_part1.c:858790): hide slot 7 label when sub_40176C() is true
+		if i < _emote_slot_lbls.size():
+			_emote_slot_lbls[i].visible = (i < 7 or not _is_legacy_locale_40176c())
+
+
+func _is_legacy_locale_40176c() -> bool:
+	# Mirrors C++ sub_40176C() (false in VN/non-KR build).
+	return false
+
+
+func _is_slot_deco_extended() -> bool:
+	# Mirrors C++ sub_943263() (ca_part2.c:212090: returns sub_40176C() == 0).
+	return not _is_legacy_locale_40176c()
+
+
+func _refresh_deco_slots_ui() -> void:
+	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_deco_slot_entries(ctx)
+	var visible_deco_count: int = 10 if _is_slot_deco_extended() else 8
+	for i: int in range(mini(entries.size(), _deco_slot_nodes.size())):
+		var e: Dictionary = entries[i]
+		var slot: CACtrlSlotLayout = _deco_slot_nodes[i]
+		var is_shown: bool = (i < visible_deco_count)
+		slot.visible = is_shown
+		if i < _deco_slot_lbls.size():
+			_deco_slot_lbls[i].visible = is_shown
+		if not is_shown:
+			continue
+		slot.icon_renderer = icon_renderer
+		var bound: UserItem = e.get("bound_item", null) as UserItem
+		if bound != null:
+			var icon_p: String = ctx.resolve_item_icon_path(bound) if ctx != null else ""
+			var disp_n: String = ctx.resolve_item_display_name(bound) if ctx != null else bound.item_name
+			slot.set_slot_item(bound.item_id, bound.quantity, icon_p)
+			slot.equipped = true
+			slot.drag_enabled = true
+			slot.drag_tag = "mypage_equipped"
+			slot.drag_payload = {"tag": "mypage_equipped", "item_sn": bound.item_sn, "item_id": bound.item_id}
+			slot.tooltip_text = "%s: %s\n(Nhấp đúp hoặc chuột phải để tháo)" % [str(e["label"]), disp_n]
+		else:
+			slot.clear_slot()
+			slot.drag_enabled = false
+			slot.drag_payload = {}
+			slot.tooltip_text = "%s: Trống" % str(e["label"])
 
 
 func _on_inv_slot_clicked(slot_idx: int) -> void:
@@ -931,10 +1449,28 @@ func _on_inv_slot_clicked(slot_idx: int) -> void:
 	if slot_idx >= 0 and slot_idx < visible_items.size():
 		selected_item = visible_items[slot_idx]
 		sim_dialog.my_page_wnd.inven_wnd.selected_sn = selected_item.item_sn
+		if active_sub_tab == MyPageWnd.SUBTAB_EMOTE and selected_item.equip_slot == CosmeticRegistry.SLOT_EMOTE:
+			_preview_emote_item(selected_item.item_id, CosmeticRegistry.get_emote_preset_text(selected_item.item_id), false)
 	else:
 		selected_item = null
 		sim_dialog.my_page_wnd.inven_wnd.selected_sn = -1
 	_refresh_item_pane()
+
+
+func _on_inv_slot_right_clicked(_slot_idx: int) -> void:
+	pass
+
+
+func _activate_selected_item_by_subtab() -> void:
+	if selected_item == null:
+		return
+	if active_sub_tab == MyPageWnd.SUBTAB_EMOTE or selected_item.equip_slot == CosmeticRegistry.SLOT_EMOTE:
+		if ctx != null and ctx.set_emote_slot(_selected_emote_slot, selected_item.item_id):
+			_preview_emote_item(selected_item.item_id, CosmeticRegistry.get_emote_preset_text(selected_item.item_id), true)
+			_refresh_all()
+			item_equipped_changed.emit(selected_item.item_sn, true)
+		return
+	_toggle_equip_selected()
 
 
 func _toggle_equip_selected() -> void:
@@ -953,12 +1489,238 @@ func _toggle_equip_selected() -> void:
 			if mp.avatar_ctx != null:
 				mp.avatar_ctx.equip_preview(selected_item.equip_slot, selected_item.item_id)
 			ctx.sync_privileges_from_inventory()
-			ctx.emit_ui_sound("Bt_c_Success")
+			if selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG:
+				ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(selected_item.item_id), ctx.selected_character_id, true)
+			else:
+				ctx.emit_ui_sound("Bt_c_Success")
 			item_equipped_changed.emit(selected_item.item_sn, true)
 		else:
 			ctx.emit_ui_sound("Bt_c_Cancle")
 	mp.item_wnd.sync_from_inventory(ctx.item_inventory)
 	_refresh_all()
+
+
+func _toggle_lock_selected() -> void:
+	if selected_item == null or ctx == null or ctx.item_inventory == null:
+		return
+	var res: Dictionary = ctx.item_inventory.toggle_lock_by_sn(selected_item.item_sn)
+	if bool(res.get("ok", false)):
+		ctx.emit_ui_sound("Bt_c_CheckBox")
+		_refresh_item_pane()
+
+
+func _on_equip_payload_dropped(payload: Dictionary) -> void:
+	if ctx == null or ctx.item_inventory == null:
+		return
+	var sn: int = int(payload.get("item_sn", -1))
+	if sn < 0:
+		return
+	var target: UserItem = ctx.item_inventory.find_by_sn(sn)
+	if target == null:
+		return
+	selected_item = target
+	if selected_item.equipped:
+		_refresh_item_pane()
+		return
+	_toggle_equip_selected()
+
+
+func _on_emote_payload_dropped(slot_idx: int, payload: Dictionary) -> void:
+	if ctx == null or ctx.item_inventory == null:
+		return
+	var sn: int = int(payload.get("item_sn", -1))
+	var iid: int = int(payload.get("item_id", 0))
+	if sn >= 0:
+		var it: UserItem = ctx.item_inventory.find_by_sn(sn)
+		if it != null:
+			iid = it.item_id
+	if iid <= 0:
+		return
+	if ctx.set_emote_slot(slot_idx, iid):
+		_selected_emote_slot = slot_idx
+		_preview_emote_item(iid, CosmeticRegistry.get_emote_preset_text(iid), true)
+		ctx.emit_ui_sound("Bt_c_Success")
+		_refresh_all()
+		item_equipped_changed.emit(sn, true)
+	elif slot_idx == 7:
+		ctx.emit_ui_sound("Bt_c_Cancle")
+
+
+func _on_inv_slot_unequip_dropped(payload: Dictionary) -> void:
+	if ctx == null or ctx.item_inventory == null:
+		return
+	var sn: int = int(payload.get("item_sn", -1))
+	var it: UserItem = ctx.item_inventory.find_by_sn(sn)
+	if it != null and it.equipped:
+		if ctx.item_inventory.unequip_by_sn(sn):
+			ctx.sync_privileges_from_inventory()
+			ctx.emit_ui_sound("Bt_c_Cancle")
+			item_equipped_changed.emit(sn, false)
+			_refresh_all()
+
+
+func _on_chara_slot_clicked(slot_idx: int) -> void:
+	_ensure_sim_windows()
+	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_chara_slot_entries(ctx)
+	if slot_idx < 0 or slot_idx >= entries.size():
+		return
+	var bound: UserItem = entries[slot_idx].get("bound_item", null) as UserItem
+	if bound != null:
+		selected_item = bound
+		_refresh_item_pane()
+
+
+func _unequip_chara_slot_idx(slot_idx: int) -> void:
+	if ctx == null or ctx.item_inventory == null:
+		return
+	_ensure_sim_windows()
+	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_chara_slot_entries(ctx)
+	if slot_idx < 0 or slot_idx >= entries.size():
+		return
+	var bound: UserItem = entries[slot_idx].get("bound_item", null) as UserItem
+	if bound == null:
+		return
+	if ctx.item_inventory.unequip_by_sn(bound.item_sn):
+		ctx.sync_privileges_from_inventory()
+		ctx.emit_ui_sound("Bt_c_Cancle")
+		item_equipped_changed.emit(bound.item_sn, false)
+		_refresh_all()
+
+
+func _on_deco_slot_clicked(slot_idx: int) -> void:
+	_ensure_sim_windows()
+	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_deco_slot_entries(ctx)
+	if slot_idx < 0 or slot_idx >= entries.size():
+		return
+	var bound: UserItem = entries[slot_idx].get("bound_item", null) as UserItem
+	if bound != null:
+		selected_item = bound
+		_refresh_item_pane()
+
+
+func _unequip_deco_slot_idx(slot_idx: int) -> void:
+	if ctx == null or ctx.item_inventory == null:
+		return
+	_ensure_sim_windows()
+	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_deco_slot_entries(ctx)
+	if slot_idx < 0 or slot_idx >= entries.size():
+		return
+	var bound: UserItem = entries[slot_idx].get("bound_item", null) as UserItem
+	if bound == null:
+		return
+	if ctx.item_inventory.unequip_by_sn(bound.item_sn):
+		ctx.sync_privileges_from_inventory()
+		ctx.emit_ui_sound("Bt_c_Cancle")
+		item_equipped_changed.emit(bound.item_sn, false)
+		_refresh_all()
+
+
+func _on_emote_slot_clicked(slot_idx: int, open_modal: bool = true) -> void:
+	_selected_emote_slot = clampi(slot_idx, 0, 7)
+	var is_coupled: bool = ctx != null and ctx.couple_mgr != null and ctx.couple_mgr.is_coupled()
+	if _selected_emote_slot == 7 and not is_coupled:
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_Cancle")
+		_refresh_emote_slots_ui()
+		return
+	_preview_emote_slot(_selected_emote_slot)
+	_refresh_emote_slots_ui()
+	if open_modal:
+		open_emote_popup_for_slot(_selected_emote_slot)
+
+
+func _preview_emote_slot(slot_idx: int) -> void:
+	if ctx == null:
+		return
+	var sd: Dictionary = ctx.get_emote_slot(slot_idx)
+	var eid: int = int(sd.get("item_id", 0))
+	var etxt: String = str(sd.get("text", ""))
+	if eid > 0:
+		_preview_emote_item(eid, etxt, true)
+
+
+func _preview_emote_item(item_id: int, custom_text: String = "", emit_chat_signal: bool = true) -> void:
+	var st_name: String = CosmeticRegistry.get_emote_custom_state_name(item_id)
+	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+	if not spec.is_empty():
+		var cid: int = ctx.selected_character_id if ctx != null else 0
+		spec["resolved_template"] = CosmeticRegistry.resolve_template_for_char(spec, cid)
+	var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player1"
+	var lvl: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	var base_ld: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
+	if not spec.is_empty():
+		base_ld["emote"] = spec
+	if _avatar_view != null:
+		_avatar_view.custom_state_name = st_name
+		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id if ctx != null else 0, base_ld, pname, "myinfo", -1, lvl)
+	var chat_txt: String = custom_text.strip_edges()
+	if chat_txt.is_empty():
+		chat_txt = CosmeticRegistry.get_emote_preset_text(item_id)
+	if emit_chat_signal:
+		var ename: String = ctx.resolve_item_name_by_id(item_id, "", UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE) if ctx != null else ("Emote #%d" % item_id)
+		var msg_out: String = ("%s (%s)" % [chat_txt, ename]) if not chat_txt.is_empty() else ename
+		emotion_triggered.emit(msg_out)
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_Pop")
+
+
+func open_emote_popup_for_slot(slot_idx: int) -> void:
+	_ensure_sim_windows()
+	_emote_popup_editing_slot = clampi(slot_idx, 0, 7)
+	_emote_popup_items = sim_dialog.my_page_wnd.get_popup_emote_items(ctx)
+	_emote_popup_page = 0
+	var cur_d: Dictionary = ctx.get_emote_slot(_emote_popup_editing_slot) if ctx != null else {"item_id": 0, "text": ""}
+	_emote_popup_chosen_id = int(cur_d.get("item_id", 0))
+	if _emote_popup_macro_edit != null:
+		_emote_popup_macro_edit.text = str(cur_d.get("text", ""))
+	if _emote_popup_tip_lbl != null:
+		_emote_popup_tip_lbl.text = ""
+	if _emote_popup_slot_lbl != null:
+		_emote_popup_slot_lbl.text = "Phím %d" % (_emote_popup_editing_slot + 1)
+	_refresh_emote_popup_modal()
+	if _emote_popup_panel != null:
+		_emote_popup_panel.visible = true
+
+
+func _refresh_emote_popup_modal() -> void:
+	var total_pages: int = maxi(1, int((_emote_popup_items.size() + 8) / 9))
+	_emote_popup_page = clampi(_emote_popup_page, 0, total_pages - 1)
+	var start_i: int = _emote_popup_page * 9
+	for i: int in range(mini(9, _emote_popup_slots.size())):
+		var slot: CACtrlSlotLayout = _emote_popup_slots[i]
+		slot.icon_renderer = icon_renderer
+		var list_idx: int = start_i + i
+		if list_idx < _emote_popup_items.size():
+			var it: UserItem = _emote_popup_items[list_idx]
+			var icon_p: String = ctx.resolve_item_icon_path_by_id(it.item_id, UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE) if ctx != null else ""
+			var ename: String = ctx.resolve_item_name_by_id(it.item_id, it.item_name, UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE) if ctx != null else it.item_name
+			slot.set_slot_item(it.item_id, 1, icon_p)
+			slot.selected = (it.item_id == _emote_popup_chosen_id)
+			slot.tooltip_text = "%s\nCâu mẫu: \"%s\"" % [ename, CosmeticRegistry.get_emote_preset_text(it.item_id)]
+		else:
+			slot.clear_slot()
+			slot.selected = false
+			slot.tooltip_text = ""
+	if _emote_popup_page_lbl != null:
+		_emote_popup_page_lbl.text = "%d / %d" % [_emote_popup_page + 1, total_pages]
+	if _emote_popup_btn_prev != null:
+		_emote_popup_btn_prev.enable_btn(_emote_popup_page > 0)
+	if _emote_popup_btn_next != null:
+		_emote_popup_btn_next.enable_btn(_emote_popup_page + 1 < total_pages)
+	if _emote_popup_bg_draw != null:
+		_emote_popup_bg_draw.queue_redraw()
+
+
+func _on_emote_popup_tile_clicked(tile_idx: int) -> void:
+	var list_idx: int = _emote_popup_page * 9 + tile_idx
+	if list_idx < 0 or list_idx >= _emote_popup_items.size():
+		return
+	var chosen: UserItem = _emote_popup_items[list_idx]
+	_emote_popup_chosen_id = chosen.item_id
+	if _emote_popup_macro_edit != null and _emote_popup_macro_edit.text.strip_edges().is_empty():
+		_emote_popup_macro_edit.text = CosmeticRegistry.get_emote_preset_text(_emote_popup_chosen_id)
+	_preview_emote_item(_emote_popup_chosen_id, _emote_popup_macro_edit.text if _emote_popup_macro_edit != null else "", false)
+	_refresh_emote_popup_modal()
 
 
 func _save_intro() -> void:
@@ -969,52 +1731,115 @@ func _save_intro() -> void:
 			ctx.emit_ui_sound("Bt_c_Success")
 
 
+func _draw_tabbar_3slice(spr: CAImageResource) -> void:
+	# sub_955B8F (ca_part2.c:228066-228080): left cap @ 226, stretch (230,73,342,35), right cap @ 572
+	if spr == null or not spr.is_valid():
+		return
+	var t_left: Texture2D = spr.get_frame_texture(0)
+	if t_left != null:
+		_mypage_bg_draw.draw_texture(t_left, Vector2(226.0, 73.0))
+	if spr.get_frame_count() >= 3:
+		var t_mid: Texture2D = spr.get_frame_texture(1)
+		if t_mid != null:
+			_mypage_bg_draw.draw_texture_rect(t_mid, Rect2(230.0, 73.0, 342.0, 35.0), false)
+		var t_right: Texture2D = spr.get_frame_texture(2)
+		if t_right != null:
+			_mypage_bg_draw.draw_texture(t_right, Vector2(572.0, 73.0))
+
+
+func _draw_bar_sub_tap(btn: CACtrlButton) -> void:
+	# sub_81430D (ca_part1.c:862357-862396): 3-slice MP_BarSubTap behind active 8008/8009 button
+	if btn == null or not btn.is_selected or _spr_bar_sub_tap == null or not _spr_bar_sub_tap.is_valid():
+		return
+	var p: Vector2 = btn.orig_pos
+	var sz: Vector2 = btn.fixed_hitbox_size
+	var t_l: Texture2D = _spr_bar_sub_tap.get_frame_texture(0)
+	if t_l != null:
+		_mypage_bg_draw.draw_texture(t_l, p)
+	if _spr_bar_sub_tap.get_frame_count() >= 3:
+		var t_m: Texture2D = _spr_bar_sub_tap.get_frame_texture(1)
+		if t_m != null:
+			_mypage_bg_draw.draw_texture_rect(t_m, Rect2(p.x + 2.0, p.y, maxf(0.0, sz.x - 4.0), sz.y), false)
+		var t_r: Texture2D = _spr_bar_sub_tap.get_frame_texture(2)
+		if t_r != null:
+			_mypage_bg_draw.draw_texture(t_r, Vector2(p.x + sz.x - 2.0, p.y))
+
+
 func _draw_mypage_overlays() -> void:
 	# Sub-tab bar backdrops (sub_955B8F, ca_part2.c:228066-228080)
-	if active_main_tab == 0 and _spr_tabbar_info != null and _spr_tabbar_info.is_valid():
-		var t0: Texture2D = _spr_tabbar_info.get_frame_texture(0)
-		if t0 != null:
-			_mypage_bg_draw.draw_texture(t0, Vector2(226.0, 73.0))
-	elif active_main_tab == 1 and _spr_tabbar_item != null and _spr_tabbar_item.is_valid():
-		var t1: Texture2D = _spr_tabbar_item.get_frame_texture(0)
-		if t1 != null:
-			_mypage_bg_draw.draw_texture(t1, Vector2(226.0, 73.0))
+	if active_main_tab == 0:
+		_draw_tabbar_3slice(_spr_tabbar_info)
+	elif active_main_tab == 1:
+		_draw_tabbar_3slice(_spr_tabbar_item)
 
-	# Sub-tab back sprites (sub_81430D, sub_80EDE2, sub_83FC49, sub_8268BB, sub_8116E1, ...)
+	# Sub-tab back sprites (sub_81430D, sub_80EDE2, sub_83FC49, sub_8268BB, sub_4F63F9, sub_512022, sub_8112ED, sub_8116E1, sub_80BFAF, sub_810955, sub_82786A)
 	if active_main_tab == 0:
 		match active_sub_tab:
 			3:
-				_draw_spr(_spr_sub_back_profile, Vector2(238.0, 114.0))
-				_draw_spr(_spr_sub_back_record, Vector2(237.0, 259.0))
+				_draw_spr(_spr_sub_back_profile, Vector2(239.0, 114.0))
+				var rec_spr: CAImageResource = _spr_sub_back_record_win if profile_record_mode == ID_BTN_TAB_WINNING else _spr_sub_back_record
+				if rec_spr == null or not rec_spr.is_valid():
+					rec_spr = _spr_sub_back_record
+				_draw_spr(rec_spr, Vector2(237.0, 259.0))
+				_draw_bar_sub_tap(_profile_btn_ladder)
+				_draw_bar_sub_tap(_profile_btn_winning)
 			4:
-				_draw_spr(_spr_sub_back_couple, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_couple, Vector2(239.0, 114.0))
 			5:
-				_draw_spr(_spr_sub_back_guild, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_guild, Vector2(239.0, 114.0))
 			6:
-				_draw_spr(_spr_sub_back_ladder, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_ladder, Vector2(239.0, 114.0))
 			7:
-				_draw_spr(_spr_sub_back_win, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_win, Vector2(239.0, 114.0))
 			8:
-				_draw_spr(_spr_sub_back_title, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_title, Vector2(239.0, 114.0))
 	elif active_main_tab == 1:
 		match active_sub_tab:
 			9:
-				_draw_spr(_spr_sub_back_present, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_present, Vector2(239.0, 114.0))
 			10:
-				_draw_spr(_spr_sub_back_item, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_item, Vector2(239.0, 114.0))
 			11:
-				_draw_spr(_spr_sub_back_chara, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_chara, Vector2(239.0, 114.0))
 			12:
-				_draw_spr(_spr_sub_back_emote, Vector2(238.0, 114.0))
+				_draw_spr(_spr_sub_back_emote, Vector2(239.0, 114.0))
 			13:
-				_draw_spr(_spr_sub_back_slot, Vector2(238.0, 114.0))
-		_draw_spr(_spr_item_back, INV_GRID_ORIGIN - Vector2(6.0, 6.0))
+				_draw_spr(_spr_sub_back_slot, Vector2(239.0, 114.0))
+		# ca_part1.c:858504, 859981, 860287: MP_ItemBag drawn at (239, 361)
+		_draw_spr(_spr_item_back, Vector2(239.0, 361.0))
 
 	# Left EXP bar (sub_955DBD, ca_part2.c:228137-228174)
 	if not char_selector_open and _spr_exp_bar != null and _spr_exp_bar.is_valid():
 		var bg_t: Texture2D = _spr_exp_bar.get_frame_texture(16)
 		if bg_t != null:
 			_mypage_bg_draw.draw_texture(bg_t, Vector2(138.0, 415.0))
+		var permille: int = 0
+		if ctx != null and ctx.profile_mgr != null:
+			var req: int = maxi(1, ctx.profile_mgr.get_required_exp_for_next_level())
+			permille = clampi(int(ctx.profile_mgr.exp * 999 / req), 0, 999)
+		var bar_w: int = int(60 * permille / 999)
+		if bar_w > 0 and _spr_exp_bar.get_frame_count() >= 18:
+			var fill_t: Texture2D = _spr_exp_bar.get_frame_texture(17)
+			if fill_t != null:
+				_mypage_bg_draw.draw_texture_rect(fill_t, Rect2(139.0, 414.0, float(bar_w), 17.0), false)
+		var pct_whole: int = int(permille / 10)
+		var pct_dec: int = permille % 10
+		var dot_t: Texture2D = _spr_exp_bar.get_frame_texture(11) if _spr_exp_bar.get_frame_count() > 11 else null
+		var pct_t: Texture2D = _spr_exp_bar.get_frame_texture(10) if _spr_exp_bar.get_frame_count() > 10 else null
+		if dot_t != null and pct_t != null and _spr_exp_bar.get_frame_count() >= 10:
+			var d1: int = int(pct_whole / 10) % 10
+			var d2: int = pct_whole % 10
+			var t1: Texture2D = _spr_exp_bar.get_frame_texture(d1)
+			var t2: Texture2D = _spr_exp_bar.get_frame_texture(d2)
+			var td: Texture2D = _spr_exp_bar.get_frame_texture(pct_dec)
+			if t1 != null and pct_whole >= 10:
+				_mypage_bg_draw.draw_texture(t1, Vector2(148.0, 418.0))
+			if t2 != null:
+				_mypage_bg_draw.draw_texture(t2, Vector2(157.0, 418.0))
+			_mypage_bg_draw.draw_texture(dot_t, Vector2(166.0, 418.0))
+			if td != null:
+				_mypage_bg_draw.draw_texture(td, Vector2(172.0, 418.0))
+			_mypage_bg_draw.draw_texture(pct_t, Vector2(181.0, 418.0))
 
 
 func _draw_char_selector_bg() -> void:
@@ -1022,6 +1847,30 @@ func _draw_char_selector_bg() -> void:
 	_draw_spr_on(_char_sel_layer, _spr_char_sel_bg, Vector2(21.0, 73.0))
 	_draw_spr_on(_char_sel_layer, _spr_char_memo_bg, Vector2(28.0, 414.0))
 	_draw_spr_on(_char_sel_layer, _spr_char_sel_zero, Vector2(120.0, 343.0))
+
+
+func _draw_emote_popup_overlays() -> void:
+	# ca_part1.c:859266-859272: Etc/PageNum at (164, 384), slash frame 10 at (190, 384), total at (206, 384)
+	if _spr_emote_popup_pagenum == null or not _spr_emote_popup_pagenum.is_valid():
+		return
+	var total_pages: int = maxi(1, int((_emote_popup_items.size() + 8) / 9))
+	var cur_page: int = clampi(_emote_popup_page + 1, 1, total_pages)
+	_draw_pagenum_digits(_emote_popup_bg_draw, _spr_emote_popup_pagenum, cur_page, Vector2(164.0, 384.0), 13.0)
+	var slash_t: Texture2D = _spr_emote_popup_pagenum.get_frame_texture(10)
+	if slash_t != null:
+		_emote_popup_bg_draw.draw_texture(slash_t, Vector2(190.0, 384.0))
+	_draw_pagenum_digits(_emote_popup_bg_draw, _spr_emote_popup_pagenum, total_pages, Vector2(206.0, 384.0), 13.0)
+
+
+func _draw_pagenum_digits(target: Control, spr: CAImageResource, num: int, pos: Vector2, step_x: float) -> void:
+	var tens: int = clampi(int(num / 10) % 10, 0, 9)
+	var ones: int = clampi(num % 10, 0, 9)
+	var t_tens: Texture2D = spr.get_frame_texture(tens)
+	var t_ones: Texture2D = spr.get_frame_texture(ones)
+	if num >= 10 and t_tens != null:
+		target.draw_texture(t_tens, pos)
+	if t_ones != null:
+		target.draw_texture(t_ones, Vector2(pos.x + step_x, pos.y))
 
 
 func _draw_spr(spr: CAImageResource, pos: Vector2) -> void:
@@ -1051,6 +1900,9 @@ func _on_command(cid: int) -> void:
 		_refresh_all()
 		return
 	if cid >= ID_BTN_ITEM_CAT_BASE and cid <= ID_BTN_ITEM_CAT_BASE + 3:
+		_ensure_sim_windows()
+		sim_dialog.my_page_wnd.selected_item_category = cid - ID_BTN_ITEM_CAT_BASE
+		sim_dialog.my_page_wnd.item_page_index = 0
 		_refresh_item_pane()
 		return
 	match cid:
@@ -1068,18 +1920,86 @@ func _on_command(cid: int) -> void:
 			sim_dialog.my_page_wnd.my_info_wnd.on_ctrl_event(ID_BTN_TAB_WINNING)
 			profile_record_mode = sim_dialog.my_page_wnd.my_info_wnd.record_mode
 			_refresh_profile_pane()
+		ID_BTN_MON_RANK:
+			_select_sub_tab(6)
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Pop")
+		ID_BTN_BATTLE_RANK:
+			_select_sub_tab(7)
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Pop")
+		ID_BTN_GUILD_ACTION:
+			_select_sub_tab(14 if _has_guild() else 5)
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Pop")
+		ID_BTN_NEXON_ID:
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Pop")
 		ID_BTN_CHANGE_PWD:
-			# C++ opens CUserPasswordDlg (not yet wired here).
+			# C++ opens CUserPasswordDlg (not yet wired in this client).
 			if ctx != null:
 				ctx.emit_ui_sound("Bt_c_Pop")
 		ID_BTN_BUY_INVEN:
+			if ctx != null and ctx.item_inventory != null:
+				var exp_res: Dictionary = ctx.item_inventory.expand_bag_slots(1000, 8, 120)
+				if bool(exp_res.get("ok", false)):
+					if ctx.lucci_display != null:
+						ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
+					ctx.emit_ui_sound("Bt_c_Success")
+					_refresh_all()
+					item_equipped_changed.emit(-1, true)
+				else:
+					ctx.emit_ui_sound("Bt_c_Cancle")
+		ID_BTN_SEARCH_INVEN:
 			if ctx != null:
 				ctx.emit_ui_sound("Bt_c_Pop")
-		ID_BTN_SEARCH_INVEN:
-			_refresh_item_pane()
+		CMD_EMOTE_POPUP_PREV:
+			_emote_popup_page = maxi(0, _emote_popup_page - 1)
+			_refresh_emote_popup_modal()
+		CMD_EMOTE_POPUP_NEXT:
+			_emote_popup_page += 1
+			_refresh_emote_popup_modal()
+		CMD_EMOTE_POPUP_NONE:
+			_emote_popup_chosen_id = 0
+			if _emote_popup_macro_edit != null:
+				_emote_popup_macro_edit.text = ""
+			_refresh_emote_popup_modal()
+		CMD_EMOTE_POPUP_OK:
+			if ctx != null:
+				var macro_txt: String = _emote_popup_macro_edit.text if _emote_popup_macro_edit != null else ""
+				if ctx.set_emote_slot(_emote_popup_editing_slot, _emote_popup_chosen_id, macro_txt):
+					ctx.emit_ui_sound("Bt_c_Success")
+					if _emote_popup_chosen_id > 0:
+						_preview_emote_item(_emote_popup_chosen_id, macro_txt, true)
+					item_equipped_changed.emit(-1, true)
+				else:
+					ctx.emit_ui_sound("Bt_c_Cancle")
+			if _emote_popup_panel != null:
+				_emote_popup_panel.visible = false
+			_refresh_all()
+		ID_EMOTE_POPUP_CANCEL:
+			if _emote_popup_panel != null:
+				_emote_popup_panel.visible = false
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Cancle")
+		ID_PET_UPGRADE:
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Pop")
 		ID_PET_FEED:
 			_ensure_sim_windows()
 			if sim_dialog.pet_wnd.feed_pet():
+				_refresh_pet_pane()
+				if ctx != null:
+					ctx.emit_ui_sound("Bt_c_Success")
+		ID_PET_UNSEAL:
+			_ensure_sim_windows()
+			if sim_dialog.pet_wnd.unseal_pet():
+				_refresh_pet_pane()
+				if ctx != null:
+					ctx.emit_ui_sound("Bt_c_Success")
+		ID_PET_LIMITLESS:
+			_ensure_sim_windows()
+			if sim_dialog.pet_wnd.set_limitless():
 				_refresh_pet_pane()
 				if ctx != null:
 					ctx.emit_ui_sound("Bt_c_Success")

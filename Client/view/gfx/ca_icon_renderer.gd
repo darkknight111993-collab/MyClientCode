@@ -50,8 +50,18 @@ func get_icon_resource(icon_id: int, fallback_rel_path: String = "") -> CAImageR
 		return _icon_cache[cache_key] as CAImageResource
 	if rel.is_empty() or img_lib == null:
 		return null
-	var clean_rel: String = rel.replace("res://Assets/", "").replace("\\", "/").strip_edges()
+	var clean_rel: String = rel.replace("\\", "/").strip_edges()
+	if clean_rel.begins_with("res://Assets/"):
+		clean_rel = clean_rel.substr(13)
+	elif clean_rel.begins_with("Client/Assets/"):
+		clean_rel = clean_rel.substr(14)
+	elif clean_rel.begins_with("Assets/"):
+		clean_rel = clean_rel.substr(7)
 	var res: CAImageResource = img_lib.load_sprite(clean_rel)
+	if res == null or not res.is_valid():
+		var cands: Array[String] = CosmeticRegistry.expand_sprite_candidates(clean_rel)
+		if cands.size() > 1 or (cands.size() == 1 and cands[0] != clean_rel):
+			res = img_lib.load_sprite_candidates(cands)
 	if res == null or not res.is_valid():
 		res = img_lib.load_static_bitmap(clean_rel)
 	if res != null and res.is_valid():

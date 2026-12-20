@@ -82,10 +82,25 @@
         {"item_id": 6001, "item_name": "Khung Hoàng Kim VIP", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
         {"item_id": 6102, "item_name": "Cờ Chiến Thần", "category": 4, "quantity": 1, "equip_slot": 9, "remaining_days": -1, "equipped": true, "locked": false},
         {"item_id": 6201, "item_name": "Hình Nền Bầu Trời Xanh", "category": 4, "quantity": 1, "equip_slot": 5, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6202, "item_name": "Hình Nền Lâu Đài Phép Thuật", "category": 4, "quantity": 1, "equip_slot": 5, "remaining_days": -1, "equipped": false, "locked": false},
         {"item_id": 6301, "item_name": "Trang Trí Tên Sao Xanh", "category": 4, "quantity": 1, "equip_slot": 12, "remaining_days": -1, "equipped": true, "locked": false},
+        {"item_id": 6401, "item_name": "Biểu Cảm: Cười Vui Vẻ", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 6402, "item_name": "Biểu Cảm: Khóc Nức Nở", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 6403, "item_name": "Biểu Cảm: Tức Giận", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
+        {"item_id": 6404, "item_name": "Biểu Cảm: Trái Tim Yêu", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
         {"item_id": 7001, "item_name": "Bóng Nước Sao Vàng", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": false, "locked": false},
         {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 25, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false},
         {"item_id": 1002, "item_name": "Shield Pack", "category": 0, "quantity": 15, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+      ],
+      "emote_slots": [
+        {"item_id": 6401, "text": "Haha! Vui quá!"},
+        {"item_id": 6402, "text": "Hu hu... Cứu với!"},
+        {"item_id": 6403, "text": "Grrr! Coi chừng đó!"},
+        {"item_id": 6404, "text": "Yêu thương quá đi~"},
+        {"item_id": 0, "text": ""},
+        {"item_id": 0, "text": ""},
+        {"item_id": 0, "text": ""},
+        {"item_id": 0, "text": ""}
       ],
       "starter_belt": [
         {"item_code": 117, "count": 5},

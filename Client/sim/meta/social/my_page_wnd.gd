@@ -59,6 +59,13 @@ var last_guild_sub_tab: int = SUBTAB_GUILD_INFO
 var has_guild: bool = false
 var char_selector_open: bool = false
 var selected_character_id: int = 0
+var selected_item_category: int = 0
+var ladder_show_enabled: bool = true
+var item_search_query: String = ""
+var item_page_index: int = 0
+const ITEMS_PER_PAGE: int = 40
+var left_opt_1: bool = false
+var left_opt_2: bool = false
 
 
 # @orig_method: 0x0095B832 CMyPageWnd::CMyPageWnd
@@ -92,6 +99,7 @@ func sync_from_context(ctx: AppContext) -> void:
 		return
 	has_guild = not ctx.active_guild_name.is_empty()
 	selected_character_id = ctx.selected_character_id
+	ladder_show_enabled = ctx.ladder_show_enabled
 	if avatar_ctx != null and avatar_ctx.preview_data != null:
 		avatar_ctx.preview_data.char_id = selected_character_id
 	my_info_wnd.sync_from_context(ctx)
@@ -154,27 +162,174 @@ func toggle_char_selector() -> bool:
 	return char_selector_open
 
 
+func set_ladder_show(ctx: AppContext, enabled: bool) -> void:
+	ladder_show_enabled = enabled
+	if ctx != null:
+		ctx.ladder_show_enabled = enabled
+
+
+# @c_ref: sub_95681B:L228586-L228612
 func get_visible_items_for_active_subtab(ctx: AppContext) -> Array[UserItem]:
 	var out: Array[UserItem] = []
 	if ctx == null or ctx.item_inventory == null:
 		return out
+	selected_character_id = ctx.selected_character_id
 	inven_wnd.inventory = ctx.item_inventory
 	item_wnd.sync_from_inventory(ctx.item_inventory)
 	item_wnd.active_tab = active_sub_tab
-	if active_sub_tab == SUBTAB_CHARA:
-		inven_wnd.select_bag(ItemBagMapper.BAG_AVATAR)
-		for iv: InvenItemView in inven_wnd.item_views:
-			if iv.bound_item != null:
-				out.append(iv.bound_item)
-	elif active_sub_tab == SUBTAB_EMOTE:
-		inven_wnd.select_bag(ItemBagMapper.BAG_AVATAR)
-		for iv: InvenItemView in inven_wnd.item_views:
-			if iv.bound_item != null and iv.bound_item.equip_slot == CosmeticRegistry.SLOT_EMOTE:
-				out.append(iv.bound_item)
-	else:
-		for bag_id: int in inven_strategy.allowed_bags:
-			inven_wnd.select_bag(bag_id)
-			for iv: InvenItemView in inven_wnd.item_views:
-				if iv.bound_item != null:
-					out.append(iv.bound_item)
+	var seen_sn: Dictionary = {}
+	match active_sub_tab:
+		SUBTAB_PRESENT:
+			for it: UserItem in ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_MISC):
+				if it != null and not seen_sn.has(it.item_sn):
+					seen_sn[it.item_sn] = true
+					out.append(it)
+		SUBTAB_ITEM:
+			# C++ sub_8116E1 categories: 0=All, 1=Gear/Avatar/Pet, 2=Deco, 3=Consumables
+			for bag_id: int in [ItemBagMapper.BAG_AVATAR, ItemBagMapper.BAG_EQUIP, ItemBagMapper.BAG_CONSUME, ItemBagMapper.BAG_PET]:
+				inven_wnd.select_bag(bag_id)
+				for iv: InvenItemView in inven_wnd.item_views:
+					var it: UserItem = iv.bound_item
+					if it == null or seen_sn.has(it.item_sn):
+						continue
+					var matches_cat: bool = true
+					match selected_item_category:
+						1:
+							matches_cat = (it.category == UserItem.CATEGORY_AVATAR or it.category == UserItem.CATEGORY_EQUIP or it.category == UserItem.CATEGORY_PET)
+						2:
+							matches_cat = (it.category == UserItem.CATEGORY_DECO)
+						3:
+							matches_cat = (it.category == UserItem.CATEGORY_CONSUME)
+						_:
+							matches_cat = true
+					if matches_cat:
+						seen_sn[it.item_sn] = true
+						out.append(it)
+		SUBTAB_CHARA:
+			# Wearable cosmetics compatible with selected_character_id (CMyPageCharaWnd)
+			for it: UserItem in ctx.item_inventory.items:
+				if it == null or seen_sn.has(it.item_sn):
+					continue
+				if not CosmeticRegistry.is_chara_subtab_slot(it.equip_slot):
+					continue
+				var compat: Dictionary = CosmeticRegistry.can_char_equip_item(it.item_id, selected_character_id)
+				if not bool(compat.get("ok", true)):
+					continue
+				seen_sn[it.item_sn] = true
+				out.append(it)
+		SUBTAB_EMOTE:
+			# Owned Emote items (SLOT_EMOTE)
+			for it: UserItem in ctx.item_inventory.items:
+				if it == null or seen_sn.has(it.item_sn):
+					continue
+				if it.equip_slot == CosmeticRegistry.SLOT_EMOTE or it.item_id in CosmeticRegistry.EMOTE_DEFAULT_IDS:
+					seen_sn[it.item_sn] = true
+					out.append(it)
+		SUBTAB_SLOT:
+			# Slot decorators / frame / flag / ID deco (CSlotDecoWnd)
+			for it: UserItem in ctx.item_inventory.items:
+				if it == null or seen_sn.has(it.item_sn):
+					continue
+				if CosmeticRegistry.is_slot_deco_subtab_slot(it.equip_slot):
+					seen_sn[it.item_sn] = true
+					out.append(it)
+		_:
+			for bag_id: int in inven_strategy.allowed_bags:
+				inven_wnd.select_bag(bag_id)
+				for iv: InvenItemView in inven_wnd.item_views:
+					if iv.bound_item != null and not seen_sn.has(iv.bound_item.item_sn):
+						seen_sn[iv.bound_item.item_sn] = true
+						out.append(iv.bound_item)
+
+	var q: String = item_search_query.strip_edges().to_lower()
+	if not q.is_empty():
+		var filtered: Array[UserItem] = []
+		for it_f: UserItem in out:
+			var disp: String = ctx.resolve_item_display_name(it_f).to_lower()
+			if q in disp or q in it_f.item_name.to_lower() or q in str(it_f.item_id):
+				filtered.append(it_f)
+		return filtered
 	return out
+
+
+func get_paged_visible_items(ctx: AppContext) -> Dictionary:
+	var all_items: Array[UserItem] = get_visible_items_for_active_subtab(ctx)
+	var total_count: int = all_items.size()
+	var total_pages: int = maxi(1, int((total_count + ITEMS_PER_PAGE - 1) / ITEMS_PER_PAGE))
+	item_page_index = clampi(item_page_index, 0, total_pages - 1)
+	var start_idx: int = item_page_index * ITEMS_PER_PAGE
+	var end_idx: int = mini(start_idx + ITEMS_PER_PAGE, total_count)
+	var page_items: Array[UserItem] = []
+	for i: int in range(start_idx, end_idx):
+		page_items.append(all_items[i])
+	return {
+		"all_items": all_items,
+		"page_items": page_items,
+		"page_index": item_page_index,
+		"total_pages": total_pages,
+		"total_count": total_count,
+	}
+
+
+func get_popup_emote_items(ctx: AppContext) -> Array[UserItem]:
+	var out: Array[UserItem] = []
+	var seen_id: Dictionary = {}
+	if ctx != null and ctx.item_inventory != null:
+		for it: UserItem in ctx.item_inventory.items:
+			if it == null or it.is_expired():
+				continue
+			if it.equip_slot == CosmeticRegistry.SLOT_EMOTE or it.item_id in CosmeticRegistry.EMOTE_DEFAULT_IDS:
+				if not seen_id.has(it.item_id):
+					seen_id[it.item_id] = true
+					out.append(it)
+	if out.is_empty():
+		var base_ids: Array[int] = CosmeticRegistry.get_default_emote_ids()
+		var base_limit: int = mini(6, base_ids.size())
+		for i: int in range(base_limit):
+			var eid: int = base_ids[i]
+			var ename: String = ctx.resolve_item_name_by_id(eid, "", UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE) if ctx != null else ("Biểu cảm #%d" % (i + 1))
+			out.append(UserItem.new(-100 - i, eid, ename, UserItem.CATEGORY_DECO, 1, CosmeticRegistry.SLOT_EMOTE, -1))
+	return out
+
+
+func get_chara_slot_entries(ctx: AppContext) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	var inv: ItemInventoryNew = ctx.item_inventory if ctx != null else null
+	for def: Dictionary in CosmeticRegistry.CHARA_SLOT_DEFS:
+		var eq_slot: int = int(def["equip_slot"])
+		var bound: UserItem = null
+		if inv != null and inv.equipped_sn_by_slot.has(eq_slot):
+			bound = inv.find_by_sn(int(inv.equipped_sn_by_slot[eq_slot]))
+			if bound != null and bound.is_expired():
+				bound = null
+		entries.append({
+			"slot_idx": int(def["slot_idx"]),
+			"equip_slot": eq_slot,
+			"label": str(def["label"]),
+			"bound_item": bound,
+		})
+	return entries
+
+
+func get_deco_slot_entries(ctx: AppContext) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	var inv: ItemInventoryNew = ctx.item_inventory if ctx != null else null
+	for def: Dictionary in CosmeticRegistry.DECO_SLOT_DEFS:
+		var eq_slot: int = int(def["equip_slot"])
+		var layer_idx: int = int(def.get("layer_idx", -1))
+		var bound: UserItem = null
+		if inv != null:
+			if eq_slot == CosmeticRegistry.SLOT_SLOT_BG and layer_idx >= 0:
+				bound = inv.get_equipped_item_for_slot_deco_layer(layer_idx)
+			elif inv.equipped_sn_by_slot.has(eq_slot):
+				bound = inv.find_by_sn(int(inv.equipped_sn_by_slot[eq_slot]))
+			if bound != null and bound.is_expired():
+				bound = null
+		entries.append({
+			"slot_idx": int(def["slot_idx"]),
+			"equip_slot": eq_slot,
+			"layer_idx": layer_idx,
+			"label": str(def["label"]),
+			"bound_item": bound,
+		})
+	return entries

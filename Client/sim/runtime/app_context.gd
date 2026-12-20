@@ -46,14 +46,20 @@ const SOUND_TABLE_PATH: String = "res://Assets/fx/SoundTable/sound_table.json"
 const TILE_INFO_XML_PATH: String = MapObjToTileInfo.DEFAULT_XML_PATH
 
 var shop_catalog_loaded_from_json: bool = false
+var item_master_loaded_from_json: bool = false
 var sound_table_loaded_from_json: bool = false
 var manifest_catalog_hydrated: bool = false
 var manifest_audio_registered: bool = false
 var manifest_waves_by_name: Dictionary = {}
 var manifest_mp3s_by_name: Dictionary = {}
 var _shop_item_by_item_id: Dictionary = {}
+var _default_shop_item_by_item_id: Dictionary = {}
 var _item_id_by_code: Dictionary = {}
 var _item_id_by_master_id: Dictionary = {}
+var _master_entry_by_id: Dictionary = {}
+var _master_entry_by_code: Dictionary = {}
+var _master_entry_by_sprite: Dictionary = {}
+var _master_entry_by_item_id: Dictionary = {}
 var selected_map_name: String = "Patrit01"
 var selected_game_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
 var selected_character_id: int = GameplayEnums.ECharacterId.CHAR_C00
@@ -90,6 +96,8 @@ var active_friends: Array[String] = []
 var active_starter_belt: Array[Dictionary] = []
 var active_starter_belt_p2: Array[Dictionary] = []
 var active_p2_loadout: Dictionary = {}
+var ladder_show_enabled: bool = true
+var emote_slots: Array[Dictionary] = [] # 8 slots: {"item_id": int, "text": String}
 
 var _pending_sounds: Array[int] = []
 var _pending_sound_paths: Array[String] = []
@@ -148,6 +156,7 @@ func _init() -> void:
 	_register_default_shop_catalog()
 	register_default_sound_table()
 	load_sound_table_file()
+	ensure_emote_slots_size()
 
 
 func _register_default_bomb_decos() -> void:
@@ -215,20 +224,92 @@ func _register_default_shop_catalog() -> void:
 	shop_catalog[18].is_hot = true
 	shop_catalog[21].is_new = true
 	shop_catalog[12].sale_percent = 20
+	_default_shop_item_by_item_id.clear()
+	for si_def: ShopItem in shop_catalog:
+		if si_def != null:
+			_default_shop_item_by_item_id[si_def.item_id] = si_def
+			if not _shop_item_by_item_id.has(si_def.item_id):
+				_shop_item_by_item_id[si_def.item_id] = si_def
+
+
+func ensure_item_master_loaded() -> int:
+	if item_master_loaded_from_json and not _master_entry_by_code.is_empty():
+		return _master_entry_by_id.size()
+	var group_path: String = "res://data/shop_group_item.json"
+	var master_path: String = "res://data/item_master_table.json"
+	if not FileAccess.file_exists(master_path):
+		return _master_entry_by_id.size()
+	var parsed_master: Variant = JSON.parse_string(FileAccess.get_file_as_string(master_path))
+	if not (parsed_master is Dictionary):
+		return _master_entry_by_id.size()
+	if FileAccess.file_exists(group_path):
+		var parsed_groups: Variant = JSON.parse_string(FileAccess.get_file_as_string(group_path))
+		if parsed_groups is Dictionary:
+			load_shop_data_dicts(parsed_groups as Dictionary, parsed_master as Dictionary)
+			return _master_entry_by_id.size()
+	_index_item_master_dict(parsed_master as Dictionary)
+	return _master_entry_by_id.size()
 
 
 func ensure_shop_catalog_loaded() -> int:
-	if shop_catalog_loaded_from_json and not shop_groups.is_empty():
+	if shop_catalog_loaded_from_json and item_master_loaded_from_json and not shop_groups.is_empty():
 		return shop_catalog.size()
 	var group_path: String = "res://data/shop_group_item.json"
 	var master_path: String = "res://data/item_master_table.json"
 	if not FileAccess.file_exists(group_path) or not FileAccess.file_exists(master_path):
+		if FileAccess.file_exists(master_path):
+			ensure_item_master_loaded()
 		return shop_catalog.size()
 	var parsed_groups: Variant = JSON.parse_string(FileAccess.get_file_as_string(group_path))
 	var parsed_master: Variant = JSON.parse_string(FileAccess.get_file_as_string(master_path))
 	if parsed_groups is Dictionary and parsed_master is Dictionary:
 		return load_shop_data_dicts(parsed_groups as Dictionary, parsed_master as Dictionary)
 	return shop_catalog.size()
+
+
+func _index_item_master_dict(master_data: Dictionary) -> int:
+	var raw_items: Variant = master_data.get("items", [])
+	if not (raw_items is Array):
+		return 0
+	var by_id: Dictionary = {}
+	var by_code: Dictionary = {}
+	var by_sprite: Dictionary = {}
+	var count: int = 0
+	for raw_entry in (raw_items as Array):
+		if not (raw_entry is Dictionary):
+			continue
+		var entry: Dictionary = raw_entry as Dictionary
+		var id_low: String = str(entry.get("id", "")).strip_edges().to_lower()
+		var code_low: String = str(entry.get("item_code", "")).strip_edges().to_lower()
+		var spr_low: String = str(entry.get("sprite", "")).strip_edges().to_lower()
+		var in_shop: bool = (entry.get("in_shop_catalog", false) == true)
+		if not id_low.is_empty():
+			by_id[id_low] = entry
+		if not code_low.is_empty():
+			if not by_code.has(code_low):
+				by_code[code_low] = entry
+			else:
+				var prev_c: Dictionary = by_code[code_low] as Dictionary
+				if in_shop and prev_c.get("in_shop_catalog", false) != true:
+					by_code[code_low] = entry
+		if not spr_low.is_empty():
+			if not by_sprite.has(spr_low):
+				by_sprite[spr_low] = entry
+			else:
+				var prev_s: Dictionary = by_sprite[spr_low] as Dictionary
+				var exact_code: bool = (code_low == spr_low)
+				var prev_exact: bool = (str(prev_s.get("item_code", "")).strip_edges().to_lower() == spr_low)
+				if exact_code and not prev_exact:
+					by_sprite[spr_low] = entry
+				elif exact_code == prev_exact and in_shop and prev_s.get("in_shop_catalog", false) != true:
+					by_sprite[spr_low] = entry
+		count += 1
+	if count > 0:
+		_master_entry_by_id = by_id
+		_master_entry_by_code = by_code
+		_master_entry_by_sprite = by_sprite
+		item_master_loaded_from_json = true
+	return count
 
 
 func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> int:
@@ -239,6 +320,8 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 			if raw_t is Dictionary:
 				shop_groups.append((raw_t as Dictionary).duplicate(true))
 
+	_index_item_master_dict(master_data)
+
 	var raw_items: Variant = master_data.get("items", [])
 	if not (raw_items is Array):
 		return shop_catalog.size()
@@ -247,6 +330,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 	var by_iid: Dictionary = {}
 	var by_code: Dictionary = {}
 	var by_mid: Dictionary = {}
+	var master_by_iid: Dictionary = {}
 	var next_shop_id: int = 1001
 	var next_item_id: int = 10000
 
@@ -315,6 +399,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 			)
 
 		by_iid[resolved_id] = si
+		master_by_iid[resolved_id] = entry
 		if not item_code_str.is_empty():
 			by_code[item_code_str.to_lower()] = resolved_id
 		if not si.master_id.is_empty():
@@ -326,6 +411,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		_shop_item_by_item_id = by_iid
 		_item_id_by_code = by_code
 		_item_id_by_master_id = by_mid
+		_master_entry_by_item_id = master_by_iid
 		shop_catalog_loaded_from_json = true
 	sync_privileges_from_inventory()
 	return shop_catalog.size()
@@ -549,11 +635,231 @@ static func _matches_shop_tab(
 			return si.tab_key == main_tab_key and (source_subs.is_empty() or source_subs.has(si.sub_tab_key))
 
 
+func _legacy_item_code_candidates(item_id: int, category: int = -1, equip_slot: int = UserItem.SLOT_NONE, char_id_override: int = -1) -> Array[String]:
+	var out: Array[String] = []
+	if item_id == 1001:
+		out.append("Item/Niddle")
+		out.append("Item/ItemNiddle")
+		return out
+	if item_id == 1002:
+		out.append("Item/Shield")
+		out.append("Item/ItemShield")
+		return out
+	if item_id == 4001:
+		out.append("Item/ItemPet001")
+		return out
+	if item_id == 4002:
+		out.append("Item/ItemPet002")
+		return out
+	if item_id >= 6401 and item_id <= 6408:
+		var cid_em: int = char_id_override if char_id_override >= 0 else selected_character_id
+		var ccode_em: String = CharacterCatalog.get_char_code(cid_em)
+		var em_idx: int = clampi(item_id - 6401, 0, 7)
+		out.append("Icon/Emotion_%s%03dIcon" % [ccode_em, em_idx + 1])
+		out.append("Character/%s_Emot%02d" % [ccode_em, em_idx])
+		out.append("emote/Character/%s_Emot%02d" % [ccode_em, em_idx])
+		return out
+	# Guard 5001..5003 collision between Gachapon consumables (CATEGORY_CONSUME, SLOT_NONE)
+	# and CosmeticRegistry CharDeco items (CATEGORY_DECO, SLOT_EFFECT/SLOT_ACCESSORY).
+	if item_id >= 5001 and item_id <= 5003 and category == UserItem.CATEGORY_CONSUME and equip_slot < 0:
+		return out
+	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+	if not spec.is_empty():
+		var cid: int = char_id_override if char_id_override >= 0 else selected_character_id
+		var resolved_tpl: String = CosmeticRegistry.resolve_template_for_char(spec, cid)
+		if not resolved_tpl.is_empty():
+			out.append(resolved_tpl)
+		var raw_tpl: String = str(spec.get("template", ""))
+		if "{GROUP}" in raw_tpl:
+			for grp: String in [CosmeticRegistry.GROUP_A02, CosmeticRegistry.GROUP_A06, CosmeticRegistry.GROUP_A10]:
+				var cand_grp: String = raw_tpl.replace("{GROUP}", grp)
+				if not out.has(cand_grp):
+					out.append(cand_grp)
+	return out
+
+
+func _find_master_by_code_or_sprite(code_or_sprite: String) -> Dictionary:
+	var key: String = code_or_sprite.replace("\\", "/").strip_edges().to_lower()
+	if key.is_empty():
+		return {}
+	if _master_entry_by_code.has(key):
+		return _master_entry_by_code[key] as Dictionary
+	if _master_entry_by_sprite.has(key):
+		return _master_entry_by_sprite[key] as Dictionary
+	if _master_entry_by_id.has(key):
+		return _master_entry_by_id[key] as Dictionary
+	return {}
+
+
+func get_master_item_entry(item_id: int, category: int = -1, equip_slot: int = UserItem.SLOT_NONE, hint_name: String = "") -> Dictionary:
+	if not item_master_loaded_from_json:
+		ensure_item_master_loaded()
+	if _master_entry_by_item_id.has(item_id):
+		return _master_entry_by_item_id[item_id] as Dictionary
+	var si: ShopItem = _shop_item_by_item_id.get(item_id, null) as ShopItem
+	if si != null:
+		if not si.master_id.is_empty():
+			var hit_mid: Dictionary = _find_master_by_code_or_sprite(si.master_id)
+			if not hit_mid.is_empty():
+				return hit_mid
+		if not si.item_code.is_empty():
+			var hit_code: Dictionary = _find_master_by_code_or_sprite(si.item_code)
+			if not hit_code.is_empty():
+				return hit_code
+		if not si.sprite_path.is_empty():
+			var hit_spr: Dictionary = _find_master_by_code_or_sprite(si.sprite_path)
+			if not hit_spr.is_empty():
+				return hit_spr
+	for cand_code: String in _legacy_item_code_candidates(item_id, category, equip_slot):
+		var hit_leg: Dictionary = _find_master_by_code_or_sprite(cand_code)
+		if not hit_leg.is_empty():
+			return hit_leg
+	if not hint_name.is_empty():
+		var hit_hint: Dictionary = _find_master_by_code_or_sprite(hint_name)
+		if not hit_hint.is_empty():
+			return hit_hint
+	if item_id > 0 and item_id < 1000 and (category == UserItem.CATEGORY_CONSUME or (category < 0 and equip_slot < 0)):
+		var pickup_tpl: String = ActiveItemMan.get_item_pickup_template(item_id)
+		if not pickup_tpl.is_empty():
+			var hit_pickup: Dictionary = _find_master_by_code_or_sprite(pickup_tpl)
+			if not hit_pickup.is_empty():
+				return hit_pickup
+	return {}
+
+
+func get_master_item_for_user_item(ui: UserItem) -> Dictionary:
+	if ui == null:
+		return {}
+	return get_master_item_entry(ui.item_id, ui.category, ui.equip_slot, ui.item_name)
+
+
+func resolve_item_name_by_id(item_id: int, fallback_name: String = "", category: int = -1, equip_slot: int = UserItem.SLOT_NONE) -> String:
+	var master: Dictionary = get_master_item_entry(item_id, category, equip_slot, fallback_name)
+	if not master.is_empty():
+		var vn: String = str(master.get("name_vn", "")).strip_edges()
+		if not vn.is_empty():
+			return vn
+	var si: ShopItem = get_shop_item_for_inventory_id(item_id)
+	if si != null and not si.item_name.is_empty():
+		if not (item_id >= 5001 and item_id <= 5003 and category == UserItem.CATEGORY_CONSUME and equip_slot < 0):
+			return si.item_name
+	if not fallback_name.is_empty():
+		return fallback_name
+	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+	if not spec.is_empty():
+		var spec_vn: String = str(spec.get("name_vn", "")).strip_edges()
+		if not spec_vn.is_empty():
+			return spec_vn
+	return "Vật phẩm #%d" % item_id
+
+
+func resolve_item_display_name(ui: UserItem) -> String:
+	if ui == null:
+		return ""
+	return resolve_item_name_by_id(ui.item_id, ui.item_name, ui.category, ui.equip_slot)
+
+
+func resolve_item_icon_path_by_id(item_id: int, category: int = -1, equip_slot: int = UserItem.SLOT_NONE, hint_name: String = "") -> String:
+	var master: Dictionary = get_master_item_entry(item_id, category, equip_slot, hint_name)
+	if not master.is_empty():
+		var ip: String = str(master.get("icon_png_path", "")).strip_edges()
+		if not ip.is_empty():
+			return ip
+		var ic: String = str(master.get("icon", "")).strip_edges()
+		if not ic.is_empty():
+			return ic
+		var sp: String = str(master.get("sprite", "")).strip_edges()
+		if not sp.is_empty():
+			return sp
+	var si: ShopItem = get_shop_item_for_inventory_id(item_id)
+	if si != null:
+		if not si.icon_png_path.is_empty():
+			return si.icon_png_path
+		if not si.sprite_path.is_empty():
+			return si.sprite_path
+	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+	if not spec.is_empty():
+		return CosmeticRegistry.resolve_template_for_char(spec, selected_character_id)
+	return ""
+
+
+func resolve_item_icon_path(ui: UserItem) -> String:
+	if ui == null:
+		return ""
+	return resolve_item_icon_path_by_id(ui.item_id, ui.category, ui.equip_slot, ui.item_name)
+
+
+func resolve_item_description_text(ui: UserItem) -> String:
+	if ui == null:
+		return ""
+	var master: Dictionary = get_master_item_for_user_item(ui)
+	if not master.is_empty():
+		for k: String in ["desc_vn", "description_vn", "description", "desc", "tooltip"]:
+			var d: String = str(master.get(k, "")).strip_edges()
+			if not d.is_empty():
+				return d
+	var slot_lbl: String = CosmeticRegistry.get_slot_vn_label(ui.equip_slot) if ui.equip_slot >= 0 else "Tiêu hao"
+	var spec: Dictionary = CosmeticRegistry.get_spec(ui.item_id)
+	if not spec.is_empty():
+		var bg: String = str(spec.get("body_group", ""))
+		if bg == CosmeticRegistry.GROUP_A02 or bg == CosmeticRegistry.GROUP_A06 or bg == CosmeticRegistry.GROUP_A10:
+			return "Trang bị %s (%s)." % [slot_lbl, CosmeticRegistry.get_group_vn_label(bg)]
+		var p_txt: String = str(spec.get("preset_text", ""))
+		if not p_txt.is_empty():
+			return "Biểu cảm nhân vật • Câu nhanh: \"%s\"" % p_txt
+	return "Loại: %s" % slot_lbl
+
+
+func ensure_emote_slots_size() -> void:
+	while emote_slots.size() < 8:
+		emote_slots.append({"item_id": 0, "text": ""})
+	if emote_slots.size() > 8:
+		emote_slots.resize(8)
+
+
+func get_emote_slot(slot_idx: int) -> Dictionary:
+	ensure_emote_slots_size()
+	if slot_idx < 0 or slot_idx >= 8:
+		return {"item_id": 0, "text": ""}
+	return emote_slots[slot_idx]
+
+
+func set_emote_slot(slot_idx: int, item_id: int, preset_text: String = "") -> bool:
+	ensure_emote_slots_size()
+	if slot_idx < 0 or slot_idx >= 8:
+		return false
+	if slot_idx == 7 and (couple_mgr == null or not couple_mgr.is_coupled()):
+		return false
+	if item_id <= 0:
+		emote_slots[slot_idx] = {"item_id": 0, "text": ""}
+		return true
+	var txt: String = preset_text.strip_edges()
+	if txt.is_empty():
+		txt = CosmeticRegistry.get_emote_preset_text(item_id)
+	emote_slots[slot_idx] = {"item_id": item_id, "text": txt}
+	return true
+
+
 func get_shop_item_for_inventory_id(item_id: int) -> ShopItem:
-	return _shop_item_by_item_id.get(item_id, null) as ShopItem
+	var direct: ShopItem = _shop_item_by_item_id.get(item_id, null) as ShopItem
+	if direct != null:
+		return direct
+	for cand_code: String in _legacy_item_code_candidates(item_id):
+		var key_low: String = cand_code.to_lower()
+		if _item_id_by_code.has(key_low):
+			var mapped_iid: int = int(_item_id_by_code[key_low])
+			var mapped_si: ShopItem = _shop_item_by_item_id.get(mapped_iid, null) as ShopItem
+			if mapped_si != null:
+				return mapped_si
+	return _default_shop_item_by_item_id.get(item_id, null) as ShopItem
 
 
 func get_item_code_for_inventory_id(item_id: int) -> String:
+	var master: Dictionary = get_master_item_entry(item_id)
+	if not master.is_empty():
+		var mc: String = str(master.get("item_code", "")).strip_edges()
+		if not mc.is_empty():
+			return mc
 	var si: ShopItem = get_shop_item_for_inventory_id(item_id)
 	return si.item_code if si != null else ""
 
@@ -565,6 +871,10 @@ func has_inventory_item_prefix(code_or_master_prefix: String) -> bool:
 	for it: UserItem in item_inventory.items:
 		if it == null or it.is_expired() or it.quantity <= 0:
 			continue
+		var master: Dictionary = get_master_item_for_user_item(it)
+		if not master.is_empty():
+			if str(master.get("item_code", "")).to_lower().begins_with(low_pref) or str(master.get("sprite", "")).to_lower().begins_with(low_pref) or str(master.get("id", "")).to_lower().begins_with(low_pref):
+				return true
 		var si: ShopItem = get_shop_item_for_inventory_id(it.item_id)
 		if si != null:
 			if si.item_code.to_lower().begins_with(low_pref) or si.sprite_path.to_lower().begins_with(low_pref) or si.master_id.to_lower().begins_with(low_pref):
@@ -757,6 +1067,9 @@ func get_active_cosmetic_loadout(char_id_override: int = -1) -> Dictionary:
 		out = CosmeticRegistry.build_bomber_loadout(item_inventory, cid)
 	if has_privilege("Item/AdvMotionBlur"):
 		out["adv_motion_blur"] = true
+	out["ladder_show"] = ladder_show_enabled
+	ensure_emote_slots_size()
+	out["emote_slots"] = emote_slots.duplicate(true)
 	return out
 
 

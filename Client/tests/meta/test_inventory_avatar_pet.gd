@@ -307,6 +307,104 @@ func _test_privileges_and_shop_consumables_in_match(failures: Array[String]) -> 
 	_check(ctx.item_inventory.lucci_balance == lucci_before + 360 and gained_exp == 300, "Privileged match completion should credit multiplied Lucci and EXP (level=%d exp=%d gained=%d)" % [ctx.profile_mgr.level, ctx.profile_mgr.exp, gained_exp], failures)
 
 
+func _test_item_master_table_name_and_icon_resolution(failures: Array[String]) -> void:
+	var ctx := AppContext.new()
+	var master_count: int = ctx.ensure_item_master_loaded()
+	_check(master_count == 2115, "AppContext.ensure_item_master_loaded should index all 2115 item_master_table entries (got %d)" % master_count, failures)
+	_check(ctx.shop_catalog.size() == 1715, "shop_catalog size must remain 1715 when indexing full master table (got %d)" % ctx.shop_catalog.size(), failures)
+
+	var niddle_vn: String = ctx.resolve_item_name_by_id(1001, "Needle Pack", UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE)
+	_check(niddle_vn == "Kim Tự Cứu", "Legacy ID 1001 (in_shop_catalog=false) should resolve to 'Kim Tự Cứu' (got '%s')" % niddle_vn, failures)
+
+	var pet_vn: String = ctx.resolve_item_name_by_id(4001, "Rescue Puppy Pet", UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET)
+	_check(pet_vn == "Thú Cưng #01", "Legacy Pet ID 4001 (in_shop_catalog=false) should resolve to 'Thú Cưng #01' (got '%s')" % pet_vn, failures)
+
+	var shield_vn: String = ctx.resolve_item_name_by_id(1002, "Shield Pack", UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE)
+	_check(shield_vn == "Khiên Nước", "Legacy ID 1002 should resolve to 'Khiên Nước' (got '%s')" % shield_vn, failures)
+
+	var hat_vn: String = ctx.resolve_item_name_by_id(2001, "Old Hat", UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_HEAD)
+	_check(hat_vn == "Mũ Tai Mèo Trắng", "Legacy Cosmetic ID 2001 should resolve to 'Mũ Tai Mèo Trắng' (got '%s')" % hat_vn, failures)
+
+	var consume_5001: String = ctx.resolve_item_name_by_id(5001, "Phi Tiêu Lửa", UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE)
+	_check(consume_5001 == "Phi Tiêu Lửa", "Consume ID 5001 with SLOT_NONE must not collide with CharDeco 5001 (got '%s')" % consume_5001, failures)
+
+	var pet_icon: String = ctx.resolve_item_icon_path_by_id(4001, UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET)
+	_check(pet_icon.ends_with("fx/Item/ItemPet001/frames/frame_0000.png"), "Legacy Pet ID 4001 should resolve icon_png_path from item_master_table (got '%s')" % pet_icon, failures)
+
+	var store := MockAccountStore.new()
+	store.apply_account_to_context(ctx, {
+		"id": "vn_test",
+		"nickname": "VNTest",
+		"inventory": [
+			{"item_id": 4001, "item_name": "Rescue Puppy Pet", "category": UserItem.CATEGORY_PET, "equip_slot": CosmeticRegistry.SLOT_PET, "quantity": 1, "equipped": true},
+			{"item_id": 1001, "item_name": "Needle Pack", "category": UserItem.CATEGORY_CONSUME, "equip_slot": UserItem.SLOT_NONE, "quantity": 3},
+		],
+	}, false)
+	_check(ctx.item_inventory.items.size() == 2 and ctx.item_inventory.items[0].item_name == "Thú Cưng #01" and ctx.item_inventory.items[1].item_name == "Kim Tự Cứu", "MockAccountStore should resolve Vietnamese item names on account load", failures)
+
+	var mp_dlg := MyPageDialog.new()
+	mp_dlg.sync_from_context(ctx)
+	_check(mp_dlg.active_pet_name == "Thú Cưng #01", "MyPageDialog should show Vietnamese pet name from item_master_table (got '%s')" % mp_dlg.active_pet_name, failures)
+
+
+func _test_mypage_equip_deco_and_emote(failures: Array[String]) -> void:
+	var ctx := AppContext.new()
+	ctx.selected_character_id = 0 # Dao (A02)
+	ctx.couple_mgr.partner_name = ""
+	var inv: ItemInventoryNew = ctx.item_inventory
+	inv.items.clear()
+	inv.lucci_balance = 2000
+
+	var s01: UserItem = inv.add_user_item(6201, "Slot01", UserItem.CATEGORY_DECO, 1, CosmeticRegistry.SLOT_SLOT_BG)
+	var s04: UserItem = inv.add_user_item(6202, "Slot04", UserItem.CATEGORY_DECO, 1, CosmeticRegistry.SLOT_SLOT_BG)
+	var hat_a02: UserItem = inv.add_user_item(2001, "Mũ Thuyền Trưởng", UserItem.CATEGORY_AVATAR, 1, CosmeticRegistry.SLOT_HEAD)
+	var hat_a06: UserItem = inv.add_user_item(2003, "Mũ Tốc Độ", UserItem.CATEGORY_AVATAR, 1, CosmeticRegistry.SLOT_HEAD)
+	var needle: UserItem = inv.add_user_item(1001, "Kim Tự Cứu", UserItem.CATEGORY_CONSUME, 3, UserItem.SLOT_NONE)
+	var em1: UserItem = inv.add_user_item(6401, "Cười", UserItem.CATEGORY_DECO, 1, CosmeticRegistry.SLOT_EMOTE)
+
+	# Multi-layer Slot01 + Slot04 equip & selective unequip
+	_check(inv.equip_by_sn(s01.item_sn) and inv.equip_by_sn(s04.item_sn), "Slot01 and Slot04 should both equip", failures)
+	_check(s01.equipped and s04.equipped and inv.get_equipped_slot_deco_items().size() == 2, "equipped_slot_deco_sn_by_layer should hold both Slot01 and Slot04", failures)
+	_check(inv.unequip_by_sn(s04.item_sn) and s01.equipped and not s04.equipped, "unequip_by_sn on Slot04 must preserve Slot01", failures)
+
+	# Lock toggle & Bag expand
+	var lk: Dictionary = inv.toggle_lock_by_sn(hat_a02.item_sn)
+	_check(bool(lk.get("ok", false)) and hat_a02.locked, "toggle_lock_by_sn should lock item", failures)
+	var ex_ok: Dictionary = inv.expand_bag_slots(1000, 8, 120)
+	_check(bool(ex_ok.get("ok", false)) and inv.max_bag_slots == 48 and inv.lucci_balance == 1000, "expand_bag_slots should add 8 slots for 1000 Lucci", failures)
+
+	# MyPageDialog direct subtab routing & MyPageWnd filtering
+	var mp := MyPageDialog.new()
+	mp.sync_from_context(ctx)
+	mp.open_tab(MyPageWnd.SUBTAB_CHARA)
+	_check(mp.my_page_wnd.active_sub_tab == MyPageWnd.SUBTAB_CHARA and mp.my_page_wnd.active_main_tab == MyPageWnd.TAB_MY_ITEM, "MyPageDialog.open_tab(SUBTAB_CHARA) must not clamp to 0..2", failures)
+	var chara_items: Array[UserItem] = mp.my_page_wnd.get_visible_items_for_active_subtab(ctx)
+	_check(chara_items.has(hat_a02) and not chara_items.has(hat_a06) and not chara_items.has(s01) and not chara_items.has(needle), "SUBTAB_CHARA should only list char-compatible wearable items", failures)
+
+	mp.open_tab(MyPageWnd.SUBTAB_ITEM)
+	mp.my_page_wnd.selected_item_category = 3
+	var cat3_items: Array[UserItem] = mp.my_page_wnd.get_visible_items_for_active_subtab(ctx)
+	_check(cat3_items.size() == 1 and cat3_items[0] == needle, "SUBTAB_ITEM cat 3 should show only consumables", failures)
+	mp.my_page_wnd.selected_item_category = 0
+	mp.my_page_wnd.item_search_query = "6202"
+	var q_items: Array[UserItem] = mp.my_page_wnd.get_visible_items_for_active_subtab(ctx)
+	_check(q_items.size() == 1 and q_items[0] == s04, "MyPageWnd search query should match by item_id", failures)
+	mp.my_page_wnd.item_search_query = ""
+
+	mp.open_tab(MyPageWnd.SUBTAB_SLOT)
+	var deco_items: Array[UserItem] = mp.my_page_wnd.get_visible_items_for_active_subtab(ctx)
+	_check(deco_items.has(s01) and deco_items.has(s04) and not deco_items.has(hat_a02), "SUBTAB_SLOT should list only slot/frame/flag/id_deco items", failures)
+
+	mp.open_tab(MyPageWnd.SUBTAB_EMOTE)
+	var em_items: Array[UserItem] = mp.my_page_wnd.get_visible_items_for_active_subtab(ctx)
+	_check(em_items.size() == 1 and em_items[0] == em1, "SUBTAB_EMOTE should list emote items", failures)
+
+	# Emote slot assignment & slot 7 couple-gate
+	_check(not ctx.set_emote_slot(7, 6401), "Emote slot 7 must reject assignment when uncoupled", failures)
+	_check(ctx.set_emote_slot(0, 6401) and int(ctx.get_emote_slot(0).get("item_id", 0)) == 6401 and not str(ctx.get_emote_slot(0).get("text", "")).is_empty(), "Emote slot 0 assignment should fill preset text", failures)
+	_check(CosmeticRegistry.get_emote_custom_state_name(6401) == "Emot00", "Emote custom state name should resolve to Emot00", failures)
+
+
 func run() -> Array[String]:
 	var failures: Array[String] = []
 	_test_inventory_shop_gacha_magicbox(failures)
@@ -314,4 +412,6 @@ func run() -> Array[String]:
 	_test_pet_ai_effects_and_runtime(failures)
 	_test_shop_master_catalog_loading(failures)
 	_test_privileges_and_shop_consumables_in_match(failures)
+	_test_item_master_table_name_and_icon_resolution(failures)
+	_test_mypage_equip_deco_and_emote(failures)
 	return failures

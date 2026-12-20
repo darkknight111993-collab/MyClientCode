@@ -37,6 +37,7 @@ func compute_dock_layout(viewport_size: Vector2, pet_size: Vector2, mypage_size:
 func sync_from_context(ctx: AppContext) -> void:
 	if ctx == null:
 		return
+	ctx.ensure_item_master_loaded()
 	my_page_wnd.sync_from_context(ctx)
 	pet_wnd.active_pet_id = -1
 	active_pet_name = ""
@@ -45,7 +46,7 @@ func sync_from_context(ctx: AppContext) -> void:
 		for it: UserItem in pet_bag.pet_items:
 			if it.item_sn == pet_bag.equipped_pet_sn or pet_bag.equipped_pet_sn < 0:
 				pet_wnd.active_pet_id = it.item_id
-				active_pet_name = it.item_name
+				active_pet_name = ctx.resolve_item_display_name(it)
 				break
 
 
@@ -53,7 +54,10 @@ func open_tab(tab_idx: int = 0) -> void:
 	is_open = true
 	visible = true
 	my_page_wnd.char_selector_open = false
-	my_page_wnd.change_tab(clampi(tab_idx, 0, 2 if my_page_wnd.has_guild else 1))
+	if tab_idx >= 3 and tab_idx < 18:
+		my_page_wnd.change_tab(tab_idx)
+	else:
+		my_page_wnd.change_tab(clampi(tab_idx, 0, 2 if my_page_wnd.has_guild else 1))
 
 
 func close() -> void:

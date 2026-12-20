@@ -161,10 +161,13 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 		ctx.profile_mgr.preferred_character_id = char_id
 
 	# Currency & Inventory
+	ctx.ensure_item_master_loaded()
 	var cur: Dictionary = acc.get("currency", {}) as Dictionary
 	if ctx.item_inventory != null:
 		ctx.item_inventory.items.clear()
 		ctx.item_inventory.equipped_sn_by_slot.clear()
+		ctx.item_inventory.equipped_slot_deco_sn_by_layer.clear()
+		ctx.item_inventory.max_bag_slots = clampi(int(acc.get("max_bag_slots", 40)), 40, 120)
 		ctx.item_inventory.lucci_balance = maxi(int(cur.get("lucci", 5000)), 0)
 		ctx.item_inventory.cash_balance = maxi(int(cur.get("cash", 0)), 0)
 		var raw_inv: Variant = acc.get("inventory", [])
@@ -173,12 +176,17 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 				if not (raw_it is Dictionary):
 					continue
 				var it_d: Dictionary = raw_it as Dictionary
+				var raw_id: int = int(it_d.get("item_id", 0))
+				var raw_name: String = str(it_d.get("item_name", "Item"))
+				var cat: int = int(it_d.get("category", UserItem.CATEGORY_CONSUME))
+				var eq_slot: int = int(it_d.get("equip_slot", UserItem.SLOT_NONE))
+				var resolved_name: String = ctx.resolve_item_name_by_id(raw_id, raw_name, cat, eq_slot)
 				var created: UserItem = ctx.item_inventory.add_user_item(
-					int(it_d.get("item_id", 0)),
-					str(it_d.get("item_name", "Item")),
-					int(it_d.get("category", UserItem.CATEGORY_CONSUME)),
+					raw_id,
+					resolved_name,
+					cat,
 					int(it_d.get("quantity", 1)),
-					int(it_d.get("equip_slot", UserItem.SLOT_NONE)),
+					eq_slot,
 					int(it_d.get("remaining_days", -1))
 				)
 				if created != null:
@@ -276,6 +284,26 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 			ctx.ladder_man.entries_by_name[nick] = mine
 		ctx.ladder_man.my_ladder_info = mine
 
+	# Emote slots (8 hotkeys) & Ladder show flag
+	ctx.ladder_show_enabled = bool(acc.get("ladder_show", true))
+	ctx.emote_slots.clear()
+	ctx.ensure_emote_slots_size()
+	var raw_em: Variant = acc.get("emote_slots", [])
+	if raw_em is Array:
+		var arr_em: Array = raw_em as Array
+		for ei: int in range(mini(8, arr_em.size())):
+			var raw_slot: Variant = arr_em[ei]
+			if raw_slot is Dictionary:
+				var sd: Dictionary = raw_slot as Dictionary
+				var em_iid: int = int(sd.get("item_id", 0))
+				var em_txt: String = str(sd.get("text", ""))
+				if em_iid > 0:
+					if ei == 7 and (ctx.couple_mgr == null or not ctx.couple_mgr.is_coupled()):
+						continue
+					if em_txt.is_empty():
+						em_txt = CosmeticRegistry.get_emote_preset_text(em_iid)
+					ctx.emote_slots[ei] = {"item_id": em_iid, "text": em_txt}
+
 	return true
 
 
@@ -333,6 +361,11 @@ func sync_context_back_to_account(ctx: AppContext) -> bool:
 			"losses": li.losses,
 			"draws": li.draws,
 		}
+	acc["ladder_show"] = ctx.ladder_show_enabled
+	ctx.ensure_emote_slots_size()
+	acc["emote_slots"] = ctx.emote_slots.duplicate(true)
+	if ctx.item_inventory != null:
+		acc["max_bag_slots"] = ctx.item_inventory.max_bag_slots
 	accounts[idx] = acc
 	return true
 

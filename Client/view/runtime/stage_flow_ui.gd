@@ -2378,6 +2378,15 @@ func _build_feature_modal_hub() -> void:
 		if router != null:
 			refresh_for_stage(router.current_stage)
 	)
+	_profile_party_dlg.emotion_triggered.connect(func(emote_code: String) -> void:
+		var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player"
+		if _fx_overlay != null:
+			_fx_overlay.spawn_banner("%s: %s" % [pname, emote_code])
+		if _lobby_view != null:
+			_lobby_view.append_chat(pname, emote_code, CACtrlMsgView.EMsgKind.MSG_NORMAL)
+		if _prepare_view != null:
+			_prepare_view.append_chat(pname, emote_code, CACtrlMsgView.EMsgKind.MSG_NORMAL)
+	)
 	_profile_party_dlg.auto_match_requested.connect(func(_lbl: String) -> void:
 		_close_hub_dialogs()
 		quick_play_requested.emit()

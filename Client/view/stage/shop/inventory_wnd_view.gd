@@ -118,11 +118,14 @@ func close_dialog() -> void:
 func refresh_inventory() -> void:
 	visible_items.clear()
 	var kw: String = search_text.strip_edges().to_lower()
+	if ctx != null:
+		ctx.ensure_item_master_loaded()
 	if ctx != null and ctx.item_inventory != null:
 		for ui: UserItem in ctx.item_inventory.items:
 			if active_category >= 0 and ui.category != active_category:
 				continue
-			if not kw.is_empty() and not ui.item_name.to_lower().contains(kw):
+			var disp_name: String = ctx.resolve_item_display_name(ui)
+			if not kw.is_empty() and not disp_name.to_lower().contains(kw) and not ui.item_name.to_lower().contains(kw):
 				continue
 			visible_items.append(ui)
 	if _avatar_view != null and ctx != null:
@@ -142,16 +145,13 @@ func _render_grid() -> void:
 		var ui: UserItem = visible_items[i]
 		var slot := CACtrlSlotLayout.new(i, Vector2(64.0, 64.0))
 		slot.icon_renderer = icon_renderer
-		var icon_path: String = ""
-		if ctx != null:
-			var si: ShopItem = ctx.get_shop_item_for_inventory_id(ui.item_id)
-			if si != null:
-				icon_path = si.icon_png_path
+		var icon_path: String = ctx.resolve_item_icon_path(ui) if ctx != null else ""
+		var disp_name: String = ctx.resolve_item_display_name(ui) if ctx != null else ui.item_name
 		slot.set_slot_item(ui.item_id, ui.quantity, icon_path)
 		slot.locked = ui.locked
 		slot.equipped = ui.equipped
 		slot.selected = (selected_item != null and selected_item.item_sn == ui.item_sn)
-		slot.tooltip_text = "%s%s" % [ui.item_name, " [Đang trang bị]" if ui.equipped else ""]
+		slot.tooltip_text = "%s%s" % [disp_name, " [Đang trang bị]" if ui.equipped else ""]
 		slot.slot_clicked.connect(func(_idx: int, _iid: int) -> void:
 			selected_item = ui
 			_render_grid()
@@ -159,6 +159,10 @@ func _render_grid() -> void:
 			item_selected_for_strategy.emit(strategy_mode, ui)
 		)
 		slot.slot_double_clicked.connect(func(_idx: int, _iid: int) -> void:
+			selected_item = ui
+			_toggle_equip_selected()
+		)
+		slot.slot_right_clicked.connect(func(_idx: int, _iid: int) -> void:
 			selected_item = ui
 			_toggle_equip_selected()
 		)
@@ -185,18 +189,25 @@ func _refresh_detail() -> void:
 		_sel_icon_img.keep_aspect = true
 		var icon_cands: Array = []
 		if ctx != null:
-			var si: ShopItem = ctx.get_shop_item_for_inventory_id(selected_item.item_id)
-			if si != null and not si.icon_png_path.is_empty():
-				icon_cands.append(si.icon_png_path)
+			var resolved_icon: String = ctx.resolve_item_icon_path(selected_item)
+			if not resolved_icon.is_empty():
+				if resolved_icon.begins_with("res://Assets/"):
+					resolved_icon = resolved_icon.substr(13)
+				elif resolved_icon.begins_with("Client/Assets/"):
+					resolved_icon = resolved_icon.substr(14)
+				elif resolved_icon.begins_with("Assets/"):
+					resolved_icon = resolved_icon.substr(7)
+				icon_cands.append(resolved_icon)
 		icon_cands.append("RPGMyInfo/RPG_MP_Item")
 		_sel_icon_img.bind_sprite(img_lib, icon_cands, Vector2.ZERO, false, Vector2(40.0, 40.0), false)
 	if _equip_badge_img != null:
 		_equip_badge_img.visible = selected_item.equipped
+	var sel_name: String = ctx.resolve_item_display_name(selected_item) if ctx != null else selected_item.item_name
 	var dur: String = "Vĩnh viễn" if selected_item.is_permanent() else ("%d ngày" % selected_item.remaining_days)
 	var eq_str: String = "ĐANG TRANG BỊ" if selected_item.equipped else "Trong kho"
 	var lk_str: String = "Đã khóa (CUserItemLock)" if selected_item.locked else "Mở"
 	_detail_lbl.text = "%s (x%d)\nTrạng thái: %s  |  Khóa: %s\nThời hạn: %s  |  SN: #%d" % [
-		selected_item.item_name,
+		sel_name,
 		selected_item.quantity,
 		eq_str,
 		lk_str,
@@ -208,9 +219,10 @@ func _refresh_detail() -> void:
 func _toggle_equip_selected() -> void:
 	if selected_item == null or ctx == null or ctx.item_inventory == null:
 		return
+	var sel_name: String = ctx.resolve_item_display_name(selected_item)
 	if selected_item.equipped:
-		ctx.item_inventory.unequip_slot(selected_item.equip_slot)
-		_set_status("Đã tháo trang bị: %s" % selected_item.item_name)
+		ctx.item_inventory.unequip_by_sn(selected_item.item_sn)
+		_set_status("Đã tháo trang bị: %s" % sel_name)
 		item_equipped_changed.emit(selected_item.item_sn, false)
 	else:
 		var res: Dictionary = ctx.item_inventory.equip_by_sn_for_char(selected_item.item_sn, ctx.selected_character_id)
@@ -221,11 +233,11 @@ func _toggle_equip_selected() -> void:
 				ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(selected_item.item_id), ctx.selected_character_id, true)
 			else:
 				ctx.emit_ui_sound("Bt_c_Success")
-			_set_status("Đã trang bị thành công: %s" % selected_item.item_name)
+			_set_status("Đã trang bị thành công: %s" % sel_name)
 			item_equipped_changed.emit(selected_item.item_sn, true)
 		else:
 			ctx.emit_ui_sound("Bt_c_Cancle")
-			_set_status(str(res.get("reason", "Vật phẩm này không thể trang bị trực tiếp.")))
+			_set_status(str(res.get("error", res.get("reason", "Vật phẩm này không thể trang bị trực tiếp."))))
 	refresh_inventory()
 
 
@@ -420,10 +432,12 @@ func _on_command(cid: int) -> void:
 			if selected_item != null and selected_item.equipped:
 				_toggle_equip_selected()
 		CMD_LOCK_TOGGLE:
-			if selected_item != null:
-				selected_item.locked = not selected_item.locked
-				_set_status("Đã %s vật phẩm %s." % ["khóa bảo vệ" if selected_item.locked else "mở khóa", selected_item.item_name])
-				refresh_inventory()
+			if selected_item != null and ctx != null and ctx.item_inventory != null:
+				var lock_res: Dictionary = ctx.item_inventory.toggle_lock_by_sn(selected_item.item_sn)
+				if bool(lock_res.get("ok", false)):
+					var lock_name: String = ctx.resolve_item_display_name(selected_item)
+					_set_status("Đã %s vật phẩm %s." % ["khóa bảo vệ" if selected_item.locked else "mở khóa", lock_name])
+					refresh_inventory()
 		CMD_OPEN_MAGIC:
 			open_magic_box_requested.emit()
 		CMD_OPEN_TRADE:

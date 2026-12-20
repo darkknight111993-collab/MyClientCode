@@ -344,9 +344,86 @@ func run() -> Array[String]:
 	_check(inv_wnd._avatar_view is CAGameSlotView and inv_wnd._avatar_view.show_id_slot and inv_wnd._avatar_view.size == Vector2(98.0, 118.0), "InventoryWndView uses unified CAGameSlotView with CIDSlot", failures)
 	inv_wnd.free()
 
+	shop_ctx.item_inventory.items.clear()
+	shop_ctx.item_inventory.lucci_balance = 5000
+	shop_ctx.item_inventory.max_bag_slots = 40
+	shop_ctx.couple_mgr.partner_name = ""
+	var ui_pet: UserItem = shop_ctx.item_inventory.add_user_item(4001, "Rescue Puppy Pet", UserItem.CATEGORY_PET, 1, CosmeticRegistry.SLOT_PET)
+	shop_ctx.item_inventory.equip_by_sn(ui_pet.item_sn)
+	var ui_hat: UserItem = shop_ctx.item_inventory.add_user_item(2001, "Mũ Thuyền Trưởng (A02)", UserItem.CATEGORY_AVATAR, 1, CosmeticRegistry.SLOT_HEAD)
+	shop_ctx.item_inventory.add_user_item(1001, "Needle Pack", UserItem.CATEGORY_CONSUME, 2, UserItem.SLOT_NONE)
+	var ui_s01: UserItem = shop_ctx.item_inventory.add_user_item(6201, "Hình Nền Bầu Trời Xanh", UserItem.CATEGORY_DECO, 1, CosmeticRegistry.SLOT_SLOT_BG)
+	var ui_s04: UserItem = shop_ctx.item_inventory.add_user_item(6202, "Hình Nền Lâu Đài Phép Thuật", UserItem.CATEGORY_DECO, 1, CosmeticRegistry.SLOT_SLOT_BG)
+	shop_ctx.item_inventory.add_user_item(6401, "Biểu Cảm: Cười Vui Vẻ", UserItem.CATEGORY_DECO, 1, CosmeticRegistry.SLOT_EMOTE)
 	var prof_dlg := ProfilePartySystemDlgView.new()
+	var em_msgs: Array[String] = []
+	prof_dlg.emotion_triggered.connect(func(m: String) -> void: em_msgs.append(m))
 	prof_dlg.bind_context(shop_ctx, mock_lib)
-	_check(prof_dlg._avatar_view is CAGameSlotView and prof_dlg._equip_avatar_view is CAGameSlotView and prof_dlg._avatar_view.size == Vector2(98.0, 118.0) and prof_dlg._equip_avatar_view.size == Vector2(98.0, 118.0), "ProfilePartySystemDlgView uses unified CAGameSlotView on MyInfo & Equip tabs", failures)
+	_check(prof_dlg._avatar_view is CAGameSlotView and prof_dlg._avatar_view.size == Vector2(98.0, 118.0), "ProfilePartySystemDlgView uses single left-column CAGameSlotView", failures)
+	_check(prof_dlg._pet_name_edit.text == "Thú Cưng #01", "ProfilePartySystemDlgView shows Vietnamese pet name from item_master_table (got '%s')" % prof_dlg._pet_name_edit.text, failures)
+
+	# 1. SUBTAB_ITEM: Vietnamese names + category 3 ('Tiêu hao') filtering for 1001 'Kim Tự Cứu'
+	prof_dlg.open_profile(MyPageWnd.SUBTAB_ITEM)
+	var item_hat_idx: int = prof_dlg.visible_items.find(ui_hat)
+	_check(item_hat_idx == 0 and prof_dlg._inv_slot_nodes[item_hat_idx].tooltip_text.begins_with("Mũ Tai Mèo Trắng"), "ProfilePartySystemDlgView Vật phẩm slot tooltip uses Vietnamese name from item_master_table (got '%s')" % prof_dlg._inv_slot_nodes[maxi(0, item_hat_idx)].tooltip_text, failures)
+	prof_dlg._on_inv_slot_clicked(item_hat_idx)
+	prof_dlg._toggle_lock_selected()
+	_check(ui_hat.locked, "ProfilePartySystemDlgView _toggle_lock_selected locks selected item", failures)
+	prof_dlg._on_command(MyPageWnd.ID_BTN_ITEM_CAT_BASE + 3)
+	_check(prof_dlg.visible_items.size() == 1 and prof_dlg._inv_slot_nodes[0].tooltip_text.begins_with("Kim Tự Cứu"), "ProfilePartySystemDlgView category 3 resolves consumable 1001 to 'Kim Tự Cứu' (got '%s')" % prof_dlg._inv_slot_nodes[0].tooltip_text, failures)
+	prof_dlg._on_command(MyPageWnd.ID_BTN_ITEM_CAT_BASE)
+
+	# 2. Sim-level search & Bag expansion (4503) & single Avatar preview facing rotation
+	prof_dlg.sim_dialog.my_page_wnd.item_search_query = "Mèo"
+	prof_dlg._refresh_item_pane()
+	_check(prof_dlg.visible_items.size() == 1 and prof_dlg.visible_items[0].item_id == 2001, "ProfilePartySystemDlgView search filters items by Vietnamese name", failures)
+	prof_dlg.sim_dialog.my_page_wnd.item_search_query = ""
+	prof_dlg._refresh_item_pane()
+	var old_facing: int = prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing
+	prof_dlg._rotate_avatar_preview()
+	_check(prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing != old_facing and prof_dlg._avatar_view.facing_state == "left", "ProfilePartySystemDlgView right-click avatar preview rotates facing Down -> Left", failures)
+	prof_dlg._on_command(MyPageWnd.ID_BTN_BUY_INVEN)
+	_check(shop_ctx.item_inventory.max_bag_slots == 48 and shop_ctx.item_inventory.lucci_balance == 4000, "ProfilePartySystemDlgView 4503 expands bag from 40 to 48 for 1000 Lucci", failures)
+
+	# 3. SUBTAB_CHARA: 4-col C++ layout + wearable items (2001) + paper-doll equipping
+	prof_dlg.open_profile(MyPageWnd.SUBTAB_CHARA)
+	_check(prof_dlg._chara_slots_root.visible and prof_dlg._chara_slot_nodes.size() == 10 and prof_dlg._chara_slot_lbls[1].position.x - prof_dlg._chara_slot_lbls[0].position.x == 75.0, "ProfilePartySystemDlgView SUBTAB_CHARA renders 10 slots in 4-col C++ spacing", failures)
+	var hat_idx: int = prof_dlg.visible_items.find(ui_hat)
+	_check(hat_idx >= 0, "SUBTAB_CHARA includes compatible hat 2001", failures)
+	if hat_idx >= 0:
+		prof_dlg._on_inv_slot_clicked(hat_idx)
+		prof_dlg._activate_selected_item_by_subtab()
+	_check(ui_hat.equipped and int(shop_ctx.get_active_cosmetic_loadout().get("head", {}).get("item_id", 0)) == 2001, "SUBTAB_CHARA equips 2001 onto avatar loadout", failures)
+
+	# 4. SUBTAB_EMOTE: opens CEmotionPopupDlg (CAUIPanel), sets hotkey + chat, blocks slot 7 without couple
+	prof_dlg.open_profile(MyPageWnd.SUBTAB_EMOTE)
+	_check(prof_dlg._emote_slots_root.visible and prof_dlg._emote_slot_nodes.size() == 8 and prof_dlg._emote_popup_panel is CAUIPanel, "ProfilePartySystemDlgView SUBTAB_EMOTE renders 8 emote slots and CAUIPanel popup", failures)
+	prof_dlg._on_emote_slot_clicked(7, true)
+	_check(not prof_dlg._emote_popup_panel.visible, "SUBTAB_EMOTE slot 7 refuses modal without active couple", failures)
+	prof_dlg._on_emote_slot_clicked(0, true)
+	_check(prof_dlg._emote_popup_panel.visible, "SUBTAB_EMOTE opens CEmotionPopupDlg modal for unlocked slot 0", failures)
+	prof_dlg._on_emote_popup_tile_clicked(0)
+	prof_dlg._on_command(prof_dlg.CMD_EMOTE_POPUP_OK)
+	var slot0_em: Dictionary = shop_ctx.get_emote_slot(0)
+	_check(not prof_dlg._emote_popup_panel.visible and int(slot0_em.get("item_id", 0)) == 6401 and em_msgs.size() >= 1, "SUBTAB_EMOTE saves slot 0 emote and emits emotion_triggered", failures)
+
+	# 5. SUBTAB_SLOT: 5x2 C++ layout + multi-layer Slot01 + Slot04 simultaneous equip/unequip & 4800 ladder_show toggle
+	prof_dlg.open_profile(MyPageWnd.SUBTAB_SLOT)
+	_check(prof_dlg._deco_slots_root.visible and prof_dlg._deco_slot_nodes.size() == 10 and prof_dlg._chk_ladder_show.visible and prof_dlg._deco_slot_lbls[1].position.x - prof_dlg._deco_slot_lbls[0].position.x == 62.0, "ProfilePartySystemDlgView SUBTAB_SLOT shows 5x2 C++ deco slots + 4800 ladder toggle", failures)
+	var idx_s01: int = prof_dlg.visible_items.find(ui_s01)
+	var idx_s04: int = prof_dlg.visible_items.find(ui_s04)
+	_check(idx_s01 >= 0 and idx_s04 >= 0, "SUBTAB_SLOT shows both Slot01 (6201) and Slot04 (6202)", failures)
+	if idx_s01 >= 0:
+		prof_dlg._on_inv_slot_clicked(idx_s01)
+		prof_dlg._activate_selected_item_by_subtab()
+	if idx_s04 >= 0:
+		prof_dlg._on_inv_slot_clicked(idx_s04)
+		prof_dlg._activate_selected_item_by_subtab()
+	_check(ui_s01.equipped and ui_s04.equipped, "SUBTAB_SLOT allows equipping Slot01 and Slot04 simultaneously", failures)
+	prof_dlg._unequip_deco_slot_idx(3)
+	_check(ui_s01.equipped and not ui_s04.equipped, "SUBTAB_SLOT unequipping Slot04 keeps Slot01 equipped", failures)
+	prof_dlg._chk_ladder_show.toggled_state.emit(false)
+	_check(not shop_ctx.ladder_show_enabled, "SUBTAB_SLOT 4800 checkbox updates ctx.ladder_show_enabled", failures)
 	prof_dlg.free()
 
 	shop_view.free()

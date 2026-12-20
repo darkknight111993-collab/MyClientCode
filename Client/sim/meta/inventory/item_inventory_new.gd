@@ -5,6 +5,8 @@ extends RefCounted
 
 var items: Array[UserItem] = []
 var equipped_sn_by_slot: Dictionary = {}
+var equipped_slot_deco_sn_by_layer: Dictionary = {} # slot_deco layer (0..8) -> item_sn
+var max_bag_slots: int = 40
 var bag_mapper: ItemBagMapper = null
 var lucci_balance: int = 5000
 var cash_balance: int = 0
@@ -16,6 +18,8 @@ var _next_sn: int = 1001
 func _init() -> void:
 	items = []
 	equipped_sn_by_slot = {}
+	equipped_slot_deco_sn_by_layer = {}
+	max_bag_slots = 40
 	bag_mapper = ItemBagMapper.new()
 	lucci_balance = 5000
 	cash_balance = 0
@@ -65,8 +69,8 @@ func remove_item_by_sn(sn: int, amount: int = 1) -> bool:
 			if not it.consume(amount):
 				return false
 			if it.quantity <= 0:
-				if it.equipped and equipped_sn_by_slot.get(it.equip_slot, -1) == sn:
-					equipped_sn_by_slot.erase(it.equip_slot)
+				if it.equipped:
+					unequip_by_sn(sn)
 				items.remove_at(i)
 			return true
 	return false
@@ -76,6 +80,18 @@ func equip_by_sn(sn: int) -> bool:
 	var target: UserItem = find_by_sn(sn)
 	if target == null or target.equip_slot < 0 or target.is_expired():
 		return false
+	if target.equip_slot == CosmeticRegistry.SLOT_SLOT_BG:
+		var layer_idx: int = CosmeticRegistry.get_slot_deco_layer_index(target.item_id, target.item_name)
+		var prev_layer_sn: int = int(equipped_slot_deco_sn_by_layer.get(layer_idx, -1))
+		if prev_layer_sn >= 0 and prev_layer_sn != sn:
+			var prev_layer_item: UserItem = find_by_sn(prev_layer_sn)
+			if prev_layer_item != null:
+				prev_layer_item.equipped = false
+		target.equipped = true
+		equipped_slot_deco_sn_by_layer[layer_idx] = sn
+		equipped_sn_by_slot[CosmeticRegistry.SLOT_SLOT_BG] = sn
+		return true
+
 	var prev_sn: int = int(equipped_sn_by_slot.get(target.equip_slot, -1))
 	if prev_sn >= 0 and prev_sn != sn:
 		var prev_item: UserItem = find_by_sn(prev_sn)
@@ -102,7 +118,51 @@ func equip_by_sn_for_char(sn: int, char_id: int) -> Dictionary:
 	return {"ok": false, "code": "failed", "error": "Trang bị thất bại."}
 
 
+func unequip_by_sn(sn: int) -> bool:
+	var target: UserItem = find_by_sn(sn)
+	if target == null or not target.equipped:
+		return false
+	if target.equip_slot == CosmeticRegistry.SLOT_SLOT_BG:
+		var erased_any: bool = false
+		for layer_k in equipped_slot_deco_sn_by_layer.keys():
+			if int(equipped_slot_deco_sn_by_layer[layer_k]) == sn:
+				equipped_slot_deco_sn_by_layer.erase(layer_k)
+				erased_any = true
+		target.equipped = false
+		if int(equipped_sn_by_slot.get(CosmeticRegistry.SLOT_SLOT_BG, -1)) == sn or not erased_any:
+			if equipped_slot_deco_sn_by_layer.is_empty():
+				equipped_sn_by_slot.erase(CosmeticRegistry.SLOT_SLOT_BG)
+			else:
+				var fallback_sn: int = -1
+				for rem_sn in equipped_slot_deco_sn_by_layer.values():
+					fallback_sn = int(rem_sn)
+				if fallback_sn >= 0:
+					equipped_sn_by_slot[CosmeticRegistry.SLOT_SLOT_BG] = fallback_sn
+				else:
+					equipped_sn_by_slot.erase(CosmeticRegistry.SLOT_SLOT_BG)
+		return true
+	return unequip_slot(target.equip_slot)
+
+
 func unequip_slot(slot_id: int) -> bool:
+	if slot_id == CosmeticRegistry.SLOT_SLOT_BG:
+		var removed_any: bool = false
+		for layer_k in equipped_slot_deco_sn_by_layer.keys():
+			var lsn: int = int(equipped_slot_deco_sn_by_layer[layer_k])
+			var lit: UserItem = find_by_sn(lsn)
+			if lit != null:
+				lit.equipped = false
+			removed_any = true
+		equipped_slot_deco_sn_by_layer.clear()
+		if equipped_sn_by_slot.has(slot_id):
+			var sn0: int = int(equipped_sn_by_slot[slot_id])
+			var it0: UserItem = find_by_sn(sn0)
+			if it0 != null:
+				it0.equipped = false
+			equipped_sn_by_slot.erase(slot_id)
+			removed_any = true
+		return removed_any
+
 	if not equipped_sn_by_slot.has(slot_id):
 		return false
 	var sn: int = int(equipped_sn_by_slot[slot_id])
@@ -111,6 +171,41 @@ func unequip_slot(slot_id: int) -> bool:
 		it.equipped = false
 	equipped_sn_by_slot.erase(slot_id)
 	return true
+
+
+func get_equipped_item_for_slot_deco_layer(layer_idx: int) -> UserItem:
+	if not equipped_slot_deco_sn_by_layer.has(layer_idx):
+		return null
+	return find_by_sn(int(equipped_slot_deco_sn_by_layer[layer_idx]))
+
+
+func get_equipped_slot_deco_items() -> Array[UserItem]:
+	var out: Array[UserItem] = []
+	var keys: Array = equipped_slot_deco_sn_by_layer.keys()
+	keys.sort()
+	for k in keys:
+		var it: UserItem = find_by_sn(int(equipped_slot_deco_sn_by_layer[k]))
+		if it != null and not it.is_expired():
+			out.append(it)
+	return out
+
+
+func toggle_lock_by_sn(sn: int) -> Dictionary:
+	var target: UserItem = find_by_sn(sn)
+	if target == null:
+		return {"ok": false, "locked": false, "error": "Không tìm thấy vật phẩm."}
+	target.locked = not target.locked
+	return {"ok": true, "locked": target.locked, "item": target, "error": ""}
+
+
+func expand_bag_slots(cost_lucci: int = 1000, add_slots: int = 8, max_cap: int = 120) -> Dictionary:
+	if max_bag_slots >= max_cap:
+		return {"ok": false, "error": "Túi đồ đã đạt giới hạn tối đa (%d ô)." % max_cap, "max_bag_slots": max_bag_slots, "lucci_balance": lucci_balance}
+	if lucci_balance < cost_lucci:
+		return {"ok": false, "error": "Cần %d Lucci để mở rộng thêm %d ô túi." % [cost_lucci, add_slots], "max_bag_slots": max_bag_slots, "lucci_balance": lucci_balance}
+	lucci_balance -= cost_lucci
+	max_bag_slots = mini(max_bag_slots + add_slots, max_cap)
+	return {"ok": true, "error": "", "max_bag_slots": max_bag_slots, "lucci_balance": lucci_balance}
 
 
 func purchase_shop_item(shop_item: ShopItem) -> UserItem:

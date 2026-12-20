@@ -39,6 +39,36 @@ const KIND_MOTION_BLUR: String = "motion_blur"
 const KIND_EMOTE: String = "emote"
 const KIND_SHIP: String = "ship"
 
+const EMOTE_DEFAULT_IDS: Array[int] = [6401, 6402, 6403, 6404, 6405, 6406, 6407, 6408]
+
+# 10 paper-doll slots for CMyPageCharaWnd (MpCharSlot00..09)
+const CHARA_SLOT_DEFS: Array[Dictionary] = [
+	{"slot_idx": 0, "equip_slot": SLOT_HEAD, "label": "Nón/Mũ"},
+	{"slot_idx": 1, "equip_slot": SLOT_FACE, "label": "Kính/Mặt"},
+	{"slot_idx": 2, "equip_slot": SLOT_CLOTH, "label": "Áo/Đồ"},
+	{"slot_idx": 3, "equip_slot": SLOT_ACCESSORY, "label": "Cánh/Đuôi"},
+	{"slot_idx": 4, "equip_slot": SLOT_EFFECT, "label": "Hào quang"},
+	{"slot_idx": 5, "equip_slot": SLOT_BOMB, "label": "Bóng nước"},
+	{"slot_idx": 6, "equip_slot": SLOT_MOTION_BLUR, "label": "Vệt chạy"},
+	{"slot_idx": 7, "equip_slot": SLOT_SHIP, "label": "Xe/Thuyền"},
+	{"slot_idx": 8, "equip_slot": SLOT_PET, "label": "Thú cưng"},
+	{"slot_idx": 9, "equip_slot": SLOT_EMOTE, "label": "Biểu cảm"},
+]
+
+# 10 slot-decoration slots for CSlotDecoWnd (MpDecoSlot0..9)
+const DECO_SLOT_DEFS: Array[Dictionary] = [
+	{"slot_idx": 0, "equip_slot": SLOT_SLOT_BG, "layer_idx": 1, "label": "Nền 01"},
+	{"slot_idx": 1, "equip_slot": SLOT_SLOT_BG, "layer_idx": 2, "label": "Nền 02"},
+	{"slot_idx": 2, "equip_slot": SLOT_SLOT_BG, "layer_idx": 3, "label": "Nền 03"},
+	{"slot_idx": 3, "equip_slot": SLOT_SLOT_BG, "layer_idx": 4, "label": "Bóng/04"},
+	{"slot_idx": 4, "equip_slot": SLOT_SLOT_BG, "layer_idx": 5, "label": "Hiệu ứng 05"},
+	{"slot_idx": 5, "equip_slot": SLOT_SLOT_BG, "layer_idx": 6, "label": "Khung 06"},
+	{"slot_idx": 6, "equip_slot": SLOT_SLOT_BG, "layer_idx": 7, "label": "Góc 07"},
+	{"slot_idx": 7, "equip_slot": SLOT_FRAME, "layer_idx": -1, "label": "Cấp bậc"},
+	{"slot_idx": 8, "equip_slot": SLOT_FLAG, "layer_idx": -1, "label": "Cờ hạng"},
+	{"slot_idx": 9, "equip_slot": SLOT_ID_DECO, "layer_idx": -1, "label": "Khung tên"},
+]
+
 static var _catalog: Dictionary = {}
 static var _manifest_hydrated: bool = false
 static var _manifest_items_cache: Array[Dictionary] = []
@@ -131,6 +161,28 @@ static func _ensure_catalog() -> void:
 		"Pet/Pet001_blink", "pet_puppy", Color(0.95, 0.76, 0.44), Color(1.0, 0.95, 0.85))
 	_reg(4002, "Baby Dragon Pet", UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
 		"Pet/Pet001_blink", "pet_dragon", Color(0.24, 0.76, 0.42), Color(1.0, 0.82, 0.24))
+
+	# --- 8. Emotes (SLOT_EMOTE = 13, emote/Character/*) ---
+	var emote_defs: Array[Array] = [
+		[6401, "Biểu Cảm: Cười Vui Vẻ", "Emot00", "Haha! Vui quá!", Color(1.0, 0.84, 0.20)],
+		[6402, "Biểu Cảm: Khóc Nức Nở", "Emot01", "Hu hu... Cứu với!", Color(0.36, 0.74, 1.0)],
+		[6403, "Biểu Cảm: Tức Giận", "Emot02", "Grrr! Coi chừng đó!", Color(1.0, 0.34, 0.22)],
+		[6404, "Biểu Cảm: Trái Tim Yêu", "Emot03", "Yêu thương quá đi~", Color(1.0, 0.42, 0.68)],
+		[6405, "Biểu Cảm: Ngại Ngùng", "Emot04", "Ngại quá à...", Color(1.0, 0.62, 0.72)],
+		[6406, "Biểu Cảm: Chiến Thắng", "Emot05", "Tuyệt vời! Thắng rồi!", Color(0.98, 0.86, 0.22)],
+		[6407, "Biểu Cảm: Kinh Ngạc", "Emot06", "Ối trời ơi?!", Color(0.64, 0.88, 1.0)],
+		[6408, "Biểu Cảm: Ngủ Gật", "Emot07", "Buồn ngủ quá...", Color(0.58, 0.66, 0.96)],
+	]
+	for edef: Array in emote_defs:
+		var eid: int = int(edef[0])
+		var ename: String = str(edef[1])
+		var ecode: String = str(edef[2])
+		var emsg: String = str(edef[3])
+		var ecol: Color = edef[4] as Color
+		_reg(eid, ename, UserItem.CATEGORY_DECO, SLOT_EMOTE, KIND_EMOTE, GROUP_SHARED,
+			"emote/Character/{CHAR}_%s" % ecode, ecode.to_lower(), ecol, Color(1.0, 0.98, 0.90))
+		(_catalog[eid] as Dictionary)["emote_state"] = ecode
+		(_catalog[eid] as Dictionary)["preset_text"] = emsg
 
 
 static func _reg(
@@ -717,7 +769,68 @@ static func resolve_template_for_char(spec: Dictionary, char_id: int) -> String:
 	var tpl: String = str(spec.get("template", ""))
 	if "{GROUP}" in tpl:
 		tpl = tpl.replace("{GROUP}", get_char_body_group(char_id))
+	if "{CHAR}" in tpl:
+		tpl = tpl.replace("{CHAR}", CharacterCatalog.get_char_code(char_id))
 	return tpl
+
+
+static func get_default_emote_ids() -> Array[int]:
+	return EMOTE_DEFAULT_IDS.duplicate()
+
+
+static func get_emote_preset_text(item_id: int) -> String:
+	var spec: Dictionary = get_spec(item_id)
+	return str(spec.get("preset_text", ""))
+
+
+static func get_emote_custom_state_name(item_id: int) -> String:
+	var spec: Dictionary = get_spec(item_id)
+	if not spec.is_empty():
+		var st: String = str(spec.get("emote_state", ""))
+		if not st.is_empty():
+			return st
+		var tpl: String = str(spec.get("template", "")).get_file().get_basename()
+		var us: int = tpl.find("_")
+		if us >= 0 and us + 1 < tpl.length():
+			return tpl.substr(us + 1)
+		return tpl
+	return ""
+
+
+static func is_chara_subtab_slot(equip_slot: int) -> bool:
+	return equip_slot in [
+		SLOT_HEAD,
+		SLOT_FACE,
+		SLOT_CLOTH,
+		SLOT_ACCESSORY,
+		SLOT_EFFECT,
+		SLOT_BOMB,
+		SLOT_MOTION_BLUR,
+		SLOT_SHIP,
+		SLOT_PET,
+	]
+
+
+static func is_slot_deco_subtab_slot(equip_slot: int) -> bool:
+	return equip_slot in [
+		SLOT_SLOT_BG,
+		SLOT_FRAME,
+		SLOT_ID_DECO,
+		SLOT_FLAG,
+	]
+
+
+static func get_slot_deco_layer_index(item_id: int, hint_name: String = "") -> int:
+	var spec: Dictionary = get_spec(item_id)
+	if not spec.is_empty():
+		var tpl: String = str(spec.get("template", ""))
+		var idx: int = _extract_slot_deco_index(tpl, -1)
+		if idx >= 0:
+			return idx
+	var hint_idx: int = _extract_slot_deco_index(hint_name, -1)
+	if hint_idx >= 0:
+		return hint_idx
+	return 1
 
 
 # Expands logical CharTEObjectTable / CosmeticRegistry templates to real unpacked sprite folder names
@@ -786,6 +899,20 @@ static func expand_sprite_candidates(tpl: String, facing: String = "Down") -> Ar
 				out.append(fb)
 		return out
 
+	if low.begins_with("emote/character/") or low.begins_with("character/"):
+		var rel_em: String = clean.substr(6) if low.begins_with("emote/") else clean
+		out.append(clean)
+		out.append(rel_em)
+		var em_file: String = rel_em.get_file().get_basename()
+		var us_pos: int = em_file.find("_")
+		if us_pos > 0:
+			var cc: String = em_file.substr(0, us_pos)
+			var tail_em: String = em_file.substr(us_pos + 1)
+			out.append("Character/%s-%sLayerStatic" % [cc, tail_em])
+			out.append("Character/%s-%s" % [cc, tail_em])
+			out.append("emote/Character/%s" % em_file)
+		return out
+
 	out.append(clean)
 	return out
 
@@ -840,6 +967,8 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
 				out["adv_motion_blur"] = true
 	for slot_key in inventory.equipped_sn_by_slot.keys():
+		if int(slot_key) == SLOT_SLOT_BG and not inventory.equipped_slot_deco_sn_by_layer.is_empty():
+			continue
 		var it: UserItem = inventory.find_by_sn(int(inventory.equipped_sn_by_slot[slot_key]))
 		if it == null or it.is_expired():
 			continue
@@ -857,6 +986,14 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 				}
 		else:
 			_apply_spec_to_loadout(out, it.item_id, char_id)
+
+	var layer_keys: Array = inventory.equipped_slot_deco_sn_by_layer.keys()
+	layer_keys.sort()
+	for lkey in layer_keys:
+		var lit: UserItem = inventory.find_by_sn(int(inventory.equipped_slot_deco_sn_by_layer[lkey]))
+		if lit == null or lit.is_expired():
+			continue
+		_apply_spec_to_loadout(out, lit.item_id, char_id)
 	return out
 
 

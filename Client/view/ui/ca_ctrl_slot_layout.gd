@@ -8,7 +8,9 @@ extends Control
 
 signal slot_clicked(slot_index: int, item_id: int)
 signal slot_double_clicked(slot_index: int, item_id: int)
+signal slot_right_clicked(slot_index: int, item_id: int)
 signal slot_hovered(slot_index: int, item_id: int, is_entering: bool)
+signal slot_item_dropped(slot_index: int, payload: Dictionary)
 
 var slot_index: int = 0
 var sim_slot: UIItemSlot = null
@@ -23,6 +25,10 @@ var selected: bool = false
 var hovered: bool = false
 var icon_rel_path: String = ""
 var inner_padding: Vector2 = Vector2(4.0, 4.0)
+var drag_enabled: bool = false
+var drag_tag: String = ""
+var drag_payload: Dictionary = {}
+var accept_drop_tags: Array[String] = []
 
 
 func _init(p_slot_index: int = 0, p_size: Vector2 = Vector2(48.0, 48.0)) -> void:
@@ -53,8 +59,7 @@ func sync_from_sim() -> void:
 func set_slot_item(p_item_id: int, p_count: int = 1, p_icon_path: String = "") -> void:
 	item_id = p_item_id
 	stack_count = maxi(0, p_count)
-	if not p_icon_path.is_empty():
-		icon_rel_path = p_icon_path
+	icon_rel_path = p_icon_path
 	if sim_slot != null:
 		sim_slot.set_item(item_id, stack_count)
 	queue_redraw()
@@ -96,12 +101,47 @@ func _on_mouse_exit() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			if mb.double_click:
-				slot_double_clicked.emit(slot_index, item_id)
-			else:
-				slot_clicked.emit(slot_index, item_id)
-			accept_event()
+		if mb.pressed:
+			if mb.button_index == MOUSE_BUTTON_LEFT:
+				if mb.double_click:
+					slot_double_clicked.emit(slot_index, item_id)
+				else:
+					slot_clicked.emit(slot_index, item_id)
+				accept_event()
+			elif mb.button_index == MOUSE_BUTTON_RIGHT:
+				slot_right_clicked.emit(slot_index, item_id)
+				accept_event()
+
+
+func _get_drag_data(_at_position: Vector2) -> Variant:
+	if not drag_enabled or item_id < 0 or stack_count <= 0 or drag_payload.is_empty():
+		return null
+	var payload: Dictionary = drag_payload.duplicate(true)
+	if not drag_tag.is_empty() and not payload.has("tag"):
+		payload["tag"] = drag_tag
+	var prev := Control.new()
+	prev.size = size
+	var prev_slot := CACtrlSlotLayout.new(slot_index, size)
+	prev_slot.icon_renderer = icon_renderer
+	prev_slot.set_slot_item(item_id, stack_count, icon_rel_path)
+	prev_slot.modulate = Color(1.0, 1.0, 1.0, 0.85)
+	prev.add_child(prev_slot)
+	set_drag_preview(prev)
+	return payload
+
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	if accept_drop_tags.is_empty() or not (data is Dictionary):
+		return false
+	var d: Dictionary = data as Dictionary
+	var tag: String = str(d.get("tag", ""))
+	return not tag.is_empty() and accept_drop_tags.has(tag)
+
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	if not _can_drop_data(Vector2.ZERO, data):
+		return
+	slot_item_dropped.emit(slot_index, (data as Dictionary).duplicate(true))
 
 
 func _draw() -> void:

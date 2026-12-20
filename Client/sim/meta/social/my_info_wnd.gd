@@ -33,6 +33,8 @@ var ladder_rating: int = 0
 var ladder_wins: int = 0
 var ladder_losses: int = 0
 var ladder_draws: int = 0
+var mon_rank_text: String = "-"
+var battle_rank_text: String = "-"
 
 
 # @orig_method: 0x00817366 CMyInfoWnd::Create
@@ -65,12 +67,15 @@ func sync_from_context(ctx: AppContext) -> void:
 	if ctx.item_inventory != null:
 		lucci_balance = ctx.item_inventory.lucci_balance
 		cash_balance = ctx.item_inventory.cash_balance
+	mon_rank_text = "-"
+	battle_rank_text = "-"
 	if ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
 		var li: LadderInfo = ctx.ladder_man.my_ladder_info
 		ladder_rating = li.rating
 		ladder_wins = li.wins
 		ladder_losses = li.losses
 		ladder_draws = li.draws
+		battle_rank_text = "%d" % li.rating if li.rating > 0 else "-"
 
 
 func save_intro(text: String, ctx: AppContext = null) -> void:
