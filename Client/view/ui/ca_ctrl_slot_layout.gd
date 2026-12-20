@@ -34,6 +34,7 @@ var is_new: bool = false
 var is_timed: bool = false
 var is_rent: bool = false
 var slot_mode: int = 0 # 0=standard MyPage bag, 5=PetWnd
+var compact_frame_mode: bool = false # True for 40x38 category/emote/deco slots (never draw oversized 61x54 bag frames)
 var frame_sprite: CAImageResource = null # MyInfo/MP_Img
 var new_badge_sprite: CAImageResource = null # MyInfo/MP_IcoNew
 var time_badge_sprite: CAImageResource = null # Shop/S_IconTime
@@ -171,19 +172,26 @@ func _draw() -> void:
 	var inner_pos: Vector2 = inner_padding
 	var inner_sz: Vector2 = Vector2(maxf(8.0, size.x - inner_padding.x * 2.0), maxf(8.0, size.y - inner_padding.y * 2.0))
 
-	# Frame highlight (C++ sub_88C053: MP_Img frame 0=hover, 1..2=selected blink, 3=equipped)
+	# Frame highlight (C++ sub_88C053: MP_Img frame 0=hover, 1..2=selected blink, 3=equipped; sub_828801: frame 15 for compact category slots)
 	if frame_sprite != null and frame_sprite.is_valid():
 		var f_idx: int = -1
-		if selected and slot_mode != 5:
-			f_idx = 1 + (int(Time.get_ticks_msec() / 250) % 2)
-		elif equipped:
-			f_idx = 3 if frame_sprite.get_frame_count() > 3 else 0
-		elif hovered:
-			f_idx = 0
+		if compact_frame_mode:
+			if hovered or selected:
+				f_idx = 15 if frame_sprite.get_frame_count() > 15 else 0
+		else:
+			if selected and slot_mode != 5:
+				f_idx = 1 + (int(Time.get_ticks_msec() / 250) % 2)
+			elif equipped:
+				f_idx = 3 if frame_sprite.get_frame_count() > 3 else 0
+			elif hovered:
+				f_idx = 0
 		if f_idx >= 0 and f_idx < frame_sprite.get_frame_count():
 			var ftex: Texture2D = frame_sprite.get_frame_texture(f_idx)
 			if ftex != null:
-				draw_texture(ftex, frame_sprite.get_frame_offset(f_idx))
+				if compact_frame_mode and (ftex.get_size().x > size.x + 6.0 or ftex.get_size().y > size.y + 6.0):
+					draw_texture_rect(ftex, r, false)
+				else:
+					draw_texture(ftex, frame_sprite.get_frame_offset(f_idx))
 
 	if item_id >= 0 and stack_count > 0:
 		if icon_renderer != null:

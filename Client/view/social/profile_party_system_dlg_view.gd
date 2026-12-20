@@ -15,12 +15,11 @@ signal dialog_closed
 # CMyPageWnd control IDs (ca_part2.c: sub_95AF99, sub_95A8EB, sub_959F13, sub_95863D)
 const ID_BTN_CLOSE: int = 4500            # MyInfo/MP_BtExit @ (54, 490)
 const ID_CHK_LEFT_1: int = 4501           # Etc/BtCheckBox @ (112, 390)
-const ID_CHK_LEFT_2: int = 4502           # Etc/BtCheckBox @ (146, 390)
-const ID_CHK_LEFT_3: int = 4512           # Etc/BtCheckBox @ (180, 390)
+const ID_CHK_LEFT_2: int = 4502           # Etc/BtCheckBox @ (148, 390)
+const ID_CHK_LEFT_3: int = 4512           # Etc/BtCheckBox @ (184, 390)
 const ID_BTN_BUY_INVEN: int = 4503        # MyInfo/MP_BtBuyBag @ (504, 486)
 const ID_BTN_SELECT_CHAR: int = 4504      # MyInfo/MP_BtSelChaDown @ (21, 73) / open (21, 445)
-const ID_BTN_NEXON_ID: int = 4505         # MyInfo/MP_BtNexonID @ (29, 437)
-const ID_EDIT_LEFT_1: int = 4507          # (119, 340, 90, 14)
+const ID_EDIT_LEFT_1: int = 4507          # (119, 340, 90, 12)
 const ID_EDIT_LEFT_2: int = 4508          # (119, 366, 90, 14)
 const ID_BTN_GUILD_ACTION: int = 4509     # MyInfo/MP_TabBar-Guildsearch @ (460, 81)
 const ID_BTN_SEARCH_INVEN: int = 4511     # MyInfo/MP_BtSearchItem @ (242, 43)
@@ -184,11 +183,12 @@ var _spr_pet_lock: CAImageResource = null
 var _spr_pet_heart: CAImageResource = null
 
 # Left column avatar preview & controls
+var _has_mypage_bg: bool = false
+var _has_pet_bg: bool = false
 var _avatar_view: CAGameSlotView = null
 var _avatar_hitbox: AvatarPreviewHitbox = null
 var _mypage_bg_draw: Control = null
 var _title_lbl: CACtrlLabel = null
-var _avatar_banner_lbl: CACtrlLabel = null
 var _lucci_title_lbl: CACtrlLabel = null
 var _lucci_val_lbl: CACtrlLabel = null
 var _main_tab_btns: Array[CACtrlButton] = []
@@ -204,10 +204,10 @@ var _btn_close: CACtrlButton = null
 var _btn_sel_char: CACtrlButton = null
 var _btn_buy_inven: CACtrlButton = null
 var _btn_search_inven: CACtrlButton = null
-var _btn_nexon_id: CACtrlButton = null
 var _btn_guild_act: CACtrlButton = null
 var _search_edit: CACtrlEdit = null
 var _search_bar_visible: bool = false
+var _inv_pager_fg: Control = null
 
 # Character selector overlay (sub_95863D / sub_957855)
 var _char_sel_layer: Control = null
@@ -283,13 +283,14 @@ var _pet_btn_upgrade: CACtrlButton = null
 var _pet_btn_feed: CACtrlButton = null
 var _pet_btn_unseal: CACtrlButton = null
 var _pet_btn_limitless: CACtrlButton = null
-var _pet_name_edit: CACtrlEdit = null
+var _pet_name_edit: CACtrlLabel = null
 var _pet_limitless_lbl: CACtrlLabel = null
 var _pet_affection_lbl: CACtrlLabel = null
 var _pet_slot_nodes: Array[CACtrlSlotLayout] = []
 var _pet_page_prev_btn: CACtrlButton = null
 var _pet_page_next_btn: CACtrlButton = null
 var _pet_page_btns: Array[CACtrlButton] = []
+var _pet_pager_fg: Control = null
 var _pet_page_index: int = 0
 
 
@@ -354,11 +355,9 @@ func _build_ui() -> void:
 	_pet_btn_upgrade = _make_orig_btn(ID_PET_UPGRADE, Vector2(108.0, 14.0), Vector2(54.0, 22.0), "Nâng cấp")
 	_pet_panel.add_child(_pet_btn_upgrade)
 
-	_pet_name_edit = CACtrlEdit.new(ID_PET_NAME_EDIT, 20, false)
-	_pet_name_edit.no_fallback_draw = true
+	_pet_name_edit = CACtrlLabel.new(ID_PET_NAME_EDIT, "")
 	_pet_name_edit.set_orig_rect(19.0, 57.0, 138.0, 17.0)
-	_pet_name_edit.apply_orig_style(true, 11)
-	_pet_name_edit.editable = false
+	_pet_name_edit.apply_outline_style(11, COL_VALUE_WHITE, Color(0.0, 49.0 / 255.0, 135.0 / 255.0, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 	_pet_panel.add_child(_pet_name_edit)
 
 	_pet_affection_lbl = CACtrlLabel.new(90006, "YÊU THƯƠNG")
@@ -378,9 +377,10 @@ func _build_ui() -> void:
 	_pet_panel.add_child(_pet_btn_limitless)
 
 	_pet_limitless_lbl = CACtrlLabel.new(ID_PET_LIMITLESS_LBL, "")
-	_pet_limitless_lbl.set_orig_rect(24.0, 206.0, 124.0, 30.0)
-	_pet_limitless_lbl.apply_outline_style(10, COL_PET_LIMIT, COL_PET_LIMIT_OUT)
-	_pet_limitless_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pet_limitless_lbl.set_orig_rect(20.0, 204.0, 134.0, 32.0)
+	_pet_limitless_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pet_limitless_lbl.apply_outline_style(10, COL_PET_LIMIT, COL_PET_LIMIT_OUT, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	_pet_limitless_lbl.visible = false
 	_pet_panel.add_child(_pet_limitless_lbl)
 
 	# Embedded 2x2 Pet bag slots (sub_95E772: (15, 256), dx=72, dy=59, cell 61x54)
@@ -405,12 +405,20 @@ func _build_ui() -> void:
 	_pet_panel.add_child(_pet_page_prev_btn)
 	_pet_page_btns.clear()
 	for p: int in range(PET_PAGE_COUNT):
-		var pb := _make_orig_btn(ID_PET_PAGE_BASE + p, Vector2(54.0 + float(p) * 34.0, 378.0), Vector2(28.0, 20.0), "%02d" % (p + 1))
+		var pb := _make_orig_btn(ID_PET_PAGE_BASE + p, Vector2(54.0 + float(p) * 34.0, 378.0), Vector2(28.0, 20.0), "")
+		pb.tooltip_text = "%02d" % (p + 1)
 		pb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		_pet_panel.add_child(pb)
 		_pet_page_btns.append(pb)
 	_pet_page_next_btn = _make_orig_btn(ID_PET_PAGE_NEXT, Vector2(131.0, 377.0), Vector2(22.0, 20.0), ">")
 	_pet_panel.add_child(_pet_page_next_btn)
+
+	_pet_pager_fg = Control.new()
+	_pet_pager_fg.position = Vector2.ZERO
+	_pet_pager_fg.size = _pet_size
+	_pet_pager_fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pet_pager_fg.draw.connect(_draw_pet_pager_fg)
+	_pet_panel.add_child(_pet_pager_fg)
 
 	# Right window: CMyPageWnd (ca_part2.c: sub_95B832)
 	_mypage_panel = CAUIPanel.new(9950, Vector2.ZERO, _mypage_size)
@@ -462,10 +470,10 @@ func _build_ui() -> void:
 	_btn_sel_char = _make_orig_btn(ID_BTN_SELECT_CHAR, Vector2(21.0, 73.0), Vector2(204.0, 38.0), "CHỌN NHÂN VẬT")
 	_mypage_panel.add_child(_btn_sel_char)
 
-	# Avatar preview (98x118 framed + name banner)
-	_avatar_view = CAGameSlotView.new("myinfo", true, "bottom")
-	_avatar_view.position = Vector2(24.0, 120.0)
-	_avatar_view.size = Vector2(98.0, 118.0)
+	# Avatar preview (ca_part2.c sub_95899F: 98x98 @ (73, 155), no extra banner or ID bar)
+	_avatar_view = CAGameSlotView.new("myinfo", false, "bottom")
+	_avatar_view.position = Vector2(73.0, 155.0)
+	_avatar_view.size = Vector2(98.0, 98.0)
 	_mypage_panel.add_child(_avatar_view)
 
 	_avatar_hitbox = AvatarPreviewHitbox.new(Rect2(_avatar_view.position, _avatar_view.size), false)
@@ -473,26 +481,19 @@ func _build_ui() -> void:
 	_avatar_hitbox.right_clicked.connect(_rotate_avatar_preview)
 	_mypage_panel.add_child(_avatar_hitbox)
 
-	_avatar_banner_lbl = CACtrlLabel.new(4514, "")
-	_avatar_banner_lbl.set_orig_rect(22.0, 240.0, 196.0, 18.0)
-	_avatar_banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_avatar_banner_lbl.apply_outline_style(11, COL_VALUE_WHITE, COL_VALUE_OUT)
-	_mypage_panel.add_child(_avatar_banner_lbl)
-
-	# VÀNG (Lucci) bar
+	# VÀNG (Lucci) bar (dark recessed gold cell sits around y=300..324, caption baked in MP_Stage)
 	_lucci_title_lbl = CACtrlLabel.new(4515, "VÀNG")
-	_lucci_title_lbl.set_orig_rect(26.0, 272.0, 56.0, 18.0)
+	_lucci_title_lbl.set_orig_rect(26.0, 302.0, 56.0, 18.0)
 	_lucci_title_lbl.apply_outline_style(11, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
 	_mypage_panel.add_child(_lucci_title_lbl)
 
 	_lucci_val_lbl = CACtrlLabel.new(4516, "0")
-	_lucci_val_lbl.set_orig_rect(82.0, 272.0, 130.0, 18.0)
-	_lucci_val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_lucci_val_lbl.apply_outline_style(12, COL_GOLD_GREEN, COL_GOLD_OUT)
+	_lucci_val_lbl.set_orig_rect(86.0, 301.0, 126.0, 20.0)
+	_lucci_val_lbl.apply_outline_style(13, Color(0.32, 1.0, 0.28, 1.0), Color(0.02, 0.22, 0.04, 1.0), 2, HORIZONTAL_ALIGNMENT_RIGHT, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_lucci_val_lbl)
 
-	# Left rows: Tên / Sinh nhật / Giới tính (3 icon checkboxes) / Cấp / Tên TK
-	var left_ys: Array[float] = [314.0, 340.0, 366.0, 392.0, 418.0]
+	# Left rows aligned to ca_part2.c sub_9563CE (y = 340, 366, 392, 418, 444; hidden when MP_Stage bakes them)
+	var left_ys: Array[float] = [340.0, 366.0, 392.0, 418.0, 444.0]
 	var left_txts: Array[String] = ["Tên", "Sinh nhật", "Giới tính", "Cấp", "Tên TK"]
 	_left_lbls.clear()
 	for i: int in range(left_ys.size()):
@@ -505,19 +506,22 @@ func _build_ui() -> void:
 
 	_left_edit_1 = CACtrlEdit.new(ID_EDIT_LEFT_1, 16, false)
 	_left_edit_1.no_fallback_draw = true
-	_left_edit_1.set_orig_rect(108.0, 314.0, 102.0, 16.0)
+	_left_edit_1.set_orig_rect(114.0, 338.0, 96.0, 16.0)
 	_left_edit_1.apply_orig_style(true, 10)
+	_left_edit_1.add_theme_color_override("font_color", Color(0.08, 0.16, 0.34, 1.0))
+	_left_edit_1.add_theme_color_override("font_uneditable_color", Color(0.08, 0.16, 0.34, 1.0))
 	_left_edit_1.editable = false
 	_mypage_panel.add_child(_left_edit_1)
 
 	_left_birthday_lbl = CACtrlLabel.new(4528, "01/01")
-	_left_birthday_lbl.set_orig_rect(108.0, 340.0, 102.0, 16.0)
-	_left_birthday_lbl.apply_outline_style(10, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+	_left_birthday_lbl.set_orig_rect(116.0, 364.0, 94.0, 16.0)
+	_left_birthday_lbl.apply_outline_style(10, Color(0.08, 0.16, 0.34, 1.0), Color.WHITE, 0, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_left_birthday_lbl)
 
-	_left_chk_1 = CACtrlToggle.new(ID_CHK_LEFT_1, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Nam", false)
+	# Gender checkboxes: 3 icon-only toggles inside checkbox row @ y=390 (no Nam/Nữ/Ẩn text)
+	_left_chk_1 = CACtrlToggle.new(ID_CHK_LEFT_1, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_left_chk_1.no_fallback_draw = true
-	_left_chk_1.set_orig_pos(106.0, 366.0)
+	_left_chk_1.set_orig_pos(112.0, 390.0)
 	_left_chk_1.toggled_state.connect(func(chk: bool) -> void:
 		_ensure_sim_windows()
 		sim_dialog.my_page_wnd.left_opt_1 = chk
@@ -526,9 +530,9 @@ func _build_ui() -> void:
 	)
 	_mypage_panel.add_child(_left_chk_1)
 
-	_left_chk_2 = CACtrlToggle.new(ID_CHK_LEFT_2, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Nữ", false)
+	_left_chk_2 = CACtrlToggle.new(ID_CHK_LEFT_2, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_left_chk_2.no_fallback_draw = true
-	_left_chk_2.set_orig_pos(144.0, 366.0)
+	_left_chk_2.set_orig_pos(148.0, 390.0)
 	_left_chk_2.toggled_state.connect(func(chk: bool) -> void:
 		_ensure_sim_windows()
 		sim_dialog.my_page_wnd.left_opt_2 = chk
@@ -537,9 +541,9 @@ func _build_ui() -> void:
 	)
 	_mypage_panel.add_child(_left_chk_2)
 
-	_left_chk_3 = CACtrlToggle.new(ID_CHK_LEFT_3, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Ẩn", false)
+	_left_chk_3 = CACtrlToggle.new(ID_CHK_LEFT_3, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_left_chk_3.no_fallback_draw = true
-	_left_chk_3.set_orig_pos(182.0, 366.0)
+	_left_chk_3.set_orig_pos(184.0, 390.0)
 	_left_chk_3.toggled_state.connect(func(_chk: bool) -> void:
 		if ctx != null:
 			ctx.emit_ui_sound("Bt_c_CheckBox")
@@ -548,23 +552,22 @@ func _build_ui() -> void:
 
 	_left_edit_2 = CACtrlEdit.new(ID_EDIT_LEFT_2, 10, false)
 	_left_edit_2.no_fallback_draw = true
-	_left_edit_2.set_orig_rect(104.0, 392.0, 34.0, 16.0)
+	_left_edit_2.set_orig_rect(112.0, 415.0, 24.0, 16.0)
 	_left_edit_2.apply_orig_style(true, 10)
+	_left_edit_2.add_theme_color_override("font_color", Color(0.08, 0.16, 0.34, 1.0))
+	_left_edit_2.add_theme_color_override("font_uneditable_color", Color(0.08, 0.16, 0.34, 1.0))
 	_left_edit_2.editable = false
 	_mypage_panel.add_child(_left_edit_2)
 
 	_left_lvl_lbl = CACtrlLabel.new(4529, "")
-	_left_lvl_lbl.set_orig_rect(142.0, 392.0, 68.0, 16.0)
-	_left_lvl_lbl.apply_outline_style(9, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+	_left_lvl_lbl.set_orig_rect(138.0, 415.0, 72.0, 16.0)
+	_left_lvl_lbl.apply_outline_style(9, Color(0.08, 0.16, 0.34, 1.0), Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_left_lvl_lbl)
 
 	_left_id_val = CACtrlLabel.new(4530, "")
-	_left_id_val.set_orig_rect(108.0, 418.0, 102.0, 16.0)
-	_left_id_val.apply_outline_style(10, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+	_left_id_val.set_orig_rect(116.0, 442.0, 94.0, 16.0)
+	_left_id_val.apply_outline_style(10, Color(0.08, 0.16, 0.34, 1.0), Color.WHITE, 0, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_left_id_val)
-
-	_btn_nexon_id = _make_orig_btn(ID_BTN_NEXON_ID, Vector2(29.0, 444.0), Vector2(168.0, 24.0), "Tài khoản")
-	_mypage_panel.add_child(_btn_nexon_id)
 
 	_btn_close = _make_orig_btn(ID_BTN_CLOSE, Vector2(54.0, 490.0), Vector2(118.0, 28.0), "ĐÓNG LẠI")
 	_mypage_panel.add_child(_btn_close)
@@ -707,8 +710,9 @@ func _build_item_pane() -> void:
 	_build_emote_slots_ui()
 	_build_deco_slots_ui()
 
-	# 4800: Ladder show checkbox @ (499, 326) (sub_82786A) — visible only on SUBTAB_SLOT (13)
-	_chk_ladder_show = CACtrlToggle.new(ID_CHK_LADDER_SHOW, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "Hiện hạng", true)
+	# 4800: Ladder show checkbox @ (499, 326) (ca_part1.c:876568) — icon-only with tooltip, visible on SUBTAB_SLOT (13)
+	_chk_ladder_show = CACtrlToggle.new(ID_CHK_LADDER_SHOW, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", true)
+	_chk_ladder_show.tooltip_text = "Hiện hạng"
 	_chk_ladder_show.no_fallback_draw = true
 	_chk_ladder_show.set_orig_pos(499.0, 326.0)
 	_chk_ladder_show.toggled_state.connect(func(chk: bool) -> void:
@@ -753,13 +757,21 @@ func _build_item_pane() -> void:
 
 	_inv_page_btns.clear()
 	for p: int in range(INV_PAGE_COUNT):
-		var pb := _make_orig_btn(ID_INV_PAGE_BASE + p, Vector2(293.0 + float(p) * 34.0, 489.0), Vector2(30.0, 22.0), "%02d" % (p + 1))
+		var pb := _make_orig_btn(ID_INV_PAGE_BASE + p, Vector2(293.0 + float(p) * 34.0, 489.0), Vector2(30.0, 22.0), "")
+		pb.tooltip_text = "%02d" % (p + 1)
 		pb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		_pane_item.add_child(pb)
 		_inv_page_btns.append(pb)
 
 	_inv_page_next_btn = _make_orig_btn(ID_INV_PAGE_NEXT, Vector2(474.0, 488.0), Vector2(26.0, 22.0), ">")
 	_pane_item.add_child(_inv_page_next_btn)
+
+	_inv_pager_fg = Control.new()
+	_inv_pager_fg.position = Vector2.ZERO
+	_inv_pager_fg.size = _mypage_size
+	_inv_pager_fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inv_pager_fg.draw.connect(_draw_inv_pager_fg)
+	_pane_item.add_child(_inv_pager_fg)
 
 	_build_emote_popup_modal()
 
@@ -780,9 +792,10 @@ func _build_chara_slots_ui() -> void:
 		var row: int = int(i / 4)
 		var lbl_cx: float = 288.0 + float(col) * 75.0
 		var lbl_y: float = 179.0 + float(row) * 78.0
-		var pos := Vector2(lbl_cx - 20.0, lbl_y - 40.0)
+		var pos := Vector2(lbl_cx - 20.0, lbl_y - 42.0)
 		var cslot := CACtrlSlotLayout.new(i, Vector2(40.0, 38.0))
 		cslot.no_fallback_draw = true
+		cslot.compact_frame_mode = true
 		cslot.position = pos
 		cslot.accept_drop_tags = ["mypage_inv"]
 		cslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
@@ -801,9 +814,8 @@ func _build_chara_slots_ui() -> void:
 		_chara_slot_nodes.append(cslot)
 
 		var lbl := CACtrlLabel.new(4900 + i, str(CosmeticRegistry.CHARA_SLOT_DEFS[i]["label"]))
-		lbl.set_orig_rect(lbl_cx - 34.0, lbl_y, 68.0, 14.0)
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.apply_outline_style(9, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+		lbl.set_orig_rect(lbl_cx - 36.0, lbl_y, 72.0, 14.0)
+		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_chara_slots_root.add_child(lbl)
 		_chara_slot_lbls.append(lbl)
 
@@ -827,6 +839,7 @@ func _build_emote_slots_ui() -> void:
 		var pos := Vector2(lbl_cx - 22.0, lbl_y - 42.0)
 		var eslot := CACtrlSlotLayout.new(i, Vector2(44.0, 38.0))
 		eslot.no_fallback_draw = true
+		eslot.compact_frame_mode = true
 		eslot.position = pos
 		eslot.accept_drop_tags = ["mypage_inv"]
 		eslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
@@ -843,9 +856,8 @@ func _build_emote_slots_ui() -> void:
 
 		var lbl_txt: String = "Ô %d (Cặp)" % (i + 1) if i == 7 else "Phím %d" % (i + 1)
 		var lbl := CACtrlLabel.new(4920 + i, lbl_txt)
-		lbl.set_orig_rect(lbl_cx - 34.0, lbl_y, 68.0, 14.0)
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.apply_outline_style(9, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+		lbl.set_orig_rect(lbl_cx - 35.0, lbl_y, 70.0, 14.0)
+		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_emote_slots_root.add_child(lbl)
 		_emote_slot_lbls.append(lbl)
 
@@ -870,6 +882,7 @@ func _build_deco_slots_ui() -> void:
 		var pos := Vector2(lbl_cx - 20.0, lbl_y - 42.0)
 		var dslot := CACtrlSlotLayout.new(i, Vector2(40.0, 38.0))
 		dslot.no_fallback_draw = true
+		dslot.compact_frame_mode = true
 		dslot.position = pos
 		dslot.accept_drop_tags = ["mypage_inv"]
 		dslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
@@ -888,9 +901,8 @@ func _build_deco_slots_ui() -> void:
 		_deco_slot_nodes.append(dslot)
 
 		var lbl := CACtrlLabel.new(4940 + i, str(CosmeticRegistry.DECO_SLOT_DEFS[i]["label"]))
-		lbl.set_orig_rect(lbl_cx - 28.0, lbl_y, 56.0, 14.0)
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.apply_outline_style(9, COL_LEFT_VAL, COL_LEFT_VAL_OUT)
+		lbl.set_orig_rect(lbl_cx - 30.0, lbl_y, 60.0, 14.0)
+		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_deco_slots_root.add_child(lbl)
 		_deco_slot_lbls.append(lbl)
 
@@ -948,6 +960,7 @@ func _build_emote_popup_modal() -> void:
 		var row: int = int(i / 3)
 		var pslot := CACtrlSlotLayout.new(i, Vector2(48.0, 36.0))
 		pslot.no_fallback_draw = true
+		pslot.compact_frame_mode = true
 		pslot.position = Vector2(118.0 + float(col) * 56.0, 260.0 + float(row) * 38.0)
 		pslot.slot_clicked.connect(func(idx: int, _iid: int) -> void:
 			_on_emote_popup_tile_clicked(idx)
@@ -1019,6 +1032,12 @@ func _sync_dialog_positions() -> void:
 	if _pet_bg_draw != null:
 		_pet_bg_draw.size = _pet_size
 		_pet_bg_draw.queue_redraw()
+	if _inv_pager_fg != null:
+		_inv_pager_fg.size = _mypage_size
+		_inv_pager_fg.queue_redraw()
+	if _pet_pager_fg != null:
+		_pet_pager_fg.size = _pet_size
+		_pet_pager_fg.queue_redraw()
 
 
 func _has_guild() -> bool:
@@ -1030,8 +1049,8 @@ func _apply_text_tab_highlight(btn: CACtrlButton, is_act: bool, is_sub: bool = f
 		return
 	if btn.has_orig_sprite:
 		return
-	var col: Color = COL_TAB_ORANGE if is_act else (COL_SUBTAB_YELLOW if is_sub else COL_VALUE_WHITE)
-	var out_col: Color = COL_TAB_ORANGE_OUT if is_act else COL_VALUE_OUT
+	var col: Color = COL_TAB_ORANGE if is_act else (Color(1.0, 0.98, 0.90) if is_sub else COL_VALUE_WHITE)
+	var out_col: Color = COL_TAB_ORANGE_OUT if is_act else (Color(0.46, 0.22, 0.02) if is_sub else COL_VALUE_OUT)
 	btn.add_theme_color_override("font_color", col)
 	btn.add_theme_color_override("font_hover_color", COL_TAB_ORANGE)
 	btn.add_theme_color_override("font_pressed_color", COL_TAB_ORANGE)
@@ -1097,30 +1116,43 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		sim_dialog.sync_from_context(ctx)
 	if img_lib != null:
 		var mp_bg: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_Stage"])
-		if mp_bg != null and mp_bg.is_valid():
+		_has_mypage_bg = (mp_bg != null and mp_bg.is_valid())
+		if _has_mypage_bg:
 			_mypage_panel.set_bg_image(mp_bg)
 			_mypage_size = mp_bg.get_frame_size(0) + Vector2(2.0, 2.0)
 			if _title_lbl != null:
 				_title_lbl.visible = false
+			if _lucci_title_lbl != null:
+				_lucci_title_lbl.visible = false
+			for ll: CACtrlLabel in _left_lbls:
+				ll.visible = false
 		else:
 			_mypage_size = FALLBACK_MYPAGE_SIZE
 			if _title_lbl != null:
 				_title_lbl.visible = true
+			if _lucci_title_lbl != null:
+				_lucci_title_lbl.visible = true
+			for ll: CACtrlLabel in _left_lbls:
+				ll.visible = true
 
 		var pet_bg: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_Stage_Pet"])
-		if pet_bg != null and pet_bg.is_valid():
+		_has_pet_bg = (pet_bg != null and pet_bg.is_valid())
+		if _has_pet_bg:
 			_pet_panel.set_bg_image(pet_bg)
 			var psz: Vector2 = pet_bg.get_frame_size(0) + Vector2(2.0, 2.0)
 			_pet_size = Vector2(maxf(psz.x, FALLBACK_PET_SIZE.x), maxf(psz.y, FALLBACK_PET_SIZE.y))
+			if _pet_affection_lbl != null:
+				_pet_affection_lbl.visible = false
 		else:
 			_pet_size = FALLBACK_PET_SIZE
+			if _pet_affection_lbl != null:
+				_pet_affection_lbl.visible = true
 
 		# Fixed CMyPageWnd buttons (verified names in assets_compact.txt)
 		_btn_close.bind_sprite(img_lib, ["MyInfo/MP_BtExit"], Vector2(54.0, 490.0), "", Vector2(118.0, 28.0))
 		_btn_sel_char.bind_sprite(img_lib, ["MyInfo/MP_BtSelChaDown"], Vector2(21.0, 73.0), "", Vector2(204.0, 38.0))
 		_btn_buy_inven.bind_sprite(img_lib, ["MyInfo/MP_BtBuyBag"], Vector2(504.0, 486.0), "", Vector2(78.0, 26.0))
 		_btn_search_inven.bind_sprite(img_lib, ["MyInfo/MP_BtSearchItem"], Vector2(242.0, 43.0), "", Vector2(56.0, 24.0))
-		_btn_nexon_id.bind_sprite(img_lib, ["MyInfo/MP_BtNexonID"], Vector2(29.0, 444.0), "", Vector2(168.0, 24.0))
 		_btn_guild_act.bind_sprite(img_lib, ["MyInfo/MP_TabBar-Guildsearch"], Vector2(460.0, 81.0), "", Vector2(102.0, 24.0))
 		_left_chk_1.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_left_chk_2.bind_sprite(img_lib, ["Etc/BtCheckBox"])
@@ -1172,7 +1204,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		_spr_sub_back_chara = img_lib.load_sprite_candidates(["MyInfo/MP_Back_CharDeco"])
 		_spr_sub_back_emote = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Emotion"])
 		_spr_sub_back_present = img_lib.load_sprite_candidates(["MyInfo/MP_Back_PremiumDeco"])
-		_spr_sub_back_slot = img_lib.load_sprite_candidates(["MyInfo/MP_Back_SlotDeco"])
+		_spr_sub_back_slot = img_lib.load_sprite_candidates(["MyInfo/MP_Back_SlotDeco2", "MyInfo/MP_Back_SlotDeco"])
 		_spr_item_back = img_lib.load_sprite_candidates(["MyInfo/MP_ItemBag"])
 
 		_spr_mp_img = img_lib.load_sprite_candidates(["MyInfo/MP_Img"])
@@ -1181,8 +1213,8 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		_spr_s_icon_rent = img_lib.load_sprite_candidates(["Shop/S_IconRent"])
 		_spr_scr_num_back = img_lib.load_sprite_candidates(["MyInfo/MP_ScrNumBack"])
 		_spr_s_scr_num = img_lib.load_sprite_candidates(["Shop/S_ScrNum"])
-		_spr_money_count = img_lib.load_sprite_candidates(["Shop/S_MoneyCount"])
-		_spr_money_lucci = img_lib.load_sprite_candidates(["MyInfo/MoneyType_Lucci"])
+		_spr_money_count = null
+		_spr_money_lucci = null
 		_spr_pet_lock = img_lib.load_sprite_candidates(["MyInfo/MP_Pet_Lock"])
 		_spr_pet_heart = img_lib.load_sprite_candidates(["MyInfo/MP_Pet_Heart"])
 
@@ -1292,14 +1324,12 @@ func _sync_char_selector_ui() -> void:
 		_avatar_view.visible = show_left
 	if _avatar_hitbox != null:
 		_avatar_hitbox.visible = show_left
-	if _avatar_banner_lbl != null:
-		_avatar_banner_lbl.visible = show_left
 	if _lucci_title_lbl != null:
-		_lucci_title_lbl.visible = show_left
+		_lucci_title_lbl.visible = show_left and not _has_mypage_bg
 	if _lucci_val_lbl != null:
 		_lucci_val_lbl.visible = show_left
 	for ll: CACtrlLabel in _left_lbls:
-		ll.visible = show_left
+		ll.visible = show_left and not _has_mypage_bg
 	if _left_id_val != null:
 		_left_id_val.visible = show_left
 	if _left_edit_1 != null:
@@ -1309,15 +1339,13 @@ func _sync_char_selector_ui() -> void:
 	if _left_birthday_lbl != null:
 		_left_birthday_lbl.visible = show_left
 	if _left_lvl_lbl != null:
-		_left_lvl_lbl.visible = show_left
+		_left_lvl_lbl.visible = show_left and (_spr_exp_bar == null or not _spr_exp_bar.is_valid())
 	if _left_chk_1 != null:
 		_left_chk_1.visible = show_left
 	if _left_chk_2 != null:
 		_left_chk_2.visible = show_left
 	if _left_chk_3 != null:
 		_left_chk_3.visible = show_left
-	if _btn_nexon_id != null:
-		_btn_nexon_id.visible = show_left
 
 
 func _refresh_all() -> void:
@@ -1351,22 +1379,19 @@ func _refresh_left_column() -> void:
 	if _avatar_view != null:
 		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
 		_sync_avatar_facing(_avatar_view)
-	if _avatar_banner_lbl != null:
-		_avatar_banner_lbl.text = "%s (%s)" % [CAOrigUI.get_char_vn_name(char_id), pname]
 	if _lucci_val_lbl != null:
-		var has_money_digits: bool = (_spr_money_count != null and _spr_money_count.is_valid())
 		_lucci_val_lbl.text = _format_comma_number(lucci_val)
-		_lucci_val_lbl.visible = (not char_selector_open) and (not has_money_digits)
+		_lucci_val_lbl.visible = not char_selector_open
 	if _left_edit_1 != null:
 		_left_edit_1.text = pname
 	if _left_edit_2 != null:
-		_left_edit_2.text = "Lv.%d" % lvl
+		_left_edit_2.text = "%d" % lvl
 	if _left_lvl_lbl != null:
 		var pct: int = 0
 		if ctx != null and ctx.profile_mgr != null:
 			var req: int = maxi(1, ctx.profile_mgr.get_required_exp_for_next_level())
 			pct = clampi(int(ctx.profile_mgr.exp * 100 / req), 0, 100)
-		_left_lvl_lbl.text = "(%d%%)" % pct
+		_left_lvl_lbl.text = "%d%%" % pct
 		_left_lvl_lbl.visible = (not char_selector_open) and (_spr_exp_bar == null or not _spr_exp_bar.is_valid())
 	if _left_birthday_lbl != null:
 		var bday: String = "01/01"
@@ -1376,9 +1401,8 @@ func _refresh_left_column() -> void:
 				bday = str(raw_bd)
 		_left_birthday_lbl.text = bday
 	if _left_id_val != null:
-		var rating: int = sim_dialog.my_page_wnd.my_info_wnd.ladder_rating if (sim_dialog != null and sim_dialog.my_page_wnd != null and sim_dialog.my_page_wnd.my_info_wnd != null) else 0
 		var acc_name: String = pname
-		_left_id_val.text = "%s (%d)" % [acc_name, rating] if rating > 0 else acc_name
+		_left_id_val.text = acc_name
 	if sim_dialog != null and sim_dialog.my_page_wnd.avatar_ctx != null and sim_dialog.my_page_wnd.avatar_ctx.preview_data != null:
 		sim_dialog.my_page_wnd.avatar_ctx.preview_data.char_id = char_id
 	for i: int in range(_char_slot_btns.size()):
@@ -1427,6 +1451,7 @@ func _refresh_pet_pane() -> void:
 			_pet_limitless_lbl.text = "Đã phong ấn"
 		else:
 			_pet_limitless_lbl.text = ""
+		_pet_limitless_lbl.visible = not _pet_limitless_lbl.text.is_empty() and not _pet_btn_feed.visible
 
 	# Refresh docked 2x2 Pet bag grid + 01/02 pager (sub_95E772)
 	var pets: Array[UserItem] = sim_dialog.pet_bag.pet_items
@@ -1461,6 +1486,8 @@ func _refresh_pet_pane() -> void:
 		_pet_page_next_btn.enable_btn(_pet_page_index + 1 < total_pages)
 	if _pet_bg_draw != null:
 		_pet_bg_draw.queue_redraw()
+	if _pet_pager_fg != null:
+		_pet_pager_fg.queue_redraw()
 
 
 func _on_pet_bag_slot_clicked(slot_idx: int, _is_double: bool) -> void:
@@ -1660,6 +1687,8 @@ func _refresh_item_pane() -> void:
 		_refresh_deco_slots_ui()
 	if _mypage_bg_draw != null:
 		_mypage_bg_draw.queue_redraw()
+	if _inv_pager_fg != null:
+		_inv_pager_fg.queue_redraw()
 
 
 func _refresh_chara_slots_ui() -> void:
@@ -2110,34 +2139,88 @@ func _draw_mypage_overlays() -> void:
 				_draw_spr(_spr_sub_back_slot, Vector2(239.0, 114.0))
 		_draw_spr(_spr_item_back, Vector2(239.0, 361.0))
 
-		# Pager page digits (Shop/S_ScrNum) drawn on top of MP_ScrNumBack when present
-		if _spr_s_scr_num != null and _spr_s_scr_num.is_valid():
-			for p: int in range(INV_PAGE_COUNT):
-				var bx: float = 293.0 + float(p) * 34.0 + 10.0
-				var by: float = 492.0
-				_draw_spr_frame_on(_mypage_bg_draw, _spr_s_scr_num, p + 1, Vector2(bx, by))
-
-	# Left VÀNG (Lucci) sprites when present
+	# Left EXP bar (sub_955DBD, ca_part2.c:228142-228173: bg (138,415), fill (139,414), digits y=418)
 	if not char_selector_open:
-		_draw_spr(_spr_money_lucci, Vector2(26.0, 272.0))
-		if _spr_money_count != null and _spr_money_count.is_valid():
-			var lucci_v: int = ctx.item_inventory.lucci_balance if (ctx != null and ctx.item_inventory != null) else 0
-			_draw_number_right_aligned(_mypage_bg_draw, _spr_money_count, lucci_v, Vector2(204.0, 274.0))
-
-		# Left EXP bar (sub_955DBD, ca_part2.c:228137-228174)
 		if _spr_exp_bar != null and _spr_exp_bar.is_valid():
-			var bg_t: Texture2D = _spr_exp_bar.get_frame_texture(16)
-			if bg_t != null:
-				_mypage_bg_draw.draw_texture(bg_t, Vector2(138.0, 392.0))
+			if _spr_exp_bar.get_frame_count() > 16:
+				var bg_t: Texture2D = _spr_exp_bar.get_frame_texture(16)
+				if bg_t != null:
+					_mypage_bg_draw.draw_texture(bg_t, Vector2(138.0, 415.0) + _spr_exp_bar.get_frame_offset(16))
 			var permille: int = 0
 			if ctx != null and ctx.profile_mgr != null:
 				var req: int = maxi(1, ctx.profile_mgr.get_required_exp_for_next_level())
 				permille = clampi(int(ctx.profile_mgr.exp * 999 / req), 0, 999)
 			var bar_w: int = int(60 * permille / 999)
-			if bar_w > 0 and _spr_exp_bar.get_frame_count() >= 18:
+			if bar_w > 0 and _spr_exp_bar.get_frame_count() > 17:
 				var fill_t: Texture2D = _spr_exp_bar.get_frame_texture(17)
 				if fill_t != null:
-					_mypage_bg_draw.draw_texture_rect(fill_t, Rect2(139.0, 391.0, float(bar_w), 17.0), false)
+					var f_off: Vector2 = _spr_exp_bar.get_frame_offset(17)
+					var src_w: float = minf(float(bar_w), fill_t.get_size().x)
+					var src_h: float = fill_t.get_size().y
+					if src_w > 0.0 and src_h > 0.0:
+						_mypage_bg_draw.draw_texture_rect_region(
+							fill_t,
+							Rect2(Vector2(139.0, 414.0) + f_off, Vector2(float(bar_w), src_h)),
+							Rect2(Vector2.ZERO, Vector2(src_w, src_h))
+						)
+			if _spr_exp_bar.get_frame_count() > 11:
+				var whole_pct: int = int(permille / 10)
+				var tens_d: int = int(whole_pct / 10) % 10
+				var ones_d: int = whole_pct % 10
+				var tenths_d: int = permille % 10
+				if whole_pct >= 10:
+					_draw_spr_frame_on(_mypage_bg_draw, _spr_exp_bar, tens_d, Vector2(148.0, 418.0))
+				_draw_spr_frame_on(_mypage_bg_draw, _spr_exp_bar, ones_d, Vector2(157.0, 418.0))
+				_draw_spr_frame_on(_mypage_bg_draw, _spr_exp_bar, 11, Vector2(166.0, 418.0))
+				_draw_spr_frame_on(_mypage_bg_draw, _spr_exp_bar, tenths_d, Vector2(172.0, 418.0))
+				_draw_spr_frame_on(_mypage_bg_draw, _spr_exp_bar, 10, Vector2(181.0, 418.0))
+
+
+func _draw_inv_pager_fg() -> void:
+	if _inv_pager_fg == null or active_main_tab != 1:
+		return
+	var cur_page: int = sim_dialog.my_page_wnd.item_page_index if (sim_dialog != null and sim_dialog.my_page_wnd != null) else 0
+	for p: int in range(INV_PAGE_COUNT):
+		var rect := Rect2(Vector2(293.0 + float(p) * 34.0, 489.0), Vector2(30.0, 22.0))
+		_draw_pager_two_digits(_inv_pager_fg, rect, p + 1, p == cur_page)
+
+
+func _draw_pet_pager_fg() -> void:
+	if _pet_pager_fg == null:
+		return
+	for p: int in range(PET_PAGE_COUNT):
+		var rect := Rect2(Vector2(54.0 + float(p) * 34.0, 378.0), Vector2(28.0, 20.0))
+		_draw_pager_two_digits(_pet_pager_fg, rect, p + 1, p == _pet_page_index)
+
+
+func _draw_pager_two_digits(target: Control, rect: Rect2, page_num: int, is_active: bool) -> void:
+	if target == null:
+		return
+	var label_str: String = "%02d" % page_num
+	if _spr_s_scr_num != null and _spr_s_scr_num.is_valid() and _spr_s_scr_num.get_frame_count() >= 10:
+		var glyphs: Array[Texture2D] = []
+		var total_w: float = 0.0
+		for ci: int in range(label_str.length()):
+			var d: int = int(label_str.substr(ci, 1))
+			var tex: Texture2D = _spr_s_scr_num.get_frame_texture(d)
+			if tex != null:
+				glyphs.append(tex)
+				total_w += tex.get_size().x
+		if glyphs.size() == 2:
+			var cur_x: float = rect.position.x + roundf((rect.size.x - total_w) * 0.5)
+			var mod_col: Color = Color.WHITE if is_active else Color(0.56, 0.86, 1.0, 0.92)
+			for tex: Texture2D in glyphs:
+				var tsz: Vector2 = tex.get_size()
+				var dy: float = rect.position.y + roundf((rect.size.y - tsz.y) * 0.5)
+				target.draw_texture(tex, Vector2(cur_x, dy), mod_col)
+				cur_x += tsz.x
+			return
+	var font: Font = ThemeDB.fallback_font
+	if font != null:
+		var txt_col: Color = Color.WHITE if is_active else Color(0.58, 0.88, 1.0, 0.95)
+		var baseline_y: float = rect.position.y + rect.size.y * 0.74
+		target.draw_string_outline(font, Vector2(rect.position.x, baseline_y), label_str, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 11, 2, Color(0.03, 0.14, 0.38, 1.0))
+		target.draw_string(font, Vector2(rect.position.x, baseline_y), label_str, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 11, txt_col)
 
 
 func _draw_pet_overlays() -> void:
@@ -2166,10 +2249,6 @@ func _draw_pet_overlays() -> void:
 			var hcol: Color = Color(1.0, 0.34, 0.56, 1.0) if i < lit_hearts else Color(0.32, 0.44, 0.62, 0.6)
 			_pet_bg_draw.draw_string_outline(font, hp + Vector2(0.0, 11.0), "♥", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 1, Color(0.12, 0.06, 0.16))
 			_pet_bg_draw.draw_string(font, hp + Vector2(0.0, 11.0), "♥", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, hcol)
-
-	if _spr_s_scr_num != null and _spr_s_scr_num.is_valid():
-		for p: int in range(PET_PAGE_COUNT):
-			_draw_spr_frame_on(_pet_bg_draw, _spr_s_scr_num, p + 1, Vector2(54.0 + float(p) * 34.0 + 10.0, 381.0))
 
 
 func _draw_number_right_aligned(target: Control, spr: CAImageResource, val: int, right_pos: Vector2) -> void:
@@ -2313,9 +2392,6 @@ func _on_command(cid: int) -> void:
 				ctx.emit_ui_sound("Bt_c_Pop")
 		ID_BTN_GUILD_ACTION:
 			_select_sub_tab(14 if _has_guild() else 5)
-			if ctx != null:
-				ctx.emit_ui_sound("Bt_c_Pop")
-		ID_BTN_NEXON_ID:
 			if ctx != null:
 				ctx.emit_ui_sound("Bt_c_Pop")
 		ID_BTN_CHANGE_PWD:

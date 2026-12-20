@@ -441,7 +441,7 @@ func open_feature_dialog(dialog_key: String) -> void:
 				_profile_party_dlg.open_profile(0)
 		"profile_item":
 			if _profile_party_dlg != null:
-				_profile_party_dlg.open_profile(MyPageWnd.SUBTAB_ITEM)
+				_profile_party_dlg.open_profile(MyPageWnd.SUBTAB_CHARA)
 		"utility":
 			if _utility_dlg != null:
 				_utility_dlg.open_utility(0)

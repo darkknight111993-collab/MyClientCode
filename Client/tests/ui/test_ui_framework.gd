@@ -359,7 +359,9 @@ func run() -> Array[String]:
 	var em_msgs: Array[String] = []
 	prof_dlg.emotion_triggered.connect(func(m: String) -> void: em_msgs.append(m))
 	prof_dlg.bind_context(shop_ctx, mock_lib)
-	_check(prof_dlg._avatar_view is CAGameSlotView and prof_dlg._avatar_view.size == Vector2(98.0, 118.0), "ProfilePartySystemDlgView uses single left-column CAGameSlotView", failures)
+	_check(prof_dlg._avatar_view is CAGameSlotView and prof_dlg._avatar_view.size == Vector2(98.0, 98.0) and not prof_dlg._avatar_view.show_id_slot, "ProfilePartySystemDlgView uses single left-column 98x98 CAGameSlotView without extra ID bar", failures)
+	_check(prof_dlg._left_chk_1.caption.is_empty() and prof_dlg._left_chk_2.caption.is_empty() and prof_dlg._left_chk_3.caption.is_empty(), "ProfilePartySystemDlgView gender checkboxes are icon-only", failures)
+	_check(prof_dlg._lucci_val_lbl.position.y >= 300.0 and prof_dlg._inv_pager_fg != null and prof_dlg._pet_pager_fg != null, "ProfilePartySystemDlgView places green gold bar at y>=300 with foreground pagers", failures)
 	_check(prof_dlg._pet_name_edit.text == "Thú Cưng #01", "ProfilePartySystemDlgView shows Vietnamese pet name from item_master_table (got '%s')" % prof_dlg._pet_name_edit.text, failures)
 
 	# 1. SUBTAB_ITEM: 4x2 (8 slots) + 5-page pager + docked CPetWnd 2x2 (4 slots) + Vietnamese names
@@ -393,7 +395,7 @@ func run() -> Array[String]:
 	_check(prof_dlg.sim_dialog.my_page_wnd.avatar_ctx.preview_facing != old_facing and prof_dlg._avatar_view.facing_state == "Left", "ProfilePartySystemDlgView right-click avatar preview rotates facing Down -> Left", failures)
 	var standalone_prof := ProfilePartySystemDlgView.new()
 	standalone_prof.open_profile(1)
-	_check(standalone_prof.visible and standalone_prof.active_main_tab == 1, "Standalone ProfilePartySystemDlgView.new().open_profile(1) runs safely without ctx", failures)
+	_check(standalone_prof.visible and standalone_prof.active_main_tab == 1 and standalone_prof.active_sub_tab == MyPageWnd.SUBTAB_CHARA and standalone_prof._chara_slots_root.visible and standalone_prof._chara_slot_nodes[0].compact_frame_mode, "Standalone ProfilePartySystemDlgView.new().open_profile(1) defaults to SUBTAB_CHARA with compact slot frames", failures)
 	standalone_prof.free()
 	prof_dlg._on_command(MyPageWnd.ID_BTN_BUY_INVEN)
 	_check(shop_ctx.item_inventory.max_bag_slots == 48 and shop_ctx.item_inventory.lucci_balance == 4000, "ProfilePartySystemDlgView 4503 expands bag from 40 to 48 for 1000 Lucci", failures)
@@ -452,7 +454,7 @@ func run() -> Array[String]:
 	stage_view._build_hud()
 	_check(shared_lib != null and flow_ui.img_lib == shared_lib and meta_ui.img_lib == shared_lib and stage_view._img_lib == shared_lib, "StageFlowUI, MetaOverlayUI, and GameStageView share exact same CatalogDB CAImageLib instance", failures)
 	flow_ui.open_feature_dialog("profile_item")
-	_check(flow_ui._profile_party_dlg != null and flow_ui._profile_party_dlg.visible and flow_ui._profile_party_dlg.active_main_tab == 1, "StageFlowUI 'profile_item' opens ProfilePartySystemDlgView on VẬT PHẨM tab", failures)
+	_check(flow_ui._profile_party_dlg != null and flow_ui._profile_party_dlg.visible and flow_ui._profile_party_dlg.active_main_tab == 1 and flow_ui._profile_party_dlg.active_sub_tab == MyPageWnd.SUBTAB_CHARA, "StageFlowUI 'profile_item' opens ProfilePartySystemDlgView on VẬT PHẨM / Trang bị tab", failures)
 	flow_ui.open_feature_dialog("")
 	_check(stage_view._portrait_slots.size() == 8, "GameStageView builds 8 portrait slots", failures)
 	if not stage_view._portrait_slots.is_empty():
