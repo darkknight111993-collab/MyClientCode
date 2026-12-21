@@ -19,6 +19,9 @@ var _back_deco_adj_sprite: Sprite2D = null
 # 13-slot CGOAvatar composite (slots 0..12 Static + Adjust, all child Sprite2Ds for atomic painter order).
 var _avatar_static_sprites: Array[Sprite2D] = []
 var _avatar_adjust_sprites: Array[Sprite2D] = []
+# Layer 4 CGOEmotionActor override sprites (0x005A7370..0x005A7393, same z_index = 0 as avatar slots).
+var _emotion_static_sprite: Sprite2D = null
+var _emotion_adjust_sprite: Sprite2D = null
 
 # Named aliases pointing into the 13-slot CGOAvatar sprite array for compatibility.
 var _cloth_sprite: Sprite2D = null
@@ -306,6 +309,10 @@ func _ensure_layer_nodes() -> void:
 	_face_sprite = _avatar_static_sprites[GOAvatar.SLOT_EYE_ACC]
 	_head_sprite = _avatar_static_sprites[GOAvatar.SLOT_FACE_ACC]
 
+	# 4b. CGOEmotionActor override (replaces 13-slot CGOAvatar when active & unmounted, z_index = 0)
+	_emotion_static_sprite = _make_layer_sprite()
+	_emotion_adjust_sprite = _make_layer_sprite()
+
 	# 5. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21) + Bomb/Help (0x00574370)
 	_bubble_sprite = _make_layer_sprite()
 	_bubble_help_sprite = _make_layer_sprite()
@@ -479,8 +486,11 @@ func sync_from_sim(elapsed_ms: int) -> void:
 
 	_sync_locked_in_metrics(bomber, rs)
 
-	# Layer 4: 13-slot CGOAvatar composite (slots 0..12 Static + Adjust via HLS team shader)
-	_sync_avatar_13_slots(bomber, rs, team_mat)
+	# Layer 4: CGOEmotionActor override (0x005A7370..0x005A7393) or 13-slot CGOAvatar composite
+	if _sync_emotion_sprites(bomber, rs, team_mat):
+		_hide_avatar_13_slots()
+	else:
+		_sync_avatar_13_slots(bomber, rs, team_mat)
 
 	if (_cur_is_dead or bomber.state == GOBomber.STATE_DIE) and not has_visible_avatar_sprite():
 		_hide_aux_layers()
@@ -782,6 +792,114 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 		var slot_tpl: String = str(slots[slot_i]) if slot_i < slots.size() else ""
 		var vis_pair: Dictionary = _resolve_slot_visual_pair(bomber, slot_i, slot_tpl, custom_st, face_name, allow_display_deco)
 		_apply_slot_sprites(slot_i, vis_pair, team_mat)
+
+
+func _hide_avatar_13_slots() -> void:
+	for i in range(GOAvatar.AVATAR_SLOT_COUNT):
+		if i < _avatar_static_sprites.size() and _avatar_static_sprites[i] != null:
+			_avatar_static_sprites[i].texture = null
+			_avatar_static_sprites[i].scale = Vector2.ONE
+			_avatar_static_sprites[i].position = Vector2.ZERO
+			_avatar_static_sprites[i].visible = false
+		if i < _avatar_adjust_sprites.size() and _avatar_adjust_sprites[i] != null:
+			_avatar_adjust_sprites[i].texture = null
+			_avatar_adjust_sprites[i].scale = Vector2.ONE
+			_avatar_adjust_sprites[i].position = Vector2.ZERO
+			_avatar_adjust_sprites[i].visible = false
+
+
+func _hide_emotion_sprites() -> void:
+	for sp in [_emotion_static_sprite, _emotion_adjust_sprite]:
+		if sp != null:
+			sp.texture = null
+			sp.material = null
+			sp.visible = false
+
+
+# @orig_method: 0x005A700B CGOBomber::Draw (0x005A7370..0x005A7393)
+# @orig_method: 0x005ABB87 CGOEmotionActor::Draw
+func _sync_emotion_sprites(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMaterial) -> bool:
+	if _cur_is_mounted:
+		if bomber != null and bomber.is_emotion_active():
+			bomber.stop_emotion()
+		_hide_emotion_sprites()
+		return false
+	if not bool(rs.get("emotion_active", false)) or catalog == null:
+		_hide_emotion_sprites()
+		return false
+	var emo_tpl: String = str(rs.get("emotion_template", ""))
+	if emo_tpl.is_empty():
+		_hide_emotion_sprites()
+		return false
+	var emo_idx: int = maxi(int(rs.get("emotion_anim_index", 0)), 0)
+
+	var vis_s: Dictionary = {}
+	var vis_a: Dictionary = {}
+
+	# 1. Try EmoTEObjectTable entry via CatalogDB (exact template name).
+	var obj_vis: Dictionary = catalog.get_frame_visual(emo_tpl, 0, emo_idx)
+	if not obj_vis.is_empty() and obj_vis.get("texture", null) != null:
+		vis_s = obj_vis
+		var entry: Dictionary = catalog.get_by_name(emo_tpl)
+		var states: Array = entry.get("states", []) as Array
+		if not states.is_empty() and states[0] is Dictionary:
+			var srel: String = str((states[0] as Dictionary).get("sprite", ""))
+			var arel: String = CatalogDB.derive_adjust_sprite_rel(srel)
+			if not arel.is_empty() and catalog.has_sprite(arel):
+				var acnt: int = catalog.get_sprite_frame_count(arel)
+				if acnt > 0:
+					vis_a = catalog.get_sprite_frame_direct(arel, posmod(emo_idx, acnt))
+
+	# 2. Direct emote/Character folder lookup (handles Cxx-Emotion* dash and Cxx_EmotionH041* underscore).
+	if vis_s.get("texture", null) == null and vis_a.get("texture", null) == null:
+		var base_rel: String = CatalogDB._strip_archive_prefix(emo_tpl)
+		var dash_rel: String = base_rel.replace("_Emotion", "-Emotion")
+		var static_cands: Array[String] = [
+			"emote/" + dash_rel + "LayerStatic",
+			"emote/" + base_rel + "LayerStatic",
+			"emote/" + dash_rel,
+			"emote/" + base_rel,
+			dash_rel + "LayerStatic",
+			base_rel + "LayerStatic",
+			dash_rel,
+			base_rel,
+		]
+		var matched_static: String = ""
+		for sc: String in static_cands:
+			if catalog.has_sprite(sc):
+				matched_static = sc
+				break
+		if not matched_static.is_empty():
+			var fcnt: int = catalog.get_sprite_frame_count(matched_static)
+			var fi: int = posmod(emo_idx, maxi(fcnt, 1))
+			vis_s = catalog.get_sprite_frame_direct(matched_static, fi)
+			var adj_rel: String = CatalogDB.derive_adjust_sprite_rel(matched_static)
+			if adj_rel.is_empty():
+				adj_rel = matched_static + "LayerAdjust"
+			if catalog.has_sprite(adj_rel):
+				var acnt2: int = catalog.get_sprite_frame_count(adj_rel)
+				if acnt2 > 0:
+					vis_a = catalog.get_sprite_frame_direct(adj_rel, posmod(fi, acnt2))
+
+	var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
+	var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
+	if tex_s == null and tex_a == null:
+		_hide_emotion_sprites()
+		return false
+
+	if _emotion_static_sprite != null:
+		_emotion_static_sprite.texture = tex_s
+		_emotion_static_sprite.offset = vis_s.get("offset", Vector2.ZERO) as Vector2 if tex_s != null else Vector2.ZERO
+		_emotion_static_sprite.modulate = Color.WHITE
+		_emotion_static_sprite.material = null
+		_emotion_static_sprite.visible = (tex_s != null)
+	if _emotion_adjust_sprite != null:
+		_emotion_adjust_sprite.texture = tex_a
+		_emotion_adjust_sprite.offset = vis_a.get("offset", Vector2.ZERO) as Vector2 if tex_a != null else Vector2.ZERO
+		_emotion_adjust_sprite.modulate = Color.WHITE
+		_emotion_adjust_sprite.material = team_mat
+		_emotion_adjust_sprite.visible = (tex_a != null)
+	return true
 
 
 func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
@@ -1193,6 +1311,7 @@ func _hide_aux_layers() -> void:
 		_bubble_sprite.modulate = Color.WHITE
 	if _bubble_help_sprite != null:
 		_bubble_help_sprite.position = Vector2.ZERO
+	_hide_emotion_sprites()
 	for sp_s: Sprite2D in _avatar_static_sprites:
 		if sp_s != null:
 			sp_s.texture = null

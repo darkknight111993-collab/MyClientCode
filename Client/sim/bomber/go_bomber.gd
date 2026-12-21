@@ -65,6 +65,8 @@ var is_trapped: bool:
 		return trap_bubble_state >= 0
 	set(v):
 		trap_bubble_state = 0 if v else -1
+		if v:
+			stop_emotion()
 var team_color: int = -1
 var is_mounted_ship: bool = false
 var buff_timers: Dictionary = {}
@@ -77,6 +79,8 @@ var is_snapping: bool = false
 
 var ship: GOShip = null
 var ship_turbo_override: bool = false
+var emotion_actor: GOEmotionActor = null
+var emotion_block_flag: bool = false # @orig_field: this[2333] (sub_594D4A; exact C++ name [UNKNOWN])
 var bubble_fx: GameObject = null
 var shield_fx: Array[GameObject] = []
 var bomber_effects: Array[GOBomberEffect] = []
@@ -172,6 +176,7 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	stage = p_stage
 	external_ctx = p_ctx
 	ship = GOShip.new(self)
+	emotion_actor = GOEmotionActor.new()
 	bubble_fx = GameObject.new()
 
 	shield_fx.clear()
@@ -286,6 +291,9 @@ func reset_attrs() -> void:
 	emitted_events.clear()
 
 	# @orig_method: 0x005A0F21 CGOBomber::InitBubble
+	emotion_block_flag = false
+	if emotion_actor != null:
+		emotion_actor.stop_emotion()
 	if bubble_fx != null:
 		bubble_fx.bind_template("Bomb/Bubble", -1, [])
 		bubble_fx.set_valid(false)
@@ -470,6 +478,36 @@ func set_char_id_and_avatar(p_char_id: int, p_team_color: int = -1) -> void:
 		template_name = avatar_layer_paths[0]
 	if not cosmetic_loadout.is_empty():
 		apply_cosmetic_loadout_to_avatar_slots(cosmetic_loadout, char_id)
+	if emotion_actor != null:
+		emotion_actor.set_char_id(char_id)
+		emotion_actor.set_team_color(team_color)
+
+
+# @orig_method: 0x00594CA9 CGOBomber::IsEmotionActive
+func is_emotion_active() -> bool:
+	return emotion_actor != null and emotion_actor.is_active()
+
+
+# @orig_method: 0x00594CB4 CGOBomber::StopEmotion
+func stop_emotion() -> void:
+	if emotion_actor != null:
+		emotion_actor.stop_emotion()
+
+
+# @orig_method: 0x00595D7A CGOBomber::PlayEmotion
+func play_emotion(
+	p_cat: int,
+	p_anim_id: int,
+	p_loop: bool = false,
+	p_char_id: int = -1,
+	template_validator: Callable = Callable()
+) -> bool:
+	if is_mounted_ship or is_dead or not is_normal_alive() or emotion_block_flag:
+		return false
+	if emotion_actor == null:
+		return false
+	var eff_char_id: int = p_char_id if p_char_id >= 0 else (char_id if char_id != 255 else avatar_char_id)
+	return emotion_actor.play_emotion(eff_char_id, team_color, p_cat, p_anim_id, p_loop, template_validator)
 
 
 func apply_cosmetic_loadout(loadout: Dictionary) -> void:
@@ -727,6 +765,7 @@ func start_spring_jump(target_col: int, target_row: int, tile_hops: int = 1, p_d
 	jump_peak = s32(int((half_dur * half_dur) / denom))
 	jump_duration = maxi(1, half_dur * 2)
 	jump_step = 0
+	stop_emotion()
 	set_state_and_reset(STATE_JUMP_BASE + clampi(p_dir, 0, 3))
 
 
@@ -778,6 +817,7 @@ func is_ship_transitioning() -> bool:
 
 # @c_ref: sub_5992A0 (ca_part1.c:339718-339744)
 func start_ship_mount(p_target_x: int, p_target_y: int, p_duration: int = SHIP_RIDE_MOUNT_TICKS) -> void:
+	stop_emotion()
 	var dur: int = maxi(p_duration, 1)
 	ship_ride_target_x = p_target_x
 	ship_ride_target_y = p_target_y
@@ -788,6 +828,7 @@ func start_ship_mount(p_target_x: int, p_target_y: int, p_duration: int = SHIP_R
 
 # @c_ref: sub_59F248 (ca_part1.c:344380-344425)
 func start_ship_dismount(p_duration: int = SHIP_RIDE_DISMOUNT_TICKS) -> void:
+	stop_emotion()
 	var dur: int = maxi(p_duration, 1)
 	ship_ride_counter = s32(-dur)
 	mount_hop_duration = dur
@@ -796,6 +837,7 @@ func start_ship_dismount(p_duration: int = SHIP_RIDE_DISMOUNT_TICKS) -> void:
 
 # @c_ref: sub_59937D (ca_part1.c:339747-339781)
 func finalize_ship_dismount() -> void:
+	stop_emotion()
 	ship_ride_counter = 0
 	mount_hop_ticks = 0
 	ship_turbo_override = false
@@ -1094,7 +1136,10 @@ func move_in_direction(dir: int, px_budget: int) -> int:
 			prev_cell_y = cell.y
 			if _tile_passable_cb.is_valid():
 				_tile_passable_cb.call(cell.x, cell.y, eff_dir, old_x, old_y)
-	return px_budget - remaining
+	var moved: int = px_budget - remaining
+	if moved > 0:
+		stop_emotion()
+	return moved
 
 
 # @orig_method: 0x005C2141 CGOBomber::SnapshotState
@@ -1319,6 +1364,11 @@ func step_anim() -> int:
 	for mb in floor_blur_effects:
 		if mb.is_valid:
 			mb.step_anim()
+	# @orig_method: 0x005A6244 (0x005A6781..0x005A67B4): step emotion_actor right BEFORE ship
+	if is_trapped or is_dead or ghost_flag:
+		stop_emotion()
+	elif emotion_actor != null and emotion_actor.is_active():
+		emotion_actor.step_anim()
 	if is_mounted_ship and ship != null and ship.is_valid:
 		ship.step_anim()
 
@@ -1400,6 +1450,10 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		set_character_prefix("Character/%s" % char_code, eff_char_id)
 	var state_name_str: String = get_active_state_name()
 	var fdir: int = get_facing_dir()
+	var emo_active: bool = is_emotion_active()
+	if emo_active and is_mounted_ship:
+		stop_emotion()
+		emo_active = false
 	var out: Dictionary = {
 		"visible": is_valid and not overlay_hidden,
 		"pos": get_interpolated_pos(elapsed_ms),
@@ -1441,6 +1495,10 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"state_name": state_name_str,
 		"custom_state_name": custom_state_name,
 		"avatar_slots": avatar_layer_paths.duplicate(),
+		"emotion_active": emo_active,
+		"emotion_template": emotion_actor.template_name if emo_active else "",
+		"emotion_anim_index": emotion_actor.anim_index if emo_active else 0,
+		"emotion_sound_path": emotion_actor.sound_path if emo_active else "",
 		"char_deco_behind": is_char_deco_behind_dir(fdir),
 		"char_deco_dir_offset": get_char_deco_dir_offset(fdir),
 		"shadow_visible": is_valid and not overlay_hidden and not is_dead,
