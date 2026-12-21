@@ -1,0 +1,144 @@
+[
+ {
+  "name": "act_s0",
+  "ret": 1,
+  "mem": []
+ },
+ {
+  "name": "act_s12",
+  "ret": 1,
+  "mem": []
+ },
+ {
+  "name": "act_s15",
+  "ret": 1,
+  "mem": []
+ },
+ {
+  "name": "act_s16",
+  "ret": 4,
+  "mem": []
+ },
+ {
+  "name": "act_s17",
+  "ret": 4,
+  "mem": []
+ },
+ {
+  "name": "act_s19",
+  "ret": 4,
+  "mem": []
+ },
+ {
+  "name": "act_s20",
+  "ret": 2,
+  "mem": []
+ },
+ {
+  "name": "act_s22",
+  "ret": 2,
+  "mem": []
+ },
+ {
+  "name": "act_s23",
+  "ret": 2,
+  "mem": []
+ },
+ {
+  "name": "act_s24",
+  "ret": 0,
+  "mem": []
+ },
+ {
+  "name": "act_s25",
+  "ret": 1,
+  "mem": []
+ },
+ {
+  "name": "act_s30",
+  "ret": 1,
+  "mem": []
+ },
+ {
+  "name": "setact_a0_dneg1",
+  "ret": 24,
+  "mem": [
+   "01000000"
+  ]
+ },
+ {
+  "name": "setact_a1_d3",
+  "ret": 15,
+  "mem": [
+   "03000000"
+  ]
+ },
+ {
+  "name": "setact_a2_d2",
+  "ret": 22,
+  "mem": [
+   "02000000"
+  ]
+ },
+ {
+  "name": "setact_a4_d0",
+  "ret": 16,
+  "mem": [
+   "00000000"
+  ]
+ },
+ {
+  "name": "setact_a1_dneg1_preset2",
+  "ret": 14,
+  "mem": [
+   "02000000"
+  ]
+ },
+ {
+  "name": "setact_a3_dneg1_keep15",
+  "ret": 15,
+  "mem": [
+   "02000000"
+  ]
+ },
+ {
+  "name": "navi_mode_0",
+  "ret": 14,
+  "mem": []
+ },
+ {
+  "name": "navi_mode_1",
+  "ret": 22,
+  "mem": []
+ },
+ {
+  "name": "navi_mode_2_keep15",
+  "ret": 15,
+  "mem": []
+ },
+ {
+  "name": "navi_walk_s0",
+  "ret": 0,
+  "mem": []
+ },
+ {
+  "name": "navi_walk_s14",
+  "ret": 0,
+  "mem": []
+ },
+ {
+  "name": "navi_walk_s20",
+  "ret": 0,
+  "mem": []
+ },
+ {
+  "name": "navi_walk_s22",
+  "ret": 1,
+  "mem": []
+ },
+ {
+  "name": "navi_walk_s23",
+  "ret": 0,
+  "mem": []
+ }
+]

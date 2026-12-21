@@ -1,0 +1,44 @@
+[
+ {
+  "name": "setact_a0_dneg1",
+  "ret": 24,
+  "mem": [
+   "01000000"
+  ]
+ },
+ {
+  "name": "setact_a1_d3",
+  "ret": 15,
+  "mem": [
+   "03000000"
+  ]
+ },
+ {
+  "name": "setact_a2_d2",
+  "ret": 22,
+  "mem": [
+   "02000000"
+  ]
+ },
+ {
+  "name": "setact_a4_d0",
+  "ret": 16,
+  "mem": [
+   "00000000"
+  ]
+ },
+ {
+  "name": "setact_a1_dneg1_preset2",
+  "ret": 14,
+  "mem": [
+   "02000000"
+  ]
+ },
+ {
+  "name": "setact_a3_dneg1_keep15",
+  "ret": 15,
+  "mem": [
+   "02000000"
+  ]
+ }
+]

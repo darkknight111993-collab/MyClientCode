@@ -1,0 +1,50 @@
+[
+  {
+    "name": "setact_a0_dneg1",
+    "ecx": 536870912,
+    "args": [0, -1],
+    "mem": [{"addr": "0x20000D54", "hex": "01000000"}],
+    "read": [{"addr": "0x20000D54", "len": 4}],
+    "stubs": {"0x005A9C8B": {"ret": 0, "pop": 8}, "0x0058D53C": {"ret": 15, "pop": 0}, "0x0058D3E9": {"ret": 0, "pop": 4}}
+  },
+  {
+    "name": "setact_a1_d3",
+    "ecx": 536870912,
+    "args": [1, 3],
+    "mem": [{"addr": "0x20000D54", "hex": "00000000"}],
+    "read": [{"addr": "0x20000D54", "len": 4}],
+    "stubs": {"0x005A9C8B": {"ret": 0, "pop": 8}, "0x0058D53C": {"ret": 0, "pop": 0}, "0x0058D3E9": {"ret": 0, "pop": 4}}
+  },
+  {
+    "name": "setact_a2_d2",
+    "ecx": 536870912,
+    "args": [2, 2],
+    "mem": [{"addr": "0x20000D54", "hex": "00000000"}],
+    "read": [{"addr": "0x20000D54", "len": 4}],
+    "stubs": {"0x005A9C8B": {"ret": 0, "pop": 8}, "0x0058D53C": {"ret": 0, "pop": 0}, "0x0058D3E9": {"ret": 0, "pop": 4}}
+  },
+  {
+    "name": "setact_a4_d0",
+    "ecx": 536870912,
+    "args": [4, 0],
+    "mem": [{"addr": "0x20000D54", "hex": "03000000"}],
+    "read": [{"addr": "0x20000D54", "len": 4}],
+    "stubs": {"0x005A9C8B": {"ret": 0, "pop": 8}, "0x0058D53C": {"ret": 0, "pop": 0}, "0x0058D3E9": {"ret": 0, "pop": 4}}
+  },
+  {
+    "name": "setact_a1_dneg1_preset2",
+    "ecx": 536870912,
+    "args": [1, -1],
+    "mem": [{"addr": "0x20000D54", "hex": "02000000"}],
+    "read": [{"addr": "0x20000D54", "len": 4}],
+    "stubs": {"0x005A9C8B": {"ret": 0, "pop": 8}, "0x0058D53C": {"ret": 0, "pop": 0}, "0x0058D3E9": {"ret": 0, "pop": 4}}
+  },
+  {
+    "name": "setact_a3_dneg1_keep15",
+    "ecx": 536870912,
+    "args": [3, -1],
+    "mem": [{"addr": "0x20000D54", "hex": "02000000"}],
+    "read": [{"addr": "0x20000D54", "len": 4}],
+    "stubs": {"0x005A9C8B": {"ret": 0, "pop": 8}, "0x0058D53C": {"ret": 15, "pop": 0}, "0x0058D3E9": {"ret": 0, "pop": 4}}
+  }
+]
