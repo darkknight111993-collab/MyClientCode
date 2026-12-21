@@ -12,6 +12,8 @@ var bound_id_tag: GOIdTag = null
 # C CGOBomber::Draw (0x005A700B) layer sprites — ALL children use z_index = 0 and rely strictly on
 # scene-tree order (with self.texture = null) so the bomber composite never bleeds across global Z planes!
 var _shadow_sprite: Sprite2D = null
+var _held_item_sprite: Sprite2D = null
+var _absorbed_item_back_sprite: Sprite2D = null
 var _ship_back_sprite: Sprite2D = null
 var _back_deco_sprite: Sprite2D = null
 var _back_deco_adj_sprite: Sprite2D = null
@@ -36,6 +38,7 @@ var _attached_fx_holder: Node2D = null
 var _attached_fx_sprites: Array[Sprite2D] = []
 var _front_deco_sprite: Sprite2D = null
 var _front_deco_adj_sprite: Sprite2D = null
+var _absorbed_item_front_sprite: Sprite2D = null
 var _overhead_icon_sprite: Sprite2D = null
 var _mode_overlay_sprite: Sprite2D = null
 var _boss_gauge_sprite: Sprite2D = null
@@ -57,6 +60,7 @@ var _cur_is_trapped: bool = false
 var _cur_locked_bob: Vector2i = Vector2i.ZERO
 var _cur_locked_in_cnt: int = 0
 var _cur_apply_locked_squish: bool = false
+var _cur_avatar_alpha_override: float = 1.0
 var _cur_shield_active: bool = false
 var _cur_team_shield: bool = false
 var _cur_shield_flash: bool = false
@@ -289,14 +293,20 @@ func _ensure_layer_nodes() -> void:
 	# 1. Ground shadow (ExtensionShadow/Shadow)
 	_shadow_sprite = _make_layer_sprite()
 
-	# 2. Mounted Ship drawn behind rider body (CGOBomber::DrawShip sub_59923A @ L349958-349993)
+	# 2. Held CGOFieldItem (sub_59900F @ 0x005A7112 when emotion_block_flag && held_item_template != "")
+	_held_item_sprite = _make_layer_sprite()
+
+	# 3. Absorbed CGOFieldItem drawn behind body (byte_E2E8E8 == 1 @ 0x005A71B0)
+	_absorbed_item_back_sprite = _make_layer_sprite()
+
+	# 4. Mounted Ship drawn behind rider body (CGOBomber::DrawShip sub_59923A @ L349958-349993)
 	_ship_back_sprite = _make_layer_sprite()
 
-	# 3. Back-side CharDeco + CharDecoAdj (when byte_E2E8E8[deco, dir] is true)
+	# 5. Back-side CharDeco + CharDecoAdj (sub_5A15BF @ 0x005A1A74)
 	_back_deco_sprite = _make_layer_sprite()
 	_back_deco_adj_sprite = _make_layer_sprite()
 
-	# 4. 13-slot CGOAvatar composite (slots 0..12, each Static then Adjust)
+	# 6. 13-slot CGOAvatar composite (slots 0..12, each Static then Adjust)
 	_avatar_static_sprites.clear()
 	_avatar_adjust_sprites.clear()
 	for _slot_i in range(GOAvatar.AVATAR_SLOT_COUNT):
@@ -309,26 +319,29 @@ func _ensure_layer_nodes() -> void:
 	_face_sprite = _avatar_static_sprites[GOAvatar.SLOT_EYE_ACC]
 	_head_sprite = _avatar_static_sprites[GOAvatar.SLOT_FACE_ACC]
 
-	# 4b. CGOEmotionActor override (replaces 13-slot CGOAvatar when active & unmounted, z_index = 0)
+	# 6b. CGOEmotionActor override (replaces 13-slot CGOAvatar when active & unmounted, z_index = 0)
 	_emotion_static_sprite = _make_layer_sprite()
 	_emotion_adjust_sprite = _make_layer_sprite()
 
-	# 5. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21) + Bomb/Help (0x00574370)
+	# 7. Front-side CharDeco + CharDecoAdj (sub_5A15BF @ 0x005A1A8C)
+	_front_deco_sprite = _make_layer_sprite()
+	_front_deco_adj_sprite = _make_layer_sprite()
+
+	# 8. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21) + Bomb/Help (0x00574370)
 	_bubble_sprite = _make_layer_sprite()
 	_bubble_help_sprite = _make_layer_sprite()
 
-	# 6. Shields (Item/ShieldOn, ShieldFlash, TeamShieldOn, TeamShieldFlash)
+	# 9. Shields (Item/ShieldOn, ShieldFlash, TeamShieldOn, TeamShieldFlash)
 	_shield_sprite = _make_layer_sprite()
 
-	# 7. BlackDevilEffect & attached GOBomberEffects container
+	# 10. BlackDevilEffect & attached GOBomberEffects container
 	_curse_sprite = _make_layer_sprite()
 	_attached_fx_holder = Node2D.new()
 	_attached_fx_holder.z_index = 0
 	add_child(_attached_fx_holder)
 
-	# 8. Front-side CharDeco + CharDecoAdj (when !byte_E2E8E8[deco, dir])
-	_front_deco_sprite = _make_layer_sprite()
-	_front_deco_adj_sprite = _make_layer_sprite()
+	# 11. Absorbed CGOFieldItem drawn in front of body (byte_E2E8E8 == 0 @ 0x005A7544)
+	_absorbed_item_front_sprite = _make_layer_sprite()
 
 	# 9. Overhead icons, mode overlays, boss gauge, CGOGameBomber indicator
 	_overhead_icon_sprite = _make_layer_sprite()
@@ -468,6 +481,8 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	var apply_team: bool = bool(rs.get("team_color_allowed", true)) and should_apply_team_color(bomber.state, custom_st)
 	var team_mat: ShaderMaterial = get_team_adjust_material(bomber.team_color) if apply_team else null
 
+	_cur_avatar_alpha_override = clampf(float(rs.get("avatar_alpha_override", 255)) / 255.0, 0.0, 1.0)
+
 	if portrait_mode:
 		z_index = 0
 		_hide_aux_layers()
@@ -478,15 +493,19 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	# Layer 1: Ground shadow (stays anchored at floor while jumping)
 	_sync_shadow_sprite(rs, jump_z)
 
-	# Layer 2: Mounted ship drawn behind rider body (sub_5A700B / sub_59923A)
+	# Layer 2 & 3 & 11: Held item (0x005A7112) & Absorbed item behind/front (0x005A71B0 / 0x005A7544)
+	_sync_held_item_sprite(rs)
+	_sync_absorbed_item_sprites(rs)
+
+	# Layer 4: Mounted ship drawn behind rider body (sub_5A700B / sub_59923A)
 	_sync_ship_sprite(bomber, jump_z)
 
-	# Layer 3 & 8: CharDeco / CharDecoAdj (behind or in front per byte_E2E8E8)
+	# Layer 5 & 7: CharDeco / CharDecoAdj (sub_5A15BF behind/front)
 	_sync_char_deco_sprites(rs, team_mat)
 
 	_sync_locked_in_metrics(bomber, rs)
 
-	# Layer 4: CGOEmotionActor override (0x005A7370..0x005A7393) or 13-slot CGOAvatar composite
+	# Layer 6: CGOEmotionActor override (0x005A7370..0x005A7393) or 13-slot CGOAvatar composite
 	if _sync_emotion_sprites(bomber, rs, team_mat):
 		_hide_avatar_13_slots()
 	else:
@@ -737,12 +756,13 @@ func _apply_slot_sprites(slot_i: int, vis_pair: Dictionary, team_mat: ShaderMate
 	var squish_scale: Vector2 = Vector2(0.85, 0.85) if _cur_apply_locked_squish else Vector2.ONE
 	var squish_pos: Vector2 = Vector2(3.0 + float(_cur_locked_bob.x), -5.0 + float(_cur_locked_bob.y)) if _cur_apply_locked_squish else Vector2.ZERO
 
+	var avatar_mod := Color(1.0, 1.0, 1.0, _cur_avatar_alpha_override)
 	if sp_static != null:
 		sp_static.texture = tex_s
 		sp_static.offset = vis_s.get("offset", Vector2.ZERO) as Vector2 if tex_s != null else Vector2.ZERO
 		sp_static.scale = squish_scale
 		sp_static.position = squish_pos
-		sp_static.modulate = Color.WHITE
+		sp_static.modulate = avatar_mod
 		sp_static.material = null
 		sp_static.visible = (tex_s != null)
 
@@ -751,7 +771,7 @@ func _apply_slot_sprites(slot_i: int, vis_pair: Dictionary, team_mat: ShaderMate
 		sp_adjust.offset = vis_a.get("offset", Vector2.ZERO) as Vector2 if tex_a != null else Vector2.ZERO
 		sp_adjust.scale = squish_scale
 		sp_adjust.position = squish_pos
-		sp_adjust.modulate = Color.WHITE
+		sp_adjust.modulate = avatar_mod
 		sp_adjust.material = team_mat
 		sp_adjust.visible = (tex_a != null)
 
@@ -887,19 +907,102 @@ func _sync_emotion_sprites(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 		_hide_emotion_sprites()
 		return false
 
+	var avatar_mod := Color(1.0, 1.0, 1.0, _cur_avatar_alpha_override)
 	if _emotion_static_sprite != null:
 		_emotion_static_sprite.texture = tex_s
 		_emotion_static_sprite.offset = vis_s.get("offset", Vector2.ZERO) as Vector2 if tex_s != null else Vector2.ZERO
-		_emotion_static_sprite.modulate = Color.WHITE
+		_emotion_static_sprite.modulate = avatar_mod
 		_emotion_static_sprite.material = null
 		_emotion_static_sprite.visible = (tex_s != null)
 	if _emotion_adjust_sprite != null:
 		_emotion_adjust_sprite.texture = tex_a
 		_emotion_adjust_sprite.offset = vis_a.get("offset", Vector2.ZERO) as Vector2 if tex_a != null else Vector2.ZERO
-		_emotion_adjust_sprite.modulate = Color.WHITE
+		_emotion_adjust_sprite.modulate = avatar_mod
 		_emotion_adjust_sprite.material = team_mat
 		_emotion_adjust_sprite.visible = (tex_a != null)
 	return true
+
+
+func _resolve_field_item_visual(item_tpl: String, use_outlined: bool) -> Dictionary:
+	if catalog == null or item_tpl.is_empty():
+		return {}
+	var vis: Dictionary = {}
+	if use_outlined:
+		vis = catalog.get_outlined_sprite_frame(item_tpl, 0, 0)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_frame_visual(item_tpl, 0, 0)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_default_visual(item_tpl, "Default")
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_sprite_frame_direct(item_tpl, 0)
+	return vis
+
+
+func _reset_item_sprite(sp: Sprite2D) -> void:
+	if sp == null:
+		return
+	sp.texture = null
+	sp.offset = Vector2.ZERO
+	sp.position = Vector2.ZERO
+	sp.scale = Vector2.ONE
+	sp.modulate = Color.WHITE
+	sp.visible = false
+
+
+# @orig_method: 0x0059900F CGOBomber::DrawHeldItem
+func _sync_held_item_sprite(rs: Dictionary) -> void:
+	_reset_item_sprite(_held_item_sprite)
+	if _held_item_sprite == null or _cur_is_dead or catalog == null:
+		return
+	var d_v: Variant = rs.get("held_item_draw", {})
+	if not (d_v is Dictionary):
+		return
+	var d: Dictionary = d_v as Dictionary
+	if not bool(d.get("active", false)):
+		return
+	var item_tpl: String = str(d.get("template", ""))
+	var vis: Dictionary = _resolve_field_item_visual(item_tpl, true)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex == null:
+		return
+	var sc: float = float(d.get("scale", GOBomber.HELD_ITEM_SCALE))
+	var alpha: float = clampf(float(d.get("alpha", GOBomber.HELD_ITEM_ALPHA)) / 255.0, 0.0, 1.0)
+	_held_item_sprite.texture = tex
+	_held_item_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
+	_held_item_sprite.position = Vector2(float(d.get("offset_x", GOBomber.HELD_ITEM_OFFSET_X)), float(d.get("offset_y", 0)))
+	_held_item_sprite.scale = Vector2(sc, sc)
+	_held_item_sprite.modulate = Color(1.0, 1.0, 1.0, alpha)
+	_held_item_sprite.visible = true
+
+
+# @orig_method: 0x005A700B CGOBomber::Draw (0x005A71B0..0x005A72AA, 0x005A7544..0x005A763E)
+func _sync_absorbed_item_sprites(rs: Dictionary) -> void:
+	_reset_item_sprite(_absorbed_item_back_sprite)
+	_reset_item_sprite(_absorbed_item_front_sprite)
+	if _cur_is_dead or catalog == null:
+		return
+	var d_v: Variant = rs.get("absorbed_item_draw", {})
+	if not (d_v is Dictionary):
+		return
+	var d: Dictionary = d_v as Dictionary
+	if not bool(d.get("active", false)) or not bool(d.get("valid", false)):
+		return
+	var item_tpl: String = str(d.get("template", ""))
+	var vis: Dictionary = _resolve_field_item_visual(item_tpl, false)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex == null:
+		return
+	var target: Sprite2D = _absorbed_item_back_sprite if bool(d.get("behind", true)) else _absorbed_item_front_sprite
+	if target == null:
+		return
+	var sc: float = float(d.get("scale", 1.0))
+	var alpha: float = clampf(float(d.get("alpha", 255)) / 255.0, 0.0, 1.0)
+	target.texture = tex
+	target.offset = vis.get("offset", Vector2.ZERO) as Vector2
+	target.position = Vector2(float(d.get("offset_x", 0)), 0.0)
+	target.scale = Vector2(sc, sc)
+	target.modulate = Color(1.0, 1.0, 1.0, alpha)
+	target.visible = true
 
 
 func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
@@ -1287,17 +1390,23 @@ func _sync_chat_balloon(rs: Dictionary) -> void:
 func _hide_aux_layers() -> void:
 	_cur_locked_bob = Vector2i.ZERO
 	_cur_apply_locked_squish = false
+	_reset_item_sprite(_held_item_sprite)
+	_reset_item_sprite(_absorbed_item_back_sprite)
+	_reset_item_sprite(_absorbed_item_front_sprite)
 	for sp in [
 		_shadow_sprite,
+		_held_item_sprite,
+		_absorbed_item_back_sprite,
 		_ship_back_sprite,
 		_back_deco_sprite,
 		_back_deco_adj_sprite,
+		_front_deco_sprite,
+		_front_deco_adj_sprite,
 		_bubble_sprite,
 		_bubble_help_sprite,
 		_shield_sprite,
 		_curse_sprite,
-		_front_deco_sprite,
-		_front_deco_adj_sprite,
+		_absorbed_item_front_sprite,
 		_overhead_icon_sprite,
 		_mode_overlay_sprite,
 		_boss_gauge_sprite,

@@ -3,13 +3,86 @@
 class_name GOCharDecoratorSet
 extends GameObject
 
+const MAX_SLOTS: int = 9
+
+var enabled: bool = true
+var slots: Array[GOCharDecorator] = []
 var decorators: Array[GOCharDecorator] = []
 
 
-# @orig_method: 0x0041BDB8 CGOCharDecoratorSet::CGOCharDecoratorSet
+# @orig_method: 0x005AA2F4 CGOCharDecoratorSet::CGOCharDecoratorSet
 func _init() -> void:
+	super._init()
+	enabled = true
+	slots = []
+	slots.resize(MAX_SLOTS)
+	for i in range(MAX_SLOTS):
+		slots[i] = null
 	decorators = []
 	set_valid(true)
+
+
+func set_slot(slot_idx: int, deco: GOCharDecorator) -> void:
+	if slot_idx < 0 or slot_idx >= MAX_SLOTS:
+		return
+	slots[slot_idx] = deco
+
+
+func clear_slot(slot_idx: int) -> void:
+	if slot_idx < 0 or slot_idx >= MAX_SLOTS:
+		return
+	slots[slot_idx] = null
+
+
+# @orig_method: 0x005A941E CGOCharDecoratorSet::SetAllPos
+func set_all_pos(x: int, y: int) -> void:
+	for i in range(mini(slots.size(), MAX_SLOTS)):
+		var d: GOCharDecorator = slots[i]
+		if d != null:
+			d.set_pos(x, y)
+
+
+# @orig_method: 0x005A9C8B CGOCharDecoratorSet::SetAllDirState
+func set_all_dir_state(dir_state: int, force: bool = false) -> void:
+	for i in range(mini(slots.size(), MAX_SLOTS)):
+		var d: GOCharDecorator = slots[i]
+		if d != null and d.is_valid and not d.template_name.is_empty():
+			d.set_dir_state(dir_state, force)
+
+
+# @orig_method: 0x005A9F3E CGOCharDecoratorSet::StepAnim
+func step_all() -> int:
+	if not enabled:
+		return 0
+	for i in range(mini(slots.size(), MAX_SLOTS)):
+		var d: GOCharDecorator = slots[i]
+		if d != null and d.is_valid and not d.template_name.is_empty():
+			d.step_anim()
+	return 4
+
+
+# @orig_method: 0x005A9BE6 CGOCharDecoratorSet::DrawBack
+func get_back_slots() -> Array[GOCharDecorator]:
+	var out: Array[GOCharDecorator] = []
+	if not enabled:
+		return out
+	for i in range(mini(slots.size(), MAX_SLOTS)):
+		var d: GOCharDecorator = slots[i]
+		if d != null and d.should_draw_back():
+			out.append(d)
+	return out
+
+
+# @orig_method: 0x005A9CCC CGOCharDecoratorSet::DrawFront
+func get_front_slots() -> Array[GOCharDecorator]:
+	var out: Array[GOCharDecorator] = []
+	if not enabled:
+		return out
+	for i in range(mini(slots.size(), MAX_SLOTS)):
+		var d: GOCharDecorator = slots[i]
+		if d != null and d.should_draw_front():
+			out.append(d)
+	return out
 
 
 func add_decorator(deco: GOCharDecorator) -> void:

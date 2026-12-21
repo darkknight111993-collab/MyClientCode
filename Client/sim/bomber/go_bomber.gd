@@ -51,6 +51,35 @@ const SHIELD_FX_TEMPLATES: Array[String] = [
 	"Item/TeamShieldFlash",
 ]
 
+# @c_ref: ca_unpacked.exe .rdata tables for absorbed/held CGOFieldItem (0x005A700B, 0x0059900F)
+const ABSORB_ITEM_MAX_FRAME: int = 8
+const ABSORB_ITEM_CLEAR_FRAME: int = 9
+const HELD_ITEM_SCALE: float = 0.55        # dbl_C34088 (0x00C34088)
+const HELD_ITEM_OFFSET_X: int = 12         # sub_59900F: v16 += 12
+const HELD_ITEM_ALPHA: int = 153           # sub_59900F: alpha = 153 (sub_A270D0)
+
+const ABSORB_ITEM_BEHIND_TABLE: Array = [  # byte_E2E8E8 (4x9): 1=behind, 0=front
+	[1, 1, 1, 1, 1, 0, 0, 0, 0],
+	[1, 1, 1, 1, 1, 1, 1, 1, 1],
+	[1, 1, 1, 1, 1, 0, 0, 0, 0],
+	[1, 1, 1, 1, 1, 0, 0, 0, 0],
+]
+const ABSORB_ITEM_TRANSLUCENT_TABLE: Array = [ # byte_E2E8C4 (4x9): 1=alpha 153, 0=alpha 255
+	[1, 1, 1, 1, 1, 1, 1, 0, 0],
+	[1, 1, 1, 1, 1, 1, 1, 1, 1],
+	[1, 1, 1, 1, 1, 1, 1, 0, 0],
+	[1, 1, 1, 1, 1, 1, 1, 0, 0],
+]
+const ABSORB_ITEM_OFFSET_X_TABLE: Array = [ # dword_E2E810 (4x9): signed int32 X offset
+	[12, 12, 12, 5, 5, -8, -8, -16, -16],
+	[12, 12, 12, 10, 10, 7, 7, 5, 5],
+	[12, 12, 12, 13, 13, 20, 20, 27, 27],
+	[12, 12, 12, 10, 10, 7, 7, 5, 5],
+]
+const ABSORB_ITEM_SCALE_TABLE: Array[float] = [ # dbl_E2E910 (9)
+	0.55, 0.55, 0.55, 0.65, 0.65, 0.9, 0.9, 1.0, 1.0,
+]
+
 var external_ctx: IBomberExternalContext = null
 var bomb_owner: RefCounted = null
 var stage: RefCounted = null
@@ -81,6 +110,15 @@ var ship: GOShip = null
 var ship_turbo_override: bool = false
 var emotion_actor: GOEmotionActor = null
 var emotion_block_flag: bool = false # @orig_field: this[2333] (sub_594D4A; exact C++ name [UNKNOWN])
+var char_decorator_set: GOCharDecoratorSet = null
+var held_item_id: int = -1           # @orig_field: this[2335] (sub_59900F / sub_598F08)
+var held_item_template: String = ""
+var held_item_queue_count: int = 0   # @orig_field: this[2460] (sub_414543 / sub_413F32)
+var absorbed_item_active: bool = false
+var absorbed_item_template: String = "" # @orig_field: this[2474] (sub_595F46)
+var absorbed_item_dir: int = 0
+var absorbed_item_frame: int = 0     # @orig_field: this[2473] (sub_595F46 / sub_5A63D6)
+var absorbed_item_pop_flag: bool = false # @orig_field: this[2336] (sub_594DAF / sub_594866)
 var bubble_fx: GameObject = null
 var shield_fx: Array[GameObject] = []
 var bomber_effects: Array[GOBomberEffect] = []
@@ -177,6 +215,7 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	external_ctx = p_ctx
 	ship = GOShip.new(self)
 	emotion_actor = GOEmotionActor.new()
+	char_decorator_set = GOCharDecoratorSet.new()
 	bubble_fx = GameObject.new()
 
 	shield_fx.clear()
@@ -294,6 +333,18 @@ func reset_attrs() -> void:
 	emotion_block_flag = false
 	if emotion_actor != null:
 		emotion_actor.stop_emotion()
+	held_item_id = -1
+	held_item_template = ""
+	held_item_queue_count = 0
+	absorbed_item_active = false
+	absorbed_item_template = ""
+	absorbed_item_dir = 0
+	absorbed_item_frame = 0
+	absorbed_item_pop_flag = false
+	if char_decorator_set != null:
+		char_decorator_set.enabled = true
+		for si in range(GOCharDecoratorSet.MAX_SLOTS):
+			char_decorator_set.clear_slot(si)
 	if bubble_fx != null:
 		bubble_fx.bind_template("Bomb/Bubble", -1, [])
 		bubble_fx.set_valid(false)
@@ -543,17 +594,17 @@ func set_overhead_icon(path: String) -> void:
 	attach_overhead_icon(path)
 
 
-# @orig_method: 0x005A700B CGOBomber::Draw (byte_E2E8E8 CharDeco behind/front check)
+# @orig_method: 0x005A700B CGOBomber::Draw (legacy CharDeco behind/front helper; distinct from byte_E2E8E8 absorbed-item table)
 func is_char_deco_behind_dir(p_dir: int = -1) -> bool:
 	var d: int = p_dir if (p_dir >= 0 and p_dir <= 3) else get_facing_dir()
-	# In ca.exe byte_E2E8E8, standard wing/aura CharDecos draw behind when facing Down/Left/Right
+	# Standard wing/aura CharDecos draw behind when facing Down/Left/Right
 	# and in front when facing Up (char_deco_type == 0 default).
 	if char_deco_type == 1:
 		return d == DIR_UP
 	return d != DIR_UP
 
 
-# @orig_method: 0x005A700B CGOBomber::Draw (dword_E2E810 per-direction X offset)
+# @orig_method: 0x005A700B CGOBomber::Draw (legacy CharDeco per-direction X offset helper; distinct from dword_E2E810 absorbed-item table)
 func get_char_deco_dir_offset(p_dir: int = -1) -> Vector2i:
 	var d: int = p_dir if (p_dir >= 0 and p_dir <= 3) else get_facing_dir()
 	match d:
@@ -563,6 +614,53 @@ func get_char_deco_dir_offset(p_dir: int = -1) -> Vector2i:
 			return Vector2i(-2, 0)
 		_:
 			return Vector2i.ZERO
+
+
+# @orig_method: 0x005A700B CGOBomber::Draw (0x005A71B0..0x005A72AA, 0x005A7544..0x005A763E)
+static func get_absorbed_item_draw_params(p_dir: int, p_frame: int) -> Dictionary:
+	if p_dir < 0 or p_dir > 3 or p_frame < 0 or p_frame > ABSORB_ITEM_MAX_FRAME:
+		return {"valid": false}
+	var behind: bool = int(ABSORB_ITEM_BEHIND_TABLE[p_dir][p_frame]) != 0
+	var translucent: bool = int(ABSORB_ITEM_TRANSLUCENT_TABLE[p_dir][p_frame]) != 0
+	var alpha: int = 153 if translucent else 255
+	var offset_x: int = s32(int(ABSORB_ITEM_OFFSET_X_TABLE[p_dir][p_frame]))
+	var scale: float = float(ABSORB_ITEM_SCALE_TABLE[p_frame])
+	return {
+		"valid": true,
+		"behind": behind,
+		"translucent": translucent,
+		"alpha": alpha,
+		"offset_x": offset_x,
+		"scale": scale,
+	}
+
+
+# @orig_method: 0x0059900F CGOBomber::DrawHeldItem
+static func get_held_item_draw_params() -> Dictionary:
+	return {
+		"offset_x": HELD_ITEM_OFFSET_X,
+		"offset_y": 0,
+		"scale": HELD_ITEM_SCALE,
+		"alpha": HELD_ITEM_ALPHA,
+	}
+
+
+# @orig_method: 0x00595F46 CGOBomber::StartAbsorbedFieldItem
+func start_absorbed_field_item(p_template: String, p_dir: int) -> bool:
+	if not emotion_block_flag:
+		return false
+	absorbed_item_frame = 0
+	absorbed_item_dir = clampi(p_dir, 0, 3)
+	absorbed_item_template = p_template
+	absorbed_item_active = not p_template.is_empty()
+	return absorbed_item_active
+
+
+# @orig_method: 0x005A63D6 CGOBomber::ClearAbsorbedFieldItem
+func clear_absorbed_field_item() -> void:
+	absorbed_item_active = false
+	absorbed_item_template = ""
+	absorbed_item_frame = 0
 
 
 # @orig_method: 0x0059923A CGOBomber::DrawShip (ca_part1.c:339701-339715)
@@ -1364,11 +1462,24 @@ func step_anim() -> int:
 	for mb in floor_blur_effects:
 		if mb.is_valid:
 			mb.step_anim()
+	# @orig_method: 0x005A6244 (0x005A63D6..0x005A6420): absorbed field item lifecycle & held-item queue pop
+	if emotion_block_flag and absorbed_item_active:
+		absorbed_item_frame = s32(absorbed_item_frame + 1)
+		if absorbed_item_frame == ABSORB_ITEM_CLEAR_FRAME:
+			clear_absorbed_field_item()
+			if absorbed_item_pop_flag:
+				if held_item_queue_count > 0:
+					held_item_queue_count = s32(held_item_queue_count - 1)
+				else:
+					held_item_id = -1
+					held_item_template = ""
 	# @orig_method: 0x005A6244 (0x005A6781..0x005A67B4): step emotion_actor right BEFORE ship
 	if is_trapped or is_dead or ghost_flag:
 		stop_emotion()
 	elif emotion_actor != null and emotion_actor.is_active():
 		emotion_actor.step_anim()
+	if char_decorator_set != null:
+		char_decorator_set.step_all()
 	if is_mounted_ship and ship != null and ship.is_valid:
 		ship.step_anim()
 
@@ -1501,6 +1612,11 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"emotion_sound_path": emotion_actor.sound_path if emo_active else "",
 		"char_deco_behind": is_char_deco_behind_dir(fdir),
 		"char_deco_dir_offset": get_char_deco_dir_offset(fdir),
+		"char_deco_back_slots": char_decorator_set.get_back_slots() if char_decorator_set != null else [],
+		"char_deco_front_slots": char_decorator_set.get_front_slots() if char_decorator_set != null else [],
+		"held_item_draw": _build_held_item_render_dict(),
+		"absorbed_item_draw": _build_absorbed_item_render_dict(),
+		"avatar_alpha_override": 153 if emotion_block_flag else 255,
 		"shadow_visible": is_valid and not overlay_hidden and not is_dead,
 		"shadow_alpha": 0.5 if ghost_flag else 1.0,
 		"facing_dir": fdir,
@@ -1520,3 +1636,29 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		for ek in extras.keys():
 			out[ek] = extras[ek]
 	return out
+
+
+func _build_held_item_render_dict() -> Dictionary:
+	var active: bool = emotion_block_flag and not held_item_template.is_empty()
+	var params: Dictionary = get_held_item_draw_params()
+	params["active"] = active
+	params["template"] = held_item_template if active else ""
+	params["item_id"] = held_item_id if active else -1
+	return params
+
+
+func _build_absorbed_item_render_dict() -> Dictionary:
+	if not emotion_block_flag or not absorbed_item_active or absorbed_item_template.is_empty():
+		return {
+			"valid": false,
+			"active": false,
+			"template": "",
+			"dir": absorbed_item_dir,
+			"frame": absorbed_item_frame,
+		}
+	var params: Dictionary = get_absorbed_item_draw_params(absorbed_item_dir, absorbed_item_frame)
+	params["active"] = bool(params.get("valid", false))
+	params["template"] = absorbed_item_template
+	params["dir"] = absorbed_item_dir
+	params["frame"] = absorbed_item_frame
+	return params
