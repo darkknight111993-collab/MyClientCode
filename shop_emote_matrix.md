@@ -1,6 +1,7 @@
 # Ma Trận Reverse-Engineering: `Assets/emote` Trong Shop & Giải Quyết `unknown`
 
 > **Nguồn đối chiếu:** Google Drive (`1c5JaZBb3dtOpDeSaGTJNq4Do98GTtX6o`), `ca_part1.c`, `ca_part2.c`, `assets_compact.txt` (5.496 mục dưới `emote/`), và `Client/` (`cosmetic_registry.gd`, `shop_stage_view.gd`).
+> **Liên kết tái sử dụng Shop ↔ Cá Nhân:** Xem [`shop_myinfo_character_emote_matrix.md`](./shop_myinfo_character_emote_matrix.md) (`.jsonl`) cho kiến trúc dùng chung `CGOEmotionActor` (`Wave/Emotion%c%03d`), quy tắc remap `sub_970B60` và tái sử dụng tại `CEmotionWnd` / `CEmotionPopupDlg`.
 > **Nguyên tắc:** Mọi đường dẫn, ID template, dòng C đều bám sát dữ liệu thật; các bảng `.rdata`/`.data` không xuất hiện trong dump `.c` được giữ nguyên là **`unknown`** (không đoán).
 
 ---
