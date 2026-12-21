@@ -165,10 +165,11 @@ func run() -> Array[String]:
 	var hb := GridMan.new(9, 9, 40)
 	hb.set_cell_danger_tick(Vector2i(3, 2), 100)
 	# Rect x=[138..170), y=[80..95) -> overlaps col 3 [120..160) by 22*15 = 330 >= 320
-	var hb_in: Dictionary = hb.get_hitbox_danger_ticks(Rect2i(138, 80, 32, 15), 100)
-	_check(bool(hb_in["in_danger"]) and int(hb_in["danger_area"]) == 330 and int(hb_in["remain_ticks"]) == 70, "get_hitbox_danger_ticks marks 330 px^2 >= 320 as danger", failures)
+	# cur_tick=150 > danger_tick(100)+40 -> unsafe; remain_ticks = 100 - 150 + 70 = 20
+	var hb_in: Dictionary = hb.get_hitbox_danger_ticks(Rect2i(138, 80, 32, 15), 150)
+	_check(bool(hb_in["in_danger"]) and int(hb_in["danger_area"]) == 330 and int(hb_in["remain_ticks"]) == 20, "get_hitbox_danger_ticks marks 330 px^2 >= 320 as danger", failures)
 	# Rect x=[142..174), y=[80..95) -> overlaps col 3 by 18*15 = 270 < 320
-	var hb_out: Dictionary = hb.get_hitbox_danger_ticks(Rect2i(142, 80, 32, 15), 100)
+	var hb_out: Dictionary = hb.get_hitbox_danger_ticks(Rect2i(142, 80, 32, 15), 150)
 	_check(not bool(hb_out["in_danger"]) and int(hb_out["danger_area"]) == 270, "get_hitbox_danger_ticks marks 270 px^2 < 320 as safe", failures)
 
 	# 9. is_in_bomb_blast_line (blocked by box vs open)
@@ -186,16 +187,16 @@ func run() -> Array[String]:
 	var sc: Dictionary = sur.count_surrounding_danger(Vector2i(3, 3), 126) # cur == lb + 26 counts as danger
 	_check(int(sc["danger_count"]) == 2 and int(sc["bomb_count"]) == 1 and int(sc["safe_count"]) == 22, "count_surrounding_danger 5x5 counts safe/danger/bomb correctly", failures)
 
-	# 11. can_safely_place_bomb_at (open vs trapped pocket)
+	# 11. can_safely_place_bomb_at (open vs trapped pocket; cur_tick=100 >= 0+26)
 	var safe_gm := GridMan.new(9, 9, 40)
-	_check(safe_gm.can_safely_place_bomb_at(Vector2i(4, 4), 10, 2), "can_safely_place_bomb_at open cell returns true", failures)
+	_check(safe_gm.can_safely_place_bomb_at(Vector2i(4, 4), 100, 2), "can_safely_place_bomb_at open cell returns true", failures)
 	safe_gm.set_cell_block(Vector2i(1, 0), 1)
 	safe_gm.set_cell_block(Vector2i(0, 1), 1)
 	safe_gm.set_cell_block(Vector2i(1, 2), 1)
 	safe_gm.set_cell_block(Vector2i(2, 0), 1)
 	safe_gm.set_cell_block(Vector2i(2, 2), 1)
 	safe_gm.set_cell_block(Vector2i(3, 1), 1)
-	_check(not safe_gm.can_safely_place_bomb_at(Vector2i(1, 1), 10, 2), "can_safely_place_bomb_at dead-end pocket returns false", failures)
+	_check(not safe_gm.can_safely_place_bomb_at(Vector2i(1, 1), 100, 2), "can_safely_place_bomb_at dead-end pocket returns false", failures)
 
 	# 12. can_spring_jump_dir (jump over 1 wall to safe open cell)
 	var sp := GridMan.new(9, 9, 40)

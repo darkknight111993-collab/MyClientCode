@@ -31,3 +31,11 @@
 | Đường dẫn trên Drive | Đích res:// | Hàm dùng | Trạng thái (đã thấy / chưa xác nhận / THIẾU) |
 |---|---|---|---|
 | *(Không có asset trực tiếp trong gói `CGridMan`)* | — | — | — |
+
+## Ghi chú Review Round 1
+- Không sửa `Client/sim/system/grid_man.gd` (theo `REVIEW.md`: đã khớp 1:1 C++).
+- Chỉ cập nhật 2 chỗ input `cur_tick` trong `Client/tests/ai/test_ai_grid_man.gd`:
+  - Test #8 (`get_hitbox_danger_ticks`): đổi `cur_tick` từ `100` sang `150` (`150 > 100 + 40` theo `sub_793E62`) và expected `remain_ticks` từ `70` sang `20` (`100 - 150 + 70` theo `sub_793DC7`).
+  - Test #11 (`can_safely_place_bomb_at`): đổi `cur_tick` từ `10` sang `100` (`100 >= 0 + 26` theo `sub_79820A`) cho cả 2 lời gọi kiểm tra ô thoáng `(4, 4)` và góc kẹt `(1, 1)`.
+- Chờ Lead chạy lại kiểm chứng Godot headless trên máy thật.
+
