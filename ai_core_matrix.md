@@ -105,7 +105,7 @@ C++ dùng **7 cấp (`ai_level = 0..6`)** và map `ability_id (0..12) -> (p0, p1
 
 | File Godot (`Client/sim/ai/`) | Lớp C++ gốc | Địa chỉ C++ thật (ctor / dtor / core) | Địa chỉ ghi trong `.gd` (Kiểm tra) | Trạng thái Port | Sai lệch chính & `UNKNOWN` |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| `i_ai_able_object.gd` | `IAIAbleObject` | Interface thuần (`CGOBomber@+1524`); chuỗi tick `sub_784954 -> sub_7860CC -> sub_7929E9`, bind `sub_785BB2` | Đúng (`game_unknown_11`) | **PARTIAL** | Đúng 5 bitmask `0xF/0x10/0x20/0x1000/0x2000` & địa chỉ chuỗi tick; thiếu toàn bộ ~35+ phương thức ảo (`vtable+4..+172`). **[`ai_unknown_01`]** |
+| `i_ai_able_object.gd` | `IAIAbleObject` | Interface thuần (`CGOBomber@+1524`, `CGOAINpcBasicMon@+1400`); 6 vtable: `0xC33AEC` (pure), `0xC34834` (`CGOBomber`), `0xC60254` (`CGOAIBattleBomber`, sub `0xC11914`/`0xC1C43C`), `0xC613AC` (`CGOTutorialBomber`), `0xC5B0B4` (`CGOAINpcBasicMon`), `0xC65EA4` (`CGOZzolmanAIMonster`) | Đúng (`game_unknown_11`) | **PARTIAL** | Đúng 5 bitmask `0xF/0x10/0x20/0x1000/0x2000` & địa chỉ chuỗi tick; thiếu toàn bộ 44 phương thức ảo (`vt+0..+172`). **[`ai_unknown_01`: RESOLVED]** |
 | `ai_player.gd` | `CAIPlayer` (`96 B`) | ctor `sub_79267E`, dtor `sub_7923CA`, init `sub_792C57`, event `sub_7927C6`, tick `sub_7929E9`, debug `sub_792D85` | **ĐẢO**: ghi `7923CA` là ctor, `79267E` là Update | **MISMATCH** | Viết lại hoàn toàn bằng BFS & `reaction_cooldown`. Thiếu delay đặt bom đầu trận `(rand()%4000+2000)/30`, thiếu bộ sự kiện `sub_7927C6` (`0x21`=33 tick, `EventManyBombs!` `sub_789105`), thiếu dispatch bitmask `v13` trong `sub_7929E9`, không dùng `CGridMan`. |
 | `ai_battle_player.gd` | `CAIBattlePlayer` (`12 B`) | ctor `sub_786401`, dtor `sub_786095`, init `sub_786294`, tick `sub_7860CC`, event `sub_786125` | **SAI**: ghi `786095` là ctor, `786401` là `OnKillEnemy` | **MISMATCH** | C++ dùng **composition** (`this[1]` trỏ `CAIPlayer` 96B), không kế thừa `CAIPlayer`. `on_kill_enemy()`, `kills/deaths/win_streak`, `provocation_cooldown=90` là tự bịa. |
 | `ai_battle_component.gd` | `CAIBattleComponent` (`104 B`) | ctor `sub_785845`, dtor `sub_785988`, bind `sub_785BB2` (vt+196), tick `sub_784954` (vt+20), broadcast `sub_781BFE` | **SAI**: ghi `785988` (dtor) là `InitBattle` | **MISMATCH** | Thiếu `CGridMan` (`76B`), thiếu AI Stuck Monitor `this[19]` (`16B` `sub_7920B4`/`sub_791E40`/`sub_791959`, ngưỡng 10s), thiếu delay `0x4C` (76 tick), thiếu event `6` (`sub_790829` Dumb-Down) khi hết human, thiếu broadcast bom `sub_781BFE(0, v13)`, thiếu `CComponentAddOnRevival(0,0,0,1)`, thiếu lớp con `CFighterOfLegendComponent` (`112B`, `sub_489E65`). **[`ai_unknown_06`: đã giải hành vi]** |
@@ -170,8 +170,8 @@ C++ dùng **7 cấp (`ai_level = 0..6`)** và map `ability_id (0..12) -> (p0, p1
 
 ## 5. Kết Quả Giải `UNKNOWN` Chi Tiết (Đối Chiếu Trực Tiếp `ca_part1.c` / `ca_part2.c` / `assets_compact.txt`)
 
-### 5.1. Bảng Vtable `IAIAbleObject` (`vt+0..vt+172`, giải từ call-site + 14 thunk `- 1524` trên `CGOBomber`)
-*(Lưu ý: `sub_78D51A` và `sub_78883B` dùng `dynamic_cast<IGridBaseBombUseAbleObject*>` (`sub_9DF38D`) gọi riêng 4 slot của `IGridBaseBombUseAbleObject`: `vt+132` = `GetBombLimit()`, `vt+136` = `GetActiveBombs()`, `vt+140` = `GetMaxBombCap()`, `vt+144` = `GetMaxBombPower()`.)*
+### 5.1. Bảng Vtable `IAIAbleObject` (`vt+0..vt+172` — **44/44 slot & 6 vtable đã giải**)
+*(6 vtable `.rdata`: `IAIAbleObject` thuần `0x00C33AEC`, `CGOBomber@+1524` `0x00C34834`, `CGOAIBattleBomber@+1524` `0x00C60254` (subclass `0x00C11914`, `0x00C1C43C`), `CGOTutorialBomber@+1524` `0x00C613AC`, `CGOAINpcBasicMon@+1400` (`this[350]`, ctor `sub_75A420`) `0x00C5B0B4`, `CGOZzolmanAIMonster@+1400` (`this[350]`, ctor `sub_7BC0A4`) `0x00C65EA4`. Lưu ý: `sub_78D51A` và `sub_78883B` dùng `dynamic_cast<IGridBaseBombUseAbleObject*>` (`sub_9DF38D`) gọi riêng 4 slot của `IGridBaseBombUseAbleObject`: `vt+132` = `GetBombLimit()`, `vt+136` = `GetActiveBombs()`, `vt+140` = `GetMaxBombCap()`, `vt+144` = `GetMaxBombPower()`.)*
 
 | Offset | Slot | Chữ ký / Ngữ nghĩa đã xác nhận | Thunk `CGOBomber` (`this-1524`) / Bằng chứng C++ |
 | :---: | :---: | :--- | :--- |
@@ -193,6 +193,7 @@ C++ dùng **7 cấp (`ai_level = 0..6`)** và map `ability_id (0..12) -> (p0, p1
 | `+64/+68/+72` | 16–18 | `GetBubbleEscapeThreshold()` / `GetTrapTimeA()` / `GetTrapTimeB()` | `sub_790D50`: `vt+64() > (vt+68() - vt+72())` -> kích hoạt `Item/ItemNiddle` |
 | `+76` | 19 | `GetNpcId() -> int` | `sub_792C57` (`36, 39` hoặc `sub_970EBC` -> kích hoạt ability `12` Provocation) |
 | `+80/+84` | 20–21 | `GetInvulnRemainA()` / `GetInvulnRemainB()` | `sub_7888B2`: `> 33` tick -> bỏ qua `Item/Shield` trong `sub_790CB5` |
+| `+88` | 22 | `GetTicksPerTile() -> uint` | **`sub_594E2C`** (`CGOBomber`), **`sub_7578CE`** (`CGOAINpcBasicMon`): `v2 = (float)((double)vt+56(0) / 33.33333206176758); return (uint)(40.0 / v2)` (`dbl_C33EF8 = 33.33333206176758`, `dbl_C25DE0 = 40.0`) |
 | `+92` | 23 | `GetFeetHitboxRect(int out[4]) -> int*` | **`sub_594B2D`** (`{x+4, y-15, 32, 15}`), xác nhận bằng `"FeetCenter Pos"` ở `sub_792D85` |
 | `+96` | 24 | `GetCenterPos(int out[2])` | **`sub_594881`/`sub_5948A7`**, xác nhận bằng `"Center Pos"` ở `sub_792D85` |
 | `+100` | 25 | `GetGridPos(int out[2])` | `sub_78FA97`, `sub_7927C6`, `sub_790F9E`, `sub_790D50`, `sub_796401`, `sub_79AA0D` |
@@ -205,12 +206,15 @@ C++ dùng **7 cấp (`ai_level = 0..6`)** và map `ability_id (0..12) -> (p0, p1
 | `+128` | 32 | `IsItemPickupDisabled() -> bool` | `sub_78D754` (`CAIGoalGetItemEvaluator`) & `sub_78DF45` (`CAIGoalGetItem`) |
 | `+132` | 33 | `IsInvincibleOrProtected(int a2) -> bool` | `sub_4C6CC6`, `sub_7888B2(-1)`, `sub_78B95F(-1)` (`CAIGoalEscape` hoàn thành sớm) |
 | `+136` | 34 | `IsAlive() -> bool` | **`sub_594876`** (`sub_58D4DA(bomber)`), kiểm tra trong `sub_7929E9`, `sub_792D85`, `sub_78EE9C` |
+| `+140` | 35 | `GetBomberAttrB8() -> int` | **`sub_599CAA`** (`CGOBomber`: `sub_414543(this_ia + 0xB8)`) / **`sub_757995`** (`CGOAINpcBasicMon`: `return 0`) |
+| `+144` | 36 | `IsState70NoMount580() -> bool` | **`sub_599726`** (`CGOBomber`: `sub_414543(this_ia + 0x70) && !sub_58D4DA(this_ia + 0x244)`) / **`sub_757998`** (`CGOAINpcBasicMon`: `return 0`) |
 | `+148` | 37 | `IsCannotMoveOrProvoke() -> bool` | `sub_78F3D1` (chặn `Provocation`) & `sub_791959` (miễn kiểm tra stuck 10s) |
 | `+152` | 38 | `IsTrappedInBubble() -> bool` | `sub_78EE9C` (`CAIGoalSave`), `sub_78FA97`, `sub_790D50` (`Item/ItemNiddle`) |
 | `+156` | 39 | `IsDeadOrDisabled() -> bool` | `sub_7929E9`, `sub_792D85`, `sub_7921C1`, `sub_791E40` |
 | `+160` | 40 | `GetAILevel() -> int` (`0..6`) | `sub_792C57` -> truyền thẳng vào `CAIBattleAbility::sub_7883DA(ability, level)` |
-| `+168` | 42 | `OnPushBlockTick()` | `sub_78F3A5` (chỉ gọi khi goal hiện tại == `8` `CAIGoalPushBlock`) |
-| `+172` | 43 | `CanPickItem(int* item_id) -> bool` | `sub_78D754` (`CAIGoalGetItemEvaluator`) |
+| `+164` | 41 | `CheckItemPickup()` | **`sub_59C2B2`** (`CGOBomber`), **`sub_5B12D8`** (`CGOAIBattleBomber`/`CGOTutorialBomber`), **`sub_758CD3`** (`CGOAINpcBasicMon`) |
+| `+168` | 42 | `OnPushBlockTick()` | `nullsub_291` (`0x0041E601` no-op trên `CGOBomber`); **`sub_758E88`** (`CGOAINpcBasicMon`: đẩy block & gửi pkt `116`) |
+| `+172` | 43 | `CanPickItem(int* item_id) -> bool` | **`sub_41E602`** (`return 1` trên `CGOBomber`), **`sub_757F48`** (`return 1` trên `CGOAINpcBasicMon`), gọi trong `sub_78D754` |
 
 ### 5.2. Layout Vtable `CAIGoal` / `CAIGoalEvaluator` & Đầy Đủ 8 Nhánh `CAIGoalThink::HandleMessage` (`sub_790C15`)
 - **`CAIGoal` vtable (`14 slot`, `vt+0..vt+52`)**: `+0` dtor, `+4` `Activate()`, `+8` `Terminate()`, `+12` `Process(int* action_mask) -> status`, `+16` `DebugDraw(a2)`, `+20` `OnSubgoalNotify(type, param)`, `+24` `HandleMessage(event_id, param) -> bool`, `+28` `Reset()`, `+32` `FindPath(path_type, out_path*) -> bool` (`sub_7913BB`), `+36` `GetOwner() -> IAIAbleObject*`, `+40` `GetGridMan(out_shared*)`, `+44` `GetAbility() -> CAIBattleAbility*`, `+48` `GetAvoidList(out_vec*)`, `+52` `CollectDebugStrings(depth, out_vec*)` (`sub_791643`).
@@ -236,6 +240,23 @@ C++ dùng **7 cấp (`ai_level = 0..6`)** và map `ability_id (0..12) -> (p0, p1
   - `sub_67ADBB(season, npc_id)` (`101` mùa 2 NPC `28..31`, `102` mùa 3 NPC `32..35`) = **Equip slot `6` cosmetic ID** (`sub_8E8C15(slot, -1, 6, v7)` @ `ca_part1.c:582323`).
   - `sub_67AD3E(season, npc_id)` (`14` mùa 0..1, `8` mùa 2..3) = **Prepare-slot avatar badge/flag ID** truyền vào `sub_651AAF` (`ca_part1.c:582442`).
   - `sub_67AB62`/`67ABDC`/`67AF89`/`67B03C`: tạo key thoại AI `"AIBattleSay_Prepare_%d_%d"`.
+- **`.rdata` arrays (`sub_96EF69`, `sub_64DCB7`)**:
+  - `dword_E54644[0..6]` = **`[3, 10, 52, 109, 163, 226, 43]`** (khớp 100% mảng badge trong `ai_battle_util.gd`, nhưng cần bỏ clamp `0..4`).
+  - `dword_E34028[0..7]` (`this[62] = dword_E34028[2 * season_id + is_lose]`) = **`[0, 1, 0, 1, 2, 3, 4, 5]`** (chỉ số frame nền `Dlg_Result_Back` cho mùa 0..3 thắng/thua).
+- **UI Strings & `.rdata` Speech Tables (`ai_unknown_07`)**:
+  - `aAibattleseason_2..10`: `_2="AIBattleSeason2_SantaTip_Win"`, `_3="AIBattleSeason2_StalkerTip_Win"`, `_4="AIBattleSeason2_SantaTip_Lose"`, `_5="AIBattleSeason2_StalkerTip_Lose"`, `_6="AIBattleSeason2_ResultMsg_AllOpen"`, `_7="AIBattleSeason2_1PPoint"`, `_8="AIBattleSeason2_2PPoint"`, `_9="AIBattleSeason2_ResultMsg_2P"`, `_10="AIBattleSeason2_ResultMsg_1P"`.
+  - `aAibattlecannot*`: `0xC53BDC="AIBattleCannotOpenSlot"`, `0xC53BF4="AIBattleCannotCloseSlot"`.
+  - `dword_E3B868[0..15]` (`sub_BFF746`): 16 key thoại thường `AIBattleSay_{Starting,Playing,SelfLockedIn,EnemyLockedIn,AIDie,UserDie,AIUseItemNeedle,AIUseItemShield,AIUseItemSpring,AIWin,AILose,AIDraw,StalkerIn,SantaIn,MoveOneDir,MoveOneDirSanta}_%d_%d`.
+  - `dword_E3BA28[0..13]` (`sub_BFFA35`): 14 key thoại CAHero (13 key đầu trừ `SantaIn`, + `MoveOneDir`, hậu tố `_CAHero_%d_%d`).
+  - `dword_E3AE68/6C[16][20]` (`sub_67AB62`): bảng `[event 0..15][npc 20..39]` cặp `{chance_pct, variant_count}`. Các mục khác 0:
+    - ev `0`: `(26,100,8), (27,100,3), (36,100,1), (37,100,5), (39,100,1)`
+    - ev `1`: `(26,100,7), (27,100,7), (36,100,2), (37,100,5), (39,100,3)`
+    - ev `2`: `(26,100,8), (27,100,2), (37,100,5)` | ev `3`: `(26,100,8), (37,100,5)` | ev `4`: `(26,100,8), (27,100,2), (37,100,5)`
+    - ev `5`: `(20,10,1), (21,20,1), (22,15,1), (23,5,1), (37,100,5)`
+    - ev `6`: `(20..23,70,1), (37,100,5)` | ev `7`: `(20..23,70,1)` | ev `8`: `(20..23,70,1)`
+    - ev `9`: `(20,10,1), (21,2,1), (22,5,1), (23,7,1), (26,100,8), (27,100,2), (37,100,5)`
+    - ev `10`: `(20,35,1), (21,25,1), (22,30,1), (23,20,1)` | ev `11`: `(26,100,8), (27,100,2), (37,100,5)`
+    - ev `12,14`: `(26,100,8), (27,100,2), (28..35,100,2)` | ev `13,15`: `(28..35,100,2)`
 - **UI Assets đã khớp 1:1 với `assets_compact.txt`**: `aDialogDlgmissi_0` -> `fx/Dialog/DlgMissionAIBattle/`, `aItemLiquidmedi` -> `fx/Item/LiquidMedicine/`, `aRpgRpgHidemapf` -> `fx/RPG/RPG_HideMapFavorite/`, `aAibattleDlgRes*` -> `fx/AIBattle/Dlg_Result_{Back,CharBack,StalkerTip}/`, `aEffectAibattle.._3` -> `fx/AIBattle/Effect_{Hurrah,Start}_{Girl,Boy,Stalker}/`.
 
 ---
@@ -244,10 +265,10 @@ C++ dùng **7 cấp (`ai_level = 0..6`)** và map `ability_id (0..12) -> (p0, p1
 
 | ID | Trạng thái | Đã giải được từ `ca_part1.c` / `ca_part2.c` / `assets_compact.txt` | Phần còn lại thực sự `UNKNOWN` (cần IDA `.rdata` / Server) |
 | :--- | :---: | :--- | :--- |
-| **`ai_unknown_01`** | **PARTIAL** *(37/44 slot đã giải)* | Giải đầy đủ 37 slot sử dụng trong lõi AI (`vt+4..+172`, mục 5.1) + 14 thunk `- 1524` trên `CGOBomber`/`CGOAIBattleBomber`/`CGOTutorialBomber` + tách riêng `IGridBaseBombUseAbleObject`. | 4 slot không gọi trong cụm AI (`vt+88, +140, +144, +164`) & địa chỉ `.rdata` vtable của `CGOAINpcBasicMon` / `CGOZzolmanAIMonster`. |
+| **`ai_unknown_01`** | **RESOLVED** *(44/44 slot + 6 vtable)* | Giải đầy đủ 44/44 slot `IAIAbleObject` (`vt+0..+172`, gồm `vt+88 sub_594E2C/7578CE`, `vt+140 sub_599CAA/757995`, `vt+144 sub_599726/757998`, `vt+164 sub_59C2B2/5B12D8/758CD3`, `vt+168 nullsub_291/758E88`, `vt+172 sub_41E602/757F48`) & 6 vtable `.rdata` (`0xC33AEC`, `0xC34834`, `0xC60254`, `0xC613AC`, `0xC5B0B4`, `0xC65EA4`). | Đã giải xong phía client (0 unknown). |
 | **`ai_unknown_02`** | **RESOLVED** *(Hành vi 100%)* | Giải 100% layout vtable `CAIGoal` (14 slot), `CAIGoalEvaluator` (3 slot), toàn bộ 8 case `CAIGoalThink::HandleMessage` (`sub_790C15`), `sub_790697`, `sub_790829`, `sub_790E77`, `sub_790F9E` (mục 5.2). | Không còn unknown về logic; chỉ cần dump `.rdata` nếu muốn ghi địa chỉ từng override trên 17 lớp con. |
-| **`ai_unknown_03`** | **PARTIAL** *(4/6 mục đã giải)* | Giải xong `flt_C10674 = 4294967296.0f`, `dword_C10540 = ""`, `dword_E34048[20][2]` (`Prepare/AIBattle*`), và 5 chuỗi `aEffectAibattle.._3` (mục 5.3). | Giá trị byte `.rdata` gốc của `dword_E54644[0..6]` (Godot đang ghi `[3,10,52,109,163,226,43]`) và mảng int `dword_E34028` (`CDlgAIBattleResult`, `ca_part1.c:479149`). |
+| **`ai_unknown_03`** | **RESOLVED** *(6/6 mục `.rdata`)* | Giải xong `flt_C10674 = 4294967296.0f`, `dword_C10540 = ""`, `dword_E34048[20][2]`, 5 chuỗi `aEffectAibattle.._3`, **`dword_E54644[0..6] = [3,10,52,109,163,226,43]`**, và **`dword_E34028[0..7] = [0,1,0,1,2,3,4,5]`** (mục 5.3). | Đã giải xong phía client (0 unknown). |
 | **`ai_unknown_04`** | **CONFIRMED DEAD** *(Client)* | Quét toàn bộ `0x780380..0x781650`: `sub_78039F() == 0`, chỉ còn `std::map` boilerplate & dọn bộ nhớ (`sub_78143D`/`sub_78151E`); không còn thuật toán nào trong `ca_unpacked.exe`. | Logic gốc (nếu đã chuyển lên server hoặc bị gỡ bỏ) -> đánh dấu **tự định nghĩa / server-side**. |
 | **`ai_unknown_05`** | **PARTIAL** *(Client đã giải; Server vẫn UNKNOWN)* | Giải rõ `sub_781BFE` = broadcast bom nội bộ event `0` giữa các AI; `CCmdStageAIBattleSeason2LevelUp(149,81,season,npc_id)` là Stage UI popup & ngưỡng mở khóa NPC tính tại client bằng `sub_96FFBD`/`sub_96F4AE`. | Quy tắc **server-side**: công thức thưởng Lucci/EXP AI Battle, tỉ lệ & điều kiện server spawn Event NPC (`24..27, 36..39`), gói điểm mùa từ server. |
 | **`ai_unknown_06`** | **RESOLVED** *(Hành vi 100%)* | Giải xong `CAIBattleComponent::this[19]` = **AI Stuck/Idle Monitor** (`vector<Entry20B>`, ngưỡng `10.000 ms`, mục 5.3); xác nhận 100% Goal ID `15` không tồn tại trong toàn bộ `ca_part1.c` + `ca_part2.c`. | Tên class C++ gốc của `this[19]` (không có vtable/RTTI) & tên lịch sử của Goal ID `15` đã xóa. |
-| **`ai_unknown_07`** | **PARTIAL** *(Bảng số & Sprite đã giải)* | Giải 100% `CAIBattleClientUtil` (`40/45/55/79` = Bomb skin, `101/102` = slot 6 cosmetic, `14/8` = Prepare avatar badge, `AIBattleSay_Prepare_%d_%d`) & khớp 1:1 tất cả sprite UI với `assets_compact.txt` (mục 5.3). | Chuỗi text localization `.rdata`/`FxLang` của `aAibattleseason_2..10`, `aAibattlecannot*` và bảng tỉ lệ câu thoại `dword_E3AE68/6C`, `dword_E3B868`, `dword_E3BA28`. |
+| **`ai_unknown_07`** | **RESOLVED** *(Client strings & `.rdata`)* | Giải 100% `CAIBattleClientUtil`, UI sprites, 9 key `aAibattleseason_2..10`, 2 key `aAibattlecannot*`, 16 key `dword_E3B868`, 14 key `dword_E3BA28`, và toàn bộ bảng `{chance_pct, variant_count}` `dword_E3AE68/6C[16][20]` (mục 5.3). | Text dịch localization nằm ngoài exe (file `FxLang` riêng). |

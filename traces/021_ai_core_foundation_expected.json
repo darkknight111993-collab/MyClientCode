@@ -1,0 +1,452 @@
+{
+  "source": "unicorn:ca_unpacked.exe@0x007889D2,0x007889DC,0x00594E2C,0x0079176A,0x0078EBF3,0x0078EAA9,0x00789105",
+  "goal_is_failed": [
+    {
+      "name": "status_0",
+      "status": 0,
+      "expected": 0
+    },
+    {
+      "name": "status_1",
+      "status": 1,
+      "expected": 0
+    },
+    {
+      "name": "status_2",
+      "status": 2,
+      "expected": 1
+    },
+    {
+      "name": "status_3",
+      "status": 3,
+      "expected": 0
+    }
+  ],
+  "goal_is_completed": [
+    {
+      "name": "status_0",
+      "status": 0,
+      "expected": 0
+    },
+    {
+      "name": "status_1",
+      "status": 1,
+      "expected": 0
+    },
+    {
+      "name": "status_2",
+      "status": 2,
+      "expected": 0
+    },
+    {
+      "name": "status_3",
+      "status": 3,
+      "expected": 1
+    }
+  ],
+  "get_ticks_per_tile": [
+    {
+      "name": "speed_2",
+      "speed": 2,
+      "expected": 666
+    },
+    {
+      "name": "speed_5",
+      "speed": 5,
+      "expected": 266
+    },
+    {
+      "name": "speed_10",
+      "speed": 10,
+      "expected": 133
+    },
+    {
+      "name": "speed_50",
+      "speed": 50,
+      "expected": 26
+    },
+    {
+      "name": "speed_100",
+      "speed": 100,
+      "expected": 13
+    },
+    {
+      "name": "speed_150",
+      "speed": 150,
+      "expected": 8
+    },
+    {
+      "name": "speed_200",
+      "speed": 200,
+      "expected": 6
+    },
+    {
+      "name": "speed_300",
+      "speed": 300,
+      "expected": 4
+    }
+  ],
+  "goal_wait_process": [
+    {
+      "name": "wait_cur_100",
+      "start_tick": 100,
+      "duration_ticks": 20,
+      "cur_tick": 100,
+      "expected_ret": 1,
+      "expected_status": 1
+    },
+    {
+      "name": "wait_cur_119",
+      "start_tick": 100,
+      "duration_ticks": 20,
+      "cur_tick": 119,
+      "expected_ret": 1,
+      "expected_status": 1
+    },
+    {
+      "name": "wait_cur_120",
+      "start_tick": 100,
+      "duration_ticks": 20,
+      "cur_tick": 120,
+      "expected_ret": 1,
+      "expected_status": 1
+    },
+    {
+      "name": "wait_cur_121",
+      "start_tick": 100,
+      "duration_ticks": 20,
+      "cur_tick": 121,
+      "expected_ret": 3,
+      "expected_status": 3
+    }
+  ],
+  "goal_provocation_process": [
+    {
+      "name": "prov_cur_100",
+      "start_tick": 100,
+      "duration_ticks": 26,
+      "cur_tick": 100,
+      "expected_ret": 1,
+      "expected_status": 1,
+      "expected_action_mask": 4096
+    },
+    {
+      "name": "prov_cur_126",
+      "start_tick": 100,
+      "duration_ticks": 26,
+      "cur_tick": 126,
+      "expected_ret": 1,
+      "expected_status": 1,
+      "expected_action_mask": 4096
+    },
+    {
+      "name": "prov_cur_127",
+      "start_tick": 100,
+      "duration_ticks": 26,
+      "cur_tick": 127,
+      "expected_ret": 3,
+      "expected_status": 3,
+      "expected_action_mask": 0
+    }
+  ],
+  "goal_move_one_dir_process": [
+    {
+      "name": "mod_d0_m0",
+      "dir": 0,
+      "initial_mask": 0,
+      "expected_ret": 1,
+      "expected_action_mask": 8193
+    },
+    {
+      "name": "mod_d0_m10",
+      "dir": 0,
+      "initial_mask": 16,
+      "expected_ret": 1,
+      "expected_action_mask": 8209
+    },
+    {
+      "name": "mod_d1_m0",
+      "dir": 1,
+      "initial_mask": 0,
+      "expected_ret": 1,
+      "expected_action_mask": 8194
+    },
+    {
+      "name": "mod_d1_m10",
+      "dir": 1,
+      "initial_mask": 16,
+      "expected_ret": 1,
+      "expected_action_mask": 8210
+    },
+    {
+      "name": "mod_d2_m0",
+      "dir": 2,
+      "initial_mask": 0,
+      "expected_ret": 1,
+      "expected_action_mask": 8195
+    },
+    {
+      "name": "mod_d2_m10",
+      "dir": 2,
+      "initial_mask": 16,
+      "expected_ret": 1,
+      "expected_action_mask": 8211
+    },
+    {
+      "name": "mod_d3_m0",
+      "dir": 3,
+      "initial_mask": 0,
+      "expected_ret": 1,
+      "expected_action_mask": 8196
+    },
+    {
+      "name": "mod_d3_m10",
+      "dir": 3,
+      "initial_mask": 16,
+      "expected_ret": 1,
+      "expected_action_mask": 8212
+    }
+  ],
+  "is_many_bombs": [
+    {
+      "name": "mb_4_1_200_el0_c3",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 0,
+      "bomb_count": 3,
+      "expected_threshold": 4,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_4_1_200_el0_c4",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 0,
+      "bomb_count": 4,
+      "expected_threshold": 4,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_4_1_200_el0_c5",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 0,
+      "bomb_count": 5,
+      "expected_threshold": 4,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_4_1_200_el3333_c1",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 3333,
+      "bomb_count": 1,
+      "expected_threshold": 2,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_4_1_200_el3333_c2",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 3333,
+      "bomb_count": 2,
+      "expected_threshold": 2,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_4_1_200_el3333_c3",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 3333,
+      "bomb_count": 3,
+      "expected_threshold": 2,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_4_1_200_el6667_c0",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 6667,
+      "bomb_count": 0,
+      "expected_threshold": 1,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_4_1_200_el6667_c1",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 6667,
+      "bomb_count": 1,
+      "expected_threshold": 1,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_4_1_200_el6667_c2",
+      "p0": 4,
+      "p1": 1,
+      "p2": 200,
+      "elapsed_ticks": 6667,
+      "bomb_count": 2,
+      "expected_threshold": 1,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_10_3_60_el0_c9",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 0,
+      "bomb_count": 9,
+      "expected_threshold": 10,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_10_3_60_el0_c10",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 0,
+      "bomb_count": 10,
+      "expected_threshold": 10,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_10_3_60_el0_c11",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 0,
+      "bomb_count": 11,
+      "expected_threshold": 10,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_10_3_60_el1000_c5",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 5,
+      "expected_threshold": 6,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_10_3_60_el1000_c6",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 6,
+      "expected_threshold": 6,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_10_3_60_el1000_c7",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 7,
+      "expected_threshold": 6,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_10_3_60_el2000_c2",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 2000,
+      "bomb_count": 2,
+      "expected_threshold": 3,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_10_3_60_el2000_c3",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 2000,
+      "bomb_count": 3,
+      "expected_threshold": 3,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_10_3_60_el2000_c4",
+      "p0": 10,
+      "p1": 3,
+      "p2": 60,
+      "elapsed_ticks": 2000,
+      "bomb_count": 4,
+      "expected_threshold": 3,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_12_8_60_el1000_c9",
+      "p0": 12,
+      "p1": 8,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 9,
+      "expected_threshold": 10,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_12_8_60_el1000_c10",
+      "p0": 12,
+      "p1": 8,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 10,
+      "expected_threshold": 10,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_12_8_60_el1000_c11",
+      "p0": 12,
+      "p1": 8,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 11,
+      "expected_threshold": 10,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_11_5_60_el1000_c7",
+      "p0": 11,
+      "p1": 5,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 7,
+      "expected_threshold": 8,
+      "expected_ret": 0
+    },
+    {
+      "name": "mb_11_5_60_el1000_c8",
+      "p0": 11,
+      "p1": 5,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 8,
+      "expected_threshold": 8,
+      "expected_ret": 1
+    },
+    {
+      "name": "mb_11_5_60_el1000_c9",
+      "p0": 11,
+      "p1": 5,
+      "p2": 60,
+      "elapsed_ticks": 1000,
+      "bomb_count": 9,
+      "expected_threshold": 8,
+      "expected_ret": 1
+    }
+  ]
+}
