@@ -17,7 +17,7 @@
 - **`sub_5ABA45` (`0x005ABA45`) `[XÁC NHẬN]`**: `set_char_id(v)` gán `+144`.
 - **`sub_5ABA54` (`0x005ABA54`) `[XÁC NHẬN]`**: `set_team_color(v)` gán `+156`.
 - **`sub_5ABA84` (`0x005ABA84`) `[XÁC NHẬN]`**: `is_active()` trả `true` khi và chỉ khi `is_valid != 0` VÀ có template sprite đã bind (`template_name != ""`).
-- **`sub_5AB892` (`0x005AB892`) `[XÁC NHẬN]`**: `stop_emotion()` đặt `is_valid = false`, tắt cờ lặp (`sub_58D517(this, 0)`) và cờ phụ (`sub_58D4EA(this, 0)`).
+- **`sub_5AB892` (`0x005AB892`) `[XÁC NHẬN]`**: `stop_emotion()` đặt `is_valid = false`, reset `m_nIndex` / `anim_index = 0` (`sub_58D517(this, 0)`, `this+13`) và `m_nCounter` / `anim_counter = 0` (`sub_58D4EA(this, 0)`, `this+16`) — đối chiếu `CGameObject::DebugDump` tại `ca_part1.c:329458-329487, 330323-330341` (`m_nDoNotRepeatFlag` là `this+4`).
 
 ## 3. Remap ID nhân vật & Định dạng tên template / âm thanh
 - **`sub_970B60` (`0x00970B60`, `__stdcall int(int)`) `[XÁC NHẬN — Unicorn]`**:
@@ -40,7 +40,7 @@
 - **Early-out (`0x005ABF79`) `[XÁC NHẬN]`**: Nếu đang `is_active()` VÀ cả 4 trường `(char_id, team_color, category, anim_id)` trùng giá trị đang lưu → giữ nguyên, không restart animation/âm thanh (lưu ý: `sub_5ABF0D` so sánh `a2` trước remap).
 - **Thiếu template (`0x005AC025`) `[XÁC NHẬN]`**: Nếu template không tồn tại trong `EmoTEObjectTable`/catalog → gọi `stop_emotion()` (`sub_5AB892`) và trả `false`.
 - **Bind mới (`0x005AC032..0x005AC15E`) `[XÁC NHẬN]`**: Lưu `(effective_char_id, team_color, category, anim_id)`, bật `is_valid = true`, bind template, reset state về `0`.
-- **`sub_5AC2BB` (`0x005AC2BB`) `[XÁC NHẬN]`**: Gọi `sub_5ABF0D`; nếu thất bại trả `0`, thành công thì đặt cờ lặp `sub_58D517(this, loop_flag)` và trả `1`.
+- **`sub_5AC2BB` (`0x005AC2BB`) `[XÁC NHẬN]`**: Gọi `sub_5ABF0D`; nếu thất bại trả `0`, thành công thì gọi `sub_58D517(this, a6)` (đặt `m_nIndex` / `anim_index`, `this+13` theo `ca_part1.c:329481`) và trả `1`. *(Lưu ý: `GOEmotionActor.play_emotion` phía Godot giữ `loop_flag = p_loop` để tránh lệch frame trên sprite 1 frame.)*
 - **`sub_5AC39E` (`0x005AC39E`) `[XÁC NHẬN]`**: Đọc `team_color` đã lưu (`+156`) rồi gọi `sub_5AC2BB`.
 
 ## 5. Thứ tự xử lý trong 1 tick & kết thúc animation

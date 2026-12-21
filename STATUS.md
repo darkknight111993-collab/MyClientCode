@@ -7,7 +7,7 @@
 
 | Cơ chế | Hàm gốc | Spec | Port | Kiểm chứng (Unicorn / asm / video / chưa) |
 | --- | --- | --- | --- | --- |
-| `001_bomber_emotion_actor` — `CGOEmotionActor` & pipeline `emote/` trên `CGOBomber` | `sub_5AB9A5`, `sub_5ABF0D`, `sub_5AB892`, `sub_5ABA84`, `sub_5ABBA5`, `sub_595D7A`, `sub_970B60`, `sub_971E0B`, `sub_5A1A97`, `sub_5A700B` | đang làm | chưa | chưa |
+| `001_bomber_emotion_actor` — `CGOEmotionActor` & pipeline `emote/` trên `CGOBomber` | `sub_5AB9A5`, `sub_5ABF0D`, `sub_5AB892`, `sub_5ABA84`, `sub_5ABBA5`, `sub_595D7A`, `sub_970B60`, `sub_971E0B`, `sub_5A1A97`, `sub_5A700B` | xong | xong | Unicorn (`sub_970B60` 18/18) + asm + Godot headless |
 | `002_bomber_absorbed_item_draw` — `CGOBomber::Draw` item hút/cầm `CGOFieldItem` (`byte_E2E8E8`, `byte_E2E8C4`, `dword_E2E810`, `dbl_E2E910`, `dbl_C34088`) & tách khỏi `CGOCharDecoratorSet` | `sub_5A700B`, `sub_59900F`, `sub_5AA2F4` | chưa | lệch | chưa |
 | `003_bomber_ui_avatar_hierarchy` — `CGODisplayBomber`, `CGONaviBomber`, `CGOCAHeroDlgBomber` kế thừa `CGOAvatar` + nhúng `CGOCharDecoratorSet` (+ `CGOEmotionActor` cho `CGOCAHeroDlgBomber`) | `sub_44ECDE`, `sub_451FCE`, `sub_41DDFE`, `sub_41DEE1`, `sub_41E0EE` | chưa | lệch | chưa |
 | `004_bomber_factory_and_quest_npc` — Master factory `case 0..26` & `CGOLobbySquareQuestNpc` kế thừa `CGOLobbySquareBomber` | `sub_576FCD`, `sub_4BE46B` | chưa | thiếu/lệch | chưa |
