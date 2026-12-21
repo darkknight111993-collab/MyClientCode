@@ -13,7 +13,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1180)
-	bind_template("Game/KillGlyph", -1, [])
+	bind_template("Game/Kill_Image0", -1, []) # @c_ref: fx/Game/Kill_Image*
 
 
 func trigger_kill(p_killer_slot: int, duration_ticks: int = 45) -> void:

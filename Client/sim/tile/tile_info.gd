@@ -1,0 +1,20 @@
+# @orig_class: CTileInfo
+# @c_ref: game_screen_matrix.md (CTileInfo)
+# @status: done
+class_name TileInfo
+extends RefCounted
+
+var tile_id: int = 0
+var walkable: bool = true
+var destructible: bool = false
+var block_type: int = 0
+var sprite_key: String = ""
+
+
+# @c_ref: CTileInfo::CTileInfo
+func _init(p_tile_id: int = 0, p_walkable: bool = true, p_destructible: bool = false) -> void:
+	tile_id = p_tile_id
+	walkable = p_walkable
+	destructible = p_destructible
+	block_type = 0
+	sprite_key = ""

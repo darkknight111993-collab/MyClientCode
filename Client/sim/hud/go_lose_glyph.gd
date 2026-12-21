@@ -11,7 +11,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1250)
-	bind_template("Game/LoseGlyph", -1, [])
+	bind_template("Game/Lose", -1, []) # @c_ref: fx/Game/Lose
 
 
 # @orig_method: 0x00584EC1 CGOLoseGlyph::PlayLose

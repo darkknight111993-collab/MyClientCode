@@ -7,6 +7,7 @@ var game_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
 var time_limit_ms: int = 180000
 var sudden_death_ms: int = 30000
 var allow_team_rescue: bool = true
+var strategy_name: String = "Base"
 
 
 # @orig_method: 0x007E6CE1 CGameStrategy::CGameStrategy

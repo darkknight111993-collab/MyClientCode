@@ -11,7 +11,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1250)
-	bind_template("Game/DrawGlyph", -1, [])
+	bind_template("Game/Draw", -1, []) # @c_ref: fx/Game/Draw
 
 
 # @orig_method: 0x005851FE CGODrawGlyph::PlayDraw

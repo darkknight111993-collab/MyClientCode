@@ -46,6 +46,11 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	step_counter = 0
 
 
+# @c_ref: ca_part1.c:773407 (sub_597432(41) -> Z01_A, hide/reset human costumes sub_58E9B5/sub_593F9F)
+const ZOMBIE_CHAR_ID: int = 41
+var _human_char_id_backup: int = -1
+
+
 func set_role_state(role_idx: int) -> bool:
 	if role_idx < 0 or role_idx >= states.size():
 		return false
@@ -65,7 +70,25 @@ func set_role_state(role_idx: int) -> bool:
 			eff_seed_zombie.set_valid(false)
 		if eff_infection != null:
 			eff_infection.set_valid(false)
+	if role_idx != ZombieBomberState.ROLE_HUMAN:
+		if _human_char_id_backup < 0:
+			_human_char_id_backup = char_id
+		stop_emotion()
+		clear_avatar_deco_slots()
+		if char_decorator_set != null:
+			char_decorator_set.enabled = false
+		avatar_char_id = ZOMBIE_CHAR_ID
+	else:
+		if char_decorator_set != null:
+			char_decorator_set.enabled = true
+		if _human_char_id_backup >= 0:
+			avatar_char_id = _human_char_id_backup
 	return true
+
+
+func should_hide_costumes() -> bool:
+	var role_idx: int = cur_state.role_index if cur_state != null else ZombieBomberState.ROLE_HUMAN
+	return role_idx != ZombieBomberState.ROLE_HUMAN
 
 
 func get_mode_render_extras() -> Dictionary:
@@ -75,6 +98,7 @@ func get_mode_render_extras() -> Dictionary:
 		"mode_kind": "zombie",
 		"is_zombie": is_zom,
 		"zombie_role": role_idx,
+		"hide_costumes": should_hide_costumes(),
 	}
 
 

@@ -11,7 +11,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1200)
-	bind_template("Game/StartGlyph", -1, [])
+	bind_template("Game/Start", -1, []) # @c_ref: fx/Game/Start (7 letter glyphs frames 0..6)
 
 
 # @orig_method: 0x0058D084 CGOStartGlyph::PlayStart

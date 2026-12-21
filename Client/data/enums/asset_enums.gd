@@ -323,8 +323,8 @@ enum ESoundId {
 	SOUND_DRAW = 9, # Wave/Draw
 	SOUND_GAME_START_0 = 10, # Wave/GameStart_0
 	SOUND_GAME_START_1 = 11, # Wave/GameStart_1
-	SOUND_ITEM_SHIP00 = 12, # Wave/ItemShip00
-	SOUND_ITEM_SHIP01 = 13, # Wave/ItemShip01
+	SOUND_ITEM_SHIP00 = 12, # Legacy index; C++ binary Airplane SFX ID = 70 (see GOAirplaneUnknownC3601C.SFX_AIRPLANE_FLY_A)
+	SOUND_ITEM_SHIP01 = 13, # Legacy index; C++ binary Airplane SFX ID = 71 (see GOAirplaneUnknownC3601C.SFX_AIRPLANE_FLY_B)
 	SOUND_LOSE = 14, # Wave/Lose
 	SOUND_MOUSE_MOVE_0 = 15, # Wave/MouseMove_0
 	SOUND_MOUSE_MOVE_1 = 16, # Wave/MouseMove_1

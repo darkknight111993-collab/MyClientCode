@@ -13,7 +13,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1180)
-	bind_template("Game/ComboGlyph", -1, [])
+	bind_template("Game/Wriggle_ImageCombo2", -1, []) # @c_ref: fx/Game/Wriggle_ImageCombo2
 
 
 func trigger_combo(p_combo: int, duration_ticks: int = 50) -> void:

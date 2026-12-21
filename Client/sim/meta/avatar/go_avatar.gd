@@ -80,6 +80,8 @@ static func format_avatar_deco_path(group_num: int, slot: int, item_num: int) ->
 
 # @orig_method: 0x00970BBC IsAvatarGroupCompatible
 static func is_avatar_group_compatible(item_char_id: int, current_char_id: int) -> bool:
+	if item_char_id < 0:
+		return true
 	if item_char_id == current_char_id:
 		return true
 	if current_char_id == 12 and item_char_id == 6:
@@ -89,6 +91,103 @@ static func is_avatar_group_compatible(item_char_id: int, current_char_id: int) 
 	if current_char_id == 15 and item_char_id == 8:
 		return true
 	return false
+
+
+# @c_ref: sub_970B60
+static func get_base_char_id(char_id: int) -> int:
+	match char_id:
+		10:
+			return 4 # Luxury Marid -> Marid
+		11:
+			return 7 # Luxury Kephi -> Kephi
+		12:
+			return 6 # Super Uni -> Uni
+		13:
+			return 0 # Luxury Dao -> Dao
+		14:
+			return 5 # Super Bazzi -> Bazzi
+		15:
+			return 8 # Super Sue -> Sue
+		_:
+			return char_id
+
+
+# @c_ref: sub_970B1D
+static func get_upgrade_target_char_id(base_char_id: int) -> int:
+	match base_char_id:
+		0:
+			return 13 # Dao -> Luxury Dao
+		4:
+			return 10 # Marid -> Luxury Marid
+		5:
+			return 14 # Bazzi -> Super Bazzi
+		6:
+			return 12 # Uni -> Super Uni
+		7:
+			return 11 # Kephi -> Luxury Kephi
+		8:
+			return 15 # Sue -> Super Sue
+		9:
+			return 9  # HooU self-unlock
+		_:
+			return -1
+
+
+# @c_ref: sub_8BE9E1 (ca_part2.c:97653-97867)
+static func get_mutual_exclusion_targets(item_type: int, slot: int) -> Dictionary:
+	var avatar_slots: Array[int] = []
+	var char_deco_slots: Array[int] = []
+	if item_type == 12: # CharDeco
+		match slot:
+			0:
+				avatar_slots = [4, 6, 11, 12]
+				char_deco_slots = [1]
+			1:
+				avatar_slots = [6, 11, 12]
+				char_deco_slots = [0]
+			3:
+				avatar_slots = [3, 10, 12]
+				char_deco_slots = [4]
+			4:
+				char_deco_slots = [3]
+	elif item_type == 19: # AvatarDeco
+		match slot:
+			2:
+				avatar_slots = [10, 12]
+			3:
+				avatar_slots = [10, 12]
+				char_deco_slots = [3]
+			4:
+				avatar_slots = [11, 12]
+				char_deco_slots = [0]
+			6:
+				avatar_slots = [11, 12]
+				char_deco_slots = [0, 1]
+			10:
+				avatar_slots = [2, 3, 12]
+				char_deco_slots = [3]
+			11:
+				avatar_slots = [4, 6, 12]
+				char_deco_slots = [0, 1]
+			12:
+				avatar_slots = [2, 3, 4, 6, 10, 11]
+				char_deco_slots = [0, 1, 3]
+	return {
+		"avatar_slots": avatar_slots,
+		"char_deco_slots": char_deco_slots,
+	}
+
+
+# @c_ref: sub_58F557
+func equip_from_tuple(item_char_id: int, slot: int, item_num: int) -> bool:
+	if slot < 0 or slot >= AVATAR_SLOT_COUNT:
+		return false
+	if item_char_id >= 0 and not is_avatar_group_compatible(item_char_id, avatar_char_id):
+		return false
+	var path: String = format_avatar_deco_path(item_char_id if item_char_id >= 0 else avatar_char_id, slot, item_num)
+	set_avatar_deco_slot(slot, path, item_num)
+	resolve_composite_layers()
+	return true
 
 
 static func parse_avatar_deco_char_id(tpl: String) -> int:
@@ -277,7 +376,7 @@ func resolve_composite_layers() -> Array[String]:
 				avatar_layer_paths[SLOT_CLOTH_ACC] = format_avatar_deco_path(10, SLOT_CLOTH_ACC, 1)
 		14:
 			if not has_s3 and not has_s10 and not has_s12:
-				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(14, SLOT_FACE_ACC, 10)
+				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(get_base_char_id(14), SLOT_FACE_ACC, 10)
 
 	layer_templates.clear()
 	for i in range(AVATAR_SLOT_COUNT):

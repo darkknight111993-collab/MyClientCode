@@ -169,26 +169,29 @@ static func _ensure_catalog() -> void:
 	_reg(4002, "Baby Dragon Pet", UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
 		"Pet/Pet001_blink", "pet_dragon", Color(0.24, 0.76, 0.42), Color(1.0, 0.82, 0.24))
 
-	# --- 8. Emotes (SLOT_EMOTE = 13, emote/Character/*) ---
+	# --- 8. Emotes (SLOT_EMOTE = 13, routed via EmotionMan / EmoTEObjectTable) ---
 	var emote_defs: Array[Array] = [
-		[6401, "Biểu Cảm: Cười Vui Vẻ", "Emot00", "Haha! Vui quá!", Color(1.0, 0.84, 0.20)],
-		[6402, "Biểu Cảm: Khóc Nức Nở", "Emot01", "Hu hu... Cứu với!", Color(0.36, 0.74, 1.0)],
-		[6403, "Biểu Cảm: Tức Giận", "Emot02", "Grrr! Coi chừng đó!", Color(1.0, 0.34, 0.22)],
-		[6404, "Biểu Cảm: Trái Tim Yêu", "Emot03", "Yêu thương quá đi~", Color(1.0, 0.42, 0.68)],
-		[6405, "Biểu Cảm: Ngại Ngùng", "Emot04", "Ngại quá à...", Color(1.0, 0.62, 0.72)],
-		[6406, "Biểu Cảm: Chiến Thắng", "Emot05", "Tuyệt vời! Thắng rồi!", Color(0.98, 0.86, 0.22)],
-		[6407, "Biểu Cảm: Kinh Ngạc", "Emot06", "Ối trời ơi?!", Color(0.64, 0.88, 1.0)],
-		[6408, "Biểu Cảm: Ngủ Gật", "Emot07", "Buồn ngủ quá...", Color(0.58, 0.66, 0.96)],
+		[6401, "Biểu Cảm: Cười Vui Vẻ", 1, "Haha! Vui quá!", Color(1.0, 0.84, 0.20)],
+		[6402, "Biểu Cảm: Khóc Nức Nở", 2, "Hu hu... Cứu với!", Color(0.36, 0.74, 1.0)],
+		[6403, "Biểu Cảm: Tức Giận", 3, "Grrr! Coi chừng đó!", Color(1.0, 0.34, 0.22)],
+		[6404, "Biểu Cảm: Trái Tim Yêu", 4, "Yêu thương quá đi~", Color(1.0, 0.42, 0.68)],
+		[6405, "Biểu Cảm: Ngại Ngùng", 5, "Ngại quá à...", Color(1.0, 0.62, 0.72)],
+		[6406, "Biểu Cảm: Chiến Thắng", 6, "Tuyệt vời! Thắng rồi!", Color(0.98, 0.86, 0.22)],
+		[6407, "Biểu Cảm: Kinh Ngạc", 7, "Ối trời ơi?!", Color(0.64, 0.88, 1.0)],
+		[6408, "Biểu Cảm: Ngủ Gật", 8, "Buồn ngủ quá...", Color(0.58, 0.66, 0.96)],
 	]
 	for edef: Array in emote_defs:
 		var eid: int = int(edef[0])
 		var ename: String = str(edef[1])
-		var ecode: String = str(edef[2])
+		var enum_id: int = int(edef[2])
+		var ecode: String = "EmotionH%03d" % enum_id
 		var emsg: String = str(edef[3])
 		var ecol: Color = edef[4] as Color
 		_reg(eid, ename, UserItem.CATEGORY_DECO, SLOT_EMOTE, KIND_EMOTE, GROUP_SHARED,
-			"emote/Character/{CHAR}_%s" % ecode, ecode.to_lower(), ecol, Color(1.0, 0.98, 0.90))
+			"emote/Character/{EMOTE_CHAR}_%s" % ecode, ecode.to_lower(), ecol, Color(1.0, 0.98, 0.90))
 		(_catalog[eid] as Dictionary)["emote_state"] = ecode
+		(_catalog[eid] as Dictionary)["emotion_num"] = enum_id
+		(_catalog[eid] as Dictionary)["emotion_sound"] = EmotionMan.format_emotion_sound_path(enum_id)
 		(_catalog[eid] as Dictionary)["preset_text"] = emsg
 
 
@@ -763,10 +766,23 @@ static func get_slot_vn_label(equip_slot: int) -> String:
 			return "Tiêu hao"
 
 
+# @c_ref: sub_970BBC (delegated to GOAvatar.is_avatar_group_compatible)
 static func can_char_equip_item(item_id: int, char_id: int) -> Dictionary:
 	var spec: Dictionary = get_spec(item_id)
 	if spec.is_empty():
 		return {"ok": true, "reason": ""}
+	# First honor exact C++ AvatarDeco A<id>_* char compatibility via GOAvatar (sub_970BBC)
+	var tpl: String = str(spec.get("template", ""))
+	if "{GROUP}" not in tpl:
+		var item_char_id: int = GOAvatar.parse_avatar_deco_char_id(tpl)
+		if item_char_id >= 0:
+			var compat_ok: bool = GOAvatar.is_avatar_group_compatible(item_char_id, char_id)
+			if not compat_ok:
+				return {
+					"ok": false,
+					"reason": "Vật phẩm AvatarDeco A%02d không tương thích với nhân vật ID %d (sub_970BBC)." % [item_char_id, char_id],
+				}
+			return {"ok": true, "reason": ""}
 	var req_group: String = str(spec.get("body_group", GROUP_SHARED))
 	if req_group.is_empty() or req_group == GROUP_AUTO:
 		return {"ok": true, "reason": ""}
@@ -782,10 +798,14 @@ static func can_char_equip_item(item_id: int, char_id: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+# @c_ref: sub_970B60, CEmotionMan::FormatEmotionSpritePath
 static func resolve_template_for_char(spec: Dictionary, char_id: int) -> String:
 	var tpl: String = str(spec.get("template", ""))
 	if "{GROUP}" in tpl:
 		tpl = tpl.replace("{GROUP}", get_char_body_group(char_id))
+	if "{EMOTE_CHAR}" in tpl:
+		var mapped_id: int = EmotionMan.remap_char_id_for_render(char_id)
+		tpl = tpl.replace("{EMOTE_CHAR}", "C%02d" % clampi(mapped_id, 0, 99))
 	if "{CHAR}" in tpl:
 		tpl = tpl.replace("{CHAR}", CharacterCatalog.get_char_code(char_id))
 	return tpl

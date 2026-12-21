@@ -55,9 +55,30 @@ func step_anim() -> int:
 	return super.step_anim()
 
 
+# @c_ref: ca_part1.c:685990, 686362 (hide AvatarDeco & CharDeco, stop emotion in Hedgehog form)
+var is_hedgehog_form: bool = false
+
+
+func set_hedgehog_transformed(active: bool) -> void:
+	is_hedgehog_form = active
+	if active:
+		stop_emotion()
+		if char_decorator_set != null:
+			char_decorator_set.enabled = false
+	else:
+		if char_decorator_set != null:
+			char_decorator_set.enabled = true
+
+
+func should_hide_costumes() -> bool:
+	return is_hedgehog_form
+
+
 func get_mode_render_extras() -> Dictionary:
 	return {
 		"mode_kind": "hedgehog",
 		"hedgehog_state": hedgehog_state,
 		"spike_count": spike_count,
+		"is_hedgehog_form": is_hedgehog_form,
+		"hide_costumes": should_hide_costumes(),
 	}

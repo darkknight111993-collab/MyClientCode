@@ -11,7 +11,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1250)
-	bind_template("Game/PerfectGlyph", -1, [])
+	bind_template("Game/Perfect", -1, []) # @c_ref: fx/Game/Perfect
 
 
 # @orig_method: 0x005854EE CGOPerfectGlyph::PlayPerfect

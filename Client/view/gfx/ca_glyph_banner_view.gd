@@ -31,7 +31,7 @@ enum EGlyphKind {
 const GLYPH_PRESETS: Dictionary = {
 	EGlyphKind.GLYPH_START: {
 		"text": "START!",
-		"sprite_cands": ["Game/Start", "Game/StartIndicator", "Game/StartGlyph"],
+		"sprite_cands": ["Game/Start", "Game/StartIndicator"],
 		"color": Color(1.0, 0.88, 0.18),
 		"y": 249.0,
 		"letter_xs": [140.0, 185.0, 231.0, 277.0, 323.0, 369.0],
@@ -39,7 +39,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_DRAW: {
 		"text": "DRAW",
-		"sprite_cands": ["Game/Draw", "Game/DrawGlyph"],
+		"sprite_cands": ["Game/Draw"],
 		"color": Color(0.60, 0.90, 1.0),
 		"y": 240.0,
 		"letter_xs": [178.0, 244.0, 309.0, 374.0],
@@ -55,7 +55,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_PERFECT: {
 		"text": "PERFECT!",
-		"sprite_cands": ["Game/Perfect", "Game/PerfectGlyph"],
+		"sprite_cands": ["Game/Perfect"],
 		"color": Color(1.0, 0.92, 0.24),
 		"y": 236.0,
 		"letter_xs": [],
@@ -103,7 +103,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_COMBO: {
 		"text": "COMBO!",
-		"sprite_cands": ["Game/Wriggle_ImageCombo2", "Game/ComboGlyph"],
+		"sprite_cands": ["Game/Wriggle_ImageCombo2"],
 		"color": Color(1.0, 0.64, 0.16),
 		"y": 192.0,
 		"letter_xs": [],
@@ -111,7 +111,7 @@ const GLYPH_PRESETS: Dictionary = {
 	},
 	EGlyphKind.GLYPH_KILL: {
 		"text": "KO!",
-		"sprite_cands": ["Game/Kill_Image", "Game/Wriggle_ImageKill", "Game/Kill_Crown"],
+		"sprite_cands": ["Game/Kill_Image0", "Game/Kill_Image", "Game/Wriggle_ImageKill", "Game/Kill_Crown"],
 		"color": Color(1.0, 0.28, 0.24),
 		"y": 192.0,
 		"letter_xs": [],

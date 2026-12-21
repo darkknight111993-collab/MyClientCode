@@ -11,7 +11,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1200)
-	bind_template("Game/HurryUpGlyph", -1, [])
+	bind_template("Game/HurryUp", -1, []) # @c_ref: fx/Game/HurryUp
 
 
 # @orig_method: 0x00586C2C CGOHurryUpGlyph::PlayHurryUp

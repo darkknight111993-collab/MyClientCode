@@ -252,6 +252,26 @@ func get_visible_items_for_active_subtab(ctx: AppContext) -> Array[UserItem]:
 	return out
 
 
+# @c_ref: shop_myinfo_character_emote_matrix.md (SUBTAB_CHARA dims incompatible Luxury items to alpha=107; SUBTAB_EMOTE uses sub_970B60)
+func get_visible_item_entries_with_alpha(ctx: AppContext) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	if ctx == null or ctx.item_inventory == null:
+		return entries
+	selected_character_id = ctx.selected_character_id
+	var av_strategy: SlotViewerStrategyAvatar = SlotViewerStrategyAvatar.new()
+	var em_strategy: SlotViewerStrategyEmotion = SlotViewerStrategyEmotion.new()
+	for it: UserItem in ctx.item_inventory.items:
+		if it == null:
+			continue
+		if active_sub_tab == SUBTAB_CHARA and CosmeticRegistry.is_chara_subtab_slot(it.equip_slot):
+			var ev: Dictionary = av_strategy.evaluate_item(it, selected_character_id)
+			entries.append({"item": it, "alpha": int(ev.get("alpha", 255)), "compatible": bool(ev.get("compatible", true)), "locked": bool(ev.get("locked", false))})
+		elif active_sub_tab == SUBTAB_EMOTE and (it.equip_slot == CosmeticRegistry.SLOT_EMOTE or it.item_id in CosmeticRegistry.EMOTE_DEFAULT_IDS):
+			var ev2: Dictionary = em_strategy.evaluate_item(it, selected_character_id)
+			entries.append({"item": it, "alpha": int(ev2.get("alpha", 255)), "compatible": bool(ev2.get("compatible", true)), "locked": bool(ev2.get("locked", false))})
+	return entries
+
+
 func get_paged_visible_items(ctx: AppContext) -> Dictionary:
 	var all_items: Array[UserItem] = get_visible_items_for_active_subtab(ctx)
 	var total_count: int = all_items.size()

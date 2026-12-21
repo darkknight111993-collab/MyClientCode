@@ -57,11 +57,33 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	show_gauge = true
 
 
+# @c_ref: ca_part1.c:133649, 134070 (sub_597432(42) -> B01_A, stop emotion & hide normal costumes)
+const IAM_BOSS_CHAR_ID: int = 42
+var _human_char_id_backup: int = -1
+
+
 func set_role_state(role_idx: int) -> bool:
 	if role_idx < 0 or role_idx >= states.size():
 		return false
 	cur_state = states[role_idx]
+	if is_boss():
+		if _human_char_id_backup < 0:
+			_human_char_id_backup = char_id
+		stop_emotion()
+		clear_avatar_deco_slots()
+		if char_decorator_set != null:
+			char_decorator_set.enabled = false
+		avatar_char_id = IAM_BOSS_CHAR_ID
+	else:
+		if char_decorator_set != null:
+			char_decorator_set.enabled = true
+		if _human_char_id_backup >= 0:
+			avatar_char_id = _human_char_id_backup
 	return true
+
+
+func should_hide_costumes() -> bool:
+	return is_boss()
 
 
 func is_boss() -> bool:

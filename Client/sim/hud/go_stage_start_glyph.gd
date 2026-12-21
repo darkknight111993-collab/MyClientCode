@@ -13,7 +13,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1220)
-	bind_template("Game/StageStartGlyph", -1, [])
+	bind_template("Game/Start", -1, []) # @c_ref: fx/Game/Start
 
 
 # @orig_method: 0x00587178 CGOStageStartGlyph::PlayStageStart

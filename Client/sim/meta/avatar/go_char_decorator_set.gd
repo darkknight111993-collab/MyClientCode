@@ -6,6 +6,7 @@ extends GameObject
 const MAX_SLOTS: int = 9
 
 var enabled: bool = true
+var variant_id: int = -1 # From dword_C4890C[char_id] (Unknown table)
 var slots: Array[GOCharDecorator] = []
 var decorators: Array[GOCharDecorator] = []
 
@@ -26,6 +27,18 @@ func set_slot(slot_idx: int, deco: GOCharDecorator) -> void:
 	if slot_idx < 0 or slot_idx >= MAX_SLOTS:
 		return
 	slots[slot_idx] = deco
+
+
+# @c_ref: sub_5AA665, sub_64FCEC
+func equip_slot_tuple(slot_idx: int, char_id: int, slot_cat: int, item_num: int) -> GOCharDecorator:
+	if slot_idx < 0 or slot_idx >= MAX_SLOTS:
+		return null
+	var d: GOCharDecorator = slots[slot_idx]
+	if d == null:
+		d = GOCharDecorator.new(item_num)
+		slots[slot_idx] = d
+	d.bind_from_tuple(char_id, slot_cat, item_num)
+	return d
 
 
 func clear_slot(slot_idx: int) -> void:

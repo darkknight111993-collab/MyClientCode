@@ -3,12 +3,19 @@
 class_name MiniMapUI
 extends RefCounted
 
+# @c_ref: game_screen_matrix.md (real minimap sprite paths)
+const SPRITE_BG_DEFAULT: String = "fx/Game/Minimap_backGround"
+const SPRITE_POINT: String = "fx/Game/Minimap_Point"
+const SPRITE_BG_ANTARCTIC: String = "fx/Antarctic/MiniMap_Antarctic_BG"
+
 var grid_cols: int = 15
 var grid_rows: int = 13
 var view_width: int = 150
 var view_height: int = 130
 var origin_x: int = 630
 var origin_y: int = 16
+var bg_sprite_path: String = SPRITE_BG_DEFAULT
+var point_sprite_path: String = SPRITE_POINT
 
 
 # @orig_method: 0x007DD1F6 CMiniMapUI::CMiniMapUI

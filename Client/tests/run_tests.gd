@@ -28,6 +28,7 @@ func _system_suites() -> Array:
 		TestThreePhasesE2E.new(),
 		TestSpecialTiles.new(),
 		TestShipMechanics.new(),
+		TestMatrixBatches004To019.new(),
 	]
 
 
@@ -111,6 +112,7 @@ func _bomber_suites() -> Array:
 		TestGOAvatarCParity.new(),
 		TestGOEmotionActor.new(),
 		TestBomberAbsorbedItemDraw.new(),
+		TestBomberUIAvatarHierarchy.new(),
 		TestBomberManifestWiring.new(),
 		TestBomberAllCharactersAssets.new(),
 	]

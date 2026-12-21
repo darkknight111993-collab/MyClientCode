@@ -1,10 +1,10 @@
 # @orig_class: CGODisplayBomber
 # @status: done
 class_name GODisplayBomber
-extends GameObject
+extends GOAvatar
 
 var avatar_character_id: int = GameplayEnums.ECharacterId.CHAR_C00
-var avatar_color_id: int = GameplayEnums.ETeamColor.TEAM_NONE
+var char_decorator_set: GOCharDecoratorSet = null
 var equipped_items: Dictionary = {}
 var decorator_ids: Array[int] = []
 var motion_id: int = 0
@@ -15,6 +15,9 @@ var anim_elapsed_ms: int = 0
 
 # @orig_method: 0x0044ECDE CGODisplayBomber::CGODisplayBomber
 func _init() -> void:
+	super._init()
+	avatar_color_id = GameplayEnums.ETeamColor.TEAM_NONE
+	char_decorator_set = GOCharDecoratorSet.new()
 	equipped_items = {}
 	decorator_ids = []
 
@@ -23,10 +26,26 @@ func _init() -> void:
 func dispose() -> void:
 	decorator_ids.clear()
 	equipped_items.clear()
+	if char_decorator_set != null:
+		for i in range(GOCharDecoratorSet.MAX_SLOTS):
+			char_decorator_set.clear_slot(i)
+
+
+# @orig_method: 0x0044ED5A CGODisplayBomber::Draw
+func get_draw_order() -> Array[String]:
+	return ["shadow", "deco_back", "avatar", "deco_front"]
+
+
+# @orig_method: 0x0044ED9A CGODisplayBomber::StepAnim
+func step_anim() -> int:
+	if char_decorator_set != null:
+		char_decorator_set.step_all()
+	return super.step_anim()
 
 
 func set_avatar(char_id: int, color_id: int = GameplayEnums.ETeamColor.TEAM_NONE) -> void:
 	avatar_character_id = char_id
+	avatar_char_id = char_id
 	avatar_color_id = color_id
 
 

@@ -15,7 +15,7 @@ func _init() -> void:
 	remaining_ticks = 0
 	do_not_repeat_flag = 1
 	set_draw_z_bias(1220)
-	bind_template("Game/StageChangeGlyph", -1, [])
+	bind_template("Game/StageChange", -1, []) # @c_ref: fx/Game/StageChange
 
 
 # @orig_method: 0x005804D2 CGOStageChangeGlyph::PlayTransition
