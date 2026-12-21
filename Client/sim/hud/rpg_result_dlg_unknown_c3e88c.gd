@@ -1,18 +1,11 @@
-# @orig_class: RPGResultDlgUnknownC3E88C
-# @c_ref: off_C3E88C (game_screen_matrix.md: 3.616 B RPG result dialog singleton, Unknown RTTI)
+# @orig_class: CRPGGameResultDlg
+# @c_ref: off_C3E88C resolved to CRPGGameResultDlg (TD 0x00E31900); kept as compatibility subclass
 # @status: done
 class_name RPGResultDlgUnknownC3E88C
-extends UIDialog
+extends RPGGameResultDlg
 
-const UNKNOWN_RTTI_OFF_C3E88C: String = "UNKNOWN_RTTI_OFF_C3E88C_3616B"
-
-var stage_cleared: bool = false
-var reward_exp: int = 0
-var reward_items: Array[RPGItem] = []
+const RESOLVED_ORIG_CLASS_NAME: String = "CRPGGameResultDlg"
 
 
-func set_rpg_result(p_cleared: bool, p_exp: int, p_items: Array[RPGItem] = []) -> void:
-	stage_cleared = p_cleared
-	reward_exp = maxi(0, p_exp)
-	reward_items = p_items.duplicate()
-	open()
+func _init() -> void:
+	super._init()

@@ -1,11 +1,20 @@
 # @orig_class: CIconMan
-# @c_ref: shop_charte_matrix.md, shop_emote_matrix.md (CIconMan, sub_889EEA, item_type 3,4,10,12,14,18,19,27,28,29)
+# @c_ref: shop_charte_matrix.md, shop_emote_matrix.md (CIconMan, sub_889EEA, off_E48018 @ 0x00E48018)
 # @status: done
 class_name IconMan
 extends RefCounted
 
-# Unknown fallback icon table preserved explicitly
-const UNKNOWN_FALLBACK_OFF_E48018: String = "UNKNOWN_RDATA_OFF_E48018"
+# Resolved .rdata table off_E48018 (0x00E48018, const char*[8] for emotion categories 'A'..'H')
+const EMOTION_FALLBACK_OFF_E48018: Array[String] = [
+	"Shop/EmotSmile",   # 'A'
+	"Shop/EmotAngry",   # 'B'
+	"Shop/EmotLove",    # 'C'
+	"Shop/EmotSad",     # 'D'
+	"Shop/EmotGreet",   # 'E'
+	"Shop/EmotShy",     # 'F'
+	"Shop/EmotDance",   # 'G'
+	"Shop/EmotSpecial", # 'H'
+]
 
 # Verified item_type -> icon archive/prefix routing
 const ITEM_TYPE_EMOTION: int = 3
@@ -40,6 +49,16 @@ func register_icon(icon_id: int, asset_path: String) -> void:
 
 func get_icon_path(icon_id: int) -> String:
 	return String(icon_paths.get(icon_id, ""))
+
+
+# @c_ref: off_E48018 (0x00E48018, shop_emote_matrix.md §3, UNK_05)
+static func get_emotion_fallback_icon(category_char: String) -> String:
+	if category_char.is_empty():
+		return ""
+	var code: int = category_char.to_upper().unicode_at(0) - 65 # 'A' = 65
+	if code < 0 or code >= EMOTION_FALLBACK_OFF_E48018.size():
+		return ""
+	return EMOTION_FALLBACK_OFF_E48018[code]
 
 
 # @c_ref: CIconMan::ResolveIconByItemType (charte/Icon & emote/Icon routing)

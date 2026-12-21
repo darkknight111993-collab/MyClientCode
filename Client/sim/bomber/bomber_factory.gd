@@ -34,7 +34,10 @@ const CASE_LOBBY_SQUARE: int = 25
 const CASE_SNOW_BEAR: int = 26
 
 const TOTAL_FACTORY_CASES: int = 27
-const UNKNOWN_GATE_SUB_40176C: String = "UNKNOWN_SUB_40176C_FEATURE_GATE"
+# Resolved (shop_myinfo_character_emote_matrix.md UNK_03): sub_40176C() is compile-time `return 0;` in VN binary.
+# Therefore `!sub_40176C()` is ALWAYS true in VN, enabling all 27 factory cases (incl. 15, 16, 17, 26).
+const SUB_40176C_VN_VALUE: int = 0
+const ALL_GATED_CASES_ENABLED_VN: bool = true
 
 # Painter's Order 10 steps from CGOBomber::Draw (sub_5A700B, ca_part1.c:349870-350080)
 const PAINTERS_ORDER_10_LAYERS: Array[String] = [

@@ -78,6 +78,37 @@ static func format_avatar_deco_path(group_num: int, slot: int, item_num: int) ->
 	return "AvatarDeco/%s" % format_avatar_deco_name(group_num, slot, item_num)
 
 
+# @c_ref: sub_58E2DA (character_costume_matrix.md §6.1-6.2)
+# Extracts the 2 digits [11..12] from real BomberAttr[char_id].name ("Character/Cxx"),
+# NOT directly from char_id. In real VN BomberAttr, id=5 is "Character/C06" (Bazzi),
+# so both char 5 and char 14 (sub_970B60(14)=5) resolve to group 6 ("A06_*").
+static func get_avatar_deco_group_num(char_id: int) -> int:
+	var base_id: int = get_base_char_id(char_id)
+	match base_id:
+		0:
+			return 0  # Character/C00 (Dao)
+		1:
+			return 1  # Character/C01 (Dizni)
+		2:
+			return 3  # Character/C03 (Mos)
+		3:
+			return 5  # Character/C05 (Ethi)
+		4:
+			return 4  # Character/C04 (Marid)
+		5:
+			return 6  # Character/C06 (Bazzi) -> A06_30_0001 / A06_30_0010
+		6:
+			return 2  # Character/C02 (Uni)
+		7:
+			return 7  # Character/C07 (Kephi)
+		8:
+			return 8  # Character/C08 (Sue)
+		9:
+			return 9  # Character/C09 (HooU)
+		_:
+			return char_id
+
+
 # @orig_method: 0x00970BBC IsAvatarGroupCompatible
 static func is_avatar_group_compatible(item_char_id: int, current_char_id: int) -> bool:
 	if item_char_id < 0:
@@ -370,13 +401,13 @@ func resolve_composite_layers() -> Array[String]:
 	match avatar_char_id:
 		5:
 			if not has_s3 and not has_s10 and not has_s12:
-				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(5, SLOT_FACE_ACC, 1)
+				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(get_avatar_deco_group_num(5), SLOT_FACE_ACC, 1)
 		10:
 			if not has_s6 and not has_s11 and not has_s12:
 				avatar_layer_paths[SLOT_CLOTH_ACC] = format_avatar_deco_path(10, SLOT_CLOTH_ACC, 1)
 		14:
 			if not has_s3 and not has_s10 and not has_s12:
-				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(get_base_char_id(14), SLOT_FACE_ACC, 10)
+				avatar_layer_paths[SLOT_FACE_ACC] = format_avatar_deco_path(get_avatar_deco_group_num(get_base_char_id(14)), SLOT_FACE_ACC, 10)
 
 	layer_templates.clear()
 	for i in range(AVATAR_SLOT_COUNT):

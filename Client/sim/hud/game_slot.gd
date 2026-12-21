@@ -13,9 +13,17 @@ const POS_AVATAR_DELTA: Vector2i = Vector2i(17, -9)  # Secondary offset (+17, -9
 const POS_PET_OUTSIDE_CLIP: Vector2i = Vector2i(-8, 95) # CGOPet outside 98x98 clip
 const POS_GRADE_DECO: Vector2i = Vector2i(-3, 6)     # GradeDeco
 
-# Unknown binary fields preserved explicitly
-const UNKNOWN_FIELD_OFFSET_4176: String = "UNKNOWN_GAMESLOT_OFFSET_4176_REGION_T"
-const UNKNOWN_RDATA_E3CA38_3C: String = "UNKNOWN_RDATA_DWORD_E3CA38_E3CA3C"
+# Resolved binary fields & .rdata tables from game_slot_matrix.md §5.1
+const FIELD_OFFSET_4176_VN_VALUE: int = 0             # this[1044]: always 0 in VN (only read if region=='T' 84; 0 setters in VN)
+const COUPLE_RING_SPRITE: String = "Item/ItemCoupleRing_S" # 0x00C48980 (CGameSlotFanfare)
+const ID_SLOT_LEVEL_ICON_EFFECTOR_OFFSET: int = 84    # CIDSlot::CLevelIconEffector offset (+84)
+
+# Resolved dword_E3CA38/3C (CChattingStage 12-slot 6x2 grid, stride 126x149, hit-test 98x98)
+const CHATTING_STAGE_SLOT_STRIDE: Vector2i = Vector2i(126, 149)
+const CHATTING_STAGE_SLOT_POSITIONS_E3CA38_3C: Array[Vector2i] = [
+	Vector2i(36, 82),  Vector2i(162, 82),  Vector2i(288, 82),  Vector2i(414, 82),  Vector2i(540, 82),  Vector2i(666, 82),
+	Vector2i(36, 231), Vector2i(162, 231), Vector2i(288, 231), Vector2i(414, 231), Vector2i(540, 231), Vector2i(666, 231),
+]
 
 var slot_index: int = -1
 var display_name: String = ""

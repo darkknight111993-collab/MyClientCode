@@ -8,6 +8,31 @@ const PLAYER_COUNT: int = 2
 const AVATARS_PER_PLAYER: int = 2
 const COLOR_CYCLE_COUNT: int = 13
 
+# Resolved UNK_01 (shop_myinfo_character_emote_matrix.md): CBomberAttr string field offsets
+const BOMBER_ATTR_OFF_BASE_SPRITE: int = 144    # sub_970F0C -> "Character/Cxx"
+const BOMBER_ATTR_OFF_PREPARE: int = 208        # "Prepare/Cxx"
+const BOMBER_ATTR_OFF_DISPLAY: int = 272        # "Character/Cxx_Display"
+const BOMBER_ATTR_OFF_PORTRAIT: int = 336       # sub_970F51 -> "Character/Cxx_Portrait"
+const BOMBER_ATTR_OFF_EMOTION: int = 400        # "Character/Cxx_Emotion"
+
+
+# @c_ref: sub_970F0C (+144), sub_970F51 (+336), UNK_01
+static func format_bomber_attr_sprite(char_code: String, field_offset: int) -> String:
+	var c: String = char_code.strip_edges()
+	match field_offset:
+		BOMBER_ATTR_OFF_BASE_SPRITE:
+			return "Character/%s" % c
+		BOMBER_ATTR_OFF_PREPARE:
+			return "Prepare/%s" % c
+		BOMBER_ATTR_OFF_DISPLAY:
+			return "Character/%s_Display" % c
+		BOMBER_ATTR_OFF_PORTRAIT:
+			return "Character/%s_Portrait" % c
+		BOMBER_ATTR_OFF_EMOTION:
+			return "Character/%s_Emotion" % c
+		_:
+			return "Character/%s" % c
+
 var preview_data: DataI16Avatar = null
 var preview_facing: int = GOBomberBase.DIR_DOWN
 var dirty: bool = false

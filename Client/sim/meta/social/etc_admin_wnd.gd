@@ -4,6 +4,9 @@
 class_name EtcAdminWnd
 extends UIDialog
 
+# Resolved UNK_03 (sub_40176C() == 0 in VN binary -> always uses MP_Back_GuildControl-etc)
+const BG_SPRITE_VN: String = "MyInfo/MP_Back_GuildControl-etc"
+
 var guild_intro: String = ""
 var auto_accept_enabled: bool = false
 

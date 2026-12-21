@@ -1,5 +1,5 @@
 # @orig_class: CMonSeasonBossHP
-# @c_ref: sub_7DD4FE, sub_7DD537 (game_screen_matrix.md: states 0..6, XML Anger threshold, shake state 3, no hardcoded 0.5/0.35)
+# @c_ref: sub_7DD4FE, sub_7DD537 (game_screen_matrix.md game_unknown_14: resolved XML Anger preset ratios & ActionList 600/601)
 # @status: done
 class_name MonSeasonBossHP
 extends RefCounted
@@ -11,6 +11,33 @@ const STATE_ANGER_SHAKE: int = 3
 const STATE_DAMAGE_FLASH: int = 4
 const STATE_DEAD: int = 5
 const STATE_HIDDEN: int = 6
+
+# Resolved XML <Anger> preset ratios from MonInfo_* XMLs (game_unknown_14)
+const XML_ANGER_RATIOS: Dictionary = {
+	"MonGolem": 0.20,
+	"MonGolem_Lv1_Easy": 0.35,
+	"MonGolem_Lv1_Normal": 0.395,
+	"MonGolem_Lv2": 0.25,
+	"MonGolem_Lv3": 0.25,
+	"MonGolem_Lv4": 0.25,
+	"MonOcto": 0.03,
+	"MonPenguin": 0.03,
+	"MonSeal": 0.03,
+	"MonHidden": 0.03,
+	"MonGhost": 0.08,
+}
+
+# Resolved ActionList triggers (game_unknown_14):
+# - bossAnger (ActionList 601): speed=3, playAnim Angry PlayAndWait
+# - bossDamaged (ActionList 600): speed=5, chase 3000ms, speed=3
+const ACTION_LIST_BOSS_DAMAGED: int = 600
+const ACTION_LIST_BOSS_ANGER: int = 601
+const BOSS_ANGER_SPEED: int = 3
+const BOSS_DAMAGED_CHASE_SPEED: int = 5
+const BOSS_DAMAGED_CHASE_MS: int = 3000
+
+# SandKing MonInfo XML is absent from Drive MonInfo_* archive (kept Unknown)
+const UNKNOWN_SANDKING_MONINFO_XML: String = "unknown_sandking_moninfo_absent"
 
 var boss_name: String = ""
 var current_hp: int = 0
@@ -40,9 +67,25 @@ func reset() -> void:
 	shake_ticks = 0
 
 
+# @c_ref: game_unknown_14 (resolve XML Anger ratio by boss key; returns -1.0 if unknown e.g. SandKing)
+static func get_xml_anger_ratio(boss_key: String) -> float:
+	if XML_ANGER_RATIOS.has(boss_key):
+		return float(XML_ANGER_RATIOS[boss_key])
+	return -1.0
+
+
 # @c_ref: CMonSeasonBossHP::LoadAngerFromXml (reads Anger threshold from MonInfo_* XML instead of hardcoding 0.5/0.35)
 func set_anger_threshold_from_xml(xml_anger_hp: int) -> void:
 	anger_hp_threshold = xml_anger_hp
+
+
+func apply_xml_anger_preset(boss_key: String, p_max_hp: int) -> int:
+	var ratio: float = get_xml_anger_ratio(boss_key)
+	if ratio < 0.0:
+		anger_hp_threshold = -1
+		return -1
+	anger_hp_threshold = int(round(float(maxi(1, p_max_hp)) * ratio))
+	return anger_hp_threshold
 
 
 # @orig_method: 0x007DD537 CMonSeasonBossHP::BindBoss

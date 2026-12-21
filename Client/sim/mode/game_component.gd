@@ -1,10 +1,15 @@
 # @orig_class: CComponent
-# @c_ref: sub_73D4B0 (game_screen_matrix.md: base CComponent + 24-case mode component factory)
+# @c_ref: sub_73D4B0 (game_screen_matrix.md §7.1, game_unknown_15: exact 24 C++ case IDs incl. 16/32 AIBattle, 26 FighterOfLegend, 33 SnowBear)
 # @status: done
 class_name GameComponent
 extends RefCounted
 
 const TOTAL_FACTORY_CASES: int = 24
+const RESOLVED_CPP_CASE_IDS: Array[int] = [
+	0, 1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15,
+	16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 30, 32, 33,
+]
+# Server-side mode rule validation remains Unknown (no server binary)
 const UNKNOWN_SERVER_EVENT_RULES: String = "UNKNOWN_SERVER_MODE_RULES"
 
 var mode_id: int = 0
@@ -40,42 +45,60 @@ func on_end() -> void:
 	active = false
 
 
-# @c_ref: sub_73D4B0 (24-case mode component factory)
-static func create_for_case(case_id: int) -> RefCounted:
+# @c_ref: sub_73D4B0 (ca_part1.c:674538-674829, game_screen_matrix.md §7.1 exact 24 C++ cases)
+static func create_for_case(case_id: int, is_snowball_bonus: bool = false) -> RefCounted:
 	match case_id:
 		0:
 			return DefaultComponent.new()
 		1:
-			return TimebombComponent.new()
+			return KartComponent.new()
 		2:
-			return SuperFighterComponent.new()
-		3:
-			return SuperFighterComponent2.new()
+			return BulaComponent.new()
 		4:
-			return FighterOfLegendComponent.new()
+			return RabbitCatchComponent.new()
 		5:
-			return SnowBearComponent.new()
+			return WriggleComponent.new()
 		6:
-			return ZzolmanComponent.new()
+			return ZombieComponent.new()
 		7:
-			return BonusComponent.new()
+			return GoldFlagComponent.new()
 		8:
-			return RPGComponent.new()
-		9:
-			return StageClearComponent.new()
+			return CloverComponent.new()
 		10:
-			return TutorialComponent.new()
+			return SurvivalComponent.new()
 		11:
-			return TakeCareOfEventComponent.new()
+			return HedgehogComponent.new()
 		12:
-			return HiddenCatchCompetitionComponent.new()
+			return CaptainComponent.new()
 		13:
-			return HiddenCatchNormalComponent.new()
+			return TimebombComponent.new()
 		14:
-			return HiddenCatchSingleComponent.new()
+			return StageClearComponent.new()
 		15:
+			return TutorialComponent.new()
+		16, 32:
+			return AIBattleComponent.new()
+		17:
+			return RPGComponent.new()
+		18:
+			return SuperFighterComponent.new()
+		19:
+			return ZzolmanComponent.new()
+		20:
+			return SnowBallBonusComponent.new() if is_snowball_bonus else SnowBallFightComponent.new()
+		21:
+			return SuperFighterComponent2.new()
+		22:
 			return MonSeason2Component.new()
+		23:
+			return ConfusedFightComponent.new()
+		26:
+			return FighterOfLegendComponent.new()
+		27:
+			return IamBossComponent.new()
+		30:
+			return NpcCaptainComponent.new()
+		33:
+			return SnowBearComponent.new()
 		_:
-			if case_id >= 0 and case_id < TOTAL_FACTORY_CASES:
-				return DefaultComponent.new(case_id)
 			return null

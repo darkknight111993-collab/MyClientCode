@@ -1,5 +1,5 @@
 # @orig_class: CUpgradeBomberNoticeDlg
-# @c_ref: sub_63E895, sub_63E7F7 (character_account_shop_matrix.md: 5 cases / 7 real disk folders)
+# @c_ref: sub_63E895, sub_63E7F7 (character_account_shop_matrix.md §5, UNK_07: exact 5 cases / 7 real disk folders)
 # @status: done
 class_name UpgradeBomberNoticeDlg
 extends UIDialog
@@ -10,8 +10,18 @@ const CHAR_ID_KEPHI: int = 7
 const CHAR_ID_SUE: int = 8
 const CHAR_ID_HOOU: int = 9
 
-# Unknown condition flag a3 != 0 distinguishing Notice vs Notice02 for Sue & HooU
-const UNKNOWN_VARIANT_FLAG_A3: String = "UNKNOWN_SUB_63E895_A3_FLAG"
+# Resolved UNK_07 (sub_63E895): ONLY Sue (8) and HooU (9) branch on a3 != 0 vs a3 == 0;
+# Dao (0), Marid (4), Kephi (7) always use their single Shop/ notice sprite regardless of a3.
+const VARIANT_NOTICE_DEFAULT: int = 0
+const VARIANT_NOTICE_02: int = 1
+
+const SKIN_DAO: String = "Shop/S_DlgDaoNotice"
+const SKIN_MARID: String = "Shop/S_DlgMaridNotice"
+const SKIN_KEPHI: String = "Shop/S_DlgKephiNotice"
+const SKIN_SUE_DEFAULT: String = "Dialog/S_DlgSueNotice"
+const SKIN_SUE_02: String = "Dialog/S_DlgSueNotice02"
+const SKIN_HOOU_DEFAULT: String = "Dialog/S_DlgHooUNotice"
+const SKIN_HOOU_02: String = "Dialog/S_DlgHooUNotice02"
 
 var target_character_id: int = GameplayEnums.ECharacterId.CHAR_C00
 var upgrade_tier: int = 0
@@ -45,14 +55,14 @@ func confirm_notice() -> void:
 static func resolve_skin_key(char_id: int, p_a3: int = 0) -> String:
 	match char_id:
 		CHAR_ID_DAO:
-			return "fx/Shop/S_DlgDaoNotice"
+			return "fx/%s" % SKIN_DAO
 		CHAR_ID_MARID:
-			return "fx/Shop/S_DlgMaridNotice"
+			return "fx/%s" % SKIN_MARID
 		CHAR_ID_KEPHI:
-			return "fx/Shop/S_DlgKephiNotice"
+			return "fx/%s" % SKIN_KEPHI
 		CHAR_ID_SUE:
-			return "fx/Dialog/S_DlgSueNotice02" if p_a3 != 0 else "fx/Dialog/S_DlgSueNotice"
+			return "fx/%s" % (SKIN_SUE_02 if p_a3 != 0 else SKIN_SUE_DEFAULT)
 		CHAR_ID_HOOU:
-			return "fx/Dialog/S_DlgHooUNotice02" if p_a3 != 0 else "fx/Dialog/S_DlgHooUNotice"
+			return "fx/%s" % (SKIN_HOOU_02 if p_a3 != 0 else SKIN_HOOU_DEFAULT)
 		_:
 			return ""

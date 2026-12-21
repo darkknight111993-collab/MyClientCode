@@ -3,6 +3,11 @@
 class_name ChatIgnoreDlg
 extends UIDialog
 
+# Resolved game_unknown_18 (game_screen_matrix.md): aChatIgnoreDial CWnd title & real sprites
+const CWND_TITLE: String = "Chat ignore Dialog"
+const SPRITE_BG: String = "Lobby/Dlg_LB_IgnoreList"
+const SPRITE_BTN_OK: String = "Etc/Dlg_IgnoreList-Bt_Ok"
+
 var ignored_users: Array[String] = []
 
 

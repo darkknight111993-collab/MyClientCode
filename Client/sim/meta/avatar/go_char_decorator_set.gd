@@ -6,7 +6,7 @@ extends GameObject
 const MAX_SLOTS: int = 9
 
 var enabled: bool = true
-var variant_id: int = -1 # From dword_C4890C[char_id] (Unknown table)
+var variant_id: int = -1 # Resolved from dword_C4890C[char_id] via GOCharDecorator.CHAR_VARIANT_TABLE_C4890C
 var slots: Array[GOCharDecorator] = []
 var decorators: Array[GOCharDecorator] = []
 
@@ -15,12 +15,19 @@ var decorators: Array[GOCharDecorator] = []
 func _init() -> void:
 	super._init()
 	enabled = true
+	variant_id = -1
 	slots = []
 	slots.resize(MAX_SLOTS)
 	for i in range(MAX_SLOTS):
 		slots[i] = null
 	decorators = []
 	set_valid(true)
+
+
+# @c_ref: dword_C4890C (shop_emote_matrix.md §3, UNK_02)
+func apply_char_default_variant(p_char_id: int) -> int:
+	variant_id = GOCharDecorator.get_default_variant_for_char(p_char_id)
+	return variant_id
 
 
 func set_slot(slot_idx: int, deco: GOCharDecorator) -> void:

@@ -1,10 +1,12 @@
 # @orig_class: CGOCharDecorator
+# @c_ref: shop_emote_matrix.md §3, game_slot_matrix.md §5.1, UNK_02 (dword_C4890C @ 0x00C4890C..0x00C48933)
 # @status: done
 class_name GOCharDecorator
 extends GameObject
 
-# Unknown: static variant int table at 0x00C4890C (dword_C4890C) requires IDA dump.
-const UNKNOWN_VARIANT_TABLE_C4890C: String = "unknown_dword_C4890C"
+# Resolved .rdata int32[10] table at 0x00C4890C (default variant/team-color index for char_id 0..9)
+# Passed to CGOEmotionActor+156 & CGOCharDecoratorSet; appends "/%d" only when variant_id != -1.
+const CHAR_VARIANT_TABLE_C4890C: Array[int] = [5, 6, 2, 2, 6, 0, 1, 3, 0, 0]
 
 var deco_item_id: int = -1
 var offset_x: int = 0
@@ -15,6 +17,17 @@ var dir_state: int = 0
 var item_char_id: int = -1
 var slot_cat: int = 0
 var item_num: int = 0
+
+
+# @c_ref: dword_C4890C (0x00C4890C..0x00C48933)
+static func get_default_variant_for_char(p_char_id: int) -> int:
+	if p_char_id >= 0 and p_char_id < CHAR_VARIANT_TABLE_C4890C.size():
+		return CHAR_VARIANT_TABLE_C4890C[p_char_id]
+	return -1
+
+
+static func format_variant_suffix(p_variant_id: int) -> String:
+	return "/%d" % p_variant_id if p_variant_id != -1 else ""
 
 
 # @c_ref: sub_5A9F4D, sub_5AA4B6 (ca_part1.c:352608)

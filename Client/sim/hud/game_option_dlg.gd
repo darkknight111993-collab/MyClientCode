@@ -3,6 +3,11 @@
 class_name GameOptionDlg
 extends UIDialog
 
+# Resolved game_unknown_16 (game_screen_matrix.md): CGameOptionDlg window title & sprites
+const CWND_TITLE: String = "Game Option Dialog"
+const SPRITE_OPTION_BG: String = "Etc/Dlg_Option"
+const SPRITE_OPTION_BG_GAME: String = "Etc/Dlg_Option_Back_Game"
+
 var bgm_volume: int = 80
 var sfx_volume: int = 85
 var bgm_muted: bool = false

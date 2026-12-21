@@ -3,6 +3,12 @@
 class_name SeasonLadderWnd
 extends UIDialog
 
+const SPRITE_BG_VN: String = SeasonWinningWnd.SPRITE_BG_VN
+const SPRITE_SLOT_VN: String = SeasonWinningWnd.SPRITE_SLOT_VN
+const SPRITE_BG_KR: String = SeasonWinningWnd.SPRITE_BG_KR
+const SPRITE_BG_KR_NO_SEASON: String = SeasonWinningWnd.SPRITE_BG_KR_NO_SEASON
+const SPRITE_SLOT_KR: String = SeasonWinningWnd.SPRITE_SLOT_KR
+
 var season_title: String = ""
 var top_entries: Array[LadderInfo] = []
 var local_rank: int = -1

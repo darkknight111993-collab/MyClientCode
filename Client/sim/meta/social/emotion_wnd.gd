@@ -1,10 +1,11 @@
 # @orig_class: CEmotionWnd
-# @c_ref: shop_emote_matrix.md, shop_myinfo_character_emote_matrix.md, myinfo_dialog_matrix.md (CEmotionWnd 8/7 slots MP_EmotionDesc00..07)
+# @c_ref: shop_emote_matrix.md, shop_myinfo_character_emote_matrix.md (UNK_03: sub_40176C()==0 -> always 8 slots in VN)
 # @status: done
 class_name EmotionWnd
 extends UIDialog
 
-const UNKNOWN_SLOT_COUNT_FLAG: String = "UNKNOWN_SUB_40176C_7_OR_8_SLOTS"
+const VN_HOTKEY_SLOT_COUNT: int = 8 # Resolved UNK_03 (sub_40176C() == 0 in VN binary)
+const UNKNOWN_VN_EMOTION_DESC_TEXT: String = "unknown_fxlang_mp_emotion_desc_00_07"
 const DESC_KEYS: Array[String] = [
 	"MP_EmotionDesc00", "MP_EmotionDesc01", "MP_EmotionDesc02", "MP_EmotionDesc03",
 	"MP_EmotionDesc04", "MP_EmotionDesc05", "MP_EmotionDesc06", "MP_EmotionDesc07",
@@ -25,7 +26,7 @@ func _init(p_emotion_man: EmotionMan = null) -> void:
 
 
 func get_hotkey_slot_count() -> int:
-	return emotion_man.get_slot_count() if emotion_man != null else 8
+	return emotion_man.get_slot_count() if emotion_man != null else VN_HOTKEY_SLOT_COUNT
 
 
 func bind_hotkey(slot_idx: int, emotion_id: int) -> bool:

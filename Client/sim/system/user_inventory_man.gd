@@ -5,6 +5,7 @@ class_name UserInventoryMan
 extends RefCounted
 
 const TABLE_AVATAR_DECO: int = 5  # 13 slots (0..12), item_type = 19
+const TABLE_AVATAR: int = TABLE_AVATAR_DECO
 const TABLE_CHAR_DECO: int = 10   # 9 slots (0..8), item_type = 12
 const TABLE_EMOTION: int = 11     # 8 hotkey slots (0..7), item_type = 3
 const ITEM_TYPE_EMOTION: int = 3
@@ -14,12 +15,13 @@ const ITEM_TYPE_AVATAR_DECO: int = 19
 const ITEM_TYPE_PERMANENT_OVERWRITE: int = 39
 const SLOT_UNEQUIPPED: int = 255
 
-# Canonical binary character table (ca_part1.c:483431-483502):
-# 0=Dao, 1=Dizni, 2=Unknown(&off_C48FF0), 3=Ethi, 4=Marid, 5=Bazzi, 6=Uni, 7=Kephi,
+# Canonical binary character table (ca_part1.c:483431-483502, .rdata 0x00C48FF0 = "Mos"):
+# 0=Dao, 1=Dizni, 2=Mos (&off_C48FF0), 3=Ethi, 4=Marid, 5=Bazzi, 6=Uni, 7=Kephi,
 # 8=Sue, 9=HooU, 10=LuxuryMarid, 11=LuxuryKephi, 12=SuperUni, 13=LuxuryDao,
 # 14=SuperBazzi, 15=SuperSue, 16=Lodumani, 17=Santa, 41=Z01, 42=B01, 99=Random
 const CHAR_ID_BAZZI_FALLBACK: int = 5
-const UNKNOWN_CHAR_ID_2_LITERAL: String = "unknown_off_C48FF0"
+const CHAR_ID_2_NAME: String = "Mos" # resolved from 0x00C48FF0 (BomberAttr[2] = "Character/C03")
+const UNKNOWN_VN_FXLANG_CHAR_DISPLAY_NAMES: String = "unknown_fxlang_vn_localized_names"
 
 var items: Dictionary = {}
 var equipped_by_slot: Dictionary = {}
@@ -187,6 +189,22 @@ func get_effective_char_id(player_idx: int, base_char_id: int) -> int:
 	if player_idx >= 0 and player_idx < effective_chars.size() and base_char_id >= 0 and base_char_id <= 8:
 		return int(effective_chars[player_idx][base_char_id])
 	return base_char_id
+
+
+func get_effective_char(base_char_id: int, player_idx: int = 0) -> int:
+	return get_effective_char_id(player_idx, base_char_id)
+
+
+func get_table(table_id: int) -> Array:
+	match table_id:
+		TABLE_AVATAR_DECO:
+			return avatar_deco_table
+		TABLE_CHAR_DECO:
+			return char_deco_table
+		TABLE_EMOTION:
+			return emotion_hotkeys[0] if not emotion_hotkeys.is_empty() else []
+		_:
+			return []
 
 
 # @c_ref: sub_6962B8

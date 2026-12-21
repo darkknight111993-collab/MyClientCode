@@ -1,20 +1,11 @@
-# @orig_class: GOCoinEffect3UnknownC3087C
-# @c_ref: off_C3087C (game_screen_matrix.md: 588 B 3-coin burst, game_unknown_12)
+# @orig_class: CGOCoinEffect3
+# @c_ref: off_C3087C resolved to CGOCoinEffect3 (TD 0x00E2DA98); kept as compatibility subclass
 # @status: done
 class_name GOCoinEffect3UnknownC3087C
-extends GameObject
+extends GOCoinEffect3
 
-const UNKNOWN_RTTI_OFF_C3087C: String = "game_unknown_12_UNKNOWN_RTTI_OFF_C3087C"
-const BURST_COIN_COUNT: int = 3
-
-var coins: Array[GOCoinEffect] = []
+const RESOLVED_ORIG_CLASS_NAME: String = "CGOCoinEffect3"
 
 
-func trigger_burst(origin: Vector2i, target: Vector2i) -> int:
-	coins.clear()
-	for i in range(BURST_COIN_COUNT):
-		var c: GOCoinEffect = GOCoinEffect.new()
-		c.start_parabola(origin + Vector2i((i - 1) * 8, 0), target, 3)
-		coins.append(c)
-	set_valid(true)
-	return coins.size()
+func _init(p_arg4: int = DEFAULT_ARG4) -> void:
+	super._init(p_arg4)

@@ -70,6 +70,11 @@ func set_hedgehog_transformed(active: bool) -> void:
 			char_decorator_set.enabled = true
 
 
+# @c_ref: CGOHedgehogBomber::vtable+392 (slot 98, sub_749AF5, this[3150], game_unknown_09)
+func is_hedgehog_form_active() -> bool:
+	return is_hedgehog_form
+
+
 func should_hide_costumes() -> bool:
 	return is_hedgehog_form
 

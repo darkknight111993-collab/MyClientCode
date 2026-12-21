@@ -1,8 +1,10 @@
 # @orig_class: CCashInventoryDlg
-# @c_ref: shop_charte_matrix.md, myinfo_dialog_matrix.md (CCashInventoryDlg)
+# @c_ref: shop_charte_matrix.md, myinfo_dialog_matrix.md §2.9, §3 (MP_DigOutbox + RefundDlg KR assets)
 # @status: done
 class_name CashInventoryDlg
 extends UIDialog
+
+const SPRITE_DLG_OUTBOX: String = RefundDlg.SPRITE_DLG_OUTBOX # "MyInfo/MP_DigOutbox" (missing_on_disk in VN)
 
 var cash_items: Array[UserItem] = []
 var selected_sn: int = -1
@@ -26,3 +28,7 @@ func claim_item(sn: int) -> UserItem:
 			cash_items.remove_at(i)
 			return it
 	return null
+
+
+func open_refund_dialog(item_sn: int, refund_amount: int, is_item_move: bool = false) -> RefundDlg:
+	return RefundDlg.new(item_sn, refund_amount, is_item_move)

@@ -1,10 +1,11 @@
 # @orig_class: CMonSeason2ResultDlg
-# @c_ref: game_screen_matrix.md (CMonSeason2ResultDlg aggregating all 13 Mon2*ComponentUI + Mon2SeasonPortraitWnd)
+# @c_ref: game_screen_matrix.md (game_unknown_18: aMonsterseason2_2 0x00C29398 = MonsterSeason2/UI_Mon2Result_BG0, aGameresultrewa = GameResultRewardDlg)
 # @status: done
 class_name MonSeason2ResultDlg
 extends UIDialog
 
-const UNKNOWN_RESULT_STRING_KEY: String = "game_unknown_18_aMonsterseason2_2"
+const BG_SPRITE_0: String = "MonsterSeason2/UI_Mon2Result_BG0" # aMonsterseason2_2 @ 0x00C29398
+const CWND_REWARD_DLG_TITLE: String = "GameResultRewardDlg"    # aGameresultrewa
 
 var portrait_wnd: Mon2SeasonPortraitWnd = null
 var components: Array[IMon2ResultUI] = []

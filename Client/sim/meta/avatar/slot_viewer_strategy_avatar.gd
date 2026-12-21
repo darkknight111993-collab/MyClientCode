@@ -6,7 +6,9 @@ extends RefCounted
 
 const ALPHA_COMPATIBLE: int = 255
 const ALPHA_INCOMPATIBLE: int = 107 # Dimmed incompatible AvatarDeco (e.g. Luxury item on Base char)
-const UNKNOWN_UM_ICON_STRING: String = "UNKNOWN_A_USERMARKET_UM_IC_0"
+# Resolved UNK_04 (shop_myinfo_character_emote_matrix.md):
+const ICON_USERMARKET_SALE: String = "UserMarket/UM_IconSale" # aUsermarketUmIc_0 @ 0x00C6DFCC
+const ICON_USERMARKET_HOT: String = "UserMarket/UM_IconHOT"   # 0x00C73A10
 
 var show_pet: bool = true
 var show_set_aura: bool = true
@@ -32,7 +34,7 @@ func evaluate_item(item: Variant, current_char_id: int) -> Dictionary:
 		var d: Dictionary = item as Dictionary
 		item_char_id = int(d.get("item_char_id", -1))
 		slot = int(d.get("equip_slot", -1))
-		locked = int(d.get("item_state", 0)) == UserItem.STATE_MARKET_LOCKED
+		locked = int(d.get("item_state", 0)) == ItemInfo.STATE_LOCKED_MARKET
 
 	var compat: bool = GOAvatar.is_avatar_group_compatible(item_char_id, current_char_id)
 	var is_multi_slot: bool = slot in [GOAvatar.SLOT_SET_HEAD, GOAvatar.SLOT_SET_BODY, GOAvatar.SLOT_SET_FULL]

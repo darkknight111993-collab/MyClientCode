@@ -1662,3 +1662,10 @@ func _build_absorbed_item_render_dict() -> Dictionary:
 	params["dir"] = absorbed_item_dir
 	params["frame"] = absorbed_item_frame
 	return params
+
+
+# @c_ref: CGOBomber::vtable+392 (slot 98, sub_594DE1, game_screen_matrix.md game_unknown_09)
+# Returns false on CGOBomber and 25 subclasses; overridden ONLY by GOHedgehogBomber (sub_749AF5).
+func is_hedgehog_form_active() -> bool:
+	return false
+

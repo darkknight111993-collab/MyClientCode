@@ -115,18 +115,18 @@ func _test_13_slot_overrides_and_char_defaults() -> void:
 	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_HEAD_B], "Character/C02_B", "override.s12_resets_s2_to_base")
 	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_CLOTH_ACC], "", "override.s12_clears_s6")
 
-	# Char 5, 10, 14 default AvatarDeco fallbacks (0x0058EF7E)
+	# Char 5, 10, 14 default AvatarDeco fallbacks (0x0058EF7E + sub_58E2DA BomberAttr[5]='Character/C06')
 	var av5 := GOAvatar.new()
-	av5.set_character_prefix("Character/C05", 5)
-	_expect_eq(av5.avatar_layer_paths[GOAvatar.SLOT_FACE_ACC], "AvatarDeco/A05_30_0001", "default.char5_slot3")
+	av5.set_character_prefix("Character/C06", 5)
+	_expect_eq(av5.avatar_layer_paths[GOAvatar.SLOT_FACE_ACC], "AvatarDeco/A06_30_0001", "default.char5_slot3")
 
 	var av10 := GOAvatar.new()
 	av10.set_character_prefix("Character/C10", 10)
 	_expect_eq(av10.avatar_layer_paths[GOAvatar.SLOT_CLOTH_ACC], "AvatarDeco/A10_60_0001", "default.char10_slot6")
 
 	var av14 := GOAvatar.new()
-	av14.set_character_prefix("Character/C14", 14)
-	_expect_eq(av14.avatar_layer_paths[GOAvatar.SLOT_FACE_ACC], "AvatarDeco/A14_30_0010", "default.char14_slot3")
+	av14.set_character_prefix("Character/C17", 14)
+	_expect_eq(av14.avatar_layer_paths[GOAvatar.SLOT_FACE_ACC], "AvatarDeco/A06_30_0010", "default.char14_slot3")
 
 	# Cosmetic loadout separates compatible AvatarDeco/* into 13 slots and ignores CharDeco/*
 	av.apply_cosmetic_loadout_to_avatar_slots({
