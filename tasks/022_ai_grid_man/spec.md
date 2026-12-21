@@ -12,6 +12,7 @@
   - `DIR_LEFT = 0 -> (-1, 0)`, `DIR_UP = 1 -> (0, -1)`, `DIR_RIGHT = 2 -> (1, 0)`, `DIR_DOWN = 3 -> (0, 1)`.
   - `opposite_dir(d) = (d + 2) % 4`.
 - **`[XÁC NHẬN — IDA]`** Hằng tick / bán kính:
+  - `danger_tick` (`BombEntry[4]`) là **tick đặt bom** (không phải tick nổ): an toàn khi `tick <= danger_tick + 40`, nguy hiểm khi `tick > danger_tick + 40`, bom nổ tại `danger_tick + 70` (`remain = danger_tick - cur_tick + 70`).
   - `ACTIVE_FLAME_TICKS = 26` (`0x1A`), `DANGER_LEAVE_TICKS = 40` (`0x28`), `DANGER_REMAIN_TICKS = 70` (`0x46`).
   - `HAZARD_PENALTY = 1000`, `FLAME_PENALTY_MULT = 5`.
   - `SAFE_BOMB_BFS_LIMIT = 20` (`0x14`), `REACHABLE_BFS_LIMIT = 40` (`0x28`), `SURROUND_RADIUS = 2` (lưới `5×5`).
