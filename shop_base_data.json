@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.1.0",
+  "source": "Reverse-engineered directly from ca_part1.c & ca_part2.c (cross-referenced with shop_investigation.jsonl; zero fabricated fields; unresolved fields explicitly marked Unknown)",
+  "packets": {
+    "enter_shop_response": {
+      "c_handler": "sub_6A3F88 (ca_part1.c:547408-547546)",
+      "sibling_handlers": [
+        "sub_956708 (ca_part2.c:228461-228496, in-shop refresh)",
+        "sub_69EE23 (ca_part1.c:543269-543339, GCouponShop)"
+      ],
+      "fields": [
+        { "name": "player_index", "wire_type": "uint8", "c_setter": "local v24", "status": "resolved", "inv_ref": "shop_inv_01", "note": "Local player slot (0 or 1)." },
+        { "name": "honor_or_noble_grade", "wire_type": "uint8", "c_setter": "sub_9B619D", "status": "resolved", "inv_ref": "shop_inv_01" },
+        { "name": "purchase_rank_or_type", "wire_type": "int32", "c_setter": "sub_9B61BB", "status": "resolved", "inv_ref": "shop_inv_01" },
+        { "name": "lucci", "wire_type": "int32", "c_setter": "sub_9B754B", "status": "resolved", "inv_ref": "shop_inv_01", "note": "Currency 1 (aLucci)." },
+        { "name": "g_coupon", "wire_type": "int32", "c_setter": "sub_9B6973", "status": "resolved", "inv_ref": "shop_inv_01", "note": "Currency 2 (aGcoupon / aLowgcoupon)." },
+        { "name": "ca_point", "wire_type": "int32", "c_setter": "sub_9B6936", "status": "resolved", "inv_ref": "shop_inv_01", "note": "Currency 5 (aCapoint)." },
+        {
+          "name": "event_discount_tab",
+          "wire_type": "struct(uint8,int32,int32,int32,int32,string)",
+          "c_setter": "sub_8EB233 / sub_8EC136 / sub_8EB92C",
+          "conditional": "!featureFlag(67)",
+          "status": "partial",
+          "inv_ref": "shop_inv_02",
+          "layout": [
+            { "name": "enabled", "wire_type": "uint8", "offset": "this[319]", "status": "resolved" },
+            { "name": "ticket_item_id", "wire_type": "int32", "offset": "this[320]", "status": "resolved", "note": "Checked against inventory item type 41 in sub_8EA046." },
+            { "name": "tab_color_rrrgggbbb", "wire_type": "int32", "offset": "this[321]", "status": "resolved", "note": "Values > 255255255 clamped to -1; RGB parsed for tab button 5060." },
+            { "name": "unused_period_days_322", "wire_type": "int32", "offset": "this[322]", "status": "unused_in_client", "note": "Clamped > 365 -> 0 in sub_8EB233; 0 readers in VN build." },
+            { "name": "discount_percent", "wire_type": "int32", "offset": "this[323]", "status": "resolved", "note": "Clamped > 100 -> 0; used in (100 - pct) * price / 100 (ca_part2.c:73827)." },
+            { "name": "event_title", "wire_type": "string", "offset": "this[324..]", "status": "resolved", "note": "Read via sub_8EB968 (ca_part2.c:138122)." }
+          ]
+        },
+        {
+          "name": "cp_cashback_event_enabled",
+          "wire_type": "uint8",
+          "c_setter": "sub_8E7D81",
+          "c_getter": "sub_8E861A",
+          "conditional": "!featureFlag(186)",
+          "status": "resolved",
+          "inv_ref": "shop_inv_03",
+          "note": "Enables CP Cashback banner (aDialogCashback) on Cash items, appends aCpcashbackeven_0 on pickup, sent in buy packet sub_8A9833, and cleared to 0 on buy result 0x34/0x35 (aCpcashbackeven)."
+        },
+        {
+          "name": "special_tab10",
+          "wire_type": "struct(uint8, optional SYSTEMTIME 16B)",
+          "c_setter": "sub_8E8581",
+          "conditional": "!featureFlag(176)",
+          "status": "resolved",
+          "inv_ref": "shop_inv_04",
+          "layout": [
+            { "name": "enabled", "wire_type": "uint8", "offset": "this[334]", "status": "resolved", "note": "Controls visibility of shop tab index 10." },
+            { "name": "system_time", "wire_type": "SYSTEMTIME (16B)", "offset": "this[335..338]", "conditional": "enabled != 0", "status": "resolved" }
+          ]
+        },
+        { "name": "fxstock_checksum", "wire_type": "int32", "c_setter": "sub_8B28EC", "status": "resolved", "inv_ref": "shop_inv_05", "note": "Mismatch requests opcode 276 (FxStock.ini)." },
+        { "name": "stringtable_checksum", "wire_type": "int32", "c_setter": "sub_8B2A35", "status": "resolved", "inv_ref": "shop_inv_05", "note": "Mismatch requests opcode 278 (StringTable.ini)." },
+        { "name": "packagemap_checksum", "wire_type": "int32", "c_setter": "sub_8B2994", "status": "resolved", "inv_ref": "shop_inv_05", "note": "Mismatch requests opcode 256 (PackageMap.ini)." },
+        { "name": "unknown_u8_after_checksums", "wire_type": "uint8", "c_setter": null, "status": "unused_in_client", "inv_ref": "shop_inv_06", "note": "Unknown; read and discarded." },
+        { "name": "unknown_i32_after_checksums", "wire_type": "int32", "c_setter": null, "status": "unused_in_client", "inv_ref": "shop_inv_07", "note": "Unknown; read and discarded." },
+        { "name": "shop_extra_str", "wire_type": "string", "c_setter": "CShareContext::sub_99D3E4", "status": "unknown", "inv_ref": "shop_inv_08", "note": "Unknown; passed to sub_8AA343 on opcode 226 in Shop (stage 14) and MagicBox (stage 21); sub_8AA343 body missing from decompile." },
+        {
+          "name": "timetable",
+          "wire_type": "sub_buffer(int32 count, array<{slot_index:uint8,stock_sn:int32,slot_text:string}>)",
+          "c_setter": "CShopItemMan::sub_8B141B",
+          "status": "resolved",
+          "inv_ref": "shop_inv_09",
+          "note": "Populates 12 fixed slots (0..11) rendered on aShopTimetable0_0."
+        },
+        {
+          "name": "discount_rules",
+          "wire_type": "int32 count, array<sub_buffer(6 x int32)>",
+          "c_setter": "sub_9BAE48 / CShopItemMan::sub_8B0EA2",
+          "status": "partial",
+          "inv_ref": "shop_inv_10",
+          "record_layout": [
+            { "name": "condition_type", "wire_type": "int32", "index": 0, "status": "resolved" },
+            { "name": "discount_mode", "wire_type": "int32", "index": 1, "status": "resolved" },
+            { "name": "unused_i32_2", "wire_type": "int32", "index": 2, "status": "unused_in_client", "note": "0 readers in sub_8A325E or elsewhere in client." },
+            { "name": "target_stock_sn", "wire_type": "int32", "index": 3, "status": "resolved" },
+            { "name": "discount_value", "wire_type": "int32", "index": 4, "status": "resolved" },
+            { "name": "required_item_id", "wire_type": "int32", "index": 5, "status": "resolved" }
+          ]
+        }
+      ]
+    },
+    "cash_balance_query": {
+      "c_sender": "sub_8A302B (ca_part2.c:73684-73697)",
+      "request_opcode": 259,
+      "inv_ref": "shop_inv_18",
+      "note": "Cash balance (currency 0, getter sub_9B6E63) is queried separately from enter_shop_response."
+    },
+    "fx_stock_catalog": {
+      "c_handler": "sub_6948BE (ca_part1.c:534159) -> CShopItemMan::sub_8B25A2 (ca_part2.c:87231-87305) -> ShopItem::sub_8A1190 (ca_part2.c:71892-71982)",
+      "request_opcode": 276,
+      "cache_file": "FxStock.ini",
+      "inv_ref": "shop_inv_11",
+      "header_fields": [
+        { "name": "count", "wire_type": "uint16", "status": "resolved" }
+      ],
+      "item_fields": [
+        { "name": "stock_sn", "wire_type": "int32", "offset": "+8", "c_getter": "sub_8A0521", "status": "resolved" },
+        { "name": "item_type", "wire_type": "uint8", "offset": "+20", "c_getter": "sub_8A047D", "status": "resolved" },
+        { "name": "name", "wire_type": "string", "offset": "+32", "c_getter": "sub_8A0C76", "status": "resolved" },
+        { "name": "description_string_id", "wire_type": "int32", "offset": "+88", "c_getter": "sub_8A0485", "status": "resolved" },
+        { "name": "item_id", "wire_type": "int32", "offset": "+100", "c_getter": "sub_8A048D", "status": "resolved" },
+        { "name": "quantity", "wire_type": "int32", "offset": "+112", "c_getter": "sub_8A0495", "status": "resolved" },
+        { "name": "icon_sprite_path", "wire_type": "string", "offset": "+124", "c_getter": "sub_8A13DE/sub_8A1480", "status": "resolved" },
+        { "name": "sale_price", "wire_type": "int32", "offset": "+152", "c_getter": "sub_8A049D", "status": "resolved" },
+        { "name": "original_price", "wire_type": "int32", "offset": "+164", "c_getter": "sub_8A04A8", "status": "resolved" },
+        { "name": "level_limit", "wire_type": "uint16", "offset": "+176", "c_getter": "sub_8A04B3", "status": "resolved" },
+        { "name": "level_limit_type", "wire_type": "uint8", "offset": "+188", "c_getter": "sub_8A04BE", "status": "resolved" },
+        { "name": "daily_buy_limit", "wire_type": "uint16", "offset": "+200", "c_getter": "sub_8A04C9", "status": "resolved" },
+        { "name": "period_days", "wire_type": "uint16", "offset": "+212", "c_getter": "sub_8A04D4", "status": "resolved" },
+        { "name": "sort_order", "wire_type": "int32", "offset": "+224", "c_getter": "sub_8A04DF", "status": "resolved" },
+        { "name": "card_no", "wire_type": "uint8", "offset": "+236", "c_getter": "sub_8A0472", "status": "resolved", "inv_ref": "shop_inv_12", "note": "Labeled aCardno (CardNo) in GM inspector (ca_part1.c:467821); 101 with sale_price==0 => PC-Room Free (sub_8A1787)." },
+        { "name": "currency_type", "wire_type": "uint8", "offset": "+248", "c_getter": "sub_8A04EA", "status": "resolved", "inv_ref": "shop_inv_14" },
+        { "name": "allow_duplicate_buy", "wire_type": "int32 (stored uint8)", "offset": "+260", "c_getter": "sub_8A04F5", "status": "resolved" },
+        { "name": "character_id", "wire_type": "uint16", "offset": "+272", "c_getter": "sub_8A0500", "status": "resolved", "note": ">= 19 means all characters / random." },
+        { "name": "flags", "wire_type": "int32 (bitmask)", "offset": "+284", "c_getter": "sub_8A050B", "status": "resolved", "inv_ref": "shop_inv_13" },
+        { "name": "rent_flag", "wire_type": "int32", "offset": "+296", "c_getter": "sub_8A0516", "status": "resolved", "note": "1 = rentable." },
+        { "name": "is_visible", "wire_type": "uint8", "offset": "+308", "c_getter": "sub_8A06FE", "status": "resolved", "note": "1 = visible in shop, 0 = hidden / GM-only." }
+      ]
+    },
+    "string_table": {
+      "c_handler": "sub_694905 (ca_part1.c:534173) -> CShopItemMan::sub_8B26FB (ca_part2.c:87308-87358)",
+      "request_opcode": 278,
+      "cache_file": "StringTable.ini",
+      "inv_ref": "shop_inv_15",
+      "header_fields": [
+        { "name": "count", "wire_type": "uint16", "status": "resolved" }
+      ],
+      "entry_fields": [
+        { "name": "string_id", "wire_type": "uint32", "status": "resolved" },
+        { "name": "text", "wire_type": "string", "status": "resolved" }
+      ]
+    },
+    "package_map": {
+      "c_handler": "sub_694A26 (ca_part1.c:534237) -> CShopItemMan::sub_8B27FB (ca_part2.c:87361-87408) -> PackageMap::sub_89FC7B (ca_part2.c:70649-70654)",
+      "request_opcode": 256,
+      "cache_file": "PackageMap.ini",
+      "inv_ref": "shop_inv_16",
+      "header_fields": [
+        { "name": "count", "wire_type": "uint16", "status": "resolved" }
+      ],
+      "entry_fields": [
+        { "name": "package_stock_sn", "wire_type": "int32", "status": "resolved" },
+        { "name": "child_stock_sn", "wire_type": "int32", "status": "resolved" }
+      ]
+    },
+    "product_table": {
+      "c_handler": "sub_69494C (ca_part1.c:534187) -> CShopItemMan::sub_8A94BB (ca_part2.c:80397-80433)",
+      "request_opcode": 333,
+      "cache_file": "Product.ini",
+      "status": "unused_in_client",
+      "inv_ref": "shop_inv_17",
+      "note": "0 callers of sub_8A972B and 0 readers of this+148/this+168 in VN client; business semantics Unknown.",
+      "fields": [
+        { "name": "unknown_i64", "wire_type": "int64", "offset": "this+168", "status": "unused_in_client" },
+        { "name": "count", "wire_type": "uint16", "status": "unused_in_client" },
+        {
+          "name": "entries",
+          "wire_type": "array<{id:int32,flag_or_value:uint8}>",
+          "offset": "this+148",
+          "status": "unused_in_client"
+        }
+      ]
+    }
+  },
+  "enums_and_bitmasks": {
+    "currency_type": {
+      "0": "Cash",
+      "1": "Lucci",
+      "2": "GCoupon",
+      "5": "CAPoint"
+    },
+    "level_limit_type": {
+      "0": "min_level",
+      "1": "max_level"
+    },
+    "discount_condition_type": {
+      "0": "requires_owned_item_on_sale_price",
+      "1": "user_condition_sub_90B228_eq_1_on_sale_price",
+      "2": "requires_owned_item_on_original_price"
+    },
+    "discount_mode": {
+      "0": "percent_off",
+      "1": "flat_amount_off"
+    },
+    "shop_item_flags": {
+      "0x1": "FreeItem",
+      "0x2": "LimitedEdition",
+      "0x4": "ResellOnly",
+      "0x8": "PackageOnly",
+      "0x10": "SoldOut",
+      "0x20": "Hide",
+      "0x40": "Event",
+      "0x80": "NearDontSell",
+      "0x100": "BingbingOnly",
+      "0x200": "BasketOnly",
+      "0x400": "100WonItem",
+      "0x800": "100WonShop",
+      "0x1000": "GCouponOnly",
+      "0x2000": "SellCount",
+      "0x4000": "CustomPrice",
+      "0x8000": "RestrictCP",
+      "0x10000": "PowerUp",
+      "0x20000": "MarbleOnly",
+      "0x40000": "CoupleOnly",
+      "0x80000": "EventDiscountTab",
+      "0x100000": "BbokkiOnly",
+      "0x200000": "FreeGetButton",
+      "0x400000": "SpecialTab",
+      "0x800000": "BigLuckBoxDisp",
+      "0x1000000": "EventDiscountExclusive",
+      "0x2000000": "HiddenCatch"
+    }
+  },
+  "shop_base_data": {
+    "shop_session": {
+      "player_index": 0,
+      "honor_or_noble_grade": 0,
+      "purchase_rank_or_type": 0,
+      "balances": {
+        "cash": 0,
+        "lucci": 0,
+        "g_coupon": 0,
+        "ca_point": 0
+      },
+      "event_discount_tab": {
+        "enabled": 0,
+        "ticket_item_id": 0,
+        "tab_color_rrrgggbbb": -1,
+        "discount_percent": 0,
+        "event_title": ""
+      },
+      "cp_cashback_event_enabled": 0,
+      "special_tab10": {
+        "enabled": 0,
+        "system_time": null
+      },
+      "checksums": {
+        "fxstock_checksum": 0,
+        "stringtable_checksum": 0,
+        "packagemap_checksum": 0
+      },
+      "timetable": [
+        { "slot_index": 0, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 1, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 2, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 3, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 4, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 5, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 6, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 7, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 8, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 9, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 10, "stock_sn": 0, "slot_text": "" },
+        { "slot_index": 11, "stock_sn": 0, "slot_text": "" }
+      ],
+      "discount_rules": [],
+      "_unknown_or_unused_wire_fields": {
+        "unused_period_days_322": 0,
+        "unknown_u8_after_checksums": "Unknown",
+        "unknown_i32_after_checksums": "Unknown",
+        "shop_extra_str": "Unknown"
+      }
+    },
+    "catalog_tables": {
+      "fx_stock": [],
+      "string_table": [],
+      "package_map": [],
+      "product": {
+        "_status": "unused_in_client",
+        "unknown_i64": "Unknown",
+        "entries": []
+      }
+    }
+  }
+}

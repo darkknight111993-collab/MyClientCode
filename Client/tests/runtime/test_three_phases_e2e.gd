@@ -997,6 +997,8 @@ func test_mock_accounts_json_offline_flows() -> void:
 	# 5. PvE Boss account (test05 BossHunter) + 2P P2 account (test02 DizniLove) + starter belt granted on match start
 	ctx.login_mock_account("test05", "123456")
 	_expect(ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER and ctx.ai_battle_tier == 5, "test05 configures MODE_MONSTER and AI tier 5")
+	_expect(ctx.item_inventory.max_bag_slots == 48, "test05 derives 48 bag slots from slots.inventory_slot_pages=6")
+	_expect(ctx.quest_log.quests.size() == 2, "test05 loads 2 quests from quests.records")
 	ctx.set_local_player_count(2)
 	_expect(ctx.select_mock_p2_account("test02"), "Selecting test02 DizniLove as P2 succeeds")
 	_expect(ctx.player2_name == "DizniLove" and ctx.selected_character_id_p2 == GameplayEnums.ECharacterId.CHAR_C02, "P2 uses DizniLove and CHAR_C02")
@@ -1004,6 +1006,28 @@ func test_mock_accounts_json_offline_flows() -> void:
 	_expect(mc.item_belts[0].count_charges_in_groups([ActiveItemMan.GRP_NEEDLE]) == 5, "Match grants test05 starter belt needles (5) to P1")
 	_expect(mc.item_belts[0].count_charges_in_groups([ActiveItemMan.GRP_RADIO_BOMB]) == 4, "Match grants test05 starter belt radio bombs (4) to P1")
 	_expect(mc.item_belts[1].count_charges_in_groups([ActiveItemMan.GRP_SHIELD]) == 2, "Match grants test02 P2 starter belt shields (2) to P2")
+
+	# 6. Verify MockAccountStore also loads pure account_schema.json["example_account_json"] directly
+	_expect(int(ctx.mock_accounts.session.get("world_id", 0)) == 1, "mock_accounts stores top-level session.world_id=1")
+	var pure_store := MockAccountStore.new()
+	var pure_loaded: int = pure_store.load_from_dict({
+		"session": {"world_id": 2, "login_auth_result": 1},
+		"users": [{
+			"user_sn": 200001,
+			"user_id": "schema_only",
+			"level": 25,
+			"lucci": 150000,
+			"selected_character_id": 0,
+			"slots": {"inventory_slot_pages": 6, "extra_slot_rows": 1},
+			"inventory": [{"item_id": 1001, "slot_index": 255, "item_count": 3, "expire_ole_date": 73050.0, "remain_duration": -1, "item_state": 0}],
+			"pets": [{"pet_id": 1, "pet_name": "BazziPet", "pet_stage": 1, "is_limitless_unsealed": 0, "satiety_days": 10}],
+			"quests": {"records": [{"quest_id": 1001, "log_1_to_6": [1, 0, 0, 0, 0, 0], "quest_type": 1, "quest_state": 2}]},
+		}],
+	})
+	var pure_ctx := AppContext.new()
+	_expect(pure_loaded == 1 and pure_store.apply_account_to_context(pure_ctx, pure_store.find_account("schema_only"), false), "Pure account_schema.json users[] loads cleanly")
+	_expect(pure_ctx.item_inventory.lucci_balance == 150000 and pure_ctx.item_inventory.max_bag_slots == 52, "Pure schema_only applies lucci=150000 and slots=8*6+4*1=52")
+	_expect(not pure_ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_PET).is_empty() and pure_ctx.quest_log.quests.has(1001), "Pure schema_only hydrates pets[] and quests.records[]")
 
 
 func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:

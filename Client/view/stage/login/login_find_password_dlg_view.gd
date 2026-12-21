@@ -272,8 +272,8 @@ func _find_matching_account(gid: String, mid: String, mpw: String) -> Dictionary
 	if not mid.is_empty():
 		targets.append(mid.to_lower())
 	for acc: Dictionary in ctx.mock_accounts.accounts:
-		var aid: String = str(acc.get("account_id", "")).to_lower()
-		var mail: String = str(acc.get("email", "")).to_lower()
+		var aid: String = str(acc.get("account_id", acc.get("user_id", ""))).to_lower()
+		var mail: String = str(acc.get("email_id", acc.get("email", ""))).to_lower()
 		var nick: String = str(acc.get("nickname", "")).to_lower()
 		for t: String in targets:
 			if t == aid or (not mail.is_empty() and t == mail) or (not nick.is_empty() and t == nick):

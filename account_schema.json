@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0.0",
+  "source": "Reverse-engineered directly from ca_part1.c & ca_part2.c (cross-referenced with account_unknowns.jsonl; zero fabricated fields)",
+  "packets": {
+    "login_response": {
+      "c_handler": "CLoginStage::sub_852BCA (ca_part2.c:7372-7685)",
+      "header_fields": [
+        { "name": "world_id", "wire_type": "uint8", "c_setter": "CShareContext::sub_99C389", "status": "resolved", "note": "Used in \"%sDeny%dWhisperId%d\" (ca_part2.c:127530) and sub_900E2E (ca_part2.c:7523)." },
+        { "name": "login_auth_result", "wire_type": "uint16", "c_setter": "CShareContext::sub_99C497", "status": "resolved", "note": "0 triggers aForbiddenauthe / aForbiddenauthe_0 (ca_part2.c:7473-7484)." },
+        { "name": "user_count", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99ABC2 / CUserDynamicInfo::sub_9B69EB", "status": "resolved", "note": "1 (solo) or 2 (2P local)." },
+        { "name": "server_time_64", "wire_type": "int64", "c_setter": "sub_6ABB29(dword_E64AEC)", "status": "resolved", "note": "64-bit server clock synced with local tick (ca_part1.c:552942)." }
+      ],
+      "per_user_fields": [
+        { "name": "pcbang_or_vip_privilege", "wire_type": "int32", "c_setter": "CUserDynamicInfo::sub_9B698F", "status": "resolved", "note": "Getter sub_9B6E34 / sub_9B6EE5 unlocks aCanselectwitho (ca_part1.c:474847) and item type 9." },
+        { "name": "restrict_mask", "wire_type": "int32", "c_setter": "CUserDynamicInfo::sub_9B69AB", "status": "resolved", "note": "16-bit restriction bitmask (aRestrictperiod, ca_part2.c:12124-12145)." },
+        { "name": "restrict_remain_a", "wire_type": "uint16", "c_setter": "CUserDynamicInfo::sub_9B69AB", "status": "resolved", "note": "Formatted into aRestrictperiod with restrict_remain_b (ca_part2.c:12145)." },
+        { "name": "restrict_remain_b", "wire_type": "uint16", "c_setter": "CUserDynamicInfo::sub_9B69AB", "status": "resolved", "note": "Formatted into aRestrictperiod with restrict_remain_a (ca_part2.c:12145)." },
+        { "name": "user_sn", "wire_type": "int32", "c_setter": "CSelfInfo::sub_99A71D", "status": "resolved", "note": "32-bit numeric user identifier (CSelfInfo[i+90])." },
+        { "name": "user_id", "wire_type": "string", "c_setter": "CSelfInfo::sub_99A746", "status": "resolved", "note": "Login account ID / nickname (getter sub_99A731, Lua aUserid_0)." },
+        { "name": "unused_self_u8_84", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99AC50", "status": "unused_in_client", "unk_ref": "unk_01" },
+        { "name": "email_id", "wire_type": "string", "c_setter": "CSelfInfo::sub_99A817", "status": "resolved", "unk_ref": "unk_02" },
+        { "name": "nx_club_id", "wire_type": "string", "c_setter": "CSelfInfo::sub_99A783", "status": "resolved", "unk_ref": "unk_03" },
+        { "name": "sso_profile_action_disable_flag", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99A84A", "status": "partial", "unk_ref": "unk_04", "note": "Only checked under SSO login (sub_8DE2A6) to disable VN-stubbed button sub_9561B9." },
+        { "name": "level", "wire_type": "int32", "c_setter": "CUserDynamicInfo::sub_9B68EB", "status": "resolved", "note": "Stores level (+20) and derived medal tier = level / 24 (+14) (ca_part2.c:306484)." },
+        { "name": "pcbang_flag", "wire_type": "uint8", "c_setter": "CUserDynamicInfo::sub_9B6B6B", "status": "resolved", "note": "Getter sub_9B7181 -> sub_9B7581 (PC Bang / VIP selection privilege)." },
+        { "name": "pcbang_tier", "wire_type": "uint8", "c_setter": "CUserDynamicInfo::sub_9B6B84", "status": "resolved", "note": "Getter sub_9B73C8 (1..3 checked in sub_9B7581 when !sub_40176C())." },
+        { "name": "min_stat_u16_75", "wire_type": "uint16", "c_setter": "CUserDynamicInfo::sub_9B68CF", "status": "unused_in_client", "note": "Getter sub_9B6DCA returns min across local players, 0 callers in VN build." },
+        { "name": "honor_or_noble_grade", "wire_type": "uint8", "c_setter": "dword_E623D4::sub_9B619D", "status": "resolved", "note": "Checked against item required grade 0..6 (aOnlygradeDcanp, ca_part2.c:83665-83677)." },
+        { "name": "honor_or_noble_sub_flag", "wire_type": "uint8", "c_setter": "dword_E623D4::sub_9B61F7", "status": "resolved", "note": "Getter sub_9B6302 on dword_E623D4 (+100)." },
+        { "name": "channel74_win_count", "wire_type": "int32", "c_setter": "CUserDynamicInfo::sub_9B6A92", "status": "resolved", "unk_ref": "unk_13" },
+        { "name": "channel72_73_win_count", "wire_type": "int32", "c_setter": "CUserDynamicInfo::sub_9B6AAE", "status": "resolved", "note": "Displayed with channel74_win_count via aWinningtooltip (ca_part1.c:226761-226780)." },
+        { "name": "match_rate_a", "wire_type": "uint8", "c_setter": "CUserDynamicInfo::sub_9B6A3E", "status": "partial", "unk_ref": "unk_14" },
+        { "name": "match_rate_b", "wire_type": "uint8", "c_setter": "CUserDynamicInfo::sub_9B6A5A", "status": "partial", "unk_ref": "unk_14" },
+        { "name": "match_rate_bonus", "wire_type": "int8", "c_setter": "CUserDynamicInfo::sub_9B6A76", "status": "partial", "unk_ref": "unk_14" },
+        { "name": "guild_join_state", "wire_type": "uint16", "c_setter": "CSelfInfo::sub_99AD91", "status": "resolved", "conditional": "!featureFlag(6)", "note": "Getter sub_99B1A4 (aGuildjoinsucce / aAlreadyrequest)." },
+        { "name": "guild_member_grade", "wire_type": "uint16", "c_setter": "CSelfInfo::sub_99AD75", "status": "resolved", "conditional": "!featureFlag(6)", "note": "Getter sub_99B18B (3 = Guild Master, aGuildmastercan)." },
+        { "name": "guild_id", "wire_type": "int32", "c_setter": "CSelfInfo::sub_99AC6C", "status": "resolved", "note": "Getter sub_99AF0F (0 = no guild)." },
+        { "name": "unused_self_u8_158", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99ACCF", "status": "unused_in_client", "unk_ref": "unk_05" },
+        { "name": "unused_self_u8_164", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99ACEB", "status": "unused_in_client", "unk_ref": "unk_06" },
+        { "name": "authen_code", "wire_type": "int32", "c_setter": "CSelfInfo::sub_99ACB3", "status": "resolved", "note": "Getter sub_99AF8F bound to Lua aAuthencode (ca_part1.c:499310-499312)." },
+        { "name": "unused_self_u8_129", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99ADAD", "status": "unused_in_client", "unk_ref": "unk_07" },
+        { "name": "selected_rpg_character_id", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99A963", "status": "resolved", "unk_ref": "unk_08" },
+        { "name": "rpg_characters", "wire_type": "array<{ character_id: int32, level: int32 }>", "c_setter": "CUserDynamicInfo::sub_9B7FE0", "status": "resolved", "note": "Read via sub_9B7FFD in RPG character selector dialog (ca_part2.c:10531-10567)." },
+        { "name": "password_change_required_flag", "wire_type": "uint8", "c_setter": "CSelfInfo::sub_99A9C4", "status": "resolved", "unk_ref": "unk_09" }
+      ],
+      "footer_fields": [
+        { "name": "use_nexon_messenger", "wire_type": "uint8", "c_setter": "CShareContext::sub_99C3A7", "status": "resolved", "unk_ref": "unk_10" },
+        { "name": "quest_disabled_in_shop_flag", "wire_type": "uint8", "c_setter": "CShareContext::sub_99C99F", "status": "resolved", "note": "Getter sub_99CC57 shows aCannotquestins in stage 14 (ca_part1.c:236565)." },
+        { "name": "valentine_event_enabled", "wire_type": "uint8", "c_setter": "CShareContext::sub_99C3BE", "status": "resolved", "note": "Getter sub_99C3B7 enables aValentineevent (ca_part1.c:522585-522602)." },
+        { "name": "select_server_banner_timeout_ms", "wire_type": "int16", "c_setter": "CShareContext::sub_99C42A", "status": "resolved", "unk_ref": "unk_11" },
+        { "name": "server_group_count", "wire_type": "uint8", "c_setter": "CShareContext::sub_99C4CB", "status": "resolved", "unk_ref": "unk_12" },
+        { "name": "show_need_to_change_password_popup", "wire_type": "uint8", "c_setter": "inline (ca_part2.c:7660-7683)", "status": "resolved", "note": "Nonzero displays aNeedtochangepa popup immediately after login." }
+      ]
+    },
+    "dynamic_info": {
+      "c_handler": "CUserDynamicInfo::sub_9B974A (ca_part2.c:308524-308663)",
+      "header_fields": [
+        { "name": "is_extended_equip_format", "wire_type": "uint8", "c_setter": "local v35", "status": "resolved", "note": "Selects sub_9B9693 (1 map/user) vs sub_9B9726 (2 maps/user)." },
+        { "name": "user_count", "wire_type": "uint8", "c_setter": "this+3", "status": "resolved" }
+      ],
+      "per_user_fields": [
+        { "name": "min_stat_u16_75", "wire_type": "uint16", "c_setter": "sub_9B68CF", "status": "unused_in_client" },
+        { "name": "honor_or_noble_grade", "wire_type": "uint8", "c_setter": "dword_E623D4::sub_9B619D", "status": "resolved" },
+        { "name": "purchase_rank_or_type", "wire_type": "int32", "c_setter": "dword_E623D4::sub_9B61BB", "status": "resolved", "note": "Getter sub_9B62A6 checked in shop purchase restriction (aPurchaseerrorY / aPurchaseerrorY_0, ca_part2.c:83700-83727)." },
+        { "name": "honor_or_noble_sub_flag", "wire_type": "uint8", "c_setter": "dword_E623D4::sub_9B61F7", "status": "resolved" },
+        { "name": "honor_or_noble_extra_i32", "wire_type": "int32", "c_setter": "dword_E623D4::sub_9B6215", "status": "resolved", "note": "Stored on dword_E623D4 (+76)." },
+        { "name": "honor_or_noble_points", "wire_type": "uint8", "c_setter": "dword_E623D4::sub_9B61D9", "status": "resolved", "note": "Getter sub_9B62E3 (+52)." },
+        { "name": "lucci_limit_multiplier", "wire_type": "uint8", "c_setter": "sub_9B7AB4", "status": "resolved", "note": "0 defaults to 1; max lucci cap = 3,000,000 * multiplier (sub_9B7437, ca_part2.c:307039)." },
+        { "name": "lucci", "wire_type": "int32", "c_setter": "sub_9B754B", "status": "resolved", "note": "Clamped to [0, max_lucci_cap]; getter sub_9B6E4A." },
+        { "name": "level", "wire_type": "int32", "c_setter": "sub_9B68EB", "status": "resolved" },
+        { "name": "pcbang_flag", "wire_type": "uint8", "c_setter": "sub_9B6B6B", "status": "resolved" },
+        { "name": "pcbang_or_vip_privilege", "wire_type": "int32", "c_setter": "sub_9B698F", "status": "resolved" },
+        { "name": "selected_character_id", "wire_type": "uint8", "c_setter": "sub_9B70B9", "status": "resolved", "note": "19 = Random character flag (sub_9B6B4F)." },
+        { "name": "inventory_slot_pages", "wire_type": "uint16", "c_setter": "sub_9B6BA0", "status": "resolved", "note": "Getter sub_9B73EC; total slots = 8 * inventory_slot_pages (ca_part2.c:62805)." },
+        { "name": "extra_slot_rows", "wire_type": "uint8", "c_setter": "sub_9B6BBC", "status": "resolved", "note": "Getter sub_9B7405; slot count = 4 * extra_slot_rows + 8 (ca_part2.c:62121)." },
+        { "name": "unused_dyn_str_209", "wire_type": "string", "c_setter": "sub_9B7B29", "status": "unused_in_client", "unk_ref": "unk_15" },
+        { "name": "valentine_event_stage", "wire_type": "uint8", "c_setter": "sub_9B6499", "status": "resolved", "note": "Getter sub_9B64AD (1..15 triggers aValentineevent, ca_part1.c:522592-522602)." },
+        { "name": "couple_status", "wire_type": "uint8", "c_setter": "sub_9B64BF", "status": "resolved", "unk_ref": "unk_16" },
+        { "name": "unused_dyn_i32_260", "wire_type": "int32", "c_setter": "sub_9B6A22", "status": "unused_in_client", "unk_ref": "unk_17" },
+        { "name": "match_rate_a", "wire_type": "uint8", "c_setter": "sub_9B6A3E", "status": "partial", "unk_ref": "unk_14" },
+        { "name": "match_rate_b", "wire_type": "uint8", "c_setter": "sub_9B6A5A", "status": "partial", "unk_ref": "unk_14" },
+        { "name": "match_rate_bonus", "wire_type": "int8", "c_setter": "sub_9B6A76", "status": "partial", "unk_ref": "unk_14" },
+        { "name": "ai_battle_points_4", "wire_type": "int32[4]", "c_setter": "sub_9B6ACA", "status": "resolved", "conditional": "!featureFlag(12)", "unk_ref": "unk_18" },
+        { "name": "equipped_or_character_maps", "wire_type": "sub_9B9693(array<{key:str, slot:u8, value:i32}>) | sub_9B9726(2 * array<{key:str, value:i8}>)", "c_setter": "sub_9B9693 / sub_9B9726", "status": "resolved", "note": "Sub-buffer decoded based on is_extended_equip_format." }
+      ]
+    },
+    "inventory": {
+      "c_handler": "CUserInventoryMan::sub_8B4C47 (ca_part2.c:89183-89211)",
+      "unk_ref": "unk_19",
+      "item_fields": [
+        { "name": "item_id", "wire_type": "int32", "offset": "+0", "status": "resolved" },
+        { "name": "slot_index", "wire_type": "uint16", "offset": "+88", "status": "resolved", "note": "255 = unslotted / not equipped." },
+        { "name": "item_count", "wire_type": "int32", "offset": "+100", "status": "resolved", "note": "Decremented & removed when <= 0." },
+        { "name": "item_extra_str", "wire_type": "string", "offset": "+112", "status": "resolved" },
+        { "name": "expire_ole_date", "wire_type": "float64", "offset": "+188 (SYSTEMTIME)", "status": "resolved", "note": "OLE Automation DATE -> SYSTEMTIME; year >= 2100 = permanent." },
+        { "name": "remain_duration", "wire_type": "int32", "offset": "+176", "status": "resolved" },
+        { "name": "item_state", "wire_type": "uint8", "offset": "+164", "status": "resolved", "note": "2 = locked / unusable." }
+      ]
+    },
+    "pets": {
+      "c_handler": "CUserPetMan::sub_9C9EB6 (ca_part2.c:323566-323612)",
+      "unk_ref": "unk_20",
+      "pet_fields": [
+        { "name": "unused_str_0", "wire_type": "string", "offset": "+0", "status": "unused_in_client" },
+        { "name": "pet_id", "wire_type": "uint8", "offset": "+28", "status": "resolved", "note": "Primary key in CUserPetTable (sub_9CF281)." },
+        { "name": "pet_name", "wire_type": "string", "offset": "+32", "status": "resolved" },
+        { "name": "pet_stage", "wire_type": "uint8", "offset": "+60", "status": "resolved", "note": "Evolution stage 0..3." },
+        { "name": "is_limitless_unsealed", "wire_type": "int32", "offset": "+64", "status": "resolved", "note": "1 = permanently unsealed (disables Feed/Unseal/LimitlessUnseal buttons)." },
+        { "name": "unused_i32_68", "wire_type": "int32", "offset": "+68", "status": "unused_in_client" },
+        { "name": "unused_i32_72", "wire_type": "int32", "offset": "+72", "status": "unused_in_client" },
+        { "name": "unused_i32_76", "wire_type": "int32", "offset": "+76", "status": "unused_in_client" },
+        { "name": "feed_expire_time", "wire_type": "SYSTEMTIME (16B)", "offset": "+80", "status": "resolved" },
+        { "name": "unused_time_96", "wire_type": "SYSTEMTIME (16B)", "offset": "+96", "status": "unused_in_client" },
+        { "name": "satiety_days", "wire_type": "int32", "offset": "+112", "status": "resolved", "note": "0..10 days; <= 0 = sealed/hungry, 10 = full." }
+      ]
+    },
+    "quests": {
+      "c_handler": "CUserQuestLog::sub_928878 (ca_part2.c:188157-188270)",
+      "unk_ref": "unk_21",
+      "fields": [
+        {
+          "name": "quest_records",
+          "wire_type": "array<48B raw struct (sub_4EDF7A)>",
+          "status": "resolved",
+          "record_layout": [
+            { "name": "quest_id", "wire_type": "int32", "offset": "+0", "status": "resolved" },
+            { "name": "log_1_to_6", "wire_type": "int32[6]", "offset": "+4..+24", "status": "resolved", "note": "Bound to Lua globals Log1..Log6." },
+            { "name": "quest_type", "wire_type": "int32", "offset": "+28", "status": "resolved", "note": "0..4 category/sort group." },
+            { "name": "quest_state", "wire_type": "int32", "offset": "+32", "status": "resolved", "note": "0 = not started, 1 = active, 2 = completed." },
+            { "name": "unused_tail_12b", "wire_type": "byte[12]", "offset": "+36..+47", "status": "unused_in_client" }
+          ]
+        },
+        { "name": "extra_i32", "wire_type": "int32", "status": "resolved", "note": "Written to out-param *a3." },
+        { "name": "hud_quest_tracker_map_1", "wire_type": "array<{ quest_id: int32, text: string }>", "conditional": "!featureFlag(90)", "status": "resolved", "note": "Loaded into CUserQuestLog +56 -> HUD tooltip aGlobaluiGlobQu (sub_6AB10B)." },
+        { "name": "hud_quest_tracker_map_2", "wire_type": "array<{ quest_id: int32, text: string }>", "conditional": "!featureFlag(90)", "status": "resolved", "note": "Loaded into CUserQuestLog +72 -> HUD tooltip aGlobaluiGlobQu (sub_6AB10B)." }
+      ]
+    }
+  },
+  "example_account_json": {
+    "session": {
+      "world_id": 1,
+      "login_auth_result": 1,
+      "server_time_64": 1734667200000,
+      "server_group_count": 3,
+      "select_server_banner_timeout_ms": 5000,
+      "use_nexon_messenger": false,
+      "quest_disabled_in_shop_flag": false,
+      "valentine_event_enabled": false,
+      "show_need_to_change_password_popup": false
+    },
+    "users": [
+      {
+        "user_sn": 100001,
+        "user_id": "player01",
+        "email_id": "player01@example.com",
+        "nx_club_id": "",
+        "authen_code": 0,
+        "password_change_required_flag": false,
+        "level": 25,
+        "medal_tier": 1,
+        "lucci": 150000,
+        "lucci_limit_multiplier": 1,
+        "selected_character_id": 0,
+        "selected_rpg_character_id": 0,
+        "rpg_characters": [
+          { "character_id": 0, "level": 1 }
+        ],
+        "guild": {
+          "guild_id": 0,
+          "guild_member_grade": 0,
+          "guild_join_state": 0
+        },
+        "privileges": {
+          "pcbang_or_vip_privilege": 0,
+          "pcbang_flag": 0,
+          "pcbang_tier": 0,
+          "honor_or_noble_grade": 0,
+          "honor_or_noble_points": 0,
+          "honor_or_noble_sub_flag": 0,
+          "purchase_rank_or_type": 0
+        },
+        "restrictions": {
+          "restrict_mask": 0,
+          "restrict_remain_a": 0,
+          "restrict_remain_b": 0
+        },
+        "stats": {
+          "channel72_73_win_count": 12,
+          "channel74_win_count": 4,
+          "ai_battle_points_4": [0, 0, 0, 0],
+          "couple_status": 0,
+          "valentine_event_stage": 0
+        },
+        "slots": {
+          "inventory_slot_pages": 4,
+          "extra_slot_rows": 0
+        },
+        "inventory": [
+          {
+            "item_id": 1001,
+            "slot_index": 255,
+            "item_count": 1,
+            "item_extra_str": "",
+            "expire_ole_date": 73050.0,
+            "remain_duration": 0,
+            "item_state": 0
+          }
+        ],
+        "pets": [
+          {
+            "pet_id": 1,
+            "pet_name": "BazziPet",
+            "pet_stage": 1,
+            "is_limitless_unsealed": 0,
+            "feed_expire_time": "2026-12-30T00:00:00Z",
+            "satiety_days": 10
+          }
+        ],
+        "quests": {
+          "records": [
+            {
+              "quest_id": 1001,
+              "log_1_to_6": [0, 0, 0, 0, 0, 0],
+              "quest_type": 1,
+              "quest_state": 1
+            }
+          ],
+          "hud_quest_tracker_map_1": [],
+          "hud_quest_tracker_map_2": []
+        },
+        "_partial_or_unused_wire_fields": {
+          "sso_profile_action_disable_flag": 0,
+          "match_rate_a": 0,
+          "match_rate_b": 0,
+          "match_rate_bonus": 0,
+          "unused_self_u8_84": 0,
+          "unused_self_u8_158": 0,
+          "unused_self_u8_164": 0,
+          "unused_self_u8_129": 0,
+          "unused_dyn_str_209": "",
+          "unused_dyn_i32_260": 0,
+          "min_stat_u16_75": 0
+        }
+      }
+    ]
+  }
+}

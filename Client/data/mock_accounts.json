@@ -1,46 +1,133 @@
 {
-  "schema_version": 1,
-  "description": "Du lieu 10 tai khoan ao de test full chuc nang client Boom Online khi chua co server.",
+  "schema_version": 2,
+  "schema_ref": "account_schema.json#1.0.0",
+  "description": "Du lieu 10 tai khoan ao theo chuan account_schema.json (5 goi tin C goc) kem du lieu test offline kenh/guild/ladder.",
+  "session": {
+    "world_id": 1,
+    "login_auth_result": 1,
+    "server_time_64": 1734667200000,
+    "server_group_count": 3,
+    "select_server_banner_timeout_ms": 5000,
+    "use_nexon_messenger": false,
+    "quest_disabled_in_shop_flag": false,
+    "valentine_event_enabled": false,
+    "show_need_to_change_password_popup": false
+  },
   "channels": [
-    {"id": 1, "name": "Kenh Tan Thu 01", "type": 0, "current_users": 28, "max_users": 200},
-    {"id": 2, "name": "Kenh Tu Do 01 (Co Dien)", "type": 1, "current_users": 96, "max_users": 200},
-    {"id": 3, "name": "Kenh Dau Hang (Ladder)", "type": 2, "current_users": 42, "max_users": 200},
-    {"id": 4, "name": "Kenh San Boss / RPG Raid", "type": 3, "current_users": 64, "max_users": 200},
-    {"id": 5, "name": "Kenh Su Kien & LAN UDP", "type": 4, "current_users": 15, "max_users": 200}
+    {
+      "id": 1,
+      "name": "Kenh Tan Thu 01",
+      "type": 0,
+      "current_users": 28,
+      "max_users": 200
+    },
+    {
+      "id": 2,
+      "name": "Kenh Tu Do 01 (Co Dien)",
+      "type": 1,
+      "current_users": 96,
+      "max_users": 200
+    },
+    {
+      "id": 3,
+      "name": "Kenh Dau Hang (Ladder)",
+      "type": 2,
+      "current_users": 42,
+      "max_users": 200
+    },
+    {
+      "id": 4,
+      "name": "Kenh San Boss / RPG Raid",
+      "type": 3,
+      "current_users": 64,
+      "max_users": 200
+    },
+    {
+      "id": 5,
+      "name": "Kenh Su Kien & LAN UDP",
+      "type": 4,
+      "current_users": 15,
+      "max_users": 200
+    }
   ],
   "guilds": {
     "BoomVN Legends": {
+      "guild_id": 1,
       "notice": "Chao mung den voi Bang BoomVN Legends! Tuyen thanh vien san Boss & Leo rank moi ngay.",
       "messages": [
-        {"sender": "BazziPro", "body": "Toi nay 20h anh em tap trung san Boss Sand King nhe!", "tick": 10},
-        {"sender": "DizniLove", "body": "Da chuan bi san 10 Kim va Nhan Sam roi!", "tick": 25},
-        {"sender": "MosTank", "body": "Ai can keo AI Battle Lv.5 thi vao phong 102.", "tick": 40}
+        {
+          "sender": "BazziPro",
+          "body": "Toi nay 20h anh em tap trung san Boss Sand King nhe!",
+          "tick": 10
+        },
+        {
+          "sender": "DizniLove",
+          "body": "Da chuan bi san 10 Kim va Nhan Sam roi!",
+          "tick": 25
+        },
+        {
+          "sender": "MosTank",
+          "body": "Ai can keo AI Battle Lv.5 thi vao phong 102.",
+          "tick": 40
+        }
       ]
     },
     "Toc Do VN": {
+      "guild_id": 2,
       "notice": "Hoi nhung nguoi choi he toc do max + da bong + bao tay!",
       "messages": [
-        {"sender": "SpeedUni", "body": "Uni max speed 9 an Mat Quy Do chay sieu nhanh!", "tick": 12},
-        {"sender": "EthiTrap", "body": "Test bay mang nhen + bom dieu khien cuc dinh.", "tick": 30}
+        {
+          "sender": "SpeedUni",
+          "body": "Uni max speed 9 an Mat Quy Do chay sieu nhanh!",
+          "tick": 12
+        },
+        {
+          "sender": "EthiTrap",
+          "body": "Test bay mang nhen + bom dieu khien cuc dinh.",
+          "tick": 30
+        }
       ]
     },
     "Sieu Quai San Boss": {
+      "guild_id": 3,
       "notice": "Chuyen tri Boss Golem, Sand King va RPG Raid do kho Kho.",
       "messages": [
-        {"sender": "BossHunter", "body": "Nho mang theo Nhan Sam + Ban nhay de ne tia Boss.", "tick": 18}
+        {
+          "sender": "BossHunter",
+          "body": "Nho mang theo Nhan Sam + Ban nhay de ne tia Boss.",
+          "tick": 18
+        }
       ]
     }
   },
   "accounts": [
     {
+      "user_sn": 100001,
+      "user_id": "test01",
       "account_id": "test01",
       "password": "123456",
       "nickname": "BazziPro",
+      "email_id": "test01@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "GM_VIP",
       "test_scenario": "Full VIP (Bazzi): Max do, Pet cuu, Cap doi, Bang chu, Rank Cao Thu",
       "banned": false,
       "ban_reason": "",
+      "level": 45,
+      "medal_tier": 1,
+      "lucci": 99999,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 1,
       "preferred_character_id": 1,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Patrit01",
       "preferred_mode": 0,
       "ai_battle_tier": 4,
@@ -64,66 +151,503 @@
         "losses": 18,
         "draws": 3
       },
-      "guild_name": "BoomVN Legends",
+      "guild": {
+        "guild_id": 1,
+        "guild_name": "BoomVN Legends",
+        "guild_member_grade": 3,
+        "guild_join_state": 1
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 1,
+        "pcbang_flag": 1,
+        "pcbang_tier": 2,
+        "honor_or_noble_grade": 3,
+        "honor_or_noble_points": 150,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 182,
+        "losses": 41,
+        "draws": 7,
+        "channel72_73_win_count": 87,
+        "channel74_win_count": 95,
+        "ai_battle_points_4": [
+          1200,
+          1200,
+          1200,
+          1200
+        ],
+        "couple_status": 1,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 8,
+        "extra_slot_rows": 2
+      },
       "couple": {
         "partner_name": "DizniLove",
         "ring_name": "Nhan Kim Cuong Vinh Cuu",
         "love_points": 4850,
         "days_together": 120
       },
-      "friends": ["DizniLove", "BossHunter", "SpeedUni", "MosTank", "RichGacha"],
-      "inventory": [
-        {"item_id": 4001, "item_name": "Rescue Puppy Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2001, "item_name": "Mũ Thuyền Trưởng (A02)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 2101, "item_name": "Áo Choàng Hải Tặc (A02)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 2201, "item_name": "Kính Râm Ngôi Sao", "category": 1, "quantity": 1, "equip_slot": 4, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2002, "item_name": "Cánh Thiên Thần", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6001, "item_name": "Khung Hoàng Kim VIP", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6102, "item_name": "Cờ Chiến Thần", "category": 4, "quantity": 1, "equip_slot": 9, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6201, "item_name": "Hình Nền Bầu Trời Xanh", "category": 4, "quantity": 1, "equip_slot": 5, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6202, "item_name": "Hình Nền Lâu Đài Phép Thuật", "category": 4, "quantity": 1, "equip_slot": 5, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 6301, "item_name": "Trang Trí Tên Sao Xanh", "category": 4, "quantity": 1, "equip_slot": 12, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6401, "item_name": "Biểu Cảm: Cười Vui Vẻ", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 6402, "item_name": "Biểu Cảm: Khóc Nức Nở", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 6403, "item_name": "Biểu Cảm: Tức Giận", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 6404, "item_name": "Biểu Cảm: Trái Tim Yêu", "category": 4, "quantity": 1, "equip_slot": 13, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 7001, "item_name": "Bóng Nước Sao Vàng", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 25, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 1002, "item_name": "Shield Pack", "category": 0, "quantity": 15, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+      "friends": [
+        "DizniLove",
+        "BossHunter",
+        "SpeedUni",
+        "MosTank",
+        "RichGacha"
       ],
+      "inventory": [
+        {
+          "item_id": 4001,
+          "slot_index": 10,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Rescue Puppy Pet",
+          "category": 2,
+          "quantity": 1,
+          "equip_slot": 10,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2001,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Mũ Thuyền Trưởng (A02)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 2101,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Áo Choàng Hải Tặc (A02)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 3,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 2201,
+          "slot_index": 4,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Kính Râm Ngôi Sao",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 4,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2002,
+          "slot_index": 2,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Cánh Thiên Thần",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 2,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 5001,
+          "slot_index": 6,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Hào Quang Ngôi Sao",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 6,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6001,
+          "slot_index": 7,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Khung Hoàng Kim VIP",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 7,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6102,
+          "slot_index": 9,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Cờ Chiến Thần",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 9,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6201,
+          "slot_index": 5,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Hình Nền Bầu Trời Xanh",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 5,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6202,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Hình Nền Lâu Đài Phép Thuật",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 5,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 6301,
+          "slot_index": 12,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Trang Trí Tên Sao Xanh",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 12,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6401,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Biểu Cảm: Cười Vui Vẻ",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 13,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 6402,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Biểu Cảm: Khóc Nức Nở",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 13,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 6403,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Biểu Cảm: Tức Giận",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 13,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 6404,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Biểu Cảm: Trái Tim Yêu",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 13,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 7001,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Bóng Nước Sao Vàng",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 8,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 1001,
+          "slot_index": 255,
+          "item_count": 25,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Needle Pack",
+          "category": 0,
+          "quantity": 25,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 1002,
+          "slot_index": 255,
+          "item_count": 15,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Shield Pack",
+          "category": 0,
+          "quantity": 15,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        }
+      ],
+      "pets": [
+        {
+          "pet_id": 1,
+          "pet_item_id": 4001,
+          "pet_name": "Cún Cứu Hộ",
+          "pet_stage": 2,
+          "is_limitless_unsealed": 1,
+          "feed_expire_time": "2026-12-31T00:00:00Z",
+          "satiety_days": 10
+        }
+      ],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 2,
+            "claimed": false,
+            "title": "Thang 1 tran bat ky",
+            "goal": 1,
+            "reward_lucci": 300,
+            "is_daily": true
+          },
+          {
+            "quest_id": 2,
+            "log_1_to_6": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Hoan thanh 3 tran dau",
+            "goal": 3,
+            "reward_lucci": 500,
+            "is_daily": true
+          },
+          {
+            "quest_id": 3,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 1,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Ha guc Boss Golem",
+            "goal": 1,
+            "reward_lucci": 1000,
+            "is_daily": false
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "emote_slots": [
-        {"item_id": 6401, "text": "Haha! Vui quá!"},
-        {"item_id": 6402, "text": "Hu hu... Cứu với!"},
-        {"item_id": 6403, "text": "Grrr! Coi chừng đó!"},
-        {"item_id": 6404, "text": "Yêu thương quá đi~"},
-        {"item_id": 0, "text": ""},
-        {"item_id": 0, "text": ""},
-        {"item_id": 0, "text": ""},
-        {"item_id": 0, "text": ""}
+        {
+          "item_id": 6401,
+          "text": "Haha! Vui quá!"
+        },
+        {
+          "item_id": 6402,
+          "text": "Hu hu... Cứu với!"
+        },
+        {
+          "item_id": 6403,
+          "text": "Grrr! Coi chừng đó!"
+        },
+        {
+          "item_id": 6404,
+          "text": "Yêu thương quá đi~"
+        },
+        {
+          "item_id": 0,
+          "text": ""
+        },
+        {
+          "item_id": 0,
+          "text": ""
+        },
+        {
+          "item_id": 0,
+          "text": ""
+        },
+        {
+          "item_id": 0,
+          "text": ""
+        }
       ],
       "starter_belt": [
-        {"item_code": 117, "count": 5},
-        {"item_code": 149, "count": 3},
-        {"item_code": 120, "count": 3},
-        {"item_code": 115, "count": 5},
-        {"item_code": 122, "count": 3}
-      ],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 1, "goal": 1, "reward_lucci": 300, "is_daily": true, "state": 1},
-        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 2, "goal": 3, "reward_lucci": 500, "is_daily": true, "state": 0},
-        {"id": 3, "title": "Ha guc Boss Golem", "progress": 0, "goal": 1, "reward_lucci": 1000, "is_daily": false, "state": 0}
+        {
+          "item_code": 117,
+          "count": 5
+        },
+        {
+          "item_code": 149,
+          "count": 3
+        },
+        {
+          "item_code": 120,
+          "count": 3
+        },
+        {
+          "item_code": 115,
+          "count": 5
+        },
+        {
+          "item_code": 122,
+          "count": 3
+        }
       ]
     },
     {
+      "user_sn": 100002,
+      "user_id": "test02",
       "account_id": "test02",
       "password": "123456",
       "nickname": "DizniLove",
+      "email_id": "test02@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "PLAYER",
       "test_scenario": "P2 ly tuong (Dizni): Co Pet Rong, Cap doi BazziPro, nhiem vu cho nhan thuong",
       "banned": false,
       "ban_reason": "",
+      "level": 32,
+      "medal_tier": 1,
+      "lucci": 24500,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 2,
       "preferred_character_id": 2,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Village01",
       "preferred_mode": 0,
       "ai_battle_tier": 3,
@@ -147,43 +671,281 @@
         "losses": 21,
         "draws": 2
       },
-      "guild_name": "BoomVN Legends",
+      "guild": {
+        "guild_id": 1,
+        "guild_name": "BoomVN Legends",
+        "guild_member_grade": 1,
+        "guild_join_state": 1
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 0,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 1,
+        "honor_or_noble_points": 50,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 114,
+        "losses": 38,
+        "draws": 5,
+        "channel72_73_win_count": 52,
+        "channel74_win_count": 62,
+        "ai_battle_points_4": [
+          900,
+          900,
+          900,
+          0
+        ],
+        "couple_status": 1,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 6,
+        "extra_slot_rows": 0
+      },
       "couple": {
         "partner_name": "BazziPro",
         "ring_name": "Nhan Kim Cuong Vinh Cuu",
         "love_points": 4850,
         "days_together": 120
       },
-      "friends": ["BazziPro", "MosTank", "MaridFun"],
+      "friends": [
+        "BazziPro",
+        "MosTank",
+        "MaridFun"
+      ],
       "inventory": [
-        {"item_id": 4002, "item_name": "Baby Dragon Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2007, "item_name": "Vương Miện Hoàng Gia", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2101, "item_name": "Áo Choàng Hải Tặc (A02)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2002, "item_name": "Cánh Thiên Thần", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": 30, "equipped": true, "locked": false},
-        {"item_id": 5003, "item_name": "Vòng Hào Quang Cầu Vồng", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6004, "item_name": "Khung Ngân Hà Tím", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 7002, "item_name": "Bóng Nước Trái Tim Hồng", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 12, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+        {
+          "item_id": 4002,
+          "slot_index": 10,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Baby Dragon Pet",
+          "category": 2,
+          "quantity": 1,
+          "equip_slot": 10,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2007,
+          "slot_index": 1,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Vương Miện Hoàng Gia",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2101,
+          "slot_index": 3,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Áo Choàng Hải Tặc (A02)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 3,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2002,
+          "slot_index": 2,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 46406.0,
+          "remain_duration": 720,
+          "item_state": 0,
+          "item_name": "Cánh Thiên Thần",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 2,
+          "remaining_days": 30,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 5003,
+          "slot_index": 6,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Vòng Hào Quang Cầu Vồng",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 6,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6004,
+          "slot_index": 7,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Khung Ngân Hà Tím",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 7,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 7002,
+          "slot_index": 8,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Bóng Nước Trái Tim Hồng",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 8,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 1001,
+          "slot_index": 255,
+          "item_count": 12,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Needle Pack",
+          "category": 0,
+          "quantity": 12,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        }
       ],
+      "pets": [
+        {
+          "pet_id": 2,
+          "pet_item_id": 4002,
+          "pet_name": "Rồng Con",
+          "pet_stage": 1,
+          "is_limitless_unsealed": 0,
+          "feed_expire_time": "2026-12-31T00:00:00Z",
+          "satiety_days": 10
+        }
+      ],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 2,
+            "claimed": false,
+            "title": "Thang 1 tran bat ky",
+            "goal": 1,
+            "reward_lucci": 250,
+            "is_daily": true
+          },
+          {
+            "quest_id": 2,
+            "log_1_to_6": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 2,
+            "claimed": false,
+            "title": "Hoan thanh 3 tran dau",
+            "goal": 3,
+            "reward_lucci": 400,
+            "is_daily": true
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "starter_belt": [
-        {"item_code": 117, "count": 4},
-        {"item_code": 123, "count": 2},
-        {"item_code": 149, "count": 2}
-      ],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 1, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 1},
-        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 3, "goal": 3, "reward_lucci": 400, "is_daily": true, "state": 1}
+        {
+          "item_code": 117,
+          "count": 4
+        },
+        {
+          "item_code": 123,
+          "count": 2
+        },
+        {
+          "item_code": 149,
+          "count": 2
+        }
       ]
     },
     {
+      "user_sn": 100003,
+      "user_id": "test03",
       "account_id": "test03",
       "password": "123456",
       "nickname": "NewbieDao",
+      "email_id": "test03@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "NEWBIE",
       "test_scenario": "Tan thu Lv.1 (Dao): It Lucci (500), kho trong, test mua hang thieu tien & len cap",
       "banned": false,
       "ban_reason": "",
+      "level": 1,
+      "medal_tier": 0,
+      "lucci": 500,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 0,
       "preferred_character_id": 0,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Village01",
       "preferred_mode": 0,
       "ai_battle_tier": 1,
@@ -207,25 +969,122 @@
         "losses": 0,
         "draws": 0
       },
-      "guild_name": "",
+      "guild": {
+        "guild_id": 0,
+        "guild_name": "",
+        "guild_member_grade": 0,
+        "guild_join_state": 0
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 0,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 0,
+        "honor_or_noble_points": 0,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "channel72_73_win_count": 0,
+        "channel74_win_count": 0,
+        "ai_battle_points_4": [
+          300,
+          0,
+          0,
+          0
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 5,
+        "extra_slot_rows": 0
+      },
       "couple": null,
-      "friends": ["BazziPro"],
+      "friends": [
+        "BazziPro"
+      ],
       "inventory": [],
-      "starter_belt": [],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran dau tien", "progress": 0, "goal": 1, "reward_lucci": 300, "is_daily": true, "state": 0},
-        {"id": 2, "title": "Choi 3 tran lam quen", "progress": 0, "goal": 3, "reward_lucci": 500, "is_daily": true, "state": 0}
-      ]
+      "pets": [],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Thang 1 tran dau tien",
+            "goal": 1,
+            "reward_lucci": 300,
+            "is_daily": true
+          },
+          {
+            "quest_id": 2,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Choi 3 tran lam quen",
+            "goal": 3,
+            "reward_lucci": 500,
+            "is_daily": true
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
+      "starter_belt": []
     },
     {
+      "user_sn": 100004,
+      "user_id": "test04",
       "account_id": "test04",
       "password": "123456",
       "nickname": "RichGacha",
+      "email_id": "test04@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "VIP",
       "test_scenario": "Dai gia 150k Lucci + 6 mon do chua deo: test Shop, Gachapon, ghep MagicBox",
       "banned": false,
       "ban_reason": "",
+      "level": 18,
+      "medal_tier": 0,
+      "lucci": 150000,
+      "lucci_limit_multiplier": 2,
+      "selected_character_id": 0,
       "preferred_character_id": 0,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Camp01",
       "preferred_mode": 0,
       "ai_battle_tier": 2,
@@ -249,38 +1108,291 @@
         "losses": 15,
         "draws": 1
       },
-      "guild_name": "BoomVN Legends",
+      "guild": {
+        "guild_id": 1,
+        "guild_name": "BoomVN Legends",
+        "guild_member_grade": 1,
+        "guild_join_state": 1
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 1,
+        "pcbang_flag": 1,
+        "pcbang_tier": 1,
+        "honor_or_noble_grade": 0,
+        "honor_or_noble_points": 0,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 44,
+        "losses": 29,
+        "draws": 2,
+        "channel72_73_win_count": 19,
+        "channel74_win_count": 25,
+        "ai_battle_points_4": [
+          600,
+          600,
+          0,
+          0
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 8,
+        "extra_slot_rows": 0
+      },
       "couple": null,
-      "friends": ["BazziPro", "MaridFun"],
+      "friends": [
+        "BazziPro",
+        "MaridFun"
+      ],
       "inventory": [
-        {"item_id": 2001, "item_name": "Mũ Thuyền Trưởng (A02)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 2101, "item_name": "Áo Choàng Hải Tặc (A02)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 2002, "item_name": "Cánh Thiên Thần", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 6001, "item_name": "Khung Hoàng Kim VIP", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 7004, "item_name": "Bóng Nước Rồng Lửa", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 4001, "item_name": "Rescue Puppy Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 10, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 1002, "item_name": "Shield Pack", "category": 0, "quantity": 8, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+        {
+          "item_id": 2001,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Mũ Thuyền Trưởng (A02)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 2101,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Áo Choàng Hải Tặc (A02)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 3,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 2002,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Cánh Thiên Thần",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 2,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 5001,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Hào Quang Ngôi Sao",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 6,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 6001,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Khung Hoàng Kim VIP",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 7,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 7004,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Bóng Nước Rồng Lửa",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 8,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 4001,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Rescue Puppy Pet",
+          "category": 2,
+          "quantity": 1,
+          "equip_slot": 10,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 1001,
+          "slot_index": 255,
+          "item_count": 10,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Needle Pack",
+          "category": 0,
+          "quantity": 10,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 1002,
+          "slot_index": 255,
+          "item_count": 8,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Shield Pack",
+          "category": 0,
+          "quantity": 8,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        }
       ],
+      "pets": [
+        {
+          "pet_id": 1,
+          "pet_item_id": 4001,
+          "pet_name": "Cún Cứu Hộ",
+          "pet_stage": 1,
+          "is_limitless_unsealed": 0,
+          "feed_expire_time": "2026-12-01T00:00:00Z",
+          "satiety_days": 0
+        }
+      ],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Thang 1 tran bat ky",
+            "goal": 1,
+            "reward_lucci": 250,
+            "is_daily": true
+          },
+          {
+            "quest_id": 2,
+            "log_1_to_6": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Hoan thanh 3 tran dau",
+            "goal": 3,
+            "reward_lucci": 400,
+            "is_daily": true
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "starter_belt": [
-        {"item_code": 117, "count": 3},
-        {"item_code": 123, "count": 3}
-      ],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0},
-        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 1, "goal": 3, "reward_lucci": 400, "is_daily": true, "state": 0}
+        {
+          "item_code": 117,
+          "count": 3
+        },
+        {
+          "item_code": 123,
+          "count": 3
+        }
       ]
     },
     {
+      "user_sn": 100005,
+      "user_id": "test05",
       "account_id": "test05",
       "password": "123456",
       "nickname": "BossHunter",
+      "email_id": "test05@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "PVE_PRO",
       "test_scenario": "Chuyen PvE Boss / RPG / AI Lv.5 (Kephi Lv.50): full tui item chu dong",
       "banned": false,
       "ban_reason": "",
+      "level": 50,
+      "medal_tier": 2,
+      "lucci": 42000,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 5,
       "preferred_character_id": 5,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 12
+        },
+        {
+          "character_id": 1,
+          "level": 8
+        }
+      ],
       "preferred_map": "Forest01",
       "preferred_mode": 5,
       "ai_battle_tier": 5,
@@ -304,40 +1416,272 @@
         "losses": 19,
         "draws": 2
       },
-      "guild_name": "Sieu Quai San Boss",
+      "guild": {
+        "guild_id": 3,
+        "guild_name": "Sieu Quai San Boss",
+        "guild_member_grade": 3,
+        "guild_join_state": 1
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 1,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 2,
+        "honor_or_noble_points": 100,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 260,
+        "losses": 32,
+        "draws": 4,
+        "channel72_73_win_count": 186,
+        "channel74_win_count": 74,
+        "ai_battle_points_4": [
+          1500,
+          1500,
+          1500,
+          1500
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 6,
+        "extra_slot_rows": 0
+      },
       "couple": null,
-      "friends": ["BazziPro", "MosTank", "SpeedUni"],
+      "friends": [
+        "BazziPro",
+        "MosTank",
+        "SpeedUni"
+      ],
       "inventory": [
-        {"item_id": 4002, "item_name": "Baby Dragon Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2005, "item_name": "Mũ Giáp Đấu Sĩ (A10)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2103, "item_name": "Áo Giáp Săn Boss (A10)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 5002, "item_name": "Cánh Lửa Phượng Hoàng", "category": 1, "quantity": 1, "equip_slot": 2, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6003, "item_name": "Khung Huyền Thoại Rực Lửa", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6101, "item_name": "Cờ Cao Thủ Đấu Hạng", "category": 4, "quantity": 1, "equip_slot": 9, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 7004, "item_name": "Bóng Nước Rồng Lửa", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false}
+        {
+          "item_id": 4002,
+          "slot_index": 10,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Baby Dragon Pet",
+          "category": 2,
+          "quantity": 1,
+          "equip_slot": 10,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2005,
+          "slot_index": 1,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Mũ Giáp Đấu Sĩ (A10)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2103,
+          "slot_index": 3,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Áo Giáp Săn Boss (A10)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 3,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 5002,
+          "slot_index": 2,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Cánh Lửa Phượng Hoàng",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 2,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6003,
+          "slot_index": 7,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Khung Huyền Thoại Rực Lửa",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 7,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6101,
+          "slot_index": 9,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Cờ Cao Thủ Đấu Hạng",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 9,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 7004,
+          "slot_index": 8,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Bóng Nước Rồng Lửa",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 8,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        }
       ],
+      "pets": [
+        {
+          "pet_id": 2,
+          "pet_item_id": 4002,
+          "pet_name": "Rồng Con",
+          "pet_stage": 2,
+          "is_limitless_unsealed": 0,
+          "feed_expire_time": "2026-12-31T00:00:00Z",
+          "satiety_days": 10
+        }
+      ],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Ha guc Boss Golem",
+            "goal": 1,
+            "reward_lucci": 1000,
+            "is_daily": true
+          },
+          {
+            "quest_id": 2,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 1,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Vuot AI Battle cap 5",
+            "goal": 1,
+            "reward_lucci": 1200,
+            "is_daily": false
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "starter_belt": [
-        {"item_code": 117, "count": 5},
-        {"item_code": 149, "count": 3},
-        {"item_code": 120, "count": 4},
-        {"item_code": 115, "count": 5},
-        {"item_code": 191, "count": 3},
-        {"item_code": 122, "count": 4}
-      ],
-      "quests": [
-        {"id": 1, "title": "Ha guc Boss Golem", "progress": 0, "goal": 1, "reward_lucci": 1000, "is_daily": true, "state": 0},
-        {"id": 2, "title": "Vuot AI Battle cap 5", "progress": 0, "goal": 1, "reward_lucci": 1200, "is_daily": false, "state": 0}
+        {
+          "item_code": 117,
+          "count": 5
+        },
+        {
+          "item_code": 149,
+          "count": 3
+        },
+        {
+          "item_code": 120,
+          "count": 4
+        },
+        {
+          "item_code": 115,
+          "count": 5
+        },
+        {
+          "item_code": 191,
+          "count": 3
+        },
+        {
+          "item_code": 122,
+          "count": 4
+        }
       ]
     },
     {
+      "user_sn": 100006,
+      "user_id": "test06",
       "account_id": "test06",
       "password": "123456",
       "nickname": "SpeedUni",
+      "email_id": "test06@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "PLAYER",
       "test_scenario": "Nhan vat Uni (Max Speed 9): test toc do toi da, Nhan Sam Van Nam & Thu cuoi",
       "banned": false,
       "ban_reason": "",
+      "level": 27,
+      "medal_tier": 1,
+      "lucci": 12800,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 4,
       "preferred_character_id": 4,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Patrit01",
       "preferred_mode": 0,
       "ai_battle_tier": 3,
@@ -361,36 +1705,231 @@
         "losses": 24,
         "draws": 3
       },
-      "guild_name": "Toc Do VN",
+      "guild": {
+        "guild_id": 2,
+        "guild_name": "Toc Do VN",
+        "guild_member_grade": 2,
+        "guild_join_state": 1
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 0,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 0,
+        "honor_or_noble_points": 0,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 89,
+        "losses": 47,
+        "draws": 6,
+        "channel72_73_win_count": 41,
+        "channel74_win_count": 48,
+        "ai_battle_points_4": [
+          900,
+          900,
+          900,
+          0
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 5,
+        "extra_slot_rows": 0
+      },
       "couple": null,
-      "friends": ["EthiTrap", "BazziPro"],
+      "friends": [
+        "EthiTrap",
+        "BazziPro"
+      ],
       "inventory": [
-        {"item_id": 2003, "item_name": "Mũ Tốc Độ (A06)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2102, "item_name": "Áo Đua Siêu Tốc (A06)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2202, "item_name": "Kính Chiến Thuật (A06)", "category": 1, "quantity": 1, "equip_slot": 4, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6002, "item_name": "Khung Ngọc Bích", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 7005, "item_name": "Bóng Nước Pha Lê Băng", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 1001, "item_name": "Needle Pack", "category": 0, "quantity": 6, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+        {
+          "item_id": 2003,
+          "slot_index": 1,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Mũ Tốc Độ (A06)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2102,
+          "slot_index": 3,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Áo Đua Siêu Tốc (A06)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 3,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2202,
+          "slot_index": 4,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Kính Chiến Thuật (A06)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 4,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 5001,
+          "slot_index": 6,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Hào Quang Ngôi Sao",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 6,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6002,
+          "slot_index": 7,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Khung Ngọc Bích",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 7,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 7005,
+          "slot_index": 8,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Bóng Nước Pha Lê Băng",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 8,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 1001,
+          "slot_index": 255,
+          "item_count": 6,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Needle Pack",
+          "category": 0,
+          "quantity": 6,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        }
       ],
+      "pets": [],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Thang 1 tran bat ky",
+            "goal": 1,
+            "reward_lucci": 250,
+            "is_daily": true
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "starter_belt": [
-        {"item_code": 153, "count": 2},
-        {"item_code": 117, "count": 3},
-        {"item_code": 120, "count": 3}
-      ],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0}
+        {
+          "item_code": 153,
+          "count": 2
+        },
+        {
+          "item_code": 117,
+          "count": 3
+        },
+        {
+          "item_code": 120,
+          "count": 3
+        }
       ]
     },
     {
+      "user_sn": 100007,
+      "user_id": "test07",
       "account_id": "test07",
       "password": "123456",
       "nickname": "EthiTrap",
+      "email_id": "test07@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "PLAYER",
       "test_scenario": "Chuyen bay & bom dieu khien (Ethi): mang san Mang Nhen, Chuoi, Dinh, Bom dieu khien",
       "banned": false,
       "ban_reason": "",
+      "level": 22,
+      "medal_tier": 0,
+      "lucci": 8400,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 6,
       "preferred_character_id": 6,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Aqua01",
       "preferred_mode": 0,
       "ai_battle_tier": 2,
@@ -414,36 +1953,209 @@
         "losses": 22,
         "draws": 2
       },
-      "guild_name": "Toc Do VN",
+      "guild": {
+        "guild_id": 2,
+        "guild_name": "Toc Do VN",
+        "guild_member_grade": 1,
+        "guild_join_state": 1
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 0,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 0,
+        "honor_or_noble_points": 0,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 63,
+        "losses": 51,
+        "draws": 4,
+        "channel72_73_win_count": 34,
+        "channel74_win_count": 29,
+        "ai_battle_points_4": [
+          600,
+          600,
+          0,
+          0
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 5,
+        "extra_slot_rows": 0
+      },
       "couple": null,
-      "friends": ["SpeedUni", "MaridFun"],
+      "friends": [
+        "SpeedUni",
+        "MaridFun"
+      ],
       "inventory": [
-        {"item_id": 2003, "item_name": "Mũ Tốc Độ (A06)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": 15, "equipped": true, "locked": false},
-        {"item_id": 2202, "item_name": "Kính Chiến Thuật (A06)", "category": 1, "quantity": 1, "equip_slot": 4, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6002, "item_name": "Khung Ngọc Bích", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 7003, "item_name": "Bóng Nước Đầu Lâu Hải Tặc", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false}
+        {
+          "item_id": 2003,
+          "slot_index": 1,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 46391.0,
+          "remain_duration": 360,
+          "item_state": 0,
+          "item_name": "Mũ Tốc Độ (A06)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": 15,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2202,
+          "slot_index": 4,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Kính Chiến Thuật (A06)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 4,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6002,
+          "slot_index": 7,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Khung Ngọc Bích",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 7,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 7003,
+          "slot_index": 8,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Bóng Nước Đầu Lâu Hải Tặc",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 8,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        }
       ],
+      "pets": [],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Thang 1 tran bat ky",
+            "goal": 1,
+            "reward_lucci": 250,
+            "is_daily": true
+          },
+          {
+            "quest_id": 2,
+            "log_1_to_6": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Hoan thanh 3 tran dau",
+            "goal": 3,
+            "reward_lucci": 400,
+            "is_daily": true
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "starter_belt": [
-        {"item_code": 191, "count": 5},
-        {"item_code": 194, "count": 5},
-        {"item_code": 193, "count": 5},
-        {"item_code": 122, "count": 5},
-        {"item_code": 117, "count": 3}
-      ],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0},
-        {"id": 2, "title": "Hoan thanh 3 tran dau", "progress": 2, "goal": 3, "reward_lucci": 400, "is_daily": true, "state": 0}
+        {
+          "item_code": 191,
+          "count": 5
+        },
+        {
+          "item_code": 194,
+          "count": 5
+        },
+        {
+          "item_code": 193,
+          "count": 5
+        },
+        {
+          "item_code": 122,
+          "count": 5
+        },
+        {
+          "item_code": 117,
+          "count": 3
+        }
       ]
     },
     {
+      "user_sn": 100008,
+      "user_id": "test08",
       "account_id": "test08",
       "password": "123456",
       "nickname": "MosTank",
+      "email_id": "test08@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "PLAYER",
       "test_scenario": "Ho tro Pet cuu + Khien (Mos Lv.38): Pet Cun tu cuu + Khien ca nhan & dong doi",
       "banned": false,
       "ban_reason": "",
+      "level": 38,
+      "medal_tier": 1,
+      "lucci": 19200,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 7,
       "preferred_character_id": 7,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Patrit02",
       "preferred_mode": 0,
       "ai_battle_tier": 4,
@@ -467,35 +2179,226 @@
         "losses": 27,
         "draws": 4
       },
-      "guild_name": "BoomVN Legends",
+      "guild": {
+        "guild_id": 1,
+        "guild_name": "BoomVN Legends",
+        "guild_member_grade": 1,
+        "guild_join_state": 1
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 0,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 1,
+        "honor_or_noble_points": 50,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 135,
+        "losses": 55,
+        "draws": 9,
+        "channel72_73_win_count": 77,
+        "channel74_win_count": 58,
+        "ai_battle_points_4": [
+          1200,
+          1200,
+          1200,
+          1200
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 6,
+        "extra_slot_rows": 0
+      },
       "couple": null,
-      "friends": ["BazziPro", "DizniLove", "BossHunter"],
+      "friends": [
+        "BazziPro",
+        "DizniLove",
+        "BossHunter"
+      ],
       "inventory": [
-        {"item_id": 4001, "item_name": "Rescue Puppy Pet", "category": 2, "quantity": 1, "equip_slot": 10, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2005, "item_name": "Mũ Giáp Đấu Sĩ (A10)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 2103, "item_name": "Áo Giáp Săn Boss (A10)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 6001, "item_name": "Khung Hoàng Kim VIP", "category": 4, "quantity": 1, "equip_slot": 7, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 7003, "item_name": "Bóng Nước Đầu Lâu Hải Tặc", "category": 4, "quantity": 1, "equip_slot": 8, "remaining_days": -1, "equipped": true, "locked": false},
-        {"item_id": 1002, "item_name": "Shield Pack", "category": 0, "quantity": 10, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": false}
+        {
+          "item_id": 4001,
+          "slot_index": 10,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Rescue Puppy Pet",
+          "category": 2,
+          "quantity": 1,
+          "equip_slot": 10,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2005,
+          "slot_index": 1,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Mũ Giáp Đấu Sĩ (A10)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 2103,
+          "slot_index": 3,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Áo Giáp Săn Boss (A10)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 3,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 6001,
+          "slot_index": 7,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Khung Hoàng Kim VIP",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 7,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 7003,
+          "slot_index": 8,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Bóng Nước Đầu Lâu Hải Tặc",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 8,
+          "remaining_days": -1,
+          "equipped": true,
+          "locked": false
+        },
+        {
+          "item_id": 1002,
+          "slot_index": 255,
+          "item_count": 10,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Shield Pack",
+          "category": 0,
+          "quantity": 10,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        }
       ],
+      "pets": [
+        {
+          "pet_id": 1,
+          "pet_item_id": 4001,
+          "pet_name": "Cún Cứu Hộ",
+          "pet_stage": 1,
+          "is_limitless_unsealed": 0,
+          "feed_expire_time": "2026-12-31T00:00:00Z",
+          "satiety_days": 10
+        }
+      ],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 2,
+            "claimed": true,
+            "title": "Thang 1 tran bat ky",
+            "goal": 1,
+            "reward_lucci": 250,
+            "is_daily": true
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "starter_belt": [
-        {"item_code": 123, "count": 5},
-        {"item_code": 152, "count": 3},
-        {"item_code": 117, "count": 4}
-      ],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 1, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 2}
+        {
+          "item_code": 123,
+          "count": 5
+        },
+        {
+          "item_code": 152,
+          "count": 3
+        },
+        {
+          "item_code": 117,
+          "count": 4
+        }
       ]
     },
     {
+      "user_sn": 100009,
+      "user_id": "test09",
       "account_id": "test09",
       "password": "123456",
       "nickname": "MaridFun",
+      "email_id": "test09@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "PLAYER",
       "test_scenario": "Edge-case kho do (Marid): Co vat pham het han (0 ngay) va vat pham dang khoa (locked)",
       "banned": false,
       "ban_reason": "",
+      "level": 12,
+      "medal_tier": 0,
+      "lucci": 3200,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 3,
       "preferred_character_id": 3,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Patrit01",
       "preferred_mode": 0,
       "ai_battle_tier": 2,
@@ -519,32 +2422,180 @@
         "losses": 11,
         "draws": 2
       },
-      "guild_name": "",
+      "guild": {
+        "guild_id": 0,
+        "guild_name": "",
+        "guild_member_grade": 0,
+        "guild_join_state": 0
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 0,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 0,
+        "honor_or_noble_points": 0,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 0,
+        "restrict_remain_a": 0,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 22,
+        "losses": 19,
+        "draws": 3,
+        "channel72_73_win_count": 8,
+        "channel74_win_count": 14,
+        "ai_battle_points_4": [
+          600,
+          600,
+          0,
+          0
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 5,
+        "extra_slot_rows": 0
+      },
       "couple": null,
-      "friends": ["DizniLove", "RichGacha", "EthiTrap"],
+      "friends": [
+        "DizniLove",
+        "RichGacha",
+        "EthiTrap"
+      ],
       "inventory": [
-        {"item_id": 2003, "item_name": "Expired Speed Cap (Hết hạn)", "category": 1, "quantity": 1, "equip_slot": 1, "remaining_days": 0, "equipped": false, "locked": false},
-        {"item_id": 1001, "item_name": "Locked Needle Pack (Đang khóa)", "category": 0, "quantity": 5, "equip_slot": -1, "remaining_days": -1, "equipped": false, "locked": true},
-        {"item_id": 2103, "item_name": "Áo Giáp Săn Boss (Nhóm A10 - Khác nhóm Marid)", "category": 1, "quantity": 1, "equip_slot": 3, "remaining_days": -1, "equipped": false, "locked": false},
-        {"item_id": 5001, "item_name": "Hào Quang Ngôi Sao", "category": 4, "quantity": 1, "equip_slot": 6, "remaining_days": 7, "equipped": true, "locked": false}
+        {
+          "item_id": 2003,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 0.0,
+          "remain_duration": 0,
+          "item_state": 0,
+          "item_name": "Expired Speed Cap (Hết hạn)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 1,
+          "remaining_days": 0,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 1001,
+          "slot_index": 255,
+          "item_count": 5,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 2,
+          "item_name": "Locked Needle Pack (Đang khóa)",
+          "category": 0,
+          "quantity": 5,
+          "equip_slot": -1,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": true
+        },
+        {
+          "item_id": 2103,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0,
+          "item_name": "Áo Giáp Săn Boss (Nhóm A10 - Khác nhóm Marid)",
+          "category": 1,
+          "quantity": 1,
+          "equip_slot": 3,
+          "remaining_days": -1,
+          "equipped": false,
+          "locked": false
+        },
+        {
+          "item_id": 5001,
+          "slot_index": 6,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 46383.0,
+          "remain_duration": 168,
+          "item_state": 0,
+          "item_name": "Hào Quang Ngôi Sao",
+          "category": 4,
+          "quantity": 1,
+          "equip_slot": 6,
+          "remaining_days": 7,
+          "equipped": true,
+          "locked": false
+        }
       ],
+      "pets": [],
+      "quests": {
+        "records": [
+          {
+            "quest_id": 1,
+            "log_1_to_6": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "quest_type": 0,
+            "quest_state": 1,
+            "claimed": false,
+            "title": "Thang 1 tran bat ky",
+            "goal": 1,
+            "reward_lucci": 250,
+            "is_daily": true
+          }
+        ],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
       "starter_belt": [
-        {"item_code": 117, "count": 2},
-        {"item_code": 115, "count": 2}
-      ],
-      "quests": [
-        {"id": 1, "title": "Thang 1 tran bat ky", "progress": 0, "goal": 1, "reward_lucci": 250, "is_daily": true, "state": 0}
+        {
+          "item_code": 117,
+          "count": 2
+        },
+        {
+          "item_code": 115,
+          "count": 2
+        }
       ]
     },
     {
+      "user_sn": 100010,
+      "user_id": "test10",
       "account_id": "test10",
       "password": "123456",
       "nickname": "BannedBot",
+      "email_id": "test10@boomvn.local",
+      "nx_club_id": "",
+      "authen_code": 0,
+      "password_change_required_flag": false,
       "role": "BANNED",
       "test_scenario": "Tai khoan bi khoa (banned=true): test chan dang nhap & thong bao loi",
       "banned": true,
       "ban_reason": "Tai khoan dang bi tam khoa de test tinh nang chan dang nhap.",
+      "level": 9,
+      "medal_tier": 0,
+      "lucci": 1000,
+      "lucci_limit_multiplier": 1,
+      "selected_character_id": 1,
       "preferred_character_id": 1,
+      "selected_rpg_character_id": 0,
+      "rpg_characters": [
+        {
+          "character_id": 0,
+          "level": 1
+        }
+      ],
       "preferred_map": "Patrit01",
       "preferred_mode": 0,
       "ai_battle_tier": 1,
@@ -568,12 +2619,55 @@
         "losses": 15,
         "draws": 0
       },
-      "guild_name": "",
+      "guild": {
+        "guild_id": 0,
+        "guild_name": "",
+        "guild_member_grade": 0,
+        "guild_join_state": 0
+      },
+      "privileges": {
+        "pcbang_or_vip_privilege": 0,
+        "pcbang_flag": 0,
+        "pcbang_tier": 0,
+        "honor_or_noble_grade": 0,
+        "honor_or_noble_points": 0,
+        "honor_or_noble_sub_flag": 0,
+        "purchase_rank_or_type": 0
+      },
+      "restrictions": {
+        "restrict_mask": 1,
+        "restrict_remain_a": 7,
+        "restrict_remain_b": 0
+      },
+      "stats": {
+        "wins": 8,
+        "losses": 27,
+        "draws": 1,
+        "channel72_73_win_count": 4,
+        "channel74_win_count": 4,
+        "ai_battle_points_4": [
+          300,
+          0,
+          0,
+          0
+        ],
+        "couple_status": 0,
+        "valentine_event_stage": 0
+      },
+      "slots": {
+        "inventory_slot_pages": 5,
+        "extra_slot_rows": 0
+      },
       "couple": null,
       "friends": [],
       "inventory": [],
-      "starter_belt": [],
-      "quests": []
+      "pets": [],
+      "quests": {
+        "records": [],
+        "hud_quest_tracker_map_1": [],
+        "hud_quest_tracker_map_2": []
+      },
+      "starter_belt": []
     }
   ]
 }

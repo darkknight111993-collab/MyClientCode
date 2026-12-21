@@ -498,7 +498,8 @@ func _account_exists(aid: String) -> bool:
 		return false
 	var target: String = aid.to_lower()
 	for acc: Dictionary in ctx.mock_accounts.accounts:
-		if str(acc.get("account_id", "")).to_lower() == target:
+		var acc_id: String = str(acc.get("account_id", acc.get("user_id", ""))).to_lower()
+		if acc_id == target:
 			return true
 	return false
 
@@ -566,27 +567,74 @@ func _submit_register() -> void:
 		return
 
 	if ctx != null and ctx.mock_accounts != null:
+		var next_sn: int = 100001 + ctx.mock_accounts.accounts.size()
 		var new_acc: Dictionary = {
+			"user_sn": next_sn,
+			"user_id": aid,
 			"account_id": aid,
 			"password": pw,
 			"nickname": nick,
-			"email": mail,
+			"email_id": mail,
+			"nx_club_id": "",
+			"authen_code": 0,
+			"password_change_required_flag": false,
 			"gender": "male" if is_male else "female",
 			"role": "PLAYER",
 			"banned": false,
+			"ban_reason": "",
 			"test_scenario": "Tài khoản vừa đăng ký mới",
+			"level": 1,
+			"medal_tier": 0,
+			"lucci": 5000,
+			"lucci_limit_multiplier": 1,
+			"selected_character_id": 0,
+			"preferred_character_id": 0,
+			"selected_rpg_character_id": 0,
+			"rpg_characters": [{"character_id": 0, "level": 1}],
 			"profile": {
 				"level": 1,
 				"exp": 0,
-				"lucci": 5000,
-				"cash": 500,
 				"wins": 0,
 				"losses": 0,
 				"draws": 0,
-				"preferred_char": 0,
+				"equipped_title_id": -1,
+				"status_message": "Tân thủ vừa đăng ký!",
 			},
+			"currency": {
+				"lucci": 5000,
+				"cash": 500,
+			},
+			"guild": {"guild_id": 0, "guild_name": "", "guild_member_grade": 0, "guild_join_state": 0},
+			"privileges": {
+				"pcbang_or_vip_privilege": 0,
+				"pcbang_flag": 0,
+				"pcbang_tier": 0,
+				"honor_or_noble_grade": 0,
+				"honor_or_noble_points": 0,
+				"honor_or_noble_sub_flag": 0,
+				"purchase_rank_or_type": 0,
+			},
+			"restrictions": {"restrict_mask": 0, "restrict_remain_a": 0, "restrict_remain_b": 0},
+			"stats": {
+				"wins": 0,
+				"losses": 0,
+				"draws": 0,
+				"channel72_73_win_count": 0,
+				"channel74_win_count": 0,
+				"ai_battle_points_4": [0, 0, 0, 0],
+				"couple_status": 0,
+				"valentine_event_stage": 0,
+			},
+			"slots": {"inventory_slot_pages": 5, "extra_slot_rows": 0},
+			"inventory": [],
+			"pets": [],
+			"quests": {"records": [], "hud_quest_tracker_map_1": [], "hud_quest_tracker_map_2": []},
 		}
-		ctx.mock_accounts.accounts.append(new_acc)
+		var reg_res: Array = [new_acc]
+		ctx.mock_accounts.accounts.append(reg_res[0])
+		var new_idx: int = ctx.mock_accounts.accounts.size() - 1
+		ctx.mock_accounts._accounts_by_id[aid.to_lower()] = new_idx
+		ctx.mock_accounts._accounts_by_nick[nick.to_lower()] = new_idx
 
 	close_dialog()
 	account_registered.emit(aid, pw)
