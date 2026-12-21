@@ -1,18 +1,13 @@
 # @orig_class: CAIGoalBomb
 # @status: done
 class_name AIGoalBomb
-extends RefCounted
+extends AIGoal
 
-const GOAL_TYPE_BOMB: int = 14
-const STATUS_INACTIVE: int = 0
-const STATUS_ACTIVE: int = 1
-const STATUS_COMPLETED: int = 3
-const ACTION_PLACE_BOMB: int = 0x10
+const GOAL_TYPE_BOMB: int = GOAL_BOMB
+const ACTION_PLACE_BOMB: int = IAIAbleObject.ACTION_FLAG_BOMB
 
 var aux_1: int = 0
 var aux_2: int = 0
-var status: int = STATUS_INACTIVE
-var goal_type: int = GOAL_TYPE_BOMB
 var action_flags: int = 0
 var last_agent_pos: Vector2i = Vector2i.ZERO
 
@@ -30,13 +25,17 @@ var _can_place_cb: Callable = Callable()
 
 # @orig_method: 0x0078B323 CAIGoalBomb::CAIGoalBomb
 func _init(p_agent: RefCounted = null) -> void:
+	super._init(p_agent if p_agent is AIPlayer else null, GOAL_BOMB)
 	aux_1 = 0
 	aux_2 = 0
-	status = STATUS_INACTIVE
-	goal_type = GOAL_TYPE_BOMB
 	action_flags = 0
 	last_agent_pos = Vector2i.ZERO
 	owner_agent = p_agent
+
+
+# @orig_method: 0x0078B356 CAIGoalBomb::~CAIGoalBomb
+func dispose() -> void:
+	super.dispose()
 
 
 func set_can_place_callback(cb: Callable) -> void:
@@ -49,12 +48,6 @@ func activate() -> void:
 	var agent: RefCounted = owner_agent
 	if agent != null and agent.has_method("get_pos"):
 		last_agent_pos = agent.call("get_pos") as Vector2i
-
-
-# @orig_method: 0x00788A3C CAIGoal::ActivateIfInactive
-func activate_if_inactive() -> void:
-	if status == STATUS_INACTIVE:
-		activate()
 
 
 # @orig_method: 0x0078B3E6 CAIGoalBomb::CanPlaceBomb
@@ -85,7 +78,22 @@ func _get_bomb_iface(agent: RefCounted) -> Variant:
 
 
 # @orig_method: 0x0078B43B CAIGoalBomb::Process
-func process(p_action_flags: int = 0, p_map: TileGrid = null) -> Dictionary:
+# Note: Matches AIGoal.process() -> int signature required by Godot 4 GDScript;
+# use process_bomb(p_action_flags, p_map) for the Dictionary-returning helper.
+func process() -> int:
+	process_bomb(action_flags, null)
+	return status
+
+
+# @orig_method: 0x0078B43B CAIGoalBomb::Process (C++ action_state flow)
+func process_c(action_state: Dictionary, _cur_tick: int = 0) -> int:
+	process_bomb(int(action_state.get("mask", 0)), null)
+	action_state["mask"] = action_flags
+	return status
+
+
+# @orig_method: 0x0078B43B CAIGoalBomb::Process
+func process_bomb(p_action_flags: int = 0, p_map: TileGrid = null) -> Dictionary:
 	activate_if_inactive()
 	action_flags = p_action_flags
 	if status == STATUS_ACTIVE:
