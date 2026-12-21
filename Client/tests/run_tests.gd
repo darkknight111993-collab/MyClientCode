@@ -20,6 +20,7 @@ func _system_suites() -> Array:
 		TestRuntimeVerticalSlice.new(),
 		TestAIGoalsAndBattle.new(),
 		TestAICoreFoundation.new(),
+		TestAIGridMan.new(),
 		TestHudAndBattleFx.new(),
 		TestMonstersBossesAndSkills.new(),
 		TestSpecialGameModes.new(),
