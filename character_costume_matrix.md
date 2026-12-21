@@ -54,7 +54,15 @@
 | **`18`** | `C18` | **3 phần (`_A,_B,_C`)** | 101 (`60`/`41`) | `+Img_{A,B,C}_{0,1}` (28) | `-1` (không có đĩa) | Không có `A18` trên đĩa | `-1` | 5→9 / 1→8 / 1→7 |
 
 > \* **22 animation chuẩn của `C00`:** `Blink`, `BlinkSmall`, `Die`, `Dril`, `Faint`, `Ghost`, `GhostInOut`, `Hurrah`, `Portrait`, `PortraitDie`, `RideDown/Left/Right/Up`, `SlideJump`, `SlideRide`, `Start`, `Throw`, `WalkDown/Left/Right/Up`.
-> \*\* **Cảnh báo xung đột `id = 17`:** Trong `Client/data/bomber_attr.json:20`, `id = 17` là **`Character/C17`** (còn `id = 15` và `id = 39` mới cùng trỏ **`Character/C15`**). Ghi chú cũ trong `bomber_tree_matrix.md:164` từng viết nhầm `17 & 39` là `C15`.
+> \*\* **Đính chính `BomberAttr` thật (`Client/Assets/fx/Attr/BomberAttr/bomber_attr.json`) vs `Client/data/bomber_attr.json` (lỗi ánh xạ của Godot!):** Bảng 2.1 phía trên được tổng hợp từ bản **`Client/data/bomber_attr.json` bị gán tuần tự sai `0..18 -> C00..C18`**. Trong binary gốc **`Client/Assets/fx/Attr/BomberAttr/bomber_attr.json`** (41 mục trong 43 slot `0..42`):
+> - `0..7` (`type=0` core): `0=C00 (Dao)`, `1=C01 (Dizni)`, `2=C03 (Mos)`, `3=C05 (Ethi)`, `4=C04 (Marid)`, `5=C06 (Bazzi)`, `6=C02 (Uni)`, `7=C07 (Kephi)`
+> - `8..9` (`type=5` special): `8=C08 (Sue)`, `9=C09 (HooU)`
+> - `10..15` (`type=2` upgrades): `10=C10 (L.Marid)`, `11=C11 (L.Kephi)`, `12=C12 (S.Uni)`, `13=C13 (L.Dao)`, `14=C17 (S.Bazzi)`, `15=C18 (S.Sue)`
+> - `16..18` (`type=1` extended): `16=C14 (Lodumani)`, **`17=C15 (Santa playable, type=1)`**, `18=C16`
+> - `19`: ô trống ranh giới giữa playable (`0..18`) và NPC (`20..39`)
+> - `20..39` (`type=3` NPC): `20..38=N01..N19`, **`39=C15 (Santa NPC, type=3, stats 6/9, 3/9, 3/7)`**
+> - `40`: ô trống ranh giới giữa NPC (`20..39`) và transform mode (`41=Z01 type=4`, `42=B01 type=6`).
+> *(Vì thế ghi chú cũ `bomber_tree_matrix.md:164` viết `17 & 39` là `C15` mới là ĐÚNG theo binary thật; `15=C15` là lỗi của `Client/data/bomber_attr.json`.)*
 
 ### 2.2. NPC / AI Battle / Event / CAHero (`N01..N19`, `C15` id=39) & Mode Đặc Biệt (`Z01`, `B01`)
 
@@ -71,8 +79,8 @@
 | **`39`** | `C15` | Event NPC Santa (AI Battle Mùa 2) | *(dùng chung `C15`)* | *(dùng chung `C15`)* | 3→6 / 1→5 / 2→5 | Trùng `Character/C15` với `id=15` |
 | **`41`** | `Z01` | Zombie mode (`CGOZombieBomber`, `sub_597432(41)`) | 13 (`12`/`1`, chỉ `_A`) | 12 anim (`+Stone`, bỏ Ride/Ghost/Throw/Dril/BlinkSmall) | 6→9 / 1→6 / 1→6 | **Ẩn/reset trang phục người**. **`GameplayEnums` gán lệch = `102`** |
 | **`42`** | `B01` | IamBoss mode (`CGOIamBossBomber`, `sub_597432(42)`) | 33 (`30`/`3`, chỉ `_A`) | 22 anim (`AttackB_*`, `BeforeAttackB`, `BlinkDisplay`, `HurrahWin`, `Jump_*`, `Locking`, `Walking*`) | 5→8 / 2→10 / 3→10 | **Ẩn/reset trang phục thường**. **`GameplayEnums` gán lệch = `100`** |
-| **`—`** | `bula` | Đặc biệt (`Character/Bula` trong `ObjectTable`) | 4 (`bula*`, `bula_ani*`) | — | **`unknown`** | Không có trong `bomber_attr.json`; `GameplayEnums` gán **`101`** |
-| **`19, 40`** | `—` | Slot trống trong `BomberAttr` (`43` slot) | — | — | **`unknown`** | Lý do server/thiết kế bỏ trống: **`unknown`** |
+| **`—`** | `bula` | Vật thể thu thập/ăn trong chế độ Bula (`CBulaComponent`; `ObjectTable` `id:57` `Character/Bula`, `id:361` `Game/Bula`, state `00 Empty`, `01 Edible`, `02 Eaten`) | 4 (`bula*`, `bula_ani*`; kèm `Tile15/bula_ani`, `Tile15/bula_stop`) | — | Không áp dụng (không phải nhân vật chơi được) | Không có trong `bomber_attr.json`; `GameplayEnums` gán synthetic **`101`** |
+| **`19, 40`** | `—` | Ô trống ranh giới trong `BomberAttr` (`43` slot): `19` tách playable (`0..18`) khỏi NPC (`20..39`); `40` tách NPC (`20..39`) khỏi transform mode (`41=Z01`, `42=B01`) | — | — | Không áp dụng | Đã xác minh từ `Client/Assets/fx/Attr/BomberAttr/bomber_attr.json` |
 
 ---
 
@@ -150,17 +158,32 @@ Hàm định dạng & map slot C++:
 | :---: | :--- | :--- | :--- |
 | **Cao** | `Client/sim/runtime/cosmetic_registry.gd:696-705` | `get_char_body_group()` gộp `C00/01/02→A02`, `C03/04/06→A06`, `C05/07→A10`, `_→A02`. | **`sub_970BBC` (`ca_part2.c:248260-248281`) & `go_avatar.gd:82-91`** chỉ cho phép `item_char_id == current_char_id`, plus `12←6`, `14←5`, `15←8`. Mặc `A02_*` cho `C00`/`C01` bị `go_avatar.gd:231` từ chối! |
 | **Cao** | `Client/data/enums/gameplay_enums.gd:47-49` | Gán `CHAR_B01 = 100`, `CHAR_BULA = 101`, `CHAR_Z01 = 102`. | `BomberAttr` & `CharacterCatalog` dùng **`CHAR_Z01 = 41`**, **`CHAR_B01 = 42`** (`Bula` không có trong `BomberAttr`). |
-| **Trung bình** | `Client/sim/meta/avatar/go_avatar.gd:278-280` | `case 14` fallback mặc định gọi `format_avatar_deco_path(14, 3, 10)` -> `AvatarDeco/A14_30_0010`. | C (`ca_part1.c:331335-331337`) gọi `sub_970B60(14) = 5` -> `AvatarDeco/A05_30_0010`. *(Lưu ý: cả `A05_*` và `A14_*` đều không có trên đĩa.)* |
+| **Cao** | `Client/data/bomber_attr.json` vs `Client/Assets/fx/Attr/BomberAttr/bomber_attr.json` | Gán tuần tự sai `id 0..18 -> C00..C18` (làm lệch `C02..C06`, `C14..C18` và sinh nhầm `id=15 -> C15`). | Binary thật (`fx/Attr/BomberAttr/bomber_attr.json`): `0=C00, 1=C01, 2=C03, 3=C05, 4=C04, 5=C06, 6=C02, 7=C07, 8=C08, 9=C09, 10=C10, 11=C11, 12=C12, 13=C13, 14=C17, 15=C18, 16=C14, 17=C15 (type=1), 18=C16, 19=trống, 20..38=N01..N19, 39=C15 (type=3), 40=trống, 41=Z01, 42=B01`. |
+| **Trung bình** | `Client/sim/meta/avatar/go_avatar.gd:278-280` | `case 14` fallback mặc định gọi `format_avatar_deco_path(14, 3, 10)` -> `AvatarDeco/A14_30_0010`. | C (`ca_part1.c:331335-331337`) gọi `sub_970B60(14) = 5`; `sub_58E2DA` cắt 2 chữ số `[11..12]` từ `BomberAttr[5].name` (**`"Character/C06"`**) nên format ra **`AvatarDeco/A06_30_0010`** (và `char 5` ra **`A06_30_0001`**) — **CẢ HAI ĐỀU CÓ TRÊN ĐĨA** tại `Client/Assets/fxasset/AvatarDeco/`! (`A05_*` không tồn tại trong binary thật.) |
 | **Trung bình** | `Client/sim/meta/avatar/go_avatar.gd:228-256` | Chỉ xử lý đè slot nội bộ `AvatarDeco` (`10→2,3`, `11→4,6`, `12→2,3,4,6`). | **Chưa port `sub_8BE9E1`** (`ca_part2.c:97653-97867`) để gỡ chéo slot `CharDeco (12)` ↔ `AvatarDeco (19)`. |
-| **Trung bình** | `character_catalog.gd` vs `app_context.gd` vs `item_master_table.json` | **Xung đột tên & ID `C00..C18`** giữa 3 file `Client/` (đều gán lệch `0..7`). | Đã xác minh bảng ID chuẩn C++ tại `ca_part1.c:483431-483502` (`0=Dao, 1=Dizni, 2=&off_C48FF0 [unknown], 3=Ethi, 4=Marid, 5=Bazzi, 6=Uni, 7=Kephi, 8=Sue, 9=HooU, 10=LuxuryMarid, 11=LuxuryKephi, 12=SuperUni, 13=LuxuryDao, 14=SuperBazzi, 15=SuperSue, 16=Lodumani, 17=Santa` — xem chi tiết tại [`character_account_shop_matrix.md §2.1`](./character_account_shop_matrix.md)). Riêng tên dịch VN chuẩn gốc vẫn `unknown` (thiếu `FxLang`). |
+| **Trung bình** | `character_catalog.gd` vs `app_context.gd` vs `item_master_table.json` | **Xung đột tên & ID `C00..C18`** giữa 3 file `Client/` (đều gán lệch `0..7`). | Đã xác minh bảng ID chuẩn C++ tại `ca_part1.c:483431-483502` & `.rdata` (`0=Dao, 1=Dizni, 2=Mos [0xC48FF0], 3=Ethi, 4=Marid, 5=Bazzi, 6=Uni, 7=Kephi, 8=Sue, 9=HooU, 10=LuxuryMarid, 11=LuxuryKephi, 12=SuperUni, 13=LuxuryDao, 14=SuperBazzi, 15=SuperSue, 16=Lodumani, 17=Santa` — xem chi tiết tại [`character_account_shop_matrix.md §2.1`](./character_account_shop_matrix.md)). Riêng tên dịch VN chuẩn gốc vẫn `unknown` (`FxLang/raw.bin` chưa giải mã; `ClientString/data.xml` chỉ có thoại NPC). |
 | **Thấp** | `Client/view/catalog_db.gd` / `cosmetic_registry.gd` | Cần lookup không phân biệt hoa/thường & alias lỗi chính tả đĩa. | Các lỗi chính tả thật trên đĩa: `A10_60_0009_0LayerStaitc`, `CharDeco_A0052up`, `charDeco_A0118icon`, `CharDecoAdj_A136*`, `CharDeco_B0009..B0011_*`, `C00..C07_EmotionH041Layer*`, `fx/Item/bomber13/`, và 3 icon lạc trong `charte/AvatarDeco/` + 1 icon lạc trong `charte/CharDeco/`. |
 
 > **Liên kết mở rộng (Nâng cấp nhân vật, Account, Shop & Trang phục đào thải):** Xem [`character_account_shop_matrix.md`](./character_account_shop_matrix.md) và [`character_account_shop_matrix.jsonl`](./character_account_shop_matrix.jsonl).
 
-### 6.2. Các Mục Còn `unknown`
+### 6.2. Trạng Thái Giải Các Mục `unknown` (Đã Đối Chiếu IDA & Dữ Liệu Thật `Client/Assets/`)
 
-- **Lý do thiết kế/server bỏ trống `BomberAttr` `id = 19, 40` và gán trùng `Character/C15` ở `id = 15, 39`:** `unknown`.
-- **Chuỗi `.rdata` của `&off_C48FF0` (ID `2`) và tên hiển thị VN chính thức chuẩn gốc cho `C00..C18`:** `unknown` (vì `fx/Etc/FxLang` chưa giải mã).
-- **Ý nghĩa/chỉ số gameplay của `Character/Bula` (`fx/Character/bula*`, `bula_ani*`):** `unknown`.
-- **Nguồn sinh `A05_*` / `A08_*` (được tham chiếu bởi `sub_970BBC` và fallback `sub_58EF7E` nhưng không tồn tại trong `assets_compact.txt`):** `unknown`.
-- **Cấu trúc UI `CMyPageCharaWnd` 12 slot vs 13 slot `CGOAvatar` (ánh xạ chính xác các slot `15..19` trong `CosmeticRegistry` sang `item_type` / `sub_58E281`):** `unknown` (cần kiểm chứng thêm tại `ca_part1.c:855843-855857`).
+- **`BomberAttr` `id = 19, 40` và trùng `Character/C15` (`id = 17` vs `39`):** **Đã giải** — Xem chú thích `**` mục 2.1 (`19` và `40` là ô trống ranh giới playable/NPC/transform; `17` là Santa playable `type=1`, `39` là Santa NPC `type=3`, chỉ số `6/9, 3/9, 3/7`).
+- **Chuỗi `.rdata` của `&off_C48FF0` (ID `2`):** **Đã giải** = **`"Mos"`** (`0x00C48FF0`; cùng `0x00C48FFC = "Dao"`, `0x00C3E6C4 = "Uni"`). **Phần vẫn `unknown`:** tên hiển thị tiếng Việt bản địa hóa chính thức cho `C00..C18` (`FxLang/raw.bin` `ISTF` v1 chưa giải mã; `ClientString/data.xml` 4.307 mục chỉ có thoại NPC `NPmst*`).
+- **`Character/Bula` (`fx/Character/bula*`, `bula_ani*`):** **Đã giải** — `fx/ObjectTable/ObjectTable/objecttable.json` có `id: 57` (`Character/Bula`) và `id: 361` (`Game/Bula`) với 3 state `00 Empty`, `01 Edible`, `02 Eaten` (sprite `Character/bula_ani`, `Tile15/bula_ani`, `Tile15/bula_stop`). Là **vật thể ăn/thu thập cho chế độ Bula (`CBulaComponent`)**, không phải nhân vật chơi được (nên không có chỉ số `BomberAttr`; `CHAR_BULA = 101` trong Godot là hằng tự đặt).
+- **Nguồn sinh `A05_*` / `A08_*`:** **Đã giải** — `sub_58E2DA` cắt 2 chữ số `[11..12]` từ `BomberAttr[char_id].name`, không cắt từ `char_id`. Vì `BomberAttr[5]` thật là `"Character/C06"` (Bazzi), `char_id = 5` và `char_id = 14` (`sub_970B60(14) = 5`) thực tế format **`A06_30_0001`** và **`A06_30_0010`** — **cả hai có mặt trong `Client/Assets/fxasset/AvatarDeco/`** (cùng `A10_60_0001`, tổng 10 thư mục). `A05_*` không tồn tại trong binary gốc mà chỉ do `Client/data/bomber_attr.json` đánh sai index. Riêng `A08_*` (`id=8` `C08` Sue / `id=15` `C18` Super Sue) **thực sự không có trên đĩa** (`charte/` & `fxasset/` chỉ đóng gói `A02`, `A06`, `A10`).
+- **Cấu trúc UI `CMyPageCharaWnd` (`CCharDecoWnd`) 4×3 slot vs `CGOAvatar` 13 slot & `CosmeticRegistry` slot `15..19`:** **Đã giải** từ `sub_80B4F7`, `sub_80B5F8`, `sub_8284B6` (`dword_E46040`, `table 5` = `AvatarDeco`), `sub_82855A` (`dword_E46340`, `table 10` = `CharDeco`), `sub_827F52` (`12 → 10`). Mỗi ô kích thước `64×57` (cột `x = 253, 328, 403, 478`; hàng `y = 118, 196, 274`; nhãn `MP_CharSlot00..09`, bỏ nhãn `10, 11`):
+  - Ô `0` `(253,118)`: `AvatarDeco slot 1 (10)`
+  - Ô `1` `(328,118)`: `AvatarDeco slot 4 (40)` + `slot 11 (41 Set Body)`
+  - Ô `2` `(403,118)`: `AvatarDeco slot 6 (60)` + `CharDeco slot 0` + `CharDeco slot 1`
+  - Ô `3` `(478,118)`: `AvatarDeco slot 5 (50)`
+  - Ô `4` `(253,196)`: `AvatarDeco slot 2 (20)` + `slot 10 (21 Set Head)` *(+ `slot 12 → 10` qua `sub_827F52`)*
+  - Ô `5` `(328,196)`: `AvatarDeco slot 3 (30)` + `CharDeco slot 3`
+  - Ô `6` `(403,196)`: `CharDeco slot 4`
+  - Ô `7` `(478,196)`: `CharDeco slot 6`
+  - Ô `8` `(253,274)`: `table 10 slot 9`
+  - Ô `9` `(328,274)`: `table 10 slot 8`
+  - Ô `10` `(403,274, không nhãn)`: `table 10 slot 10`
+  - Ô `11` `(478,274, không nhãn)`: `table 10 slot 11`
+  - Ẩn `(0,0,0,0)`: `AvatarDeco slot 0, 7, 8, 9, 12`; `table 10 slot 2, 5, 7`.
+  - *(Ghi chú: `CosmeticRegistry` slot `15..19` — `SLOT_EXPRESSION`, `SLOT_WIG`, `SLOT_BAG`, `SLOT_POWERUP_1`, `SLOT_POWERUP_2` — và `CHARA_SLOT_DEFS` là bố cục phẳng Godot tự đặt, không khớp kiến trúc 2 bảng của C++.)*

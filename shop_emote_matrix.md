@@ -2,7 +2,7 @@
 
 > **Nguồn đối chiếu:** Google Drive (`1c5JaZBb3dtOpDeSaGTJNq4Do98GTtX6o`), `ca_part1.c`, `ca_part2.c`, `assets_compact.txt` (5.496 mục dưới `emote/`), và `Client/` (`cosmetic_registry.gd`, `shop_stage_view.gd`).
 > **Liên kết tái sử dụng Shop ↔ Cá Nhân:** Xem [`shop_myinfo_character_emote_matrix.md`](./shop_myinfo_character_emote_matrix.md) (`.jsonl`) cho kiến trúc dùng chung `CGOEmotionActor` (`Wave/Emotion%c%03d`), quy tắc remap `sub_970B60` và tái sử dụng tại `CEmotionWnd` / `CEmotionPopupDlg`.
-> **Nguyên tắc:** Mọi đường dẫn, ID template, dòng C đều bám sát dữ liệu thật; các bảng `.rdata`/`.data` không xuất hiện trong dump `.c` được giữ nguyên là **`unknown`** (không đoán).
+> **Nguyên tắc:** Mọi đường dẫn, ID template, dòng C đều bám sát dữ liệu thật; các bảng `.rdata`/`.data` trong mục 3 đã được đối chiếu trực tiếp từ `AnalizeVNClient/ca_unpacked.exe.i64` (IDA MCP).
 
 ---
 
@@ -66,9 +66,9 @@ Hàm dựng đường dẫn icon của `ShopItem` (`ca_part2.c:95155-95420`) ph�
 
 ---
 
-## 3. Bảng Tĩnh C & Các Mục Còn `unknown` (Chờ Tra IDA `ca_unpacked.exe.i64`)
+## 3. Bảng Tĩnh C (Đã Giải Từ IDA `ca_unpacked.exe.i64` — `0` `unknown` Còn Lại)
 
-| Ký hiệu C | Vị trí C | Những gì ĐÃ giải được (Vai trò & Kiểu dữ liệu) | Phần VẪN `unknown` (Lý do) |
+| Ký hiệu C | Vị trí C | Vai trò & Kiểu dữ liệu | Giá trị đã xác minh từ `ca_unpacked.exe.i64` |
 | :--- | :--- | :--- | :--- |
-| **`off_E48018`** | `CIconMan::sub_88A1B0` (`ca_part2.c:52445-52453`), gọi từ `sub_88ADDD` (`L53199-53205`) | Mảng `const char*` đường dẫn icon fallback theo nhóm Emotion `a2` (`0..7` tương ứng `'A'..'H'`) khi `Icon/Emotion_%c%03dIcon` không tồn tại trong VFS. | **8 chuỗi literal trong `.rdata` tại `0xE48018`** không nằm trong dump `ca_part1.c`/`ca_part2.c`. Cần mở `AnalizeVNClient/ca_unpacked.exe.i64` bằng IDA để đọc. |
-| **`dword_C4890C`** | `CGameSlotAutoEmotion::sub_650EBC` (`ca_part1.c:481723`) & `sub_651505` (`ca_part1.c:482034`) | **Đính chính:** **không phải** mảng chuỗi prefix nhân vật (prefix `"Character/C00"`.. lấy từ `BomberAttr` qua `CBomberAttr::sub_971E0B` ở `ca_part2.c:249129`). Đây là mảng **`int[]` đánh chỉ số theo `char_id`** để chọn variant/sub-template truyền vào `sub_64FBC1` -> `CGOEmotionActor+156` (`sub_5ABA54`) & `CGOCharDecoratorSet` (`sub_5AA665`) -> `sub_5C8694`/`sub_5C59D6` (chỉ nối `"/%d"` khi `!= -1`). | **Giá trị các phần tử `int` tĩnh trong `.data`/`.rdata` tại `0xC4890C`** không được xuất trong dump `.c`. Cần tra `0xC4890C` trong `ca_unpacked.exe.i64` bằng IDA. |
+| **`off_E48018`** | `CIconMan::sub_88A1B0` (`ca_part2.c:52445-52453`), gọi từ `sub_88ADDD` (`L53199-53205`) | Mảng `const char*[8]` đường dẫn icon fallback theo nhóm Emotion `a2` (`0..7` tương ứng `'A'..'H'`) khi `Icon/Emotion_%c%03dIcon` không tồn tại trong VFS. | **`0x00E48018` (8 con trỏ chuỗi):**<br>`[0]` (`0xC77344`): `"Shop/EmotSmile"`<br>`[1]` (`0xC77334`): `"Shop/EmotAngry"`<br>`[2]` (`0xC77324`): `"Shop/EmotLove"`<br>`[3]` (`0xC77314`): `"Shop/EmotSad"`<br>`[4]` (`0xC77304`): `"Shop/EmotGreet"`<br>`[5]` (`0xC772F4`): `"Shop/EmotShy"`<br>`[6]` (`0xC772E4`): `"Shop/EmotDance"`<br>`[7]` (`0xC772D0`): `"Shop/EmotSpecial"` |
+| **`dword_C4890C`** | `CGameSlotAutoEmotion::sub_650EBC` (`ca_part1.c:481723`) & `sub_651505` (`ca_part1.c:482034`) | **Đính chính:** **không phải** mảng chuỗi prefix nhân vật (prefix `"Character/C00"`.. lấy từ `BomberAttr` qua `CBomberAttr::sub_971E0B` ở `ca_part2.c:249129`). Là mảng **`int32[10]`** (40 B ngay trước `"AutoEmotion\0"` @ `0x00C48934`) đánh chỉ số theo `char_id` `0..9` (`sub_971798(dword_E60844)` = `41 - type1(3) - type2(6) - type3(20) - type4(1) - type6(1) = 10`, gồm `type0(8) + type5(2)`) để chọn variant/sub-template truyền vào `sub_64FBC1` -> `CGOEmotionActor+156` (`sub_5ABA54`) & `CGOCharDecoratorSet` (`sub_5AA665`) -> `sub_5C8694`/`sub_5C59D6` (chỉ nối `"/%d"` khi `!= -1`). | **`0x00C4890C..0x00C48933` (`int32[10]`):**<br>**`[5, 6, 2, 2, 6, 0, 1, 3, 0, 0]`**<br>Đối chiếu `fx/Attr/BomberAttr/bomber_attr.json` thật:<br>`0(C00 Dao)=5`, `1(C01 Dizni)=6`, `2(C03 Mos)=2`, `3(C05 Ethi)=2`, `4(C04 Marid)=6`, `5(C06 Bazzi)=0`, `6(C02 Uni)=1`, `7(C07 Kephi)=3`, `8(C08 Sue)=0`, `9(C09 HooU)=0`. |
