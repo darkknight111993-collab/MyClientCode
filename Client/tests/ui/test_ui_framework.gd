@@ -194,10 +194,10 @@ func run() -> Array[String]:
 		_check(gbar.get_button(pop_k).click_sound_wave == "Bt_c_Pop" and gbar.get_button(pop_k).hover_sound_wave == "", "CACtrlGlobalBar %s click=Bt_c_Pop hover=silent" % pop_k, failures)
 	_check(gbar.get_button("toggle_ui").text == "" and gbar.get_button("back").text == "" and gbar.get_button("exit").text == "", "CACtrlGlobalBar icon-only buttons have empty fallback labels", failures)
 	_check(gbar.get_button("myitem").tooltip_text == "Đồ của tôi", "CACtrlGlobalBar 6012 MyItem tooltip == 'Đồ của tôi'", failures)
-	var msg_btn: CACtrlButton = gbar.get_button("messenger")
-	_check(msg_btn.sprite_res == mock_lib.load_sprite("GlobalUI/BtMessenger"), "CACtrlGlobalBar 6013 default sprite BtMessenger", failures)
+	var messenger_btn: CACtrlButton = gbar.get_button("messenger")
+	_check(messenger_btn.sprite_res == mock_lib.load_sprite("GlobalUI/BtMessenger"), "CACtrlGlobalBar 6013 default sprite BtMessenger", failures)
 	gbar.set_messenger_unread(true)
-	_check(msg_btn.sprite_res == mock_lib.load_sprite("GlobalUI/BtMessengerArrv"), "CACtrlGlobalBar 6013 unread sprite BtMessengerArrv", failures)
+	_check(messenger_btn.sprite_res == mock_lib.load_sprite("GlobalUI/BtMessengerArrv"), "CACtrlGlobalBar 6013 unread sprite BtMessengerArrv", failures)
 	gbar.set_messenger_unread(false)
 
 	# CGlobalButtonMenuDlg popup toggle via 6000 (BtMenu) with exact 11 menu entries

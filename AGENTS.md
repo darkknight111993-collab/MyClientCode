@@ -19,6 +19,7 @@ Dev chỉ đọc/ghi file: mọi thứ dev cần phải nằm sẵn trong gói v
 ## Ánh xạ đường dẫn thực tế
 - `reference/` hiện nằm tại `AnalizeVNClient/` (`ca_unpacked.exe.i64`, `ca_unpacked.exe`, `ca.exe.c`) và `ca_part1.c` / `ca_part2.c` ở gốc repo (chỉ đọc).
 - Mặc định cho Unicorn (`tools/uc_run.py`): luôn chạy mã máy từ `AnalizeVNClient/ca_unpacked.exe` (không dùng `ca.exe` hay `ca.exe.c`). IDA MCP mặc định mở `AnalizeVNClient/ca_unpacked.exe.i64`.
+- Khi đọc hàm C/pseudocode trên máy local: luôn ưu tiên dùng `AnalizeVNClient/ca.exe.c` thay cho `ca_part1.c` / `ca_part2.c`.
 - File instruction của DEV nằm tại `NewAgent/DEV.md`.
 - `Client/sim/` đã có sẵn nhiều class đã port (cùng `Client/view/`, `Client/tests/`): trước khi giao task, kiểm tra `Client/sim/` và đối chiếu matrix; ghi rõ trong `TASK.md` các class sẵn có để bắt DEV tận dụng (không tạo trùng), còn class nào matrix có nhưng `Client/sim/` chưa có thì yêu cầu DEV tạo mới.
 
@@ -55,6 +56,7 @@ Dev chỉ đọc/ghi file: mọi thứ dev cần phải nằm sẵn trong gói v
 - Bịa cơ chế. Phần do server quyết định ghi là "tự định nghĩa".
 - Tin RESULT.md mà không tự chạy test.
 - Không biết thì ghi `unknown`, tuyệt đối không được suy diễn.
+- Tuyệt đối không tự suy diễn hành vi/luật/hằng số: mọi kết luận, spec, sửa lỗi và expected đều phải dựa trực tiếp vào IDA `AnalizeVNClient/ca_unpacked.exe.i64` (assembly/decompile qua MCP) và `AnalizeVNClient/ca.exe.c`.
 
 ## STATUS.md
 | Cơ chế | Hàm gốc | Spec | Port | Kiểm chứng (Unicorn / asm / video / chưa) |

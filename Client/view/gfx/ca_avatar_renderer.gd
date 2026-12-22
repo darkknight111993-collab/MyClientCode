@@ -151,14 +151,18 @@ func _build_char_part_candidates(ccode: String, part: String, pass_suffix: Strin
 		if part == "A":
 			cands.append("Character/%s-%sLayer%s" % [ccode, custom_state_name, pass_suffix])
 	if context_mode == EContextMode.MODE_MY_INFO:
-		cands.append("Character/%s-Portrait%s" % [ccode, suf])
-		cands.append("Character/%s-Blink%s" % [ccode, suf])
-		cands.append("Character/%s-Walk%s%s" % [ccode, face_key, suf])
-		cands.append("Character/%s-Walking%s%s" % [ccode, face_key, suf])
+		if face_key == "Down":
+			cands.append("Character/%s-Blink%s" % [ccode, suf])
+			cands.append("Character/%s-WalkDown%s" % [ccode, suf])
+		else:
+			cands.append("Character/%s-Walk%s%s" % [ccode, face_key, suf])
+			cands.append("Character/%s-Walking%s%s" % [ccode, face_key, suf])
+			cands.append("Character/%s-Blink%s" % [ccode, suf])
 		cands.append("Character/%s-WalkDown%s" % [ccode, suf])
 		cands.append("Character/%s-WalkingDown%s" % [ccode, suf])
 		cands.append("Character/%s-AttackB_Down%s" % [ccode, suf])
 		cands.append("Character/%s-Hurrah%s" % [ccode, suf])
+		cands.append("Character/%s-Portrait%s" % [ccode, suf])
 		if part == "A" and pass_suffix == "Static":
 			cands.append("StaticChar/%s_Normal" % ccode)
 			cands.append("StaticChar/%s" % ccode)
@@ -280,24 +284,20 @@ func rebuild_layers() -> void:
 			if deco_a_res != null and deco_a_res.is_valid():
 				_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, deco_a_res, false))
 
-	# 4b. Equipped Pet (CGOPet in CGameSlot::OnDraw sub_650712)
-	var pet_spec: Dictionary = cosmetic_loadout.get("pet", {}) as Dictionary
-	if pet_spec.is_empty():
-		var pet_iid: int = int(cosmetic_loadout.get("pet_id", 0))
-		if pet_iid > 0:
-			pet_spec = CosmeticRegistry.get_spec(pet_iid)
-	var pet_res: CAImageResource = _load_cosmetic_res(pet_spec, face_key)
-	if pet_res != null and pet_res.is_valid():
-		_layers.append(_make_layer("pet", pet_res, false))
+	# 4b. Equipped Pet (skipped when hosted inside CAGameSlotView, which renders CGOPet unclipped in Pass 3)
+	if not skip_slot_decorators:
+		var pet_spec: Dictionary = cosmetic_loadout.get("pet", {}) as Dictionary
+		if pet_spec.is_empty():
+			var pet_iid: int = int(cosmetic_loadout.get("pet_id", 0))
+			if pet_iid > 0:
+				pet_spec = CosmeticRegistry.get_spec(pet_iid)
+		var pet_res: CAImageResource = _load_cosmetic_res(pet_spec, face_key)
+		if pet_res != null and pet_res.is_valid():
+			_layers.append(_make_layer("pet", pet_res, false))
 
 	if not skip_slot_decorators:
-		# 5. Live Emote preview layer (emote/Character/*)
-		var em_spec: Dictionary = cosmetic_loadout.get("emote", {}) as Dictionary
-		var em_res: CAImageResource = _load_cosmetic_res(em_spec, face_key)
-		if em_res != null and em_res.is_valid():
-			_layers.append(_make_layer("emote", em_res, false))
-
-		# 6. ID Frame Decoration banner at bottom (emote/IDDeco/*)
+		# 5. ID Frame Decoration banner at bottom (emote/IDDeco/*)
+		# Note: Emotes only play via CGOEmotion (IDA sub_650712), never as a static overlay on CGOAvatar.
 		if context_mode == EContextMode.MODE_MY_INFO:
 			var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
 			var id_res: CAImageResource = _load_cosmetic_res(id_spec, face_key)
@@ -327,8 +327,7 @@ func _draw() -> void:
 	if _layers.is_empty():
 		return
 	var center: Vector2 = size * 0.5
-	var body_anchor: Vector2 = Vector2.ZERO
-	var has_body_anchor: bool = false
+	var body_anchor: Vector2 = Vector2(12.0, 94.0) # Exact CGameSlot::SetPos (sub_64FFFE 0x650032: a2 + 12, a3 + 94)
 	for layer_d: Dictionary in _layers:
 		var res: CAImageResource = layer_d.get("res", null) as CAImageResource
 		if res == null or not res.is_valid():
@@ -361,13 +360,7 @@ func _draw() -> void:
 			var pos: Vector2 = center - sz * 0.5
 			if use_frame_offset:
 				var cur_off: Vector2 = res.get_frame_offset_wrapped(l_idx)
-				if tag == "avatar_slot_0_static":
-					var base_sz: Vector2 = layer_d.get("base_sz", sz) as Vector2
-					var base_off: Vector2 = layer_d.get("base_off", cur_off) as Vector2
-					body_anchor = center - base_sz * 0.5 - base_off
-					has_body_anchor = true
-					pos = body_anchor + cur_off
-				elif (tag.begins_with("avatar_slot_") or tag == "accessory" or tag == "effect" or tag == "shadow") and has_body_anchor:
+				if tag.begins_with("avatar_slot_") or tag == "accessory" or tag == "effect" or tag == "shadow" or tag == "ship":
 					pos = body_anchor + cur_off
 				else:
 					var base_sz2: Vector2 = layer_d.get("base_sz", sz) as Vector2

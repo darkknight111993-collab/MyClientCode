@@ -1,7 +1,7 @@
 # @orig_class: CBulaComponent
 # @status: done
 class_name BulaComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var context: BulaContext = null

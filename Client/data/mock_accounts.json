@@ -107,6 +107,8 @@
       "password": "123456",
       "nickname": "BazziPro",
       "email_id": "test01@boomvn.local",
+      "birthday": "15/08",
+      "gender": 1,
       "nx_club_id": "",
       "authen_code": 0,
       "password_change_required_flag": false,
@@ -273,7 +275,25 @@
         },
         {
           "item_id": 6202,
-          "slot_index": 255,
+          "slot_index": 5,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6203,
+          "slot_index": 5,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6204,
+          "slot_index": 5,
           "item_count": 1,
           "item_extra_str": "",
           "expire_ole_date": 73050.0,
@@ -290,8 +310,35 @@
           "item_state": 0
         },
         {
-          "item_id": 6401,
+          "item_id": 6302,
           "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6002,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6101,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6401,
+          "slot_index": 13,
           "item_count": 1,
           "item_extra_str": "",
           "expire_ole_date": 73050.0,
@@ -326,7 +373,97 @@
           "item_state": 0
         },
         {
+          "item_id": 6405,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6406,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6407,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 6408,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
           "item_id": 7001,
+          "slot_index": 8,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 7002,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 4002,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 4003,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 2007,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 5002,
+          "slot_index": 255,
+          "item_count": 1,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 5003,
           "slot_index": 255,
           "item_count": 1,
           "item_extra_str": "",
@@ -351,6 +488,51 @@
           "expire_ole_date": 73050.0,
           "remain_duration": -1,
           "item_state": 0
+        },
+        {
+          "item_id": 10002,
+          "slot_index": 255,
+          "item_count": 20,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 10003,
+          "slot_index": 255,
+          "item_count": 10,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 11514,
+          "slot_index": 255,
+          "item_count": 5,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 11515,
+          "slot_index": 255,
+          "item_count": 3,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
+        },
+        {
+          "item_id": 11516,
+          "slot_index": 255,
+          "item_count": 3,
+          "item_extra_str": "",
+          "expire_ole_date": 73050.0,
+          "remain_duration": -1,
+          "item_state": 0
         }
       ],
       "pets": [
@@ -361,6 +543,22 @@
           "is_limitless_unsealed": 1,
           "feed_expire_time": "2026-12-31T00:00:00Z",
           "satiety_days": 10
+        },
+        {
+          "pet_id": 2,
+          "pet_name": "Rồng Con",
+          "pet_stage": 1,
+          "is_limitless_unsealed": 0,
+          "feed_expire_time": "2026-12-31T00:00:00Z",
+          "satiety_days": 7
+        },
+        {
+          "pet_id": 3,
+          "pet_name": "Thú Cưng #03",
+          "pet_stage": 1,
+          "is_limitless_unsealed": 0,
+          "feed_expire_time": "2026-12-31T00:00:00Z",
+          "satiety_days": 5
         }
       ],
       "quests": {

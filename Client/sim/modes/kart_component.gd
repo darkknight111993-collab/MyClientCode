@@ -1,7 +1,7 @@
 # @orig_class: CKartComponent
 # @status: done
 class_name KartComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var total_laps: int = 3

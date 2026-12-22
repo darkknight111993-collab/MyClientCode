@@ -498,7 +498,7 @@ func _test_stage7_view_matrix_wiring(failures: Array[String]) -> void:
 	sv.bind_context(sctx, null, null)
 	_assert_true(failures, "W3.shop_main_slot_list_sim", sv.main_slot_list_sim is SlotListMain)
 	_assert_true(failures, "W3.shop_inventory_man_synced", sv.shop_stage_sim.inventory_man != null)
-	var lux_item := ShopItem.new(9999, 2999, "Ao Luxury Dao", 1000, UserItem.CATEGORY_AVATAR, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_BODY)
+	var lux_item := ShopItem.new(9999, 2999, "Ao Luxury Dao", 1000, UserItem.CATEGORY_AVATAR, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_CLOTH)
 	lux_item.required_char_code = "C13"
 	lux_item.compat_rule = "character_unlock_target"
 	sv.preview_char_id = 0

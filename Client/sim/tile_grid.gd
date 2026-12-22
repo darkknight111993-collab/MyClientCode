@@ -206,13 +206,18 @@ func is_solid_blocked(col: int, row: int) -> bool:
 	return is_static_blocked(col, row) or is_ground_blocked(col, row)
 
 
-# @c_ref: sub_5BFDFE (CGOTileGround offset +204 / CTileInfo offset +32 marks ice/slippery ground)
-func is_ice_ground_tile(col: int, row: int) -> bool:
+# @c_ref: sub_5BFDFE (CGOTileGround offset +204 / CTileInfo offset +32 marks rail/race track ground)
+func is_rail_or_race_ground_tile(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):
 		return false
 	var ginfo: Dictionary = get_ground_info(col, row)
-	if bool(ginfo.get("is_ice_ground", false)):
-		return true
+	return bool(ginfo.get("is_rail_or_race_ground", false))
+
+
+# Real slippery ice tiles are matched by ground name (s32_8 in data.xml is rail/race ground, NOT ice).
+func is_ice_ground_tile(col: int, row: int) -> bool:
+	if not is_in_bounds(col, row):
+		return false
 	var anc: Vector2i = get_ground_anchor(col, row)
 	var gname: String = ground_names[_idx(anc.x, anc.y)] if is_in_bounds(anc.x, anc.y) else ""
 	if gname.is_empty():

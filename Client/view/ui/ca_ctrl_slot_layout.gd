@@ -34,7 +34,9 @@ var is_new: bool = false
 var is_timed: bool = false
 var is_rent: bool = false
 var slot_mode: int = 0 # 0=standard MyPage bag, 5=PetWnd
-var compact_frame_mode: bool = false # True for 40x38 category/emote/deco slots (never draw oversized 61x54 bag frames)
+var compact_frame_mode: bool = false # True for category/emote/deco slots
+var filled_bg_frame: int = -1 # MP_Img frame drawn behind item to mask "TRONG TRON" (sub_828BD7=6, sub_828D5E=4)
+var compact_highlight_frame: int = 15 # MP_Img hover/select frame (sub_828BD7=7, sub_828D5E=5)
 var frame_sprite: CAImageResource = null # MyInfo/MP_Img
 var new_badge_sprite: CAImageResource = null # MyInfo/MP_IcoNew
 var time_badge_sprite: CAImageResource = null # Shop/S_IconTime
@@ -172,12 +174,19 @@ func _draw() -> void:
 	var inner_pos: Vector2 = inner_padding
 	var inner_sz: Vector2 = Vector2(maxf(8.0, size.x - inner_padding.x * 2.0), maxf(8.0, size.y - inner_padding.y * 2.0))
 
-	# Frame highlight (C++ sub_88C053: MP_Img frame 0=hover, 1..2=selected blink, 3=equipped; sub_828801: frame 15 for compact category slots)
+	# Filled slot mask behind equipped item (IDA sub_828BD7: MP_Img frame 6; sub_828D5E: frame 4)
+	if item_id >= 0 and stack_count > 0 and filled_bg_frame >= 0 and frame_sprite != null and frame_sprite.is_valid():
+		if filled_bg_frame < frame_sprite.get_frame_count():
+			var mtex: Texture2D = frame_sprite.get_frame_texture(filled_bg_frame)
+			if mtex != null:
+				draw_texture(mtex, frame_sprite.get_frame_offset(filled_bg_frame))
+
+	# Frame highlight (C++ sub_88C053: MP_Img frame 0=hover, 1..2=selected blink, 3=equipped; sub_828BD7=7, sub_828D5E=5)
 	if frame_sprite != null and frame_sprite.is_valid():
 		var f_idx: int = -1
 		if compact_frame_mode:
 			if hovered or selected:
-				f_idx = 15 if frame_sprite.get_frame_count() > 15 else 0
+				f_idx = compact_highlight_frame if frame_sprite.get_frame_count() > compact_highlight_frame else 0
 		else:
 			if selected and slot_mode != 5:
 				f_idx = 1 + (int(Time.get_ticks_msec() / 250) % 2)

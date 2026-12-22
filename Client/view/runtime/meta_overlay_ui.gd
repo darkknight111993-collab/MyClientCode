@@ -43,6 +43,7 @@ var _lan_port_edit: LineEdit = null
 var img_lib: CAImageLib = null
 var _sub_scrim: ColorRect = null
 var _sub_dialogs: Array[Control] = []
+var _sub_dialogs_bound: bool = false
 var _buy_present_dlg: ShopBuyPresentDlgView = null
 var _special_market_dlg: ShopSpecialMarketDlgView = null
 var _inventory_dlg: InventoryWndView = null
@@ -122,6 +123,13 @@ func bind_runtime(p_ctx: AppContext, p_net: LanNetBridge, p_catalog: CatalogDB =
 	net_bridge = p_net
 	catalog = p_catalog
 	img_lib = catalog.get_shared_image_lib() if catalog != null else CAImageLib.new(null)
+	_sub_dialogs_bound = false
+
+
+func _ensure_meta_bound() -> void:
+	if _sub_dialogs_bound:
+		return
+	_sub_dialogs_bound = true
 	if _panel != null:
 		CAOrigUI.style_dialog_panel(_panel, catalog, "MyInfo/Dlg_MI-Dialog")
 	CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
@@ -145,6 +153,7 @@ func bind_runtime(p_ctx: AppContext, p_net: LanNetBridge, p_catalog: CatalogDB =
 
 
 func open_tab(tab_index: int = 0) -> void:
+	_ensure_meta_bound()
 	visible = true
 	_close_sub_dialogs()
 	if ctx != null:
@@ -1064,6 +1073,7 @@ func _bind_sub_dialogs_context() -> void:
 
 
 func open_sub_dialog(key: String) -> void:
+	_ensure_meta_bound()
 	_close_sub_dialogs()
 	if _sub_scrim != null:
 		_sub_scrim.visible = true

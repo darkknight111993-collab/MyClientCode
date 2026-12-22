@@ -25,6 +25,8 @@ var stalker_cells: Array[Vector2i] = []
 var desired_dir: int = -1
 var want_place_bomb: bool = false
 var want_use_item: bool = false
+var want_use_shield: bool = false # sub_790CB5 (ca.exe.c:748154)
+var trapped_remaining_ticks: int = -1 # optional caller hint for sub_790D50; <0 disables low-timer branch
 var bomb_power: int = 1
 var can_place_bomb: bool = true
 var cur_speed: int = 5
@@ -176,11 +178,24 @@ func update_ai() -> void:
 	desired_dir = -1
 	want_place_bomb = false
 	want_use_item = false
+	want_use_shield = false
 	if bomber == null or bomber.is_dead:
 		return
 	if bomber.is_trapped:
-		want_use_item = ability == null or (ability.has_ability(4) and ability.can_use_needle)
+		# sub_790D50 (ca.exe.c:748195): use Needle when ability 4 & (enemy within 3 tiles OR trap timer low).
+		if ability == null or (ability.has_ability(4) and ability.can_use_needle):
+			var my_cell: Vector2i = get_cell()
+			var enemy_near: bool = false
+			for en: GOBomber in enemies:
+				if en != null and not en.is_dead and AIBattleUtil.manhattan_dist(my_cell, en.get_grid_cell()) <= 3:
+					enemy_near = true
+					break
+			var timer_low: bool = (trapped_remaining_ticks >= 0 and trapped_remaining_ticks <= 30)
+			want_use_item = enemy_near or timer_low
 		return
+	# sub_790CB5 (ca.exe.c:748154): when not trapped, request Shield if ability 4 and in danger.
+	if ability != null and ability.has_ability(4) and is_bomber_in_danger():
+		want_use_shield = true
 	brain.process()
 	var cur_goal: int = brain.last_chosen_goal_type if brain != null else 0
 	if cur_goal != _last_reaction_goal_type:
@@ -206,6 +221,7 @@ func update_ai() -> void:
 			desired_dir = -1
 			want_place_bomb = false
 	if desired_dir >= 0 and would_move_enter_danger(desired_dir):
+		# Matches C++ sub_790E77 (ca.exe.c:748289): `*a2 &= 0xFFFFFFF0` (STOP).
 		desired_dir = -1
 
 
@@ -263,6 +279,30 @@ func is_bomber_in_danger(at_tick: int = -1) -> bool:
 func would_move_enter_danger(dir: int) -> bool:
 	if bomber == null or dir < 0 or dir > 3:
 		return false
+	# C++ sub_78FC94 early exits (0x78FCAD..0x78FD4E): ability 6 (sub_79AABD: enemy within ab6.x/ab6.y + timeout) & IsManyBombs (ability 5).
+	if ability != null and grid_man != null:
+		if ability.has_ability(6):
+			var ab6: Vector3i = ability.get_ability(6)
+			if ab6.z >= 0 and (1000 * ab6.z) <= (30 * maxi(current_tick, 0)):
+				var my_cell: Vector2i = get_cell()
+				var enemy_close: bool = false
+				for en: GOBomber in enemies:
+					if en == null or en.is_dead:
+						continue
+					var e_cell: Vector2i = en.get_grid_cell()
+					var d: int = AIBattleUtil.manhattan_dist(my_cell, e_cell)
+					if (ab6.x >= 0 and d <= ab6.x) or (ab6.y >= 0 and d <= ab6.y):
+						# sub_796401 -> sub_79573E & sub_79AA0D -> sub_79A866: verify BFS reachability within radius.
+						var path: Array[Vector2i] = find_path_bfs(e_cell, false, 64)
+						if not path.is_empty():
+							var steps: int = path.size() - 1
+							if (ab6.x >= 0 and steps <= ab6.x) or (ab6.y >= 0 and steps < ab6.y):
+								enemy_close = true
+								break
+				if enemy_close:
+					return false
+		if ability.has_ability(5) and ability.is_many_bombs(maxi(current_tick, 0), grid_man.active_bombs.size()):
+			return false
 	var cur_rect: Rect2i = bomber.get_flame_hitbox()
 	var req_area: int = int((GOBomber.AI_FLAME_OVERLAP_NUM * cur_rect.size.x * cur_rect.size.y) / GOBomber.AI_FLAME_OVERLAP_DEN)
 	var spd: int = maxi(bomber.get_effective_speed(false), 1)

@@ -281,7 +281,7 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	var mc: MatchController = env["mc"] as MatchController
 	var p0: GOBomber = mc.bombers[0]
 
-	# 1. Tank (id=12): walk onto field ITEM_TANK, fire ground-sliding bomb (SLIDE_KICK, state 8 + facing, cd 26, SFX 152+155), respect max_bombs.
+	# 1. Tank (id=12): walk onto field ITEM_TANK, fire ground-sliding bomb (SLIDE_KICK, state 8 + facing, NO 26-tick cd, ONLY SFX 152), respect max_bombs.
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_TANK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_TANK, 20), "Walks onto field ITEM_TANK to mount Ship/Tank (id=12)", failures)
 	for _lt in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
@@ -294,17 +294,11 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	var tank_sounds: Array[int] = ctx.drain_sounds()
 	_check(tank_fired and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_KICK, "Tank firing launches a ground-sliding bomb forward (SLIDE_KICK)", failures)
 	_check(p0.ship.state == 8 + GOBomberBase.DIR_RIGHT, "Tank firing sets ship.state == 8 + facing", failures)
-	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 26, "Tank firing sets ship_fire_cd == 26", failures)
-	_check(tank_sounds.has(152) and tank_sounds.has(155), "Tank firing emits authentic Tank/Ship fire SFX (152 & 155)", failures)
-	_check(not mc.try_place_bomb(0), "Tank firing is blocked while 26-tick cooldown is active", failures)
-
-	# Step 26 ticks so cooldown clears, while first bomb is still active on map -> max_bombs=1 still blocks 2nd shot.
-	for _tcd in range(26):
-		mc.step_tick()
-	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0 and mc.count_active_bombs_for_slot(0) == 1, "Tank cooldown cleared while first bomb remains active", failures)
+	_check(int(mc.bomber_stats[0]["ship_fire_cd"]) == 0, "Tank firing has no 26-tick cooldown (sub_5B1D7B)", failures)
+	_check(tank_sounds.has(152) and not tank_sounds.has(155), "Tank firing emits ONLY Wave/Itm_TankFire (152), NOT Itm_SharkFire (155)", failures)
 	_check(not mc.try_place_bomb(0), "Tank firing respects bomber max_bombs limit (1 active / 1 max)", failures)
 	mc.bomber_stats[0]["max_bombs"] = 2
-	_check(mc.try_place_bomb(0) and mc.count_active_bombs_for_slot(0) == 2 and mc.bombs[1].slide_state == GOBomb.SLIDE_KICK, "Tank fires second sliding bomb once max_bombs is raised to 2", failures)
+	_check(mc.try_place_bomb(0) and mc.count_active_bombs_for_slot(0) == 2 and mc.bombs[1].slide_state == GOBomb.SLIDE_KICK, "Tank fires second sliding bomb immediately once max_bombs is raised to 2", failures)
 
 	# Tank blocked directly ahead by a wall places a stationary bomb under itself (sub_5B0053 fallback).
 	mc.bombs.clear()

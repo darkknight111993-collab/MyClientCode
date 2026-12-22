@@ -86,9 +86,16 @@ func draw_icon(
 	if res != null and res.is_valid():
 		var tex: Texture2D = res.get_frame_texture(frame_idx)
 		if tex != null:
-			var sz: Vector2 = dst_size if (dst_size.x > 0.0 and dst_size.y > 0.0) else tex.get_size()
-			var off: Vector2 = res.get_frame_offset(frame_idx) if dst_size == Vector2.ZERO else Vector2.ZERO
-			canvas.draw_texture_rect(tex, Rect2(pos + off, sz), false, modulate_col)
+			var nat_sz: Vector2 = tex.get_size()
+			if dst_size.x > 0.0 and dst_size.y > 0.0:
+				# Native 1:1 size centered in slot (C++ sub_88C053/sub_A26F80); only downscale proportionally if oversized.
+				var sc: float = minf(1.0, minf(dst_size.x / maxf(1.0, nat_sz.x), dst_size.y / maxf(1.0, nat_sz.y)))
+				var draw_sz: Vector2 = (nat_sz * sc).round()
+				var draw_pos: Vector2 = pos + ((dst_size - draw_sz) * 0.5).round()
+				canvas.draw_texture_rect(tex, Rect2(draw_pos, draw_sz), false, modulate_col)
+			else:
+				var off: Vector2 = res.get_frame_offset(frame_idx)
+				canvas.draw_texture_rect(tex, Rect2(pos + off, nat_sz), false, modulate_col)
 			return true
 	if no_fallback_draw:
 		return false

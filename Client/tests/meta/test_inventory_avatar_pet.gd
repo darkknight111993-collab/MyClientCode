@@ -203,11 +203,14 @@ func _test_pet_ai_effects_and_runtime(failures: Array[String]) -> void:
 	mc.bombers[0].clamp_pos_and_set_bound(far_anchor.x, far_anchor.y, mc.tile_grid.rows)
 	_check(mc.local_pet_ai.think(mc.local_pet) == PetAI.CMD_JUMP, "PetAIFollowOwner should request jump when owner is >4 tiles away", failures)
 
-	# Trap player and verify pet auto-rescue triggers on step_tick
+	# Trap player and verify pet auto-rescue triggers only when explicitly enabled
 	mc.bombers[0].trap_bubble_state = 0
 	mc.bomber_stats[0]["trap_timer"] = 100
 	mc.step_tick()
-	_check(not mc.bombers[0].is_trapped and mc.local_pet_save_fx.is_valid, "Pet auto-rescue should free trapped owner and play save FX", failures)
+	_check(mc.bombers[0].is_trapped and not mc.local_pet_save_fx.is_valid, "Pet must not auto-rescue trapped owner by default", failures)
+	mc.local_pet_helper.auto_rescue_enabled = true
+	mc.step_tick()
+	_check(not mc.bombers[0].is_trapped and mc.local_pet_save_fx.is_valid, "Pet auto-rescue should free trapped owner and play save FX when enabled", failures)
 
 	# Test roaming AI and remaining pet FX
 	var roam: PetAIRoaming = PetAIRoaming.new(PetOwnerPlayer.new(mc.bombers[0]), 3)

@@ -84,38 +84,38 @@ static var _manifest_items_cache: Array[Dictionary] = []
 static func _ensure_catalog() -> void:
 	if not _catalog.is_empty():
 		return
-	# --- 1. AvatarDeco: Non / Mu theo nhan vat (SLOT_HEAD = 1) ---
-	_reg(2001, "Mũ Thuyền Trưởng (A02 · Uni)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A02,
+	# --- 1. AvatarDeco: Bieu hien / Mat (IDA 0xE46040: Group 5 slot 1 = *_10_*, matches item_master_table.json) ---
+	_reg(2001, "Biểu Hiện A02 (Uni)", UserItem.CATEGORY_AVATAR, SLOT_EXPRESSION, KIND_AVATAR_HEAD, GROUP_A02,
 		"AvatarDeco/A02_10_0001", "hat_pirate", Color(0.16, 0.14, 0.22), Color(1.0, 0.82, 0.18))
-	_reg(2003, "Mũ Tốc Độ Tia Chớp (A06 · Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A06,
+	_reg(2003, "Biểu Hiện A06 (Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_EXPRESSION, KIND_AVATAR_HEAD, GROUP_A06,
 		"AvatarDeco/A06_10_0001", "hat_speed", Color(0.14, 0.62, 0.96), Color(1.0, 0.92, 0.28))
-	_reg(2005, "Mũ Giáp Đấu Sĩ (A10 · Luxury Marid)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A10,
+	_reg(2005, "Biểu Hiện A10 (Luxury Marid)", UserItem.CATEGORY_AVATAR, SLOT_EXPRESSION, KIND_AVATAR_HEAD, GROUP_A10,
 		"AvatarDeco/A10_10_0001", "hat_knight", Color(0.76, 0.18, 0.18), Color(0.95, 0.80, 0.30))
-	_reg(2007, "Vương Miện Hoàng Gia (A02/A06/A10)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_AUTO,
+	_reg(2007, "Biểu Hiện Hoàng Gia (A02/A06/A10)", UserItem.CATEGORY_AVATAR, SLOT_EXPRESSION, KIND_AVATAR_HEAD, GROUP_AUTO,
 		"AvatarDeco/{GROUP}_10_0002", "hat_crown", Color(1.0, 0.82, 0.14), Color(0.92, 0.22, 0.32))
 
-	# --- 2. AvatarDeco: Ao / Trang phuc theo nhan vat (SLOT_CLOTH = 3) ---
-	_reg(2101, "Áo Choàng Hải Tặc (A02 · Uni)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A02,
+	# --- 2. AvatarDeco: Toc gia + Mu (IDA 0xE46040: Group 5 slot 11 = *_41_*, matches item_master_table.json) ---
+	_reg(2101, "Tóc + Mũ A02 (Uni)", UserItem.CATEGORY_AVATAR, SLOT_WIG, KIND_AVATAR_CLOTH, GROUP_A02,
 		"AvatarDeco/A02_41_0001", "cloth_pirate", Color(0.84, 0.16, 0.22), Color(1.0, 0.86, 0.26))
-	_reg(2102, "Áo Đua Siêu Tốc (A06 · Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A06,
+	_reg(2102, "Tóc + Mũ A06 (Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_WIG, KIND_AVATAR_CLOTH, GROUP_A06,
 		"AvatarDeco/A06_41_0001", "cloth_speed", Color(0.12, 0.56, 0.92), Color(0.96, 0.98, 1.0))
-	_reg(2103, "Áo Giáp Săn Boss (A10 · Luxury Marid)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A10,
+	_reg(2103, "Tóc + Mũ A10 (Luxury Marid)", UserItem.CATEGORY_AVATAR, SLOT_WIG, KIND_AVATAR_CLOTH, GROUP_A10,
 		"AvatarDeco/A10_41_0001", "cloth_armor", Color(0.32, 0.36, 0.48), Color(1.0, 0.72, 0.18))
 
-	# --- 3. AvatarDeco: Kinh / Mat (SLOT_FACE = 4) ---
-	_reg(2201, "Kính Râm Ngôi Sao (A02/A06/A10)", UserItem.CATEGORY_AVATAR, SLOT_FACE, KIND_AVATAR_FACE, GROUP_AUTO,
-		"AvatarDeco/{GROUP}_21_0002", "glasses_star", Color(0.12, 0.14, 0.20), Color(1.0, 0.88, 0.22))
-	_reg(2202, "Kính Chiến Thuật (A06 · Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_FACE, KIND_AVATAR_FACE, GROUP_A06,
+	# --- 3. AvatarDeco: Bo Ao 21 (IDA 0xE46040: Group 5 slot 10 = *_21_*, matches item_master_table.json) ---
+	_reg(2201, "Bộ Mặt+Áo A02_21_0002", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_FACE, GROUP_A02,
+		"AvatarDeco/A02_21_0002", "glasses_star", Color(0.12, 0.14, 0.20), Color(1.0, 0.88, 0.22))
+	_reg(2202, "Bộ Áo A06 (Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_FACE, GROUP_A06,
 		"AvatarDeco/A06_21_0003", "glasses_visor", Color(0.10, 0.86, 0.94), Color(0.08, 0.28, 0.52))
 
-	# --- 4. CharDeco: Trang tri dung chung — Canh / Duoi & Hao quang (SLOT_ACCESSORY = 2, SLOT_EFFECT = 6) ---
-	_reg(2002, "Cánh Thiên Thần (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_ACCESSORY, KIND_CHAR_DECO_WING, GROUP_SHARED,
+	# --- 4. CharDeco: Mu / Trang tri dau (IDA 0xE46340: Group 10 slot 0 = CharDeco_A*, matches item_master_table.json) ---
+	_reg(2002, "Nón Phù Thủy Tím (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_HEAD, KIND_CHAR_DECO_WING, GROUP_SHARED,
 		"CharDeco/CharDeco_A0015", "wings_angel", Color(0.98, 0.99, 1.0), Color(0.68, 0.90, 1.0))
-	_reg(5002, "Cánh Lửa Phượng Hoàng (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_ACCESSORY, KIND_CHAR_DECO_WING, GROUP_SHARED,
+	_reg(5002, "Trang Trí Đầu A0018 (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_HEAD, KIND_CHAR_DECO_WING, GROUP_SHARED,
 		"CharDeco/CharDeco_A0018", "wings_fire", Color(1.0, 0.42, 0.12), Color(1.0, 0.88, 0.22))
-	_reg(5001, "Hào Quang Ngôi Sao (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_EFFECT, KIND_CHAR_DECO_AURA, GROUP_SHARED,
+	_reg(5001, "Trang Trí Đầu A0012 (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_HEAD, KIND_CHAR_DECO_AURA, GROUP_SHARED,
 		"CharDeco/CharDeco_A0012", "aura_star", Color(1.0, 0.88, 0.24), Color(0.46, 0.90, 1.0))
-	_reg(5003, "Vòng Cầu Vồng Sắc Màu (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_EFFECT, KIND_CHAR_DECO_AURA, GROUP_SHARED,
+	_reg(5003, "Trang Trí Đầu A0016 (Dùng chung)", UserItem.CATEGORY_DECO, SLOT_HEAD, KIND_CHAR_DECO_AURA, GROUP_SHARED,
 		"CharDeco/CharDeco_A0016", "aura_rainbow", Color(1.0, 0.44, 0.78), Color(0.36, 0.92, 0.72))
 
 	# --- 5. GradeDeco & LadderDeco: Huy hieu cap 14x16 (SLOT_FRAME = 7) & Co hieu (SLOT_FLAG = 9) ---
@@ -900,8 +900,81 @@ static func is_chara_subtab_slot(equip_slot: int) -> bool:
 		SLOT_POWERUP_1,
 		SLOT_POWERUP_2,
 		SLOT_SHIP,
-		SLOT_PET,
 	]
+
+
+# Maps a UserItem + optional item_master_table.json entry to C++ (GroupID, GroupSlot) (IDA sub_8C0D40 / sub_894C81 / sub_895875).
+static func resolve_item_group_and_slot(ui: UserItem, master: Dictionary = {}) -> Vector2i:
+	if not master.is_empty():
+		var gid_v: Variant = master.get("GroupID", null)
+		var gslot_v: Variant = master.get("GroupSlot", null)
+		if gid_v != null and gslot_v != null:
+			return Vector2i(int(gid_v), int(gslot_v))
+	if ui == null:
+		return Vector2i(-1, -1)
+	var spec: Dictionary = get_spec(ui.item_id)
+	var tpl: String = str(spec.get("template", ""))
+	if "AvatarDeco/" in tpl:
+		if "_10_" in tpl: return Vector2i(5, 1)
+		if "_20_" in tpl: return Vector2i(5, 2)
+		if "_21_" in tpl: return Vector2i(5, 10)
+		if "_30_" in tpl: return Vector2i(5, 3)
+		if "_40_" in tpl: return Vector2i(5, 4)
+		if "_41_" in tpl: return Vector2i(5, 11)
+		if "_50_" in tpl: return Vector2i(5, 5)
+		if "_60_" in tpl: return Vector2i(5, 6)
+	elif "CharDeco/" in tpl:
+		if "CharDeco_A" in tpl: return Vector2i(10, 0)
+		if "CharDeco_B" in tpl: return Vector2i(10, 1)
+		if "CharDeco_D" in tpl: return Vector2i(10, 3)
+		if "CharDeco_E" in tpl: return Vector2i(10, 4)
+		if "CharDeco_G" in tpl: return Vector2i(10, 6)
+	match ui.equip_slot:
+		SLOT_EXPRESSION: return Vector2i(5, 1)
+		SLOT_CLOTH: return Vector2i(5, 2)
+		SLOT_BAG: return Vector2i(5, 3)
+		SLOT_WIG: return Vector2i(5, 4)
+		SLOT_FACE: return Vector2i(5, 5)
+		SLOT_HEAD: return Vector2i(5, 6)
+		SLOT_EFFECT: return Vector2i(10, 6) # IDA 0xE46340: (478, 196) Dac biet
+		SLOT_ACCESSORY: return Vector2i(10, 4) # IDA 0xE46340: (403, 196) Doi canh
+		SLOT_MOTION_BLUR: return Vector2i(10, 8)
+		SLOT_POWERUP_1: return Vector2i(10, 10)
+		SLOT_POWERUP_2: return Vector2i(10, 11)
+	return Vector2i(-1, -1)
+
+
+# Exact mutual-exclusion check from IDA sub_895F05 (0x895F05): returns true if equipping (new_g, new_s) unequips (cur_g, cur_s).
+static func is_equip_mutually_excluded(new_g: int, new_s: int, cur_g: int, cur_s: int) -> bool:
+	if new_g <= 0 or cur_g <= 0 or new_s < 0 or cur_s < 0:
+		return false
+	if new_g == cur_g and new_s == cur_s:
+		return true
+	# Group 5 (AvatarDeco) <-> Group 5 (0x8961a5..0x8961f8)
+	if new_g == 5 and cur_g == 5:
+		if (cur_s == 2 and (new_s == 10 or new_s == 12)) or (new_s == 2 and (cur_s == 10 or cur_s == 12)):
+			return true
+		if (cur_s == 4 and new_s == 11) or (new_s == 4 and cur_s == 11):
+			return true
+		if (cur_s == 12 and new_s == 10) or (new_s == 12 and cur_s == 10):
+			return true
+	# Group 10 (CharDeco) <-> Group 10 (0x895f93..0x895fc7)
+	elif new_g == 10 and cur_g == 10:
+		if (cur_s == 0 and new_s == 1) or (cur_s == 1 and new_s == 0):
+			return true
+	# Cross Group 10 equipping -> unequips Group 5 (0x896009..0x896067)
+	elif new_g == 10 and cur_g == 5:
+		if new_s == 0 and (cur_s == 4 or cur_s == 11):
+			return true
+		if new_s == 3 and cur_s == 6:
+			return true
+	# Cross Group 5 equipping -> unequips Group 10 (0x896116..0x896175)
+	elif new_g == 5 and cur_g == 10:
+		if new_s == 6 and (cur_s == 0 or cur_s == 1):
+			return true
+		if new_s == 3 and cur_s == 3:
+			return true
+	return false
 
 
 static func is_slot_deco_subtab_slot(equip_slot: int) -> bool:

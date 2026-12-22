@@ -1,7 +1,7 @@
 # @orig_class: CTimebombComponent
 # @status: done
 class_name TimebombComponent
-extends RefCounted
+extends GameComponent
 
 const COMPONENT_ID: int = 13
 

@@ -1,7 +1,7 @@
 # @orig_class: CNpcCaptainComponent
 # @status: done
 class_name NpcCaptainComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var captain_npc_id: int = 0

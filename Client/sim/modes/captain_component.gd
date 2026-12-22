@@ -1,7 +1,7 @@
 # @orig_class: CCaptainComponent
 # @status: done
 class_name CaptainComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var red_captain_slot: int = 0

@@ -1,7 +1,7 @@
 # @orig_class: CZombieComponent
 # @status: done
 class_name ZombieComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var states_by_slot: Dictionary = {} # slot -> ZombieState

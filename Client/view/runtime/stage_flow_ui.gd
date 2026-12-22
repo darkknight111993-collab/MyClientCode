@@ -146,6 +146,7 @@ var _utility_dlg: UtilityAdminMinigameDlgView = null
 var _lobby_util_dlg: LobbyUtilityDialogs = null
 var _fx_overlay: CAUiFxOverlayView = null
 var _hub_dialogs: Array[Control] = []
+var _bound_views: Dictionary = {}
 
 # Aliases into LoginStageView (for auth & smoke test compatibility)
 var _nick_edit: LineEdit = null
@@ -242,28 +243,67 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 	catalog = p_catalog
 	img_lib = catalog.get_shared_image_lib() if catalog != null else CAImageLib.new(null)
 	available_maps = p_maps.duplicate()
+	_bound_views.clear()
 	if ctx != null:
 		_sync_ai_levels_from_context()
 	if ctx != null and ctx.map_select_dlg != null:
 		ctx.map_select_dlg.load_catalog(available_maps)
 	if _login_view != null:
 		_login_view.bind_context(ctx, img_lib, window_man_view)
-	if _server_view != null:
-		_server_view.bind_stage_services(ctx, img_lib, window_man_view)
-		_server_view.refresh_assets()
-	if _lobby_view != null:
-		_lobby_view.bind_stage_services(ctx, img_lib, window_man_view)
-		_lobby_view.refresh_assets()
-	if _lobby_square_view != null:
-		_lobby_square_view.bind_stage_services(ctx, img_lib, window_man_view)
-		_lobby_square_view.refresh_assets()
-	if _shop_stage_view != null:
-		_shop_stage_view.bind_context(ctx, img_lib, window_man_view)
-	if _hidden_catch_view != null:
-		_hidden_catch_view.bind_context(ctx, img_lib, window_man_view)
-	if _prepare_view != null:
-		_prepare_view.bind_stage_services(ctx, img_lib, window_man_view)
-		_prepare_view.refresh_assets()
+	if _fx_overlay != null:
+		_fx_overlay.bind_image_lib(img_lib)
+
+
+func _ensure_server_view_bound() -> void:
+	if _bound_views.get("server", false) or _server_view == null:
+		return
+	_bound_views["server"] = true
+	_server_view.bind_stage_services(ctx, img_lib, window_man_view)
+	_server_view.refresh_assets()
+
+
+func _ensure_lobby_view_bound() -> void:
+	if _bound_views.get("lobby", false) or _lobby_view == null:
+		return
+	_bound_views["lobby"] = true
+	_lobby_view.bind_stage_services(ctx, img_lib, window_man_view)
+	_lobby_view.refresh_assets()
+
+
+func _ensure_lobby_square_view_bound() -> void:
+	if _bound_views.get("square", false) or _lobby_square_view == null:
+		return
+	_bound_views["square"] = true
+	_lobby_square_view.bind_stage_services(ctx, img_lib, window_man_view)
+	_lobby_square_view.refresh_assets()
+
+
+func _ensure_shop_stage_view_bound() -> void:
+	if _bound_views.get("shop", false) or _shop_stage_view == null:
+		return
+	_bound_views["shop"] = true
+	_shop_stage_view.bind_context(ctx, img_lib, window_man_view)
+
+
+func _ensure_hidden_catch_view_bound() -> void:
+	if _bound_views.get("hc", false) or _hidden_catch_view == null:
+		return
+	_bound_views["hc"] = true
+	_hidden_catch_view.bind_context(ctx, img_lib, window_man_view)
+
+
+func _ensure_prepare_view_bound() -> void:
+	if _bound_views.get("prepare", false) or _prepare_view == null:
+		return
+	_bound_views["prepare"] = true
+	_prepare_view.bind_stage_services(ctx, img_lib, window_man_view)
+	_prepare_view.refresh_assets()
+
+
+func _ensure_create_modal_bound() -> void:
+	if _bound_views.get("create_modal", false):
+		return
+	_bound_views["create_modal"] = true
 	if _create_modal_panel != null:
 		_create_diag_logged = false
 		_create_pwd_bg_res = _resolve_create_password_bg(false)
@@ -300,14 +340,28 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 		})
 	_layout_create_dialog()
 	_select_create_mode(_create_selected_mode)
-	if _map_dlg_view != null:
-		_map_dlg_view.set_map_catalog(available_maps)
-		_map_dlg_view.bind_image_lib(img_lib)
-	if _room_info_dlg_view != null:
-		_room_info_dlg_view.bind_image_lib(img_lib)
+
+
+func _ensure_map_dlg_bound() -> void:
+	if _bound_views.get("map_dlg", false) or _map_dlg_view == null:
+		return
+	_bound_views["map_dlg"] = true
+	_map_dlg_view.set_map_catalog(available_maps)
+	_map_dlg_view.bind_image_lib(img_lib)
+
+
+func _ensure_room_info_dlg_bound() -> void:
+	if _bound_views.get("room_info_dlg", false) or _room_info_dlg_view == null:
+		return
+	_bound_views["room_info_dlg"] = true
+	_room_info_dlg_view.bind_image_lib(img_lib)
+
+
+func _ensure_feature_hub_bound() -> void:
+	if _bound_views.get("feature_hub", false):
+		return
+	_bound_views["feature_hub"] = true
 	_bind_feature_modal_hub()
-	if _fx_overlay != null:
-		_fx_overlay.bind_image_lib(img_lib)
 	if ctx != null and ctx.event_config != null and not ctx.event_config.events_changed.is_connected(refresh_event_visuals):
 		ctx.event_config.events_changed.connect(refresh_event_visuals)
 	_populate_map_theme_filter()
@@ -365,6 +419,7 @@ func close_active_modal() -> void:
 
 
 func open_feature_dialog(dialog_key: String) -> void:
+	_ensure_feature_hub_bound()
 	_close_hub_dialogs()
 	if _lobby_util_dlg != null and _lobby_util_dlg.is_any_open():
 		_lobby_util_dlg.close_all()
@@ -491,14 +546,21 @@ func refresh_for_stage(stage: Stage) -> void:
 	if sid == StageEnums.EStageId.STAGE_LOGIN and _login_view != null:
 		has_stage_bg = _login_view.has_bg_sprite
 	elif sid == StageEnums.EStageId.STAGE_SELECT_SERVER and _server_view != null:
+		_ensure_server_view_bound()
 		has_stage_bg = _server_view.has_bg_sprite
 	elif sid == StageEnums.EStageId.STAGE_LOBBY and _lobby_view != null:
+		_ensure_lobby_view_bound()
 		has_stage_bg = _lobby_view.has_bg_sprite
 	elif sid == StageEnums.EStageId.STAGE_PREPARE and _prepare_view != null:
+		_ensure_prepare_view_bound()
 		has_stage_bg = _prepare_view.has_bg_sprite
 	elif is_shop_stage and _shop_stage_view != null:
+		_ensure_shop_stage_view_bound()
 		has_stage_bg = _shop_stage_view.has_bg_sprite
+	elif is_square_stage and _lobby_square_view != null:
+		_ensure_lobby_square_view_bound()
 	elif sid == StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME and _hidden_catch_view != null:
+		_ensure_hidden_catch_view_bound()
 		has_stage_bg = _hidden_catch_view.has_bg_sprite
 
 	var is_main_lobby: bool = (sid == StageEnums.EStageId.STAGE_LOBBY and not is_shop_stage)
@@ -1837,6 +1899,7 @@ func _populate_map_theme_filter() -> void:
 func _open_map_modal() -> void:
 	if _map_modal_backdrop == null:
 		return
+	_ensure_map_dlg_bound()
 	var cur_mode: int = ctx.selected_game_mode if ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
 	if ctx != null:
 		ctx.emit_ui_sound("Bt_c_Pop")
@@ -1871,6 +1934,7 @@ func _confirm_map_modal() -> void:
 func _open_room_info_modal() -> void:
 	if _room_info_dlg_view == null or router == null or not (router.current_stage is PrepareStage):
 		return
+	_ensure_room_info_dlg_bound()
 	var stage: PrepareStage = router.current_stage as PrepareStage
 	var cur_mode: int = ctx.selected_game_mode if ctx != null else stage.selected_game_mode
 	if _prepare_view != null:
@@ -1926,10 +1990,12 @@ func _on_room_info_applied(result: Dictionary) -> void:
 
 func _open_create_modal() -> void:
 	if ctx != null and ctx.channel_cache != null and ctx.channel_cache.selected_channel_id >= 901 and _lobby_util_dlg != null:
+		_ensure_feature_hub_bound()
 		_lobby_util_dlg.open_create_hidden_catch(false)
 		return
 	if _create_modal_backdrop == null:
 		return
+	_ensure_create_modal_bound()
 	_layout_create_dialog()
 	if ctx != null and _create_title_edit != null:
 		_create_title_edit.text = "Phòng của %s" % ctx.player_name

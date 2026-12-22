@@ -178,6 +178,10 @@ var ghost_flag: bool = false
 var anim_tick: int = 0
 var locked_in_ticks: int = 0
 var ship_fuel: int = DEFAULT_SHIP_FUEL
+var fuel_warn_low_sent: bool = false
+var fuel_warn_empty_sent: bool = false
+var fuel_drain_toggle: bool = false
+var _rail_tile_cb: Callable = Callable()
 # @c_ref: sub_89B0D4 / sub_599BAC..sub_599CB5 — active CShipAttr ability flags (1..6)
 var ship_ability_flags: Dictionary = {1: false, 2: false, 3: false, 4: false, 5: false, 6: false}
 # @c_ref: ca_part1.c:630876-630887 — shield flash threshold in ticks derived from ItemAttr p4 / 30
@@ -521,8 +525,15 @@ func apply_ship_abilities(abilities: Array, enable: bool) -> void:
 		if code >= 1 and code <= 6:
 			ship_ability_flags[code] = enable
 			if code == 4:
-				# sub_599C0F (ca_part1.c:340267): Kart ability initializes fuel gauge to 168 ticks.
+				# sub_599C0F (ca.exe.c:340263): Kart ability initializes fuel gauge to 168 and resets warning flags.
 				ship_fuel = DEFAULT_SHIP_FUEL
+				fuel_warn_low_sent = false
+				fuel_warn_empty_sent = false
+				fuel_drain_toggle = false
+
+
+func set_rail_tile_callback(cb: Callable) -> void:
+	_rail_tile_cb = cb
 
 
 func has_ship_ability(code: int) -> bool:
@@ -825,7 +836,8 @@ func get_effective_speed(on_water_or_slow_tile: bool = false) -> int:
 
 func apply_ship_speed_modifiers(speed: int) -> int:
 	var spd: int = speed
-	if is_mounted_ship:
+	# Matches C++ sub_5A6244 (ca.exe.c:349464): fuel/turbo modifier applies ONLY when sub_599C5D (ability 4 / Kart) is active.
+	if is_mounted_ship and bool(ship_ability_flags.get(4, false)):
 		if ship_fuel < LOW_FUEL_THRESHOLD:
 			spd = int(spd / 2)
 		elif ship_fuel == 0:
@@ -1451,7 +1463,11 @@ func step_anim() -> int:
 				emitted_sounds.append(SFX_SLOW_TILE_EXIT)
 			in_slow_tile = now_slow
 
-	var spd: int = apply_ship_speed_modifiers(get_effective_speed(in_slow_tile))
+	var use_alt_speed: bool = in_slow_tile
+	if is_mounted_ship and ship != null and ship.is_valid and _rail_tile_cb.is_valid():
+		var rcell: Vector2i = get_grid_cell()
+		use_alt_speed = bool(_rail_tile_cb.call(rcell.x, rcell.y))
+	var spd: int = apply_ship_speed_modifiers(get_effective_speed(use_alt_speed))
 	last_eff_speed = spd
 	if is_snapping and not is_ship_transitioning():
 		spd = maxi(0, spd - snap_to_tile_center(spd))
@@ -1519,7 +1535,21 @@ func step_anim() -> int:
 		locked_in_ticks = s32(locked_in_ticks + 1)
 	else:
 		locked_in_ticks = 0
-	return _step_base_game_object_anim()
+	var anim_res: int = _step_base_game_object_anim()
+	# Authentic C++ state transitions (ca_part1.c:345898-345928, 345950-345967) when template states exist.
+	if not _template_states.is_empty():
+		var cycle_ended: bool = (anim_res == 2 or anim_res == GameObject.ANIM_FINISHED)
+		if state == STATE_START:
+			if anim_index <= 20:
+				move_dir = 3 - (anim_index % 4)
+			if cycle_ended:
+				action_state_ticks = 0
+				move_dir = DIR_DOWN
+				set_state_and_reset(STATE_STOP_BASE + DIR_DOWN)
+		elif state >= STATE_STOP_BASE and state <= STATE_STOP_BASE + 3:
+			if cycle_ended and not is_emotion_active() and get_facing_dir() == DIR_DOWN:
+				set_state_and_reset(STATE_BLINK)
+	return anim_res
 
 
 func get_facing_dir() -> int:

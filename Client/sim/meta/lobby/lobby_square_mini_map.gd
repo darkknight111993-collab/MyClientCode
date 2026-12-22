@@ -21,3 +21,7 @@ func sync_from_context(sq_ctx: SquareGameContext) -> void:
 		markers.append({"kind": "player", "name": str(name_key), "cell": cell})
 	for obj: GOSquareObject in sq_ctx.play_map.objects:
 		markers.append({"kind": "npc", "name": obj.display_title, "cell": TileGrid.pixel_to_grid(obj.pos_x, obj.pos_y)})
+	if sq_ctx is LobbySquareGameContext:
+		var qnpc: GOLobbySquareQuestNpc = (sq_ctx as LobbySquareGameContext).quest_npc
+		if qnpc != null:
+			markers.append({"kind": "npc", "name": qnpc.title, "cell": TileGrid.pixel_to_grid(qnpc.pos_x, qnpc.pos_y)})

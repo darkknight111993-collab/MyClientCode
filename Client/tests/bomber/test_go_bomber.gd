@@ -66,10 +66,13 @@ func _test_ctor_speed_and_ship_modifiers() -> void:
 	b.anim_tick = 3
 	_expect_eq(b.get_effective_speed(false), 6, "speed.tick3_6")
 
-	# Ship fuel modifier (0x005A6509..42): <240 halves speed; turbo doubles
+	# Ship fuel modifier (0x005A6509..42, guarded by sub_599C5D / ability 4): non-Kart ships keep full speed.
 	b.is_mounted_ship = true
 	b.ship_fuel = 100
 	b.ship_turbo_override = false
+	b.ship_ability_flags[4] = false
+	_expect_eq(b.apply_ship_speed_modifiers(10), 10, "ship.non_kart_keeps_full_speed")
+	b.ship_ability_flags[4] = true
 	_expect_eq(b.apply_ship_speed_modifiers(6), 3, "ship.low_fuel_halves_3")
 	b.ship_turbo_override = true
 	_expect_eq(b.apply_ship_speed_modifiers(6), 6, "ship.low_fuel_plus_turbo_6")

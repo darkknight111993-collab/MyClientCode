@@ -12,7 +12,7 @@ var win_streak: int = 0
 var provocation_cooldown: int = 0
 
 
-# @orig_method: 0x00786095 CAIBattlePlayer::CAIBattlePlayer
+# Note: 0x00786095 in ca.exe.c:737891 is ~CAIBattlePlayer (dtor), not ctor.
 func _init(p_slot: int = -1, p_bomber: GOBomber = null, p_grid: TileGrid = null, p_level: int = 2) -> void:
 	super._init(p_slot, p_bomber, p_grid, p_level)
 	ai_season = 2

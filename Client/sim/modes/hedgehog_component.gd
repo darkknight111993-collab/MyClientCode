@@ -1,7 +1,7 @@
 # @orig_class: CHedgehogComponent
 # @status: done
 class_name HedgehogComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var needle_respawn_grant: int = 99

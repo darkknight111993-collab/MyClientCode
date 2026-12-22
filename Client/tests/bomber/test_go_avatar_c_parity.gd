@@ -87,7 +87,7 @@ func _test_13_slot_overrides_and_char_defaults() -> void:
 
 	# 3-part character (C02) populates _A, _B, _C in slots 0, 2, 4
 	var av := GOAvatar.new()
-	av.set_character_prefix("Character/C02", 2)
+	av.set_character_prefix("Character/C02", 6)
 	_expect_eq(av.avatar_layer_paths[0], "Character/C02_A", "prefix.slot0_A")
 	_expect_eq(av.avatar_layer_paths[2], "Character/C02_B", "prefix.slot2_B")
 	_expect_eq(av.avatar_layer_paths[4], "Character/C02_C", "prefix.slot4_C")
@@ -132,7 +132,7 @@ func _test_13_slot_overrides_and_char_defaults() -> void:
 	av.apply_cosmetic_loadout_to_avatar_slots({
 		"head": {"resolved_template": "AvatarDeco/A02_10_0001"},
 		"accessory": {"resolved_template": "CharDeco/CharDeco_A0012"},
-	}, 2)
+	}, 6)
 	_expect_eq(av.avatar_layer_paths[GOAvatar.SLOT_BACK_ACC], "AvatarDeco/A02_10_0001", "loadout.avatar_deco_slot1_c02")
 
 
@@ -281,7 +281,7 @@ func _build_mock_c02_and_deco_db() -> CatalogDB:
 func _test_single_body_states_sub_5c9ff4() -> void:
 	var db: CatalogDB = _build_mock_c02_and_deco_db()
 	var b := GOBomber.new()
-	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_char_id_and_avatar(6, GameplayEnums.ETeamColor.TEAM_RED)
 	b.set_valid(true)
 	b.set_pos(40, 80)
 	b.sync_last_update_pos()
@@ -344,7 +344,7 @@ func _test_bomber_die_blank_frame_renders_nothing() -> void:
 	}
 
 	var b := GOBomber.new()
-	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_char_id_and_avatar(6, GameplayEnums.ETeamColor.TEAM_RED)
 	b.set_valid(true)
 	b.set_pos(40, 80)
 	b.sync_last_update_pos()
@@ -485,7 +485,7 @@ func _test_display_avatar_deco_directional_fallback() -> void:
 	_expect_eq(db.has_avatar_deco_object_state("AvatarDeco/A02_41_0001", 20), false, "deco.2state_rejects_state20")
 
 	var b := GOBomber.new()
-	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_char_id_and_avatar(6, GameplayEnums.ETeamColor.TEAM_RED)
 	b.set_valid(true)
 	b.set_pos(40, 80)
 	b.sync_last_update_pos()
@@ -648,21 +648,21 @@ func _test_bubble_opacity_and_locked_in_animation() -> void:
 	# 3. GOBomberView visual sync: Bomb/Bubble alias, delay=-1 hold, 0.85 squish, alpha, and reset on release
 	var db: CatalogDB = _build_mock_c02_and_deco_db()
 	_register_mock_sprite(db, "Shadow/Shadow")
-	db._sprite_cache["Bomb/Bubble00"] = {
-		"_base_dir": "mock://",
-		"frames": [
-			{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
-			{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
-			{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
-		],
-	}
+	var bub_tex: Texture2D = _register_mock_sprite(db, "Bomb/Bubble00")
+	db._sprite_cache["Bomb/Bubble00"]["frames"] = [
+		{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
+		{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
+		{"file": "frame_0000.png", "offset": [10, 10], "flag": 0},
+	]
+	for _bfi in range(3):
+		db._texture_cache["Bomb/Bubble00#%d" % _bfi] = {"texture": bub_tex, "offset": Vector2(10, 10), "flag": 0}
 	var b_entry: Dictionary = db.get_by_name("Bomb/Bubble")
 	_expect_eq(not b_entry.is_empty(), true, "bubble.catalog_resolves_bomb_bubble_alias")
 	var b_frames: Array = ((b_entry.get("states", []) as Array)[0] as Dictionary).get("frames", []) as Array
 	_expect_eq(int((b_frames[b_frames.size() - 1] as Dictionary).get("delay", 0)), -1, "bubble.synth_last_frame_delay_hold")
 
 	var b := GOBomber.new()
-	b.set_char_id_and_avatar(2, GameplayEnums.ETeamColor.TEAM_RED)
+	b.set_char_id_and_avatar(6, GameplayEnums.ETeamColor.TEAM_RED)
 	b.set_valid(true)
 	b.set_pos(40, 80)
 	b.sync_last_update_pos()
@@ -734,10 +734,10 @@ func _test_locked_in_and_blink_state_rules() -> void:
 	_expect_eq(str(c03_lock_st.get("sprite", "")), "Character/C03-FaintLayerStatic", "synth.state25_falls_back_faint_never_blink")
 
 	var db_only_blink := CatalogDB.new()
-	_register_mock_sprite(db_only_blink, "Character/C04-Blink_ALayerStatic")
-	var c04_synth: Dictionary = db_only_blink.get_by_name("Character/C04_A")
-	var c04_lock_st: Dictionary = (c04_synth.get("states", []) as Array)[GOBomber.STATE_LOCKED_IN] as Dictionary
-	_expect_eq(str(c04_lock_st.get("sprite", "")), "", "synth.state25_never_falls_back_to_blink")
+	_register_mock_sprite(db_only_blink, "Character/C99-Blink_ALayerStatic")
+	var c99_synth: Dictionary = db_only_blink.get_by_name("Character/C99_A")
+	var c99_lock_st: Dictionary = (c99_synth.get("states", []) as Array)[GOBomber.STATE_LOCKED_IN] as Dictionary
+	_expect_eq(str(c99_lock_st.get("sprite", "")), "", "synth.state25_never_falls_back_to_blink")
 
 	# 2. MatchController C rules: StopRight stays StopRight; StopDown -> Blink after 90 ticks; LockedIn NEVER -> Blink; Release -> DIR_DOWN -> StopDown -> Blink
 	var rows: Array = []
@@ -749,7 +749,7 @@ func _test_locked_in_and_blink_state_rules() -> void:
 	var m_data: Dictionary = {"cols": 7, "rows": 7, "spawns": [[1, 1], [5, 5]], "grid": rows, "items": [], "item_drop_rate": 0}
 	var ctx := AppContext.new()
 	var router := StageRouter.new(ctx)
-	var mc: MatchController = router.start_quick_match(m_data, {}, "BlinkRulesTest", 1, 100, 1)
+	var mc: MatchController = router.start_quick_match(m_data, {}, "BlinkRulesTest", 0, 100, 1)
 	var p0: GOBomber = mc.bombers[0]
 
 	# Facing Right idle for 120 ticks must stay StopRight (14), never Blink (0)

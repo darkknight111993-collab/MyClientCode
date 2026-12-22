@@ -1,7 +1,7 @@
 # @orig_class: CGoldFlagComponent
 # @status: done
 class_name GoldFlagComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var flag_cell: Vector2i = Vector2i(7, 6)

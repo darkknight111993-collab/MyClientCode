@@ -4,7 +4,7 @@
 class_name AutoMatchingWnd
 extends UIDialog
 
-const SPRITE_TAB_MYINFO_00: String = "MyInfo/MP_Tab_MyInfo-00"
+const SPRITE_TAB_MYINFO_00: String = "MyInfo/MP_Tab_MyInfo" # IDA 0x4b8192 / 0xc20878
 
 var matching_active: bool = false
 var elapsed_ms: int = 0

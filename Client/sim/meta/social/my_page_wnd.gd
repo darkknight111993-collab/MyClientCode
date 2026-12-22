@@ -30,7 +30,7 @@ const SPRITE_SEL_ZERO: String = "MyInfo/Selzero"
 const SPRITE_MP_IMG: String = "MyInfo/MP_Img"
 const SPRITE_BT_SEL_CHA_DOWN: String = "MyInfo/MP_BtSelChaDown"
 const SPRITE_BT_SEL_CHA_UP: String = "MyInfo/MP_BtSelChaUp"
-const SPRITE_TAB_MYINFO: String = "MyInfo/MP_Tab_MyInfo"
+const SPRITE_TAB_MYINFO: String = "MyInfo/MP_Tab_MyInfo-00"
 const SPRITE_TAB_MYITEM: String = "MyInfo/MP_Tab_MyItem"
 const SPRITE_TAB_MYITEM_2: String = "MyInfo/MP_Tab_MyItem_2"
 const SPRITE_TAB_MYGUILD: String = "MyInfo/MP_Tab_Myguild"
@@ -234,26 +234,15 @@ func get_visible_items_for_active_subtab(ctx: AppContext) -> Array[UserItem]:
 					seen_sn[it.item_sn] = true
 					out.append(it)
 		SUBTAB_ITEM:
-			# C++ sub_8116E1 categories: 0=All, 1=Gear/Avatar/Pet, 2=Deco, 3=Consumables
-			for bag_id: int in [ItemBagMapper.BAG_AVATAR, ItemBagMapper.BAG_EQUIP, ItemBagMapper.BAG_CONSUME, ItemBagMapper.BAG_PET]:
-				inven_wnd.select_bag(bag_id)
-				for iv: InvenItemView in inven_wnd.item_views:
-					var it: UserItem = iv.bound_item
-					if it == null or seen_sn.has(it.item_sn):
-						continue
-					var matches_cat: bool = true
-					match selected_item_category:
-						1:
-							matches_cat = (it.category == UserItem.CATEGORY_AVATAR or it.category == UserItem.CATEGORY_EQUIP or it.category == UserItem.CATEGORY_PET)
-						2:
-							matches_cat = (it.category == UserItem.CATEGORY_DECO)
-						3:
-							matches_cat = (it.category == UserItem.CATEGORY_CONSUME)
-						_:
-							matches_cat = true
-					if matches_cat:
-						seen_sn[it.item_sn] = true
-						out.append(it)
+			# IDA sub_95681B (0x956af6): case 10 -> sub_89949F(inv, 2, -1) — ONLY in-match consumable items (BAG_CONSUME)
+			inven_wnd.select_bag(ItemBagMapper.BAG_CONSUME)
+			for iv: InvenItemView in inven_wnd.item_views:
+				var it: UserItem = iv.bound_item
+				if it == null or seen_sn.has(it.item_sn):
+					continue
+				if it.category == UserItem.CATEGORY_CONSUME:
+					seen_sn[it.item_sn] = true
+					out.append(it)
 		SUBTAB_CHARA:
 			# Wearable cosmetics compatible with selected_character_id (CMyPageCharaWnd)
 			for it: UserItem in ctx.item_inventory.items:
@@ -322,13 +311,31 @@ func get_visible_item_entries_with_alpha(ctx: AppContext) -> Array[Dictionary]:
 			seen_sn[it.item_sn] = true
 			var ev: Dictionary = av_strategy.evaluate_item(it, selected_character_id)
 			var compat_reg: Dictionary = CosmeticRegistry.can_char_equip_item(it.item_id, selected_character_id)
-			var is_compat: bool = bool(ev.get("compatible", true)) and bool(compat_reg.get("ok", true))
+			var master_ok: bool = true
+			var master_ent: Dictionary = ctx.get_master_item_for_user_item(it)
+			if not master_ent.is_empty():
+				var cc: Variant = master_ent.get("character_compatible", null)
+				if cc is Dictionary and bool((cc as Dictionary).get("is_restricted", false)):
+					var req_cid: int = int((cc as Dictionary).get("required_char_id", -1))
+					if req_cid >= 0:
+						master_ok = GOAvatar.is_avatar_group_compatible(req_cid, selected_character_id)
+			var is_compat: bool = bool(ev.get("compatible", true)) and bool(compat_reg.get("ok", true)) and master_ok
 			var alpha_val: int = SlotViewerStrategyAvatar.ALPHA_COMPATIBLE if is_compat else SlotViewerStrategyAvatar.ALPHA_INCOMPATIBLE
 			entries.append({"item": it, "alpha": alpha_val, "compatible": is_compat, "locked": bool(ev.get("locked", false))})
 		elif active_sub_tab == SUBTAB_EMOTE and (it.equip_slot == CosmeticRegistry.SLOT_EMOTE or it.item_id in CosmeticRegistry.EMOTE_DEFAULT_IDS):
 			seen_sn[it.item_sn] = true
 			var ev2: Dictionary = em_strategy.evaluate_item(it, selected_character_id)
-			entries.append({"item": it, "alpha": int(ev2.get("alpha", 255)), "compatible": bool(ev2.get("compatible", true)), "locked": bool(ev2.get("locked", false))})
+			var master_ok2: bool = true
+			var master_ent2: Dictionary = ctx.get_master_item_for_user_item(it)
+			if not master_ent2.is_empty():
+				var cc2: Variant = master_ent2.get("character_compatible", null)
+				if cc2 is Dictionary and bool((cc2 as Dictionary).get("is_restricted", false)):
+					var req_cid2: int = int((cc2 as Dictionary).get("required_char_id", -1))
+					if req_cid2 >= 0:
+						master_ok2 = EmotionMan.remap_char_id_for_ui(req_cid2) == EmotionMan.remap_char_id_for_ui(selected_character_id)
+			var is_compat2: bool = bool(ev2.get("compatible", true)) and master_ok2
+			var alpha_val2: int = SlotViewerStrategyEmotion.ALPHA_COMPATIBLE if is_compat2 else SlotViewerStrategyEmotion.ALPHA_INCOMPATIBLE
+			entries.append({"item": it, "alpha": alpha_val2, "compatible": is_compat2, "locked": bool(ev2.get("locked", false))})
 	return entries
 
 

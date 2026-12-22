@@ -128,7 +128,7 @@ func handle_message(event_id: int, param: Variant = null) -> bool:
 			return false
 
 
-# @orig_method: 0x00791166 CAIGoalThink::Process
+# Note: 0x00791166 in IDA is CAIGoalThink::CAIGoalThink (ctor), not Process.
 func process() -> int:
 	activate_if_inactive()
 	if owner_player == null:

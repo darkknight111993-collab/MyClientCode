@@ -152,9 +152,14 @@ func is_hole_ground() -> bool:
 	return tile_sub_flags[0] != 0
 
 
-# @orig_method: 0x005BFDFE CGOTileGround::IsIceGround
-func is_ice_ground() -> bool:
+# @orig_method: 0x005BFDFE CGOTileGround::IsRailOrRaceGround (s32_8 / CGOTTile+88 -> tile[51])
+func is_rail_or_race_ground() -> bool:
 	return tile_sub_flags[1] != 0
+
+
+func is_ice_ground() -> bool:
+	var lower: String = template_name.to_lower()
+	return "/ice" in lower and not "icehouse" in lower
 
 
 # @orig_method: 0x005BFE05 CGOTileGround::IsWaterGround

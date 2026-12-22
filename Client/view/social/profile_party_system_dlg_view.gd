@@ -15,7 +15,7 @@ signal dialog_closed
 # CMyPageWnd control IDs (ca_part2.c: sub_95AF99, sub_95A8EB, sub_959F13, sub_95863D)
 const ID_BTN_CLOSE: int = 4500            # MyInfo/MP_BtExit @ (54, 490)
 const ID_CHK_LEFT_1: int = 4501           # Etc/BtCheckBox @ (112, 390)
-const ID_CHK_LEFT_2: int = 4502           # Etc/BtCheckBox @ (148, 390)
+const ID_CHK_LEFT_2: int = 4502           # Etc/BtCheckBox @ (157, 390)
 const ID_CHK_LEFT_3: int = 4512           # Etc/BtCheckBox @ (184, 390)
 const ID_BTN_BUY_INVEN: int = 4503        # MyInfo/MP_BtBuyBag @ (504, 486)
 const ID_BTN_SELECT_CHAR: int = 4504      # MyInfo/MP_BtSelChaDown @ (21, 73) / open (21, 445)
@@ -122,7 +122,7 @@ const PET_GRID_ROWS: int = 2
 const PET_STEP: Vector2 = Vector2(72.0, 59.0)
 const PET_PAGE_COUNT: int = 2
 
-const FACING_KEYS: Array[String] = ["Down", "Left", "Up", "Right"]
+const FACING_KEYS: Array[String] = ["Left", "Up", "Right", "Down"] # GOAvatar.DIR_LEFT=0, DIR_UP=1, DIR_RIGHT=2, DIR_DOWN=3
 # CEmotionPopupDlg control IDs (ca_part1.c:859446-859473, 859838-859939)
 const ID_EMOTE_POPUP_EDIT: int = 8000
 const CMD_EMOTE_POPUP_OK: int = 8001
@@ -489,25 +489,24 @@ func _build_ui() -> void:
 	_mypage_panel.add_child(_lucci_title_lbl)
 
 	_lucci_val_lbl = CACtrlLabel.new(4516, "0")
-	_lucci_val_lbl.set_orig_rect(86.0, 301.0, 126.0, 20.0)
-	_lucci_val_lbl.apply_outline_style(13, Color(0.32, 1.0, 0.28, 1.0), Color(0.02, 0.22, 0.04, 1.0), 2, HORIZONTAL_ALIGNMENT_RIGHT, VERTICAL_ALIGNMENT_CENTER)
+	_lucci_val_lbl.set_orig_rect(49.0, 303.0, 156.0, 18.0)
+	_lucci_val_lbl.apply_outline_style(12, Color(0.32, 1.0, 0.28, 1.0), Color(0.02, 0.22, 0.04, 1.0), 2, HORIZONTAL_ALIGNMENT_RIGHT, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_lucci_val_lbl)
 
-	# Left rows aligned to ca_part2.c sub_9563CE (y = 340, 366, 392, 418, 444; hidden when MP_Stage bakes them)
-	var left_ys: Array[float] = [340.0, 366.0, 392.0, 418.0, 444.0]
+	# Left rows aligned to IDA sub_9563CE (0x956451..0x95654c: centered at x=69, RGB(119,236,255) outline RGB(0,86,161))
+	var left_ys: Array[float] = [334.0, 360.0, 386.0, 412.0, 438.0]
 	var left_txts: Array[String] = ["Tên", "Sinh nhật", "Giới tính", "Cấp", "Tên TK"]
 	_left_lbls.clear()
 	for i: int in range(left_ys.size()):
 		var ll := CACtrlLabel.new(4520 + i, left_txts[i])
-		ll.set_orig_rect(25.0, left_ys[i], 80.0, 16.0)
-		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		ll.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+		ll.set_orig_rect(25.0, left_ys[i], 88.0, 18.0)
+		ll.apply_outline_style(10, Color(119.0 / 255.0, 236.0 / 255.0, 1.0, 1.0), Color(0.0, 86.0 / 255.0, 161.0 / 255.0, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_mypage_panel.add_child(ll)
 		_left_lbls.append(ll)
 
 	_left_edit_1 = CACtrlEdit.new(ID_EDIT_LEFT_1, 16, false)
 	_left_edit_1.no_fallback_draw = true
-	_left_edit_1.set_orig_rect(114.0, 338.0, 96.0, 16.0)
+	_left_edit_1.set_orig_rect(119.0, 334.0, 90.0, 18.0)
 	_left_edit_1.apply_orig_style(true, 10)
 	_left_edit_1.add_theme_color_override("font_color", Color(0.08, 0.16, 0.34, 1.0))
 	_left_edit_1.add_theme_color_override("font_uneditable_color", Color(0.08, 0.16, 0.34, 1.0))
@@ -515,11 +514,11 @@ func _build_ui() -> void:
 	_mypage_panel.add_child(_left_edit_1)
 
 	_left_birthday_lbl = CACtrlLabel.new(4528, "01/01")
-	_left_birthday_lbl.set_orig_rect(116.0, 364.0, 94.0, 16.0)
+	_left_birthday_lbl.set_orig_rect(119.0, 360.0, 90.0, 18.0)
 	_left_birthday_lbl.apply_outline_style(10, Color(0.08, 0.16, 0.34, 1.0), Color.WHITE, 0, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_left_birthday_lbl)
 
-	# Gender checkboxes: 3 icon-only toggles inside checkbox row @ y=390 (no Nam/Nữ/Ẩn text)
+	# Gender checkboxes: exact 2 toggles from IDA sub_95AF99 (4501@(112,390), 4502@(157,390)); icons drawn in _draw_mypage_overlays
 	_left_chk_1 = CACtrlToggle.new(ID_CHK_LEFT_1, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_left_chk_1.no_fallback_draw = true
 	_left_chk_1.set_orig_pos(112.0, 390.0)
@@ -533,7 +532,7 @@ func _build_ui() -> void:
 
 	_left_chk_2 = CACtrlToggle.new(ID_CHK_LEFT_2, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
 	_left_chk_2.no_fallback_draw = true
-	_left_chk_2.set_orig_pos(148.0, 390.0)
+	_left_chk_2.set_orig_pos(157.0, 390.0)
 	_left_chk_2.toggled_state.connect(func(chk: bool) -> void:
 		_ensure_sim_windows()
 		sim_dialog.my_page_wnd.left_opt_2 = chk
@@ -542,32 +541,25 @@ func _build_ui() -> void:
 	)
 	_mypage_panel.add_child(_left_chk_2)
 
-	_left_chk_3 = CACtrlToggle.new(ID_CHK_LEFT_3, CACtrlToggle.EToggleMode.MODE_CHECKBOX, "", false)
-	_left_chk_3.no_fallback_draw = true
-	_left_chk_3.set_orig_pos(184.0, 390.0)
-	_left_chk_3.toggled_state.connect(func(_chk: bool) -> void:
-		if ctx != null:
-			ctx.emit_ui_sound("Bt_c_CheckBox")
-	)
-	_mypage_panel.add_child(_left_chk_3)
+	_left_chk_3 = null
 
 	_left_edit_2 = CACtrlEdit.new(ID_EDIT_LEFT_2, 10, false)
 	_left_edit_2.no_fallback_draw = true
-	_left_edit_2.set_orig_rect(112.0, 415.0, 24.0, 16.0)
+	_left_edit_2.set_orig_rect(114.0, 412.0, 24.0, 18.0)
 	_left_edit_2.apply_orig_style(true, 10)
-	_left_edit_2.add_theme_color_override("font_color", Color(0.08, 0.16, 0.34, 1.0))
-	_left_edit_2.add_theme_color_override("font_uneditable_color", Color(0.08, 0.16, 0.34, 1.0))
+	_left_edit_2.add_theme_color_override("font_color", Color(198.0 / 255.0, 247.0 / 255.0, 1.0, 1.0))
+	_left_edit_2.add_theme_color_override("font_uneditable_color", Color(198.0 / 255.0, 247.0 / 255.0, 1.0, 1.0))
 	_left_edit_2.editable = false
 	_mypage_panel.add_child(_left_edit_2)
 
 	_left_lvl_lbl = CACtrlLabel.new(4529, "")
-	_left_lvl_lbl.set_orig_rect(138.0, 415.0, 72.0, 16.0)
+	_left_lvl_lbl.set_orig_rect(138.0, 412.0, 72.0, 18.0)
 	_left_lvl_lbl.apply_outline_style(9, Color(0.08, 0.16, 0.34, 1.0), Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_left_lvl_lbl)
 
 	_left_id_val = CACtrlLabel.new(4530, "")
-	_left_id_val.set_orig_rect(116.0, 442.0, 94.0, 16.0)
-	_left_id_val.apply_outline_style(10, Color(0.08, 0.16, 0.34, 1.0), Color.WHITE, 0, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
+	_left_id_val.set_orig_rect(119.0, 438.0, 90.0, 18.0)
+	_left_id_val.apply_outline_style(10, Color(198.0 / 255.0, 247.0 / 255.0, 1.0, 1.0), Color(0.0, 94.0 / 255.0, 193.0 / 255.0, 1.0), 2, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_mypage_panel.add_child(_left_id_val)
 
 	_btn_close = _make_orig_btn(ID_BTN_CLOSE, Vector2(54.0, 490.0), Vector2(118.0, 28.0), "ĐÓNG LẠI")
@@ -698,11 +690,16 @@ func _build_item_pane() -> void:
 	_pane_item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mypage_panel.add_child(_pane_item)
 
-	# 4 category sub-buttons (sub_8116E1: IDs 5100..5103, MP_BtItemBack00..03)
-	var cat_titles: Array[String] = ["Tất cả", "Đồ", "Trang trí", "Tiêu hao"]
+	# 4 item-bag group buttons (CItemWnd::sub_8116E1, dword_E454F0): 2x2 grid IDs 5100..5103, MP_BtItemBack00..03
+	var item_cat_pos: Array[Vector2] = [
+		Vector2(258.0, 121.0),
+		Vector2(449.0, 121.0),
+		Vector2(258.0, 268.0),
+		Vector2(449.0, 268.0),
+	]
 	_item_cat_btns.clear()
 	for i: int in range(4):
-		var cb := _make_orig_btn(ID_BTN_ITEM_CAT_BASE + i, Vector2(252.0 + float(i) * 76.0, 124.0), Vector2(72.0, 22.0), cat_titles[i])
+		var cb := _make_orig_btn(ID_BTN_ITEM_CAT_BASE + i, item_cat_pos[i], Vector2(96.0, 82.0), "")
 		cb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		_pane_item.add_child(cb)
 		_item_cat_btns.append(cb)
@@ -795,10 +792,12 @@ func _build_chara_slots_ui() -> void:
 		var row: int = int(i / 4)
 		var lbl_cx: float = 288.0 + float(col) * 75.0
 		var lbl_y: float = 179.0 + float(row) * 78.0
-		var pos := Vector2(lbl_cx - 20.0, lbl_y - 42.0)
-		var cslot := CACtrlSlotLayout.new(i, Vector2(40.0, 38.0))
+		var pos := Vector2(253.0 + float(col) * 75.0, 118.0 + float(row) * 78.0) # IDA 0xE46040/0xE46340 + sub_828BD7 MP_Img 6/7 (73x57)
+		var cslot := CACtrlSlotLayout.new(i, Vector2(73.0, 57.0))
 		cslot.no_fallback_draw = true
 		cslot.compact_frame_mode = true
+		cslot.filled_bg_frame = 6
+		cslot.compact_highlight_frame = 7
 		cslot.position = pos
 		cslot.accept_drop_tags = ["mypage_inv"]
 		cslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
@@ -817,7 +816,7 @@ func _build_chara_slots_ui() -> void:
 		_chara_slot_nodes.append(cslot)
 
 		var lbl := CACtrlLabel.new(4900 + i, str(CosmeticRegistry.CHARA_SLOT_DEFS[i]["label"]))
-		lbl.set_orig_rect(lbl_cx - 36.0, lbl_y, 72.0, 14.0)
+		lbl.set_orig_rect(lbl_cx - 34.0, lbl_y - 6.0, 68.0, 16.0)
 		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_chara_slots_root.add_child(lbl)
 		_chara_slot_lbls.append(lbl)
@@ -839,10 +838,12 @@ func _build_emote_slots_ui() -> void:
 		var row: int = int(i / 4)
 		var lbl_cx: float = 289.0 + float(col) * 75.0
 		var lbl_y: float = 246.0 + float(row) * 87.0
-		var pos := Vector2(lbl_cx - 22.0, lbl_y - 42.0)
-		var eslot := CACtrlSlotLayout.new(i, Vector2(44.0, 38.0))
+		var pos := Vector2(253.0 + float(col) * 75.0, 180.0 + float(row) * 87.0) # IDA 0xE46640 + sub_828D5E MP_Img 4/5 (73x62)
+		var eslot := CACtrlSlotLayout.new(i, Vector2(73.0, 62.0))
 		eslot.no_fallback_draw = true
 		eslot.compact_frame_mode = true
+		eslot.filled_bg_frame = 4
+		eslot.compact_highlight_frame = 5
 		eslot.position = pos
 		eslot.accept_drop_tags = ["mypage_inv"]
 		eslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
@@ -859,7 +860,7 @@ func _build_emote_slots_ui() -> void:
 
 		var lbl_txt: String = "Ô %d (Cặp)" % (i + 1) if i == 7 else "Phím %d" % (i + 1)
 		var lbl := CACtrlLabel.new(4920 + i, lbl_txt)
-		lbl.set_orig_rect(lbl_cx - 35.0, lbl_y, 70.0, 14.0)
+		lbl.set_orig_rect(lbl_cx - 34.0, lbl_y - 8.0, 68.0, 16.0)
 		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_emote_slots_root.add_child(lbl)
 		_emote_slot_lbls.append(lbl)
@@ -882,8 +883,9 @@ func _build_deco_slots_ui() -> void:
 		var extra_x: float = 6.0 if i == 9 else 0.0
 		var lbl_cx: float = 279.0 + float(col) * 62.0 + extra_x
 		var lbl_y: float = 212.0 + float(row) * 115.0
-		var pos := Vector2(lbl_cx - 20.0, lbl_y - 42.0)
-		var dslot := CACtrlSlotLayout.new(i, Vector2(40.0, 38.0))
+		var pos := Vector2(246.0 + float(col) * 62.0, 126.0 + float(row) * 115.0) # IDA 0xE45EC0: 62x76
+		var dslot := CACtrlSlotLayout.new(i, Vector2(62.0, 76.0))
+		dslot.inner_padding = Vector2(7.0, 6.0) # IDA sub_828801 (0x828907..0x828918)
 		dslot.no_fallback_draw = true
 		dslot.compact_frame_mode = true
 		dslot.position = pos
@@ -904,7 +906,7 @@ func _build_deco_slots_ui() -> void:
 		_deco_slot_nodes.append(dslot)
 
 		var lbl := CACtrlLabel.new(4940 + i, str(CosmeticRegistry.DECO_SLOT_DEFS[i]["label"]))
-		lbl.set_orig_rect(lbl_cx - 30.0, lbl_y, 60.0, 14.0)
+		lbl.set_orig_rect(lbl_cx - 30.0, lbl_y - 8.0, 60.0, 16.0)
 		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_deco_slots_root.add_child(lbl)
 		_deco_slot_lbls.append(lbl)
@@ -1073,8 +1075,8 @@ func _rebuild_main_tabs_layout() -> void:
 		b.set_selected(i == active_main_tab)
 		_apply_text_tab_highlight(b, i == active_main_tab, false)
 	if img_lib != null and _main_tab_btns.size() >= 2:
-		var item_tab_spr: String = "MyInfo/MP_Tab_MyItem" if tab_count == 2 else "MyInfo/MP_Tab_MyItem_2"
-		_main_tab_btns[1].bind_sprite(img_lib, [item_tab_spr, "MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos, "", _main_tab_btns[1].fixed_hitbox_size)
+		var item_tab_spr: String = MyPageWnd.SPRITE_TAB_MYITEM_2 if tab_count == 2 else MyPageWnd.SPRITE_TAB_MYITEM
+		_main_tab_btns[1].bind_sprite(img_lib, [item_tab_spr, MyPageWnd.SPRITE_TAB_MYITEM], _main_tab_btns[1].orig_pos, "", _main_tab_btns[1].fixed_hitbox_size)
 		_apply_text_tab_highlight(_main_tab_btns[1], 1 == active_main_tab, false)
 
 
@@ -1159,7 +1161,6 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		_btn_guild_act.bind_sprite(img_lib, ["MyInfo/MP_TabBar-Guildsearch"], Vector2(460.0, 81.0), "", Vector2(102.0, 24.0))
 		_left_chk_1.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_left_chk_2.bind_sprite(img_lib, ["Etc/BtCheckBox"])
-		_left_chk_3.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_profile_chk_show.bind_sprite(img_lib, ["Etc/BtCheckBox"])
 		_chk_ladder_show.bind_sprite(img_lib, ["MyInfo/MP_BtLadderCheckBox", "Etc/BtCheckBox"])
 		_profile_btn_chg_pwd.bind_sprite(img_lib, ["MyInfo/MP_BtChangePW"], Vector2(314.0, 487.0), "", Vector2(96.0, 24.0))
@@ -1216,7 +1217,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		_spr_s_icon_rent = img_lib.load_sprite_candidates(["Shop/S_IconRent"])
 		_spr_scr_num_back = img_lib.load_sprite_candidates(["MyInfo/MP_ScrNumBack"])
 		_spr_s_scr_num = img_lib.load_sprite_candidates(["Shop/S_ScrNum"])
-		_spr_money_count = null
+		_spr_money_count = img_lib.load_sprite_candidates(["Shop/S_MoneyCount"])
 		_spr_money_lucci = null
 		_spr_pet_lock = img_lib.load_sprite_candidates(["MyInfo/MP_Pet_Lock"])
 		_spr_pet_heart = img_lib.load_sprite_candidates(["MyInfo/MP_Pet_Heart"])
@@ -1330,9 +1331,9 @@ func _sync_char_selector_ui() -> void:
 	if _lucci_title_lbl != null:
 		_lucci_title_lbl.visible = show_left and not _has_mypage_bg
 	if _lucci_val_lbl != null:
-		_lucci_val_lbl.visible = show_left
+		_lucci_val_lbl.visible = show_left and (_spr_money_count == null or not _spr_money_count.is_valid())
 	for ll: CACtrlLabel in _left_lbls:
-		ll.visible = show_left and not _has_mypage_bg
+		ll.visible = show_left
 	if _left_id_val != null:
 		_left_id_val.visible = show_left
 	if _left_edit_1 != null:
@@ -1384,7 +1385,12 @@ func _refresh_left_column() -> void:
 		_sync_avatar_facing(_avatar_view)
 	if _lucci_val_lbl != null:
 		_lucci_val_lbl.text = _format_comma_number(lucci_val)
-		_lucci_val_lbl.visible = not char_selector_open
+		_lucci_val_lbl.visible = (not char_selector_open) and (_spr_money_count == null or not _spr_money_count.is_valid())
+	if ctx != null and ctx.user_dynamic_info != null:
+		if _left_chk_1 != null:
+			_left_chk_1.set_checked(ctx.user_dynamic_info.gender == 1)
+		if _left_chk_2 != null:
+			_left_chk_2.set_checked(ctx.user_dynamic_info.gender == 2)
 	if _left_edit_1 != null:
 		_left_edit_1.text = pname
 	if _left_edit_2 != null:
@@ -1533,7 +1539,7 @@ func _refresh_active_pane() -> void:
 	if not is_item and _emote_popup_panel != null:
 		_emote_popup_panel.visible = false
 	for cb: CACtrlButton in _item_cat_btns:
-		cb.visible = (active_main_tab == 1 and (active_sub_tab == MyPageWnd.SUBTAB_PRESENT or active_sub_tab == MyPageWnd.SUBTAB_ITEM))
+		cb.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_ITEM)
 	if _chk_ladder_show != null:
 		_chk_ladder_show.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_SLOT and _is_slot_deco_extended())
 		_chk_ladder_show.set_checked(sim_dialog.my_page_wnd.ladder_show_enabled, false)
@@ -2181,8 +2187,29 @@ func _draw_mypage_overlays() -> void:
 				_draw_spr(_spr_sub_back_slot, Vector2(239.0, 114.0))
 		_draw_spr(_spr_item_back, Vector2(239.0, 361.0))
 
-	# Left EXP bar (sub_955DBD, ca_part2.c:228142-228173: bg (138,415), fill (139,414), digits y=418)
+	# Left column sprite overlays (IDA sub_957A7F: gender icons MP_Img 13/14, lucci Shop/S_MoneyCount, EXP bar sub_955DBD)
 	if not char_selector_open:
+		if _spr_mp_img != null and _spr_mp_img.is_valid():
+			if _spr_mp_img.get_frame_count() > 14:
+				_draw_spr_frame_on(_mypage_bg_draw, _spr_mp_img, 13, Vector2(134.0, 389.0))
+				_draw_spr_frame_on(_mypage_bg_draw, _spr_mp_img, 14, Vector2(184.0, 389.0))
+		if _spr_money_count != null and _spr_money_count.is_valid() and _spr_money_count.get_frame_count() > 21:
+			# Measured pixel-exact against MP_Stage faint LED '8' grid: 13 digits (9x13, step 10) + 4 commas (2x4, step 4), x=48..193, y=305
+			var lucci_num: int = ctx.item_inventory.lucci_balance if (ctx != null and ctx.item_inventory != null) else 0
+			var m_str: String = _format_comma_number(lucci_num)
+			var total_w: float = 0.0
+			for ci: int in range(m_str.length()):
+				total_w += 4.0 if m_str.substr(ci, 1) == "," else 10.0
+			var cur_x: float = 194.0 - total_w
+			var money_y: float = 305.0
+			for ci: int in range(m_str.length()):
+				var ch: String = m_str.substr(ci, 1)
+				if ch == ",":
+					_draw_spr_frame_on(_mypage_bg_draw, _spr_money_count, 21, Vector2(cur_x + 1.0, money_y))
+					cur_x += 4.0
+				elif ch >= "0" and ch <= "9":
+					_draw_spr_frame_on(_mypage_bg_draw, _spr_money_count, 11 + (ch.unicode_at(0) - 48), Vector2(cur_x, money_y))
+					cur_x += 10.0
 		if _spr_exp_bar != null and _spr_exp_bar.is_valid():
 			if _spr_exp_bar.get_frame_count() > 16:
 				var bg_t: Texture2D = _spr_exp_bar.get_frame_texture(16)

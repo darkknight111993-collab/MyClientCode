@@ -1,7 +1,7 @@
 # @orig_class: CSurvivalComponent
 # @status: done
 class_name SurvivalComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var display: GOSurvivalDisplay = null

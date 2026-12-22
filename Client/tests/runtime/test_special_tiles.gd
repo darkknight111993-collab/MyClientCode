@@ -1030,7 +1030,7 @@ func _test_audited_tile_behaviors(failures: Array[String]) -> void:
 	mc._prepare_special_floor_movement(0)
 	_check(ctx.drain_sounds().has(389), "Entering passable tile_sub_type == 1 emits bush sound 389", failures)
 
-	# 5. Box drop_trigger_flag == 0 suppresses random drop (sub_5BF5BD)
+	# 5. Box drop_trigger_flag == 0 (raw[13] == 0 on 282/284 TILE_BOX entries) still rolls random item drops
 	mc.weighted_drops = [{"code": 1, "name": "Item/Bomb", "weight": 32767}]
 	mc.weighted_drops_total = 32767
 	p1.set_pos(TileGrid.grid_to_pixel_anchor(3, 3).x, TileGrid.grid_to_pixel_anchor(3, 3).y)
@@ -1039,7 +1039,7 @@ func _test_audited_tile_behaviors(failures: Array[String]) -> void:
 	placed_bomb.fuse_timer = 1
 	mc._step_bombs()
 	_check(mc.tile_grid.get_tile_type(4, 3) != MapEnums.ETileType.TILE_BOX, "Bomb blast broke NoDropBox at (4,3)", failures)
-	_check(mc.field_items.is_empty(), "NoDropBox with drop_trigger_flag == 0 did not drop random item", failures)
+	_check(not mc.field_items.is_empty(), "Normal fixed box with drop_trigger_flag == 0 still drops random item", failures)
 
 	# 6. Static tile territory transformation to Tile15_Static/Aft%02d (sub_7453F6 / ca_part1.c:681728)
 	var st_obj: GOTileStatic = mc.static_tiles.get(Vector2i(1, 3), null) as GOTileStatic

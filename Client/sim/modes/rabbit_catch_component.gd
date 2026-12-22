@@ -1,7 +1,7 @@
 # @orig_class: CRabbitCatchComponent
 # @status: done
 class_name RabbitCatchComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var target_catches: int = 5

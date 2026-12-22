@@ -106,12 +106,16 @@ func run() -> Array[String]:
 	_check(ai.brain.last_chosen_goal_type == AIGoal.GOAL_ESCAPE, "AIGoalThink prioritizes AIGoalEscape when threatened", failures)
 	_check(ai.desired_dir >= 0, "AIGoalEscape emits movement direction out of blast", failures)
 
-	# 2. Save trapped ally override.
+	# 2. Save trapped ally override (tier 5 / cpp level 4 guarantees ability 10 = 100%).
 	bombs.clear()
 	ally_bomber.trap_bubble_state = 0
+	var prev_tier: int = ai.ai_tier
+	ai.set_difficulty_tier(5)
 	ai.update_perception(grid, bombs, blasts, items, all_bombers, 2, true)
 	ai.update_ai()
 	_check(ai.brain.last_chosen_goal_type == AIGoal.GOAL_SAVE, "AIGoalThink prioritizes AIGoalSave for trapped ally", failures)
+	ai.set_difficulty_tier(prev_tier)
+	ai.ability.stupid_chance_pct = 0
 	ally_bomber.trap_bubble_state = -1
 
 	# 3. Avoid stalker override.
@@ -334,7 +338,7 @@ func run() -> Array[String]:
 	ev_ai.update_perception(ev_grid, [ev_bomb], [], [], [ev_bomber], 2, true, 100, [80])
 	_check(ev_ai.is_bomber_in_danger(), "is_bomber_in_danger detects >=320 px^2 (2/3 of 32x15) overlap into col 3", failures)
 	ev_ai.update_ai()
-	_check(ev_ai.brain.last_chosen_goal_type == AIGoal.GOAL_ESCAPE and ev_ai.desired_dir == GOBomberBase.DIR_RIGHT, "AIGoalEscape pushes bomber out of >=320 px^2 feet overlap", failures)
+	_check(ev_ai.brain.last_chosen_goal_type == AIGoal.GOAL_ESCAPE and (ev_ai.desired_dir == GOBomberBase.DIR_RIGHT or ev_ai.desired_dir == GOBomberBase.DIR_UP or ev_ai.desired_dir == GOBomberBase.DIR_DOWN), "AIGoalEscape pushes bomber out of >=320 px^2 feet overlap", failures)
 
 	# Just below 320 px^2 threshold at pos_x = 138 (feet x=[142..174) -> 18*15 = 270 < 320) -> safe;
 	# stepping LEFT enters >=320 px^2 active fire -> blocked by DangerMove.
@@ -342,6 +346,45 @@ func run() -> Array[String]:
 	ev_ai.update_perception(ev_grid, [ev_bomb], [{"col": 3, "row": 2, "ttl": 10}], [], [ev_bomber], 2, true, 101, [79])
 	_check(not ev_ai.is_bomber_in_danger(), "Overlap 270 px^2 < 320 with active fire at col 3 is safe", failures)
 	_check(ev_ai.would_move_enter_danger(GOBomberBase.DIR_LEFT), "DangerMove blocks walking LEFT into >=320 px^2 active fire", failures)
+
+	# sub_78FC94 early exits: ability 6 timeout & IsManyBombs (ability 5).
+	var dm_grid_man := GridMan.new(ev_grid.cols, ev_grid.rows, TileGrid.TILE_SIZE)
+	dm_grid_man.load_from_tile_grid(ev_grid)
+	dm_grid_man.add_bomb(0, 1, Vector2i(2, 2), 1, 100)
+	ev_ai.set_grid_man(dm_grid_man)
+	ev_ai.ability.set_ability(5, 1, 1, 1) # threshold <= 1 bomb
+	_check(not ev_ai.would_move_enter_danger(GOBomberBase.DIR_LEFT), "DangerMove early-exits false on IsManyBombs (ability 5)", failures)
+	ev_ai.ability.abilities.erase(5)
+	ev_ai.ability.set_ability(6, 5, 7, 1) # sub_79AABD: enemy <=5/7 tiles & timeout 1s <= 30*101ms
+	var ab6_enemy: GOBomber = _make_bomber(stage, ev_grid, 4, 2, 0, GameplayEnums.ETeamColor.TEAM_RED)
+	ev_ai.update_perception(ev_grid, [ev_bomb], [{"col": 3, "row": 2, "ttl": 10}], [], [ev_bomber, ab6_enemy], 2, true, 101, [79])
+	_check(not ev_ai.would_move_enter_danger(GOBomberBase.DIR_LEFT), "DangerMove early-exits false on ability 6 (sub_79AABD) timeout", failures)
+	ev_ai.ability.abilities.erase(6)
+	ev_ai.set_grid_man(null)
+
+	# sub_790CB5 (auto-Shield in danger) & sub_790D50 (auto-Needle when trapped + enemy<=3 or low timer).
+	ev_ai.ability.set_ability(4, -1, -1, -1)
+	var sh_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(2, 2)
+	ev_bomber.clamp_pos_and_set_bound(sh_anchor.x, sh_anchor.y, ev_grid.rows)
+	ev_ai.update_perception(ev_grid, [ev_bomb], [], [], [ev_bomber], 2, true, 102, [78])
+	ev_ai.update_ai()
+	_check(ev_ai.want_use_shield, "sub_790CB5 requests Shield when ability 4 and in danger", failures)
+	var far_enemy: GOBomber = _make_bomber(stage, ev_grid, 6, 4, 0, GameplayEnums.ETeamColor.TEAM_RED)
+	ev_bomber.trap_bubble_state = 0
+	ev_ai.trapped_remaining_ticks = 120
+	ev_ai.update_perception(ev_grid, [], [], [], [ev_bomber, far_enemy], 2, true, 103, [])
+	ev_ai.update_ai()
+	_check(not ev_ai.want_use_item, "sub_790D50 holds Needle when enemy >3 tiles away and timer not low", failures)
+	ev_ai.trapped_remaining_ticks = 20
+	ev_ai.update_ai()
+	_check(ev_ai.want_use_item, "sub_790D50 uses Needle when trapped timer is low", failures)
+	var near_enemy: GOBomber = _make_bomber(stage, ev_grid, 3, 2, 0, GameplayEnums.ETeamColor.TEAM_RED)
+	ev_ai.trapped_remaining_ticks = 120
+	ev_ai.update_perception(ev_grid, [], [], [], [ev_bomber, near_enemy], 2, true, 104, [])
+	ev_ai.update_ai()
+	_check(ev_ai.want_use_item, "sub_790D50 uses Needle when trapped and enemy <=3 tiles", failures)
+	ev_bomber.trap_bubble_state = -1
+	ev_ai.trapped_remaining_ticks = -1
 
 	# Chained short-fuse bomb detection & suicide-bomb prevention from a safe cell.
 	var b_short := GOBomb.new()

@@ -94,14 +94,20 @@ func process() -> int:
 		return status
 	var next_dir: int = AIBattleUtil.direction_between(cur, next_cell)
 	if b != null and next_dir >= 0:
+		var cand_dir: int = next_dir
 		if next_dir == GOBomberBase.DIR_LEFT or next_dir == GOBomberBase.DIR_RIGHT:
 			var dy: int = anchor.y - b.pos_y
 			if absi(dy) > 4:
-				next_dir = GOBomberBase.DIR_DOWN if dy > 0 else GOBomberBase.DIR_UP
+				cand_dir = GOBomberBase.DIR_DOWN if dy > 0 else GOBomberBase.DIR_UP
 		elif next_dir == GOBomberBase.DIR_UP or next_dir == GOBomberBase.DIR_DOWN:
 			var dx: int = anchor.x - b.pos_x
 			if absi(dx) > 4:
-				next_dir = GOBomberBase.DIR_RIGHT if dx > 0 else GOBomberBase.DIR_LEFT
+				cand_dir = GOBomberBase.DIR_RIGHT if dx > 0 else GOBomberBase.DIR_LEFT
+		# Never let tile-centering nudge an escaping bomber toward a threatened cell / bomb.
+		if cand_dir != next_dir:
+			var dvec: Vector2i = GOBomb.BOMB_DIR_DELTAS[cand_dir]
+			if avoid_threat or not owner_player.is_cell_threatened(cur + dvec):
+				next_dir = cand_dir
 	if avoid_threat and next_dir >= 0 and owner_player.would_move_enter_danger(next_dir):
 		status = STATUS_FAILED
 		return status

@@ -1,7 +1,7 @@
 # @orig_class: CSnowBallBonusComponent
 # @status: done
 class_name SnowBallBonusComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var display: GOSnowballBonusDisplay = null

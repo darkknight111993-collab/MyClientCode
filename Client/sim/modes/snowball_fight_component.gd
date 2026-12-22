@@ -1,7 +1,7 @@
 # @orig_class: CSnowBallFightComponent
 # @status: done
 class_name SnowBallFightComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var target_score: int = 10

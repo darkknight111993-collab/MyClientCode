@@ -108,6 +108,17 @@ func equip_by_sn(sn: int) -> bool:
 		var prev_item: UserItem = find_by_sn(prev_sn)
 		if prev_item != null:
 			prev_item.equipped = false
+	# IDA sub_895F05 (0x895F05): unequip mutually exclusive AvatarDeco/CharDeco slots.
+	var new_gs: Vector2i = CosmeticRegistry.resolve_item_group_and_slot(target)
+	if new_gs.x > 0 and new_gs.y >= 0:
+		for other: UserItem in items:
+			if other == null or not other.equipped or other.item_sn == sn:
+				continue
+			var cur_gs: Vector2i = CosmeticRegistry.resolve_item_group_and_slot(other)
+			if CosmeticRegistry.is_equip_mutually_excluded(new_gs.x, new_gs.y, cur_gs.x, cur_gs.y):
+				other.equipped = false
+				if int(equipped_sn_by_slot.get(other.equip_slot, -1)) == other.item_sn:
+					equipped_sn_by_slot.erase(other.equip_slot)
 	target.equipped = true
 	equipped_sn_by_slot[target.equip_slot] = sn
 	return true

@@ -9,6 +9,7 @@ const CATEGORY_AVATAR: int = 1
 const CATEGORY_PET: int = 2
 const CATEGORY_EQUIP: int = 3
 const CATEGORY_DECO: int = 4
+const CATEGORY_CARD: int = 5 # Thẻ / Premium / Privilege -> BAG_MISC (SUBTAB_PRESENT = 9)
 
 var item_sn: int = 0
 var item_id: int = 0

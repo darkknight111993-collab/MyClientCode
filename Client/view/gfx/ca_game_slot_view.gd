@@ -8,7 +8,8 @@ extends Control
 #   Pass 1 (sub_65056A): CGOSlotDecorator[0] (full-set Slot00 override) OR CGOSlotDecorator[1..3] (Slot01..03),
 #                        then CGOSlotDecorator[4] (Slot04) OR default shadow Prepare/PRE_Img frame 10 at (57, 46),
 #                        then CLevelIconEffector (Etc/LevelIcons 3-layer composite) at (72, 60), plus back effect aura.
-#   Pass 2 (sub_650712): Real GOBomberView + GOBomber (13-slot CGOAvatar + HLS team shader + Shadow + Ship + CharDeco), clipped 98x98.
+#   Pass 2 (sub_650712): CAAvatarRenderer backed by GOAvatar (CGOAvatar 13-slot + CharDeco + Ship), clipped 98x98.
+#                        Note: In C++, CGameSlot (sub_65023B) never embeds CGOBomber; only CShopPlayWnd spawns CGOShopBomber.
 #   Pass 3 (sub_6500CE): CGOPet at (-8, 95) unclipped on left/bottom.
 #   Pass 4 (sub_650483): CGOSlotDecorator[5..8] (Slot05..08, skipped if Slot00 active), optional emote,
 #                        then CGradeIconTab (sub_9049A5: LadderDeco flag 1:1 top-left + GradeDeco badge 1:1 at (-3, 6)).
@@ -50,8 +51,6 @@ var _has_slot00: bool = false
 var _back_canvas: Control = null
 var _id_deco_clip: Control = null
 var _tier2_clip: Control = null
-var _sim_bomber: GOBomberBase = null
-var _bomber_view: GOBomberView = null
 var _pet_sprite: Sprite2D = null
 var _pet_res: CAImageResource = null
 var _pet_frame_idx: int = 0
@@ -85,17 +84,11 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 	_id_deco_clip.visible = false
 	add_child(_id_deco_clip)
 
-	# Pass 2 (sub_650712): Clipped 98x98 Tier-2 container hosting real GOBomberView (+ fallback CAAvatarRenderer)
+	# Pass 2 (sub_650712): Clipped 98x98 Tier-2 container hosting CAAvatarRenderer (GOAvatar, no gameplay GOBomber)
 	_tier2_clip = Control.new()
 	_tier2_clip.clip_contents = true
 	_tier2_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tier2_clip)
-
-	_sim_bomber = GOBomber.new()
-	_bomber_view = GOBomberView.new()
-	_bomber_view.scale = Vector2.ONE
-	_bomber_view.visible = false
-	_tier2_clip.add_child(_bomber_view)
 
 	_avatar_renderer = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, SLOT_SIZE)
 	_avatar_renderer.skip_slot_decorators = true
@@ -207,14 +200,6 @@ func set_team_color(p_team_color: int) -> void:
 
 func get_avatar_renderer() -> CAAvatarRenderer:
 	return _avatar_renderer
-
-
-func get_bomber_view() -> GOBomberView:
-	return _bomber_view
-
-
-func get_sim_bomber() -> GOBomberBase:
-	return _sim_bomber
 
 
 func get_sim_game_slot() -> GameSlot:
@@ -445,61 +430,29 @@ func _rebuild_all_tiers() -> void:
 	_id_deco_accum = 0.0
 	_sim_accum_ms = 0.0
 
-	var db: CatalogDB = img_lib.catalog if img_lib != null else null
-	var use_real_bomber: bool = (img_lib != null and db != null and char_id >= 0 and _sim_bomber is GOBomber and _bomber_view != null)
 	var face_key: String = facing_state if not facing_state.is_empty() else "Down"
-	var dir_val: int = _resolve_facing_dir(face_key)
 	if sim_game_slot != null:
 		sim_game_slot.apply_loadout_decorators(char_id, cosmetic_loadout, team_color, player_level, player_grade, display_name, is_ai_npc)
 	var fanfare_on: bool = is_fanfare_active()
 	var emotion_on: bool = is_emotion_active() and not fanfare_on
 
 	# ------------------------------------------------------------------
-	# Pass 2 (sub_650712): Real GOBomberView + GOBomber (clipped to 98x98)
+	# Pass 2 (sub_650712): CAAvatarRenderer (GOAvatar, clipped to 98x98) — matches CGameSlot + CGOAvatar (no CGOBomber)
 	# Pass 3 (sub_6500CE): CGOPet Sprite2D at (-8, 95) unclipped
 	# ------------------------------------------------------------------
 	if _tier2_clip != null:
 		_tier2_clip.visible = (not fanfare_on) and (not emotion_on)
-	if use_real_bomber:
-		if _avatar_renderer != null:
-			_avatar_renderer.visible = false
-		var bomber: GOBomber = _sim_bomber as GOBomber
-		bomber.set_char_id_and_avatar(char_id, team_color)
-		bomber.set_valid(true)
-		bomber.set_pos(BOMBER_SLOT_POS.x, BOMBER_SLOT_POS.y)
-		bomber.sync_last_update_pos()
-		bomber.apply_cosmetic_loadout(cosmetic_loadout)
-		db.bind_game_object(bomber, CharacterCatalog.get_template_name(char_id))
-		bomber.custom_state_name = custom_state_name
-		bomber.anim_tick = 0
+	if _avatar_renderer != null:
+		_avatar_renderer.visible = (img_lib != null) and (not fanfare_on) and (not emotion_on)
+		_avatar_renderer.context_mode = CAAvatarRenderer.EContextMode.MODE_GAME if slot_mode == "game" else CAAvatarRenderer.EContextMode.MODE_MY_INFO
+		_avatar_renderer.facing_state = facing_state
+		_avatar_renderer.custom_state_name = custom_state_name
+		_avatar_renderer.auto_animate = auto_animate
+		_avatar_renderer.skip_slot_decorators = true
+		_avatar_renderer.cosmetic_loadout = cosmetic_loadout.duplicate(true)
+		_avatar_renderer.bind_context(img_lib, sim_avatar, char_id, cosmetic_loadout)
 
-		var ship_spec_v: Variant = cosmetic_loadout.get("ship", null)
-		var ship_tpl: String = ""
-		if ship_spec_v is Dictionary:
-			ship_tpl = str((ship_spec_v as Dictionary).get("resolved_template", (ship_spec_v as Dictionary).get("template", ""))).strip_edges()
-		if not ship_tpl.is_empty() and bomber.ship != null:
-			bomber.is_mounted_ship = true
-			bomber.ship.set_valid(true)
-			bomber.ship.set_pos(BOMBER_SLOT_POS.x, BOMBER_SLOT_POS.y)
-			bomber.ship.sync_last_update_pos()
-			db.bind_game_object(bomber.ship, ship_tpl)
-			bomber.ship.set_state_and_reset(dir_val)
-			bomber.set_state_and_reset(GOBomber.STATE_STOP_RIDE_BASE + dir_val)
-		else:
-			bomber.is_mounted_ship = false
-			if bomber.ship != null:
-				bomber.ship.set_valid(false)
-			if dir_val == GOBomberBase.DIR_DOWN and custom_state_name.is_empty():
-				bomber.set_state_and_reset(GOBomber.STATE_BLINK)
-			else:
-				bomber.set_state_and_reset(GOBomber.STATE_STOP_BASE + dir_val)
-
-		_bomber_view.bind_bomber(bomber, db)
-		_bomber_view.scale = Vector2.ONE
-		_bomber_view.sync_from_sim(0)
-		_bomber_view.z_index = 0
-		_bomber_view.visible = (not fanfare_on) and (not emotion_on)
-
+	if img_lib != null:
 		var pet_spec: Dictionary = cosmetic_loadout.get("pet", {}) as Dictionary
 		if pet_spec.is_empty():
 			var pet_iid: int = int(cosmetic_loadout.get("pet_id", 0))
@@ -509,21 +462,9 @@ func _rebuild_all_tiers() -> void:
 		_sync_pet_sprite_frame()
 		if fanfare_on and _pet_sprite != null:
 			_pet_sprite.visible = false
-	else:
-		if _bomber_view != null:
-			_bomber_view.visible = false
-		if _pet_sprite != null:
-			_pet_sprite.texture = null
-			_pet_sprite.visible = false
-		if _avatar_renderer != null:
-			_avatar_renderer.visible = (img_lib != null) and (not fanfare_on) and (not emotion_on)
-			_avatar_renderer.context_mode = CAAvatarRenderer.EContextMode.MODE_GAME if slot_mode == "game" else CAAvatarRenderer.EContextMode.MODE_MY_INFO
-			_avatar_renderer.facing_state = facing_state
-			_avatar_renderer.custom_state_name = custom_state_name
-			_avatar_renderer.auto_animate = auto_animate
-			_avatar_renderer.skip_slot_decorators = true
-			_avatar_renderer.cosmetic_loadout = cosmetic_loadout.duplicate(true)
-			_avatar_renderer.bind_context(img_lib, sim_avatar, char_id, cosmetic_loadout)
+	elif _pet_sprite != null:
+		_pet_sprite.texture = null
+		_pet_sprite.visible = false
 
 	if img_lib == null:
 		_queue_decorator_redraws()
@@ -569,18 +510,10 @@ func _rebuild_all_tiers() -> void:
 				var lv_idx: int = clampi(comp_frames[ci], 0, lv_fcount - 1)
 				_back_layers.append(_make_deco_layer(comp_tags[ci], lv_res, "level_icon", lv_idx, false))
 
-	var acc_spec_v: Variant = cosmetic_loadout.get("accessory", null)
-	var has_accessory_deco: bool = false
-	if acc_spec_v is Dictionary:
-		var acc_d: Dictionary = acc_spec_v as Dictionary
-		has_accessory_deco = not str(acc_d.get("resolved_template", acc_d.get("template", ""))).is_empty()
-	# GOBomberView draws accessory first and skips effect; render aura in Pass 1 whenever GOBomberView didn't draw it.
-	var bomber_drew_effect: bool = use_real_bomber and not has_accessory_deco
-	if not bomber_drew_effect:
-		var eff_spec: Dictionary = cosmetic_loadout.get("effect", {}) as Dictionary
-		var eff_res: CAImageResource = _load_cosmetic_res(eff_spec, face_key)
-		if eff_res != null and eff_res.is_valid():
-			_back_layers.append(_make_deco_layer("back_deco", eff_res, "center_slot"))
+	var eff_spec: Dictionary = cosmetic_loadout.get("effect", {}) as Dictionary
+	var eff_res: CAImageResource = _load_cosmetic_res(eff_spec, face_key)
+	if eff_res != null and eff_res.is_valid():
+		_back_layers.append(_make_deco_layer("back_deco", eff_res, "center_slot"))
 
 	# ------------------------------------------------------------------
 	# Pass 4 (sub_650483 / sub_9049A5): Front CGOSlotDecorator[5..8] + emote + CGradeIconTab
@@ -592,11 +525,8 @@ func _rebuild_all_tiers() -> void:
 				if res_j != null and res_j.is_valid():
 					_front_layers.append(_make_deco_layer("slot_deco_%d" % s_j, res_j, "slot_native"))
 
-	var em_spec: Dictionary = cosmetic_loadout.get("emote", {}) as Dictionary
-	var em_res: CAImageResource = _load_cosmetic_res(em_spec, face_key)
-	if em_res != null and em_res.is_valid():
-		_front_layers.append(_make_deco_layer("emote", em_res, "center_slot"))
-
+	# IDA sub_650712 (0x650720): Emotes are NEVER static overlays on the character;
+	# they only play transiently via CGOEmotion (emotion_actor) which hides CGOAvatar while active.
 	if emotion_on and sim_game_slot != null and sim_game_slot.emotion_actor != null:
 		var actor_tpl: String = sim_game_slot.emotion_actor.template_name
 		if not actor_tpl.is_empty():
@@ -690,12 +620,8 @@ func _process(delta: float) -> void:
 	var actors_had_state: bool = is_fanfare_active() or is_emotion_active()
 	_sim_accum_ms += delta * 1000.0
 	var tick_guard: int = 0
-	var step_30ms: bool = false
 	while _sim_accum_ms >= 30.0 and tick_guard < 8:
 		_sim_accum_ms -= 30.0
-		step_30ms = true
-		if _bomber_view != null and _bomber_view.visible and _sim_bomber is GOBomber:
-			(_sim_bomber as GOBomber).step_anim()
 		if sim_game_slot != null:
 			sim_game_slot.step_actors_tick()
 		tick_guard += 1
@@ -705,10 +631,6 @@ func _process(delta: float) -> void:
 	if actors_had_state and not (is_fanfare_active() or is_emotion_active()):
 		_rebuild_all_tiers()
 		return
-
-	if step_30ms and _bomber_view != null and _bomber_view.visible and _sim_bomber is GOBomber:
-		_bomber_view.sync_from_sim(int(_sim_accum_ms))
-		_bomber_view.z_index = 0
 
 	if _pet_res != null and _pet_res.is_valid() and _pet_sprite != null:
 		var pf_count: int = _pet_res.get_frame_count()

@@ -1,7 +1,7 @@
 # @orig_class: CCloverComponent
 # @status: done
 class_name CloverComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var target_clovers: int = 15

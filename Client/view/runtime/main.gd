@@ -177,8 +177,6 @@ func _on_stage_changed(new_stage: Stage) -> void:
 		stage_flow_ui.refresh_for_stage(new_stage)
 	if new_stage != null and ctx != null:
 		_sync_bgm_for_stage(new_stage)
-		if new_stage.stage_id == StageEnums.EStageId.STAGE_PREPARE:
-			ctx.emit_flag_fanfare()
 
 
 func _sync_bgm_for_stage(stage: Stage) -> void:

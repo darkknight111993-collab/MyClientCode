@@ -1,7 +1,7 @@
 # @orig_class: CIamBossComponent
 # @status: done
 class_name IamBossComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var boss_slot: int = -1

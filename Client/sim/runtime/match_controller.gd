@@ -225,6 +225,10 @@ const ZOMBIE_ROLLER_PLAYER_SCALE: Array[int] = [13, 25, 38, 50, 63, 75, 88, 100]
 
 var map_name: String = ""
 var map_bgm_path: String = ""
+var match_map_theme_id: int = -1
+var match_map_sub_type: int = 0
+var match_is_bonus: bool = false
+var match_ai_sub_mode: int = 0
 var item_drop_rate: int = 100
 var weighted_drops: Array[Dictionary] = []
 var weighted_drops_total: int = 0
@@ -429,22 +433,54 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	ctx.grid_man.tile_size_px = TileGrid.TILE_SIZE
 	ctx.grid_man.load_from_tile_grid(tile_grid)
 	_init_special_tiles_from_grid(map_data)
+	match_map_theme_id = int(map_data.get("theme_id", map_data.get("map_theme_id", -1)))
+	match_map_sub_type = int(map_data.get("sub_type", map_data.get("map_sub_type", 0)))
+	match_is_bonus = (ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_BONUS) or bool(map_data.get("is_bonus", false))
+	match_ai_sub_mode = int(map_data.get("ai_sub_mode", 0))
+	if match_map_theme_id < 0:
+		if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			match_map_theme_id = 113
+		elif ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			match_map_theme_id = 114
+		elif ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_OLYMPIC:
+			match_map_theme_id = 132
 	game_stage.init_stage_for_match(
 		ctx.selected_game_mode,
 		map_name,
 		tile_grid.cols,
 		tile_grid.rows,
 		tile_grid.spawns,
-		-1,
-		false,
+		match_map_theme_id,
+		match_is_bonus,
 		2 if ctx.is_two_player_mode() else 1,
 		180000
 	)
 	game_strategy = game_stage.game_strategy
-	var stage_ai_comp: AIBattleComponent = game_stage.get_ai_battle_component()
-	if stage_ai_comp != null:
-		ai_battle_component = stage_ai_comp
-	elif ai_battle_component == null:
+	# Reuse the component created by GameStage.init_stage_for_match so both point to the same instance.
+	for comp: GameComponent in game_stage.active_components:
+		if comp is AIBattleComponent:
+			ai_battle_component = comp as AIBattleComponent
+		elif comp is MonSeason2Component:
+			mon_s2_component = comp as MonSeason2Component
+		elif comp is ZombieComponent:
+			zombie_component = comp as ZombieComponent
+		elif comp is IamBossComponent:
+			iam_boss_component = comp as IamBossComponent
+		elif comp is SnowBallFightComponent:
+			snowball_component = comp as SnowBallFightComponent
+		elif comp is CaptainComponent:
+			captain_component = comp as CaptainComponent
+		elif comp is GoldFlagComponent:
+			gold_flag_component = comp as GoldFlagComponent
+		elif comp is SurvivalComponent:
+			survival_component = comp as SurvivalComponent
+		elif comp is HedgehogComponent:
+			hedgehog_component = comp as HedgehogComponent
+		elif comp is ConfusedFightComponent:
+			confused_fight_component = comp as ConfusedFightComponent
+		elif comp is TimebombComponent:
+			timebomb_component = comp as TimebombComponent
+	if ai_battle_component == null:
 		ai_battle_component = AIBattleComponent.new()
 	ai_battle_component.init_battle(clampi(ctx.ai_battle_tier, 1, 5), clampi(ctx.ai_battle_season, 1, 3) if ctx != null else 2)
 	ai_battle_component.bind_grid_man(ctx.grid_man)
@@ -492,6 +528,11 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 
 	for code_v in candidate_codes:
 		var code: int = int(code_v)
+		# sub_8C11D1(map_theme_id, code, 0) (ca.exe.c:1000435)
+		if match_map_theme_id == 1 and (code == 7 or code == 8 or code == 11 or code == 34 or code == 36 or code == 38):
+			continue
+		if match_map_theme_id == 130 and (code == 7 or code == 8 or code == 11 or (code >= 34 and code <= 46) or code == 112):
+			continue
 		var base_w: int = int(base_weights.get(code, 0))
 		var eff_w: int = int((base_w * item_drop_rate) / 100)
 		var raw_nm: String = ""
@@ -501,10 +542,9 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 			raw_nm = str(ov.get("name", ""))
 		if eff_w <= 0:
 			continue
-		if weighted_drops_total >= RANDOM_ITEM_TABLE_SIZE:
+		# sub_8C287F (ca.exe.c:1001478): if a3 + total >= 0x8000, return 0 and break without partial fill.
+		if weighted_drops_total + eff_w >= RANDOM_ITEM_TABLE_SIZE:
 			break
-		if weighted_drops_total + eff_w > RANDOM_ITEM_TABLE_SIZE:
-			eff_w = RANDOM_ITEM_TABLE_SIZE - weighted_drops_total
 		var tpl_name: String = _resolve_item_template_name(code, raw_nm)
 		weighted_drops.append({
 			"code": code,
@@ -611,7 +651,14 @@ func _spawn_bombers(bot_count: int) -> void:
 			if spawn_list.size() >= requested_players:
 				break
 	var total_players: int = mini(requested_players, spawn_list.size())
-	var spawned_bombers: Array[GOBomber] = game_stage.spawn_match_bombers(total_players)
+	var is_ai_mode: bool = (ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE)
+	var spawned_bombers: Array[GOBomber] = game_stage.spawn_match_bombers(
+		total_players,
+		match_map_theme_id,
+		match_map_sub_type,
+		is_ai_mode,
+		match_ai_sub_mode
+	)
 	bombers = spawned_bombers
 	var ai_battle_enemy_idx: int = 0
 	for slot in range(spawned_bombers.size()):
@@ -692,7 +739,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		b.set_valid(true)
 		b.sync_last_update_pos()
 		b.move_dir = GOBomberBase.DIR_DOWN
-		var intro_ticks: int = 75 if AIBattleUtil.is_special_entrance_event_npc(b.char_id) else 48
+		var intro_ticks: int = 75 if AIBattleUtil.is_special_entrance_event_npc(b.char_id) else 78
 		b.play_action_state(GOBomber.STATE_START, intro_ticks) # 24 = Match Start / Event NPC 75-tick intro
 		b.set_map_grid(tile_grid)
 		b.set_bomb_blocked_callback(Callable(self, "_is_bomb_blocking_for_bomber").bind(slot))
@@ -704,8 +751,9 @@ func _spawn_bombers(bot_count: int) -> void:
 		)
 		var base_lv: int = maxi(ctx.user_dynamic_info.level, 1) if (ctx != null and ctx.user_dynamic_info != null) else 1
 		var is_practice_bot: bool = is_ai_slot and ctx != null and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_PRACTICE
+		var is_ai_battle_bot: bool = is_ai_slot and ctx != null and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE
 		var slot_lv: int = base_lv if (slot == 0 or is_local_p2) else (
-			AIBattleUtil.get_ai_level_badge_value(slot_ai_lv) if (is_ai_battle_enemy or is_practice_bot) else maxi(1, base_lv + slot * 3)
+			AIBattleUtil.get_ai_level_badge_value(slot_ai_lv) if (is_ai_battle_bot or is_practice_bot) else maxi(1, base_lv + slot * 3)
 		)
 		bomber_stats.append({
 			"is_ai": is_ai_slot,
@@ -1200,6 +1248,7 @@ func step_tick() -> void:
 			continue
 
 		_prepare_special_floor_movement(i)
+		_step_kart_fuel(i)
 		b.step_anim()
 		if b.is_mounted_ship and b.ship != null and b.ship.is_valid:
 			if b.ship_ride_counter > 0:
@@ -1451,6 +1500,7 @@ func _step_ai_bombers() -> void:
 			and active_b < int(st["max_bombs"])
 			and b.is_normal_alive()
 		)
+		ai_p.trapped_remaining_ticks = int(st["trap_timer"]) if b.is_trapped else -1
 		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop, sim_tick_index, bomb_fuses, gtick)
 		ai_p.update_ai()
 
@@ -1518,12 +1568,17 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 		return
 
 	# 2. Locked transient action state (Start, Release, Drill, Throw, Slide/SlideRide, Faint, MountHop, Hurrah).
-	if b.action_state_ticks > 0:
-		if b.state == GOBomber.STATE_START and b.move_input_dir >= 0:
+	if b.state == GOBomber.STATE_START:
+		if b.move_input_dir >= 0:
 			# Allow player movement to smoothly cancel the Start intro early.
 			b.action_state_ticks = 0
-		else:
+		elif not b._template_states.is_empty():
+			# Authentic C++ case 24 (ca_part1.c:345950): ends on ANIM_FINISHED inside GOBomber.step_anim().
 			return
+		elif b.action_state_ticks > 0:
+			return
+	elif b.action_state_ticks > 0:
+		return
 
 	# 2b. Ghost Cloak (states 44..47 Ghost Walk, 48..51 Ghost Stop) — allies see authentic C00-Ghost sprite.
 	if b.ghost_flag:
@@ -1561,9 +1616,18 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 			b.set_state_and_reset(wstate)
 	else:
 		b.idle_ticks += 1
-		var sstate: int = GOBomber.STATE_BLINK if (facing == GOBomberBase.DIR_DOWN and b.idle_ticks >= 90) else (GOBomber.STATE_STOP_BASE + facing)
-		if b.state != sstate:
-			b.set_state_and_reset(sstate)
+		if not b._template_states.is_empty():
+			# Authentic C++ case 12..15 (ca_part1.c:345898): StopDown -> Blink on ANIM_FINISHED in GOBomber.step_anim().
+			if facing == GOBomberBase.DIR_DOWN and b.state == GOBomber.STATE_BLINK:
+				return
+			var sstate_tpl: int = GOBomber.STATE_STOP_BASE + facing
+			if b.state != sstate_tpl:
+				b.set_state_and_reset(sstate_tpl)
+		else:
+			# Fallback for headless unit tests without loaded ObjectTable states.
+			var sstate: int = GOBomber.STATE_BLINK if (facing == GOBomberBase.DIR_DOWN and b.idle_ticks >= 90) else (GOBomber.STATE_STOP_BASE + facing)
+			if b.state != sstate:
+				b.set_state_and_reset(sstate)
 
 
 func _flush_bomber_sounds(b: GOBomber) -> void:
@@ -1741,11 +1805,13 @@ func _try_fire_ship_slide_bomb(
 	extra_flags: int,
 	bomb_type: int,
 	power_override: int,
-	fuse_override: int
+	fuse_override: int,
+	is_shark_single: bool = false
 ) -> bool:
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
-	if int(st.get("ship_fire_cd", 0)) > 0:
+	# C++ sub_5B19B3 (0x5b19d5): 26-tick cooldown applies only to Shark, NOT Tank (sub_5B1D7B).
+	if is_shark_single and int(st.get("ship_fire_cd", 0)) > 0:
 		return false
 	if int(b.buff_timers.get("no_bomb_curse", 0)) > 0:
 		return false
@@ -1764,9 +1830,11 @@ func _try_fire_ship_slide_bomb(
 		var slide_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, slide_fuse)
 		slide_bomb.start_kick_slide(facing, dest.x, dest.y, 1)
 		b.ship.set_state_and_reset(8 + facing)
-		st["ship_fire_cd"] = 26
-		ctx.emit_sound(152) # sub_5B0053 L357923
-		ctx.emit_sound(155) # Wave/Itm_SharkFire (sub_5B19B3 L359268)
+		if is_shark_single:
+			st["ship_fire_cd"] = 26
+		ctx.emit_sound(152) # Wave/Itm_TankFire (sub_5B0053 0x5b0290)
+		if is_shark_single:
+			ctx.emit_sound(155) # Wave/Itm_SharkFire (sub_5B19B3 0x5b1d6d)
 		return true
 
 	# Blocked right in front: if ahead cell has directional pin (sub_7299A8, ca_part1.c:357873), detonate immediately.
@@ -1778,9 +1846,11 @@ func _try_fire_ship_slide_bomb(
 		var pin_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, slide_fuse)
 		pin_bomb.detonation_pending = true
 		b.ship.set_state_and_reset(8 + facing)
-		st["ship_fire_cd"] = 26
+		if is_shark_single:
+			st["ship_fire_cd"] = 26
 		ctx.emit_sound(152)
-		ctx.emit_sound(155)
+		if is_shark_single:
+			ctx.emit_sound(155)
 		return true
 
 	# Blocked right in front without pin (ca_part1.c:357902..357924): place stationary bomb under the vehicle.
@@ -1790,9 +1860,11 @@ func _try_fire_ship_slide_bomb(
 	):
 		_spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, fuse_override)
 		b.ship.set_state_and_reset(8 + facing)
-		st["ship_fire_cd"] = 26
+		if is_shark_single:
+			st["ship_fire_cd"] = 26
 		ctx.emit_sound(152)
-		ctx.emit_sound(155)
+		if is_shark_single:
+			ctx.emit_sound(155)
 		return true
 	return false
 
@@ -1828,8 +1900,8 @@ func try_place_bomb(
 				return false
 			var eaten: int = int(st.get("shark_eaten_bombs", 0))
 			if eaten <= 0:
-				# C sub_5B19B3 (ca_part1.c:359253..359272): Shark with 0 eaten bombs fires a single sliding bomb like Tank.
-				return _try_fire_ship_slide_bomb(slot, cell, facing, extra_flags, bomb_type, power_override, fuse_override)
+				# C sub_5B19B3 (0x5b1d4d..0x5b1d6d): Shark with 0 eaten bombs fires a single sliding bomb (152 + 155, cd=26).
+				return _try_fire_ship_slide_bomb(slot, cell, facing, extra_flags, bomb_type, power_override, fuse_override, true)
 			if not tile_grid.is_in_bounds(cell.x, cell.y):
 				return false
 			var shark_pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
@@ -2217,10 +2289,8 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 						(reactive_st0 as GOTileStaticReactive).set_state_and_reset(3)
 					continue
 				if tile_grid.is_box_blocked(nc0, nr0):
-					var fb0: GOTileBoxFixed = fixed_boxes.get(Vector2i(nc0, nr0), null) as GOTileBoxFixed
-					var drop_ok0: bool = fb0 == null or fb0.drop_trigger_flag != 0
 					if _hit_box_at_cell(nc0, nr0):
-						_maybe_spawn_item_at(nc0, nr0, drop_ok0)
+						_maybe_spawn_item_at(nc0, nr0)
 					continue
 				var dist: int = maxi(absi(dc), absi(dr))
 				if dist == reach and absi(dc) == absi(dr):
@@ -2255,10 +2325,8 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 			if next_pt != null and not next_pt.can_blast_enter_dir(d):
 				break
 			if tile_grid.is_box_blocked(nc, nr):
-				var fb: GOTileBoxFixed = fixed_boxes.get(Vector2i(nc, nr), null) as GOTileBoxFixed
-				var drop_ok: bool = fb == null or fb.drop_trigger_flag != 0
 				if _hit_box_at_cell(nc, nr):
-					_maybe_spawn_item_at(nc, nr, drop_ok)
+					_maybe_spawn_item_at(nc, nr)
 				break
 			var arm_state: int = 15 * (d + 1) + clampi(reach - 1 - step0, 0, 14)
 			var arm_start_frame: int = -step0
@@ -2336,10 +2404,8 @@ func _trigger_hole_chain_explosion(
 			if hole_next_pt != null and not hole_next_pt.can_blast_enter_dir(ld):
 				continue
 			if tile_grid.is_box_blocked(lnc, lnr):
-				var lfb: GOTileBoxFixed = fixed_boxes.get(Vector2i(lnc, lnr), null) as GOTileBoxFixed
-				var ldrop_ok: bool = lfb == null or lfb.drop_trigger_flag != 0
 				if _hit_box_at_cell(lnc, lnr):
-					_maybe_spawn_item_at(lnc, lnr, ldrop_ok)
+					_maybe_spawn_item_at(lnc, lnr)
 			else:
 				_spawn_blast_cell(lnc, lnr, ld, true, false, chain_queue, is_snow, bomb_deco_id, 15 * (ld + 1), 0, owner_slot, owner_team, reach, time64)
 
@@ -2677,6 +2743,12 @@ func _check_flames_against_bombers(extra_cells: Dictionary = {}) -> void:
 					continue
 			# Mounted rideable ship absorbs 1 blast and dismounts bomber safely.
 			if b.is_mounted_ship:
+				# sub_5AF1D0 (0x5af23f..0x5af272) -> sub_702944: 50% chance to drop Item/Shark (items[49]) on Shark hit.
+				if b.ship != null and b.ship.ship_id == AssetEnums.EShipId.SHIP_SHARK and _next_rand(100) < 50:
+					var scell: Vector2i = b.get_grid_cell()
+					if tile_grid.is_in_bounds(scell.x, scell.y):
+						var s_item: GOItem = _create_field_item_obj(scell.x, scell.y, AssetEnums.EItemCode.ITEM_SHARK, "Item/Shark")
+						field_items.append({"col": scell.x, "row": scell.y, "item_code": AssetEnums.EItemCode.ITEM_SHARK, "name": s_item.template_name, "obj": s_item})
 				dismount_ship(i)
 				continue
 			if iam_boss_component.enabled and i == iam_boss_component.boss_slot:
@@ -3115,8 +3187,12 @@ func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false, target_col: i
 	b.ship.sync_last_update_pos()
 	b.ship.set_draw_z_bias(-5)
 	b.is_mounted_ship = true
+	b.set_rail_tile_callback(Callable(tile_grid, "is_rail_or_race_ground_tile"))
 	b.ship_turbo_override = false
 	b.ship_fuel = GOBomber.DEFAULT_SHIP_FUEL
+	b.fuel_warn_low_sent = false
+	b.fuel_warn_empty_sent = false
+	b.fuel_drain_toggle = false
 	# sub_89CAC8 L68443-68455: apply CShipAttr values[3..7] abilities via sub_89B0D4(val, 1, bomber)
 	b.apply_ship_abilities(ship_abilities, true)
 	bomber_stats[slot]["ship_id"] = ship_id
@@ -3768,8 +3844,10 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			mount_ship(slot, target_sid, true)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			var is_spanner: bool = (cur_sid == AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN or cur_sid == AssetEnums.EShipId.SHIP_MON_S2_TANK)
-			ctx.emit_sound(170 if is_spanner else 168) # Wave/Itm_UseSpanner / Wave/Itm_UseCan (ca_part1.c:341037, 341047)
+			var is_local_upg: bool = (slot == 0) or (is_two_player_match() and slot == 1)
+			if is_local_upg:
+				var is_spanner: bool = (cur_sid == AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN or cur_sid == AssetEnums.EShipId.SHIP_MON_S2_TANK)
+				ctx.emit_sound(170 if is_spanner else 168) # Wave/Itm_UseSpanner / Wave/Itm_UseCan (sub_59ADD8 0x59ae41..0x59ae93)
 			return true
 
 		ActiveItemMan.GRP_SHIP_MOTOR:
@@ -4298,7 +4376,8 @@ func _init_special_mode() -> void:
 					cap_obj.crown_effect_visible = cap_obj.is_captain
 		GameplayEnums.EGameMode.MODE_TIME_BOMB:
 			_timebomb_active = true
-			timebomb_component = TimebombComponent.new()
+			if timebomb_component == null:
+				timebomb_component = TimebombComponent.new()
 			timebomb_component.local_slot = 0
 			for slot_idx in range(bombers.size()):
 				timebomb_component.register_bomber(slot_idx, bombers[slot_idx])
@@ -5419,6 +5498,45 @@ func _step_bomber_lap_tile(slot: int, b: GOBomber, st: Dictionary, lap: GOTileLa
 	for next_lap: GOTileLap in lap_tiles:
 		if next_lap != null and next_lap.lap_mode == next_cp:
 			next_lap.trigger_slot(slot_idx)
+
+
+# @c_ref: sub_59ED72 (0x0059ED72) + sub_5A6244 (0x5a6574) — Kart refuel (tile_attr_32 == 100), drain, and SFX 50 / 127.
+func _step_kart_fuel(slot: int) -> void:
+	if slot < 0 or slot >= bombers.size():
+		return
+	var b: GOBomber = bombers[slot]
+	if not b.is_mounted_ship or not b.has_ship_ability(4):
+		return
+	var fcell: Vector2i = b.get_grid_cell()
+	var on_rail: bool = tile_grid.is_rail_or_race_ground_tile(fcell.x, fcell.y)
+	var is_local_rider: bool = (slot == 0) or (is_two_player_match() and slot == 1)
+	var obj_info: Dictionary = tile_grid.get_object_info(fcell.x, fcell.y)
+	var is_refuel_tile: bool = int(obj_info.get("tile_attr_32", 0)) == 100
+	if is_refuel_tile:
+		b.ship_fuel += 7
+		if b.ship_fuel >= GOBomber.LOW_FUEL_THRESHOLD:
+			if b.fuel_warn_low_sent:
+				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/Nitro", 18)
+			b.fuel_warn_low_sent = false
+			b.fuel_warn_empty_sent = false
+		if b.ship_fuel <= 680:
+			if is_local_rider:
+				ctx.emit_sound(127) # Wave/Ntc_KartRefuel
+		else:
+			b.ship_fuel = GOBomber.DEFAULT_SHIP_FUEL
+	elif not on_rail and b.move_input_dir >= 0:
+		if not b.fuel_drain_toggle:
+			b.ship_fuel -= 1
+		b.fuel_drain_toggle = not b.fuel_drain_toggle
+		if b.ship_fuel < GOBomber.LOW_FUEL_THRESHOLD and not b.fuel_warn_low_sent:
+			b.fuel_warn_low_sent = true
+			if is_local_rider:
+				ctx.emit_sound(50) # Wave/Ntc_KartFuelWarning
+		if b.ship_fuel < 0:
+			b.ship_fuel = 0
+			if is_local_rider and not b.fuel_warn_empty_sent:
+				b.fuel_warn_empty_sent = true
+				ctx.emit_sound(50) # Wave/Ntc_KartFuelWarning
 
 
 func _prepare_special_floor_movement(slot: int) -> void:

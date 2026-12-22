@@ -85,7 +85,7 @@ var ai_ally_count: int = 1 # 0..3 ally bots on Red team in AI Battle
 var ai_enemy_count: int = 2 # 1..4 enemy bots on Blue team in AI Battle
 var ai_enemy_slot_enabled: Array[bool] = [true, true, false, false] # per-slot AI opponent flags for Prepare slots 4..7
 var ai_enemy_slot_char_ids: Array[int] = [20, 21, 22, 23] # per-slot AI opponent NPC char_id (slots 4..7)
-var ai_slot_levels: Array[int] = [2, 2, 2, 2, 2, 2, 2, 2]
+var ai_slot_levels: Array[int] = [2, 5, 5, 5, 2, 2, 2, 2] # slots 1..3 ally bots default to max tier 5; 4..7 enemies default to 2
 var practice_dummy_enabled: bool = true
 var practice_bot_levels: Array[int] = [1, 1, 1, 1, 1, 1, 1, 1]
 var player_name: String = "Player1"
@@ -177,7 +177,7 @@ func _register_default_bomb_decos() -> void:
 func _register_default_character_names() -> void:
 	for cid: int in CharacterCatalog.get_all_char_ids():
 		if cid >= 0 and cid <= 18:
-			character_name_man.set_character_name(cid, CharacterCatalog.get_char_name(cid))
+			character_name_man.set_character_name(cid, CharacterCatalog.get_char_name_vn(cid))
 
 
 func _register_default_shop_catalog() -> void:
@@ -355,7 +355,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		var currency_type: int = ShopItem.CURRENCY_CASH if cur_str == "cash" else ShopItem.CURRENCY_LUCCI
 		var price_val: int = maxi(int(entry.get("price", 200)), 0)
 		var charges_val: int = maxi(int(entry.get("charges", 1)), 1)
-		var mapped: Array[int] = _map_master_slot_type(slot_type_str, item_code_str)
+		var mapped: Array[int] = _map_master_slot_type(slot_type_str, item_code_str, entry)
 		var cat: int = mapped[0]
 		var eq_slot: int = mapped[1]
 
@@ -556,18 +556,61 @@ static func _parse_bomb_deco_id(item_code_str: String) -> int:
 	return 0
 
 
-static func _map_master_slot_type(slot_type_str: String, item_code_str: String) -> Array[int]:
+static func _map_master_slot_type(slot_type_str: String, item_code_str: String, master_entry: Dictionary = {}) -> Array[int]:
+	# Prefer canonical IDA GroupID + GroupSlot from item_master_table.json (0xE46040 / 0xE46340 / sub_8C0D40)
+	if not master_entry.is_empty():
+		var gid_v: Variant = master_entry.get("GroupID", null)
+		var gslot_v: Variant = master_entry.get("GroupSlot", null)
+		if gid_v != null and gslot_v != null:
+			var gid: int = int(gid_v)
+			var gslot: int = int(gslot_v)
+			if gid == 5:
+				match gslot:
+					1: return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_EXPRESSION]
+					2, 10, 12: return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_CLOTH]
+					3: return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_BAG]
+					4, 11: return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_WIG]
+					5: return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_FACE]
+					6: return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_HEAD]
+			elif gid == 10:
+				match gslot:
+					0, 1: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_HEAD]
+					3: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_BAG]
+					4: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ACCESSORY]
+					6: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EFFECT]
+					8: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_MOTION_BLUR]
+					9: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_BOMB]
+					10: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_POWERUP_1]
+					11: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_POWERUP_2]
+			elif gid == 9:
+				match gslot:
+					15: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ID_DECO]
+					16: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_BOMB]
+		elif gid_v != null:
+			var gid_only: int = int(gid_v)
+			if gid_only == 3:
+				return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
+			elif gid_only == 7:
+				return [UserItem.CATEGORY_CARD, UserItem.SLOT_NONE]
+			elif gid_only == 8:
+				return [UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE]
+	if item_code_str.contains("ItemPet") or item_code_str.begins_with("Pet/"):
+		return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
 	match slot_type_str:
 		"bomb_skin":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_BOMB]
-		"hair", "hat", "hair_hat":
+		"face":
+			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_EXPRESSION]
+		"hair", "hair_hat":
+			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_WIG]
+		"hat":
 			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_HEAD]
-		"face", "glasses":
-			if item_code_str.contains("_10_"):
-				return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_HEAD]
+		"glasses":
 			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_FACE]
-		"upper", "body_acc", "set_21", "full_set":
+		"upper", "set_21", "full_set":
 			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_CLOTH]
+		"body_acc":
+			return [UserItem.CATEGORY_AVATAR, CosmeticRegistry.SLOT_BAG]
 		"wings":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ACCESSORY]
 		"char_deco":
@@ -584,6 +627,8 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String) 
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_MOTION_BLUR]
 		"pet":
 			return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
+		"privilege", "misc", "gacha_box", "event_box", "couple_ring":
+			return [UserItem.CATEGORY_CARD, UserItem.SLOT_NONE]
 		_:
 			return [UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE]
 
@@ -771,27 +816,39 @@ func resolve_item_display_name(ui: UserItem) -> String:
 	return resolve_item_name_by_id(ui.item_id, ui.item_name, ui.category, ui.equip_slot)
 
 
+func _prefer_manifest_icon(raw_path: String) -> String:
+	if raw_path.is_empty() or "/Icon/" in raw_path or raw_path.begins_with("Icon/"):
+		return raw_path
+	if manifest_indexer == null or not manifest_indexer.loaded:
+		ensure_manifest_and_events_loaded()
+	if manifest_indexer != null and manifest_indexer.loaded:
+		var icon_hit: String = manifest_indexer.find_icon_for_stem(raw_path)
+		if not icon_hit.is_empty():
+			return icon_hit
+	return raw_path
+
+
 func resolve_item_icon_path_by_id(item_id: int, category: int = -1, equip_slot: int = UserItem.SLOT_NONE, hint_name: String = "") -> String:
 	var master: Dictionary = get_master_item_entry(item_id, category, equip_slot, hint_name)
 	if not master.is_empty():
 		var ip: String = str(master.get("icon_png_path", "")).strip_edges()
 		if not ip.is_empty():
-			return ip
+			return _prefer_manifest_icon(ip)
 		var ic: String = str(master.get("icon", "")).strip_edges()
 		if not ic.is_empty():
-			return ic
+			return _prefer_manifest_icon(ic)
 		var sp: String = str(master.get("sprite", "")).strip_edges()
 		if not sp.is_empty():
-			return sp
+			return _prefer_manifest_icon(sp)
 	var si: ShopItem = get_shop_item_for_inventory_id(item_id)
 	if si != null:
 		if not si.icon_png_path.is_empty():
-			return si.icon_png_path
+			return _prefer_manifest_icon(si.icon_png_path)
 		if not si.sprite_path.is_empty():
-			return si.sprite_path
+			return _prefer_manifest_icon(si.sprite_path)
 	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
 	if not spec.is_empty():
-		return CosmeticRegistry.resolve_template_for_char(spec, selected_character_id)
+		return _prefer_manifest_icon(CosmeticRegistry.resolve_template_for_char(spec, selected_character_id))
 	return ""
 
 

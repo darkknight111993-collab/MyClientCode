@@ -39,7 +39,7 @@ const MODE_PVE_FOLDERS: Array[String] = [
 
 const COSMETIC_FX_FOLDERS: Array[String] = [
 	"Character", "StaticChar", "MotionBlur", "ExtensionShadow",
-	"Pet", "Ship", "Item", "SItem", "Bomb", "Flame",
+	"Pet", "Ship", "Item", "SItem",
 ]
 
 var loaded: bool = false
@@ -165,7 +165,13 @@ func _classify_entry(arch: String, top: String, rel: String) -> void:
 		return
 
 	# Archive == "fx"
-	if top == "Wave":
+	if top == "Icon":
+		var stem_fx: String = rel.get_file().get_basename().to_lower()
+		if not icon_map_lower.has(stem_fx):
+			icon_map_lower[stem_fx] = qualified
+		cosmetic_entries.append(qualified)
+		_all_indexed_set[full_key] = "fx_icon"
+	elif top == "Wave":
 		audio_wave_entries.append(qualified)
 		_all_indexed_set[full_key] = "audio_wave"
 	elif top == "MP3":
@@ -211,12 +217,18 @@ func get_entries_matching_prefix(archive: String, rel_prefix: String) -> Array[S
 
 
 func find_icon_for_stem(stem_or_code: String) -> String:
-	var clean: String = stem_or_code.replace("\\", "/").get_file().get_basename().to_lower()
+	var norm: String = stem_or_code.replace("\\", "/").strip_edges()
+	var frames_idx: int = norm.find("/frames/")
+	if frames_idx > 0:
+		norm = norm.substr(0, frames_idx)
+	var clean: String = norm.get_file().get_basename().to_lower()
 	if clean.is_empty():
 		return ""
 	if icon_map_lower.has(clean):
 		return str(icon_map_lower[clean])
 	var variants: Array[String] = [
+		clean + "icon",
+		"item" + clean,
 		"i_" + clean,
 		"icon_" + clean,
 		clean.replace("avatardeco_", ""),
@@ -225,6 +237,13 @@ func find_icon_for_stem(stem_or_code: String) -> String:
 		clean.replace("ladderdeco_", ""),
 		clean.replace("iddeco_", ""),
 	]
+	if clean.ends_with("_01") and clean.length() > 3:
+		variants.append(clean.substr(0, clean.length() - 3) + "icon")
+	var emo_pos: int = clean.find("emotion")
+	if emo_pos >= 0:
+		var emo_tail: String = clean.substr(emo_pos + 7).trim_prefix("_")
+		if not emo_tail.is_empty():
+			variants.append("emotion_" + emo_tail + "icon")
 	for v: String in variants:
 		if icon_map_lower.has(v):
 			return str(icon_map_lower[v])

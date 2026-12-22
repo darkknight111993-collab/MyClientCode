@@ -1,7 +1,7 @@
 # @orig_class: CWriggleComponent
 # @status: done
 class_name WriggleComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var target_kills: int = 6

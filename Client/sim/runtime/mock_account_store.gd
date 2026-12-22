@@ -238,31 +238,35 @@ func _resolve_guild_name_from_account(acc: Dictionary) -> String:
 
 
 func _resolve_item_cat_and_slot(ctx: AppContext, item_id: int, slot_wire: int, it_d: Dictionary) -> Array[int]:
+	var cat: int = int(it_d.get("category", -1))
 	var eq_slot: int = UserItem.SLOT_NONE
 	var has_explicit_slot: bool = it_d.has("equip_slot")
 	if has_explicit_slot:
 		eq_slot = int(it_d.get("equip_slot", UserItem.SLOT_NONE))
-	elif slot_wire >= 0 and slot_wire != 255:
-		eq_slot = slot_wire
 
+	# 1. Always resolve canonical category & equip_slot from item_master_table.json by item_id first.
+	if not has_explicit_slot and ctx != null:
+		var master: Dictionary = ctx.get_master_item_entry(item_id, cat, UserItem.SLOT_NONE)
+		if not master.is_empty():
+			var mapped: Array[int] = AppContext._map_master_slot_type(
+				str(master.get("slot_type", "")),
+				str(master.get("item_code", "")),
+				master
+			)
+			if cat < 0:
+				cat = mapped[0]
+			eq_slot = mapped[1]
+			return [cat, eq_slot]
+
+	# 2. Fallback to CosmeticRegistry for items not listed in item_master_table.json (e.g. SlotDeco/Emote/Pet).
 	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
-	var cat: int = int(it_d.get("category", -1))
-
 	if eq_slot < 0 and not has_explicit_slot:
 		if not spec.is_empty():
 			eq_slot = int(spec.get("equip_slot", UserItem.SLOT_NONE))
 			if cat < 0:
 				cat = int(spec.get("category", UserItem.CATEGORY_DECO))
-		elif ctx != null:
-			var master: Dictionary = ctx.get_master_item_entry(item_id, cat, UserItem.SLOT_NONE)
-			if not master.is_empty():
-				var mapped: Array[int] = AppContext._map_master_slot_type(
-					str(master.get("slot_type", "")),
-					str(master.get("item_code", ""))
-				)
-				if cat < 0:
-					cat = mapped[0]
-				eq_slot = mapped[1]
+		elif slot_wire >= 0 and slot_wire != 255:
+			eq_slot = slot_wire
 
 	if cat < 0:
 		cat = _infer_category_from_slot(ctx, item_id, eq_slot)
@@ -389,8 +393,8 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 					if is_locked:
 						created.item_state = ItemInfo.STATE_LOCKED_MARKET
 					if is_equipped:
-						ctx.item_inventory.equip_by_sn(created.item_sn)
-						if cat == UserItem.CATEGORY_PET or eq_slot == CosmeticRegistry.SLOT_PET:
+						var eq_res: Dictionary = ctx.item_inventory.equip_by_sn_for_char(created.item_sn, char_id)
+						if bool(eq_res.get("ok", false)) and (cat == UserItem.CATEGORY_PET or eq_slot == CosmeticRegistry.SLOT_PET):
 							equipped_pet_item_id = raw_id
 
 		# Hydrate pet bag from account_schema.json pets[] when pure C-schema input omits pet items in inventory[]

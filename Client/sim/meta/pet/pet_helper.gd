@@ -11,6 +11,7 @@ var pet_level: int = 1
 var pet_exp: int = 0
 var rescue_cooldown_ticks: int = 0
 var shield_cooldown_ticks: int = 0
+var auto_rescue_enabled: bool = false # real pet auto-rescue is server-triggered / unknown; off by default
 
 
 # @orig_method: 0x009CD2D2 CPetHelper::CPetHelper
@@ -19,6 +20,7 @@ func _init(p_level: int = 1) -> void:
 	pet_exp = 0
 	rescue_cooldown_ticks = 0
 	shield_cooldown_ticks = 0
+	auto_rescue_enabled = false
 
 
 # @orig_method: 0x015C76D2 CPetHelper::StepTimers
@@ -40,7 +42,7 @@ func add_exp(amount: int) -> bool:
 
 
 func can_trigger_rescue() -> bool:
-	return rescue_cooldown_ticks <= 0
+	return auto_rescue_enabled and rescue_cooldown_ticks <= 0
 
 
 func consume_rescue(cooldown: int = 300) -> void:

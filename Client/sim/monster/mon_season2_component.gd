@@ -1,7 +1,7 @@
 # @orig_class: CMonSeason2Component
 # @status: done
 class_name MonSeason2Component
-extends RefCounted
+extends GameComponent
 
 var season: int = 2
 var wave_index: int = 1

@@ -1,7 +1,7 @@
 # @orig_class: CConfusedFightComponent
 # @status: done
 class_name ConfusedFightComponent
-extends RefCounted
+extends GameComponent
 
 var enabled: bool = false
 var points_by_slot: Dictionary = {}
