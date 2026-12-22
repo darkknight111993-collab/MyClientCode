@@ -1,0 +1,113 @@
+{
+  "task": "025_global_bar_u1_u4",
+  "source": "AnalizeVNClient/ca_unpacked.exe.i64",
+  "cases": [
+    {
+      "id": "u1_vn_coords_lobby",
+      "desc": "VN v5=43: all 9 U1 buttons use exact assembly coordinates at stage 11 (lobby)",
+      "stage": "lobby",
+      "flags": { "is_global_version_sub_40176C": false, "is_battle_channel_130_sub_8DAF28": false },
+      "expected_pos": {
+        "coupon_shop": [262, 6],
+        "magic_box": [259, 6],
+        "magic_market": [323, 6],
+        "plant_tree": [255, 4],
+        "iam_boss": [255, 0],
+        "big_event": [255, 3],
+        "quest_marble": [255, 4],
+        "level_bar": [255, 3],
+        "capoint_bar": [255, 3]
+      },
+      "notes": "coupon_shop hidden when magic_market is visible; iam_boss hidden when magic_box is visible; big_event requires dynamic_img_ctx"
+    },
+    {
+      "id": "u1_global_v5_zero",
+      "desc": "Global non-ch130 v5=0: coupon_shop formula is v5+219=219 (hidden in global), magic_box/plant_tree formula uses v5=0",
+      "stage": "lobby",
+      "flags": { "is_global_version_sub_40176C": true, "is_battle_channel_130_sub_8DAF28": false },
+      "expected": { "v5": 0, "coupon_shop_visible": false, "magic_box_visible": false, "magic_market_visible": false }
+    },
+    {
+      "id": "u2_magic_6017_suppresses_6022_6023_6028",
+      "desc": "sub_5E3BD9:0x5e3d2b..0x5e3d43: when 6017 BtMagic is visible at stage 11, hide 6022 SnowyChamp, 6023 IamBoss, 6028 AttendKing",
+      "stage": "lobby",
+      "events_enabled": ["magic_box", "snowy_champ", "iam_boss", "attend_king"],
+      "expected_visible": { "magic_box": true, "snowy_champ": false, "iam_boss": false, "attend_king": false }
+    },
+    {
+      "id": "u2_magic_6018_hides_coupon_6006",
+      "desc": "sub_5E3BD9:0x5e3d5a: when 6018 BtMagicMarket is visible, hide 6006 CouponShop",
+      "stage": "lobby",
+      "events_enabled": ["coupon_shop", "magic_box", "magic_market"],
+      "expected_visible": { "magic_box": true, "magic_market": true, "coupon_shop": false }
+    },
+    {
+      "id": "u2_magic_stage_21_only_6017",
+      "desc": "sub_5E3BD9:0x5e3cec..0x5e3cf5: at stage 21 (magic_market), 6017 BtMagic is visible and 6018 BtMagicMarket is hidden, so 6006 CouponShop stays visible",
+      "stage": "magic_market",
+      "events_enabled": ["coupon_shop", "magic_box", "magic_market"],
+      "expected_visible": { "magic_box": true, "magic_market": false, "coupon_shop": true }
+    },
+    {
+      "id": "u2_magic_stage_14_requires_substage_11",
+      "desc": "sub_5E3BD9:0x5e3cd9..0x5e3ce8: at stage 14 (shop), 6017/6018 visible only when shop_magic_sub_stage_11 is true",
+      "stage": "shop",
+      "events_enabled": ["magic_box", "magic_market"],
+      "cases": [
+        { "shop_magic_sub_stage_11": false, "expected_visible": { "magic_box": false, "magic_market": false } },
+        { "shop_magic_sub_stage_11": true, "expected_visible": { "magic_box": true, "magic_market": true } }
+      ]
+    },
+    {
+      "id": "u2_big_event_6029_dynamic_ctx",
+      "desc": "sub_5DF7C6: 6029 BigEvent at (255,3) requires stage 11 AND dynamic_img_ctx enabled",
+      "stage": "lobby",
+      "cases": [
+        { "events_enabled": ["big_event"], "expected_visible": { "big_event": false } },
+        { "events_enabled": ["big_event", "dynamic_img_ctx"], "expected_visible": { "big_event": true }, "expected_pos": { "big_event": [255, 3] } }
+      ]
+    },
+    {
+      "id": "u2_ch80_and_ch81_promo_coupon_tournament",
+      "desc": "sub_5E3BD9:0x5e3dae..0x5e3e2e: when ch80/ch81 && stage!=10, hide promo box & coupon; show tournament 6016 iff ch80",
+      "stage": "lobby",
+      "events_enabled": ["promo_marble_coin", "coupon_shop", "tournament", "magic_box", "magic_market"],
+      "cases": [
+        { "flags": { "is_channel_type_80_sub_8DAD87": true }, "expected_visible": { "promo_marble_coin": false, "coupon_shop": false, "magic_box": false, "magic_market": false, "tournament": true } },
+        { "flags": { "is_channel_type_81_sub_8DAD95": true }, "expected_visible": { "promo_marble_coin": false, "coupon_shop": false, "magic_box": false, "magic_market": false, "tournament": false } }
+      ]
+    },
+    {
+      "id": "u2_ch82_disables_and_hides",
+      "desc": "sub_5E3BD9:0x5e3f3d..0x5e3fb2: ch82 hides promo/magic/magic_market/coupon and disables shop/market/quest/myitem/profile/guild",
+      "stage": "lobby",
+      "flags": { "is_channel_type_82_sub_8DADA3": true },
+      "events_enabled": ["promo_marble_coin", "magic_box", "magic_market", "coupon_shop"],
+      "expected_visible": { "promo_marble_coin": false, "magic_box": false, "magic_market": false, "coupon_shop": false },
+      "expected_disabled": ["shop", "market", "quest", "myitem", "profile", "guild"]
+    },
+    {
+      "id": "u3_dead_slots_always_hidden",
+      "desc": "nullsub_1289 / nullsub_1290 / 0 creators in binary VN: U3 slots stay hidden even if enabled in JSON",
+      "stage": "lobby",
+      "events_enabled": ["confused_fight_alt_6021", "sea_champion", "bnb_olympic", "funfun_binggo", "slot_3257"],
+      "expected_visible": {
+        "confused_fight_alt_6021": false,
+        "sea_champion": false,
+        "bnb_olympic": false,
+        "funfun_binggo": false,
+        "slot_3257": false
+      }
+    },
+    {
+      "id": "u4_menu_help_guide_disabled_on_ch200_or_hidden_catch",
+      "desc": "sub_4AD22E (+0x1D58 = index 8 Help/guide) disabled by sub_5E3BD9:0x5e4044..0x5e4057 (ch200) or CHiddenCatchLobbyStrategy",
+      "stage": "lobby",
+      "cases": [
+        { "flags": { "is_hidden_catch_channel_200_sub_8DAF47": false, "is_hidden_catch_lobby_strategy": false }, "expected_menu_disabled": { "guide": false } },
+        { "flags": { "is_hidden_catch_channel_200_sub_8DAF47": true, "is_hidden_catch_lobby_strategy": false }, "expected_menu_disabled": { "guide": true } },
+        { "flags": { "is_hidden_catch_channel_200_sub_8DAF47": false, "is_hidden_catch_lobby_strategy": true }, "expected_menu_disabled": { "guide": true } }
+      ]
+    }
+  ]
+}
