@@ -195,3 +195,5 @@ Thêm đầy đủ cây sở hữu và phương thức điều hành kèm `# @or
 - Không sửa ngoài 9 file liệt kê ở trên. Không tạo class trùng.
 - Ghi `# @orig_method: 0x...` phía trên mỗi hàm C++.
 - Trong `tasks/024_game_stage_orchestration/RESULT.md`: ghi `Trạng thái: XONG (chưa chạy test)` (không bao giờ ghi "test đã qua"), liệt kê file đã sửa, và điền bảng `ASSETS` (có `fx/RPG/RPG_ChatBg` nếu dùng tới, ghi đúng trạng thái kiểm tra).
+
+<!-- sync: 024 -->

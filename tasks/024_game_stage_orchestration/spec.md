@@ -101,3 +101,5 @@
 - **`[XÁC NHẬN — IDA]`** `advance_next_stage(next_map_id: int) -> void` (`sub_71AD24` @ `0x0071AD24`):
   - Đóng/xóa `result_reward_dlg`, `mode_result_dlg`, `lucky_card_dlg`, reset `exit_flag = false`, `round_state = ROUND_INTRO`, `game_result = -1`, `pending_map_id = next_map_id`, tăng `stage_advance_count += 1`.
   - **`[UNKNOWN]`** Luật quyết định phát gói server `571` / `572` để tự qua màn nằm phía server (không có trong client binary).
+
+<!-- sync: 024 -->

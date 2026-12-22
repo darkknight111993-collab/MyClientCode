@@ -1,3 +1,4 @@
+// task 024_game_stage_orchestration
 // 700F05
 int __thiscall sub_700F05(_DWORD *this)
 {
