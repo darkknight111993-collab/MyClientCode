@@ -340,9 +340,12 @@ func refresh_assets() -> void:
 	# 10. Map preview + Global bar
 	_refresh_map_preview_sprite()
 	if _global_bar != null:
-		_global_bar.bind_assets(img_lib)
-		_global_bar.configure_for_stage("prepare")
 		_global_bar.set_no_fallback_draw(true)
+		_global_bar.bind_assets(img_lib)
+		if ctx != null:
+			_global_bar.set_two_player_mode(ctx.is_two_player_mode())
+			_global_bar.bind_event_config(ctx.event_config)
+		_global_bar.configure_for_stage("prepare")
 	if _ai_npc_selector != null:
 		_ai_npc_selector.bind_image_lib(img_lib)
 
@@ -1085,8 +1088,14 @@ func _on_global_bar_action(action_key: String) -> void:
 			feature_dialog_requested.emit("profile_item")
 		"option":
 			feature_dialog_requested.emit("option")
-		"market":
+		"market", "magic_market":
+			feature_dialog_requested.emit("user_market")
+		"coupon_shop", "gachapon", "promo_basket", "promo_mmarble", "promo_marble_coin", "promo_big_luck_box", "promo_tl_shop":
 			feature_dialog_requested.emit("special_market")
+		"magic_box":
+			feature_dialog_requested.emit("magic_box")
+		"tournament":
+			feature_dialog_requested.emit("ranking")
 		"quest":
 			feature_dialog_requested.emit("quest")
 		"profile":
@@ -1097,6 +1106,8 @@ func _on_global_bar_action(action_key: String) -> void:
 			feature_dialog_requested.emit("guide")
 		"messenger":
 			feature_dialog_requested.emit("social")
+		"plant_tree", "confused_fight", "confused_fight_alt_6021", "snowy_champ", "iam_boss", "sea_champion", "special_login", "attend_king", "big_event", "bnb_olympic", "quest_marble", "ca_hero", "level_bar", "capoint_bar", "follow_me", "level_jumping", "redeem_novice", "hi_lobby_square", "ca_quiz", "funfun_binggo":
+			feature_dialog_requested.emit("event")
 
 
 func _make_overlay_img(ctrl_id: int, _sz: Vector2, pos: Vector2 = Vector2.ZERO) -> CACtrlImage:
@@ -1284,6 +1295,11 @@ func apply_mode_state(state: Dictionary) -> void:
 		_sf_logo_img.visible = is_sf and _has_img_sprite(_sf_logo_img)
 	if _hc_level_img != null:
 		_hc_level_img.visible = is_hc and _has_img_sprite(_hc_level_img)
+
+	if _global_bar != null:
+		_global_bar.set_two_player_mode(_is_2p)
+		if ctx != null:
+			_global_bar.bind_event_config(ctx.event_config)
 
 	if _fg_overlay != null:
 		_fg_overlay.queue_redraw()

@@ -1,6 +1,7 @@
 {
   "version": 1,
   "description": "Bang kich hoat su kien & noi dung dac biet Boom Online (chinh sua JSON hoac bat/tat truc tiep trong game)",
+  "global_bar_events_config": "res://data/global_bar_events.json",
   "events": [
     {
       "id": "ev_xmas_winter",

@@ -40,6 +40,7 @@ var notice_rect: Rect2i = Rect2i(647, 38, 140, 12)
 var chat_bg_asset: String = ""
 var pending_map_id: int = -1
 var stage_advance_count: int = 0
+var bomber_factory_type: int = BomberFactory.CASE_GAME
 
 var shake_ticks: int = 0
 var shake_amplitude: int = 0
@@ -340,6 +341,36 @@ func advance_next_stage(next_map_id: int) -> void:
 	stage_advance_count += 1
 
 
+# @orig_method: 0x00701316 CGameStage::ResolveBomberType (vtable+632 -> sub_576D99)
+func resolve_bomber_type(
+	map_theme_id: int = -1,
+	map_sub_type: int = 0,
+	is_ai_flag: bool = false,
+	ai_sub_mode: int = 0
+) -> int:
+	return BomberFactory.resolve_bomber_type_for_godot_mode(
+		game_mode,
+		map_theme_id,
+		map_sub_type,
+		is_ai_flag,
+		ai_sub_mode,
+		true
+	)
+
+
+# @orig_method: 0x00718AC8 CGameStage::SpawnMatchBombers (vtable+632 -> sub_6EBC30 -> sub_6EB9A9 -> sub_576FCD)
+func spawn_match_bombers(
+	slot_count: int,
+	map_theme_id: int = -1,
+	map_sub_type: int = 0,
+	is_ai_flag: bool = false,
+	ai_sub_mode: int = 0
+) -> Array[GOBomber]:
+	bomber_factory_type = resolve_bomber_type(map_theme_id, map_sub_type, is_ai_flag, ai_sub_mode)
+	var ctx_obj: GameContext = ensure_game_context()
+	return ctx_obj.rebuild_bombers(bomber_factory_type, slot_count, self, true)
+
+
 # @orig_method: 0x00718AC8 CGameStage::InitStageForMatch
 func init_stage_for_match(
 	p_mode: int,
@@ -350,7 +381,8 @@ func init_stage_for_match(
 	p_map_theme_id: int = -1,
 	p_is_bonus: bool = false,
 	p_local_players: int = 1,
-	p_time_limit_ms: int = 180000
+	p_time_limit_ms: int = 180000,
+	p_slot_count: int = 0
 ) -> void:
 	game_mode = p_mode
 	time_limit_ms = p_time_limit_ms
@@ -365,6 +397,9 @@ func init_stage_for_match(
 	var pm := PlayMap.new(p_cols, p_rows)
 	pm.set_starting_points(p_spawns)
 	game_context.bind_play_map(pm)
+	bomber_factory_type = resolve_bomber_type(p_map_theme_id, 0, false, 0)
+	if p_slot_count > 0:
+		game_context.rebuild_bombers(bomber_factory_type, p_slot_count, self, true)
 	create_strategy_for_godot_mode(p_mode, p_map_theme_id, p_is_bonus, p_local_players)
 	create_rpg_wnds(GameplayEnums.to_cpp_game_type(p_mode))
 	for old_c: GameComponent in active_components:

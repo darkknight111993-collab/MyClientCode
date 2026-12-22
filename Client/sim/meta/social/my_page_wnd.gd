@@ -50,6 +50,11 @@ var item_wnd: ItemWnd = null
 var inven_wnd: InventoryWndNew = null
 var inven_strategy: InventoryWndStrategyMyInfo = null
 var avatar_ctx: AvatarContextMyInfo = null
+var my_page_chara_wnd: MyPageCharaWnd = null
+var char_deco_wnd: CharDecoWnd = null
+var emotion_wnd: EmotionWnd = null
+var slot_deco_wnd: SlotDecoWnd = null
+var user_page_wnd: UserPageWnd = null
 
 var active_main_tab: int = TAB_MY_INFO
 var active_sub_tab: int = SUBTAB_PROFILE
@@ -81,6 +86,11 @@ func _init() -> void:
 	inven_strategy = InventoryWndStrategyMyInfo.new()
 	inven_wnd = InventoryWndNew.new(null, inven_strategy)
 	avatar_ctx = AvatarContextMyInfo.new(0)
+	my_page_chara_wnd = MyPageCharaWnd.new(avatar_ctx)
+	char_deco_wnd = CharDecoWnd.new(avatar_ctx)
+	emotion_wnd = EmotionWnd.new()
+	slot_deco_wnd = SlotDecoWnd.new()
+	user_page_wnd = UserPageWnd.new()
 
 
 # @orig_method: 0x0095A8EB CMyPageWnd::GetMainTabStartX
@@ -112,6 +122,22 @@ func sync_from_context(ctx: AppContext) -> void:
 	if ctx.item_inventory != null:
 		inven_wnd.inventory = ctx.item_inventory
 		item_wnd.sync_from_inventory(ctx.item_inventory)
+		if ctx.user_inventory_man != null:
+			ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+			if char_deco_wnd != null:
+				char_deco_wnd.refresh_from_inventory(ctx.user_inventory_man, selected_character_id)
+		if emotion_wnd != null:
+			emotion_wnd.refresh_items(ctx.item_inventory.items, selected_character_id)
+	if emotion_wnd != null:
+		for ei in range(emotion_wnd.get_hotkey_slot_count()):
+			var ed: Dictionary = ctx.get_emote_slot(ei)
+			emotion_wnd.bind_hotkey(ei, int(ed.get("item_id", -1)) if int(ed.get("item_id", 0)) > 0 else -1)
+	if slot_deco_wnd != null:
+		slot_deco_wnd.set_ladder_visible(ladder_show_enabled)
+	if user_page_wnd != null:
+		user_page_wnd.target_user.nickname = ctx.player_name
+		user_page_wnd.target_user.selected_char_id = selected_character_id
+		user_page_wnd.bind_user(user_page_wnd.target_user)
 
 
 # @orig_method: 0x00957635 CMyPageWnd::ChangeTab
@@ -260,16 +286,63 @@ func get_visible_item_entries_with_alpha(ctx: AppContext) -> Array[Dictionary]:
 	selected_character_id = ctx.selected_character_id
 	var av_strategy: SlotViewerStrategyAvatar = SlotViewerStrategyAvatar.new()
 	var em_strategy: SlotViewerStrategyEmotion = SlotViewerStrategyEmotion.new()
+	var q: String = item_search_query.strip_edges().to_lower()
+	var seen_sn: Dictionary = {}
 	for it: UserItem in ctx.item_inventory.items:
-		if it == null:
+		if it == null or seen_sn.has(it.item_sn):
 			continue
+		if not q.is_empty():
+			var disp: String = ctx.resolve_item_display_name(it).to_lower()
+			if not (q in disp or q in it.item_name.to_lower() or q in str(it.item_id)):
+				continue
 		if active_sub_tab == SUBTAB_CHARA and CosmeticRegistry.is_chara_subtab_slot(it.equip_slot):
+			seen_sn[it.item_sn] = true
 			var ev: Dictionary = av_strategy.evaluate_item(it, selected_character_id)
-			entries.append({"item": it, "alpha": int(ev.get("alpha", 255)), "compatible": bool(ev.get("compatible", true)), "locked": bool(ev.get("locked", false))})
+			var compat_reg: Dictionary = CosmeticRegistry.can_char_equip_item(it.item_id, selected_character_id)
+			var is_compat: bool = bool(ev.get("compatible", true)) and bool(compat_reg.get("ok", true))
+			var alpha_val: int = SlotViewerStrategyAvatar.ALPHA_COMPATIBLE if is_compat else SlotViewerStrategyAvatar.ALPHA_INCOMPATIBLE
+			entries.append({"item": it, "alpha": alpha_val, "compatible": is_compat, "locked": bool(ev.get("locked", false))})
 		elif active_sub_tab == SUBTAB_EMOTE and (it.equip_slot == CosmeticRegistry.SLOT_EMOTE or it.item_id in CosmeticRegistry.EMOTE_DEFAULT_IDS):
+			seen_sn[it.item_sn] = true
 			var ev2: Dictionary = em_strategy.evaluate_item(it, selected_character_id)
 			entries.append({"item": it, "alpha": int(ev2.get("alpha", 255)), "compatible": bool(ev2.get("compatible", true)), "locked": bool(ev2.get("locked", false))})
 	return entries
+
+
+func get_paged_visible_entries(ctx: AppContext) -> Dictionary:
+	var all_entries: Array[Dictionary] = []
+	if active_sub_tab == SUBTAB_CHARA or active_sub_tab == SUBTAB_EMOTE:
+		all_entries = get_visible_item_entries_with_alpha(ctx)
+	else:
+		for ui: UserItem in get_visible_items_for_active_subtab(ctx):
+			all_entries.append({"item": ui, "alpha": 255, "compatible": true, "locked": ui.locked})
+	var total_count: int = all_entries.size()
+	var total_pages: int = maxi(1, int((total_count + ITEMS_PER_PAGE - 1) / ITEMS_PER_PAGE))
+	item_page_index = clampi(item_page_index, 0, total_pages - 1)
+	var start_idx: int = item_page_index * ITEMS_PER_PAGE
+	var end_idx: int = mini(start_idx + ITEMS_PER_PAGE, total_count)
+	var page_entries: Array[Dictionary] = []
+	var page_items: Array[UserItem] = []
+	var all_items: Array[UserItem] = []
+	for e_all: Dictionary in all_entries:
+		var ui_all: UserItem = e_all.get("item", null) as UserItem
+		if ui_all != null:
+			all_items.append(ui_all)
+	for i: int in range(start_idx, end_idx):
+		var ent: Dictionary = all_entries[i]
+		page_entries.append(ent)
+		var ui_p: UserItem = ent.get("item", null) as UserItem
+		if ui_p != null:
+			page_items.append(ui_p)
+	return {
+		"all_entries": all_entries,
+		"page_entries": page_entries,
+		"all_items": all_items,
+		"page_items": page_items,
+		"page_index": item_page_index,
+		"total_pages": total_pages,
+		"total_count": total_count,
+	}
 
 
 func get_paged_visible_items(ctx: AppContext) -> Dictionary:
@@ -322,11 +395,15 @@ func get_chara_slot_entries(ctx: AppContext) -> Array[Dictionary]:
 			bound = inv.find_by_sn(int(inv.equipped_sn_by_slot[eq_slot]))
 			if bound != null and bound.is_expired():
 				bound = null
+		var sidx: int = int(def["slot_idx"])
+		if my_page_chara_wnd != null:
+			my_page_chara_wnd.bind_slot(sidx, bound)
 		entries.append({
-			"slot_idx": int(def["slot_idx"]),
+			"slot_idx": sidx,
 			"equip_slot": eq_slot,
 			"label": str(def["label"]),
 			"bound_item": bound,
+			"slot_map": MyPageCharaWnd.get_slot_binding(sidx),
 		})
 	return entries
 

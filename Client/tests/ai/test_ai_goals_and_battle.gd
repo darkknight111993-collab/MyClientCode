@@ -278,11 +278,11 @@ func run() -> Array[String]:
 	var enemy_b: GOBomber = mc_live.bombers[1]
 	var enemy_ai: AIBattlePlayer = mc_live.ai_players[0]
 	_check(
-		enemy_b is GOAIBomber
-		and (enemy_b as GOAIBomber).ai_controller == enemy_ai
+		enemy_b is GOAIBattleBomber
+		and (enemy_b as GOAIBattleBomber).ai_controller == enemy_ai
 		and enemy_ai.npc_id == enemy_b.char_id
 		and enemy_ai.ability.difficulty_level == 5,
-		"MatchController binds GOAIBomber.ai_controller, npc_id, and Lv5 difficulty tier in AI Battle",
+		"MatchController binds GOAIBattleBomber.ai_controller, npc_id, and Lv5 difficulty tier in AI Battle",
 		failures
 	)
 	var start_px := Vector2i(enemy_b.pos_x, enemy_b.pos_y)
@@ -312,8 +312,8 @@ func run() -> Array[String]:
 	for ai_slot_i: int in range(1, mc_def.bombers.size()):
 		var ai_b: GOBomber = mc_def.bombers[ai_slot_i]
 		_check(
-			ai_b is GOAIBomber and (ai_b as GOAIBomber).ai_controller != null,
-			"Default AI Battle slot %d spawns GOAIBomber with bound ai_controller" % ai_slot_i,
+			ai_b is GOAIBattleBomber and (ai_b as GOAIBattleBomber).ai_controller != null,
+			"Default AI Battle slot %d spawns GOAIBattleBomber with bound ai_controller" % ai_slot_i,
 			failures
 		)
 	mc_def.step_tick()

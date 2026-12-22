@@ -32,6 +32,7 @@ var current_item: ShopItem = null
 var _inner_box: PanelContainer = null
 var _title_lbl: CACtrlLabel = null
 var _item_icon_img: CACtrlImage = null
+var _preview_slot_view: CAGameSlotView = null
 var _item_summary_lbl: CACtrlLabel = null
 var _gift_box: VBoxContainer = null
 var _edit_recipient: CACtrlEdit = null
@@ -41,6 +42,8 @@ var _rent_days: int = 7
 var _status_lbl: CACtrlLabel = null
 var _btn_ok: CACtrlButton = null
 var _btn_cancel: CACtrlButton = null
+
+var time_limit_sim: TimeLimitShopDlg = TimeLimitShopDlg.new()
 
 
 func _init() -> void:
@@ -155,6 +158,38 @@ func _refresh_mode_ui() -> void:
 		_status_lbl.text = "Nhấn XÁC NHẬN để thực hiện giao dịch."
 		_status_lbl.set_text_color(Color(0.14, 0.36, 0.68))
 
+	_sync_time_limit_preview()
+
+
+func _sync_time_limit_preview() -> void:
+	if _preview_slot_view == null:
+		return
+	var is_exch: bool = active_mode == EShopDlgMode.MODE_CHANGE_LUCCI
+	var is_wearable: bool = current_item != null and (
+		current_item.category == UserItem.CATEGORY_AVATAR
+		or current_item.category == UserItem.CATEGORY_EQUIP
+		or current_item.category == UserItem.CATEGORY_DECO
+		or active_mode == EShopDlgMode.MODE_TIME_LIMIT
+	)
+	_preview_slot_view.visible = (not is_exch) and is_wearable
+	if not _preview_slot_view.visible or current_item == null:
+		_preview_slot_view.stop_fanfare()
+		return
+	var cid: int = ctx.selected_character_id if ctx != null else 0
+	var loadout: Dictionary = ctx.get_active_cosmetic_loadout().duplicate(true) if ctx != null else {}
+	loadout = CosmeticRegistry.apply_preview_item_to_loadout(loadout, current_item.item_id, cid)
+	var lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	_preview_slot_view.bind_slot(img_lib, null, cid, loadout, "", "shop", -1, lv)
+	if time_limit_sim != null:
+		var itype: int = 18 if current_item.equip_slot == CosmeticRegistry.SLOT_FLAG else (4 if current_item.item_code.begins_with("IDDeco") else 19)
+		if active_mode == EShopDlgMode.MODE_TIME_LIMIT:
+			time_limit_sim.set_offers([{"item_id": current_item.item_id, "name": current_item.item_name, "price": current_item.get_final_price()}], maxi(0, current_item.duration_days) * 86400)
+		time_limit_sim.preview_offer(itype, cid, current_item.equip_slot, current_item.item_id)
+	if current_item.equip_slot == CosmeticRegistry.SLOT_FLAG:
+		_preview_slot_view.play_fanfare(maxi(1, current_item.item_id), 60, false)
+	else:
+		_preview_slot_view.stop_fanfare()
+
 
 func _build_ui() -> void:
 	var frame := PanelContainer.new()
@@ -190,6 +225,10 @@ func _build_ui() -> void:
 	_item_icon_img.fallback_fill = Color(0.84, 0.94, 1.0, 0.50)
 	_item_icon_img.fallback_border = Color(0.32, 0.66, 0.96, 0.85)
 	top_item_hb.add_child(_item_icon_img)
+
+	_preview_slot_view = CAGameSlotView.new("shop", false)
+	_preview_slot_view.visible = false
+	top_item_hb.add_child(_preview_slot_view)
 
 	_item_summary_lbl = CACtrlLabel.new(0, "")
 	_item_summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

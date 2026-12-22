@@ -59,10 +59,14 @@ var _ai_lv_icon_res: CAImageResource = null
 var _id_deco_res: CAImageResource = null
 var _id_deco_frame_idx: int = 0
 var _id_deco_accum: float = 0.0
+var sim_id_slot: IDSlot = null
+var sim_fanfare: GameSlotFanfare = null
 
 
 func _init(p_slot_index: int = 0) -> void:
 	slot_index = p_slot_index
+	sim_id_slot = IDSlot.new(slot_index)
+	sim_fanfare = GameSlotFanfare.new()
 	custom_minimum_size = STD_SLOT_SIZE
 	size = STD_SLOT_SIZE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -270,6 +274,24 @@ func set_ai_level(p_lv: int) -> void:
 
 func get_avatar_renderer() -> CAAvatarRenderer:
 	return _game_slot.get_avatar_renderer() if _game_slot != null else null
+
+
+func get_game_slot_view() -> CAGameSlotView:
+	return _game_slot
+
+
+func play_slot_fanfare(fanfare_id: int, ticks: int = 60, with_couple_ring: bool = false) -> bool:
+	if sim_fanfare != null:
+		sim_fanfare.play_fanfare(maxi(1, fanfare_id), ticks)
+	if _game_slot != null:
+		return _game_slot.play_fanfare(fanfare_id, ticks, with_couple_ring)
+	return false
+
+
+func trigger_slot_emotion(p_cat: int, p_anim_id: int, p_loop: bool = false) -> bool:
+	if _game_slot != null:
+		return _game_slot.trigger_emotion_actor(p_cat, p_anim_id, p_loop)
+	return false
 
 
 func _slot_btn_skin_key(is_closed_slot: bool) -> String:
@@ -495,8 +517,15 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	# Shared CGameSlot (98x98 4-pass CGOSlotDecorator + 13-slot CGOAvatar + Pass-3 CGOPet + CGradeIconTab)
 	var slot_ld_v: Variant = data.get("loadout", {})
 	var slot_ld: Dictionary = slot_ld_v as Dictionary if slot_ld_v is Dictionary else {}
+	if sim_id_slot != null:
+		sim_id_slot.assign_player(nick, cid, _is_master, is_ai_npc_slot)
+		sim_id_slot.team_color = raw_team
+		sim_id_slot.is_ready = _is_ready
+		sim_id_slot.is_closed = false
 	if _game_slot != null:
 		_game_slot.visible = true
+		if _game_slot.sim_game_slot != null:
+			sim_fanfare = _game_slot.sim_game_slot.fanfare
 		_game_slot.bind_slot(_last_img_lib, null, cid, slot_ld, "", "prepare", raw_team, p_lv, p_gr, is_ai_npc_slot)
 	_load_id_deco_from_loadout(slot_ld)
 	if _id_deco_clip != null:
@@ -580,9 +609,14 @@ func set_empty(closed: bool = true, locked: bool = false) -> void:
 	_id_deco_res = null
 	_id_deco_frame_idx = 0
 	_id_deco_accum = 0.0
+	if sim_id_slot != null:
+		sim_id_slot.clear_slot()
+		sim_id_slot.is_closed = closed or locked
 
 	if _game_slot != null:
 		_game_slot.visible = false
+		_game_slot.stop_fanfare()
+		_game_slot.stop_emotion_actor()
 	if _id_deco_clip != null:
 		_id_deco_clip.visible = false
 		_id_deco_clip.queue_redraw()

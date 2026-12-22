@@ -29,6 +29,17 @@ func apply_slot_cosmetics(p_frame_id: int, p_emblem_id: int) -> void:
 	emblem_id = p_emblem_id
 
 
+func clear_slot_layers() -> void:
+	slot_layers.resize(SLOT_LAYER_COUNT)
+	slot_layers.fill("")
+
+
+func set_slot_layer_path(layer_idx: int, path: String) -> void:
+	if layer_idx < 0 or layer_idx >= SLOT_LAYER_COUNT:
+		return
+	slot_layers[layer_idx] = path.strip_edges()
+
+
 # @c_ref: CGOSlotDecorator::SetSlotLayer (Slot00..08)
 func set_slot_layer(layer_idx: int, item_num: int) -> String:
 	if layer_idx < 0 or layer_idx >= SLOT_LAYER_COUNT:

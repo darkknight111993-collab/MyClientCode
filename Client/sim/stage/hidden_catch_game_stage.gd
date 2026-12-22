@@ -22,6 +22,16 @@ func _init(clock_source: Callable = Callable()) -> void:
 	loading_complete = false
 
 
+# @orig_method: 0x00576D62 CHiddenCatchGameStage::ResolveBomberType (vtable+632)
+func resolve_bomber_type(
+	_map_theme_id: int = -1,
+	_map_sub_type: int = 0,
+	_is_ai_flag: bool = false,
+	_ai_sub_mode: int = 0
+) -> int:
+	return BomberFactory.resolve_hidden_catch_bomber_type()
+
+
 # @orig_method: 0x0047C93A CHiddenCatchGameStage::~CHiddenCatchGameStage
 func on_leave() -> void:
 	team_scores.clear()

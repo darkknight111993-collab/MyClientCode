@@ -49,14 +49,18 @@ func _init() -> void:
 
 func _init_slots(count: int) -> void:
 	super._init_slots(count)
-	for s: Dictionary in slots:
-		s["closed"] = true
+	for i: int in range(slots.size()):
+		slots[i]["closed"] = true
+		if i < id_slots.size() and id_slots[i] != null:
+			id_slots[i].is_closed = true
 
 
 func reset_room_slots() -> void:
 	for i: int in range(slots.size()):
 		vacate_slot(i)
 		slots[i]["closed"] = true
+		if i < id_slots.size() and id_slots[i] != null:
+			id_slots[i].is_closed = true
 
 
 func set_slot_closed(slot_idx: int, closed: bool) -> bool:
@@ -65,6 +69,8 @@ func set_slot_closed(slot_idx: int, closed: bool) -> bool:
 	if bool(slots[slot_idx].get("locked", false)) or bool(slots[slot_idx].get("occupied", false)):
 		return false
 	slots[slot_idx]["closed"] = closed
+	if slot_idx < id_slots.size() and id_slots[slot_idx] != null:
+		id_slots[slot_idx].is_closed = closed
 	return true
 
 
@@ -73,7 +79,10 @@ func toggle_slot_closed(slot_idx: int) -> bool:
 		return false
 	if bool(slots[slot_idx].get("locked", false)) or bool(slots[slot_idx].get("occupied", false)):
 		return false
-	slots[slot_idx]["closed"] = not bool(slots[slot_idx].get("closed", true))
+	var next_closed: bool = not bool(slots[slot_idx].get("closed", true))
+	slots[slot_idx]["closed"] = next_closed
+	if slot_idx < id_slots.size() and id_slots[slot_idx] != null:
+		id_slots[slot_idx].is_closed = next_closed
 	return true
 
 
@@ -81,6 +90,8 @@ func occupy_slot(slot_idx: int, user_id: int, team_id: int = GameplayEnums.ETeam
 	var ok: bool = super.occupy_slot(slot_idx, user_id, team_id)
 	if ok and slot_idx >= 0 and slot_idx < slots.size():
 		slots[slot_idx]["closed"] = false
+		if slot_idx < id_slots.size() and id_slots[slot_idx] != null:
+			id_slots[slot_idx].is_closed = false
 	return ok
 
 
@@ -134,6 +145,8 @@ func configure_for_mode(mode_id: int) -> int:
 		set_slot_locked(i, should_lock)
 		if should_lock or (mode_changed and not bool(slots[i].get("occupied", false))):
 			slots[i]["closed"] = true
+			if i < id_slots.size() and id_slots[i] != null:
+				id_slots[i].is_closed = true
 	if map_select_dialog != null:
 		map_select_dialog.mode_id = mode_id
 		if mode_id == GameplayEnums.EGameMode.MODE_RPG:
@@ -150,8 +163,10 @@ func configure_for_mode(mode_id: int) -> int:
 func on_leave() -> void:
 	all_ready = false
 	super.on_leave()
-	for s: Dictionary in slots:
-		s["closed"] = true
+	for i: int in range(slots.size()):
+		slots[i]["closed"] = true
+		if i < id_slots.size() and id_slots[i] != null:
+			id_slots[i].is_closed = true
 
 
 func check_all_ready() -> bool:

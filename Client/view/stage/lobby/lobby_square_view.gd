@@ -92,7 +92,11 @@ func refresh_assets() -> void:
 		if _spot_buttons.size() >= 3:
 			CAUISkinRegistry.bind_button(_spot_buttons[2], img_lib, "square_play", "Cổng Vào Phòng Nhanh", Vector2(124.0, 30.0), "blue")
 	if _global_bar != null:
+		_global_bar.set_no_fallback_draw(true)
 		_global_bar.bind_assets(img_lib)
+		if ctx != null:
+			_global_bar.set_two_player_mode(ctx.is_two_player_mode())
+			_global_bar.bind_event_config(ctx.event_config)
 		_global_bar.configure_for_stage("lobby_square")
 	_sync_square_bomber_from_ctx()
 	queue_redraw()
@@ -319,6 +323,7 @@ func _build_ui() -> void:
 
 	# Bottom Global Navigation Bar (reusable CACtrlGlobalBar)
 	_global_bar = CACtrlGlobalBar.new("lobby_square")
+	_global_bar.set_no_fallback_draw(true)
 	_global_bar.action_triggered.connect(_on_global_bar_action)
 	add_child(_global_bar)
 
@@ -333,8 +338,14 @@ func _on_global_bar_action(action_key: String) -> void:
 			exit_game_requested.emit()
 		"shop":
 			open_shop_stage_requested.emit()
-		"market":
+		"market", "magic_market":
+			feature_dialog_requested.emit("user_market")
+		"coupon_shop", "gachapon", "promo_basket", "promo_mmarble", "promo_marble_coin", "promo_big_luck_box", "promo_tl_shop":
 			feature_dialog_requested.emit("special_market")
+		"magic_box":
+			feature_dialog_requested.emit("magic_box")
+		"tournament":
+			feature_dialog_requested.emit("ranking")
 		"quest":
 			feature_dialog_requested.emit("quest")
 		"profile":
@@ -347,6 +358,8 @@ func _on_global_bar_action(action_key: String) -> void:
 			feature_dialog_requested.emit("guide")
 		"messenger":
 			feature_dialog_requested.emit("social")
+		"plant_tree", "confused_fight", "confused_fight_alt_6021", "snowy_champ", "iam_boss", "sea_champion", "special_login", "attend_king", "big_event", "bnb_olympic", "quest_marble", "ca_hero", "level_bar", "capoint_bar", "follow_me", "level_jumping", "redeem_novice", "hi_lobby_square", "ca_quiz", "funfun_binggo":
+			feature_dialog_requested.emit("event")
 
 
 func _draw() -> void:

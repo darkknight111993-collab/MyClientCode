@@ -27,12 +27,17 @@ var _has_orig_bg: bool = false
 var _frame: PanelContainer = null
 var _inner: PanelContainer = null
 var _ring_img: CACtrlImage = null
+var _event_icon_img: CACtrlImage = null
+var _self_slot_view: CAGameSlotView = null
+var _partner_slot_view: CAGameSlotView = null
 var _summary_lbl: CACtrlLabel = null
 var _heart_bar: CACtrlBarSlider = null
 var _edit_partner: CACtrlEdit = null
 var _edit_ring: CACtrlEdit = null
 var _edit_msg: CACtrlEdit = null
 var _status_lbl: CACtrlLabel = null
+
+var couple_wnd_sim: CoupleWnd = CoupleWnd.new()
 
 
 func _init() -> void:
@@ -62,6 +67,14 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		})
 		if _ring_img != null:
 			_ring_img.bind_sprite(img_lib, ["Couple/CC_CoupleRing", "Couple/CC_DlgRing"], Vector2.ZERO, false, Vector2(48.0, 48.0), false)
+		if _event_icon_img != null:
+			_event_icon_img.bind_sprite(img_lib, ["fx/Item/ItemEventIcon", "Item/ItemEventIcon"], Vector2.ZERO, false, Vector2(24.0, 24.0), false)
+	if ctx != null and ctx.couple_mgr != null and couple_wnd_sim != null:
+		couple_wnd_sim.sync_from_manager(ctx.couple_mgr)
+		if ctx.couple_mgr.is_coupled():
+			partner_name = ctx.couple_mgr.partner_name
+			heart_points = ctx.couple_mgr.love_points
+			couple_level = maxi(1, couple_wnd_sim.couple_level)
 	if _frame != null:
 		if _has_orig_bg:
 			_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -88,8 +101,33 @@ func close_dialog() -> void:
 
 func _refresh_ui() -> void:
 	var me: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player1"
+	var coupled: bool = not partner_name.is_empty()
+	if _event_icon_img != null:
+		_event_icon_img.visible = coupled
+	if _self_slot_view != null:
+		var char_id: int = ctx.selected_character_id if ctx != null else 0
+		var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
+		var lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+		_self_slot_view.bind_slot(img_lib, null, char_id, loadout, me, "myinfo", -1, lv)
+		if _self_slot_view.get_sim_game_slot() != null:
+			_self_slot_view.get_sim_game_slot().couple_ring_active = coupled
+		if coupled:
+			_self_slot_view.play_fanfare(1, 60, true)
+		else:
+			_self_slot_view.stop_fanfare()
+	if _partner_slot_view != null:
+		_partner_slot_view.visible = coupled
+		if coupled:
+			_partner_slot_view.bind_slot(img_lib, null, 1, {}, partner_name, "myinfo", -1, couple_level)
+			var partner_gs: GameSlot = _partner_slot_view.get_sim_game_slot()
+			if partner_gs != null:
+				partner_gs.couple_ring_active = true
+				partner_gs.trigger_auto_emotion(GameSlotAutoEmotion.EMO_HAPPY, 60)
+			_partner_slot_view.play_fanfare(1, 60, true)
+		else:
+			_partner_slot_view.stop_fanfare()
 	if _summary_lbl != null:
-		if partner_name.is_empty():
+		if not coupled:
 			_summary_lbl.text = "Nhân vật: %s — Hiện đang độc thân.\nNhập tên đối phương và tên nhẫn để cầu hôn ghép đôi (CCoupleProposeDlg)!" % me
 		else:
 			_summary_lbl.text = "Cặp đôi: %s ♥ %s\nNhẫn đôi: %s  |  Cấp Đôi: Lv.%d (%d Điểm Trái Tim)" % [
@@ -129,6 +167,17 @@ func _build_ui() -> void:
 	_ring_img.fallback_fill = Color(0.96, 0.46, 0.68, 0.25)
 	_ring_img.fallback_border = Color(0.92, 0.26, 0.54, 0.75)
 	sum_hb.add_child(_ring_img)
+
+	_event_icon_img = CACtrlImage.new(9766, Vector2.ZERO, Vector2(24.0, 24.0))
+	_event_icon_img.visible = false
+	sum_hb.add_child(_event_icon_img)
+
+	_self_slot_view = CAGameSlotView.new("myinfo", true, "bottom")
+	sum_hb.add_child(_self_slot_view)
+
+	_partner_slot_view = CAGameSlotView.new("myinfo", true, "bottom")
+	_partner_slot_view.visible = false
+	sum_hb.add_child(_partner_slot_view)
 
 	_summary_lbl = CACtrlLabel.new(9761, "")
 	_summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -202,12 +251,22 @@ func _on_command(cid: int) -> void:
 		ring_name = rn if not rn.is_empty() else "Nhẫn Kim Cương Boom"
 		couple_level = maxi(1, couple_level)
 		heart_points += 100
+		if ctx != null and ctx.couple_mgr != null:
+			ctx.couple_mgr.partner_name = partner_name
+			ctx.couple_mgr.love_points = heart_points
+			if couple_wnd_sim != null:
+				couple_wnd_sim.sync_from_manager(ctx.couple_mgr)
 		_refresh_ui()
 		if _status_lbl != null:
 			_status_lbl.text = "Chúc mừng! Đã ghép đôi thành công với %s!" % partner_name
 		couple_proposed.emit(partner_name, ring_name, msg)
 	elif cid == CMD_BREAKUP:
 		partner_name = ""
+		if ctx != null and ctx.couple_mgr != null:
+			ctx.couple_mgr.partner_name = ""
+			ctx.couple_mgr.love_points = 0
+			if couple_wnd_sim != null:
+				couple_wnd_sim.sync_from_manager(ctx.couple_mgr)
 		_refresh_ui()
 		if _status_lbl != null:
 			_status_lbl.text = "Đã hủy trạng thái cặp đôi."

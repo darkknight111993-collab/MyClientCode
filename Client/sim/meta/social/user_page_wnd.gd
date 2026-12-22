@@ -21,4 +21,4 @@ func bind_user(p_user: User) -> void:
 	target_user = p_user
 	if target_user != null:
 		game_slot.display_name = target_user.nickname
-		game_slot.char_id = target_user.selected_char_id
+		game_slot.char_id = target_user.active_char_id

@@ -571,7 +571,7 @@ func _on_hc_confirm_pressed() -> void:
 		title = "Tìm Điểm Khác!"
 	var pwd: String = _hc_pwd_edit.text if (_hc_pwd_edit != null and _hc_priv_tog != null and _hc_priv_tog.checked) else ""
 	hidden_catch_sim.room_title = title
-	hidden_catch_sim.password = pwd
+	hidden_catch_sim.room_password = pwd
 	hidden_catch_sim.confirm_create()
 	var cfg := {
 		"title": title,

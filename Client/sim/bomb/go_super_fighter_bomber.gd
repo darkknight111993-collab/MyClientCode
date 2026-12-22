@@ -9,8 +9,8 @@ var is_super_mode: bool = false
 
 
 # @orig_method: 0x007B6F1D CGOSuperFighterBomber::CGOSuperFighterBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	fighter_power_level = 0
 	super_gauge = 0
 	is_super_mode = false

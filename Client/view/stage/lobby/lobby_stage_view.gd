@@ -96,6 +96,8 @@ var _waiting_only: bool = false
 var _rooms: Array[Dictionary] = []
 var _filtered_rooms: Array[Dictionary] = []
 var _room_page: int = 0
+var _lobby_room_wnd: LobbyRoomUIWnd = null
+var _session_slots: Array[GameSessionSlot] = []
 var _slot_btns: Array[CACtrlButton] = []
 var _slot_info_btns: Array[CACtrlButton] = []
 var _slot_overlay: Control = null
@@ -143,6 +145,11 @@ var _room_detail_elapsed_ms: int = 0
 
 func _init() -> void:
 	super._init("LobbyStage")
+	_lobby_room_wnd = LobbyRoomUIWnd.new()
+	_lobby_room_wnd.rooms_per_page = ROOMS_PER_PAGE
+	_session_slots.clear()
+	for si: int in range(ROOMS_PER_PAGE):
+		_session_slots.append(GameSessionSlot.new(si))
 	_build_ui()
 
 
@@ -208,9 +215,12 @@ func refresh_assets() -> void:
 			_chat_scroll.bind_sprites(img_lib)
 
 	if _global_bar != null:
-		_global_bar.bind_assets(img_lib)
-		_global_bar.configure_for_stage("lobby")
 		_global_bar.set_no_fallback_draw(true)
+		_global_bar.bind_assets(img_lib)
+		if ctx != null:
+			_global_bar.set_two_player_mode(ctx.is_two_player_mode())
+			_global_bar.bind_event_config(ctx.event_config)
+		_global_bar.configure_for_stage("lobby")
 
 	if _msg_view != null:
 		_msg_view.set_no_fallback_draw(true, 11)
@@ -254,6 +264,10 @@ func set_lobby_data(channel_name: String, own_account: Variant, rooms: Array) ->
 	for r in rooms:
 		if r is Dictionary:
 			_rooms.append((r as Dictionary).duplicate())
+	if _global_bar != null:
+		_global_bar.set_two_player_mode(bool(_own_account_info.get("two_player", false)))
+		if ctx != null:
+			_global_bar.bind_event_config(ctx.event_config)
 	_rebuild_room_cards()
 	_rebuild_user_rows()
 
@@ -869,10 +883,30 @@ func _rebuild_room_cards() -> void:
 
 	var total_pages: int = maxi(1, ceili(float(_filtered_rooms.size()) / float(ROOMS_PER_PAGE)))
 	_room_page = clampi(_room_page, 0, total_pages - 1)
-	var start_idx: int = _room_page * ROOMS_PER_PAGE
+	if _lobby_room_wnd == null:
+		_lobby_room_wnd = LobbyRoomUIWnd.new()
+	_lobby_room_wnd.rooms_per_page = ROOMS_PER_PAGE
+	_lobby_room_wnd.refresh_page(_filtered_rooms, _room_page)
+	_room_page = _lobby_room_wnd.page_index
+	if _session_slots.size() < ROOMS_PER_PAGE:
+		_session_slots.clear()
+		for i_s: int in range(ROOMS_PER_PAGE):
+			_session_slots.append(GameSessionSlot.new(i_s))
 
 	for si: int in range(ROOMS_PER_PAGE):
-		var has_room: bool = (start_idx + si) < _filtered_rooms.size()
+		var has_room: bool = si < _lobby_room_wnd.displayed_rooms.size()
+		var gs: GameSessionSlot = _session_slots[si]
+		if has_room:
+			var rd: Dictionary = _lobby_room_wnd.displayed_rooms[si]
+			gs.slot_index = int(rd.get("id", si + 1))
+			gs.nickname = str(rd.get("title", ""))
+			gs.char_id = int(rd.get("mode", 0))
+			gs.score = int(rd.get("players", 1))
+			gs.is_alive = not bool(rd.get("playing", int(rd.get("state", StageEnums.ERoomState.ROOM_WAITING)) == StageEnums.ERoomState.ROOM_PLAYING))
+		else:
+			gs.slot_index = -1
+			gs.nickname = ""
+			gs.score = 0
 		if si < _slot_btns.size() and _slot_btns[si] != null:
 			# sub_4CE886: disable empty slot (no fabricated translucent modulate)
 			_slot_btns[si].enable_btn(has_room)
@@ -950,6 +984,8 @@ func _on_user_row_clicked(row_idx: int) -> void:
 
 
 func _on_room_slot_pressed(slot_idx: int) -> void:
+	if _lobby_room_wnd != null:
+		_lobby_room_wnd.select_room_at(slot_idx)
 	var abs_idx: int = _room_page * ROOMS_PER_PAGE + slot_idx
 	if abs_idx < 0 or abs_idx >= _filtered_rooms.size():
 		return
@@ -1032,6 +1068,8 @@ func _sync_room_detail_skin() -> void:
 
 
 func _on_room_info_pressed(slot_idx: int) -> void:
+	if _lobby_room_wnd != null:
+		_lobby_room_wnd.select_room_at(slot_idx)
 	var abs_idx: int = _room_page * ROOMS_PER_PAGE + slot_idx
 	if abs_idx < 0 or abs_idx >= _filtered_rooms.size() or _room_detail_backdrop == null:
 		return
@@ -1093,8 +1131,14 @@ func _on_global_bar_action(action_key: String) -> void:
 			exit_game_requested.emit()
 		"shop":
 			open_shop_stage_requested.emit()
-		"market":
+		"market", "magic_market":
+			feature_dialog_requested.emit("user_market")
+		"coupon_shop", "gachapon", "promo_basket", "promo_mmarble", "promo_marble_coin", "promo_big_luck_box", "promo_tl_shop":
 			feature_dialog_requested.emit("special_market")
+		"magic_box":
+			feature_dialog_requested.emit("magic_box")
+		"tournament":
+			feature_dialog_requested.emit("ranking")
 		"quest":
 			feature_dialog_requested.emit("quest")
 		"profile":
@@ -1107,6 +1151,8 @@ func _on_global_bar_action(action_key: String) -> void:
 			feature_dialog_requested.emit("guide")
 		"messenger":
 			feature_dialog_requested.emit("social")
+		"plant_tree", "confused_fight", "confused_fight_alt_6021", "snowy_champ", "iam_boss", "sea_champion", "special_login", "attend_king", "big_event", "bnb_olympic", "quest_marble", "ca_hero", "level_bar", "capoint_bar", "follow_me", "level_jumping", "redeem_novice", "hi_lobby_square", "ca_quiz", "funfun_binggo":
+			feature_dialog_requested.emit("event")
 
 
 static func _draw_level_icon_composite(canvas: CanvasItem, spr: CAImageResource, pos: Vector2, level: int) -> void:
@@ -1155,13 +1201,20 @@ class _RoomSlotsOverlay:
 
 		# 2. Occupied room slots (sub_4C8DE1 + sub_6B75D3)
 		var start_idx: int = _owner_view._room_page * LobbyStageView.ROOMS_PER_PAGE
+		var wnd_rooms: Array[Dictionary] = _owner_view._lobby_room_wnd.displayed_rooms if _owner_view._lobby_room_wnd != null else []
 		var col_outline := Color(5.0 / 255.0, 65.0 / 255.0, 138.0 / 255.0)
 		var col_map := Color(1.0, 222.0 / 255.0, 20.0 / 255.0)
 		for si: int in range(LobbyStageView.ROOMS_PER_PAGE):
 			var abs_idx: int = start_idx + si
-			if abs_idx >= _owner_view._filtered_rooms.size():
-				continue
-			var r: Dictionary = _owner_view._filtered_rooms[abs_idx]
+			var r: Dictionary = {}
+			if not wnd_rooms.is_empty():
+				if si >= wnd_rooms.size():
+					continue
+				r = wnd_rooms[si]
+			else:
+				if abs_idx >= _owner_view._filtered_rooms.size():
+					continue
+				r = _owner_view._filtered_rooms[abs_idx]
 			var spos: Vector2 = LobbyStageView.SLOT_POSITIONS[si] as Vector2
 			var mode_id: int = int(r.get("mode", GameplayEnums.EGameMode.MODE_NORMAL))
 			var c_mode: int = LobbyStageView.map_game_mode_to_c_mode(mode_id)

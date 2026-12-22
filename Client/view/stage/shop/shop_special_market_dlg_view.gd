@@ -42,12 +42,17 @@ var selected_map_idx: int = 0
 
 var _body_box: PanelContainer = null
 var _banner_img: CACtrlImage = null
+var _preview_slot_view: CAGameSlotView = null
 var _coin_img: CACtrlImage = null
 var _tabs: CACtrlTab = null
 var _market_list: CACtrlListCombo = null
 var _map_list: CACtrlListCombo = null
 var _lucci_lbl: CACtrlLabel = null
 var _status_lbl: CACtrlLabel = null
+
+var coupon_dlg_sim: GCouponShopDlg = GCouponShopDlg.new()
+var market_wnd_sim: MarketSlotWnd = MarketSlotWnd.new()
+var magic_market_wnd_sim: MagicBookMarketSlotWnd = MagicBookMarketSlotWnd.new()
 
 
 func _init() -> void:
@@ -83,6 +88,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			CMD_CLOSE: "market_back",
 		})
 	_refresh_balance()
+	_sync_market_sims()
 
 
 func _refresh_banner_icon() -> void:
@@ -95,13 +101,54 @@ func _refresh_banner_icon() -> void:
 		_banner_img.bind_sprite(img_lib, [sp, "UserMarket/UM_Chara01"], Vector2.ZERO, false, Vector2(44.0, 44.0), false)
 
 
+func _sync_market_sims() -> void:
+	var typed_listings: Array[Dictionary] = []
+	for raw in SPECIAL_LISTINGS:
+		if raw is Dictionary:
+			typed_listings.append((raw as Dictionary).duplicate(true))
+	if market_wnd_sim != null:
+		market_wnd_sim.set_listings(typed_listings)
+		if selected_listing_idx >= 0 and selected_listing_idx < typed_listings.size():
+			market_wnd_sim.select_listing(selected_listing_idx)
+	if magic_market_wnd_sim != null:
+		var magic_only: Array[Dictionary] = []
+		for d: Dictionary in typed_listings:
+			if str(d.get("market", "")) == "market":
+				magic_only.append(d)
+		magic_market_wnd_sim.set_listings(magic_only)
+
+	var cid: int = ctx.selected_character_id if ctx != null else 0
+	var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
+	var lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	var sel_entry: Dictionary = SPECIAL_LISTINGS[selected_listing_idx] as Dictionary if (selected_listing_idx >= 0 and selected_listing_idx < SPECIAL_LISTINGS.size()) else {}
+	var sel_market: String = str(sel_entry.get("market", ""))
+	var sel_iid: int = int(sel_entry.get("item_id", 0))
+	if coupon_dlg_sim != null and sel_market == "coupon":
+		coupon_dlg_sim.coupon_balance = ctx.item_inventory.point_balance if (ctx != null and ctx.item_inventory != null) else 0
+		coupon_dlg_sim.preview_item(18, cid, 0, maxi(1, sel_iid))
+	if _preview_slot_view != null:
+		_preview_slot_view.bind_slot(img_lib, null, cid, loadout, "", "shop", -1, lv)
+		if sel_market == "coupon":
+			_preview_slot_view.play_fanfare(0, 45, false)
+		else:
+			_preview_slot_view.stop_fanfare()
+
+
 func open_market(tab_idx: int = 0) -> void:
 	_refresh_balance()
 	_refresh_banner_icon()
+	_sync_market_sims()
 	if _tabs != null:
 		_tabs.select_tab(tab_idx, false)
 	visible = true
 	move_spring_to(Vector2(110.0, 80.0), Vector2(110.0, 56.0))
+
+
+func open_user_market() -> void:
+	selected_listing_idx = 3
+	if _market_list != null:
+		_market_list.select_entry(3)
+	open_market(0)
 
 
 func close_dialog() -> void:
@@ -136,6 +183,10 @@ func _build_ui() -> void:
 	_banner_img.fallback_border = Color(0.32, 0.66, 0.96, 0.75)
 	bal_hb.add_child(_banner_img)
 
+	_preview_slot_view = CAGameSlotView.new("shop", false)
+	_preview_slot_view.custom_minimum_size = Vector2(98.0, 98.0)
+	bal_hb.add_child(_preview_slot_view)
+
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bal_hb.add_child(spacer)
@@ -168,6 +219,7 @@ func _build_ui() -> void:
 	_market_list.item_selected.connect(func(idx: int, _t: String) -> void:
 		selected_listing_idx = idx
 		_refresh_banner_icon()
+		_sync_market_sims()
 	)
 	_market_list.select_entry(0)
 	p_market.add_child(_market_list)
@@ -221,13 +273,22 @@ func _on_command(cid: int) -> void:
 	if cid == CMD_CLOSE:
 		close_dialog()
 	elif cid == CMD_BUY_SPECIAL:
-		if selected_listing_idx < 0 or selected_listing_idx >= SPECIAL_LISTINGS.size():
+		if market_wnd_sim == null:
 			return
-		var entry: Dictionary = SPECIAL_LISTINGS[selected_listing_idx] as Dictionary
+		var entry: Dictionary = market_wnd_sim.select_listing(selected_listing_idx)
+		if entry.is_empty():
+			return
 		var cost: int = int(entry.get("cost", 0))
 		var nm: String = str(entry.get("name", "Vật phẩm"))
 		var iid: int = int(entry.get("item_id", 4100))
 		var mkey: String = str(entry.get("market", "special"))
+		if mkey == "coupon" and coupon_dlg_sim != null:
+			coupon_dlg_sim.selected_coupon_item_id = iid
+		elif mkey == "market" and magic_market_wnd_sim != null:
+			for mi: int in range(magic_market_wnd_sim.listings.size()):
+				if int(magic_market_wnd_sim.listings[mi].get("item_id", 0)) == iid:
+					magic_market_wnd_sim.select_listing(mi)
+					break
 		if ctx != null and ctx.item_inventory != null:
 			if ctx.item_inventory.lucci_balance < cost:
 				_set_status("Không đủ Lucci để mua %s!" % nm)

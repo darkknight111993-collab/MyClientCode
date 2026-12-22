@@ -17,6 +17,7 @@ signal back_to_login_requested
 signal exit_requested
 signal open_option_requested
 signal open_guide_requested
+signal open_messenger_requested
 signal hidden_catch_requested
 
 const MODE_CA: int = 0
@@ -776,6 +777,9 @@ func _bind_static_buttons() -> void:
 	if _global_bar != null:
 		_global_bar.set_no_fallback_draw(true)
 		_global_bar.bind_assets(img_lib)
+		if ctx != null:
+			_global_bar.set_two_player_mode(ctx.is_two_player_mode())
+			_global_bar.bind_event_config(ctx.event_config)
 		_global_bar.configure_for_stage("server")
 
 	# CWaitForConnSvrDlg sizing (ca_part2.c:12591-12650)
@@ -1051,6 +1055,8 @@ func _on_global_bar_action(action_key: String) -> void:
 			open_option_requested.emit()
 		"guide":
 			open_guide_requested.emit()
+		"messenger":
+			open_messenger_requested.emit()
 		"back":
 			_on_back_pressed()
 		"exit":

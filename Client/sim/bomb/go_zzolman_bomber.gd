@@ -9,8 +9,8 @@ var zzolman_wave_index: int = 0
 
 
 # @orig_method: 0x007BC38B CGOZzolmanBomber::CGOZzolmanBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	zzolman_skill_ids = []
 	zzolman_skill_cooldowns = {}
 	zzolman_wave_index = 0

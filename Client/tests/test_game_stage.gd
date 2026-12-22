@@ -31,6 +31,7 @@ func run() -> Array[String]:
 	_test_bgm_and_advance_and_teams()
 	_test_end_to_end_stage_orchestration()
 	_test_backward_compat_standalone_and_hidden_catch()
+	_test_bomber_factory_and_stage_spawn()
 	return _failures
 
 
@@ -435,3 +436,75 @@ func _test_backward_compat_standalone_and_hidden_catch() -> void:
 	_expect_eq(hc.record_find(1, 100), true, "compat.hc_find_1")
 	hc.on_leave()
 	_expect_eq(hc.team_scores.is_empty(), true, "compat.hc_on_leave_clears")
+
+
+func _test_bomber_factory_and_stage_spawn() -> void:
+	# 1. Exact C++ sub_576D99 (resolve_bomber_type_c) branches
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, -1, 0, false), BomberFactory.CASE_GAME, "bf.normal")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, -1, 8, false), BomberFactory.CASE_CLOVER, "bf.clover_sub8")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, -1, 6, false), BomberFactory.CASE_ZOMBIE, "bf.zombie_sub6")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, -1, 1, false), BomberFactory.CASE_SURVIVAL, "bf.survival_sub1")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(10, -1, 0, false), BomberFactory.CASE_SURVIVAL, "bf.survival_10")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(11, -1, 0, false), BomberFactory.CASE_HEDGEHOG, "bf.hedgehog_11")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(12, -1, 0, false), BomberFactory.CASE_CAPTAIN, "bf.captain_12")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(13, -1, 0, false), BomberFactory.CASE_TIMEBOMB, "bf.timebomb_13")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(14, -1, 0, false), BomberFactory.CASE_STAGE_CLEAR, "bf.monster_14")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, 95, 0, false), BomberFactory.CASE_STAGE_CLEAR, "bf.theme_95")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, 113, 0, false), BomberFactory.CASE_MON_SEASON2, "bf.mon_s2_113")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, 115, 0, false), BomberFactory.CASE_MON_SEASON2, "bf.mon_s2_115")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, 132, 0, false), BomberFactory.CASE_OLYMPIC_SHOOTING, "bf.olympic_132")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(15, -1, 0, false), BomberFactory.CASE_TUTORIAL, "bf.tutorial_15")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(16, -1, 0, false), BomberFactory.CASE_AI_BATTLE, "bf.ai_battle_16")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(17, -1, 0, false), BomberFactory.CASE_RPG, "bf.rpg_17")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(18, -1, 0, false), BomberFactory.CASE_SUPER_FIGHTER, "bf.super_fighter_18")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(21, -1, 0, false), BomberFactory.CASE_SUPER_FIGHTER, "bf.super_fighter_21")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(25, -1, 0, false), BomberFactory.CASE_SUPER_FIGHTER, "bf.super_fighter_25")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(19, -1, 0, false), BomberFactory.CASE_ZZOLMAN, "bf.zzolman_19")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(20, -1, 0, false), BomberFactory.CASE_SNOW_BALL, "bf.snowball_20")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(27, -1, 0, false), BomberFactory.CASE_IAM_BOSS, "bf.iam_boss_27")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(27, 90, 0, false), BomberFactory.CASE_GAME, "bf.iam_boss_bonus_theme")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(30, -1, 0, false), BomberFactory.CASE_NPC_CAPTAIN, "bf.npc_captain_30")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(32, -1, 0, false), BomberFactory.CASE_CA_HERO_GAME, "bf.ca_hero_32")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(33, -1, 0, false), BomberFactory.CASE_SNOW_BEAR, "bf.snowbear_33")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, -1, 0, true, 0), BomberFactory.CASE_AI_BATTLE, "bf.is_ai_flag")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(0, -1, 0, true, 26), BomberFactory.CASE_FIGHTER_OF_LEGEND, "bf.is_ai_fol_26")
+	_expect_eq(BomberFactory.resolve_bomber_type_c(15, -1, 0, true, 0), BomberFactory.CASE_TUTORIAL, "bf.ai_blocked_for_tutorial")
+	_expect_eq(BomberFactory.resolve_hidden_catch_bomber_type(), BomberFactory.CASE_HIDDEN_CATCH, "bf.hidden_catch")
+
+	# 2. All 27 BomberFactory cases instantiate cleanly with a non-null GameStage
+	var gs := GameStage.new(_now)
+	for case_id in range(BomberFactory.TOTAL_FACTORY_CASES):
+		var b: GOBomber = BomberFactory.create_bomber_by_type(case_id, gs, true)
+		_expect_eq(b != null, true, "bf.non_null_stage_case_%d" % case_id)
+		if b != null:
+			_expect_eq(b.field_item != null, true, "bf.case_%d.has_field_item" % case_id)
+			_expect_eq(b.ginseng_effect != null, true, "bf.case_%d.has_ginseng_effect" % case_id)
+			_expect_eq(b.elec_display != null, true, "bf.case_%d.has_elec_display" % case_id)
+			if b.has_method("dispose"):
+				b.call("dispose")
+
+	# 3. GameStage.spawn_match_bombers -> GameContext.rebuild_bombers
+	gs.init_stage_for_match(GameplayEnums.EGameMode.MODE_AI_BATTLE, "TestAI", 11, 9, [], -1, false, 1, 180000, 3)
+	_expect_eq(gs.bomber_factory_type, BomberFactory.CASE_AI_BATTLE, "gs.spawn_ai_battle_type")
+	_expect_eq(gs.game_context.get_bomber_count(), 3, "gs.spawn_ai_battle_count")
+	_expect_eq(gs.game_context.get_bomber(0) is GOAIBattleBomber, true, "gs.spawn_ai_battle_slot0")
+	_expect_eq(gs.game_context.get_bomber(2) is GOAIBattleBomber, true, "gs.spawn_ai_battle_slot2")
+
+	# 4. HiddenCatchGameStage overrides resolve_bomber_type (0x00576D62 -> 22)
+	var hc := HiddenCatchGameStage.new(_now)
+	_expect_eq(hc.resolve_bomber_type(), BomberFactory.CASE_HIDDEN_CATCH, "hc.resolve_bomber_type")
+	var hc_bombers: Array[GOBomber] = hc.spawn_match_bombers(2)
+	_expect_eq(hc_bombers.size(), 2, "hc.spawn_count")
+	_expect_eq(hc_bombers[0] is GOHiddenCatchBomber, true, "hc.spawn_class")
+
+	# 5. Embedded GOBomber helpers & hide_costumes propagate to render state
+	var hh := GOHedgehogBomber.new(gs)
+	hh.ginseng_effect.activate(2000)
+	hh.elec_display.trigger(1000)
+	hh.set_hedgehog_transformed(true)
+	var rs: Dictionary = hh.get_render_state(0)
+	_expect_eq(bool(rs.get("ginseng_effect_active", false)), true, "bomber.rs_ginseng_active")
+	_expect_eq(bool(rs.get("elec_display_active", false)), true, "bomber.rs_elec_active")
+	_expect_eq(bool(rs.get("hide_costumes", false)), true, "bomber.rs_hide_costumes")
+	hh.dispose()
+

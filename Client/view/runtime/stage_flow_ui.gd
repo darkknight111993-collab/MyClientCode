@@ -318,7 +318,11 @@ func refresh_event_visuals() -> void:
 	if router == null or router.current_stage == null:
 		return
 	var st: Stage = router.current_stage
-	if st.stage_id == StageEnums.EStageId.STAGE_LOBBY and not (st is ShopStageNew):
+	if st.stage_id == StageEnums.EStageId.STAGE_SELECT_SERVER and _server_view != null:
+		_server_view.refresh_assets()
+	elif st is ShopStageNew and _shop_stage_view != null:
+		_shop_stage_view.bind_context(ctx, img_lib, window_man_view)
+	elif st.stage_id == StageEnums.EStageId.STAGE_LOBBY and not (st is ShopStageNew):
 		_refresh_lobby_screen(st as LobbyStage)
 	elif st.stage_id == StageEnums.EStageId.STAGE_PREPARE:
 		_refresh_prepare_screen(st as PrepareStage)
@@ -403,6 +407,9 @@ func open_feature_dialog(dialog_key: String) -> void:
 		"special_market":
 			if _special_market_dlg != null:
 				_special_market_dlg.open_market(0)
+		"user_market":
+			if _special_market_dlg != null:
+				_special_market_dlg.open_user_market()
 		"inventory":
 			if _inventory_dlg != null:
 				_inventory_dlg.open_inventory(InventoryWndView.EInvenStrategy.STRAT_MY_INFO)
@@ -530,7 +537,7 @@ func refresh_for_stage(stage: Stage) -> void:
 	elif sid == StageEnums.EStageId.STAGE_EXCHANGE:
 		open_feature_dialog("exchange")
 	elif sid == StageEnums.EStageId.STAGE_MAGIC_BOOK_MARKET or sid == StageEnums.EStageId.STAGE_USER_MARKET:
-		open_feature_dialog("special_market")
+		open_feature_dialog("user_market")
 
 
 func _quit_game() -> void:
@@ -591,6 +598,7 @@ func _build_server_screen() -> void:
 	_server_view.exit_requested.connect(_quit_game)
 	_server_view.open_option_requested.connect(func() -> void: open_feature_dialog("option"))
 	_server_view.open_guide_requested.connect(func() -> void: open_feature_dialog("guide"))
+	_server_view.open_messenger_requested.connect(func() -> void: open_feature_dialog("social"))
 	_server_view.hidden_catch_requested.connect(_on_hidden_catch_pressed)
 	add_child(_server_view)
 	_server_root = _server_view
@@ -1616,6 +1624,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 				entry["badge"] = "NGƯỜI CHƠI #%d" % (slot_i + 1)
 			else:
 				entry["badge"] = "BOT %d • %s ↻" % [bot_num, str(td["short"])]
+		stage.sync_slot_metadata(slot_i, str(entry.get("name", "")), int(entry.get("char_id", 0)), slot_i == 0, bool(entry.get("is_ai_npc", false)))
 		slot_entries.append(entry)
 
 	# Equipped pet & mode status line
@@ -1931,9 +1940,10 @@ func _open_create_modal() -> void:
 		init_mode = ctx.selected_game_mode
 	_select_create_mode(init_mode)
 	_create_modal_backdrop.visible = true
-	if ctx != null and ctx.window_man != null:
+	if _create_uidialog == null or not (_create_uidialog is CreateDlgRenew):
 		_create_uidialog = CreateDlgRenew.new()
-		_create_uidialog.create({"id": 5002}, true)
+	_create_uidialog.create({"id": 5002}, true)
+	if ctx != null and ctx.window_man != null:
 		ctx.window_man.push_dialog(_create_uidialog)
 
 
@@ -1942,7 +1952,7 @@ func _close_create_modal() -> void:
 		_create_modal_backdrop.visible = false
 	if ctx != null and ctx.window_man != null and _create_uidialog != null:
 		ctx.window_man.pop_dialog(_create_uidialog)
-		_create_uidialog = null
+	_create_uidialog = null
 
 
 func _confirm_create_room() -> void:
@@ -1958,17 +1968,19 @@ func _confirm_create_room() -> void:
 	var def_map: String = CAOrigUI.get_default_map_for_mode(chosen_mode, available_maps)
 	if not def_map.is_empty():
 		ctx.selected_map_name = def_map
-	if _create_uidialog is CreateDlgRenew:
-		(_create_uidialog as CreateDlgRenew).configure(title, chosen_mode, -1, pwd)
-		(_create_uidialog as CreateDlgRenew).confirm_create()
+	if _create_uidialog == null or not (_create_uidialog is CreateDlgRenew):
+		_create_uidialog = CreateDlgRenew.new()
+	var dlg: CreateDlgRenew = _create_uidialog as CreateDlgRenew
+	dlg.configure(title, chosen_mode, -1, pwd)
+	var created_meta: Dictionary = dlg.confirm_create()
 	_close_create_modal()
 	var st: Stage = router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
 	var ps: PrepareStage = st as PrepareStage
 	if ps != null:
 		ps.room_id = 200
-		ps.room_title = title
+		ps.room_title = str(created_meta.get("title", title))
 		ps.room_password = pwd
-		ps.room_private = not pwd.is_empty()
+		ps.room_private = bool(created_meta.get("has_password", not pwd.is_empty()))
 		ps.room_rule_mode = _create_rule_mode
 		ps.configure_for_mode(chosen_mode)
 		_refresh_prepare_screen(ps)

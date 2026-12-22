@@ -21,6 +21,7 @@ func run() -> Array[String]:
 	_test_stage4_shop_markets_coupons(failures)
 	_test_stage5_myinfo_guild_quest_social(failures)
 	_test_stage6_gamescreen_engine_and_mon2(failures)
+	_test_stage7_view_matrix_wiring(failures)
 	return failures
 
 
@@ -106,12 +107,12 @@ func _test_stage2_bomber_tree(failures: Array[String]) -> void:
 	for case_id in range(BomberFactory.TOTAL_FACTORY_CASES):
 		var b: GOBomber = BomberFactory.create_bomber_by_type(case_id, null, true)
 		_assert_true(failures, "B004.factory_case_%d" % case_id, b != null)
-		if b != null:
-			b.dispose()
+		if b != null and b.has_method("dispose"):
+			b.call("dispose")
 	var npc := GOLobbySquareQuestNpc.new(201, "Guide")
 	_assert_true(failures, "B004.quest_npc_extends_lobby_square_bomber", npc is GOLobbySquareBomber)
 	npc.register_quest(77)
-	_assert_true(failures, "B004.quest_npc_register_quest", npc.quest_ids.has(77))
+	_assert_true(failures, "B004.quest_npc_register_quest", npc.npc_quest_ids.has(77))
 	npc.dispose()
 
 	# Resolved GOFieldItem .rdata tables (dbl_C34088, byte_E2E8E8, byte_E2E8C4, dword_E2E810, dbl_E2E910)
@@ -147,13 +148,11 @@ func _test_stage2_bomber_tree(failures: Array[String]) -> void:
 	zb.set_role_state(1)
 	_assert_eq(failures, "B005.zombie_char_id", GOZombieBomber.ZOMBIE_CHAR_ID, 41)
 	_assert_true(failures, "B005.zombie_hides_costumes", zb.should_hide_costumes())
-	zb.dispose()
 
 	var ib := GOIamBossBomber.new()
 	ib.set_role_state(1)
 	_assert_eq(failures, "B005.iamboss_char_id", GOIamBossBomber.IAM_BOSS_CHAR_ID, 42)
 	_assert_true(failures, "B005.iamboss_hides_costumes", ib.should_hide_costumes())
-	ib.dispose()
 
 	_assert_eq(
 		failures,
@@ -356,7 +355,7 @@ func _test_stage6_gamescreen_engine_and_mon2(failures: Array[String]) -> void:
 	_assert_eq(failures, "B017.revival_delay_3500", ComponentAddOnRevival.REVIVAL_DELAY_MS, 3500)
 	var rctx: AutoReviveContext = rev.schedule_revive(0)
 	rev.step_addon(3500)
-	_assert_true(failures, "B017.revival_completes_at_3500ms", rctx.revived)
+	_assert_true(failures, "B017.revival_completes_at_3500ms", rctx.completed)
 
 	# Batch 018: IAIAbleObject bitmask, MonSeasonBossHP XML Anger ratios + sentinel 987, GONpcBasicMon 21 subcodes
 	var ai_bits: Dictionary = IAIAbleObject.decode_ai_action_bits(0x3035)
@@ -432,3 +431,121 @@ func _test_stage6_gamescreen_engine_and_mon2(failures: Array[String]) -> void:
 	_assert_eq(failures, "B019.go_id_tag_couple_match", GOIdTag.COUPLE_MATCH_ICON_SPRITE, "Game/IconCoupleMatch")
 	_assert_eq(failures, "B019.game_option_bg", GameOptionDlg.SPRITE_OPTION_BG, "Etc/Dlg_Option")
 	_assert_eq(failures, "B019.chat_ignore_bg", ChatIgnoreDlg.SPRITE_BG, "Lobby/Dlg_LB_IgnoreList")
+
+
+# ------------------------------------------------------------------------------
+# Stage 7: View Matrix Wiring Regression Tests (Batches 1-4)
+# ------------------------------------------------------------------------------
+func _test_stage7_view_matrix_wiring(failures: Array[String]) -> void:
+	# Batch 1: GameSlot + CAGameSlotView 4-pass & actor integration
+	var gs := GameSlot.new(0)
+	gs.apply_loadout_decorators(0, {}, 1, 5, 1, "Hero")
+	gs.play_fanfare(1, 30, true)
+	var passes_fan: Array[Dictionary] = gs.build_render_passes()
+	_assert_eq(failures, "W1.passes_count_4", passes_fan.size(), 4)
+	_assert_true(failures, "W1.pass1_couple_ring", bool((passes_fan[0].get("couple_ring", {}) as Dictionary).get("visible", false)))
+	_assert_true(failures, "W1.pass4_fanfare", bool((passes_fan[3].get("fanfare", {}) as Dictionary).get("visible", false)))
+	gs.stop_fanfare()
+	gs.trigger_emotion(7, 1, false)
+	var passes_emo: Array[Dictionary] = gs.build_render_passes()
+	_assert_true(failures, "W1.pass4_emotion_actor", bool((passes_emo[3].get("emotion_actor", {}) as Dictionary).get("visible", false)))
+	var gsv := CAGameSlotView.new("shop", false)
+	_assert_true(failures, "W1.gsv_has_sim_game_slot", gsv.get_sim_game_slot() != null)
+	gsv.play_fanfare(5, 30, true)
+	_assert_true(failures, "W1.gsv_fanfare_active", gsv.is_fanfare_active())
+	gsv.stop_fanfare()
+	_assert_true(failures, "W1.gsv_fanfare_stopped", not gsv.is_fanfare_active())
+	gsv.trigger_emotion_actor(7, 1, false)
+	_assert_true(failures, "W1.gsv_emotion_active", gsv.is_emotion_active())
+	gsv.stop_emotion_actor()
+	_assert_true(failures, "W1.gsv_emotion_stopped", not gsv.is_emotion_active())
+	gsv.free()
+
+	# Batch 2: SlotStage, PrepareStage, CASlotViewerView, LobbyStageView, StageFlowUI
+	var prep_st := PrepareStage.new()
+	prep_st.configure_for_mode(GameplayEnums.EGameMode.MODE_NORMAL)
+	prep_st.room_id = 1
+	prep_st.room_title = "TestRoom"
+	prep_st.selected_map_name = "Patrit01"
+	prep_st.set_slot_closed(2, true)
+	_assert_true(failures, "W2.prepare_id_slot_closed", prep_st.id_slots[2].is_closed)
+	prep_st.set_slot_closed(2, false)
+	_assert_true(failures, "W2.prepare_id_slot_opened", not prep_st.id_slots[2].is_closed)
+	prep_st.sync_slot_metadata(0, "Hero", 15, true, false)
+	_assert_eq(failures, "W2.slot_stage_sync_name", prep_st.id_slots[0].occupant_name, "Hero")
+
+	var svv := CASlotViewerView.new(0)
+	_assert_true(failures, "W2.svv_has_id_and_fanfare", svv.sim_id_slot != null and svv.sim_fanfare != null)
+	_assert_true(failures, "W2.svv_no_id_bar_inside_slot", svv.get_game_slot_view() != null and not svv.get_game_slot_view().show_id_slot)
+	svv.free()
+
+	var lbv := LobbyStageView.new()
+	_assert_true(failures, "W2.lobby_room_wnd_bound", lbv._lobby_room_wnd != null and lbv._session_slots.size() == 6)
+	lbv.free()
+
+	var sf := StageFlowUI.new()
+	sf._ready()
+	sf._open_create_modal()
+	_assert_true(failures, "W2.create_uidialog_bound", sf._create_uidialog is CreateDlgRenew)
+	sf.free()
+
+	# Batch 3: ShopStageView, ShopSpecialMarketDlgView, ShopBuyPresentDlgView
+	var sctx := AppContext.new()
+	sctx.ensure_shop_catalog_loaded()
+	var sv := ShopStageView.new()
+	sv.bind_context(sctx, null, null)
+	_assert_true(failures, "W3.shop_main_slot_list_sim", sv.main_slot_list_sim is SlotListMain)
+	_assert_true(failures, "W3.shop_inventory_man_synced", sv.shop_stage_sim.inventory_man != null)
+	var lux_item := ShopItem.new(9999, 2999, "Ao Luxury Dao", 1000, UserItem.CATEGORY_AVATAR, ShopItem.CURRENCY_LUCCI, CosmeticRegistry.SLOT_BODY)
+	lux_item.required_char_code = "C13"
+	lux_item.compat_rule = "character_unlock_target"
+	sv.preview_char_id = 0
+	_assert_true(failures, "W3.shop_upgrade_gate_blocks_luxury", not sv._can_purchase_with_upgrade_gate(lux_item))
+	sv.free()
+
+	var mkt := ShopSpecialMarketDlgView.new()
+	mkt.bind_context(sctx, null)
+	_assert_true(failures, "W3.special_market_sims", mkt.coupon_dlg_sim != null and mkt.market_wnd_sim != null and mkt.magic_market_wnd_sim != null and mkt._preview_slot_view is CAGameSlotView)
+	mkt.free()
+
+	var bp := ShopBuyPresentDlgView.new()
+	bp.bind_context(sctx, null)
+	bp.open_for_item(lux_item, ShopBuyPresentDlgView.EShopDlgMode.MODE_TIME_LIMIT)
+	_assert_true(failures, "W3.time_limit_sim_and_slot_view", bp.time_limit_sim is TimeLimitShopDlg and bp._preview_slot_view.visible)
+	bp.free()
+
+	# Batch 4: MyPageWnd, ProfilePartySystemDlgView, CoupleDlgView, RpgModeViews
+	sctx.selected_character_id = 0 # Dao (A02)
+	sctx.item_inventory.items.clear()
+	var compat_hat: UserItem = sctx.item_inventory.add_user_item(2001, "Hat A02", UserItem.CATEGORY_AVATAR, 1, CosmeticRegistry.SLOT_HEAD)
+	var incompat_hat: UserItem = sctx.item_inventory.add_user_item(2003, "Hat A06", UserItem.CATEGORY_AVATAR, 1, CosmeticRegistry.SLOT_HEAD)
+	var prof := ProfilePartySystemDlgView.new()
+	prof.bind_context(sctx, null)
+	var mp: MyPageWnd = prof.sim_dialog.my_page_wnd
+	_assert_true(failures, "W4.mypage_subwindows", mp.char_deco_wnd != null and mp.emotion_wnd != null and mp.slot_deco_wnd != null and mp.user_page_wnd != null)
+	prof.open_profile(MyPageWnd.SUBTAB_CHARA)
+	var idx_incompat: int = prof.visible_items.find(incompat_hat)
+	_assert_true(failures, "W4.chara_subtab_lists_dimmed_incompat", idx_incompat >= 0 and prof._inv_slot_nodes[idx_incompat].modulate.a < 0.5)
+	prof._on_inv_slot_clicked(idx_incompat)
+	prof._activate_selected_item_by_subtab()
+	_assert_true(failures, "W4.incompat_item_blocked_from_equip", not incompat_hat.equipped)
+	var idx_compat: int = prof.visible_items.find(compat_hat)
+	_assert_true(failures, "W4.compat_item_bright", idx_compat >= 0 and prof._inv_slot_nodes[idx_compat].modulate.a > 0.9)
+	prof._preview_emote_item(6401, "Hi", false)
+	_assert_true(failures, "W4.emote_preview_activates_actor", prof._avatar_view.is_emotion_active())
+	prof.free()
+
+	var cdlg := CoupleDlgView.new()
+	cdlg.bind_context(sctx, null)
+	_assert_true(failures, "W4.couple_dlg_slots", cdlg.couple_wnd_sim is CoupleWnd and cdlg._self_slot_view is CAGameSlotView and not cdlg._event_icon_img.visible)
+	cdlg._edit_partner.text = "Partner01"
+	cdlg._on_command(CoupleDlgView.CMD_PROPOSE)
+	_assert_true(failures, "W4.couple_propose_activates_ring_and_icon", cdlg._event_icon_img.visible and cdlg._partner_slot_view.visible and cdlg._self_slot_view.get_sim_game_slot().couple_ring_active)
+	cdlg.free()
+
+	var rpgv := RpgModeViews.new()
+	sctx.profile_mgr.level = 12
+	rpgv.bind_context(sctx, null)
+	_assert_true(failures, "W4.rpg_sims_synced", rpgv.rpg_my_info_sim.rpg_level == 12 and rpgv._hero_slot_view is CAGameSlotView)
+	rpgv.free()
+

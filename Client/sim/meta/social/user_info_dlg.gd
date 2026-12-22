@@ -15,4 +15,4 @@ func _init(p_user: User = null) -> void:
 	game_slot = GameSlot.new(0)
 	if user != null:
 		game_slot.display_name = user.nickname
-		game_slot.char_id = user.selected_char_id
+		game_slot.char_id = user.active_char_id

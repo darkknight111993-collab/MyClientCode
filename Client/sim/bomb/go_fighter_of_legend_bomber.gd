@@ -8,8 +8,8 @@ var legend_combo_count: int = 0
 
 
 # @orig_method: 0x00488D21 CGOFighterOfLegendBomber::CGOFighterOfLegendBomber
-func _init(p_controller_state: int = 0) -> void:
-	super._init(p_controller_state)
+func _init(p_controller_state: int = 0, p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_controller_state, p_stage, p_ctx)
 	legend_stage_level = 0
 	legend_combo_count = 0
 

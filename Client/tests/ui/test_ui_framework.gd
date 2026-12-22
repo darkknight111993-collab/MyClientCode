@@ -175,17 +175,45 @@ func run() -> Array[String]:
 	gbar.configure_for_stage("lobby")
 	_check(not gbar.get_button("toggle_ui").disabled and gbar.get_button("toggle_ui").control_id == CACtrlGlobalBar.ID_TOGGLE_UI, "CACtrlGlobalBar lobby enables 6035 ToggleUI", failures)
 	_check(not gbar.get_button("shop").disabled and not gbar.get_button("market").disabled and not gbar.get_button("quest").disabled and not gbar.get_button("myitem").disabled, "CACtrlGlobalBar lobby enables shop/market/quest/myitem", failures)
+	gbar.set_two_player_mode(true)
+	_check(gbar.get_button("toggle_ui").disabled, "CACtrlGlobalBar lobby 2P disables 6035 ToggleUI (sub_5E01AA)", failures)
+	gbar.set_two_player_mode(false)
 	gbar.configure_for_stage("lobby_square")
-	_check(not gbar.get_button("toggle_ui").disabled, "CACtrlGlobalBar lobby_square enables 6035 ToggleUI", failures)
+	_check(gbar.get_button("toggle_ui").disabled, "CACtrlGlobalBar lobby_square disables 6035 ToggleUI (sub_5E01AA)", failures)
 	gbar.configure_for_stage("prepare")
-	_check(gbar.get_button("toggle_ui").disabled and gbar.get_button("shop").disabled and gbar.get_button("market").disabled and not gbar.get_button("quest").disabled and not gbar.get_button("myitem").disabled, "CACtrlGlobalBar prepare disables toggle_ui/shop/market & enables quest/myitem", failures)
+	_check(gbar.get_button("toggle_ui").disabled and not gbar.get_button("shop").disabled and not gbar.get_button("market").disabled and not gbar.get_button("quest").disabled and not gbar.get_button("myitem").disabled, "CACtrlGlobalBar prepare disables toggle_ui & enables shop/market/quest/myitem", failures)
 	gbar.configure_for_stage("shop")
 	_check(gbar.get_button("toggle_ui").disabled and gbar.get_button("shop").disabled and not gbar.get_button("market").disabled and not gbar.get_button("quest").disabled and not gbar.get_button("myitem").disabled, "CACtrlGlobalBar shop disables toggle_ui/shop & enables market/quest/myitem", failures)
+	gbar.configure_for_stage("user_market")
+	_check(not gbar.get_button("shop").disabled and gbar.get_button("market").disabled, "CACtrlGlobalBar user_market disables market & enables shop", failures)
+
+	# Verify exact VN bar sounds, sprites, labels, and BtMessengerArrv unread state
+	for silent_k: String in ["toggle_ui", "back", "shop", "market", "exit"]:
+		_check(gbar.get_button(silent_k).click_sound_wave == "" and gbar.get_button(silent_k).hover_sound_wave == "", "CACtrlGlobalBar %s silent click/hover" % silent_k, failures)
+	for pop_k: String in ["option", "quest", "myitem", "messenger"]:
+		_check(gbar.get_button(pop_k).click_sound_wave == "Bt_c_Pop" and gbar.get_button(pop_k).hover_sound_wave == "", "CACtrlGlobalBar %s click=Bt_c_Pop hover=silent" % pop_k, failures)
+	_check(gbar.get_button("toggle_ui").text == "" and gbar.get_button("back").text == "" and gbar.get_button("exit").text == "", "CACtrlGlobalBar icon-only buttons have empty fallback labels", failures)
+	_check(gbar.get_button("myitem").tooltip_text == "Đồ của tôi", "CACtrlGlobalBar 6012 MyItem tooltip == 'Đồ của tôi'", failures)
+	var msg_btn: CACtrlButton = gbar.get_button("messenger")
+	_check(msg_btn.sprite_res == mock_lib.load_sprite("GlobalUI/BtMessenger"), "CACtrlGlobalBar 6013 default sprite BtMessenger", failures)
+	gbar.set_messenger_unread(true)
+	_check(msg_btn.sprite_res == mock_lib.load_sprite("GlobalUI/BtMessengerArrv"), "CACtrlGlobalBar 6013 unread sprite BtMessengerArrv", failures)
+	gbar.set_messenger_unread(false)
 
 	# CGlobalButtonMenuDlg popup toggle via 6000 (BtMenu) with exact 11 menu entries
 	_check(CACtrlGlobalBar.MENU_ITEM_SPECS.size() == 11, "CGlobalButtonMenuDlg has 11 entries", failures)
 	for mkey: String in ["shop", "myitem", "profile", "guild", "quest", "market", "messenger", "option", "guide", "back", "exit"]:
-		_check(gbar.get_menu_button(mkey) != null, "CGlobalButtonMenuDlg contains %s" % mkey, failures)
+		var mb_chk: CACtrlButton = gbar.get_menu_button(mkey)
+		_check(mb_chk != null and mb_chk.hover_sound_wave == "Bt_r_List", "CGlobalButtonMenuDlg contains %s with hover=Bt_r_List" % mkey, failures)
+	_check(gbar.get_menu_button("option").control_id != CACtrlGlobalBar.ID_MENU and gbar.get_menu_button("guide").control_id != CACtrlGlobalBar.ID_PROMO_MARBLE_COIN and gbar.get_menu_button("myitem").control_id != CACtrlGlobalBar.ID_MYITEM, "CGlobalButtonMenuDlg IDs do not collide with bar 6000/6009/6012", failures)
+	for msilent: String in ["quest", "market", "back", "exit"]:
+		_check(gbar.get_menu_button(msilent).click_sound_wave == "", "CGlobalButtonMenuDlg %s click sound is silent" % msilent, failures)
+	for mpop: String in ["shop", "myitem", "profile", "guild", "messenger", "option", "guide"]:
+		_check(gbar.get_menu_button(mpop).click_sound_wave == "Bt_c_Pop", "CGlobalButtonMenuDlg %s click sound is Bt_c_Pop" % mpop, failures)
+	_check(gbar.get_menu_popup_rect() == Rect2(0.0, -295.0, 117.0, 295.0), "CGlobalButtonMenuDlg VN+guild rect 117x295", failures)
+	_check(gbar.get_menu_button("back").orig_pos.y - gbar.get_menu_button("guide").orig_pos.y == 28.0, "CGlobalButtonMenuDlg has +3px gap before Back", failures)
+	_check(gbar.get_menu_bg_candidates()[0] == "GlobalUI/MenuDlg_Back", "CGlobalButtonMenuDlg VN+guild bg MenuDlg_Back", failures)
+
 	var menu_hits: Array[String] = []
 	gbar.action_triggered.connect(func(ak: String) -> void: menu_hits.append(ak))
 	gbar.get_button("option").pressed.emit()
@@ -198,6 +226,55 @@ func run() -> Array[String]:
 	gbar.get_button("option").pressed.emit()
 	gbar.get_menu_button("option").pressed.emit()
 	_check(not gbar.is_menu_open() and menu_hits.size() == 3 and menu_hits[2] == "option", "CACtrlGlobalBar menu dispatches option", failures)
+
+	# EventConfigManager integration (data/global_bar_events.json + conditional menu height + channel flags)
+	var ev_mgr := EventConfigManager.new()
+	ev_mgr.load_config()
+	for gev_d: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_d.get("id", "")), false, false)
+	ev_mgr.set_server_channel_flag("is_global_version_sub_40176C", false, false)
+	ev_mgr.set_server_channel_flag("has_guild_sub_99AF0F", true, false)
+	ev_mgr.set_server_channel_flag("is_battle_channel_130_sub_8DAF28", false, false)
+	ev_mgr.set_server_channel_flag("is_channel_type_82_sub_8DADA3", false, false)
+	gbar.bind_event_config(ev_mgr)
+	gbar.configure_for_stage("lobby")
+	_check(gbar.get_visible_event_buttons().is_empty(), "CACtrlGlobalBar hides all event buttons when disabled in JSON", failures)
+
+	# Unknown U1/U3 slots (pos == null) must stay hidden even if enabled
+	for unk_id: String in ["coupon_shop", "magic_box", "plant_tree", "funfun_binggo"]:
+		ev_mgr.set_global_bar_event_enabled(unk_id, true, false)
+	_check(gbar.get_visible_event_buttons().is_empty(), "CACtrlGlobalBar keeps U1/U3 unknown-coord events hidden when pos is null", failures)
+	for unk_id: String in ["coupon_shop", "magic_box", "plant_tree", "funfun_binggo"]:
+		ev_mgr.set_global_bar_event_enabled(unk_id, false, false)
+
+	# Verified coords: 6009 promo_marble_coin (469,8), 6010 gachapon (393,8), 6027 special_login (426,5)
+	ev_mgr.set_global_bar_event_enabled("promo_marble_coin", true, false)
+	var b_promo: CACtrlButton = gbar.get_event_button("promo_marble_coin")
+	_check(b_promo != null and b_promo.visible and b_promo.orig_pos == Vector2(469.0, 8.0), "CACtrlGlobalBar 6009 promo_marble_coin at (469,8)", failures)
+	_check_global_bar_layout(gbar, gbar.get_visible_event_buttons(), "CACtrlGlobalBar[lobby+6009]", failures)
+	ev_mgr.set_global_bar_event_enabled("gachapon", true, false)
+	var b_gacha: CACtrlButton = gbar.get_event_button("gachapon")
+	_check(b_gacha != null and b_gacha.visible and b_gacha.orig_pos == Vector2(393.0, 8.0), "CACtrlGlobalBar 6010 gachapon at (393,8)", failures)
+	ev_mgr.set_global_bar_event_enabled("promo_marble_coin", false, false)
+	ev_mgr.set_global_bar_event_enabled("gachapon", false, false)
+	ev_mgr.set_global_bar_event_enabled("special_login", true, false)
+	var b_slogin: CACtrlButton = gbar.get_event_button("special_login")
+	_check(b_slogin != null and b_slogin.visible and b_slogin.orig_pos == Vector2(426.0, 5.0), "CACtrlGlobalBar 6027 special_login at (426,5)", failures)
+	_check_global_bar_layout(gbar, gbar.get_visible_event_buttons(), "CACtrlGlobalBar[lobby+6027]", failures)
+
+	# Conditional popup sizes & channel flags
+	ev_mgr.set_server_channel_flag("has_guild_sub_99AF0F", false, false)
+	_check(gbar.get_menu_popup_rect() == Rect2(0.0, -271.0, 117.0, 271.0) and not gbar.get_menu_button("guild").visible, "CGlobalButtonMenuDlg no-guild rect 117x271", failures)
+	ev_mgr.set_server_channel_flag("is_global_version_sub_40176C", true, false)
+	_check(gbar.get_menu_popup_rect() == Rect2(0.0, -246.0, 117.0, 246.0) and not gbar.get_menu_button("market").visible and gbar.get_menu_bg_candidates()[0] == "GlobalUI/MenuDlg_Back02", "CGlobalButtonMenuDlg global no-guild rect 117x246", failures)
+	ev_mgr.set_server_channel_flag("is_global_version_sub_40176C", false, false)
+	ev_mgr.set_server_channel_flag("has_guild_sub_99AF0F", true, false)
+	ev_mgr.set_server_channel_flag("is_battle_channel_130_sub_8DAF28", true, false)
+	_check(gbar.get_button("market").disabled and not gbar.get_menu_button("guild").visible, "CACtrlGlobalBar ch130 disables market & hides guild", failures)
+	ev_mgr.set_server_channel_flag("is_battle_channel_130_sub_8DAF28", false, false)
+	ev_mgr.set_server_channel_flag("is_channel_type_82_sub_8DADA3", true, false)
+	_check(gbar.get_button("quest").disabled and gbar.get_button("myitem").disabled, "CACtrlGlobalBar ch82 disables quest & myitem", failures)
+	gbar.bind_event_config(null)
 
 	var pag5: CACtrlPaginator = CACtrlPaginator.new(100, CACtrlPaginator.EPaginatorMode.MODE_NUMBERED_5)
 	pag5.set_pagination(0, 56, 8)
@@ -239,14 +316,16 @@ func run() -> Array[String]:
 	srv_view._apply_recommended_channel()
 	_check(srv_view._recommended_channel_id == -1 and srv_view._active_tab == 1, "SelectServer recommend lv>30 none", failures)
 
-	var hits: Dictionary = {"exit": 0, "back": 0, "hc": 0, "square": 0, "quest": 0}
+	var hits: Dictionary = {"exit": 0, "back": 0, "hc": 0, "square": 0, "quest": 0, "messenger": 0, "user_market": 0}
 	srv_view.exit_requested.connect(func() -> void: hits["exit"] = int(hits["exit"]) + 1)
 	srv_view.back_to_login_requested.connect(func() -> void: hits["back"] = int(hits["back"]) + 1)
+	srv_view.open_messenger_requested.connect(func() -> void: hits["messenger"] = int(hits["messenger"]) + 1)
+	srv_view._on_global_bar_action("messenger")
 	srv_view._on_global_bar_action("exit")
 	_check(srv_view._exit_scrim != null and srv_view._exit_scrim.visible and int(hits["exit"]) == 0, "SelectServer exit opens confirm dialog", failures)
 	srv_view._exit_ok_btn.pressed.emit()
 	srv_view._on_global_bar_action("back")
-	_check(int(hits["exit"]) == 1 and int(hits["back"]) == 1 and not srv_view._exit_scrim.visible, "SelectServer exit confirm vs back signals", failures)
+	_check(int(hits["exit"]) == 1 and int(hits["back"]) == 1 and int(hits["messenger"]) == 1 and not srv_view._exit_scrim.visible, "SelectServer exit/back/messenger signals", failures)
 
 	srv_view.channel_entered.connect(func(cd: Dictionary) -> void:
 		if bool(cd.get("is_hc", false)):
@@ -280,16 +359,24 @@ func run() -> Array[String]:
 	lobby_view.feature_dialog_requested.connect(func(dk: String) -> void:
 		if dk == "quest":
 			hits["quest"] = int(hits["quest"]) + 1
+		elif dk == "user_market":
+			hits["user_market"] = int(hits["user_market"]) + 1
 	)
 	lobby_view._global_bar.get_button("toggle_ui").pressed.emit()
 	lobby_view._global_bar.get_button("quest").pressed.emit()
-	_check(int(hits["square"]) == 1 and int(hits["quest"]) == 1, "LobbyStageView global bar 6035 toggle_ui & 6011 quest dispatch", failures)
+	lobby_view._global_bar.get_button("market").pressed.emit()
+	_check(int(hits["square"]) == 1 and int(hits["quest"]) == 1 and int(hits["user_market"]) == 1, "LobbyStageView global bar 6035/6011/6005 (user_market) dispatch", failures)
 	lobby_view.free()
+
+	var sq_view := LobbySquareView.new()
+	_check(sq_view._global_bar != null and sq_view._global_bar.no_fallback_draw, "LobbySquareView sets global bar no_fallback_draw", failures)
+	sq_view.free()
 
 	var shop_view: ShopStageView = ShopStageView.new()
 	var shop_ctx: AppContext = AppContext.new()
 	shop_ctx.ensure_shop_catalog_loaded()
 	shop_view.bind_context(shop_ctx, mock_lib, null)
+	_check(shop_view._global_bar != null and shop_view._global_bar.no_fallback_draw, "ShopStageView sets global bar no_fallback_draw", failures)
 	_check_global_bar_layout(shop_view._global_bar, [], "ShopStageView._global_bar", failures)
 
 	# Verify 5 main tabs (5000..5004) from shop_group_item.json & exact C positions
@@ -534,6 +621,7 @@ func _make_mock_global_bar_lib() -> CAImageLib:
 	lib._put_sprite_cache("GlobalUI/BtQuest", _make_mock_sprite(66.0, 24.0))
 	lib._put_sprite_cache("GlobalUI/BtMyitem", _make_mock_sprite(67.0, 24.0))
 	lib._put_sprite_cache("GlobalUI/BtMessenger", _make_mock_sprite(31.0, 24.0))
+	lib._put_sprite_cache("GlobalUI/BtMessengerArrv", _make_mock_sprite(31.0, 24.0))
 	lib._put_sprite_cache("GlobalUI/BtExit", _make_mock_sprite(31.0, 24.0))
 	return lib
 
@@ -550,7 +638,8 @@ func _check_global_bar_layout(bar: CACtrlGlobalBar, extra_screen_btns: Array[CAC
 		names.append("bar:%d" % b.control_id)
 	for eb: CACtrlButton in extra_screen_btns:
 		if eb != null and eb.visible:
-			rects.append(Rect2(eb.position, eb.size))
+			var eb_origin: Vector2 = (bar.position + eb.position) if eb.get_parent() == bar else eb.position
+			rects.append(Rect2(eb_origin, eb.size))
 			names.append("mid:%d" % eb.control_id)
 
 	for i: int in range(rects.size()):

@@ -119,6 +119,9 @@ var absorbed_item_template: String = "" # @orig_field: this[2474] (sub_595F46)
 var absorbed_item_dir: int = 0
 var absorbed_item_frame: int = 0     # @orig_field: this[2473] (sub_595F46 / sub_5A63D6)
 var absorbed_item_pop_flag: bool = false # @orig_field: this[2336] (sub_594DAF / sub_594866)
+var field_item: GOFieldItem = null     # @orig_field: this[2474] (+9896, CGOFieldItem)
+var ginseng_effect: GOGinsengEffect = null # @orig_field: this+3352 (CGOGinsengEffect)
+var elec_display: GOElecDisplay = null     # @orig_field: this+6868 (CGOElecDisplay)
 var bubble_fx: GameObject = null
 var shield_fx: Array[GameObject] = []
 var bomber_effects: Array[GOBomberEffect] = []
@@ -216,6 +219,9 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	ship = GOShip.new(self)
 	emotion_actor = GOEmotionActor.new()
 	char_decorator_set = GOCharDecoratorSet.new()
+	field_item = GOFieldItem.new()
+	ginseng_effect = GOGinsengEffect.new()
+	elec_display = GOElecDisplay.new()
 	bubble_fx = GameObject.new()
 
 	shield_fx.clear()
@@ -341,6 +347,12 @@ func reset_attrs() -> void:
 	absorbed_item_dir = 0
 	absorbed_item_frame = 0
 	absorbed_item_pop_flag = false
+	if field_item != null:
+		field_item.stop_absorb()
+	if ginseng_effect != null:
+		ginseng_effect.deactivate()
+	if elec_display != null:
+		elec_display.stop()
 	if char_decorator_set != null:
 		char_decorator_set.enabled = true
 		for si in range(GOCharDecoratorSet.MAX_SLOTS):
@@ -653,6 +665,11 @@ func start_absorbed_field_item(p_template: String, p_dir: int) -> bool:
 	absorbed_item_dir = clampi(p_dir, 0, 3)
 	absorbed_item_template = p_template
 	absorbed_item_active = not p_template.is_empty()
+	if field_item != null:
+		if absorbed_item_active:
+			field_item.start_absorb(absorbed_item_dir, p_template)
+		else:
+			field_item.stop_absorb()
 	return absorbed_item_active
 
 
@@ -661,6 +678,8 @@ func clear_absorbed_field_item() -> void:
 	absorbed_item_active = false
 	absorbed_item_template = ""
 	absorbed_item_frame = 0
+	if field_item != null:
+		field_item.stop_absorb()
 
 
 # @orig_method: 0x0059923A CGOBomber::DrawShip (ca_part1.c:339701-339715)
@@ -1465,6 +1484,8 @@ func step_anim() -> int:
 	# @orig_method: 0x005A6244 (0x005A63D6..0x005A6420): absorbed field item lifecycle & held-item queue pop
 	if emotion_block_flag and absorbed_item_active:
 		absorbed_item_frame = s32(absorbed_item_frame + 1)
+		if field_item != null and field_item.active:
+			field_item.step_absorb()
 		if absorbed_item_frame == ABSORB_ITEM_CLEAR_FRAME:
 			clear_absorbed_field_item()
 			if absorbed_item_pop_flag:
@@ -1473,6 +1494,10 @@ func step_anim() -> int:
 				else:
 					held_item_id = -1
 					held_item_template = ""
+	if ginseng_effect != null and ginseng_effect.active:
+		ginseng_effect.update(TICK_MS)
+	if elec_display != null and elec_display.active:
+		elec_display.update(TICK_MS)
 	# @orig_method: 0x005A6244 (0x005A6781..0x005A67B4): step emotion_actor right BEFORE ship
 	if is_trapped or is_dead or ghost_flag:
 		stop_emotion()
@@ -1616,6 +1641,9 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"char_deco_front_slots": char_decorator_set.get_front_slots() if char_decorator_set != null else [],
 		"held_item_draw": _build_held_item_render_dict(),
 		"absorbed_item_draw": _build_absorbed_item_render_dict(),
+		"ginseng_effect_active": ginseng_effect != null and ginseng_effect.active,
+		"elec_display_active": elec_display != null and elec_display.active,
+		"hide_costumes": should_hide_costumes(),
 		"avatar_alpha_override": 153 if emotion_block_flag else 255,
 		"shadow_visible": is_valid and not overlay_hidden and not is_dead,
 		"shadow_alpha": 0.5 if ghost_flag else 1.0,
@@ -1667,5 +1695,10 @@ func _build_absorbed_item_render_dict() -> Dictionary:
 # @c_ref: CGOBomber::vtable+392 (slot 98, sub_594DE1, game_screen_matrix.md game_unknown_09)
 # Returns false on CGOBomber and 25 subclasses; overridden ONLY by GOHedgehogBomber (sub_749AF5).
 func is_hedgehog_form_active() -> bool:
+	return false
+
+
+# Overridden by transformed modes (Hedgehog, Zombie Z01, IamBoss B01) to hide CharDeco & AvatarDeco.
+func should_hide_costumes() -> bool:
 	return false
 

@@ -192,6 +192,7 @@ var preview_cosmetic_name: String = "Mặc định"
 var char_selector_expanded: bool = false
 
 var shop_stage_sim: ShopStageNew = null
+var main_slot_list_sim: SlotListMain = null
 
 # Top marquee & search
 var _marquee_lbl: CACtrlLabel = null
@@ -258,6 +259,7 @@ var _global_bar: CACtrlGlobalBar = null
 func _init() -> void:
 	super._init("ShopStage")
 	shop_stage_sim = ShopStageNew.new()
+	main_slot_list_sim = SlotListMain.new()
 	_load_default_shop_groups()
 	_build_ui()
 	command_received.connect(_on_command)
@@ -292,13 +294,21 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 				shop_groups.append(t.duplicate(true))
 		preview_char_id = ctx.selected_character_id
 		preview_loadout = ctx.get_active_cosmetic_loadout().duplicate(true)
+		if ctx.item_inventory != null and ctx.user_inventory_man != null:
+			ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		if shop_stage_sim != null:
+			shop_stage_sim.inventory_man = ctx.user_inventory_man
 	_rebuild_main_tab_buttons()
 	_bind_stage_sprites()
 	_rebuild_sub_tab_bar()
 	_sync_char_selector_ui()
 	_apply_preview_visuals()
 	if _global_bar != null:
+		_global_bar.set_no_fallback_draw(true)
 		_global_bar.bind_assets(img_lib)
+		if ctx != null:
+			_global_bar.set_two_player_mode(ctx.is_two_player_mode())
+			_global_bar.bind_event_config(ctx.event_config)
 		_global_bar.configure_for_stage("shop")
 	refresh_balances()
 	rebuild_catalog_view()
@@ -788,6 +798,34 @@ func _pick_featured_slot_items() -> Array[ShopItem]:
 
 func _render_main_featured_slots() -> void:
 	var picked: Array[ShopItem] = _pick_featured_slot_items()
+	var main_slots: Array[ShopItemPurchase] = []
+	var sel_idx: int = -1
+	if main_slot_list_sim != null:
+		main_slot_list_sim.set_page(current_page)
+	for mi in range(picked.size()):
+		var psi: ShopItem = picked[mi]
+		var sip := ShopItemPurchase.new(
+			psi.item_id if psi != null else 0,
+			psi.get_final_price() if psi != null else 0,
+			maxi(1, psi.stack_count) if psi != null else 1
+		)
+		if psi != null:
+			sip.is_cash_item = (psi.currency_type == ShopItem.CURRENCY_CASH)
+			sip.duration_days = psi.duration_days
+			if selected_item != null and selected_item.shop_id == psi.shop_id:
+				sel_idx = mi
+		main_slots.append(sip)
+		if main_slot_list_sim != null:
+			var gs: GameSlot = main_slot_list_sim.get_slot(mi)
+			if gs != null:
+				gs.char_id = preview_char_id if psi != null else -1
+				gs.display_name = psi.item_name if psi != null else ""
+	if main_slot_list_sim != null:
+		main_slot_list_sim.select_slot(sel_idx)
+	if shop_stage_sim != null and shop_stage_sim.slot_wnd != null:
+		shop_stage_sim.slot_wnd.set_slot_items(main_slots)
+		shop_stage_sim.slot_wnd.current_page = current_page
+		shop_stage_sim.slot_wnd.selected_slot_index = sel_idx
 	for i in range(mini(10, _main_slot_entries.size())):
 		var entry: Dictionary = _main_slot_entries[i]
 		var si: ShopItem = picked[i]
@@ -841,10 +879,21 @@ func _render_main_featured_slots() -> void:
 
 func _render_normal_slots_page() -> void:
 	var start_idx: int = current_page * ITEMS_PER_PAGE
+	var normal_slots: Array[ShopItemPurchase] = []
+	var sel_idx: int = -1
 	for i in range(mini(ITEMS_PER_PAGE, _normal_slot_entries.size())):
 		var entry: Dictionary = _normal_slot_entries[i]
 		var si: ShopItem = filtered_items[start_idx + i] if (start_idx + i) < filtered_items.size() else null
 		entry["item"] = si
+		if si != null:
+			var sip := ShopItemPurchase.new(si.item_id, si.get_final_price(), maxi(1, si.stack_count))
+			sip.is_cash_item = (si.currency_type == ShopItem.CURRENCY_CASH)
+			sip.duration_days = si.duration_days
+			normal_slots.append(sip)
+			if selected_item != null and selected_item.shop_id == si.shop_id:
+				sel_idx = i
+		else:
+			normal_slots.append(ShopItemPurchase.new())
 
 		var bg_img: CACtrlImage = entry["bg"] as CACtrlImage
 		var item_back_img: CACtrlImage = entry["item_back"] as CACtrlImage
@@ -920,6 +969,10 @@ func _render_normal_slots_page() -> void:
 			buy_btn.visible = true
 			var bkey: String = "shop_get" if si.get_final_price() == 0 else "shop_buy"
 			buy_btn.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get(bkey, ["Shop/S_BtBuy"]), Vector2(172.0, 52.0), "Mua", Vector2(44.0, 20.0), "gold", true)
+	if shop_stage_sim != null and shop_stage_sim.slot_wnd != null:
+		shop_stage_sim.slot_wnd.set_slot_items(normal_slots)
+		shop_stage_sim.slot_wnd.current_page = current_page
+		shop_stage_sim.slot_wnd.selected_slot_index = sel_idx
 
 
 func _get_badge_sprite(si: ShopItem) -> String:
@@ -959,13 +1012,63 @@ func _refresh_pagination_bar() -> void:
 				CAOrigUI.style_button(pbtn, "gold" if page_idx == current_page else "blue")
 
 
+func _resolve_shop_item_tuple(si: ShopItem) -> Dictionary:
+	if si == null:
+		return {"item_type": 0, "item_char_id": -1, "slot": 0, "item_num": 0, "emote_num": 1}
+	var item_type: int = 0
+	if si.equip_slot == CosmeticRegistry.SLOT_FLAG:
+		item_type = 18
+	elif si.slot_type in ["id_deco", "slot_bg", "slot_frame"] or (si.equip_slot == CosmeticRegistry.SLOT_DECO and si.item_code.begins_with("IDDeco")):
+		item_type = 4
+	elif si.category == UserItem.CATEGORY_AVATAR or si.category == UserItem.CATEGORY_EQUIP or si.category == UserItem.CATEGORY_DECO:
+		item_type = 19
+
+	var item_char_id: int = -1
+	var req_c: String = si.required_char_code.strip_edges()
+	if req_c.begins_with("C") and req_c.length() >= 3 and req_c.substr(1).is_valid_int():
+		var parsed_cid: int = int(req_c.substr(1))
+		if parsed_cid >= 10 or si.compat_rule.begins_with("character_unlock_target") or si.is_char_restricted:
+			item_char_id = parsed_cid
+
+	var spec: Dictionary = CosmeticRegistry.get_spec(si.item_id)
+	var emote_num: int = maxi(1, int(spec.get("emotion_num", si.item_id)))
+	return {
+		"item_type": item_type,
+		"item_char_id": item_char_id,
+		"slot": si.equip_slot,
+		"item_num": si.item_id,
+		"emote_num": emote_num,
+	}
+
+
 func _select_shop_item(si: ShopItem) -> void:
 	if si == null:
 		return
 	selected_item = si
 	preview_cosmetic_name = si.item_name
+	var entries_list: Array[Dictionary] = _main_slot_entries if is_main_featured_mode() else _normal_slot_entries
+	var sel_slot_idx: int = -1
+	for ei: int in range(entries_list.size()):
+		var esi: ShopItem = entries_list[ei].get("item", null) as ShopItem
+		if esi != null and esi.shop_id == si.shop_id:
+			sel_slot_idx = ei
+			break
+	if is_main_featured_mode() and main_slot_list_sim != null:
+		main_slot_list_sim.select_slot(sel_slot_idx)
+	if shop_stage_sim != null and shop_stage_sim.slot_wnd != null:
+		shop_stage_sim.slot_wnd.selected_slot_index = sel_slot_idx
 	if _marquee_lbl != null:
 		_marquee_lbl.text = "%s — %d %s (%s)" % [si.item_name, si.get_final_price(), si.get_currency_label(), si.get_compat_label()]
+
+	var tup: Dictionary = _resolve_shop_item_tuple(si)
+	if shop_stage_sim != null:
+		shop_stage_sim.preview_shop_item(
+			preview_char_id,
+			int(tup["item_type"]),
+			int(tup["item_char_id"]),
+			int(tup["slot"]),
+			int(tup["item_num"])
+		)
 
 	# Cumulative try-on preview (so Undo restores equipped & Hide strips to naked base)
 	preview_loadout = CosmeticRegistry.apply_preview_item_to_loadout(
@@ -974,6 +1077,36 @@ func _select_shop_item(si: ShopItem) -> void:
 		preview_char_id
 	)
 	_apply_preview_visuals()
+
+	if _preview_avatar != null:
+		if si.equip_slot == CosmeticRegistry.SLOT_FLAG:
+			_preview_avatar.stop_emotion_actor()
+			_preview_avatar.play_fanfare(_resolve_fanfare_id(si.item_id), 60, false)
+		elif si.equip_slot == CosmeticRegistry.SLOT_EMOTE:
+			_preview_avatar.stop_fanfare()
+			_preview_avatar.trigger_emotion_actor(7, int(tup["emote_num"]), false)
+		else:
+			_preview_avatar.stop_fanfare()
+			_preview_avatar.stop_emotion_actor()
+
+
+static func _resolve_fanfare_id(item_id: int) -> int:
+	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+	var fs: String = str(spec.get("fanfare_sound", "")).strip_edges()
+	var low: String = fs.to_lower()
+	var pos: int = low.rfind("fanfare")
+	if pos != -1:
+		var tail: String = low.substr(pos + 7)
+		var digits: String = ""
+		for ch_idx in range(tail.length()):
+			var ch: String = tail.substr(ch_idx, 1)
+			if ch >= "0" and ch <= "9":
+				digits += ch
+			else:
+				break
+		if not digits.is_empty():
+			return maxi(0, int(digits))
+	return 0
 
 	# Automatic CShopPlayWnd action preview on item click (sub_80537D)
 	if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
@@ -1005,6 +1138,9 @@ func _undo_preview() -> void:
 	preview_loadout = ctx.get_active_cosmetic_loadout().duplicate(true) if ctx != null else {}
 	if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
 		shop_stage_sim.play_wnd.preview_bomber.reset_preview()
+	if _preview_avatar != null:
+		_preview_avatar.stop_fanfare()
+		_preview_avatar.stop_emotion_actor()
 	_apply_preview_visuals()
 	if _marquee_lbl != null:
 		_marquee_lbl.text = "Đã khôi phục trang phục đang mặc."
@@ -1018,6 +1154,9 @@ func _hide_preview() -> void:
 	preview_loadout = {}
 	if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
 		shop_stage_sim.play_wnd.preview_bomber.reset_preview()
+	if _preview_avatar != null:
+		_preview_avatar.stop_fanfare()
+		_preview_avatar.stop_emotion_actor()
 	_apply_preview_visuals()
 	if _marquee_lbl != null:
 		_marquee_lbl.text = "Đã ẩn toàn bộ đồ mặc thử."
@@ -1025,10 +1164,18 @@ func _hide_preview() -> void:
 
 
 func _on_portrait_gui_input(event: InputEvent) -> void:
-	# sub_80555C -> sub_801E23: right-click portrait rotates character facing
+	# sub_80555C -> sub_801E23: right-click portrait rotates character facing; middle/shift+right cycles team color
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+		if not mb.pressed:
+			return
+		if mb.button_index == MOUSE_BUTTON_MIDDLE or (mb.button_index == MOUSE_BUTTON_RIGHT and mb.shift_pressed):
+			if shop_stage_sim != null and shop_stage_sim.portrait_wnd != null:
+				var col_idx: int = shop_stage_sim.portrait_wnd.cycle_color(1)
+				if _preview_avatar != null:
+					_preview_avatar.set_team_color(col_idx)
+			return
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			preview_facing_idx = (preview_facing_idx + 1) % PORTRAIT_FACINGS.size()
 			_apply_preview_visuals()
 
@@ -1093,6 +1240,7 @@ func _build_ui() -> void:
 
 	# 10. Bottom Global Navigation Bar (reusable CACtrlGlobalBar at (0, 566, 800x34))
 	_global_bar = CACtrlGlobalBar.new("shop")
+	_global_bar.set_no_fallback_draw(true)
 	_global_bar.action_triggered.connect(_on_global_bar_action)
 	add_child(_global_bar)
 
@@ -1621,8 +1769,14 @@ func _on_global_bar_action(action_key: String) -> void:
 			back_to_lobby_requested.emit()
 		"exit":
 			exit_game_requested.emit()
-		"market":
-			open_special_shop_requested.emit()
+		"market", "magic_market":
+			feature_dialog_requested.emit("user_market")
+		"coupon_shop", "gachapon", "promo_basket", "promo_mmarble", "promo_marble_coin", "promo_big_luck_box", "promo_tl_shop":
+			feature_dialog_requested.emit("special_market")
+		"magic_box":
+			feature_dialog_requested.emit("magic_box")
+		"tournament":
+			feature_dialog_requested.emit("ranking")
 		"quest":
 			feature_dialog_requested.emit("quest")
 		"profile":
@@ -1635,6 +1789,8 @@ func _on_global_bar_action(action_key: String) -> void:
 			feature_dialog_requested.emit("guide")
 		"messenger":
 			feature_dialog_requested.emit("social")
+		"plant_tree", "confused_fight", "confused_fight_alt_6021", "snowy_champ", "iam_boss", "sea_champion", "special_login", "attend_king", "big_event", "bnb_olympic", "quest_marble", "ca_hero", "level_bar", "capoint_bar", "follow_me", "level_jumping", "redeem_novice", "hi_lobby_square", "ca_quiz", "funfun_binggo":
+			feature_dialog_requested.emit("event")
 
 
 func _on_command(cid: int) -> void:
@@ -1669,13 +1825,15 @@ func _on_command(cid: int) -> void:
 		var si_b: ShopItem = _normal_slot_entries[cid - ID_NORMAL_BUY_BASE].get("item", null) as ShopItem
 		if si_b != null:
 			_select_shop_item(si_b)
-			buy_item_requested.emit(si_b)
+			if _can_purchase_with_upgrade_gate(si_b):
+				buy_item_requested.emit(si_b)
 		return
 	if cid >= ID_NORMAL_RENT_BASE and cid < ID_NORMAL_RENT_BASE + ITEMS_PER_PAGE:
 		var si_r: ShopItem = _normal_slot_entries[cid - ID_NORMAL_RENT_BASE].get("item", null) as ShopItem
 		if si_r != null:
 			_select_shop_item(si_r)
-			rent_item_requested.emit(si_r)
+			if _can_purchase_with_upgrade_gate(si_r):
+				rent_item_requested.emit(si_r)
 		return
 
 	# 4. CSlotListMain Buy 5750..5759 & Rent 5806..5809
@@ -1683,13 +1841,15 @@ func _on_command(cid: int) -> void:
 		var si_mb: ShopItem = _main_slot_entries[cid - ID_MAIN_BUY_BASE].get("item", null) as ShopItem
 		if si_mb != null:
 			_select_shop_item(si_mb)
-			buy_item_requested.emit(si_mb)
+			if _can_purchase_with_upgrade_gate(si_mb):
+				buy_item_requested.emit(si_mb)
 		return
 	if cid >= ID_MAIN_RENT_BASE + 6 and cid < ID_MAIN_RENT_BASE + 10:
 		var si_mr: ShopItem = _main_slot_entries[cid - ID_MAIN_RENT_BASE].get("item", null) as ShopItem
 		if si_mr != null:
 			_select_shop_item(si_mr)
-			rent_item_requested.emit(si_mr)
+			if _can_purchase_with_upgrade_gate(si_mr):
+				rent_item_requested.emit(si_mr)
 		return
 
 	# 5. Character icon buttons 6000 + char_id (sub_8028A2)
@@ -1728,3 +1888,26 @@ func _on_command(cid: int) -> void:
 			charge_cash_requested.emit()
 		ID_LUCKY, ID_LUCKY_BASKET:
 			lucky_box_requested.emit()
+
+
+func _can_purchase_with_upgrade_gate(si: ShopItem) -> bool:
+	if si == null or shop_stage_sim == null:
+		return true
+	if ctx != null and ctx.item_inventory != null and ctx.user_inventory_man != null:
+		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		shop_stage_sim.inventory_man = ctx.user_inventory_man
+	var tup: Dictionary = _resolve_shop_item_tuple(si)
+	var gate: Dictionary = shop_stage_sim.can_purchase_item(
+		int(tup["item_type"]),
+		int(tup["item_char_id"]),
+		preview_char_id
+	)
+	if not bool(gate.get("ok", true)):
+		var skin: String = str(gate.get("notice_skin", ""))
+		if _marquee_lbl != null:
+			_marquee_lbl.text = "Cần nâng cấp nhân vật trước khi mua (%s)." % skin
+		if AudioManager != null and AudioManager.has_method("play_sfx"):
+			AudioManager.play_sfx("Bt_c_Cancle")
+		return false
+	return true
+

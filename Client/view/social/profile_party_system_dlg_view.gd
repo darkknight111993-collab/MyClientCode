@@ -143,6 +143,7 @@ var profile_record_mode: int = ID_BTN_TAB_LADDER
 var char_selector_open: bool = false
 var selected_item: UserItem = null
 var visible_items: Array[UserItem] = []
+var _visible_item_entries: Array[Dictionary] = []
 
 var _mypage_panel: CAUIPanel = null
 var _pet_panel: CAUIPanel = null
@@ -718,6 +719,8 @@ func _build_item_pane() -> void:
 	_chk_ladder_show.toggled_state.connect(func(chk: bool) -> void:
 		_ensure_sim_windows()
 		sim_dialog.my_page_wnd.set_ladder_show(ctx, chk)
+		if sim_dialog.my_page_wnd.slot_deco_wnd != null:
+			sim_dialog.my_page_wnd.slot_deco_wnd.set_ladder_visible(chk)
 		if ctx != null:
 			ctx.emit_ui_sound("Bt_c_CheckBox")
 		_refresh_left_column()
@@ -1624,7 +1627,7 @@ func _refresh_item_pane() -> void:
 	_ensure_sim_windows()
 	var mp: MyPageWnd = sim_dialog.my_page_wnd
 	mp.active_sub_tab = active_sub_tab
-	var paged: Dictionary = mp.get_paged_visible_items(ctx)
+	var paged: Dictionary = mp.get_paged_visible_entries(ctx)
 	var all_items: Array[UserItem] = []
 	var raw_all: Variant = paged.get("all_items", [])
 	if raw_all is Array:
@@ -1633,6 +1636,12 @@ func _refresh_item_pane() -> void:
 	var raw_page: Variant = paged.get("page_items", [])
 	if raw_page is Array:
 		visible_items.assign(raw_page as Array)
+	_visible_item_entries.clear()
+	var raw_entries: Variant = paged.get("page_entries", [])
+	if raw_entries is Array:
+		for re in (raw_entries as Array):
+			if re is Dictionary:
+				_visible_item_entries.append(re as Dictionary)
 	for i: int in range(_item_cat_btns.size()):
 		_item_cat_btns[i].set_selected(i == mp.selected_item_category)
 	if selected_item != null and not all_items.has(selected_item):
@@ -1655,25 +1664,29 @@ func _refresh_item_pane() -> void:
 		slot.icon_renderer = icon_renderer
 		if i < visible_items.size():
 			var ui: UserItem = visible_items[i]
+			var ent: Dictionary = _visible_item_entries[i] if i < _visible_item_entries.size() else {}
+			var alpha_val: int = int(ent.get("alpha", 255))
 			var icon_path: String = ctx.resolve_item_icon_path(ui) if ctx != null else ""
 			var disp_name: String = ctx.resolve_item_display_name(ui) if ctx != null else ui.item_name
 			slot.set_slot_item(ui.item_id, ui.quantity, icon_path)
-			slot.locked = ui.locked
+			slot.locked = ui.locked or bool(ent.get("locked", false))
 			slot.equipped = ui.equipped
 			slot.is_new = false
 			slot.is_timed = (not ui.is_permanent())
 			slot.is_rent = false
 			slot.selected = (selected_item != null and selected_item.item_sn == ui.item_sn)
-			slot.drag_enabled = true
+			slot.modulate = Color(1.0, 1.0, 1.0, clampf(float(alpha_val) / 255.0, 0.2, 1.0))
+			slot.drag_enabled = bool(ent.get("compatible", true))
 			slot.drag_tag = "mypage_inv"
 			slot.drag_payload = {"tag": "mypage_inv", "item_sn": ui.item_sn, "item_id": ui.item_id, "equip_slot": ui.equip_slot}
-			var status_tag: String = "Đang mặc" if ui.equipped else "Trong kho"
-			var lock_tag: String = " • Đã khóa" if ui.locked else ""
+			var status_tag: String = "Đang mặc" if ui.equipped else ("Không tương thích NV" if alpha_val < 255 else "Trong kho")
+			var lock_tag: String = " • Đã khóa" if slot.locked else ""
 			var dur_tag: String = "Vĩnh viễn" if ui.is_permanent() else ("%d ngày" % ui.remaining_days)
 			slot.tooltip_text = "%s (x%d)\n%s%s • %s" % [disp_name, ui.quantity, status_tag, lock_tag, dur_tag]
 		else:
 			slot.clear_slot()
 			slot.locked = false
+			slot.modulate = Color.WHITE
 			slot.drag_enabled = false
 			slot.drag_payload = {}
 			slot.selected = false
@@ -1692,7 +1705,12 @@ func _refresh_item_pane() -> void:
 
 
 func _refresh_chara_slots_ui() -> void:
-	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_chara_slot_entries(ctx)
+	var mp: MyPageWnd = sim_dialog.my_page_wnd
+	if ctx != null and ctx.item_inventory != null and ctx.user_inventory_man != null:
+		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		if mp.char_deco_wnd != null:
+			mp.char_deco_wnd.refresh_from_inventory(ctx.user_inventory_man, ctx.selected_character_id)
+	var entries: Array[Dictionary] = mp.get_chara_slot_entries(ctx)
 	for i: int in range(mini(entries.size(), _chara_slot_nodes.size())):
 		var e: Dictionary = entries[i]
 		var slot: CACtrlSlotLayout = _chara_slot_nodes[i]
@@ -1718,6 +1736,9 @@ func _refresh_chara_slots_ui() -> void:
 func _refresh_emote_slots_ui() -> void:
 	if ctx != null:
 		ctx.ensure_emote_slots_size()
+	var em_wnd: EmotionWnd = sim_dialog.my_page_wnd.emotion_wnd if sim_dialog != null else null
+	if em_wnd != null and ctx != null and ctx.item_inventory != null:
+		em_wnd.refresh_items(ctx.item_inventory.items, ctx.selected_character_id)
 	var is_coupled: bool = ctx != null and ctx.couple_mgr != null and ctx.couple_mgr.is_coupled()
 	for i: int in range(mini(8, _emote_slot_nodes.size())):
 		var slot: CACtrlSlotLayout = _emote_slot_nodes[i]
@@ -1725,6 +1746,8 @@ func _refresh_emote_slots_ui() -> void:
 		var data: Dictionary = ctx.get_emote_slot(i) if ctx != null else {"item_id": 0, "text": ""}
 		var eid: int = int(data.get("item_id", 0))
 		var etxt: String = str(data.get("text", ""))
+		if em_wnd != null:
+			em_wnd.bind_hotkey(i, eid if eid > 0 else -1)
 		slot.selected = (i == _selected_emote_slot)
 		slot.locked = (i == 7 and not is_coupled)
 		if eid > 0:
@@ -1749,7 +1772,11 @@ func _is_slot_deco_extended() -> bool:
 
 
 func _refresh_deco_slots_ui() -> void:
-	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_deco_slot_entries(ctx)
+	var mp: MyPageWnd = sim_dialog.my_page_wnd
+	var entries: Array[Dictionary] = mp.get_deco_slot_entries(ctx)
+	var sd_wnd: SlotDecoWnd = mp.slot_deco_wnd
+	if sd_wnd != null:
+		sd_wnd.set_ladder_visible(mp.ladder_show_enabled)
 	var visible_deco_count: int = 10 if _is_slot_deco_extended() else 8
 	for i: int in range(mini(entries.size(), _deco_slot_nodes.size())):
 		var e: Dictionary = entries[i]
@@ -1762,6 +1789,8 @@ func _refresh_deco_slots_ui() -> void:
 			continue
 		slot.icon_renderer = icon_renderer
 		var bound: UserItem = e.get("bound_item", null) as UserItem
+		if sd_wnd != null:
+			sd_wnd.equip_slot_deco(i, int(e.get("layer_idx", -1)), bound.item_id if bound != null else -1)
 		if bound != null:
 			var icon_p: String = ctx.resolve_item_icon_path(bound) if ctx != null else ""
 			var disp_n: String = ctx.resolve_item_display_name(bound) if ctx != null else bound.item_name
@@ -1800,6 +1829,13 @@ func _on_inv_slot_right_clicked(slot_idx: int) -> void:
 func _activate_selected_item_by_subtab() -> void:
 	if selected_item == null:
 		return
+	var sel_idx: int = visible_items.find(selected_item)
+	if sel_idx >= 0 and sel_idx < _visible_item_entries.size():
+		var ent: Dictionary = _visible_item_entries[sel_idx]
+		if active_sub_tab == MyPageWnd.SUBTAB_CHARA and not bool(ent.get("compatible", true)):
+			if ctx != null:
+				ctx.emit_ui_sound("Bt_c_Cancle")
+			return
 	if active_sub_tab == MyPageWnd.SUBTAB_EMOTE or selected_item.equip_slot == CosmeticRegistry.SLOT_EMOTE:
 		if ctx != null and ctx.set_emote_slot(_selected_emote_slot, selected_item.item_id):
 			_preview_emote_item(selected_item.item_id, CosmeticRegistry.get_emote_preset_text(selected_item.item_id), true)
@@ -1814,6 +1850,7 @@ func _toggle_equip_selected() -> void:
 		return
 	_ensure_sim_windows()
 	var mp: MyPageWnd = sim_dialog.my_page_wnd
+	var equipped_flag_id: int = -1
 	if selected_item.equipped:
 		if mp.inven_strategy.on_item_clicked(ctx.item_inventory, selected_item):
 			ctx.sync_privileges_from_inventory()
@@ -1826,6 +1863,7 @@ func _toggle_equip_selected() -> void:
 				mp.avatar_ctx.equip_preview(selected_item.equip_slot, selected_item.item_id)
 			ctx.sync_privileges_from_inventory()
 			if selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG:
+				equipped_flag_id = maxi(1, selected_item.item_id)
 				ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(selected_item.item_id), ctx.selected_character_id, true)
 			else:
 				ctx.emit_ui_sound("Bt_c_Success")
@@ -1834,6 +1872,8 @@ func _toggle_equip_selected() -> void:
 			ctx.emit_ui_sound("Bt_c_Cancle")
 	mp.item_wnd.sync_from_inventory(ctx.item_inventory)
 	_refresh_all()
+	if equipped_flag_id > 0 and _avatar_view != null:
+		_avatar_view.play_fanfare(equipped_flag_id, 60, false)
 
 
 func _toggle_lock_selected() -> void:
@@ -1989,6 +2029,8 @@ func _preview_emote_item(item_id: int, custom_text: String = "", emit_chat_signa
 	if _avatar_view != null:
 		_avatar_view.custom_state_name = st_name
 		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id if ctx != null else 0, base_ld, pname, "myinfo", -1, lvl)
+		var em_num: int = maxi(1, int(spec.get("emotion_num", 1)))
+		_avatar_view.trigger_emotion_actor(7, em_num, false)
 	var chat_txt: String = custom_text.strip_edges()
 	if chat_txt.is_empty():
 		chat_txt = CosmeticRegistry.get_emote_preset_text(item_id)

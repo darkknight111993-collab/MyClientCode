@@ -43,9 +43,11 @@ var emotion_actor: GOEmotionActor = null
 var slot_decorator: GOSlotDecorator = null
 var fanfare_actor: GOFanfareActor = null
 var level_icon_effector: LevelIconEffector = null
+var grade_icon_tab: GradeIconTab = null
 var auto_emotion: GameSlotAutoEmotion = null
 var fanfare: GameSlotFanfare = null
 var has_pet: bool = false
+var couple_ring_active: bool = false
 var grade_deco_path: String = ""
 var pre_img_index: int = -1
 
@@ -68,6 +70,7 @@ func _init(p_slot: int = -1) -> void:
 	slot_decorator = GOSlotDecorator.new(maxi(0, p_slot))
 	fanfare_actor = GOFanfareActor.new()
 	level_icon_effector = LevelIconEffector.new(1)
+	grade_icon_tab = GradeIconTab.new()
 	auto_emotion = GameSlotAutoEmotion.new()
 	fanfare = GameSlotFanfare.new()
 
@@ -96,23 +99,151 @@ func update_from_state(bomber: GOBomber, stats: Dictionary) -> void:
 	fanfare_actor.step_tick()
 
 
+# @c_ref: game_slot_matrix.md (Sync slot decorators, actors, level & grade from cosmetic_loadout)
+func apply_loadout_decorators(
+	p_char_id: int,
+	p_loadout: Dictionary,
+	p_team_color: int,
+	p_level: int,
+	p_grade: int,
+	p_display_name: String = "",
+	p_is_ai_npc: bool = false
+) -> void:
+	char_id = p_char_id
+	team_color = p_team_color
+	if not p_display_name.is_empty():
+		display_name = p_display_name
+	var eff_level: int = maxi(1, p_level)
+	var eff_grade: int = clampi(p_grade if p_grade >= 1 else (int((eff_level - 1) / 10) + 1), 1, 8)
+	if level_icon_effector != null:
+		level_icon_effector.enabled = (char_id >= 0 and not p_is_ai_npc)
+		level_icon_effector.set_level(eff_level)
+	if grade_icon_tab != null:
+		grade_icon_tab.register_grade(eff_grade, 1)
+		grade_icon_tab.select_grade(eff_grade)
+	if avatar != null:
+		avatar.avatar_char_id = char_id
+		avatar.avatar_color_id = team_color
+		if avatar.avatar_data != null:
+			avatar.avatar_data.char_id = char_id
+		avatar.apply_cosmetic_loadout_to_avatar_slots(p_loadout, char_id)
+
+	var pet_v: Variant = p_loadout.get("pet", null)
+	has_pet = (pet_v is Dictionary and not (pet_v as Dictionary).is_empty()) or (int(p_loadout.get("pet_id", 0)) > 0)
+
+	grade_deco_path = ""
+	var g_spec: Variant = p_loadout.get("grade_deco", null)
+	if g_spec is Dictionary and not (g_spec as Dictionary).is_empty():
+		grade_deco_path = str((g_spec as Dictionary).get("resolved_template", (g_spec as Dictionary).get("template", ""))).strip_edges()
+	elif grade_icon_tab != null and char_id >= 0 and not p_is_ai_npc:
+		grade_deco_path = grade_icon_tab.get_sprite_path(eff_grade)
+
+	if slot_decorator != null:
+		slot_decorator.clear_slot_layers()
+		for i: int in range(GOSlotDecorator.SLOT_LAYER_COUNT):
+			var skey: String = "slot_deco_%d" % i
+			if p_loadout.has(skey):
+				var sv: Variant = p_loadout[skey]
+				var stpl: String = str((sv as Dictionary).get("resolved_template", (sv as Dictionary).get("template", ""))) if sv is Dictionary else str(sv)
+				if not stpl.strip_edges().is_empty():
+					slot_decorator.set_slot_layer_path(i, stpl)
+		var bg_v: Variant = p_loadout.get("slot_bg", null)
+		if bg_v is Dictionary and not (bg_v as Dictionary).is_empty():
+			var bg_tpl: String = str((bg_v as Dictionary).get("resolved_template", (bg_v as Dictionary).get("template", ""))).strip_edges()
+			if not bg_tpl.is_empty():
+				var bg_idx: int = CosmeticRegistry._extract_slot_deco_index(bg_tpl, 1)
+				if slot_decorator.slot_layers[bg_idx].is_empty():
+					slot_decorator.set_slot_layer_path(bg_idx, bg_tpl)
+		var fr_v: Variant = p_loadout.get("frame", null)
+		if fr_v is Dictionary and not (fr_v as Dictionary).is_empty():
+			var fr_tpl: String = str((fr_v as Dictionary).get("resolved_template", (fr_v as Dictionary).get("template", ""))).strip_edges()
+			var fr_low: String = fr_tpl.replace("\\", "/").to_lower()
+			if fr_low.begins_with("slot/") or fr_low.begins_with("emote/slot/"):
+				var fr_idx: int = CosmeticRegistry._extract_slot_deco_index(fr_tpl, 6)
+				if slot_decorator.slot_layers[fr_idx].is_empty():
+					slot_decorator.set_slot_layer_path(fr_idx, fr_tpl)
+
+
+func trigger_emotion(p_cat: int, p_anim_id: int, p_loop: bool = false, template_validator: Callable = Callable()) -> bool:
+	if emotion_actor == null:
+		return false
+	return emotion_actor.play_emotion(char_id, team_color, p_cat, p_anim_id, p_loop, template_validator)
+
+
+func stop_emotion() -> void:
+	if emotion_actor != null:
+		emotion_actor.stop_emotion()
+
+
+func trigger_auto_emotion(emotion_id: int, duration_ticks: int = 40) -> void:
+	if auto_emotion != null:
+		auto_emotion.trigger_emotion(emotion_id, duration_ticks)
+
+
+func play_fanfare(p_fanfare_id: int, duration_ticks: int = 60, with_couple_ring: bool = false) -> bool:
+	var ok: bool = false
+	if fanfare_actor != null:
+		ok = fanfare_actor.play(p_fanfare_id, duration_ticks)
+	if fanfare != null and ok:
+		fanfare.play_fanfare(maxi(1, p_fanfare_id), duration_ticks)
+	couple_ring_active = ok and with_couple_ring
+	return ok
+
+
+func stop_fanfare() -> void:
+	if fanfare_actor != null:
+		fanfare_actor.stop()
+	if fanfare != null:
+		fanfare.active = false
+		fanfare.fanfare_type = 0
+		fanfare.remaining_ticks = 0
+	couple_ring_active = false
+
+
+func step_actors_tick() -> bool:
+	var changed: bool = false
+	var was_fanfare: bool = (fanfare_actor != null and fanfare_actor.active) or (fanfare != null and fanfare.active)
+	var was_emote: bool = (emotion_actor != null and emotion_actor.is_active())
+	if auto_emotion != null and auto_emotion.remaining_ticks > 0:
+		auto_emotion.step_tick()
+		changed = true
+	if fanfare != null and fanfare.active:
+		fanfare.step_tick()
+		changed = true
+	if fanfare_actor != null and fanfare_actor.active:
+		fanfare_actor.step_tick()
+		changed = true
+	if emotion_actor != null and emotion_actor.is_active():
+		emotion_actor.step_anim()
+		changed = true
+	var now_fanfare: bool = (fanfare_actor != null and fanfare_actor.active) or (fanfare != null and fanfare.active)
+	var now_emote: bool = (emotion_actor != null and emotion_actor.is_active())
+	if was_fanfare and not now_fanfare:
+		couple_ring_active = false
+		changed = true
+	if was_emote and not now_emote:
+		changed = true
+	return changed
+
+
 # @c_ref: game_slot_matrix.md (4-Pass draw plan & Slot00/Fanfare visibility rules)
 func build_render_passes() -> Array[Dictionary]:
 	var passes: Array[Dictionary] = []
 	var slot00_cover: bool = slot_decorator != null and slot_decorator.is_slot00_cover_active()
 	var fanfare_active: bool = (fanfare_actor != null and fanfare_actor.active) or (fanfare != null and fanfare.active)
 
-	# Pass 1: Slot backgrounds & Slot00..08
+	# Pass 1: Slot backgrounds, Slot00..04, couple ring, level icon
 	passes.append({
 		"pass": 1,
 		"name": "slot_background",
 		"layers": slot_decorator.get_visible_slot_layers() if slot_decorator != null else [],
 		"slot00_cover": slot00_cover,
+		"couple_ring": {"visible": fanfare_active and couple_ring_active, "path": COUPLE_RING_SPRITE},
 	})
 
-	# Pass 2: Avatar / CharDeco / EmotionActor (hidden if Fanfare overrides full slot)
-	var show_avatar: bool = not fanfare_active
+	# Pass 2: Avatar / CharDeco (hidden if Fanfare or EmotionActor overrides full slot)
 	var draw_emotion_instead: bool = emotion_actor != null and emotion_actor.is_active()
+	var show_avatar: bool = not fanfare_active and not draw_emotion_instead
 	passes.append({
 		"pass": 2,
 		"name": "avatar_body",
@@ -121,22 +252,23 @@ func build_render_passes() -> Array[Dictionary]:
 		"anchor": POS_AVATAR_ANCHOR + POS_AVATAR_DELTA,
 	})
 
-	# Pass 3: Overlays (GradeDeco, LevelIcons, PRE_Img, Fanfare)
+	# Pass 3: Unclipped Pet outside 98x98 bounds (sub_6500CE)
 	passes.append({
 		"pass": 3,
-		"name": "slot_overlays",
-		"grade_deco": {"visible": not slot00_cover and not grade_deco_path.is_empty(), "pos": POS_GRADE_DECO, "path": grade_deco_path},
-		"level_icon": {"visible": not slot00_cover, "pos": POS_LEVEL_ICON, "key": level_icon_effector.sprite_key if level_icon_effector != null else ""},
-		"pre_img": {"visible": pre_img_index >= 0 and pre_img_index < 10, "pos": POS_PRE_IMG, "index": pre_img_index},
-		"fanfare": {"visible": fanfare_active, "path": fanfare_actor.sprite_path if fanfare_actor != null else ""},
-	})
-
-	# Pass 4: Unclipped Pet outside 98x98 bounds
-	passes.append({
-		"pass": 4,
 		"name": "unclipped_pet",
 		"visible": has_pet and not fanfare_active,
 		"pos": POS_PET_OUTSIDE_CLIP,
 		"clip_to_slot": false,
+	})
+
+	# Pass 4: Overlays (Slot05..08, EmotionActor, GradeDeco, LevelIcons, PRE_Img, Fanfare)
+	passes.append({
+		"pass": 4,
+		"name": "slot_overlays",
+		"grade_deco": {"visible": not slot00_cover and not grade_deco_path.is_empty(), "pos": POS_GRADE_DECO, "path": grade_deco_path},
+		"level_icon": {"visible": not slot00_cover, "pos": POS_LEVEL_ICON, "key": level_icon_effector.sprite_key if level_icon_effector != null else ""},
+		"pre_img": {"visible": pre_img_index >= 0 and pre_img_index < 10, "pos": POS_PRE_IMG, "index": pre_img_index},
+		"emotion_actor": {"visible": not fanfare_active and draw_emotion_instead, "template": emotion_actor.template_name if emotion_actor != null else ""},
+		"fanfare": {"visible": fanfare_active, "path": fanfare_actor.sprite_path if fanfare_actor != null else ""},
 	})
 	return passes

@@ -35,6 +35,7 @@ var player_grade: int = 1
 
 var img_lib: CAImageLib = null
 var sim_avatar: AvatarContextGame = null
+var sim_game_slot: GameSlot = GameSlot.new(0)
 var char_id: int = 0
 var facing_state: String = "Down"
 var custom_state_name: String = ""
@@ -216,6 +217,59 @@ func get_sim_bomber() -> GOBomberBase:
 	return _sim_bomber
 
 
+func get_sim_game_slot() -> GameSlot:
+	return sim_game_slot
+
+
+func is_fanfare_active() -> bool:
+	return sim_game_slot != null and ((sim_game_slot.fanfare_actor != null and sim_game_slot.fanfare_actor.active) or (sim_game_slot.fanfare != null and sim_game_slot.fanfare.active))
+
+
+func is_emotion_active() -> bool:
+	return sim_game_slot != null and sim_game_slot.emotion_actor != null and sim_game_slot.emotion_actor.is_active()
+
+
+func trigger_emotion_actor(p_cat: int, p_anim_id: int, p_loop: bool = false) -> bool:
+	if sim_game_slot == null:
+		return false
+	var validator := Callable()
+	if img_lib != null and img_lib.catalog != null:
+		var db: CatalogDB = img_lib.catalog
+		validator = func(tpl_name: String) -> bool:
+			return db.has_sprite(tpl_name) or img_lib.load_sprite_candidates([tpl_name]) != null
+	var ok: bool = sim_game_slot.trigger_emotion(p_cat, p_anim_id, p_loop, validator)
+	if ok and img_lib != null and img_lib.catalog != null and sim_game_slot.emotion_actor != null:
+		img_lib.catalog.bind_game_object(sim_game_slot.emotion_actor, sim_game_slot.emotion_actor.template_name)
+	_rebuild_all_tiers()
+	return ok
+
+
+func stop_emotion_actor() -> void:
+	if sim_game_slot != null:
+		sim_game_slot.stop_emotion()
+	_rebuild_all_tiers()
+
+
+func trigger_auto_emotion(emotion_id: int, duration_ticks: int = 40) -> void:
+	if sim_game_slot != null:
+		sim_game_slot.trigger_auto_emotion(emotion_id, duration_ticks)
+	_rebuild_all_tiers()
+
+
+func play_fanfare(p_fanfare_id: int, duration_ticks: int = 60, with_couple_ring: bool = false) -> bool:
+	if sim_game_slot == null:
+		return false
+	var ok: bool = sim_game_slot.play_fanfare(p_fanfare_id, duration_ticks, with_couple_ring)
+	_rebuild_all_tiers()
+	return ok
+
+
+func stop_fanfare() -> void:
+	if sim_game_slot != null:
+		sim_game_slot.stop_fanfare()
+	_rebuild_all_tiers()
+
+
 func bind_slot(
 	p_img_lib: CAImageLib,
 	p_sim_avatar: AvatarContextGame = null,
@@ -395,11 +449,17 @@ func _rebuild_all_tiers() -> void:
 	var use_real_bomber: bool = (img_lib != null and db != null and char_id >= 0 and _sim_bomber is GOBomber and _bomber_view != null)
 	var face_key: String = facing_state if not facing_state.is_empty() else "Down"
 	var dir_val: int = _resolve_facing_dir(face_key)
+	if sim_game_slot != null:
+		sim_game_slot.apply_loadout_decorators(char_id, cosmetic_loadout, team_color, player_level, player_grade, display_name, is_ai_npc)
+	var fanfare_on: bool = is_fanfare_active()
+	var emotion_on: bool = is_emotion_active() and not fanfare_on
 
 	# ------------------------------------------------------------------
 	# Pass 2 (sub_650712): Real GOBomberView + GOBomber (clipped to 98x98)
 	# Pass 3 (sub_6500CE): CGOPet Sprite2D at (-8, 95) unclipped
 	# ------------------------------------------------------------------
+	if _tier2_clip != null:
+		_tier2_clip.visible = (not fanfare_on) and (not emotion_on)
 	if use_real_bomber:
 		if _avatar_renderer != null:
 			_avatar_renderer.visible = false
@@ -438,7 +498,7 @@ func _rebuild_all_tiers() -> void:
 		_bomber_view.scale = Vector2.ONE
 		_bomber_view.sync_from_sim(0)
 		_bomber_view.z_index = 0
-		_bomber_view.visible = true
+		_bomber_view.visible = (not fanfare_on) and (not emotion_on)
 
 		var pet_spec: Dictionary = cosmetic_loadout.get("pet", {}) as Dictionary
 		if pet_spec.is_empty():
@@ -447,6 +507,8 @@ func _rebuild_all_tiers() -> void:
 				pet_spec = CosmeticRegistry.get_spec(pet_iid)
 		_pet_res = _load_cosmetic_res(pet_spec, face_key)
 		_sync_pet_sprite_frame()
+		if fanfare_on and _pet_sprite != null:
+			_pet_sprite.visible = false
 	else:
 		if _bomber_view != null:
 			_bomber_view.visible = false
@@ -454,7 +516,7 @@ func _rebuild_all_tiers() -> void:
 			_pet_sprite.texture = null
 			_pet_sprite.visible = false
 		if _avatar_renderer != null:
-			_avatar_renderer.visible = (img_lib != null)
+			_avatar_renderer.visible = (img_lib != null) and (not fanfare_on) and (not emotion_on)
 			_avatar_renderer.context_mode = CAAvatarRenderer.EContextMode.MODE_GAME if slot_mode == "game" else CAAvatarRenderer.EContextMode.MODE_MY_INFO
 			_avatar_renderer.facing_state = facing_state
 			_avatar_renderer.custom_state_name = custom_state_name
@@ -466,6 +528,11 @@ func _rebuild_all_tiers() -> void:
 	if img_lib == null:
 		_queue_decorator_redraws()
 		return
+
+	if fanfare_on and sim_game_slot != null and sim_game_slot.couple_ring_active:
+		var ring_res: CAImageResource = img_lib.load_sprite_candidates([GameSlot.COUPLE_RING_SPRITE])
+		if ring_res != null and ring_res.is_valid():
+			_back_layers.append(_make_deco_layer("couple_ring", ring_res, "center_slot"))
 
 	# ------------------------------------------------------------------
 	# Pass 1 (sub_65056A): Back CGOSlotDecorator[0..4] + shadow + CLevelIconEffector + back aura
@@ -530,6 +597,13 @@ func _rebuild_all_tiers() -> void:
 	if em_res != null and em_res.is_valid():
 		_front_layers.append(_make_deco_layer("emote", em_res, "center_slot"))
 
+	if emotion_on and sim_game_slot != null and sim_game_slot.emotion_actor != null:
+		var actor_tpl: String = sim_game_slot.emotion_actor.template_name
+		if not actor_tpl.is_empty():
+			var actor_em_res: CAImageResource = img_lib.load_sprite_candidates([actor_tpl])
+			if actor_em_res != null and actor_em_res.is_valid():
+				_front_layers.append(_make_deco_layer("emotion_actor", actor_em_res, "center_slot"))
+
 	# CGradeIconTab (sub_9049A5 / sub_904DEA): active ONLY for real player slots (AI NPCs have no grade/ladder flag)
 	var ladder_visible: bool = show_grade_tab and bool(cosmetic_loadout.get("ladder_show", true))
 	if char_id >= 0 and ladder_visible and not is_ai_npc:
@@ -584,6 +658,13 @@ func _rebuild_all_tiers() -> void:
 		if grade_res != null and grade_res.is_valid():
 			_front_layers.append(_make_deco_layer("grade_badge", grade_res, "grade_badge"))
 
+	if fanfare_on and sim_game_slot != null and sim_game_slot.fanfare_actor != null:
+		var ff_tpl: String = sim_game_slot.fanfare_actor.sprite_path
+		if not ff_tpl.is_empty():
+			var ff_res: CAImageResource = img_lib.load_sprite_candidates([ff_tpl])
+			if ff_res != null and ff_res.is_valid():
+				_front_layers.append(_make_deco_layer("fanfare", ff_res, "center_slot"))
+
 	# CIDSlot (sub_651BA7): IDDeco stored separately and drawn ONLY when show_id_slot = true
 	var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
 	_id_deco_res = _load_cosmetic_res(id_spec, face_key)
@@ -606,16 +687,26 @@ func _process(delta: float) -> void:
 	if not visible or not auto_animate:
 		return
 
-	if _bomber_view != null and _bomber_view.visible and _sim_bomber is GOBomber:
-		var bomber: GOBomber = _sim_bomber as GOBomber
-		_sim_accum_ms += delta * 1000.0
-		var guard: int = 0
-		while _sim_accum_ms >= 30.0 and guard < 8:
-			_sim_accum_ms -= 30.0
-			bomber.step_anim()
-			guard += 1
-		if _sim_accum_ms >= 30.0:
-			_sim_accum_ms = fmod(_sim_accum_ms, 30.0)
+	var actors_had_state: bool = is_fanfare_active() or is_emotion_active()
+	_sim_accum_ms += delta * 1000.0
+	var tick_guard: int = 0
+	var step_30ms: bool = false
+	while _sim_accum_ms >= 30.0 and tick_guard < 8:
+		_sim_accum_ms -= 30.0
+		step_30ms = true
+		if _bomber_view != null and _bomber_view.visible and _sim_bomber is GOBomber:
+			(_sim_bomber as GOBomber).step_anim()
+		if sim_game_slot != null:
+			sim_game_slot.step_actors_tick()
+		tick_guard += 1
+	if _sim_accum_ms >= 30.0:
+		_sim_accum_ms = fmod(_sim_accum_ms, 30.0)
+
+	if actors_had_state and not (is_fanfare_active() or is_emotion_active()):
+		_rebuild_all_tiers()
+		return
+
+	if step_30ms and _bomber_view != null and _bomber_view.visible and _sim_bomber is GOBomber:
 		_bomber_view.sync_from_sim(int(_sim_accum_ms))
 		_bomber_view.z_index = 0
 

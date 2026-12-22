@@ -294,7 +294,9 @@ func _clear_callback_cycles() -> void:
 
 func dispose() -> void:
 	_clear_callback_cycles()
-	bombers.clear()
+	if game_context != null:
+		game_context.clear_bombers()
+	bombers = []
 	clone_bombers.clear()
 	bombs.clear()
 	ai_players.clear()
@@ -347,7 +349,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	remote_controlled_slots.clear()
 	remote_slot_inputs.clear()
 
-	bombers.clear()
+	bombers = []
 	bomber_stats.clear()
 	item_belts.clear()
 	ai_players.clear()
@@ -528,7 +530,6 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 					}
 
 	_spawn_bombers(clampi(bot_count, 0, 7))
-	game_context.bombers = bombers
 	_init_local_pet_and_cosmetics()
 	_init_special_mode()
 	play_map.bind_tile_grid(map_name, tile_grid, map_bgm_path)
@@ -610,8 +611,10 @@ func _spawn_bombers(bot_count: int) -> void:
 			if spawn_list.size() >= requested_players:
 				break
 	var total_players: int = mini(requested_players, spawn_list.size())
+	var spawned_bombers: Array[GOBomber] = game_stage.spawn_match_bombers(total_players)
+	bombers = spawned_bombers
 	var ai_battle_enemy_idx: int = 0
-	for slot in range(total_players):
+	for slot in range(spawned_bombers.size()):
 		var sp: Vector2i = spawn_list[slot]
 		# Ensure spawn tile itself is clear so the bomber never spawns inside a wall/box.
 		_remove_box_for_spawn(sp.x, sp.y)
@@ -619,7 +622,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		var is_local_p2: bool = is_2p and slot == 1
 		var is_ai_slot: bool = (slot > 0) and (not is_local_p2)
 
-		var b: GOBomber = create_bomber_for_mode(ctx.selected_game_mode, game_stage, is_ai_slot, slot)
+		var b: GOBomber = spawned_bombers[slot]
 		b.reset_attrs()
 		b.player_slot = slot
 		if layout == PrepareStage.LAYOUT_PVE_4:
@@ -695,7 +698,6 @@ func _spawn_bombers(bot_count: int) -> void:
 		b.set_bomb_blocked_callback(Callable(self, "_is_bomb_blocking_for_bomber").bind(slot))
 		b.set_tile_passable_callback(Callable(self, "_on_bomber_crossed_cell").bind(slot))
 		b.set_tile_move_check_callback(Callable(self, "_can_bomber_cross_tile").bind(slot))
-		bombers.append(b)
 		item_belts.append(ActiveItemMan.new())
 		var label_name: String = ctx.player_name if slot == 0 else (
 			ctx.player2_name if is_local_p2 else CharacterCatalog.get_char_name_vn(b.char_id)
@@ -745,8 +747,8 @@ func _spawn_bombers(bot_count: int) -> void:
 			ai_p.bind_npc_profile(b.char_id, ctx.ai_battle_season if ctx != null else 2)
 			ai_p.set_grid_man(ai_battle_component.grid_man)
 			ai_p.set_difficulty_tier(slot_ai_lv)
-			if b is GOAIBomber:
-				(b as GOAIBomber).ai_controller = ai_p
+			if b is GOAIBattleBomber:
+				(b as GOAIBattleBomber).ai_controller = ai_p
 			ai_battle_component.register_ai_player(ai_p, true)
 			ai_players.append(ai_p)
 		game_context.register_slot(GameSessionSlot.new(slot, label_name, b.team_color, b.char_id, is_ai_slot))
@@ -3924,6 +3926,8 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 		ActiveItemMan.GRP_FAKE_HEDGEHOG:
 			# @c_ref: sub_89BDEA case 41 — Hedgehog mode disguise/decoy ability (does NOT place a water bomb)
 			st["fake_hedgehog_ticks"] = maxi(int(st.get("fake_hedgehog_ticks", 0)), 150)
+			if b is GOHedgehogBomber:
+				(b as GOHedgehogBomber).set_hedgehog_transformed(true)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			return true
@@ -3931,6 +3935,8 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 		ActiveItemMan.GRP_SUPER_HEDGEHOG:
 			# @c_ref: sub_89BDEA case 42 — Hedgehog mode super ability (does NOT place a water bomb)
 			st["super_hedgehog_ticks"] = maxi(int(st.get("super_hedgehog_ticks", 0)), 150)
+			if b is GOHedgehogBomber:
+				(b as GOHedgehogBomber).set_hedgehog_transformed(true)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
@@ -3947,6 +3953,8 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			st["max_bombs"] = int(st.get("max_bombs_cap", MAX_BOMB_LIMIT))
 			st["bomb_power"] = int(st.get("max_power_cap", MAX_POWER_LIMIT))
 			b.base_speed = b.speed_cap
+			if b.ginseng_effect != null:
+				b.ginseng_effect.activate(dur * GameObject.TICK_MS)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffect", 24)
@@ -4017,6 +4025,11 @@ func _step_active_items() -> void:
 			st["fake_hedgehog_ticks"] = int(st["fake_hedgehog_ticks"]) - 1
 		if int(st.get("super_hedgehog_ticks", 0)) > 0:
 			st["super_hedgehog_ticks"] = int(st["super_hedgehog_ticks"]) - 1
+		if b is GOHedgehogBomber:
+			var hh_b: GOHedgehogBomber = b as GOHedgehogBomber
+			var want_hh: bool = int(st.get("fake_hedgehog_ticks", 0)) > 0 or int(st.get("super_hedgehog_ticks", 0)) > 0
+			if hh_b.is_hedgehog_form_active() != want_hh:
+				hh_b.set_hedgehog_transformed(want_hh)
 		if int(st.get("special_112_ticks", 0)) > 0:
 			st["special_112_ticks"] = int(st["special_112_ticks"]) - 1
 		# Step temporary Ginseng buff and restore original stats when expired.
@@ -4033,6 +4046,8 @@ func _step_active_items() -> void:
 				st["max_bombs"] = clampi(int(st.get("ginseng_saved_bombs", b_init)), b_init, b_cap)
 				st["bomb_power"] = clampi(int(st.get("ginseng_saved_power", p_init)), p_init, p_cap)
 				b.base_speed = clampi(int(st.get("ginseng_saved_speed", s_init)), s_init, b.speed_cap)
+				if b.ginseng_effect != null:
+					b.ginseng_effect.deactivate()
 				if not b.is_dead:
 					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffect", 22, 2)
 
@@ -4418,44 +4433,6 @@ func _step_special_modes() -> void:
 
 	if mode_result >= 0:
 		_finish_special_mode_match(mode_result)
-
-
-static func create_bomber_for_mode(mode_id: int, p_stage: GameStage, is_ai_slot: bool = false, slot: int = 0) -> GOBomber:
-	match mode_id:
-		GameplayEnums.EGameMode.MODE_ZOMBIE:
-			return GOZombieBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_IAM_BOSS:
-			return GOIamBossBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_CAPTAIN:
-			return GOCaptainBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_RPG:
-			return GORPGBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_AI_BATTLE:
-			return GOAIBomber.new(p_stage) if is_ai_slot else GOGameBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_SURVIVAL:
-			return GOSurvivalBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_TIME_BOMB:
-			return GOTimebombBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
-			return GOSnowBearBomber.new(p_stage) if (is_ai_slot and slot == 1) else GOSnowBallBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_CA_HERO:
-			return GOCAHeroGameBomber.new(0, p_stage) if is_ai_slot else GOGameBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE:
-			return GOHiddenCatchBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_HEDGEHOG:
-			return GOHedgehogBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_MONSTER:
-			return GOMonGameBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-			return GOMonSeason2Bomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_BONUS:
-			return GOCloverBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_PRACTICE:
-			return GOTutorialBomber.new(p_stage)
-		GameplayEnums.EGameMode.MODE_OLYMPIC:
-			return GOOlympicShootingBomber.new(p_stage)
-		_:
-			return GOAIBomber.new(p_stage) if is_ai_slot else GOGameBomber.new(p_stage)
 
 
 func _step_timebomb_mode() -> void:

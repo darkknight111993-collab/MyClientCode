@@ -12,8 +12,8 @@ var crown_visible: bool = true
 
 
 # @orig_method: 0x00441A61 CGONpcCaptainBomber::CGONpcCaptainBomber
-func _init() -> void:
-	super._init()
+func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> void:
+	super._init(p_stage, p_ctx)
 	npc_captain_state = 0
 	npc_captain_hp = 3
 	crown_timer_ms = -1

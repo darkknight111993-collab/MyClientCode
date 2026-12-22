@@ -46,6 +46,7 @@ var _chapter_preview_img: CACtrlImage = null
 var _chapter_list: CACtrlListCombo = null
 var _chapter_desc: CACtrlLabel = null
 var _hero_portrait_img: CACtrlImage = null
+var _hero_slot_view: CAGameSlotView = null
 var _my_info_lbl: CACtrlLabel = null
 var _quest_icon_img: CACtrlImage = null
 var _quest_list: CACtrlListCombo = null
@@ -54,6 +55,9 @@ var _zombie_icon_img: CACtrlImage = null
 var _z_lbl: CACtrlLabel = null
 var _zombie_gauge: CACtrlBarSlider = null
 var _btn_boost: CACtrlButton = null
+
+var rpg_my_info_sim: RPGMyInfoDlg = RPGMyInfoDlg.new()
+var rpg_user_info_sim: RPGUserInfoDlg = RPGUserInfoDlg.new()
 
 
 func _init() -> void:
@@ -124,13 +128,26 @@ func set_zombie_booster_ratio(ratio: float) -> void:
 
 
 func _refresh_my_info() -> void:
-	if _my_info_lbl == null:
-		return
 	var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "BoomHero"
-	var lvl: int = 1
+	var lvl: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	var exp_val: int = ctx.profile_mgr.exp if (ctx != null and ctx.profile_mgr != null) else 0
 	var lucci: int = 5000
 	if ctx != null and ctx.item_inventory != null:
 		lucci = ctx.item_inventory.lucci_balance
+	var char_id: int = ctx.selected_character_id if ctx != null else 0
+	var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
+	if rpg_my_info_sim != null:
+		rpg_my_info_sim.set_rpg_stats(lvl, exp_val)
+		if rpg_my_info_sim.game_slot != null:
+			rpg_my_info_sim.game_slot.display_name = pname
+			rpg_my_info_sim.game_slot.char_id = char_id
+	if rpg_user_info_sim != null:
+		rpg_user_info_sim.set_rpg_stats(lvl, exp_val)
+		rpg_user_info_sim.target_nickname = pname
+	if _hero_slot_view != null:
+		_hero_slot_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
+	if _my_info_lbl == null:
+		return
 	_my_info_lbl.text = "Nhân vật: %s\nCấp RPG: Lv.%d  |  Lucci: %d\nChỉ số cơ bản: ATK %d  •  DEF %d  •  SPD %d\nKỹ năng mở khóa: Power Up, Defense Up, Dodge, Confuse, Falling Nuclear" % [
 		pname, lvl, lucci, 12 + lvl * 2, 10 + lvl * 2, 8 + lvl
 	]
@@ -206,6 +223,9 @@ func _build_ui() -> void:
 	_hero_portrait_img.fallback_fill = Color(0.12, 0.28, 0.56, 0.35)
 	_hero_portrait_img.fallback_border = Color(0.56, 0.80, 1.0, 0.75)
 	p_info.add_child(_hero_portrait_img)
+
+	_hero_slot_view = CAGameSlotView.new("myinfo", true, "bottom")
+	p_info.add_child(_hero_slot_view)
 
 	_my_info_lbl = CACtrlLabel.new(8733, "")
 	_my_info_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -215,15 +215,16 @@ func _test_match_controller_mode_subclasses() -> void:
 		{"mode": GameplayEnums.EGameMode.MODE_IAM_BOSS, "p0": GOIamBossBomber, "p1": GOIamBossBomber, "label": "IamBoss"},
 		{"mode": GameplayEnums.EGameMode.MODE_CAPTAIN, "p0": GOCaptainBomber, "p1": GOCaptainBomber, "label": "Captain"},
 		{"mode": GameplayEnums.EGameMode.MODE_RPG, "p0": GORPGBomber, "p1": GORPGBomber, "label": "RPG"},
-		{"mode": GameplayEnums.EGameMode.MODE_AI_BATTLE, "p0": GOGameBomber, "p1": GOAIBomber, "label": "AIBattle"},
+		{"mode": GameplayEnums.EGameMode.MODE_AI_BATTLE, "p0": GOAIBattleBomber, "p1": GOAIBattleBomber, "label": "AIBattle"},
 		{"mode": GameplayEnums.EGameMode.MODE_SURVIVAL, "p0": GOSurvivalBomber, "p1": GOSurvivalBomber, "label": "Survival"},
 		{"mode": GameplayEnums.EGameMode.MODE_TIME_BOMB, "p0": GOTimebombBomber, "p1": GOTimebombBomber, "label": "Timebomb"},
-		{"mode": GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT, "p0": GOSnowBallBomber, "p1": GOSnowBearBomber, "label": "Snowball"},
-		{"mode": GameplayEnums.EGameMode.MODE_CA_HERO, "p0": GOGameBomber, "p1": GOCAHeroGameBomber, "label": "CAHero"},
+		{"mode": GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT, "p0": GOSnowBallBomber, "p1": GOSnowBallBomber, "label": "Snowball"},
+		{"mode": GameplayEnums.EGameMode.MODE_CA_HERO, "p0": GOCAHeroGameBomber, "p1": GOCAHeroGameBomber, "label": "CAHero"},
 		{"mode": GameplayEnums.EGameMode.MODE_HIDDEN_CATCH, "p0": GOHiddenCatchBomber, "p1": GOHiddenCatchBomber, "label": "HiddenCatch"},
 		{"mode": GameplayEnums.EGameMode.MODE_HEDGEHOG, "p0": GOHedgehogBomber, "p1": GOHedgehogBomber, "label": "Hedgehog"},
-		{"mode": GameplayEnums.EGameMode.MODE_MONSTER, "p0": GOMonGameBomber, "p1": GOMonGameBomber, "label": "Monster"},
+		{"mode": GameplayEnums.EGameMode.MODE_MONSTER, "p0": GOStageClearBomber, "p1": GOStageClearBomber, "label": "Monster"},
 		{"mode": GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, "p0": GOMonSeason2Bomber, "p1": GOMonSeason2Bomber, "label": "MonsterS2"},
+		{"mode": GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT, "p0": GOSuperFighterBomber, "p1": GOSuperFighterBomber, "label": "ConfusedFight"},
 		{"mode": GameplayEnums.EGameMode.MODE_BONUS, "p0": GOCloverBomber, "p1": GOCloverBomber, "label": "BonusClover"},
 		{"mode": GameplayEnums.EGameMode.MODE_PRACTICE, "p0": GOTutorialBomber, "p1": GOTutorialBomber, "label": "PracticeTutorial"},
 	]
@@ -232,6 +233,8 @@ func _test_match_controller_mode_subclasses() -> void:
 		ctx.selected_game_mode = int(spec["mode"])
 		mc.load_map(sample_map, {}, "test_mode", 1, 99)
 		_check(mc.bombers.size() >= 2, "mode.%s.spawned_2_bombers" % str(spec["label"]))
+		_check(mc.game_context.bombers == mc.bombers, "mode.%s.game_context_owns_bombers" % str(spec["label"]))
+		_check(mc.game_stage.bomber_factory_type == mc.game_context.bomber_factory_type, "mode.%s.stage_factory_type_synced" % str(spec["label"]))
 		if mc.bombers.size() >= 2:
 			_check(is_instance_of(mc.bombers[0], spec["p0"]), "mode.%s.p0_subclass" % str(spec["label"]))
 			_check(is_instance_of(mc.bombers[1], spec["p1"]), "mode.%s.p1_subclass" % str(spec["label"]))

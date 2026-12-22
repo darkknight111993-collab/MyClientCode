@@ -802,7 +802,8 @@ func _sync_avatar_13_slots(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 	# Resolve SLOT_BASE_A (slot 0) first to inspect resolved sprite_static for single-body states (sub_5C9FF4).
 	var vis_pair_0: Dictionary = _resolve_slot_visual_pair(bomber, GOAvatar.SLOT_BASE_A, base_a_tpl, custom_st, face_name, allow_display_deco, fallback_tpl)
 	var slot0_sprite_static: String = str(vis_pair_0.get("sprite_static", ""))
-	var single_body_only: bool = SINGLE_BODY_AVATAR_STATES.has(bomber.state) or _sprite_rel_is_single_body(slot0_sprite_static)
+	var hide_costumes: bool = bool(rs.get("hide_costumes", false)) or bomber.should_hide_costumes()
+	var single_body_only: bool = hide_costumes or SINGLE_BODY_AVATAR_STATES.has(bomber.state) or _sprite_rel_is_single_body(slot0_sprite_static)
 	_apply_slot_sprites(GOAvatar.SLOT_BASE_A, vis_pair_0, team_mat)
 
 	for slot_i in range(1, GOAvatar.AVATAR_SLOT_COUNT):
@@ -1009,7 +1010,7 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 	for sp in [_back_deco_sprite, _back_deco_adj_sprite, _front_deco_sprite, _front_deco_adj_sprite]:
 		if sp != null:
 			sp.visible = false
-	if _cur_is_dead or _cur_loadout.is_empty() or catalog == null:
+	if _cur_is_dead or bool(rs.get("hide_costumes", false)) or _cur_loadout.is_empty() or catalog == null:
 		return
 	var deco_tpl: String = ""
 	for slot_key: String in ["accessory", "effect"]:
