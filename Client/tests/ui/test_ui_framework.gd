@@ -240,12 +240,13 @@ func run() -> Array[String]:
 	gbar.configure_for_stage("lobby")
 	_check(gbar.get_visible_event_buttons().is_empty(), "CACtrlGlobalBar hides all event buttons when disabled in JSON", failures)
 
-	# Unknown U1/U3 slots (pos == null) must stay hidden even if enabled
-	for unk_id: String in ["coupon_shop", "magic_box", "plant_tree", "funfun_binggo"]:
-		ev_mgr.set_global_bar_event_enabled(unk_id, true, false)
-	_check(gbar.get_visible_event_buttons().is_empty(), "CACtrlGlobalBar keeps U1/U3 unknown-coord events hidden when pos is null", failures)
-	for unk_id: String in ["coupon_shop", "magic_box", "plant_tree", "funfun_binggo"]:
-		ev_mgr.set_global_bar_event_enabled(unk_id, false, false)
+	# U3 stripped/dead slots (pos == null, 0 creators in VN binary) must stay hidden even if enabled
+	var u3_dead_ids: Array[String] = ["confused_fight_alt_6021", "sea_champion", "bnb_olympic", "funfun_binggo", "slot_3257"]
+	for dead_id: String in u3_dead_ids:
+		ev_mgr.set_global_bar_event_enabled(dead_id, true, false)
+	_check(gbar.get_visible_event_buttons().is_empty(), "CACtrlGlobalBar keeps U3 dead/stripped slots hidden when pos is null", failures)
+	for dead_id: String in u3_dead_ids:
+		ev_mgr.set_global_bar_event_enabled(dead_id, false, false)
 
 	# Verified coords: 6009 promo_marble_coin (469,8), 6010 gachapon (393,8), 6027 special_login (426,5)
 	ev_mgr.set_global_bar_event_enabled("promo_marble_coin", true, false)
@@ -261,8 +262,126 @@ func run() -> Array[String]:
 	var b_slogin: CACtrlButton = gbar.get_event_button("special_login")
 	_check(b_slogin != null and b_slogin.visible and b_slogin.orig_pos == Vector2(426.0, 5.0), "CACtrlGlobalBar 6027 special_login at (426,5)", failures)
 	_check_global_bar_layout(gbar, gbar.get_visible_event_buttons(), "CACtrlGlobalBar[lobby+6027]", failures)
+	ev_mgr.set_global_bar_event_enabled("special_login", false, false)
+
+	# U1 VN coords (v5 = 43) at stage 11 (lobby)
+	var u1_expected_pos: Dictionary = {
+		"coupon_shop": Vector2(262.0, 6.0),
+		"magic_box": Vector2(259.0, 6.0),
+		"magic_market": Vector2(323.0, 6.0),
+		"plant_tree": Vector2(255.0, 4.0),
+		"iam_boss": Vector2(255.0, 0.0),
+		"big_event": Vector2(255.0, 3.0),
+		"quest_marble": Vector2(255.0, 4.0),
+		"level_bar": Vector2(255.0, 3.0),
+		"capoint_bar": Vector2(255.0, 3.0),
+	}
+	for u1_id: String in u1_expected_pos.keys():
+		for gev_r: Dictionary in ev_mgr.global_bar_events:
+			ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+		ev_mgr.set_global_bar_event_enabled(u1_id, true, false)
+		if u1_id == "big_event":
+			ev_mgr.set_global_bar_event_enabled("dynamic_img_ctx", true, false)
+		gbar.configure_for_stage("lobby")
+		var u1_btn: CACtrlButton = gbar.get_event_button(u1_id)
+		var exp_p: Vector2 = u1_expected_pos[u1_id] as Vector2
+		_check(u1_btn != null and u1_btn.visible and u1_btn.orig_pos == exp_p, "CACtrlGlobalBar U1 VN %s at %s" % [u1_id, str(exp_p)], failures)
+
+	# U1 Global non-ch130 (v5 = 0) hides coupon_shop, magic_box, magic_market
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+	ev_mgr.set_server_channel_flag("is_global_version_sub_40176C", true, false)
+	ev_mgr.set_server_channel_flag("is_battle_channel_130_sub_8DAF28", false, false)
+	for gid_v: String in ["coupon_shop", "magic_box", "magic_market"]:
+		ev_mgr.set_global_bar_event_enabled(gid_v, true, false)
+	gbar.configure_for_stage("lobby")
+	for gid_v: String in ["coupon_shop", "magic_box", "magic_market"]:
+		var gb_v: CACtrlButton = gbar.get_event_button(gid_v)
+		_check(gb_v == null or not gb_v.visible, "CACtrlGlobalBar U1 global non-ch130 hides %s" % gid_v, failures)
+	ev_mgr.set_server_channel_flag("is_global_version_sub_40176C", false, false)
+
+	# U2: 6017 BtMagic suppresses 6022 SnowyChamp, 6023 IamBoss, 6028 AttendKing
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+	for eid_m: String in ["magic_box", "snowy_champ", "iam_boss", "attend_king"]:
+		ev_mgr.set_global_bar_event_enabled(eid_m, true, false)
+	gbar.configure_for_stage("lobby")
+	var b_m6017: CACtrlButton = gbar.get_event_button("magic_box")
+	_check(b_m6017 != null and b_m6017.visible, "CACtrlGlobalBar U2 6017 magic_box visible at lobby", failures)
+	for sup_id: String in ["snowy_champ", "iam_boss", "attend_king"]:
+		var b_sup: CACtrlButton = gbar.get_event_button(sup_id)
+		_check(b_sup == null or not b_sup.visible, "CACtrlGlobalBar U2 6017 suppresses %s" % sup_id, failures)
+
+	# U2: 6018 BtMagicMarket hides 6006 CouponShop at stage 11
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+	for eid_mm: String in ["coupon_shop", "magic_box", "magic_market"]:
+		ev_mgr.set_global_bar_event_enabled(eid_mm, true, false)
+	gbar.configure_for_stage("lobby")
+	var b_mm11_mb: CACtrlButton = gbar.get_event_button("magic_box")
+	var b_mm11_mm: CACtrlButton = gbar.get_event_button("magic_market")
+	var b_mm11_cp: CACtrlButton = gbar.get_event_button("coupon_shop")
+	_check(b_mm11_mb != null and b_mm11_mb.visible and b_mm11_mm != null and b_mm11_mm.visible and (b_mm11_cp == null or not b_mm11_cp.visible), "CACtrlGlobalBar U2 6018 hides 6006 coupon_shop at lobby", failures)
+
+	# U2: stage 21 (magic_market) shows 6017 only, hides 6018, keeps 6006 visible
+	gbar.configure_for_stage("magic_market")
+	var b_s21_mb: CACtrlButton = gbar.get_event_button("magic_box")
+	var b_s21_mm: CACtrlButton = gbar.get_event_button("magic_market")
+	var b_s21_cp: CACtrlButton = gbar.get_event_button("coupon_shop")
+	_check(b_s21_mb != null and b_s21_mb.visible and (b_s21_mm == null or not b_s21_mm.visible) and b_s21_cp != null and b_s21_cp.visible, "CACtrlGlobalBar U2 stage 21 shows 6017 & 6006, hides 6018", failures)
+
+	# U2: stage 14 (shop) requires shop_magic_sub_stage_11 for 6017/6018
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+	ev_mgr.set_global_bar_event_enabled("magic_box", true, false)
+	ev_mgr.set_global_bar_event_enabled("magic_market", true, false)
+	ev_mgr.set_server_channel_flag("shop_magic_sub_stage_11", false, false)
+	gbar.configure_for_stage("shop")
+	var b_s14_mb0: CACtrlButton = gbar.get_event_button("magic_box")
+	var b_s14_mm0: CACtrlButton = gbar.get_event_button("magic_market")
+	_check((b_s14_mb0 == null or not b_s14_mb0.visible) and (b_s14_mm0 == null or not b_s14_mm0.visible), "CACtrlGlobalBar U2 stage 14 hides 6017/6018 when shop_magic_sub_stage_11=false", failures)
+	ev_mgr.set_server_channel_flag("shop_magic_sub_stage_11", true, false)
+	gbar.configure_for_stage("shop")
+	var b_s14_mb1: CACtrlButton = gbar.get_event_button("magic_box")
+	var b_s14_mm1: CACtrlButton = gbar.get_event_button("magic_market")
+	_check(b_s14_mb1 != null and b_s14_mb1.visible and b_s14_mm1 != null and b_s14_mm1.visible, "CACtrlGlobalBar U2 stage 14 shows 6017/6018 when shop_magic_sub_stage_11=true", failures)
+	ev_mgr.set_server_channel_flag("shop_magic_sub_stage_11", false, false)
+
+	# U2: 6029 BigEvent requires both big_event and dynamic_img_ctx
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+	ev_mgr.set_global_bar_event_enabled("big_event", true, false)
+	gbar.configure_for_stage("lobby")
+	var b_be0: CACtrlButton = gbar.get_event_button("big_event")
+	_check(b_be0 == null or not b_be0.visible, "CACtrlGlobalBar U2 6029 big_event hidden without dynamic_img_ctx", failures)
+	ev_mgr.set_global_bar_event_enabled("dynamic_img_ctx", true, false)
+	gbar.configure_for_stage("lobby")
+	var b_be1: CACtrlButton = gbar.get_event_button("big_event")
+	_check(b_be1 != null and b_be1.visible and b_be1.orig_pos == Vector2(255.0, 3.0), "CACtrlGlobalBar U2 6029 big_event visible at (255,3) with dynamic_img_ctx", failures)
+
+	# U2: ch80 / ch81 hide promo, coupon, magic, magic_market; tournament 6016 visible iff ch80
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+	for eid_ch: String in ["promo_marble_coin", "coupon_shop", "tournament", "magic_box", "magic_market"]:
+		ev_mgr.set_global_bar_event_enabled(eid_ch, true, false)
+	ev_mgr.set_server_channel_flag("is_channel_type_80_sub_8DAD87", true, false)
+	ev_mgr.set_server_channel_flag("is_channel_type_81_sub_8DAD95", false, false)
+	gbar.configure_for_stage("lobby")
+	var b_ch80_t: CACtrlButton = gbar.get_event_button("tournament")
+	_check(b_ch80_t != null and b_ch80_t.visible, "CACtrlGlobalBar U2 ch80 shows 6016 tournament", failures)
+	for hid_ch80: String in ["promo_marble_coin", "coupon_shop", "magic_box", "magic_market"]:
+		var bh80: CACtrlButton = gbar.get_event_button(hid_ch80)
+		_check(bh80 == null or not bh80.visible, "CACtrlGlobalBar U2 ch80 hides %s" % hid_ch80, failures)
+	ev_mgr.set_server_channel_flag("is_channel_type_80_sub_8DAD87", false, false)
+	ev_mgr.set_server_channel_flag("is_channel_type_81_sub_8DAD95", true, false)
+	gbar.configure_for_stage("lobby")
+	for hid_ch81: String in ["promo_marble_coin", "coupon_shop", "tournament", "magic_box", "magic_market"]:
+		var bh81: CACtrlButton = gbar.get_event_button(hid_ch81)
+		_check(bh81 == null or not bh81.visible, "CACtrlGlobalBar U2 ch81 hides %s" % hid_ch81, failures)
+	ev_mgr.set_server_channel_flag("is_channel_type_81_sub_8DAD95", false, false)
 
 	# Conditional popup sizes & channel flags
+	gbar.configure_for_stage("lobby")
 	ev_mgr.set_server_channel_flag("has_guild_sub_99AF0F", false, false)
 	_check(gbar.get_menu_popup_rect() == Rect2(0.0, -271.0, 117.0, 271.0) and not gbar.get_menu_button("guild").visible, "CGlobalButtonMenuDlg no-guild rect 117x271", failures)
 	ev_mgr.set_server_channel_flag("is_global_version_sub_40176C", true, false)
@@ -272,8 +391,35 @@ func run() -> Array[String]:
 	ev_mgr.set_server_channel_flag("is_battle_channel_130_sub_8DAF28", true, false)
 	_check(gbar.get_button("market").disabled and not gbar.get_menu_button("guild").visible, "CACtrlGlobalBar ch130 disables market & hides guild", failures)
 	ev_mgr.set_server_channel_flag("is_battle_channel_130_sub_8DAF28", false, false)
+
+	# U2: ch82 hides promo/magic/magic_market/coupon and disables shop/market/quest/myitem/profile/guild
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
+	for eid_82: String in ["promo_marble_coin", "magic_box", "magic_market", "coupon_shop"]:
+		ev_mgr.set_global_bar_event_enabled(eid_82, true, false)
 	ev_mgr.set_server_channel_flag("is_channel_type_82_sub_8DADA3", true, false)
-	_check(gbar.get_button("quest").disabled and gbar.get_button("myitem").disabled, "CACtrlGlobalBar ch82 disables quest & myitem", failures)
+	gbar.configure_for_stage("lobby")
+	_check(gbar.get_button("shop").disabled and gbar.get_button("market").disabled and gbar.get_button("quest").disabled and gbar.get_button("myitem").disabled and gbar.get_menu_button("profile").disabled and gbar.get_menu_button("guild").disabled, "CACtrlGlobalBar ch82 disables shop/market/quest/myitem/profile/guild", failures)
+	for hid_82: String in ["promo_marble_coin", "magic_box", "magic_market", "coupon_shop"]:
+		var bh82: CACtrlButton = gbar.get_event_button(hid_82)
+		_check(bh82 == null or not bh82.visible, "CACtrlGlobalBar U2 ch82 hides %s" % hid_82, failures)
+	ev_mgr.set_server_channel_flag("is_channel_type_82_sub_8DADA3", false, false)
+
+	# U4: menu index 8 ("guide" / Help) disabled on ch200 or CHiddenCatchLobbyStrategy
+	ev_mgr.set_server_channel_flag("is_hidden_catch_channel_200_sub_8DAF47", false, false)
+	ev_mgr.set_server_channel_flag("is_hidden_catch_lobby_strategy", false, false)
+	gbar.configure_for_stage("lobby")
+	_check(not gbar.get_menu_button("guide").disabled, "CACtrlGlobalBar U4 guide enabled when ch200/hc_lobby false", failures)
+	ev_mgr.set_server_channel_flag("is_hidden_catch_channel_200_sub_8DAF47", true, false)
+	gbar.configure_for_stage("lobby")
+	_check(gbar.get_menu_button("guide").disabled, "CACtrlGlobalBar U4 guide disabled when ch200 true", failures)
+	ev_mgr.set_server_channel_flag("is_hidden_catch_channel_200_sub_8DAF47", false, false)
+	ev_mgr.set_server_channel_flag("is_hidden_catch_lobby_strategy", true, false)
+	gbar.configure_for_stage("lobby")
+	_check(gbar.get_menu_button("guide").disabled, "CACtrlGlobalBar U4 guide disabled when is_hidden_catch_lobby_strategy true", failures)
+	ev_mgr.set_server_channel_flag("is_hidden_catch_lobby_strategy", false, false)
+	for gev_r: Dictionary in ev_mgr.global_bar_events:
+		ev_mgr.set_global_bar_event_enabled(str(gev_r.get("id", "")), false, false)
 	gbar.bind_event_config(null)
 
 	var pag5: CACtrlPaginator = CACtrlPaginator.new(100, CACtrlPaginator.EPaginatorMode.MODE_NUMBERED_5)

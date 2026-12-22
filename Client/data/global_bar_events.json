@@ -29,9 +29,9 @@
       "sprites": ["GlobalUI/BtCouponShop"],
       "anim_sprites": [],
       "separator_sprite": "GlobalUI/GlobalBar",
-      "pos": null,
+      "pos": [262, 6],
       "y": 6,
-      "x_expr": "v5 + 219 (v5 unknown U1)",
+      "x_expr": "v5 + 219 (v5 = 43 VN / 0 Global non-ch130; separator GlobalBar tai x-11 = 251)",
       "click_sound_id": -1
     },
     {
@@ -156,9 +156,9 @@
       "notes": "Stage 14 chi bat khi dword_E63FD0+40 == 11 (shop_magic_sub_stage_11). Khi 6017 bat, an 6022/6023/6028.",
       "sprites": ["GlobalUI/BtMagic"],
       "anim_sprites": [],
-      "pos": null,
+      "pos": [259, 6],
       "y": 6,
-      "x_expr": "v5 + 216 (v5 unknown U1)",
+      "x_expr": "v5 + 216 (v5 = 43 VN / 0 Global non-ch130)",
       "click_sound_id": 23
     },
     {
@@ -171,9 +171,9 @@
       "visible_stages": [11, 14],
       "sprites": ["GlobalUI/BtMagicMarket"],
       "anim_sprites": [],
-      "pos": null,
+      "pos": [323, 6],
       "y": 6,
-      "x_expr": "v5 + 280 (v5 unknown U1)",
+      "x_expr": "v5 + 280 (v5 = 43 VN / 0 Global non-ch130)",
       "click_sound_id": 23
     },
     {
@@ -186,9 +186,9 @@
       "visible_stages": [11],
       "sprites": ["GlobalUI/BtPlantTree"],
       "anim_sprites": ["GlobalUI/BtPlantTree_Ani"],
-      "pos": null,
+      "pos": [255, 4],
       "y": 4,
-      "x_expr": "v5 + 212 (v5 unknown U1)",
+      "x_expr": "v5 + 212 (v5 = 43 VN / 0 Global non-ch130)",
       "click_sound_id": -1
     },
     {
@@ -216,7 +216,7 @@
       "sprites": [],
       "anim_sprites": [],
       "pos": null,
-      "notes": "Khong co creator co dinh trong sub_5E50CD (U3).",
+      "notes": "Stripped/dead trong binary VN: 0 creator trong sub_5E50CD (U3).",
       "click_sound_id": -1
     },
     {
@@ -247,9 +247,9 @@
       "hidden_when_magic_box_6017": true,
       "sprites": ["IamBoss/IamBossGlobalBar_Bt"],
       "anim_sprites": ["IamBoss/IamBossGlobalBar_Ani"],
-      "pos": null,
+      "pos": [255, 0],
       "y": 0,
-      "x_expr": "v5 + 212 (v5 unknown U1)",
+      "x_expr": "v5 + 212 (v5 = 43 VN / 0 Global non-ch130)",
       "click_sound_id": -1
     },
     {
@@ -263,7 +263,7 @@
       "sprites": [],
       "anim_sprites": [],
       "pos": null,
-      "notes": "Khong co creator co dinh trong sub_5E50CD (U3).",
+      "notes": "Stripped/dead trong binary VN: 0 creator trong sub_5E50CD (U3).",
       "click_sound_id": -1
     },
     {
@@ -308,9 +308,9 @@
       "visible_stages": [11],
       "sprites": ["Lobby/BigEventGlobalBar_bt"],
       "anim_sprites": ["Lobby/BigEventGlobalBar_btOver", "Lobby/BigEventGlobalBar_bt_ani"],
-      "pos": null,
+      "pos": [255, 3],
       "y": 3,
-      "x_expr": "v5 + 212 (v5 unknown U1)",
+      "x_expr": "v5 + 212 (v5 = 43 VN / 0 Global non-ch130; can dynamic_img_ctx qua sub_5DF7C6)",
       "click_sound_id": -1
     },
     {
@@ -324,7 +324,7 @@
       "sprites": [],
       "anim_sprites": [],
       "pos": null,
-      "notes": "Khong co creator co dinh trong sub_5E50CD (U3).",
+      "notes": "Stripped/dead trong binary VN: 0 creator trong sub_5E50CD (U3).",
       "click_sound_id": -1
     },
     {
@@ -338,9 +338,9 @@
       "visible_stages": [11],
       "sprites": ["GlobalUI/Marble_GlobalBar_Bt"],
       "anim_sprites": [],
-      "pos": null,
+      "pos": [255, 4],
       "y": 4,
-      "x_expr": "this[10542] + 212 (unknown U1)",
+      "x_expr": "this[10542] + 212 (this[10542] = v5 = 43 VN)",
       "click_sound_id": -1
     },
     {
@@ -366,9 +366,9 @@
       "visible_stages": [11],
       "sprites": ["GlobalUI/LevelGlobalBar"],
       "anim_sprites": ["GlobalUI/LevelGlobalBarAni"],
-      "pos": null,
+      "pos": [255, 3],
       "y": 3,
-      "x_expr": "v5 + 212 (v5 unknown U1)",
+      "x_expr": "v5 + 212 (v5 = 43 VN / 0 Global non-ch130)",
       "click_sound_id": -1
     },
     {
@@ -381,9 +381,9 @@
       "visible_stages": [11],
       "sprites": ["GlobalUI/CAPointGlobalBar"],
       "anim_sprites": ["GlobalUI/CAPointGlobalBarAni"],
-      "pos": null,
+      "pos": [255, 3],
       "y": 3,
-      "x_expr": "v5 + 212 (v5 unknown U1)",
+      "x_expr": "v5 + 212 (v5 = 43 VN / 0 Global non-ch130)",
       "click_sound_id": -1
     },
     {
@@ -467,7 +467,7 @@
       "sprites": ["GlobalUI/BingGoGlobalBar"],
       "anim_sprites": ["GlobalUI/BingGoGlobalBar_ani"],
       "pos": null,
-      "notes": "Khong co creator co dinh trong sub_5E50CD (U3).",
+      "notes": "Stripped/dead trong binary VN: 0 creator trong sub_5E50CD (U3).",
       "click_sound_id": -1
     },
     {
@@ -481,7 +481,7 @@
       "sprites": [],
       "anim_sprites": [],
       "pos": null,
-      "notes": "Target ecx bi luoc (U2).",
+      "notes": "Dieu khien 6029 BigEvent qua sub_5DF7C6 (U2 da giai).",
       "click_sound_id": -1
     },
     {
@@ -495,7 +495,7 @@
       "sprites": [],
       "anim_sprites": [],
       "pos": null,
-      "notes": "Slot #18 trong mang 32 CCtrlButtonWithImage, creator bi nullsub_1290 luoc (U3).",
+      "notes": "Stripped/dead trong binary VN: slot #18 bi nullsub_1290 luoc, khong bao gio Create (U3).",
       "click_sound_id": -1
     }
   ]

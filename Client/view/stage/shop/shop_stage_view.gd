@@ -1018,7 +1018,7 @@ func _resolve_shop_item_tuple(si: ShopItem) -> Dictionary:
 	var item_type: int = 0
 	if si.equip_slot == CosmeticRegistry.SLOT_FLAG:
 		item_type = 18
-	elif si.slot_type in ["id_deco", "slot_bg", "slot_frame"] or (si.equip_slot == CosmeticRegistry.SLOT_DECO and si.item_code.begins_with("IDDeco")):
+	elif si.slot_type in ["id_deco", "slot_bg", "slot_frame"] or (si.equip_slot == CosmeticRegistry.SLOT_ID_DECO and si.item_code.begins_with("IDDeco")):
 		item_type = 4
 	elif si.category == UserItem.CATEGORY_AVATAR or si.category == UserItem.CATEGORY_EQUIP or si.category == UserItem.CATEGORY_DECO:
 		item_type = 19
@@ -1090,24 +1090,6 @@ func _select_shop_item(si: ShopItem) -> void:
 			_preview_avatar.stop_emotion_actor()
 
 
-static func _resolve_fanfare_id(item_id: int) -> int:
-	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
-	var fs: String = str(spec.get("fanfare_sound", "")).strip_edges()
-	var low: String = fs.to_lower()
-	var pos: int = low.rfind("fanfare")
-	if pos != -1:
-		var tail: String = low.substr(pos + 7)
-		var digits: String = ""
-		for ch_idx in range(tail.length()):
-			var ch: String = tail.substr(ch_idx, 1)
-			if ch >= "0" and ch <= "9":
-				digits += ch
-			else:
-				break
-		if not digits.is_empty():
-			return maxi(0, int(digits))
-	return 0
-
 	# Automatic CShopPlayWnd action preview on item click (sub_80537D)
 	if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
 		var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
@@ -1129,6 +1111,25 @@ static func _resolve_fanfare_id(item_id: int) -> int:
 		ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(si.item_id), preview_char_id, true)
 
 	_render_active_slot_list()
+
+
+static func _resolve_fanfare_id(item_id: int) -> int:
+	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+	var fs: String = str(spec.get("fanfare_sound", "")).strip_edges()
+	var low: String = fs.to_lower()
+	var pos: int = low.rfind("fanfare")
+	if pos != -1:
+		var tail: String = low.substr(pos + 7)
+		var digits: String = ""
+		for ch_idx in range(tail.length()):
+			var ch: String = tail.substr(ch_idx, 1)
+			if ch >= "0" and ch <= "9":
+				digits += ch
+			else:
+				break
+		if not digits.is_empty():
+			return maxi(0, int(digits))
+	return 0
 
 
 func _undo_preview() -> void:
@@ -1906,8 +1907,8 @@ func _can_purchase_with_upgrade_gate(si: ShopItem) -> bool:
 		var skin: String = str(gate.get("notice_skin", ""))
 		if _marquee_lbl != null:
 			_marquee_lbl.text = "Cần nâng cấp nhân vật trước khi mua (%s)." % skin
-		if AudioManager != null and AudioManager.has_method("play_sfx"):
-			AudioManager.play_sfx("Bt_c_Cancle")
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_Cancle")
 		return false
 	return true
 

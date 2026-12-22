@@ -13,7 +13,7 @@ func evaluate_item(item: Variant, _current_char_id: int) -> Dictionary:
 	if item is UserItem:
 		locked = (item as UserItem).is_market_locked()
 	elif item is Dictionary:
-		locked = int((item as Dictionary).get("item_state", 0)) == UserItem.STATE_MARKET_LOCKED
+		locked = int((item as Dictionary).get("item_state", 0)) == ItemInfo.STATE_LOCKED_MARKET
 	return {
 		"compatible": true,
 		"alpha": ALPHA_DEFAULT,

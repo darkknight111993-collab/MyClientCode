@@ -136,7 +136,7 @@ func sync_from_context(ctx: AppContext) -> void:
 		slot_deco_wnd.set_ladder_visible(ladder_show_enabled)
 	if user_page_wnd != null:
 		user_page_wnd.target_user.nickname = ctx.player_name
-		user_page_wnd.target_user.selected_char_id = selected_character_id
+		user_page_wnd.target_user.active_char_id = selected_character_id
 		user_page_wnd.bind_user(user_page_wnd.target_user)
 
 

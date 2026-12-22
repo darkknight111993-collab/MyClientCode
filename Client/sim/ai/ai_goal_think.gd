@@ -302,7 +302,10 @@ func _build_evaluator_ctx(ev: AIGoalEvaluator, cur: Vector2i, enemy_cells: Array
 		var spot: Vector2i = owner_player.find_nearest_box_spot(48)
 		var bpath: Array[Vector2i] = []
 		if spot.x >= 0:
-			bpath = [cur] if spot == cur else owner_player.find_path_bfs(spot, true, 64)
+			if spot == cur:
+				bpath = [cur]
+			else:
+				bpath = owner_player.find_path_bfs(spot, true, 64)
 		return {
 			"bomb_limit": eff_limit,
 			"active_bombs": eff_active,

@@ -20,7 +20,7 @@ extends Control
 #       6014 BtExit (749,6) [silent, GlobalUI/BtExit].
 #   - Hover sound on all 9 bar buttons is -1 (""). Popup menu items use Bt_r_List hover sound.
 #   - Configurable middle/event buttons are driven by EventConfigManager (data/global_bar_events.json);
-#     events with unknown coordinates (U1 v5 / U3) stay hidden unless an explicit pos is supplied.
+#     U1-U4 verified from assembly (VN v5 = 43); stripped/dead U3 slots (pos == null) stay hidden.
 
 signal action_triggered(action_key: String)
 signal command_triggered(ctrl_id: int)
@@ -821,6 +821,8 @@ func configure_for_stage(p_stage_key: String) -> void:
 
 	var ch_82: bool = _get_flag("is_channel_type_82_sub_8DADA3", false)
 	var ch_130: bool = _get_flag("is_battle_channel_130_sub_8DAF28", false)
+	var ch_200: bool = _get_flag("is_hidden_catch_channel_200_sub_8DAF47", false)
+	var hc_lobby: bool = _get_flag("is_hidden_catch_lobby_strategy", false)
 	var market_open: bool = _get_flag("is_user_market_open_sub_8E770D", true)
 	var is_glob: bool = _is_global_version()
 
@@ -832,8 +834,8 @@ func configure_for_stage(p_stage_key: String) -> void:
 		"Bật/tắt giao diện Quảng trường" if toggle_allowed else "Chuyển giao diện Quảng trường (Chỉ mở ở Sảnh Chờ 1P)"
 	)
 
-	# sub_5DE026: 6002 Shop disabled at stage 14 (shop) and 10 (server) — ENABLED at prepare (12)
-	var shop_allowed: bool = stage_key != "server" and stage_key != "shop"
+	# sub_5DE026: 6002 Shop disabled at stage 14 (shop), 10 (server), or channel 82 — ENABLED at prepare (12)
+	var shop_allowed: bool = stage_key != "server" and stage_key != "shop" and (not ch_82)
 	var shop_tip: String = "Cửa hàng vật phẩm"
 	if stage_key == "server":
 		shop_tip = "Cửa hàng (Vào kênh để mở)"
@@ -841,13 +843,14 @@ func configure_for_stage(p_stage_key: String) -> void:
 		shop_tip = "Đang ở trong Cửa hàng"
 	set_action_enabled("shop", shop_allowed, shop_tip)
 
-	# sub_5DF916 / sub_4AD651: 6005 UserMarket disabled at stage 10, 19, 21, !sub_8E770D(), or sub_8DAF28() — ENABLED at prepare (12)
+	# sub_5DF916 / sub_4AD651: 6005 UserMarket disabled at stage 10, 19, 21, !sub_8E770D(), ch130, or ch82 — ENABLED at prepare (12)
 	var market_allowed: bool = (
 		stage_key != "server"
 		and stage_key != "user_market"
 		and stage_key != "magic_market"
 		and market_open
 		and (not ch_130)
+		and (not ch_82)
 	)
 	var market_tip: String = "Chợ giao dịch"
 	if stage_key == "server":
@@ -865,6 +868,9 @@ func configure_for_stage(p_stage_key: String) -> void:
 
 	# sub_5DF8BA / sub_5DE04F: Messenger not disabled at stage 10 in VN (!sub_40176C())
 	set_action_enabled("messenger", not is_glob, "Bạn bè / Tin nhắn")
+
+	# sub_5E3BD9:0x5e4044..0x5e4057 -> sub_4AD22E(0) menu index 8 (Help / guide)
+	set_action_enabled("guide", not (ch_200 or hc_lobby))
 
 	match stage_key:
 		"server":
@@ -973,8 +979,22 @@ func _sync_event_buttons() -> void:
 		return
 
 	var is_glob: bool = _is_global_version()
-	var magic_on: bool = event_config.is_global_bar_event_enabled("magic_box")
+	var ch_80: bool = _get_flag("is_channel_type_80_sub_8DAD87", false)
+	var ch_81: bool = _get_flag("is_channel_type_81_sub_8DAD95", false)
+	var ch_82: bool = _get_flag("is_channel_type_82_sub_8DADA3", false)
+	var ch_120: bool = _get_flag("is_ladder_channel_120_sub_8DAD22", false)
+	var ch_130: bool = _get_flag("is_battle_channel_130_sub_8DAF28", false)
+	var shop_magic_11: bool = _get_flag("shop_magic_sub_stage_11", false)
+	# U1 (sub_5E1C29 @ 0x005E228B): v5 = 43 (0x2B) in VN or ch130, 0 in Global non-ch130
+	var v5: float = 0.0 if (is_glob and not ch_130) else 43.0
+	var hide_promo_by_ch: bool = ch_82 or ((ch_80 or ch_81) and cpp_stage != 10)
 	var v2: float = -76.0 if not is_glob else 0.0
+
+	# U2 (sub_5E3BD9:0x5e3cd9..0x5e3d65): 6017 BtMagic & 6018 BtMagicMarket
+	var magic_gate: bool = (not is_glob) and (not ch_80) and (not ch_81) and (not ch_82) and (not ch_120)
+	var magic_stage_14: bool = (cpp_stage == 14) and shop_magic_11
+	var magic_6017_vis: bool = magic_gate and event_config.is_global_bar_event_enabled("magic_box") and (cpp_stage == 11 or magic_stage_14 or cpp_stage == 21)
+	var magic_market_6018_vis: bool = magic_gate and event_config.is_global_bar_event_enabled("magic_market") and (cpp_stage == 11 or magic_stage_14)
 
 	# 1. Promo Group this[765] (6007..6009, 6024, 6025) — mutually exclusive single slot at (v2 + 545, 8)
 	var promo_active_id: String = ""
@@ -984,8 +1004,8 @@ func _sync_event_buttons() -> void:
 			break
 	if not promo_active_id.is_empty() and not is_glob:
 		var p_gev: Dictionary = event_config.get_global_bar_event(promo_active_id)
-		var p_vis: bool = _stage_in_list(cpp_stage, p_gev.get("visible_stages", []))
-		if p_vis:
+		var p_vis: bool = (not hide_promo_by_ch) and _stage_in_list(cpp_stage, p_gev.get("visible_stages", []))
+		if p_vis and not p_gev.is_empty():
 			var p_dis: bool = _stage_in_list(cpp_stage, p_gev.get("disabled_stages", []))
 			_activate_event_button(p_gev, Vector2(v2 + 545.0, 8.0), not p_dis, not p_dis)
 		v2 -= 76.0
@@ -993,44 +1013,101 @@ func _sync_event_buttons() -> void:
 	# 2. 6010 Gachapon at (v2 + 545, 8)
 	if event_config.is_global_bar_event_enabled("gachapon") and not is_glob:
 		var g_gev: Dictionary = event_config.get_global_bar_event("gachapon")
-		if _stage_in_list(cpp_stage, g_gev.get("visible_stages", [])):
+		if not g_gev.is_empty() and _stage_in_list(cpp_stage, g_gev.get("visible_stages", [])):
 			var g_dis: bool = _stage_in_list(cpp_stage, g_gev.get("disabled_stages", []))
 			_activate_event_button(g_gev, Vector2(v2 + 545.0, 8.0), not g_dis, not g_dis)
 		v2 -= 76.0
 
-	# 3. 6028 AttendKing at (v2 + 578, 5) — stage 11 only, suppressed if magic_box active
-	if event_config.is_global_bar_event_enabled("attend_king") and not magic_on and cpp_stage == 11:
+	# 3. 6028 AttendKing at (v2 + 578, 5) — stage 11 only, suppressed when 6017 BtMagic is visible
+	if event_config.is_global_bar_event_enabled("attend_king") and not magic_6017_vis and cpp_stage == 11:
 		var ak_gev: Dictionary = event_config.get_global_bar_event("attend_king")
-		_activate_event_button(ak_gev, Vector2(v2 + 578.0, 5.0), true, true)
+		if not ak_gev.is_empty():
+			_activate_event_button(ak_gev, Vector2(v2 + 578.0, 5.0), true, true)
 
-	# 4. v18 group: 6022 SnowyChamp & 6016 Tournament (sub_5E50CD:401469-401509)
+	# 4. v18 group: 6022 SnowyChamp & 6016 Tournament (sub_5E50CD:401469-401509, sub_5E3BD9:0x5e3dae..0x5e3e2e)
 	var v18: float = v2 - 43.0
 	if not is_glob:
-		if event_config.is_global_bar_event_enabled("snowy_champ") and not magic_on:
+		if event_config.is_global_bar_event_enabled("snowy_champ") and not magic_6017_vis:
 			var sc_gev: Dictionary = event_config.get_global_bar_event("snowy_champ")
-			if cpp_stage != 10 and _stage_in_list(cpp_stage, sc_gev.get("visible_stages", [])):
+			if not sc_gev.is_empty() and cpp_stage != 10 and _stage_in_list(cpp_stage, sc_gev.get("visible_stages", [])):
 				_activate_event_button(sc_gev, Vector2(v18 + 528.0, 3.0), true, true)
 		v18 -= 93.0
-		if event_config.is_global_bar_event_enabled("tournament") and cpp_stage == 11:
+		var tourn_vis: bool = false
+		if (ch_80 or ch_81) and cpp_stage != 10:
+			tourn_vis = ch_80 and event_config.is_global_bar_event_enabled("tournament")
+		else:
+			tourn_vis = (cpp_stage == 11) and event_config.is_global_bar_event_enabled("tournament")
+		if tourn_vis:
 			var t_gev: Dictionary = event_config.get_global_bar_event("tournament")
-			_activate_event_button(t_gev, Vector2(v18 + 545.0, 8.0), true, true)
+			if not t_gev.is_empty():
+				_activate_event_button(t_gev, Vector2(v18 + 545.0, 8.0), true, true)
 		v18 -= 76.0
 
 	# 5. Fixed-position verified events: 6027 SpecialLogin (426,5), 6032 CAHero (380,3), 6020 ConfusedFight (367,7)
 	if event_config.is_global_bar_event_enabled("special_login") and not is_glob:
 		var sl_gev: Dictionary = event_config.get_global_bar_event("special_login")
-		if cpp_stage != 10 and _stage_in_list(cpp_stage, sl_gev.get("visible_stages", [])):
+		if not sl_gev.is_empty() and cpp_stage != 10 and _stage_in_list(cpp_stage, sl_gev.get("visible_stages", [])):
 			var sl_enabled: bool = (cpp_stage == 11)
 			_activate_event_button(sl_gev, Vector2(426.0, 5.0), sl_enabled, sl_enabled)
 
 	if event_config.is_global_bar_event_enabled("ca_hero") and cpp_stage == 11:
 		var ch_gev: Dictionary = event_config.get_global_bar_event("ca_hero")
-		_activate_event_button(ch_gev, Vector2(380.0, 3.0), true, true)
+		if not ch_gev.is_empty():
+			_activate_event_button(ch_gev, Vector2(380.0, 3.0), true, true)
 
 	if event_config.is_global_bar_event_enabled("confused_fight"):
 		var cf_gev: Dictionary = event_config.get_global_bar_event("confused_fight")
-		if cpp_stage != 10 and _stage_in_list(cpp_stage, cf_gev.get("visible_stages", [])):
+		if not cf_gev.is_empty() and cpp_stage != 10 and _stage_in_list(cpp_stage, cf_gev.get("visible_stages", [])):
 			_activate_event_button(cf_gev, Vector2(367.0, 7.0), true, true)
+
+	# 5b. Resolved U1/U2 middle slots anchored on v5 (43 VN / 0 Global non-ch130)
+	if magic_6017_vis:
+		var magic_gev: Dictionary = event_config.get_global_bar_event("magic_box")
+		if not magic_gev.is_empty():
+			_activate_event_button(magic_gev, Vector2(v5 + 216.0, 6.0), true, true)
+	if magic_market_6018_vis:
+		var mm_gev: Dictionary = event_config.get_global_bar_event("magic_market")
+		if not mm_gev.is_empty():
+			_activate_event_button(mm_gev, Vector2(v5 + 280.0, 6.0), true, true)
+
+	# 6006 CouponShop at (v5 + 219, 6); hidden when 6018 BtMagicMarket visible or ch80/81/82/130
+	if (
+		not is_glob
+		and event_config.is_global_bar_event_enabled("coupon_shop")
+		and not magic_market_6018_vis
+		and not (ch_80 or ch_81 or ch_82 or ch_130)
+		and cpp_stage in [11, 14, 19, 20, 21]
+	):
+		var c_gev: Dictionary = event_config.get_global_bar_event("coupon_shop")
+		if not c_gev.is_empty():
+			_activate_event_button(c_gev, Vector2(v5 + 219.0, 6.0), true, true)
+
+	if cpp_stage == 11:
+		if event_config.is_global_bar_event_enabled("plant_tree"):
+			var pt_gev: Dictionary = event_config.get_global_bar_event("plant_tree")
+			if not pt_gev.is_empty():
+				_activate_event_button(pt_gev, Vector2(v5 + 212.0, 4.0), true, true)
+		if event_config.is_global_bar_event_enabled("iam_boss") and not magic_6017_vis:
+			var ib_gev: Dictionary = event_config.get_global_bar_event("iam_boss")
+			if not ib_gev.is_empty():
+				_activate_event_button(ib_gev, Vector2(v5 + 212.0, 0.0), true, true)
+		# sub_5DF7C6: 6029 BigEvent requires both big_event and dynamic_img_ctx
+		if event_config.is_global_bar_event_enabled("big_event") and event_config.is_global_bar_event_enabled("dynamic_img_ctx"):
+			var be_gev: Dictionary = event_config.get_global_bar_event("big_event")
+			if not be_gev.is_empty():
+				_activate_event_button(be_gev, Vector2(v5 + 212.0, 3.0), true, true)
+		if event_config.is_global_bar_event_enabled("quest_marble"):
+			var qm_gev: Dictionary = event_config.get_global_bar_event("quest_marble")
+			if not qm_gev.is_empty():
+				_activate_event_button(qm_gev, Vector2(v5 + 212.0, 4.0), true, true)
+		if event_config.is_global_bar_event_enabled("level_bar"):
+			var lv_gev: Dictionary = event_config.get_global_bar_event("level_bar")
+			if not lv_gev.is_empty():
+				_activate_event_button(lv_gev, Vector2(v5 + 212.0, 3.0), true, true)
+		if event_config.is_global_bar_event_enabled("capoint_bar"):
+			var ca_gev: Dictionary = event_config.get_global_bar_event("capoint_bar")
+			if not ca_gev.is_empty():
+				_activate_event_button(ca_gev, Vector2(v5 + 212.0, 3.0), true, true)
 
 	# 6. Dynamic left-flowing vector 6037..6041 anchored at x = 470 (sub_5E0EB5, stage 11 only)
 	if cpp_stage == 11:
@@ -1052,12 +1129,18 @@ func _sync_event_buttons() -> void:
 			_activate_event_button(d_gev, Vector2(dx, dy), true, true)
 			flow_x = flow_x - dw - 2.0
 
-	# 7. Any explicit pos override provided in JSON for U1/U3 slots (never guessed when pos == null)
+	# 7. Any explicit pos override provided in JSON for U3 slots (never guessed when pos == null)
 	for gev: Dictionary in event_config.get_active_global_bar_events(cpp_stage):
 		var gid: String = str(gev.get("id", ""))
 		if _event_specs_order.has(gid) or PROMO_GROUP_IDS.has(gid) or DYNAMIC_FLOW_IDS.has(gid):
 			continue
-		if gid in ["gachapon", "attend_king", "snowy_champ", "tournament", "special_login", "ca_hero", "confused_fight"]:
+		if gid in [
+			"gachapon", "attend_king", "snowy_champ", "tournament",
+			"special_login", "ca_hero", "confused_fight",
+			"coupon_shop", "magic_box", "magic_market", "plant_tree",
+			"iam_boss", "big_event", "quest_marble", "level_bar",
+			"capoint_bar", "dynamic_img_ctx",
+		]:
 			continue
 		var pos_v: Variant = gev.get("pos", null)
 		if not (pos_v is Array) or (pos_v as Array).size() < 2:
