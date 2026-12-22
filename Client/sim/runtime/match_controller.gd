@@ -248,6 +248,8 @@ var is_network_client: bool = false
 func _init(p_ctx: AppContext, p_stage: GameStage = null) -> void:
 	ctx = p_ctx
 	game_stage = p_stage if p_stage != null else GameStage.new()
+	game_stage.bind_match_controller(self)
+	game_context = game_stage.ensure_game_context()
 	tile_grid = TileGrid.new(15, 13)
 
 
@@ -265,6 +267,8 @@ func _clear_callback_cycles() -> void:
 	if game_stage != null:
 		game_stage.set_match_end_callback(Callable())
 		game_stage.set_sub_tick_callback(Callable())
+		game_stage.set_result_tick_callback(Callable())
+		game_stage.bind_match_controller(null)
 	for b: GOBomber in bombers:
 		if b != null:
 			b.set_bomb_blocked_callback(Callable())
@@ -424,6 +428,18 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	ctx.grid_man.rows = tile_grid.rows
 	ctx.grid_man.tile_size_px = TileGrid.TILE_SIZE
 	_init_special_tiles_from_grid(map_data)
+	game_stage.init_stage_for_match(
+		ctx.selected_game_mode,
+		map_name,
+		tile_grid.cols,
+		tile_grid.rows,
+		tile_grid.spawns,
+		-1,
+		false,
+		2 if ctx.is_two_player_mode() else 1,
+		180000
+	)
+	game_strategy = game_stage.game_strategy
 
 	# Exact CItemMan::Init (sub_89D56E + sub_8C23C1 + sub_8C20A1 + sub_8C287F):
 	# RandomItemArray has 32768 (0x8000) slots initialized to empty (-1).
@@ -506,6 +522,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 					}
 
 	_spawn_bombers(clampi(bot_count, 0, 7))
+	game_context.bombers = bombers
 	_init_local_pet_and_cosmetics()
 	_init_special_mode()
 	play_map.bind_tile_grid(map_name, tile_grid, map_bgm_path)
@@ -1219,7 +1236,16 @@ func step_tick() -> void:
 		if i < id_tags.size():
 			id_tags[i].bind_to_bomber(bombers[i])
 	game_wnd.step_hud(bombers, bomber_stats, bombs, field_items, game_context.get_remaining_ms())
-	game_stage.step_screen_shake()
+
+
+func _on_stage_sub_tick(_tick_id: int) -> void:
+	if game_stage == null or game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
+		step_tick()
+
+
+func _on_stage_result_tick() -> void:
+	if game_stage != null and game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT:
+		step_tick()
 
 
 func _trigger_needle_or_remote(slot: int) -> void:
@@ -4653,6 +4679,26 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 	last_reward_summary["lucci_mult"] = lucci_mult
 	last_reward_summary["exp_mult"] = exp_mult
 	last_reward_summary["privilege_tags"] = priv_sum.get("tags", [])
+
+	game_context.match_finished = true
+	game_stage.result_reward_dlg = result_reward_dlg
+	if game_stage.result_document != null:
+		var doc_rows: Array[Dictionary] = []
+		var doc_win_team: int = -1
+		if match_winner_slot >= 0 and match_winner_slot < bombers.size() and bombers[match_winner_slot] != null:
+			doc_win_team = bombers[match_winner_slot].team_color
+		for bi in range(bombers.size()):
+			var bb: GOBomber = bombers[bi]
+			var s_slot: GameSessionSlot = game_context.get_slot(bi)
+			doc_rows.append({
+				"slot": bi,
+				"team": bb.team_color if bb != null else -1,
+				"kills": s_slot.kills if s_slot != null else 0,
+				"rescues": s_slot.rescues if s_slot != null else 0,
+				"dead": bb.is_dead if bb != null else false,
+				"trapped": bb.is_trapped if bb != null else false,
+			})
+		game_stage.result_document.populate_result(doc_rows, doc_win_team)
 
 	if game_stage.game_mode == GameplayEnums.EGameMode.MODE_LADDER and ctx.ladder_man != null:
 		ctx.ladder_man.record_player_result(ctx.player_name, result)

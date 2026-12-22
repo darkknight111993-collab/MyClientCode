@@ -90,6 +90,7 @@ const GLYPH_POS_HURRY_UP: Array[Vector2] = [
 	Vector2(485.0, 253.0),
 ]
 
+var game_stage: GameStage = null
 var match_ctrl: MatchController = null
 var catalog: CatalogDB = null
 
@@ -834,7 +835,28 @@ func _play_event_banner(cands: Array[String], duration_sec: float = 1.6) -> void
 	_event_banner_holder.visible = true
 
 
+func bind_game_stage(p_stage: GameStage, p_catalog: CatalogDB) -> void:
+	_ensure_scene_built()
+	game_stage = p_stage
+	if p_stage != null:
+		if _chat_log_label != null:
+			_chat_log_label.position = Vector2(p_stage.chat_rect.position)
+			_chat_log_label.size = Vector2(p_stage.chat_rect.size)
+		if _notice_ticker_label != null:
+			_notice_ticker_label.position = Vector2(p_stage.notice_rect.position)
+			_notice_ticker_label.size = Vector2(p_stage.notice_rect.size)
+	_bind_match_internal(p_stage.get_match_controller() if p_stage != null else null, p_catalog)
+
+
 func bind_match(p_match: MatchController, p_catalog: CatalogDB) -> void:
+	if p_match != null and p_match.game_stage != null:
+		bind_game_stage(p_match.game_stage, p_catalog)
+		return
+	game_stage = null
+	_bind_match_internal(p_match, p_catalog)
+
+
+func _bind_match_internal(p_match: MatchController, p_catalog: CatalogDB) -> void:
 	_ensure_scene_built()
 	_close_result_uidialog()
 	_result_dlg_opened = false

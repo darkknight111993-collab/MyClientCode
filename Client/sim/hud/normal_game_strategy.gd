@@ -5,10 +5,14 @@ class_name NormalGameStrategy
 extends GameStrategy
 
 
-# @c_ref: CNormalGameStrategy::CNormalGameStrategy
-func _init() -> void:
+var super_fighter_variant: int = 0
+
+
+# @orig_method: 0x007E6DBD CNormalGameStrategy::CNormalGameStrategy
+func _init(p_variant: int = 0) -> void:
 	super._init()
-	strategy_name = "Normal"
+	super_fighter_variant = p_variant
+	strategy_name = "SuperFighter" if p_variant == 1 else "Normal"
 
 
 func evaluate_round_end(alive_teams: Array[int], remaining_ms: int) -> int:

@@ -12,6 +12,11 @@ var time_limit_ms: int = 180000
 var hurry_up_triggered: bool = false
 var session_slots: Array[GameSessionSlot] = []
 var pending_events: Array[GameEvent] = []
+var play_map: PlayMap = null
+var match_clock: GameClock = null
+var bombers: Array[GOBomber] = []
+var match_finished: bool = false
+var is_bonus_context: bool = false
 
 
 # @orig_method: 0x006EDDCF CGameContext::CGameContext
@@ -28,8 +33,24 @@ func reset(p_mode: int = GameplayEnums.EGameMode.MODE_NORMAL, p_map_name: String
 	elapsed_ms = 0
 	time_limit_ms = maxi(p_time_limit_ms, 1000)
 	hurry_up_triggered = false
+	match_finished = false
+	is_bonus_context = false
+	bombers.clear()
 	session_slots.clear()
 	pending_events.clear()
+
+
+# @orig_method: 0x006E206E CGameContext::GetPlayMap
+func get_play_map() -> PlayMap:
+	return play_map
+
+
+func bind_play_map(p_map: PlayMap) -> void:
+	play_map = p_map
+
+
+func bind_clock(p_clock: GameClock) -> void:
+	match_clock = p_clock
 
 
 func register_slot(slot_obj: GameSessionSlot) -> void:

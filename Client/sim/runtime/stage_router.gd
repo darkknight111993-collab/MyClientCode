@@ -131,6 +131,10 @@ func start_quick_match(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_
 	if gs != null:
 		gs.game_mode = ctx.selected_game_mode
 	active_match = MatchController.new(ctx, gs)
+	if gs != null:
+		gs.bind_match_controller(active_match)
+		gs.set_sub_tick_callback(Callable(active_match, "_on_stage_sub_tick"))
+		gs.set_result_tick_callback(Callable(active_match, "_on_stage_result_tick"))
 	active_match.load_map(map_data, id_to_name, p_map_name, bot_count, p_seed)
 	return active_match
 
@@ -164,5 +168,6 @@ func step_tick(now_ms: int = 0) -> void:
 		ctx.dynamic_map_man.step(GameObject.TICK_MS)
 	if current_stage != null:
 		current_stage.on_update(1, total_ticks, now_ms)
-	if active_match != null and current_stage != null and current_stage.stage_id == StageEnums.EStageId.STAGE_GAME:
-		active_match.step_tick()
+		if current_stage is GameStage:
+			for sid: int in (current_stage as GameStage).drain_emitted_sounds():
+				ctx.emit_sound(sid)

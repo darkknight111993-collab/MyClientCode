@@ -279,14 +279,14 @@ func _start_selected_match() -> void:
 	var match_seed: int = (int(Time.get_ticks_usec()) ^ (1337 + _current_map_idx * 97)) & 0x7FFFFFFF
 	if match_seed == 0:
 		match_seed = 1337 + _current_map_idx * 97
-	var match_ctrl: MatchController = router.start_match_from_context(
+	router.start_match_from_context(
 		map_dict,
 		id_map,
 		_elapsed_total_ms,
 		match_seed
 	)
 	if game_view != null:
-		game_view.bind_match(match_ctrl, catalog)
+		game_view.bind_game_stage(router.current_stage as GameStage, catalog)
 		game_view.set_view_active(true)
 	_accum_ms = 0.0
 
@@ -309,7 +309,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		elif stage_flow_ui != null and stage_flow_ui.has_open_modal():
 			stage_flow_ui.close_active_modal()
 		elif router != null and router.current_stage != null and router.current_stage.stage_id == StageEnums.EStageId.STAGE_GAME:
-			router.enter_stage(StageEnums.EStageId.STAGE_PREPARE, _elapsed_total_ms)
+			if router.current_stage is GameStage:
+				(router.current_stage as GameStage).request_exit_stage(false)
+			else:
+				router.enter_stage(StageEnums.EStageId.STAGE_PREPARE, _elapsed_total_ms)
 		return
 
 	if meta_overlay != null and meta_overlay.visible:
