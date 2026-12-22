@@ -1,0 +1,570 @@
+{
+  "source": "unicorn:AnalizeVNClient/ca_unpacked.exe@0x00988CCC,0x00704E16,0x006FFFF5,0x0070151D,0x00700F05,0x0070C5DC,0x00708FFE",
+  "is_mon_season2_theme": [
+    {
+      "name": "mon2_-1",
+      "map_theme_id": -1,
+      "expected": false
+    },
+    {
+      "name": "mon2_0",
+      "map_theme_id": 0,
+      "expected": false
+    },
+    {
+      "name": "mon2_112",
+      "map_theme_id": 112,
+      "expected": false
+    },
+    {
+      "name": "mon2_113",
+      "map_theme_id": 113,
+      "expected": true
+    },
+    {
+      "name": "mon2_114",
+      "map_theme_id": 114,
+      "expected": false
+    },
+    {
+      "name": "mon2_115",
+      "map_theme_id": 115,
+      "expected": true
+    },
+    {
+      "name": "mon2_116",
+      "map_theme_id": 116,
+      "expected": false
+    }
+  ],
+  "select_context": [
+    {
+      "name": "valid_0_of_2",
+      "count": 2,
+      "requested_idx": 0,
+      "expected_changed": true,
+      "expected_idx": 0,
+      "expected_ctx_tag": "ctx0"
+    },
+    {
+      "name": "valid_1_of_2",
+      "count": 2,
+      "requested_idx": 1,
+      "expected_changed": true,
+      "expected_idx": 1,
+      "expected_ctx_tag": "ctx1"
+    },
+    {
+      "name": "invalid_neg1_of_2",
+      "count": 2,
+      "requested_idx": -1,
+      "expected_changed": false,
+      "expected_idx": -1,
+      "expected_ctx_tag": "unchanged"
+    },
+    {
+      "name": "invalid_2_of_2",
+      "count": 2,
+      "requested_idx": 2,
+      "expected_changed": false,
+      "expected_idx": -1,
+      "expected_ctx_tag": "unchanged"
+    },
+    {
+      "name": "empty_idx_0",
+      "count": 0,
+      "requested_idx": 0,
+      "expected_changed": false,
+      "expected_idx": -1,
+      "expected_ctx_tag": "unchanged"
+    }
+  ],
+  "is_bonus_active": [
+    {
+      "name": "bonus_0_state_0",
+      "ctx_is_bonus": false,
+      "bonus_swap_state": 0,
+      "expected": false
+    },
+    {
+      "name": "bonus_0_state_1",
+      "ctx_is_bonus": false,
+      "bonus_swap_state": 1,
+      "expected": false
+    },
+    {
+      "name": "bonus_0_state_2",
+      "ctx_is_bonus": false,
+      "bonus_swap_state": 2,
+      "expected": false
+    },
+    {
+      "name": "bonus_0_state_3",
+      "ctx_is_bonus": false,
+      "bonus_swap_state": 3,
+      "expected": false
+    },
+    {
+      "name": "bonus_1_state_0",
+      "ctx_is_bonus": true,
+      "bonus_swap_state": 0,
+      "expected": false
+    },
+    {
+      "name": "bonus_1_state_1",
+      "ctx_is_bonus": true,
+      "bonus_swap_state": 1,
+      "expected": true
+    },
+    {
+      "name": "bonus_1_state_2",
+      "ctx_is_bonus": true,
+      "bonus_swap_state": 2,
+      "expected": false
+    },
+    {
+      "name": "bonus_1_state_3",
+      "ctx_is_bonus": true,
+      "bonus_swap_state": 3,
+      "expected": false
+    }
+  ],
+  "step_screen_shake": [
+    {
+      "name": "shake_amp4_t0",
+      "amp": 4,
+      "ticks_before": 0,
+      "expected_ticks_after": 0,
+      "expected_dx": 0,
+      "expected_dy": 0
+    },
+    {
+      "name": "shake_amp4_t1",
+      "amp": 4,
+      "ticks_before": 1,
+      "expected_ticks_after": 0,
+      "expected_dx": 0,
+      "expected_dy": 0
+    },
+    {
+      "name": "shake_amp4_t2",
+      "amp": 4,
+      "ticks_before": 2,
+      "expected_ticks_after": 1,
+      "expected_dx": 4,
+      "expected_dy": 4
+    },
+    {
+      "name": "shake_amp4_t3",
+      "amp": 4,
+      "ticks_before": 3,
+      "expected_ticks_after": 2,
+      "expected_dx": 4,
+      "expected_dy": 4
+    },
+    {
+      "name": "shake_amp4_t4",
+      "amp": 4,
+      "ticks_before": 4,
+      "expected_ticks_after": 3,
+      "expected_dx": 4,
+      "expected_dy": -4
+    },
+    {
+      "name": "shake_amp4_t5",
+      "amp": 4,
+      "ticks_before": 5,
+      "expected_ticks_after": 4,
+      "expected_dx": 4,
+      "expected_dy": -4
+    },
+    {
+      "name": "shake_amp4_t6",
+      "amp": 4,
+      "ticks_before": 6,
+      "expected_ticks_after": 5,
+      "expected_dx": 4,
+      "expected_dy": -4
+    },
+    {
+      "name": "shake_amp4_t7",
+      "amp": 4,
+      "ticks_before": 7,
+      "expected_ticks_after": 6,
+      "expected_dx": -4,
+      "expected_dy": 4
+    },
+    {
+      "name": "shake_amp4_t8",
+      "amp": 4,
+      "ticks_before": 8,
+      "expected_ticks_after": 7,
+      "expected_dx": -4,
+      "expected_dy": 4
+    },
+    {
+      "name": "shake_amp4_t10",
+      "amp": 4,
+      "ticks_before": 10,
+      "expected_ticks_after": 9,
+      "expected_dx": 0,
+      "expected_dy": -4
+    },
+    {
+      "name": "shake_amp4_t25",
+      "amp": 4,
+      "ticks_before": 25,
+      "expected_ticks_after": 24,
+      "expected_dx": 4,
+      "expected_dy": 4
+    },
+    {
+      "name": "shake_amp2_t6",
+      "amp": 2,
+      "ticks_before": 6,
+      "expected_ticks_after": 5,
+      "expected_dx": 2,
+      "expected_dy": -2
+    },
+    {
+      "name": "shake_amp2_t13",
+      "amp": 2,
+      "ticks_before": 13,
+      "expected_ticks_after": 12,
+      "expected_dx": -2,
+      "expected_dy": -2
+    },
+    {
+      "name": "shake_amp2_t22",
+      "amp": 2,
+      "ticks_before": 22,
+      "expected_ticks_after": 21,
+      "expected_dx": -2,
+      "expected_dy": 0
+    }
+  ],
+  "create_strategy_c": [
+    {
+      "name": "rpg_17",
+      "cpp_game_type": 17,
+      "map_theme_id": 1,
+      "is_bonus_stage": false,
+      "local_player_count": 1,
+      "expected_strategy": "rpg",
+      "expected_chat_rect": [
+        25,
+        413,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        27,
+        481,
+        570,
+        12
+      ],
+      "expected_notice_rect": [
+        145,
+        7,
+        565,
+        12
+      ],
+      "expected_chat_bg_asset": "RPG/RPG_ChatBg"
+    },
+    {
+      "name": "bonus_overrides_sf",
+      "cpp_game_type": 18,
+      "map_theme_id": 113,
+      "is_bonus_stage": true,
+      "local_player_count": 2,
+      "expected_strategy": "normal_0",
+      "expected_chat_rect": [
+        25,
+        463,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        25,
+        539,
+        438,
+        12
+      ],
+      "expected_notice_rect": [
+        647,
+        38,
+        140,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    },
+    {
+      "name": "sf_18",
+      "cpp_game_type": 18,
+      "map_theme_id": 1,
+      "is_bonus_stage": false,
+      "local_player_count": 1,
+      "expected_strategy": "normal_1",
+      "expected_chat_rect": [
+        25,
+        463,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        25,
+        539,
+        438,
+        12
+      ],
+      "expected_notice_rect": [
+        647,
+        38,
+        140,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    },
+    {
+      "name": "sf_21",
+      "cpp_game_type": 21,
+      "map_theme_id": 114,
+      "is_bonus_stage": false,
+      "local_player_count": 1,
+      "expected_strategy": "normal_1",
+      "expected_chat_rect": [
+        25,
+        463,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        25,
+        539,
+        438,
+        12
+      ],
+      "expected_notice_rect": [
+        647,
+        38,
+        140,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    },
+    {
+      "name": "sf_25",
+      "cpp_game_type": 25,
+      "map_theme_id": 113,
+      "is_bonus_stage": false,
+      "local_player_count": 2,
+      "expected_strategy": "normal_1",
+      "expected_chat_rect": [
+        25,
+        463,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        25,
+        539,
+        438,
+        12
+      ],
+      "expected_notice_rect": [
+        647,
+        38,
+        140,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    },
+    {
+      "name": "mon2_113_1p",
+      "cpp_game_type": 0,
+      "map_theme_id": 113,
+      "is_bonus_stage": false,
+      "local_player_count": 1,
+      "expected_strategy": "mon_season2",
+      "expected_chat_rect": [
+        25,
+        457,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        27,
+        525,
+        570,
+        12
+      ],
+      "expected_notice_rect": [
+        145,
+        7,
+        462,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    },
+    {
+      "name": "mon2_115_2p",
+      "cpp_game_type": 0,
+      "map_theme_id": 115,
+      "is_bonus_stage": false,
+      "local_player_count": 2,
+      "expected_strategy": "mon_season2",
+      "expected_chat_rect": [
+        25,
+        442,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        27,
+        500,
+        570,
+        12
+      ],
+      "expected_notice_rect": [
+        145,
+        7,
+        462,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    },
+    {
+      "name": "confused_114",
+      "cpp_game_type": 0,
+      "map_theme_id": 114,
+      "is_bonus_stage": false,
+      "local_player_count": 1,
+      "expected_strategy": "confused_fight",
+      "expected_chat_rect": [
+        25,
+        463,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        25,
+        539,
+        438,
+        12
+      ],
+      "expected_notice_rect": [
+        647,
+        38,
+        140,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    },
+    {
+      "name": "normal_default",
+      "cpp_game_type": 0,
+      "map_theme_id": 1,
+      "is_bonus_stage": false,
+      "local_player_count": 1,
+      "expected_strategy": "normal_0",
+      "expected_chat_rect": [
+        25,
+        463,
+        442,
+        66
+      ],
+      "expected_chat_input_rect": [
+        25,
+        539,
+        438,
+        12
+      ],
+      "expected_notice_rect": [
+        647,
+        38,
+        140,
+        12
+      ],
+      "expected_chat_bg_asset": ""
+    }
+  ],
+  "swap_bonus_state": [
+    {
+      "name": "0_to_1",
+      "prev_state": 0,
+      "next_state": 1,
+      "active_ctx_idx": 0,
+      "saved_ctx_idx": -1,
+      "expected_state_after": 1,
+      "expected_saved_ctx_after": 0,
+      "expected_select_ctx_calls": [
+        1
+      ],
+      "expected_bonus_flag_calls": [
+        1
+      ]
+    },
+    {
+      "name": "1_to_1_noop",
+      "prev_state": 1,
+      "next_state": 1,
+      "active_ctx_idx": 1,
+      "saved_ctx_idx": 0,
+      "expected_state_after": 1,
+      "expected_saved_ctx_after": 0,
+      "expected_select_ctx_calls": [],
+      "expected_bonus_flag_calls": []
+    },
+    {
+      "name": "1_to_2",
+      "prev_state": 1,
+      "next_state": 2,
+      "active_ctx_idx": 1,
+      "saved_ctx_idx": 0,
+      "expected_state_after": 2,
+      "expected_saved_ctx_after": 0,
+      "expected_select_ctx_calls": [],
+      "expected_bonus_flag_calls": []
+    },
+    {
+      "name": "1_to_3",
+      "prev_state": 1,
+      "next_state": 3,
+      "active_ctx_idx": 1,
+      "saved_ctx_idx": 0,
+      "expected_state_after": 3,
+      "expected_saved_ctx_after": -1,
+      "expected_select_ctx_calls": [
+        0
+      ],
+      "expected_bonus_flag_calls": [
+        0
+      ]
+    },
+    {
+      "name": "0_to_4_invalid",
+      "prev_state": 0,
+      "next_state": 4,
+      "active_ctx_idx": 0,
+      "saved_ctx_idx": -1,
+      "expected_state_after": 0,
+      "expected_saved_ctx_after": -1,
+      "expected_select_ctx_calls": [],
+      "expected_bonus_flag_calls": []
+    }
+  ],
+  "request_exit_stage": [
+    {
+      "name": "exit_to_prepare",
+      "return_to_lobby": false,
+      "expected_cpp_stage_id": 11,
+      "expected_exit_flag": true
+    },
+    {
+      "name": "exit_to_lobby",
+      "return_to_lobby": true,
+      "expected_cpp_stage_id": 20,
+      "expected_exit_flag": true
+    }
+  ]
+}
