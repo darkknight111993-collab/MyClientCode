@@ -4,9 +4,13 @@ class_name AIGoalGetItem
 extends AIGoalComposite
 
 
+var preferred_target: Vector2i = Vector2i(-1, -1)
+
+
 # @orig_method: 0x0078DD12 CAIGoalGetItem::CAIGoalGetItem
-func _init(p_owner: AIPlayer = null) -> void:
+func _init(p_owner: AIPlayer = null, p_preferred_target: Vector2i = Vector2i(-1, -1)) -> void:
 	super._init(p_owner, GOAL_GET_ITEM)
+	preferred_target = p_preferred_target
 
 
 func activate() -> void:
@@ -15,7 +19,15 @@ func activate() -> void:
 	if owner_player == null:
 		status = STATUS_FAILED
 		return
-	var item_cell: Vector2i = owner_player.find_nearest_safe_item()
+	var item_cell: Vector2i = Vector2i(-1, -1)
+	if (
+		preferred_target.x >= 0
+		and not owner_player.is_cell_threatened(preferred_target)
+		and _item_still_present(preferred_target)
+	):
+		item_cell = preferred_target
+	else:
+		item_cell = owner_player.find_nearest_safe_item()
 	if item_cell.x < 0:
 		status = STATUS_FAILED
 		return

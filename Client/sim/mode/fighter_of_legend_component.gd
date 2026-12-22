@@ -1,8 +1,8 @@
 # @orig_class: CFighterOfLegendComponent
-# @c_ref: game_screen_matrix.md (CFighterOfLegendComponent)
+# @c_ref: game_screen_matrix.md (CFighterOfLegendComponent extends CAIBattleComponent)
 # @status: done
 class_name FighterOfLegendComponent
-extends GameComponent
+extends AIBattleComponent
 
 
 func _init() -> void:

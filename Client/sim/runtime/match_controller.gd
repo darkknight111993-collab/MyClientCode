@@ -351,7 +351,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	bomber_stats.clear()
 	item_belts.clear()
 	ai_players.clear()
-	ai_battle_component.init_battle(clampi(ctx.ai_battle_tier, 1, 5), clampi(ctx.ai_battle_season, 1, 3) if ctx != null else 2)
+	ai_battle_component.clear_ai_players()
 	monster_component.init_stage(1)
 	monster_component.enabled = false
 	mon_s2_component = MonSeason2Component.new()
@@ -424,9 +424,8 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 
 	var tile_info_by_id: Dictionary = ctx.build_tile_info_by_id(id_to_name)
 	tile_grid.load_from_map_dict(map_data, tile_info_by_id)
-	ctx.grid_man.cols = tile_grid.cols
-	ctx.grid_man.rows = tile_grid.rows
 	ctx.grid_man.tile_size_px = TileGrid.TILE_SIZE
+	ctx.grid_man.load_from_tile_grid(tile_grid)
 	_init_special_tiles_from_grid(map_data)
 	game_stage.init_stage_for_match(
 		ctx.selected_game_mode,
@@ -440,6 +439,13 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 		180000
 	)
 	game_strategy = game_stage.game_strategy
+	var stage_ai_comp: AIBattleComponent = game_stage.get_ai_battle_component()
+	if stage_ai_comp != null:
+		ai_battle_component = stage_ai_comp
+	elif ai_battle_component == null:
+		ai_battle_component = AIBattleComponent.new()
+	ai_battle_component.init_battle(clampi(ctx.ai_battle_tier, 1, 5), clampi(ctx.ai_battle_season, 1, 3) if ctx != null else 2)
+	ai_battle_component.bind_grid_man(ctx.grid_man)
 
 	# Exact CItemMan::Init (sub_89D56E + sub_8C23C1 + sub_8C20A1 + sub_8C287F):
 	# RandomItemArray has 32768 (0x8000) slots initialized to empty (-1).
@@ -736,8 +742,8 @@ func _spawn_bombers(bot_count: int) -> void:
 		})
 		if is_ai_slot:
 			var ai_p: AIBattlePlayer = AIBattlePlayer.new(slot, b, tile_grid, slot_ai_lv)
-			ai_p.npc_id = b.char_id
-			ai_p.ai_season = ctx.ai_battle_season if ctx != null else 2
+			ai_p.bind_npc_profile(b.char_id, ctx.ai_battle_season if ctx != null else 2)
+			ai_p.set_grid_man(ai_battle_component.grid_man)
 			ai_p.set_difficulty_tier(slot_ai_lv)
 			if b is GOAIBomber:
 				(b as GOAIBomber).ai_controller = ai_p
@@ -1409,7 +1415,12 @@ func _apply_remote_slot_inputs() -> void:
 
 
 func _step_ai_bombers() -> void:
-	for ai_p: AIBattlePlayer in ai_players:
+	if ai_battle_component == null or ai_battle_component.ai_players.is_empty():
+		return
+	var gtick: int = ai_battle_component.sync_grid_from_match(tile_grid, bombs, bomb_fuses, blasts, field_items, sim_tick_index)
+	ai_battle_component.check_all_humans_dead(bombers, bomber_stats)
+
+	for ai_p: AIBattlePlayer in ai_battle_component.ai_players:
 		var slot: int = ai_p.slot
 		if slot < 0 or slot >= bombers.size():
 			continue
@@ -1422,12 +1433,23 @@ func _step_ai_bombers() -> void:
 			continue
 
 		ai_p.step_battle_timers()
+		var active_b: int = count_active_bombs_for_slot(slot)
+		ai_p.sync_bomber_stats(
+			b.base_speed,
+			b.speed_cap,
+			int(st["bomb_power"]),
+			int(st["max_power_cap"]),
+			int(st["max_bombs"]),
+			int(st["max_bombs_cap"]),
+			active_b,
+			sim_tick_index
+		)
 		var can_drop: bool = (
 			int(st["bomb_cooldown"]) <= 0
-			and count_active_bombs_for_slot(slot) < int(st["max_bombs"])
+			and active_b < int(st["max_bombs"])
 			and b.is_normal_alive()
 		)
-		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop, sim_tick_index, bomb_fuses)
+		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop, sim_tick_index, bomb_fuses, gtick)
 		ai_p.update_ai()
 
 		if b.is_trapped:
@@ -1441,7 +1463,17 @@ func _step_ai_bombers() -> void:
 			if try_place_bomb(slot):
 				var cd_ticks: int = ai_p.ability.bomb_cooldown_ticks if ai_p.ability != null else 45
 				st["bomb_cooldown"] = cd_ticks
-				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false, sim_tick_index, bomb_fuses)
+				ai_p.sync_bomber_stats(
+					b.base_speed,
+					b.speed_cap,
+					int(st["bomb_power"]),
+					int(st["max_power_cap"]),
+					int(st["max_bombs"]),
+					int(st["max_bombs_cap"]),
+					count_active_bombs_for_slot(slot),
+					sim_tick_index
+				)
+				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false, sim_tick_index, bomb_fuses, gtick)
 				ai_p.update_ai()
 
 		st["ai_dir"] = ai_p.desired_dir
@@ -1694,6 +1726,8 @@ func _spawn_bomb_object_at(
 	bomb.sync_last_update_pos()
 	bombs.append(bomb)
 	bomb_fuses.append(eff_fuse)
+	if ai_battle_component != null and not ai_battle_component.ai_players.is_empty():
+		ai_battle_component.on_bomb_placed_event(slot, cell, eff_power, sim_tick_index, eff_fuse)
 	return bomb
 
 
@@ -2785,6 +2819,8 @@ func _kill_bomber(slot: int) -> void:
 	if victim_slot != null:
 		victim_slot.record_death()
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 18)
+	if ai_battle_component != null:
+		ai_battle_component.on_bomber_killed(slot)
 	game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_KILLED, -1, slot, {}, sim_tick_index))
 	ctx.emit_sound(42) # Wave/Cha_Die
 

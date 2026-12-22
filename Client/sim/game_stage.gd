@@ -380,6 +380,13 @@ func init_stage_for_match(
 	result_document = GameResultDocument.new()
 
 
+func get_ai_battle_component() -> AIBattleComponent:
+	for comp: GameComponent in active_components:
+		if comp is AIBattleComponent:
+			return comp as AIBattleComponent
+	return null
+
+
 # @orig_method: 0x0071B519 CGameStage::OnEnter
 func on_enter(now_ms: int = 0) -> void:
 	super.on_enter(now_ms)

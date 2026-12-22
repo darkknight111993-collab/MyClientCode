@@ -3,9 +3,12 @@
 class_name AIPlayer
 extends RefCounted
 
+const GRID_TICK_OFFSET: int = 1000
+
 var slot: int = -1
 var bomber: GOBomber = null
 var collider: AIBasicCollider = null
+var grid_man: GridMan = null
 var ability: AIBattleAbility = null
 var brain: AIGoalThink = null
 
@@ -13,6 +16,7 @@ var threat_cells: Dictionary = {}
 var fire_end_ticks: Dictionary = {}
 var explode_ticks: Dictionary = {}
 var current_tick: int = 0
+var grid_tick: int = 1000
 var field_items: Array[Dictionary] = []
 var enemies: Array[GOBomber] = []
 var allies: Array[GOBomber] = []
@@ -23,6 +27,15 @@ var want_place_bomb: bool = false
 var want_use_item: bool = false
 var bomb_power: int = 1
 var can_place_bomb: bool = true
+var cur_speed: int = 5
+var max_speed: int = 9
+var cur_power: int = 1
+var max_power: int = 7
+var bomb_limit: int = 1
+var max_bombs_cap: int = 6
+var active_bombs: int = 0
+var elapsed_match_ticks: int = 0
+var pickup_disabled: bool = false
 var rng_state: int = 7919
 var reaction_cooldown: int = 0
 var _last_reaction_goal_type: int = 0
@@ -33,12 +46,14 @@ func _init(p_slot: int = -1, p_bomber: GOBomber = null, p_grid: TileGrid = null,
 	slot = p_slot
 	bomber = p_bomber
 	collider = AIBasicCollider.new(p_grid)
+	grid_man = null
 	ability = AIBattleAbility.new(p_level)
 	brain = AIGoalThink.new(self)
 	threat_cells = {}
 	fire_end_ticks = {}
 	explode_ticks = {}
 	current_tick = 0
+	grid_tick = GRID_TICK_OFFSET
 	field_items = []
 	enemies = []
 	allies = []
@@ -48,14 +63,59 @@ func _init(p_slot: int = -1, p_bomber: GOBomber = null, p_grid: TileGrid = null,
 	want_use_item = false
 	bomb_power = 1
 	can_place_bomb = true
+	cur_speed = bomber.base_speed if bomber != null else 5
+	max_speed = bomber.speed_cap if bomber != null else 9
+	cur_power = 1
+	max_power = 7
+	bomb_limit = 1
+	max_bombs_cap = 6
+	active_bombs = 0
+	elapsed_match_ticks = 0
+	pickup_disabled = false
 	rng_state = 7919 + maxi(p_slot, 0) * 97
+
+
+func set_grid_man(p_grid_man: GridMan) -> void:
+	grid_man = p_grid_man
+	if brain != null:
+		brain._rebuild_evaluators()
+
+
+func sync_bomber_stats(
+	p_cur_speed: int,
+	p_max_speed: int,
+	p_cur_power: int,
+	p_max_power: int,
+	p_bomb_limit: int,
+	p_max_bombs_cap: int,
+	p_active_bombs: int,
+	p_elapsed_ticks: int
+) -> void:
+	cur_speed = maxi(p_cur_speed, 1)
+	max_speed = maxi(p_max_speed, cur_speed)
+	cur_power = maxi(p_cur_power, 1)
+	max_power = maxi(p_max_power, cur_power)
+	bomb_limit = maxi(p_bomb_limit, 1)
+	max_bombs_cap = maxi(p_max_bombs_cap, bomb_limit)
+	active_bombs = maxi(p_active_bombs, 0)
+	elapsed_match_ticks = maxi(p_elapsed_ticks, 0)
+
+
+func next_raw_rand() -> int:
+	rng_state = (rng_state * 1103515245 + 12345) & 0x7FFFFFFF
+	return rng_state
 
 
 func next_rand(modulus: int) -> int:
 	if modulus <= 1:
 		return 0
-	rng_state = (rng_state * 1103515245 + 12345) & 0x7FFFFFFF
-	return rng_state % modulus
+	return next_raw_rand() % modulus
+
+
+func handle_event(event_id: int, param: Variant = null) -> bool:
+	if brain == null:
+		return false
+	return brain.handle_message(event_id, param)
 
 
 func get_cell() -> Vector2i:
@@ -78,12 +138,14 @@ func update_perception(
 	p_bomb_power: int = 1,
 	p_can_place_bomb: bool = true,
 	p_cur_tick: int = -1,
-	p_bomb_fuses: Array = []
+	p_bomb_fuses: Array = [],
+	p_grid_tick: int = -1
 ) -> void:
 	if p_cur_tick >= 0:
 		current_tick = p_cur_tick
 	else:
 		current_tick += 1
+	grid_tick = p_grid_tick if p_grid_tick >= 0 else (maxi(current_tick, 0) + GRID_TICK_OFFSET)
 	collider.tile_grid = p_grid
 	collider.update_bombs(bombs)
 	var dmap: Dictionary = AIBattleUtil.build_danger_map(bombs, blasts, p_grid, current_tick, p_bomb_fuses)
@@ -92,7 +154,11 @@ func update_perception(
 	explode_ticks = dmap.get("explode_tick", {}) as Dictionary
 	field_items = p_items
 	bomb_power = maxi(p_bomb_power, 1)
+	cur_power = bomb_power
 	can_place_bomb = p_can_place_bomb
+	if bomber != null:
+		cur_speed = maxi(bomber.base_speed, 1)
+		max_speed = maxi(bomber.speed_cap, cur_speed)
 
 	enemies.clear()
 	allies.clear()
@@ -113,14 +179,27 @@ func update_ai() -> void:
 	if bomber == null or bomber.is_dead:
 		return
 	if bomber.is_trapped:
-		want_use_item = ability == null or ability.can_use_needle
+		want_use_item = ability == null or (ability.has_ability(4) and ability.can_use_needle)
 		return
 	brain.process()
 	var cur_goal: int = brain.last_chosen_goal_type if brain != null else 0
 	if cur_goal != _last_reaction_goal_type:
 		_last_reaction_goal_type = cur_goal
 		if cur_goal != AIGoal.GOAL_ESCAPE and cur_goal != AIGoal.GOAL_MOVE_ASIDE and ability != null:
-			reaction_cooldown = ability.reaction_delay_ticks
+			var delay_ticks: int = ability.reaction_delay_ticks
+			if grid_man != null:
+				var cur_cell: Vector2i = get_cell()
+				var surr: Dictionary = grid_man.count_surrounding_danger(cur_cell, grid_tick)
+				var danger_cnt: int = int(surr.get("danger_count", 0))
+				if ability.has_ability(7):
+					var ab7: Vector3i = ability.get_ability(7)
+					if danger_cnt >= ab7.y and ab7.z > 0:
+						delay_ticks = maxi(delay_ticks, clampi(int(ab7.z / 30), 1, 20))
+				if ability.has_ability(8):
+					var ab8: Vector3i = ability.get_ability(8)
+					if danger_cnt >= 2 and ab8.x > 0 and ab8.z > 0 and next_rand(100) < ab8.x:
+						delay_ticks = maxi(delay_ticks, clampi(int(ab8.z / 30), 1, 20))
+			reaction_cooldown = delay_ticks
 	if reaction_cooldown > 0:
 		reaction_cooldown -= 1
 		if cur_goal != AIGoal.GOAL_ESCAPE:

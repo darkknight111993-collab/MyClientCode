@@ -122,6 +122,32 @@ func add_event_npc_provocation() -> void:
 	set_ability(12, 1, -1, 800)
 
 
+# Maps UI difficulty tier (1..5) to C++ CAIBattleAbility level (0..4), matching MatchController stat override clampi(slot_ai_lv - 1, 0, 6).
+static func ui_tier_to_cpp_level(ui_tier: int) -> int:
+	return clampi(ui_tier - 1, 0, 6)
+
+
+# Configures authentic C++ 0..6 abilities for a UI tier (1..5) while keeping legacy difficulty_level aligned to 1..5.
+func configure_for_ui_tier(ui_tier: int) -> void:
+	var clamped_ui: int = clampi(ui_tier, 1, 5)
+	configure_for_level(ui_tier_to_cpp_level(clamped_ui))
+	_update_legacy_shim(clamped_ui)
+
+
+# @orig_method: 0x00790829 CAIGoalThink::ApplyAllHumansDeadHandicap (Event 6)
+func apply_all_humans_dead_handicap() -> void:
+	clear_abilities()
+	set_ability(5, 4, 1, 200)
+	set_ability(2, -1, -1, -1)
+	set_ability(3, -1, -1, -1)
+	set_ability(6, 7, 7, 1)
+	set_ability(7, 5, 7, 2000)
+	set_ability(8, 90, 10, 2000)
+	set_ability(11, 0, -1, -1)
+	can_use_needle = false
+	stupid_chance_pct = 25
+
+
 # @orig_method: 0x00789105 CAIGoalUtil::IsManyBombs
 static func calc_many_bombs_threshold(p0: int, p1: int, p2: int, elapsed_ticks: int) -> int:
 	var num: int = (30 * elapsed_ticks) & 0xFFFFFFFF

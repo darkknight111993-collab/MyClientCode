@@ -22,13 +22,38 @@ func _init(p_slot: int = -1, p_bomber: GOBomber = null, p_grid: TileGrid = null,
 	deaths = 0
 	win_streak = 0
 	provocation_cooldown = 0
+	set_difficulty_tier(ai_tier)
 
 
 func set_difficulty_tier(p_tier: int) -> void:
 	ai_tier = clampi(p_tier, 1, 5)
-	ability.configure_for_level(ai_tier)
+	ability.configure_for_ui_tier(ai_tier)
+	_apply_event_npc_abilities()
 	if brain != null:
 		brain._rebuild_evaluators()
+
+
+func set_ai_level_c(cpp_level: int) -> void:
+	var clamped_c: int = clampi(cpp_level, 0, 6)
+	ai_tier = clampi(clamped_c + 1, 1, 5)
+	ability.configure_for_level(clamped_c)
+	_apply_event_npc_abilities()
+	if brain != null:
+		brain._rebuild_evaluators()
+
+
+func bind_npc_profile(p_npc_id: int, p_season: int = 2) -> void:
+	npc_id = p_npc_id
+	ai_season = maxi(p_season, 1)
+	_apply_event_npc_abilities()
+
+
+func _apply_event_npc_abilities() -> void:
+	if ability != null and (
+		AIBattleUtil.is_special_entrance_event_npc(npc_id)
+		or AIBattleUtil.is_season2_stalker_or_santa(npc_id)
+	):
+		ability.add_event_npc_provocation()
 
 
 # @orig_method: 0x00786401 CAIBattlePlayer::OnKillEnemy
