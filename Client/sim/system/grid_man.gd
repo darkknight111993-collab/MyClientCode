@@ -628,3 +628,100 @@ func is_enclosed_or_cornered(pos: Vector2i, target_cells: Array[Vector2i]) -> bo
 		return false
 	var n: int = count_open_neighbors(pos)
 	return n == 0 or (n <= 1 and is_any_target_reachable(pos, 4, target_cells))
+
+
+const MAX_ITEM_BFS_NODES: int = 100 # 0x64 (sub_79AEEC)
+
+
+# @orig_method: 0x00793DF6 CGridMan::ItemCandidateLess
+static func item_candidate_less(a: Dictionary, b: Dictionary) -> bool:
+	var ca: int = int(a.get("cost", 0))
+	var cb: int = int(b.get("cost", 0))
+	if ca == cb:
+		return int(a.get("steps", 0)) < int(b.get("steps", 0))
+	return ca < cb
+
+
+# @orig_method: 0x0079AEEC CGridMan::FindReachableItems (also 0x007980A2)
+func find_reachable_items(
+	start: Vector2i,
+	cur_tick: int,
+	ticks_per_tile: int,
+	avoid_cells: Array[Vector2i] = [],
+	pickup_disabled: bool = false
+) -> Array[Dictionary]:
+	var results: Array[Dictionary] = []
+	if not in_bounds(start) or is_cell_in_active_flame(start, cur_tick):
+		return results
+
+	var visited: Dictionary = {start: true}
+	var queue: Array[Dictionary] = [{
+		"cell": start,
+		"parent": -1,
+		"steps": 0,
+		"cost": 0,
+	}]
+	var candidates: Array[Dictionary] = []
+	var qi: int = 0
+	while qi < queue.size():
+		var cur_node: Dictionary = queue[qi]
+		var cur_cell: Vector2i = cur_node["cell"] as Vector2i
+		var cur_steps: int = int(cur_node["steps"])
+		var cur_cost: int = int(cur_node["cost"])
+		# sub_7980A2: expand 4 orthogonal neighbors
+		for d: int in range(4):
+			var next_cell: Vector2i = cur_cell + DIR_DELTAS[d]
+			if not in_bounds(next_cell) or visited.has(next_cell):
+				continue
+			if is_cell_blocked(next_cell.x, next_cell.y, true, not pickup_disabled):
+				continue
+			var next_steps: int = cur_steps + 1
+			var leave_tick: int = cur_tick + int(next_steps * ticks_per_tile / 30)
+			var safe_info: Dictionary = is_cell_safe_in_window(next_cell, cur_tick, leave_tick)
+			if not bool(safe_info["safe"]):
+				continue
+			var next_idx: int = queue.size()
+			var next_cost: int = cur_cost + 1
+			visited[next_cell] = true
+			queue.append({
+				"cell": next_cell,
+				"parent": qi,
+				"steps": next_steps,
+				"cost": next_cost,
+			})
+			var ci: int = cell_index(next_cell.x, next_cell.y)
+			if item_id[ci] != -1 and danger_tick[ci] == 0:
+				candidates.append({
+					"cell": next_cell,
+					"item_id": item_id[ci],
+					"node_idx": next_idx,
+					"steps": next_steps,
+					"cost": next_cost,
+				})
+		if queue.size() >= MAX_ITEM_BFS_NODES:
+			break
+		qi += 1
+
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return GridMan.item_candidate_less(a, b)
+	)
+
+	for cand: Dictionary in candidates:
+		var target_cell: Vector2i = cand["cell"] as Vector2i
+		if is_enclosed_or_cornered(target_cell, avoid_cells):
+			continue
+		var rev_path: Array[Vector2i] = []
+		var ni: int = int(cand["node_idx"])
+		while ni >= 0:
+			rev_path.append(queue[ni]["cell"] as Vector2i)
+			ni = int(queue[ni]["parent"])
+		rev_path.reverse()
+		results.append({
+			"cell": target_cell,
+			"item_id": int(cand["item_id"]),
+			"path": rev_path,
+			"steps": int(cand["steps"]),
+			"cost": int(cand["cost"]),
+		})
+	return results
+
