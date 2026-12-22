@@ -529,6 +529,9 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	game_wnd.init_for_match(bombers.size(), tile_grid.cols, tile_grid.rows, 180000)
 	game_context.push_event(GameEvent.new(GameEvent.EV_MATCH_START, 0, -1, {"map": map_name}, 0))
 	game_stage.game_mode = ctx.selected_game_mode
+	game_stage.bind_match_controller(self)
+	game_stage.set_sub_tick_callback(Callable(self, "_on_stage_sub_tick"))
+	game_stage.set_result_tick_callback(Callable(self, "_on_stage_result_tick"))
 	game_stage.set_match_end_callback(Callable(self, "_on_stage_timeout"))
 	game_stage.start_match(180000, 0)
 	ctx.emit_sound(425 + (_next_rand(4) % 4)) # Wave/Ntc_GameStart1..4

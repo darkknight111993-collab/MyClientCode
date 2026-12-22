@@ -373,11 +373,13 @@ func _test_end_to_end_stage_orchestration() -> void:
 	_expect_eq(gs.rpg_wnds, [null, null, null], "e2e.normal_rpg_wnds_null")
 	_expect_eq(gs.result_document != null, true, "e2e.has_result_doc")
 
-	# Shake decrements by exactly 1 tick per router.step_tick()
+	# Shake decrements by exactly 1 tick per router.step_tick() and mc advances by +1
 	gs.shake_amplitude = 4
 	gs.shake_ticks = 6
+	var tick_before_active: int = mc.sim_tick_index
 	router.step_tick(1030)
 	_expect_eq(gs.shake_ticks, 5, "e2e.shake_decrements_once_per_tick")
+	_expect_eq(mc.sim_tick_index, tick_before_active + 1, "e2e.mc_advances_one_tick_active")
 
 	# Countdown SFX 165 drains into ctx and leaves gs.emitted_sounds empty
 	_mock_ms = 1000
@@ -387,6 +389,12 @@ func _test_end_to_end_stage_orchestration() -> void:
 	router.step_tick(1060)
 	_expect_eq(gs.emitted_sounds.is_empty(), true, "e2e.emitted_sounds_drained")
 	_expect_eq(ctx.drain_sounds().has(165), true, "e2e.ctx_received_165")
+
+	# ROUND_RESULT still ticks _result_tick_callback exactly once per frame (no freeze, no double-tick)
+	gs.finish_match(GameplayEnums.EGameResult.RESULT_WIN)
+	var tick_before_result: int = mc.sim_tick_index
+	router.step_tick(1090)
+	_expect_eq(mc.sim_tick_index, tick_before_result + 1, "e2e.mc_advances_one_tick_result")
 
 	# exit_flag = true interrupts _sub_tick_callback early
 	_sub_ticks.clear()

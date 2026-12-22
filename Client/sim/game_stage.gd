@@ -487,13 +487,15 @@ func on_match_end() -> void:
 func on_update(ticks: int, p_total_ticks: int, now_ms: int = 0) -> void:
 	super.on_update(ticks, p_total_ticks, now_ms)
 	if not match_clock.clock_active:
-		on_intro_wait()
+		if round_state == StageEnums.EGameRoundState.ROUND_RESULT:
+			if _result_tick_callback.is_valid():
+				_result_tick_callback.call()
+		else:
+			on_intro_wait()
 		return
 	var rem_ms: int = get_remaining_match_ms()
 	if rem_ms > 0 and match_clock.clock_running:
 		on_match_tick(ticks, p_total_ticks - ticks + 1)
-		if _result_tick_callback.is_valid():
-			_result_tick_callback.call()
 		var off: int = GameClock.u32(rem_ms - COUNTDOWN_MIN_MS)
 		if off <= COUNTDOWN_MAX_OFFSET:
 			emitted_sounds.append(COUNTDOWN_SFX_ID)

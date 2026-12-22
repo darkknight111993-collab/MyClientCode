@@ -34,3 +34,13 @@
 | Đường dẫn trên Drive | Đích res:// | Hàm dùng | Trạng thái (đã thấy / chưa xác nhận / THIẾU) |
 |---|---|---|---|
 | `fx/RPG/RPG_ChatBg` | `res://Assets/fx/RPG/RPG_ChatBg` | `GameStage.create_strategy_c` (`0x00700F05`, `chat_bg_asset = "RPG/RPG_ChatBg"`) | chưa xác nhận (có dòng `22598:fx/RPG/RPG_ChatBg/ [FIMST]` trong `assets_compact.txt`, chưa mở Drive) |
+
+## Cập nhật Round 1 (theo `tasks/024_game_stage_orchestration/REVIEW.md`)
+- **Trạng thái:** `XONG (chưa chạy test)`
+- **Phạm vi sửa Round 1 (chỉ 4 file được phép, KHÔNG sửa `Client/sim/ui/ui_dialog.gd`):**
+  1. `Client/sim/runtime/match_controller.gd` — giữ nguyên `_clear_callback_cycles()`, bind lại đủ 4 lệnh ở cuối `load_map()` (`bind_match_controller(self)`, `set_sub_tick_callback`, `set_result_tick_callback`, `set_match_end_callback`).
+  2. `Client/sim/game_stage.gd` — sửa `on_update()`: khi `!match_clock.clock_active`, nếu `round_state == ROUND_RESULT` thì gọi `_result_tick_callback` (ngược lại gọi `on_intro_wait()`); ở nhánh đang chạy (`rem_ms > 0 and match_clock.clock_running`) bỏ lời gọi `_result_tick_callback` dư trong cùng frame.
+  3. `Client/tests/test_game_stage.gd` — bổ sung 2 assertion trong `_test_end_to_end_stage_orchestration()`: `mc.sim_tick_index` tăng đúng `+1` khi `router.step_tick(1030)` đang chơi (`e2e.mc_advances_one_tick_active`) và tăng đúng `+1` khi `router.step_tick(1090)` sau `gs.finish_match(RESULT_WIN)` (`e2e.mc_advances_one_tick_result`).
+  4. `tasks/024_game_stage_orchestration/RESULT.md` — cập nhật ghi chú Round 1.
+- Ghi nhận: `Client/sim/ui/ui_dialog.gd` đã được LEAD sửa riêng ngoài phạm vi task, DEV không đụng tới.
+
