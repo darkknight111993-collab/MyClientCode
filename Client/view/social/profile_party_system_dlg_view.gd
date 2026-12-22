@@ -1176,39 +1176,39 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		for pp: int in range(_pet_page_btns.size()):
 			_pet_page_btns[pp].bind_sprite(img_lib, ["MyInfo/MP_ScrNumBack"], Vector2(54.0 + float(pp) * 34.0, 378.0), "", Vector2(28.0, 20.0))
 
-		# CPetWnd buttons
-		_pet_btn_upgrade.bind_sprite(img_lib, ["MyInfo/MP_Pet_Bt_Upgrade"], Vector2(108.0, 14.0), "", Vector2(54.0, 22.0))
-		_pet_btn_feed.bind_sprite(img_lib, ["MyInfo/MP_Pet_feed", "MyInfo/MP_Pet_Feed_Short"], Vector2(19.0, 201.0), "", Vector2(62.0, 22.0))
-		_pet_btn_unseal.bind_sprite(img_lib, ["MyInfo/MP_Pet_Unseal", "MyInfo/MP_Pet_Lock"], Vector2(19.0, 201.0), "", Vector2(62.0, 22.0))
-		_pet_btn_limitless.bind_sprite(img_lib, ["MyInfo/MP_Pet_LimitlessUnseal"], Vector2(87.0, 201.0), "", Vector2(68.0, 22.0))
+		# CPetWnd buttons (sub_95E257: sub_40176C()==0 in VN -> Feed_Short + Unseal + LimitlessUnseal)
+		_pet_btn_upgrade.bind_sprite(img_lib, [PetWnd.SPRITE_BT_UPGRADE], Vector2(108.0, 14.0), "", Vector2(54.0, 22.0))
+		_pet_btn_feed.bind_sprite(img_lib, [PetWnd.SPRITE_BT_FEED_SHORT, PetWnd.SPRITE_BT_FEED], Vector2(19.0, 201.0), "", Vector2(62.0, 22.0))
+		_pet_btn_unseal.bind_sprite(img_lib, [PetWnd.SPRITE_BT_UNSEAL, PetWnd.SPRITE_BT_LOCK_CLEAR], Vector2(19.0, 201.0), "", Vector2(62.0, 22.0))
+		_pet_btn_limitless.bind_sprite(img_lib, [PetWnd.SPRITE_BT_LIMITLESS_UNSEAL], Vector2(87.0, 201.0), "", Vector2(68.0, 22.0))
 
 		# Main tab sprites
-		_main_tab_btns[0].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyInfo"], _main_tab_btns[0].orig_pos, "", _main_tab_btns[0].fixed_hitbox_size)
-		_main_tab_btns[1].bind_sprite(img_lib, ["MyInfo/MP_Tab_MyItem"], _main_tab_btns[1].orig_pos, "", _main_tab_btns[1].fixed_hitbox_size)
-		_main_tab_btns[2].bind_sprite(img_lib, ["MyInfo/MP_Tab_Myguild"], _main_tab_btns[2].orig_pos, "", _main_tab_btns[2].fixed_hitbox_size)
+		_main_tab_btns[0].bind_sprite(img_lib, [MyPageWnd.SPRITE_TAB_MYINFO], _main_tab_btns[0].orig_pos, "", _main_tab_btns[0].fixed_hitbox_size)
+		_main_tab_btns[1].bind_sprite(img_lib, [MyPageWnd.SPRITE_TAB_MYITEM], _main_tab_btns[1].orig_pos, "", _main_tab_btns[1].fixed_hitbox_size)
+		_main_tab_btns[2].bind_sprite(img_lib, [MyPageWnd.SPRITE_TAB_MYGUILD], _main_tab_btns[2].orig_pos, "", _main_tab_btns[2].fixed_hitbox_size)
 
 		# Shared sub-panel and slot cell sprites
-		_spr_tabbar_info = img_lib.load_sprite_candidates(["MyInfo/MP_TabBarMyInfo"])
-		_spr_tabbar_item = img_lib.load_sprite_candidates(["MyInfo/MP_TabBarMyItem"])
-		_spr_bar_sub_tap = img_lib.load_sprite_candidates(["MyInfo/MP_BarSubTap"])
+		_spr_tabbar_info = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_TABBAR_MYINFO])
+		_spr_tabbar_item = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_TABBAR_MYITEM])
+		_spr_bar_sub_tap = img_lib.load_sprite_candidates([MyInfoWnd.SPRITE_BAR_SUB_TAP])
 		_spr_exp_bar = img_lib.load_sprite_candidates(["Etc/ExpImg"])
-		_spr_char_sel_bg = img_lib.load_sprite_candidates(["MyInfo/MP_BarSelCha"])
-		_spr_char_memo_bg = img_lib.load_sprite_candidates(["MyInfo/Cha_memo"])
-		_spr_char_sel_zero = img_lib.load_sprite_candidates(["MyInfo/Selzero"])
-		_spr_sub_back_profile = img_lib.load_sprite_candidates(["MyInfo/MP_BackProfile"])
-		_spr_sub_back_record = img_lib.load_sprite_candidates(["MyInfo/MP_BackInfoRecord"])
-		_spr_sub_back_record_win = img_lib.load_sprite_candidates(["MyInfo/MP_BackWinningRecord"])
+		_spr_char_sel_bg = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_BAR_SEL_CHA])
+		_spr_char_memo_bg = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_CHA_MEMO])
+		_spr_char_sel_zero = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_SEL_ZERO])
+		_spr_sub_back_profile = img_lib.load_sprite_candidates([MyInfoWnd.SPRITE_BACK_PROFILE_MY])
+		_spr_sub_back_record = img_lib.load_sprite_candidates([MyInfoWnd.SPRITE_BACK_LADDER_RECORD, MyInfoWnd.SPRITE_BACK_INFO_RECORD_MY])
+		_spr_sub_back_record_win = img_lib.load_sprite_candidates([MyInfoWnd.SPRITE_BACK_WINNING_RECORD])
 		_spr_sub_back_couple = img_lib.load_sprite_candidates(["Couple/CC_BackMyinfoCouple"])
-		_spr_sub_back_guild = img_lib.load_sprite_candidates(["MyInfo/MP_Back_MyinfoGuild"])
-		_spr_sub_back_ladder = img_lib.load_sprite_candidates(["MyInfo/MP_BackLadderSn", "MyInfo/MP_BackLadderRecord"])
-		_spr_sub_back_win = img_lib.load_sprite_candidates(["MyInfo/MP_BackWinnigSeason"])
-		_spr_sub_back_title = img_lib.load_sprite_candidates(["MyInfo/MP_Back_MyTitleSee"])
-		_spr_sub_back_item = img_lib.load_sprite_candidates(["MyInfo/MP_Back_ItemDeco"])
-		_spr_sub_back_chara = img_lib.load_sprite_candidates(["MyInfo/MP_Back_CharDeco"])
-		_spr_sub_back_emote = img_lib.load_sprite_candidates(["MyInfo/MP_Back_Emotion"])
-		_spr_sub_back_present = img_lib.load_sprite_candidates(["MyInfo/MP_Back_PremiumDeco"])
-		_spr_sub_back_slot = img_lib.load_sprite_candidates(["MyInfo/MP_Back_SlotDeco2", "MyInfo/MP_Back_SlotDeco"])
-		_spr_item_back = img_lib.load_sprite_candidates(["MyInfo/MP_ItemBag"])
+		_spr_sub_back_guild = img_lib.load_sprite_candidates([MyGuildWnd.SPRITE_BACK_MYINFO_GUILD])
+		_spr_sub_back_ladder = img_lib.load_sprite_candidates([SeasonLadderWnd.SPRITE_BG_VN])
+		_spr_sub_back_win = img_lib.load_sprite_candidates([SeasonWinningWnd.SPRITE_BG_ACTIVE, SeasonWinningWnd.SPRITE_BG_INACTIVE])
+		_spr_sub_back_title = img_lib.load_sprite_candidates([TitleWordView.SPRITE_BACK])
+		_spr_sub_back_item = img_lib.load_sprite_candidates([ItemWnd.SPRITE_BACK_ITEM_DECO])
+		_spr_sub_back_chara = img_lib.load_sprite_candidates([CharDecoWnd.SPRITE_BACK_CHAR_DECO])
+		_spr_sub_back_emote = img_lib.load_sprite_candidates([EmotionWnd.SPRITE_BACK_EMOTION])
+		_spr_sub_back_present = img_lib.load_sprite_candidates([GameCardWnd.SPRITE_BACK_PREMIUM_DECO])
+		_spr_sub_back_slot = img_lib.load_sprite_candidates([SlotDecoWnd.SPRITE_BACK_SLOT_DECO, SlotDecoWnd.SPRITE_BACK_SLOT_DECO_ALT])
+		_spr_item_back = img_lib.load_sprite_candidates([ItemWnd.SPRITE_ITEM_BAG])
 
 		_spr_mp_img = img_lib.load_sprite_candidates(["MyInfo/MP_Img"])
 		_spr_mp_ico_new = img_lib.load_sprite_candidates(["MyInfo/MP_IcoNew"])
@@ -1377,7 +1377,7 @@ func _refresh_left_column() -> void:
 	var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player1"
 	var char_id: int = ctx.selected_character_id if ctx != null else 0
 	var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
-	var lvl: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	var lvl: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 	var lucci_val: int = ctx.item_inventory.lucci_balance if (ctx != null and ctx.item_inventory != null) else 0
 	if _avatar_view != null:
 		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
@@ -1391,15 +1391,15 @@ func _refresh_left_column() -> void:
 		_left_edit_2.text = "%d" % lvl
 	if _left_lvl_lbl != null:
 		var pct: int = 0
-		if ctx != null and ctx.profile_mgr != null:
-			var req: int = maxi(1, ctx.profile_mgr.get_required_exp_for_next_level())
-			pct = clampi(int(ctx.profile_mgr.exp * 100 / req), 0, 100)
+		if ctx != null and ctx.user_dynamic_info != null:
+			var req: int = maxi(1, ctx.user_dynamic_info.get_required_exp_for_next_level())
+			pct = clampi(int(ctx.user_dynamic_info.exp * 100 / req), 0, 100)
 		_left_lvl_lbl.text = "%d%%" % pct
 		_left_lvl_lbl.visible = (not char_selector_open) and (_spr_exp_bar == null or not _spr_exp_bar.is_valid())
 	if _left_birthday_lbl != null:
 		var bday: String = "01/01"
-		if ctx != null and ctx.profile_mgr != null and ctx.profile_mgr.has_method("get"):
-			var raw_bd: Variant = ctx.profile_mgr.get("birthday")
+		if ctx != null and ctx.user_dynamic_info != null and ctx.user_dynamic_info.has_method("get"):
+			var raw_bd: Variant = ctx.user_dynamic_info.get("birthday")
 			if raw_bd is String and not str(raw_bd).is_empty():
 				bday = str(raw_bd)
 		_left_birthday_lbl.text = bday
@@ -1707,7 +1707,7 @@ func _refresh_item_pane() -> void:
 func _refresh_chara_slots_ui() -> void:
 	var mp: MyPageWnd = sim_dialog.my_page_wnd
 	if ctx != null and ctx.item_inventory != null and ctx.user_inventory_man != null:
-		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		ctx.sync_inventory_managers()
 		if mp.char_deco_wnd != null:
 			mp.char_deco_wnd.refresh_from_inventory(ctx.user_inventory_man, ctx.selected_character_id)
 	var entries: Array[Dictionary] = mp.get_chara_slot_entries(ctx)
@@ -2022,7 +2022,7 @@ func _preview_emote_item(item_id: int, custom_text: String = "", emit_chat_signa
 		var cid: int = ctx.selected_character_id if ctx != null else 0
 		spec["resolved_template"] = CosmeticRegistry.resolve_template_for_char(spec, cid)
 	var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player1"
-	var lvl: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	var lvl: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 	var base_ld: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
 	if not spec.is_empty():
 		base_ld["emote"] = spec
@@ -2189,9 +2189,9 @@ func _draw_mypage_overlays() -> void:
 				if bg_t != null:
 					_mypage_bg_draw.draw_texture(bg_t, Vector2(138.0, 415.0) + _spr_exp_bar.get_frame_offset(16))
 			var permille: int = 0
-			if ctx != null and ctx.profile_mgr != null:
-				var req: int = maxi(1, ctx.profile_mgr.get_required_exp_for_next_level())
-				permille = clampi(int(ctx.profile_mgr.exp * 999 / req), 0, 999)
+			if ctx != null and ctx.user_dynamic_info != null:
+				var req: int = maxi(1, ctx.user_dynamic_info.get_required_exp_for_next_level())
+				permille = clampi(int(ctx.user_dynamic_info.exp * 999 / req), 0, 999)
 			var bar_w: int = int(60 * permille / 999)
 			if bar_w > 0 and _spr_exp_bar.get_frame_count() > 17:
 				var fill_t: Texture2D = _spr_exp_bar.get_frame_texture(17)
@@ -2501,18 +2501,27 @@ func _on_command(cid: int) -> void:
 		ID_PET_FEED:
 			_ensure_sim_windows()
 			if sim_dialog.pet_wnd.feed_pet():
-				_refresh_pet_pane()
 				if ctx != null:
+					if ctx.user_pet_man != null:
+						ctx.user_pet_man.feed_pet(-1, 1)
+					ctx.sync_active_account_snapshot()
 					ctx.emit_ui_sound("Bt_c_Success")
+				_refresh_pet_pane()
 		ID_PET_UNSEAL:
 			_ensure_sim_windows()
 			if sim_dialog.pet_wnd.unseal_pet():
-				_refresh_pet_pane()
 				if ctx != null:
+					if ctx.user_pet_man != null:
+						ctx.user_pet_man.feed_pet(-1, 1)
+					ctx.sync_active_account_snapshot()
 					ctx.emit_ui_sound("Bt_c_Success")
+				_refresh_pet_pane()
 		ID_PET_LIMITLESS:
 			_ensure_sim_windows()
 			if sim_dialog.pet_wnd.set_limitless():
-				_refresh_pet_pane()
 				if ctx != null:
+					if ctx.user_pet_man != null:
+						ctx.user_pet_man.unseal_limitless(-1)
+					ctx.sync_active_account_snapshot()
 					ctx.emit_ui_sound("Bt_c_Success")
+				_refresh_pet_pane()

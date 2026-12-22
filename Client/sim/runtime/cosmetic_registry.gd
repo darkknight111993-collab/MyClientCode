@@ -22,12 +22,12 @@ const SLOT_BAG: int = 17       # Tui xach (CMyPageCharaWnd slot 5)
 const SLOT_POWERUP_1: int = 18 # PowerUP 1 (CMyPageCharaWnd slot 10)
 const SLOT_POWERUP_2: int = 19 # PowerUP 2 (CMyPageCharaWnd slot 11)
 
-# Character body groups matching CharTEObjectTable AvatarDeco prefixes
+# Authentic AvatarDeco prefixes on disk (character_costume_matrix.md §3 & §6.1)
 const GROUP_SHARED: String = ""
 const GROUP_AUTO: String = "AUTO"
-const GROUP_A02: String = "A02" # Dao (C00), Bazzi (C01), Dizni (C02)
-const GROUP_A06: String = "A06" # Marid (C03), Uni (C04), Ethi (C06)
-const GROUP_A10: String = "A10" # Kephi (C05), Mos (C07)
+const GROUP_A02: String = "A02" # Uni (id 6, C02) & Super Uni (id 12, C12)
+const GROUP_A06: String = "A06" # Bazzi (id 5, C06) & Super Bazzi (id 14, C17)
+const GROUP_A10: String = "A10" # Luxury Marid (id 10, C10)
 
 const KIND_AVATAR_HEAD: String = "head"
 const KIND_AVATAR_FACE: String = "face"
@@ -84,28 +84,28 @@ static var _manifest_items_cache: Array[Dictionary] = []
 static func _ensure_catalog() -> void:
 	if not _catalog.is_empty():
 		return
-	# --- 1. AvatarDeco: Non / Mu theo nhom nhan vat (SLOT_HEAD = 1) ---
-	_reg(2001, "Mũ Thuyền Trưởng (Nhóm A02)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A02,
+	# --- 1. AvatarDeco: Non / Mu theo nhan vat (SLOT_HEAD = 1) ---
+	_reg(2001, "Mũ Thuyền Trưởng (A02 · Uni)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A02,
 		"AvatarDeco/A02_10_0001", "hat_pirate", Color(0.16, 0.14, 0.22), Color(1.0, 0.82, 0.18))
-	_reg(2003, "Mũ Tốc Độ Tia Chớp (Nhóm A06)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A06,
+	_reg(2003, "Mũ Tốc Độ Tia Chớp (A06 · Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A06,
 		"AvatarDeco/A06_10_0001", "hat_speed", Color(0.14, 0.62, 0.96), Color(1.0, 0.92, 0.28))
-	_reg(2005, "Mũ Giáp Đấu Sĩ (Nhóm A10)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A10,
+	_reg(2005, "Mũ Giáp Đấu Sĩ (A10 · Luxury Marid)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_A10,
 		"AvatarDeco/A10_10_0001", "hat_knight", Color(0.76, 0.18, 0.18), Color(0.95, 0.80, 0.30))
-	_reg(2007, "Vương Miện Hoàng Gia (Mọi NV)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_AUTO,
+	_reg(2007, "Vương Miện Hoàng Gia (A02/A06/A10)", UserItem.CATEGORY_AVATAR, SLOT_HEAD, KIND_AVATAR_HEAD, GROUP_AUTO,
 		"AvatarDeco/{GROUP}_10_0002", "hat_crown", Color(1.0, 0.82, 0.14), Color(0.92, 0.22, 0.32))
 
-	# --- 2. AvatarDeco: Ao / Trang phuc theo nhom nhan vat (SLOT_CLOTH = 3) ---
-	_reg(2101, "Áo Choàng Hải Tặc (Nhóm A02)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A02,
+	# --- 2. AvatarDeco: Ao / Trang phuc theo nhan vat (SLOT_CLOTH = 3) ---
+	_reg(2101, "Áo Choàng Hải Tặc (A02 · Uni)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A02,
 		"AvatarDeco/A02_41_0001", "cloth_pirate", Color(0.84, 0.16, 0.22), Color(1.0, 0.86, 0.26))
-	_reg(2102, "Áo Đua Siêu Tốc (Nhóm A06)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A06,
+	_reg(2102, "Áo Đua Siêu Tốc (A06 · Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A06,
 		"AvatarDeco/A06_41_0001", "cloth_speed", Color(0.12, 0.56, 0.92), Color(0.96, 0.98, 1.0))
-	_reg(2103, "Áo Giáp Săn Boss (Nhóm A10)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A10,
+	_reg(2103, "Áo Giáp Săn Boss (A10 · Luxury Marid)", UserItem.CATEGORY_AVATAR, SLOT_CLOTH, KIND_AVATAR_CLOTH, GROUP_A10,
 		"AvatarDeco/A10_41_0001", "cloth_armor", Color(0.32, 0.36, 0.48), Color(1.0, 0.72, 0.18))
 
 	# --- 3. AvatarDeco: Kinh / Mat (SLOT_FACE = 4) ---
-	_reg(2201, "Kính Râm Ngôi Sao (Mọi NV)", UserItem.CATEGORY_AVATAR, SLOT_FACE, KIND_AVATAR_FACE, GROUP_AUTO,
+	_reg(2201, "Kính Râm Ngôi Sao (A02/A06/A10)", UserItem.CATEGORY_AVATAR, SLOT_FACE, KIND_AVATAR_FACE, GROUP_AUTO,
 		"AvatarDeco/{GROUP}_21_0002", "glasses_star", Color(0.12, 0.14, 0.20), Color(1.0, 0.88, 0.22))
-	_reg(2202, "Kính Chiến Thuật (Nhóm A06)", UserItem.CATEGORY_AVATAR, SLOT_FACE, KIND_AVATAR_FACE, GROUP_A06,
+	_reg(2202, "Kính Chiến Thuật (A06 · Bazzi)", UserItem.CATEGORY_AVATAR, SLOT_FACE, KIND_AVATAR_FACE, GROUP_A06,
 		"AvatarDeco/A06_21_0003", "glasses_visor", Color(0.10, 0.86, 0.94), Color(0.08, 0.28, 0.52))
 
 	# --- 4. CharDeco: Trang tri dung chung — Canh / Duoi & Hao quang (SLOT_ACCESSORY = 2, SLOT_EFFECT = 6) ---
@@ -163,11 +163,14 @@ static func _ensure_catalog() -> void:
 	_reg(7005, "Bóng Nước Pha Lê Băng", UserItem.CATEGORY_DECO, SLOT_BOMB, KIND_BOMB, GROUP_SHARED,
 		"BombDeco/Bomb025", "bomb_ice", Color(0.24, 0.82, 1.0), Color(0.90, 0.98, 1.0), 25, "Bomb/BombExplosion001")
 
-	# --- 7. Pet (SLOT_PET = 10) ---
+	# --- 7. Pet (SLOT_PET = 10, real assets Pet001..Pet027) ---
 	_reg(4001, "Rescue Puppy Pet", UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
-		"Pet/Pet001_blink", "pet_puppy", Color(0.95, 0.76, 0.44), Color(1.0, 0.95, 0.85))
+		get_pet_blink_sprite(1), "pet_puppy", Color(0.95, 0.76, 0.44), Color(1.0, 0.95, 0.85))
 	_reg(4002, "Baby Dragon Pet", UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
-		"Pet/Pet001_blink", "pet_dragon", Color(0.24, 0.76, 0.42), Color(1.0, 0.82, 0.24))
+		get_pet_blink_sprite(2), "pet_dragon", Color(0.24, 0.76, 0.42), Color(1.0, 0.82, 0.24))
+	for pid: int in range(3, 28):
+		_reg(4000 + pid, "Thú Cưng #%02d" % pid, UserItem.CATEGORY_PET, SLOT_PET, KIND_PET, GROUP_SHARED,
+			get_pet_blink_sprite(pid), "pet_%03d" % pid, Color(0.68, 0.82, 0.96), Color(1.0, 0.95, 0.85))
 
 	# --- 8. Emotes (SLOT_EMOTE = 13, routed via EmotionMan / EmoTEObjectTable) ---
 	var emote_defs: Array[Array] = [
@@ -228,6 +231,49 @@ static func _reg(
 		"explosion_tpl": explosion_tpl,
 		"fanfare_sound": resolved_fanfare,
 	}
+
+
+const PET_BLINK_SPRITES: Dictionary = {
+	1: "Pet/Pet001_blink",
+	2: "Pet/Pet002_Blink",
+	3: "Pet/Pet003_Blink",
+	4: "Pet/Pet004_Blink",
+	5: "Pet/Pet005_Blink",
+	6: "Pet/Pet006_Blink",
+	7: "Pet/Pet007_Blink",
+	8: "Pet/Pet008_Blink",
+	9: "Pet/Pet009_blink",
+	10: "Pet/Pet010_TC_blinkLayerStatic",
+	11: "Pet/Pet011_blink",
+	12: "Pet/Pet012_blink",
+	13: "Pet/Pet013_blink",
+	14: "Pet/Pet014_Blink",
+	15: "Pet/Pet015_TC_blinkLayerStatic",
+	16: "Pet/Pet016_blink",
+	17: "Pet/Pet017_Blink",
+	18: "Pet/Pet018_Blink",
+	19: "Pet/Pet019_Blink",
+	20: "Pet/Pet020_Blink",
+	21: "Pet/Pet021_Blink",
+	22: "Pet/Pet022_blink",
+	23: "Pet/Pet023_blink",
+	24: "Pet/Pet024_blink",
+	25: "Pet/Pet025_blink",
+	26: "Pet/Pet026_Blink",
+	27: "Pet/Pet027_Blink",
+}
+
+
+static func get_pet_blink_sprite(pet_id: int) -> String:
+	return str(PET_BLINK_SPRITES.get(clampi(pet_id, 1, 27), "Pet/Pet001_blink"))
+
+
+static func get_pet_template_for_item(item_id: int) -> String:
+	if item_id >= 4001 and item_id <= 4027:
+		return "Pet/Pet_%03d" % (item_id - 4000)
+	if item_id >= 1 and item_id <= 27:
+		return "Pet/Pet_%03d" % item_id
+	return "Pet/Pet_001"
 
 
 static func _derive_flag_fanfare_sound(tpl: String) -> String:
@@ -696,30 +742,25 @@ static func resolve_exp_deco_id_for_bomb_deco(deco_id: int, loadout: Dictionary 
 	return 1
 
 
+# @c_ref: sub_58E2DA & sub_970BBC
 static func get_char_body_group(char_id: int) -> String:
-	match char_id:
-		GameplayEnums.ECharacterId.CHAR_C00, GameplayEnums.ECharacterId.CHAR_C01, GameplayEnums.ECharacterId.CHAR_C02:
-			return GROUP_A02
-		GameplayEnums.ECharacterId.CHAR_C03, GameplayEnums.ECharacterId.CHAR_C04, GameplayEnums.ECharacterId.CHAR_C06:
-			return GROUP_A06
-		GameplayEnums.ECharacterId.CHAR_C05, GameplayEnums.ECharacterId.CHAR_C07:
-			return GROUP_A10
-		_:
-			return GROUP_A02
+	if char_id < 0:
+		return ""
+	return "A%02d" % GOAvatar.get_avatar_deco_group_num(char_id)
 
 
 static func get_group_vn_label(body_group: String) -> String:
 	match body_group:
 		GROUP_A02:
-			return "Nhóm A02 (Dao / Bazzi / Dizni)"
+			return "Nhóm A02 (Uni / Super Uni)"
 		GROUP_A06:
-			return "Nhóm A06 (Marid / Uni / Ethi)"
+			return "Nhóm A06 (Bazzi / Super Bazzi)"
 		GROUP_A10:
-			return "Nhóm A10 (Kephi / Mos)"
+			return "Nhóm A10 (Luxury Marid)"
 		GROUP_AUTO:
-			return "Tự khớp mọi nhóm NV"
+			return "Tự khớp nhóm AvatarDeco (A02 / A06 / A10)"
 		_:
-			return "Dùng chung mọi NV"
+			return "Dùng chung mọi NV" if body_group.is_empty() else ("Nhóm %s" % body_group)
 
 
 static func get_slot_vn_label(equip_slot: int) -> String:
@@ -780,13 +821,23 @@ static func can_char_equip_item(item_id: int, char_id: int) -> Dictionary:
 			if not compat_ok:
 				return {
 					"ok": false,
-					"reason": "Vật phẩm AvatarDeco A%02d không tương thích với nhân vật ID %d (sub_970BBC)." % [item_char_id, char_id],
+					"reason": "Vật phẩm AvatarDeco của %s không tương thích với %s (sub_970BBC)." % [
+						CharacterCatalog.get_char_code(item_char_id),
+						CharacterCatalog.get_char_code(char_id),
+					],
 				}
 			return {"ok": true, "reason": ""}
 	var req_group: String = str(spec.get("body_group", GROUP_SHARED))
-	if req_group.is_empty() or req_group == GROUP_AUTO:
+	if req_group.is_empty():
 		return {"ok": true, "reason": ""}
 	var cur_group: String = get_char_body_group(char_id)
+	if req_group == GROUP_AUTO:
+		if cur_group == GROUP_A02 or cur_group == GROUP_A06 or cur_group == GROUP_A10:
+			return {"ok": true, "reason": ""}
+		return {
+			"ok": false,
+			"reason": "Vật phẩm AvatarDeco chỉ có gói tài nguyên cho A02 (Uni), A06 (Bazzi), A10 (Luxury Marid) — không hỗ trợ %s." % cur_group,
+		}
 	if cur_group != req_group:
 		return {
 			"ok": false,
@@ -936,6 +987,25 @@ static func expand_sprite_candidates(tpl: String, facing: String = "Down") -> Ar
 
 	if low.begins_with("pet/"):
 		out.append(clean)
+		var p_idx: int = low.find("pet")
+		var num_digits: String = ""
+		if p_idx >= 0:
+			var slash_p: int = low.find("pet/", 0)
+			var scan_start: int = slash_p + 7 if slash_p >= 0 else p_idx + 3
+			for i: int in range(scan_start, clean.length()):
+				var ch: String = clean.substr(i, 1)
+				if ch.is_valid_int():
+					num_digits += ch
+				elif not num_digits.is_empty():
+					break
+		var pid_num: int = int(num_digits) if not num_digits.is_empty() else 1
+		if pid_num >= 1 and pid_num <= 27:
+			var own_blink: String = get_pet_blink_sprite(pid_num)
+			if not out.has(own_blink):
+				out.append(own_blink)
+			var own_walk: String = "Pet/Pet%03d_TC_WalkingDownLayerStatic" % pid_num if (pid_num == 10 or pid_num == 15) else "Pet/Pet%03d_WalkingDown" % pid_num
+			if not out.has(own_walk):
+				out.append(own_walk)
 		for fb: String in ["Pet/Pet001_blink", "Pet/Pet001_AirshipDown"]:
 			if not out.has(fb):
 				out.append(fb)
@@ -1067,14 +1137,22 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 			if not (raw_it is Dictionary):
 				continue
 			var d: Dictionary = raw_it as Dictionary
-			if int(d.get("remaining_days", -1)) == 0:
-				continue
-			var nm_low: String = str(d.get("item_name", "")).to_lower()
-			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
-				out["adv_motion_blur"] = true
-			if not bool(d.get("equipped", false)):
+			var rem_days: int = int(d.get("remaining_days", -1))
+			if d.has("remain_duration") and int(d.get("remain_duration", -1)) == 0:
+				rem_days = 0
+			elif d.has("expire_ole_date") and float(d.get("expire_ole_date", 73050.0)) <= 0.0:
+				rem_days = 0
+			if rem_days == 0:
 				continue
 			var iid: int = int(d.get("item_id", 0))
+			var spec: Dictionary = get_spec(iid)
+			var nm_low: String = str(d.get("item_name", spec.get("name_vn", ""))).to_lower()
+			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
+				out["adv_motion_blur"] = true
+			var slot_wire: int = int(d.get("slot_index", 255))
+			var is_equipped: bool = bool(d.get("equipped", slot_wire != 255 and slot_wire >= 0))
+			if not is_equipped:
+				continue
 			var compat: Dictionary = can_char_equip_item(iid, char_id)
 			if not bool(compat.get("ok", true)):
 				continue

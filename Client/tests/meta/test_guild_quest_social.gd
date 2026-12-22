@@ -199,10 +199,11 @@ func _test_social_chat_progression_and_runtime(failures: Array[String]) -> void:
 	mc.load_map({"cols": 11, "rows": 9, "tiles": [], "spawns": [[1, 1], [9, 7]]}, {}, "Patrit01", 1, 123)
 	mc.bombers[1].is_dead = true
 	mc.step_tick()
-	var summary: Dictionary = ctx.profile_mgr.export_summary()
+	var summary: Dictionary = ctx.user_dynamic_info.export_summary()
 	_check(int(summary["wins"]) == 1 and int(summary["exp"]) == 100, "Winning match should award profile win + 100 EXP", failures)
 	_check(ctx.item_inventory.lucci_balance == 5240, "2x event should award 240 Lucci on win", failures)
 	_check(ctx.quest_log.claim_reward(1, ctx.item_inventory) == 250, "Daily win quest should become claimable after match win", failures)
+	_check(ctx.user_quest_man.completed_quest_ids.has(1), "Winning match syncs completed quest #1 to UserQuestMan", failures)
 
 
 func run() -> Array[String]:

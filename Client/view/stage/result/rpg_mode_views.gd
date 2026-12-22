@@ -129,8 +129,8 @@ func set_zombie_booster_ratio(ratio: float) -> void:
 
 func _refresh_my_info() -> void:
 	var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "BoomHero"
-	var lvl: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
-	var exp_val: int = ctx.profile_mgr.exp if (ctx != null and ctx.profile_mgr != null) else 0
+	var lvl: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
+	var exp_val: int = ctx.user_dynamic_info.exp if (ctx != null and ctx.user_dynamic_info != null) else 0
 	var lucci: int = 5000
 	if ctx != null and ctx.item_inventory != null:
 		lucci = ctx.item_inventory.lucci_balance

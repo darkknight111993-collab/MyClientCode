@@ -20,6 +20,29 @@ const ID_SUBTAB_BASE: int = 4703
 const ID_CHK_LADDER_SHOW: int = 4800
 const ID_BTN_ITEM_CAT_BASE: int = 5100
 
+# Canonical fx/MyInfo assets (myinfo_dialog_matrix.md §2.1: sub_95B832, sub_959D15, sub_955218, sub_956202, sub_95A8EB, sub_95AF99)
+const SPRITE_STAGE: String = "MyInfo/MP_Stage"
+const SPRITE_BAR_SEL_CHA: String = "MyInfo/MP_BarSelCha"
+const SPRITE_TABBAR_MYITEM: String = "MyInfo/MP_TabBarMyItem"
+const SPRITE_TABBAR_MYINFO: String = "MyInfo/MP_TabBarMyInfo"
+const SPRITE_CHA_MEMO: String = "MyInfo/Cha_memo"
+const SPRITE_SEL_ZERO: String = "MyInfo/Selzero"
+const SPRITE_MP_IMG: String = "MyInfo/MP_Img"
+const SPRITE_BT_SEL_CHA_DOWN: String = "MyInfo/MP_BtSelChaDown"
+const SPRITE_BT_SEL_CHA_UP: String = "MyInfo/MP_BtSelChaUp"
+const SPRITE_TAB_MYINFO: String = "MyInfo/MP_Tab_MyInfo"
+const SPRITE_TAB_MYITEM: String = "MyInfo/MP_Tab_MyItem"
+const SPRITE_TAB_MYITEM_2: String = "MyInfo/MP_Tab_MyItem_2"
+const SPRITE_TAB_MYGUILD: String = "MyInfo/MP_Tab_Myguild"
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtExit"
+const SPRITE_BT_BUY_BAG: String = "MyInfo/MP_BtBuyBag"
+const SPRITE_BT_SEARCH_ITEM: String = "MyInfo/MP_BtSearchItem"
+const SPRITE_BT_NEXON_ID: String = "MyInfo/MP_BtNexonID"
+const SPRITE_BAR_MYINFO: String = "MyInfo/MP_BarMyInfo"
+const SPRITE_BAR_MYITEM: String = "MyInfo/MP_BarMyItem"
+const SPRITE_BAR_MYGUILD: String = "MyInfo/MP_BarMyguild"
+const SPRITE_BT_GUILD_SEARCH: String = "MyInfo/MP_TabBar-Guildsearch"
+
 const TAB_MY_INFO: int = 0
 const TAB_MY_ITEM: int = 1
 const TAB_MY_GUILD: int = 2
@@ -117,13 +140,13 @@ func sync_from_context(ctx: AppContext) -> void:
 	ladder_wnd.refresh_from_manager(ctx.ladder_man, ctx.player_name)
 	if has_guild:
 		my_guild_wnd.info_wnd.update_info(0, ctx.active_guild_name, 0, 0, "")
-	if ctx.profile_mgr != null:
-		title_wnd.equipped_title_id = ctx.profile_mgr.equipped_title_id
+	if ctx.user_dynamic_info != null:
+		title_wnd.equipped_title_id = ctx.user_dynamic_info.equipped_title_id
 	if ctx.item_inventory != null:
 		inven_wnd.inventory = ctx.item_inventory
 		item_wnd.sync_from_inventory(ctx.item_inventory)
 		if ctx.user_inventory_man != null:
-			ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+			ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man, ctx.user_dynamic_info, ctx.emote_slots)
 			if char_deco_wnd != null:
 				char_deco_wnd.refresh_from_inventory(ctx.user_inventory_man, selected_character_id)
 		if emotion_wnd != null:

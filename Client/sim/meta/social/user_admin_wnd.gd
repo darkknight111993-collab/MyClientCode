@@ -10,6 +10,12 @@ const PACKET_OP_MEMBER_ADMIN: int = 365
 const BTN_ID_REGISTER: int = GuildNoticeDlg.BTN_ID_REGISTER # 4001 -> MP_BtGuildnotice_update
 const BTN_ID_MODIFY: int = GuildNoticeDlg.BTN_ID_MODIFY     # 4002 -> MP_BtGuildnotice_reload (mode 2)
 const BTN_ID_DELETE: int = GuildNoticeDlg.BTN_ID_DELETE     # 4003 -> MP_BtGuildnotice_del
+const SPRITE_BACK: String = "MyInfo/MP_Back_GuildControl-Member"
+const SPRITE_BAR_MEMBER: String = "MyInfo/MP_BarGuildMB"
+const SPRITE_BT_SCR_LEFT: String = "MyInfo/MP_BtScrLeft"
+const SPRITE_BT_SCR_RIGHT: String = "MyInfo/MP_BtScrRight"
+const SPRITE_BT_SCR_NUM_BACK: String = "MyInfo/MP_BtguildMBListScrNumBack"
+const SPRITE_SCR_NUM: String = "MyInfo/MP_GuildScrNum"
 
 var guild_members: Array[Dictionary] = []
 var selected_member_id: int = -1

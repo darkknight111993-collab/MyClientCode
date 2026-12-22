@@ -4,6 +4,14 @@ class_name MakeGuildDlg
 extends UIDialog
 
 const CREATION_FEE_LUCCI: int = 2000
+const BTN_ID_CHECK_DUP: int = 8500
+const BTN_ID_EXIT: int = 8501
+const BTN_ID_MAKE: int = 8502
+const SPRITE_DLG: String = "MyInfo/MP_DlgGuildMake"
+const SPRITE_BT_DOUBLE_CONFIRM: String = "MyInfo/MP_Btdoubleconfirm"
+const SPRITE_BT_MAKE: String = "MyInfo/MP_BtGuildMake"
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtGuildEXIT"
+const SPRITE_MP_IMG: String = "MyInfo/MP_Img"
 
 var proposed_name: String = ""
 var created_guild_id: int = 0

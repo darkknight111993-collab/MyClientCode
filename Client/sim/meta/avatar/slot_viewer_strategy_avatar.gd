@@ -9,6 +9,7 @@ const ALPHA_INCOMPATIBLE: int = 107 # Dimmed incompatible AvatarDeco (e.g. Luxur
 # Resolved UNK_04 (shop_myinfo_character_emote_matrix.md):
 const ICON_USERMARKET_SALE: String = "UserMarket/UM_IconSale" # aUsermarketUmIc_0 @ 0x00C6DFCC
 const ICON_USERMARKET_HOT: String = "UserMarket/UM_IconHOT"   # 0x00C73A10
+const SPRITE_MP_IMG: String = "MyInfo/MP_Img"
 
 var show_pet: bool = true
 var show_set_aura: bool = true
@@ -30,6 +31,11 @@ func evaluate_item(item: Variant, current_char_id: int) -> Dictionary:
 		item_char_id = ui.item_char_id
 		slot = ui.equip_slot
 		locked = ui.is_market_locked()
+	elif item is ItemInfo:
+		var ii: ItemInfo = item as ItemInfo
+		item_char_id = ii.item_char_id
+		slot = ii.item_slot_or_cat
+		locked = ii.item_state == ItemInfo.STATE_LOCKED_MARKET
 	elif item is Dictionary:
 		var d: Dictionary = item as Dictionary
 		item_char_id = int(d.get("item_char_id", -1))

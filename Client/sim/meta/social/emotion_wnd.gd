@@ -10,6 +10,8 @@ const DESC_KEYS: Array[String] = [
 	"MP_EmotionDesc00", "MP_EmotionDesc01", "MP_EmotionDesc02", "MP_EmotionDesc03",
 	"MP_EmotionDesc04", "MP_EmotionDesc05", "MP_EmotionDesc06", "MP_EmotionDesc07",
 ]
+const SPRITE_BACK_EMOTION: String = "MyInfo/MP_Back_Emotion"
+const SPRITE_ITEM_BAG: String = "MyInfo/MP_ItemBag"
 
 var emotion_man: EmotionMan = null
 var slot_viewer: SlotViewer = null

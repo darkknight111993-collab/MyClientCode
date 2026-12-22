@@ -1,7 +1,10 @@
 # @orig_class: CGuildWnd
+# @c_ref: myinfo_dialog_matrix.md §2.7 (sub_83C00D)
 # @status: done
 class_name GuildWnd
 extends UIDialog
+
+const SPRITE_BACK_GUILD: String = "MyInfo/MP_Back_Guild"
 
 var info_wnd: GuildInfoWnd = null
 var user_list_wnd: GuildUserListWnd = null

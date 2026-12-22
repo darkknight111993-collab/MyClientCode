@@ -674,8 +674,8 @@ func _build_present_exp_dlg() -> void:
 
 
 func _sync_present_state() -> void:
-	if ctx != null and ctx.profile_mgr != null:
-		_present_points = maxi(0, ctx.profile_mgr.exp % 1000)
+	if ctx != null and ctx.user_dynamic_info != null:
+		_present_points = maxi(0, ctx.user_dynamic_info.exp % 1000)
 
 
 func _on_present_claim_pressed() -> void:
@@ -699,8 +699,8 @@ func _on_present_claim_pressed() -> void:
 			bonus_exp = 500
 	_present_claimed_count += 1
 	_present_points += bonus_exp
-	if ctx != null and ctx.profile_mgr != null:
-		ctx.profile_mgr.add_exp(bonus_exp)
+	if ctx != null and ctx.user_dynamic_info != null:
+		ctx.user_dynamic_info.add_exp(bonus_exp)
 	if _present_overlay != null:
 		_present_overlay.queue_redraw()
 	present_reward_claimed.emit(bonus_exp, reward_lbl)

@@ -238,10 +238,11 @@ func run() -> Array[String]:
 	if FileAccess.file_exists(acc_json_path):
 		var acc_parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(acc_json_path))
 		if acc_parsed is Dictionary:
-			for acc_v: Variant in ((acc_parsed as Dictionary).get("accounts", []) as Array):
-				if acc_v is Dictionary and str((acc_v as Dictionary).get("account_id", "")) == "test01":
-					var t1_ld: Dictionary = CosmeticRegistry.build_loadout_from_account_dict(acc_v as Dictionary, 1)
-					_check(int(t1_ld.get("pet_id", 0)) == 4001 and (t1_ld.get("head", {}) as Dictionary).is_empty() and (t1_ld.get("cloth", {}) as Dictionary).is_empty() and not (t1_ld.get("face", {}) as Dictionary).is_empty() and not (t1_ld.get("slot_bg", {}) as Dictionary).is_empty() and not (t1_ld.get("id_deco", {}) as Dictionary).is_empty() and int(t1_ld.get("bomb_deco_id", 0)) == 0, "mock_accounts test01 (BazziPro) keeps cross-char VIP slot+pet+face loadout without incompatible A02 AvatarDeco or breaking bomb_deco_id=0", failures)
+			for acc_v: Variant in ((acc_parsed as Dictionary).get("users", (acc_parsed as Dictionary).get("accounts", [])) as Array):
+				if acc_v is Dictionary and str((acc_v as Dictionary).get("user_id", (acc_v as Dictionary).get("account_id", ""))) == "test01":
+					var t1_ld: Dictionary = CosmeticRegistry.build_loadout_from_account_dict(acc_v as Dictionary, 5)
+					var t1_ld_incompat: Dictionary = CosmeticRegistry.build_loadout_from_account_dict(acc_v as Dictionary, 1)
+					_check(int(t1_ld.get("pet_id", 0)) == 4001 and int((t1_ld.get("head", {}) as Dictionary).get("item_id", 0)) == 2003 and int((t1_ld.get("cloth", {}) as Dictionary).get("item_id", 0)) == 2102 and (t1_ld_incompat.get("head", {}) as Dictionary).is_empty() and (t1_ld_incompat.get("cloth", {}) as Dictionary).is_empty() and not (t1_ld.get("face", {}) as Dictionary).is_empty() and not (t1_ld.get("slot_bg", {}) as Dictionary).is_empty() and not (t1_ld.get("id_deco", {}) as Dictionary).is_empty() and int(t1_ld.get("bomb_deco_id", 0)) == 0, "mock_accounts test01 (BazziPro) keeps A06 loadout on char_id=5, filters A06 AvatarDeco on char_id=1, and keeps bomb_deco_id=0", failures)
 
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_NORMAL, "map_name": "Patrit01", "slots": [
 		{"occupied": true, "name": "BlueP", "char_id": 1, "team": GameplayEnums.ETeamColor.TEAM_BLUE, "level": 32, "loadout": vip_ld},
@@ -432,7 +433,7 @@ func run() -> Array[String]:
 	# Verify 10-slot character roster order (Room.png / prepare_char_slots), C08/C09 button sprites, and C02/C03/C08/C09 banners
 	_check(PrepareStageView.CHAR_ROSTER_IDS == [0, 1, 3, 5, 4, 6, 2, 7, 8, 9], "PrepareStageView CHAR_ROSTER_IDS matches Room.png prepare_char_slots order", failures)
 	_check(prep_view._char_button_candidates(8)[0] == "Shop/S_SelChara14" and prep_view._char_button_candidates(9)[0] == "Shop/S_SelChara15", "PrepareStageView maps C08->S_SelChara14 and C09->S_SelChara15", failures)
-	_check(prep_view._char_info_candidates(2)[0] == "Etc/ChaInfo_Char06" and prep_view._char_info_candidates(3)[0] == "Etc/ChaInfo_Char02" and prep_view._char_info_candidates(8)[0] == "Etc/ChaInfo_Char08" and prep_view._char_info_candidates(-1)[0] == "Etc/ChaInfo_Random", "PrepareStageView resolves authentic ChaInfo banners via vn_locale/defaults", failures)
+	_check(prep_view._char_info_candidates(6)[0] == "Etc/ChaInfo_Char06" and prep_view._char_info_candidates(2)[0] == "Etc/ChaInfo_Char02" and prep_view._char_info_candidates(3)[0] == "Etc/ChaInfo_Char03" and prep_view._char_info_candidates(8)[0] == "Etc/ChaInfo_Char08" and prep_view._char_info_candidates(-1)[0] == "Etc/ChaInfo_Random", "PrepareStageView resolves authentic ChaInfo banners via vn_locale/defaults", failures)
 
 	# Verify vn_locale.json & maps_vi.json parsing (spawns, w1_teams, w2_teamsize, category_vi, sub_category_vi) + PrepareStageView & MapSelectDlgView
 	CAOrigUI.override_locale_for_test({
@@ -458,7 +459,7 @@ func run() -> Array[String]:
 		{"map": "Patrit01", "theme": "Patrit", "spawns": 8, "w1_teams": 8, "w2_teamsize": 1, "name_vi": "Cướp biển 01", "category_vi": "Thường", "sub_category_vi": "Cướp biển"},
 	])
 	var loc_slots: Array[Dictionary] = CAOrigUI.get_prepare_char_slots()
-	_check(int(loc_slots[0].get("char_id", -1)) == 0 and int(loc_slots[6].get("char_id", -1)) == 2 and prep_view._char_info_candidates(-1)[0] == "Etc/ChaInfo_Random" and prep_view._char_info_candidates(2)[0] == "Etc/ChaInfo_Char06", "CAOrigUI parses prepare_char_slots \"char\" key cleanly", failures)
+	_check(int(loc_slots[0].get("char_id", -1)) == 0 and int(loc_slots[2].get("char_id", -1)) == 2 and int(loc_slots[6].get("char_id", -1)) == 6 and prep_view._char_info_candidates(-1)[0] == "Etc/ChaInfo_Random" and prep_view._char_info_candidates(6)[0] == "Etc/ChaInfo_Char06", "CAOrigUI parses prepare_char_slots \"char\" key cleanly", failures)
 
 	var camp_info: Dictionary = CAOrigUI.get_map_vn_info("Camp01")
 	_check(int(camp_info.get("max_players", 0)) == 4 and int(camp_info.get("w1_teams", 0)) == 2 and int(camp_info.get("w2_teamsize", 0)) == 2, "CAOrigUI reads spawns/w1_teams/w2_teamsize from maps_vi.json", failures)
@@ -871,7 +872,7 @@ func run() -> Array[String]:
 	p_img_lib._put_sprite_cache("ConfusedFight/PortraitDieSkelton", skel_res_g)
 
 	var p_ctx := AppContext.new()
-	p_ctx.profile_mgr.level = 45
+	p_ctx.user_dynamic_info.level = 45
 	var p_router := StageRouter.new(p_ctx)
 	var g_rows: Array = []
 	for _gr in range(7):

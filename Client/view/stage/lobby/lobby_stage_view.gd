@@ -366,9 +366,9 @@ func close_room_detail() -> void:
 func _build_own_account_from_ctx() -> Dictionary:
 	if ctx == null:
 		return {}
-	var lvl: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
-	var cur_exp: int = ctx.profile_mgr.exp if ctx.profile_mgr != null else 0
-	var req_exp: int = ctx.profile_mgr.get_required_exp_for_next_level() if ctx.profile_mgr != null else 200
+	var lvl: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
+	var cur_exp: int = ctx.user_dynamic_info.exp if ctx.user_dynamic_info != null else 0
+	var req_exp: int = ctx.user_dynamic_info.get_required_exp_for_next_level() if ctx.user_dynamic_info != null else 200
 	var exp_permille: int = clampi(int(cur_exp * 1000 / maxi(1, req_exp)), 0, 999)
 	return {
 		"name": ctx.player_name,

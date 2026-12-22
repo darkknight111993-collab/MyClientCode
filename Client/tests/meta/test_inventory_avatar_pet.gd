@@ -296,15 +296,15 @@ func _test_privileges_and_shop_consumables_in_match(failures: Array[String]) -> 
 	_check(belt0 != null and belt0.find_slot_by_group(ActiveItemMan.GRP_TRAP) >= 0, "Purchased shop Trap consumable (ID 10000+) should auto-populate match belt", failures)
 
 	var lucci_before: int = ctx.item_inventory.lucci_balance
-	var level_before: int = ctx.profile_mgr.level
-	var exp_before: int = ctx.profile_mgr.exp
+	var level_before: int = ctx.user_dynamic_info.level
+	var exp_before: int = ctx.user_dynamic_info.exp
 	mc._finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "test_priv")
 	_check(int(mc.last_reward_summary.get("total_lucci", 0)) == 360, "Win reward with 3.0x Lucci privilege should grant 360 Lucci (got %s)" % str(mc.last_reward_summary.get("total_lucci", 0)), failures)
 	_check(int(mc.last_reward_summary.get("total_exp", 0)) == 300, "Win reward with 3.0x EXP privilege should grant 300 EXP (got %s)" % str(mc.last_reward_summary.get("total_exp", 0)), failures)
-	var gained_exp: int = ctx.profile_mgr.exp - exp_before
-	for lv in range(level_before, ctx.profile_mgr.level):
+	var gained_exp: int = ctx.user_dynamic_info.exp - exp_before
+	for lv in range(level_before, ctx.user_dynamic_info.level):
 		gained_exp += lv * 200
-	_check(ctx.item_inventory.lucci_balance == lucci_before + 360 and gained_exp == 300, "Privileged match completion should credit multiplied Lucci and EXP (level=%d exp=%d gained=%d)" % [ctx.profile_mgr.level, ctx.profile_mgr.exp, gained_exp], failures)
+	_check(ctx.item_inventory.lucci_balance == lucci_before + 360 and gained_exp == 300, "Privileged match completion should credit multiplied Lucci and EXP (level=%d exp=%d gained=%d)" % [ctx.user_dynamic_info.level, ctx.user_dynamic_info.exp, gained_exp], failures)
 
 
 func _test_item_master_table_name_and_icon_resolution(failures: Array[String]) -> void:
@@ -349,7 +349,7 @@ func _test_item_master_table_name_and_icon_resolution(failures: Array[String]) -
 
 func _test_mypage_equip_deco_and_emote(failures: Array[String]) -> void:
 	var ctx := AppContext.new()
-	ctx.selected_character_id = 0 # Dao (A02)
+	ctx.selected_character_id = 6 # Uni (A02)
 	ctx.couple_mgr.partner_name = ""
 	var inv: ItemInventoryNew = ctx.item_inventory
 	inv.items.clear()
@@ -403,6 +403,8 @@ func _test_mypage_equip_deco_and_emote(failures: Array[String]) -> void:
 	_check(not ctx.set_emote_slot(7, 6401), "Emote slot 7 must reject assignment when uncoupled", failures)
 	_check(ctx.set_emote_slot(0, 6401) and int(ctx.get_emote_slot(0).get("item_id", 0)) == 6401 and not str(ctx.get_emote_slot(0).get("text", "")).is_empty(), "Emote slot 0 assignment should fill preset text", failures)
 	_check(CosmeticRegistry.get_emote_custom_state_name(6401) == "Emot00", "Emote custom state name should resolve to Emot00", failures)
+	ctx.sync_inventory_managers()
+	_check(ctx.user_inventory_man.item_records.size() == inv.items.size() and ctx.user_inventory_man.emotion_hotkeys[0][0] != null, "sync_inventory_managers populates UserInventoryMan item_records and emotion_hotkeys", failures)
 
 
 func run() -> Array[String]:

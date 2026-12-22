@@ -4,6 +4,9 @@
 class_name GameCardWnd
 extends UIDialog
 
+const SPRITE_BACK_PREMIUM_DECO: String = "MyInfo/MP_Back_PremiumDeco"
+const SPRITE_ITEM_BAG: String = "MyInfo/MP_ItemBag"
+
 var cards: Array[Dictionary] = []
 var selected_card_index: int = -1
 

@@ -1,7 +1,10 @@
 # @orig_class: CRPGQuestDlg
+# @c_ref: myinfo_dialog_matrix.md §2.8 (sub_60558B)
 # @status: done
 class_name RPGQuestDlg
 extends QuestDialog
+
+const SPRITE_ICON_NEW: String = "MyInfo/MP_Icon_New"
 
 var required_stage_level: int = 1
 

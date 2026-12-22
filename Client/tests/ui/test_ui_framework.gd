@@ -449,15 +449,15 @@ func run() -> Array[String]:
 		{"id": 70, "channel_id": 70, "type": StageEnums.EChannelType.CHANNEL_LADDER, "name": "Lad70", "users": 10, "max_users": 200},
 		{"id": 901, "channel_id": 901, "type": StageEnums.EChannelType.CHANNEL_FREE, "name": "HC1", "users": 10, "max_users": 200, "is_hc": true},
 	]
-	test_ctx.profile_mgr.level = 3
+	test_ctx.user_dynamic_info.level = 3
 	srv_view._did_auto_recommend = false
 	srv_view._apply_recommended_channel()
 	_check(srv_view._recommended_channel_id == 1 and srv_view._active_tab == 0, "SelectServer recommend lv<=5", failures)
-	test_ctx.profile_mgr.level = 20
+	test_ctx.user_dynamic_info.level = 20
 	srv_view._did_auto_recommend = false
 	srv_view._apply_recommended_channel()
 	_check(srv_view._recommended_channel_id == 70 and srv_view._active_tab == 2, "SelectServer recommend lv<=30", failures)
-	test_ctx.profile_mgr.level = 40
+	test_ctx.user_dynamic_info.level = 40
 	srv_view._did_auto_recommend = false
 	srv_view._apply_recommended_channel()
 	_check(srv_view._recommended_channel_id == -1 and srv_view._active_tab == 1, "SelectServer recommend lv>30 none", failures)
@@ -577,6 +577,7 @@ func run() -> Array[String]:
 	_check(inv_wnd._avatar_view is CAGameSlotView and inv_wnd._avatar_view.show_id_slot and inv_wnd._avatar_view.size == Vector2(98.0, 118.0), "InventoryWndView uses unified CAGameSlotView with CIDSlot", failures)
 	inv_wnd.free()
 
+	shop_ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C02 # Uni (A02)
 	shop_ctx.item_inventory.items.clear()
 	shop_ctx.item_inventory.lucci_balance = 5000
 	shop_ctx.item_inventory.max_bag_slots = 40

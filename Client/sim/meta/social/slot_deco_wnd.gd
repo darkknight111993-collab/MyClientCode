@@ -7,6 +7,12 @@ extends UIDialog
 const GRID_COLS: int = 5
 const GRID_ROWS: int = 2
 const SLOT_COUNT: int = 10
+const BTN_ID_LADDER_CHECKBOX: int = 4800
+# sub_943263() == (sub_40176C() == 0) == true in VN -> MP_Back_SlotDeco + MP_BtLadderCheckBox
+const SPRITE_BACK_SLOT_DECO: String = "MyInfo/MP_Back_SlotDeco"
+const SPRITE_BACK_SLOT_DECO_ALT: String = "MyInfo/MP_Back_SlotDeco2"
+const SPRITE_BT_LADDER_CHECKBOX: String = "MyInfo/MP_BtLadderCheckBox"
+const SPRITE_ITEM_BAG: String = "MyInfo/MP_ItemBag"
 
 var preview_slot: GameSlot = null
 var ladder_checkbox_enabled: bool = true

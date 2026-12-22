@@ -1,7 +1,17 @@
 # @orig_class: CGuildBBSWnd
+# @c_ref: myinfo_dialog_matrix.md §2.7 (sub_835CD5)
 # @status: done
 class_name GuildBBSWnd
 extends UIDialog
+
+const BTN_ID_ENTER: int = 9200
+const SPRITE_BACK: String = "MyInfo/MP_Back_Guildboard"
+const SPRITE_BT_ENTER: String = "MyInfo/MP_Btboardenter"
+const SPRITE_BT_DELETE: String = "MyInfo/MP_Btboarddelet"
+const SPRITE_BT_SCR_LEFT: String = "MyInfo/MP_BtScrLeft"
+const SPRITE_BT_SCR_RIGHT: String = "MyInfo/MP_BtScrRight"
+const SPRITE_BT_SCR_NUM_BACK: String = "MyInfo/MP_BtguildScrNumBack"
+const SPRITE_SCR_NUM: String = "MyInfo/MP_GuildScrNum"
 
 var posts: Array[Dictionary] = []
 var _next_post_id: int = 1

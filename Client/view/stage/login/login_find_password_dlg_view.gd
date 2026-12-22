@@ -272,8 +272,8 @@ func _find_matching_account(gid: String, mid: String, mpw: String) -> Dictionary
 	if not mid.is_empty():
 		targets.append(mid.to_lower())
 	for acc: Dictionary in ctx.mock_accounts.accounts:
-		var aid: String = str(acc.get("account_id", acc.get("user_id", ""))).to_lower()
-		var mail: String = str(acc.get("email_id", acc.get("email", ""))).to_lower()
+		var aid: String = str(acc.get("user_id", acc.get("account_id", ""))).to_lower()
+		var mail: String = str(acc.get("email_id", "")).to_lower()
 		var nick: String = str(acc.get("nickname", "")).to_lower()
 		for t: String in targets:
 			if t == aid or (not mail.is_empty() and t == mail) or (not nick.is_empty() and t == nick):
@@ -297,11 +297,11 @@ func _submit_recovery() -> void:
 
 	var acc: Dictionary = _find_matching_account(gid, mid, mpw)
 	if not acc.is_empty():
-		var aid: String = str(acc.get("account_id", lookup_key))
+		var aid: String = str(acc.get("user_id", acc.get("account_id", lookup_key)))
 		var cur_pw: String = str(acc.get("password", "123456"))
-		var mail: String = str(acc.get("email", aid + "@boom.local"))
+		var mail: String = str(acc.get("email_id", aid + "@boomvn.local"))
 		if sim_dlg != null:
-			sim_dlg.submit_recovery(aid, mail if mail.contains("@") else (aid + "@boom.local"))
+			sim_dlg.submit_recovery(aid, mail if mail.contains("@") else (aid + "@boomvn.local"))
 		var msg_found: String = "Mật khẩu của ID '%s' là: %s" % [aid, cur_pw]
 		_set_result(msg_found, Color(0.68, 1.0, 0.74))
 		password_recovered.emit(aid, msg_found)

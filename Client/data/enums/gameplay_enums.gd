@@ -23,30 +23,29 @@ enum EBomberState {
 	BOMBER_RIDE = 6, # Mounted on rideable CGOShip
 }
 
-# Character model codes (C00..C18 + special B01/Bula/Z01) present in data/objecttable.json.
+# Character model codes mapped 1:1 with authentic C++ BomberAttr & ca_part1.c:483431-483502.
 enum ECharacterId {
 	CHAR_C00 = 0, # Character/C00_A (Dao)
-	CHAR_C01 = 1, # Character/C01_A (Bazzi)
-	CHAR_C02 = 2, # Character/C02_A..C (Dizni)
-	CHAR_C03 = 3, # Character/C03_A (Marid)
-	CHAR_C04 = 4, # Character/C04_A (Uni)
-	CHAR_C05 = 5, # Character/C05_A (Kephi)
-	CHAR_C06 = 6, # Character/C06_A..C (Ethi)
-	CHAR_C07 = 7, # Character/C07_A (Mos)
-	CHAR_C08 = 8, # Character/C08_A..B (Su)
-	CHAR_C09 = 9, # Character/C09
-	CHAR_C10 = 10, # Character/C10
-	CHAR_C11 = 11, # Character/C11
-	CHAR_C12 = 12, # Character/C12
-	CHAR_C13 = 13, # Character/C13
-	CHAR_C14 = 14, # Character/C14
-	CHAR_C15 = 15, # Character/C15
-	CHAR_C16 = 16, # Character/C16
-	CHAR_C17 = 17, # Character/C17
-	CHAR_C18 = 18, # Character/C18
-	CHAR_B01 = 100, # Character/B01_A (Bonus/Boss character)
-	CHAR_BULA = 101, # Character/Bula (Dracula/Bula special)
-	CHAR_Z01 = 102, # Character/Z01 (Zombie mode character)
+	CHAR_C01 = 1, # Character/C01_A (Dizni)
+	CHAR_C03 = 2, # Character/C03_A (Mos)
+	CHAR_C05 = 3, # Character/C05_A (Ethi)
+	CHAR_C04 = 4, # Character/C04_A (Marid)
+	CHAR_C06 = 5, # Character/C06_A..C (Bazzi)
+	CHAR_C02 = 6, # Character/C02_A..C (Uni)
+	CHAR_C07 = 7, # Character/C07_A (Kephi)
+	CHAR_C08 = 8, # Character/C08_A..C (Sue)
+	CHAR_C09 = 9, # Character/C09_A..C (HooU)
+	CHAR_C10 = 10, # Character/C10_A..C (Luxury Marid)
+	CHAR_C11 = 11, # Character/C11_A..C (Luxury Kephi)
+	CHAR_C12 = 12, # Character/C12_A..C (Super Uni)
+	CHAR_C13 = 13, # Character/C13_A..C (Luxury Dao)
+	CHAR_C17 = 14, # Character/C17_A..C (Super Bazzi)
+	CHAR_C18 = 15, # Character/C18_A..C (Super Sue)
+	CHAR_C14 = 16, # Character/C14_A (Lodumani)
+	CHAR_C15 = 17, # Character/C15_A (Santa playable)
+	CHAR_C16 = 18, # Character/C16_A
+	CHAR_Z01 = 41, # Character/Z01 (Zombie mode character)
+	CHAR_B01 = 42, # Character/B01_A (IamBoss mode character)
 }
 
 # 4-way cardinal grid direction indexing delta lookup table dword_91D7BC[2*dir].

@@ -6,6 +6,17 @@ extends UIDialog
 const GRADE_MEMBER: int = 0
 const GRADE_OFFICER: int = 1
 const GRADE_MASTER: int = 2
+const BTN_ID_SEARCH: int = 9000
+const BTN_ID_RELOAD: int = 9001
+const BTN_ID_SECEDE: int = 9002
+const SPRITE_BACK: String = "MyInfo/MP_Back_GuildMemberList"
+const SPRITE_BT_SEARCH: String = "MyInfo/MP_BtMemberSearch"
+const SPRITE_BT_RELOAD: String = "MyInfo/MP_BtMemberReload"
+const SPRITE_BT_SECEDE: String = "MyInfo/MP_BtMembersecede"
+const SPRITE_BT_SCR_LEFT: String = "MyInfo/MP_BtScrLeft"
+const SPRITE_BT_SCR_RIGHT: String = "MyInfo/MP_BtScrRight"
+const SPRITE_BT_SCR_NUM_BACK: String = "MyInfo/MP_BtguildMBListScrNumBack"
+const SPRITE_SCR_NUM: String = "MyInfo/MP_GuildScrNum"
 
 var members: Array[Dictionary] = []
 

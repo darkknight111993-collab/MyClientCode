@@ -91,7 +91,12 @@ func get_required_body_group() -> String:
 func is_compatible_with_char(char_id: int, strict_body_group: bool = false) -> bool:
 	if char_id < 0:
 		return true
-	var char_code: String = "C%02d" % char_id
+	var char_code: String = CharacterCatalog.get_char_code(char_id)
+	var avatar_cid: int = GOAvatar.parse_avatar_deco_char_id(item_code)
+	if avatar_cid < 0:
+		avatar_cid = GOAvatar.parse_avatar_deco_char_id(sprite_path)
+	if avatar_cid >= 0:
+		return GOAvatar.is_avatar_group_compatible(avatar_cid, char_id)
 	if not compatible_chars.is_empty():
 		if not compatible_chars.has(char_code):
 			return false

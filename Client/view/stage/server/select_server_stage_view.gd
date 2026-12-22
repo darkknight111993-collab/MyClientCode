@@ -703,8 +703,8 @@ func _apply_recommended_channel() -> void:
 	# Delegate to SelectServerStage (sub_8580CB)
 	var st: SelectServerStage = _ensure_sim_stage()
 	var p_level: int = 1
-	if ctx != null and ctx.profile_mgr != null:
-		p_level = maxi(1, int(ctx.profile_mgr.level))
+	if ctx != null and ctx.user_dynamic_info != null:
+		p_level = maxi(1, int(ctx.user_dynamic_info.level))
 
 	var auto_tab: bool = not _did_auto_recommend
 	_did_auto_recommend = true
@@ -1173,8 +1173,8 @@ func _on_channel_slot_pressed(slot_idx: int) -> void:
 
 	var st: SelectServerStage = _ensure_sim_stage()
 	var p_level: int = 1
-	if ctx != null and ctx.profile_mgr != null:
-		p_level = maxi(1, int(ctx.profile_mgr.level))
+	if ctx != null and ctx.user_dynamic_info != null:
+		p_level = maxi(1, int(ctx.user_dynamic_info.level))
 	var is_2p: bool = ctx != null and ctx.is_two_player_mode()
 	var err_msg: String = st.validate_channel_entry(cd, p_level, is_2p)
 	if not err_msg.is_empty():

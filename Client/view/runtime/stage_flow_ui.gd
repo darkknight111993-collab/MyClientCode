@@ -49,11 +49,11 @@ const CREATE_MODE_DEFS: Array[Dictionary] = [
 const CHAR_IDS: Array[int] = [
 	GameplayEnums.ECharacterId.CHAR_C00,
 	GameplayEnums.ECharacterId.CHAR_C01,
-	GameplayEnums.ECharacterId.CHAR_C02,
 	GameplayEnums.ECharacterId.CHAR_C03,
-	GameplayEnums.ECharacterId.CHAR_C04,
 	GameplayEnums.ECharacterId.CHAR_C05,
+	GameplayEnums.ECharacterId.CHAR_C04,
 	GameplayEnums.ECharacterId.CHAR_C06,
+	GameplayEnums.ECharacterId.CHAR_C02,
 	GameplayEnums.ECharacterId.CHAR_C07,
 ]
 
@@ -1324,9 +1324,9 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 	var ch_name: String = ch_info.channel_name if ch_info != null else "Kênh Tự Do 01"
 	var ch_type: int = ch_info.channel_type if ch_info != null else StageEnums.EChannelType.CHANNEL_FREE
 
-	var lvl: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
-	var cur_exp: int = ctx.profile_mgr.exp if ctx.profile_mgr != null else 0
-	var req_exp: int = ctx.profile_mgr.get_required_exp_for_next_level() if ctx.profile_mgr != null else 200
+	var lvl: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
+	var cur_exp: int = ctx.user_dynamic_info.exp if ctx.user_dynamic_info != null else 0
+	var req_exp: int = ctx.user_dynamic_info.get_required_exp_for_next_level() if ctx.user_dynamic_info != null else 200
 	var exp_permille: int = clampi(int(cur_exp * 1000 / maxi(1, req_exp)), 0, 999)
 	var own_account: Dictionary = {
 		"name": ctx.player_name,
@@ -1527,7 +1527,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 
 	# Build slot entries for PrepareStageView / CASlotViewerView
 	var slot_entries: Array[Dictionary] = []
-	var p1_level: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
+	var p1_level: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
 	var p1_grade: int = clampi(int((maxi(p1_level, 1) - 1) / 10) + 1, 1, 8)
 	var p2_level: int = maxi(1, p1_level - 3)
 	var p2_grade: int = clampi(int((p2_level - 1) / 10) + 1, 1, 8)
@@ -1595,7 +1595,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["state_text"] = "ĐỘI TRƯỞNG AI" if enemy_idx == 0 else "MÁY AI #%d" % (enemy_idx + 1)
 			entry["can_toggle"] = (ctx.get_active_ai_enemy_count() > 1)
 		elif layout == PrepareStage.LAYOUT_PRACTICE:
-			var cid_p: int = (ctx.selected_character_id + 1) % CHAR_IDS.size()
+			var base_idx_p: int = maxi(0, CHAR_IDS.find(ctx.selected_character_id))
+			var cid_p: int = CHAR_IDS[(base_idx_p + 1) % CHAR_IDS.size()]
 			var p_lv: int = clampi(_practice_bot_levels[slot_i] if slot_i < _practice_bot_levels.size() else 1, 1, 5)
 			entry["name"] = "Bot Bia Tập"
 			entry["char_id"] = cid_p
@@ -1607,7 +1608,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["level"] = p_lv * 5
 			entry["grade"] = clampi(p_lv, 1, 8)
 		else:
-			var cid_b: int = (ctx.selected_character_id + slot_i) % CHAR_IDS.size()
+			var base_idx_b: int = maxi(0, CHAR_IDS.find(ctx.selected_character_id))
+			var cid_b: int = CHAR_IDS[(base_idx_b + slot_i) % CHAR_IDS.size()]
 			var bot_num: int = maxi(1, slot_i - human_count + 1)
 			var b_lv: int = clampi(4 + slot_i * 4, 1, 50)
 			entry["name"] = CAOrigUI.get_char_vn_name(cid_b)
@@ -1692,8 +1694,8 @@ func _on_prepare_char_selected(cid: int) -> void:
 		ctx.selected_character_id = cid
 		if ctx.avatar_context != null and ctx.avatar_context.avatar_data != null:
 			ctx.avatar_context.avatar_data.char_id = cid
-		if ctx.profile_mgr != null:
-			ctx.profile_mgr.preferred_character_id = cid
+		if ctx.user_dynamic_info != null:
+			ctx.user_dynamic_info.selected_character_id = cid
 	if router != null and router.current_stage is PrepareStage:
 		_refresh_prepare_screen(router.current_stage as PrepareStage)
 

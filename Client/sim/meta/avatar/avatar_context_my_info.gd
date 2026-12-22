@@ -98,16 +98,28 @@ func rebuild_from_inventory(inv_man: UserInventoryMan, player_idx: int = 0, base
 			var g_av: GOAvatar = av as GOAvatar
 			g_av.avatar_char_id = eff_char
 			g_av.clear_avatar_deco_slots()
-			for it: UserItem in inv_man.get_table(UserInventoryMan.TABLE_AVATAR):
-				if it != null and it.equipped and not it.is_expired():
-					g_av.equip_from_tuple(it.item_char_id, it.equip_slot, it.item_num)
+			for raw_it in inv_man.get_table(UserInventoryMan.TABLE_AVATAR):
+				if raw_it is ItemInfo:
+					var ii: ItemInfo = raw_it as ItemInfo
+					if ii.slot_index != UserInventoryMan.SLOT_UNEQUIPPED and ii.is_usable():
+						g_av.equip_from_tuple(ii.item_char_id, ii.item_slot_or_cat, ii.item_num)
+				elif raw_it is UserItem:
+					var it: UserItem = raw_it as UserItem
+					if it.equipped and not it.is_expired():
+						g_av.equip_from_tuple(it.item_char_id, it.equip_slot, it.item_num)
 			g_av.resolve_composite_layers()
 	if dset != null:
 		for s in range(GOCharDecoratorSet.MAX_SLOTS):
 			dset.clear_slot(s)
-		for it2: UserItem in inv_man.get_table(UserInventoryMan.TABLE_CHAR_DECO):
-			if it2 != null and it2.equipped and not it2.is_expired():
-				dset.equip_slot_tuple(it2.equip_slot, eff_char, it2.equip_slot, it2.item_num)
+		for raw_it2 in inv_man.get_table(UserInventoryMan.TABLE_CHAR_DECO):
+			if raw_it2 is ItemInfo:
+				var ii2: ItemInfo = raw_it2 as ItemInfo
+				if ii2.slot_index != UserInventoryMan.SLOT_UNEQUIPPED and ii2.is_usable():
+					dset.equip_slot_tuple(ii2.item_slot_or_cat, eff_char, ii2.item_slot_or_cat, ii2.item_num)
+			elif raw_it2 is UserItem:
+				var it2: UserItem = raw_it2 as UserItem
+				if it2.equipped and not it2.is_expired():
+					dset.equip_slot_tuple(it2.equip_slot, eff_char, it2.equip_slot, it2.item_num)
 	dirty = false
 
 

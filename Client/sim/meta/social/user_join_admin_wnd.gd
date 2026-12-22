@@ -15,6 +15,11 @@ const POS_BTN_APPROVAL: Vector2i = Vector2i(476, 415)
 const POS_BTN_REJECT: Vector2i = Vector2i(518, 415)
 const SPRITE_BTN_APPROVAL: String = "MyInfo/MP_BtGuildControl-approval" # 0x00C70468
 const SPRITE_BTN_REJECT: String = "MyInfo/MP_BtGuildControl-reject"     # 0x00C70434
+const SPRITE_BACK: String = "MyInfo/MP_Back_GuildControl-entry"
+const SPRITE_BT_SCR_LEFT: String = "MyInfo/MP_BtScrLeft"
+const SPRITE_BT_SCR_RIGHT: String = "MyInfo/MP_BtScrRight"
+const SPRITE_BT_SCR_NUM_BACK: String = "MyInfo/MP_BtguildMBListScrNumBack"
+const SPRITE_SCR_NUM: String = "MyInfo/MP_GuildScrNum"
 
 var pending_applicants: Array[Dictionary] = []
 

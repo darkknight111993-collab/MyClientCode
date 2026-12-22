@@ -3,6 +3,9 @@
 class_name GuildNameChange
 extends UIDialog
 
+const BTN_ID_DOUBLE_CONFIRM: int = 8002
+const SPRITE_BT_DOUBLE_CONFIRM: String = "MyInfo/MP_Btdoubleconfirm"
+
 var old_name: String = ""
 var new_name: String = ""
 var applied: bool = false

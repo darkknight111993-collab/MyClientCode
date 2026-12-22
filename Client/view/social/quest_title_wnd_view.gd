@@ -88,7 +88,38 @@ func close_dialog() -> void:
 	dialog_closed.emit()
 
 
+func _sync_quests_from_ctx() -> void:
+	if ctx == null or ctx.quest_log == null or ctx.quest_log.quests.is_empty():
+		return
+	var synced: Array[Dictionary] = []
+	var qids: Array = ctx.quest_log.quests.keys()
+	qids.sort()
+	for qid in qids:
+		var qv: Variant = ctx.quest_log.quests[qid]
+		if not (qv is Dictionary):
+			continue
+		var qd: Dictionary = qv as Dictionary
+		var st: int = int(qd.get("state", UserQuestLog.STATE_ACTIVE))
+		var prog: int = int(qd.get("progress", 0))
+		var goal_v: int = maxi(int(qd.get("goal", 1)), 1)
+		var tag_prefix: String = "[Hàng ngày] " if bool(qd.get("is_daily", true)) else "[Nhiệm vụ] "
+		var raw_title: String = str(qd.get("title", "Nhiệm vụ #%s" % str(qid)))
+		var disp_title: String = raw_title if raw_title.begins_with("[") else (tag_prefix + raw_title)
+		synced.append({
+			"id": str(qid),
+			"quest_id": int(qd.get("id", qid)),
+			"title": disp_title,
+			"progress": "%d/%d" % [prog, goal_v],
+			"lucci": int(qd.get("reward_lucci", 0)),
+			"done": st >= UserQuestLog.STATE_COMPLETED,
+			"claimed": st == UserQuestLog.STATE_CLAIMED,
+		})
+	if not synced.is_empty():
+		quests = synced
+
+
 func _refresh_lists() -> void:
+	_sync_quests_from_ctx()
 	if _quest_list != null:
 		_quest_list.clear_items()
 		for q: Dictionary in quests:
@@ -99,8 +130,14 @@ func _refresh_lists() -> void:
 		_quest_list.select_entry(clampi(selected_quest_idx, 0, maxi(0, quests.size() - 1)))
 	if _title_list != null:
 		_title_list.clear_items()
-		for t: Dictionary in titles:
-			var eq: String = " ★ Đang đeo" if bool(t.get("equipped", false)) else ""
+		for ti: int in range(titles.size()):
+			var t: Dictionary = titles[ti]
+			var is_eq: bool = bool(t.get("equipped", false))
+			if ctx != null and ctx.user_dynamic_info != null and ctx.user_dynamic_info.equipped_title_id > 0:
+				var eq_id: int = ctx.user_dynamic_info.equipped_title_id
+				is_eq = (eq_id == ti + 1) or (eq_id == 100 + ti + 1)
+				t["equipped"] = is_eq
+			var eq: String = " ★ Đang đeo" if is_eq else ""
 			_title_list.add_entry("%s (%s)%s" % [str(t.get("name", "")), str(t.get("bonus", "")), eq])
 		_title_list.select_entry(clampi(selected_title_idx, 0, maxi(0, titles.size() - 1)))
 
@@ -194,10 +231,21 @@ func _on_command(cid: int) -> void:
 		if not bool(q.get("done", false)):
 			_set_status("Nhiệm vụ chưa hoàn thành điều kiện.")
 			return
+		var lucci: int = 0
+		var qid_num: int = int(q.get("quest_id", 0))
+		if ctx != null and ctx.quest_log != null and qid_num > 0 and ctx.quest_log.quests.has(qid_num):
+			lucci = ctx.quest_log.claim_reward(qid_num, ctx.item_inventory)
+			if ctx.user_quest_man != null:
+				ctx.user_quest_man.sync_from_quest_log(ctx.quest_log)
+		else:
+			lucci = int(q.get("lucci", 0))
+			if ctx != null and ctx.item_inventory != null:
+				ctx.item_inventory.lucci_balance += lucci
 		q["claimed"] = true
-		var lucci: int = int(q.get("lucci", 0))
-		if ctx != null and ctx.item_inventory != null:
-			ctx.item_inventory.lucci_balance += lucci
+		if ctx != null:
+			if ctx.lucci_display != null and ctx.item_inventory != null:
+				ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
+			ctx.sync_active_account_snapshot()
 		_refresh_lists()
 		_set_status("Nhận thưởng thành công: +%d Lucci!" % lucci)
 		quest_reward_claimed.emit(str(q.get("id", "")), lucci)
@@ -207,8 +255,10 @@ func _on_command(cid: int) -> void:
 		var tidx: int = clampi(selected_title_idx, 0, titles.size() - 1)
 		var sel: Dictionary = titles[tidx]
 		sel["equipped"] = true
-		if ctx != null and ctx.profile_mgr != null:
-			ctx.profile_mgr.equipped_title_id = tidx + 1
+		if ctx != null:
+			if ctx.user_dynamic_info != null:
+				ctx.user_dynamic_info.equipped_title_id = tidx + 1
+			ctx.sync_active_account_snapshot()
 		_refresh_lists()
 		_set_status("Đã đeo danh hiệu: %s" % str(sel.get("name", "")))
 		title_equipped.emit(str(sel.get("id", "")), str(sel.get("name", "")))

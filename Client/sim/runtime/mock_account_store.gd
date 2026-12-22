@@ -1,6 +1,8 @@
 class_name MockAccountStore
 extends RefCounted
 
+const DEFAULT_SAVE_PATH: String = "user://accounts_save.json"
+
 var schema_version: int = 2
 var session: Dictionary = {}
 var accounts: Array[Dictionary] = []
@@ -8,6 +10,8 @@ var guilds: Dictionary = {}
 var channels: Array[Dictionary] = []
 var _accounts_by_id: Dictionary = {} # lower(account_id/user_id) -> index
 var _accounts_by_nick: Dictionary = {} # lower(nickname) -> index
+var auto_save_enabled: bool = false
+var save_file_path: String = DEFAULT_SAVE_PATH
 
 
 func load_from_dict(raw: Dictionary) -> int:
@@ -33,23 +37,115 @@ func load_from_dict(raw: Dictionary) -> int:
 			if ch is Dictionary:
 				channels.append((ch as Dictionary).duplicate(true))
 
-	var raw_accounts: Variant = raw.get("accounts", raw.get("users", []))
+	var raw_accounts: Variant = raw.get("users", raw.get("accounts", []))
 	if raw_accounts is Array:
 		for raw_acc in (raw_accounts as Array):
 			if not (raw_acc is Dictionary):
 				continue
 			var acc: Dictionary = (raw_acc as Dictionary).duplicate(true)
-			var aid: String = str(acc.get("account_id", acc.get("user_id", ""))).strip_edges()
+			var aid: String = str(acc.get("user_id", acc.get("account_id", ""))).strip_edges()
 			var nick: String = str(acc.get("nickname", aid)).strip_edges()
 			if aid.is_empty():
 				continue
-			acc["account_id"] = aid
 			acc["user_id"] = aid
+			acc.erase("account_id")
 			acc["nickname"] = nick if not nick.is_empty() else aid
 			var idx: int = accounts.size()
 			accounts.append(acc)
 			_accounts_by_id[aid.to_lower()] = idx
 			_accounts_by_nick[str(acc["nickname"]).to_lower()] = idx
+	return accounts.size()
+
+
+func _rebuild_account_indices() -> void:
+	_accounts_by_id.clear()
+	_accounts_by_nick.clear()
+	for i: int in range(accounts.size()):
+		var acc: Dictionary = accounts[i]
+		var aid: String = str(acc.get("user_id", "")).strip_edges()
+		var nick: String = str(acc.get("nickname", aid)).strip_edges()
+		if not aid.is_empty():
+			_accounts_by_id[aid.to_lower()] = i
+		if not nick.is_empty():
+			_accounts_by_nick[nick.to_lower()] = i
+
+
+func register_account(raw_acc: Dictionary) -> bool:
+	if raw_acc.is_empty():
+		return false
+	var acc: Dictionary = raw_acc.duplicate(true)
+	var aid: String = str(acc.get("user_id", acc.get("account_id", ""))).strip_edges()
+	var nick: String = str(acc.get("nickname", aid)).strip_edges()
+	if aid.is_empty() or _accounts_by_id.has(aid.to_lower()):
+		return false
+	acc["user_id"] = aid
+	acc.erase("account_id")
+	acc["nickname"] = nick if not nick.is_empty() else aid
+	var idx: int = accounts.size()
+	accounts.append(acc)
+	_accounts_by_id[aid.to_lower()] = idx
+	_accounts_by_nick[str(acc["nickname"]).to_lower()] = idx
+	if auto_save_enabled and not save_file_path.is_empty():
+		save_to_disk(save_file_path)
+	return true
+
+
+func save_to_disk(target_path: String = "") -> bool:
+	var path: String = target_path if not target_path.is_empty() else save_file_path
+	if path.is_empty():
+		return false
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(export_all_dict(), "\t"))
+	f.close()
+	return true
+
+
+func load_from_disk(source_path: String = "") -> int:
+	var path: String = source_path if not source_path.is_empty() else save_file_path
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return 0
+	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return 0
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not (parsed is Dictionary):
+		return 0
+	return load_from_dict(parsed as Dictionary)
+
+
+func load_with_persistence(base_raw: Dictionary, p_save_path: String = DEFAULT_SAVE_PATH, p_auto_save: bool = true) -> int:
+	load_from_dict(base_raw)
+	save_file_path = p_save_path if not p_save_path.is_empty() else DEFAULT_SAVE_PATH
+	auto_save_enabled = p_auto_save
+	if FileAccess.file_exists(save_file_path):
+		var f: FileAccess = FileAccess.open(save_file_path, FileAccess.READ)
+		if f != null:
+			var parsed: Variant = JSON.parse_string(f.get_as_text())
+			f.close()
+			if parsed is Dictionary:
+				var saved: Dictionary = parsed as Dictionary
+				var saved_users: Variant = saved.get("users", saved.get("accounts", []))
+				if saved_users is Array:
+					for su_v in (saved_users as Array):
+						if not (su_v is Dictionary):
+							continue
+						var su: Dictionary = (su_v as Dictionary).duplicate(true)
+						var aid: String = str(su.get("user_id", su.get("account_id", ""))).strip_edges()
+						if aid.is_empty():
+							continue
+						su["user_id"] = aid
+						su.erase("account_id")
+						if str(su.get("nickname", "")).strip_edges().is_empty():
+							su["nickname"] = aid
+						var existing_idx: int = find_account_index(aid)
+						if existing_idx >= 0:
+							accounts[existing_idx] = su
+						else:
+							accounts.append(su)
+					_rebuild_account_indices()
 	return accounts.size()
 
 
@@ -90,7 +186,7 @@ func authenticate(id_or_nick: String, password: String, allow_empty_password: bo
 	var expected_pw: String = str(acc.get("password", ""))
 	if not expected_pw.is_empty() and not (allow_empty_password and password.is_empty()):
 		if password != expected_pw:
-			var aid_str: String = str(acc.get("account_id", acc.get("user_id", "")))
+			var aid_str: String = str(acc.get("user_id", acc.get("account_id", "")))
 			return {"ok": false, "code": "wrong_password", "error": "Sai mật khẩu cho tài khoản '%s' (mật khẩu test: %s)." % [aid_str, expected_pw], "account": {}}
 	return {"ok": true, "code": "ok", "error": "", "account": acc}
 
@@ -112,7 +208,7 @@ func seed_world_to_context(ctx: AppContext) -> void:
 	if ctx.ladder_man != null and not accounts.is_empty():
 		ctx.ladder_man.entries_by_name.clear()
 		for acc: Dictionary in accounts:
-			var nick: String = str(acc.get("nickname", acc.get("account_id", acc.get("user_id", "Player"))))
+			var nick: String = str(acc.get("nickname", acc.get("user_id", acc.get("account_id", "Player"))))
 			var lad: Dictionary = acc.get("ladder", {}) as Dictionary
 			var li := LadderInfo.new(nick, int(lad.get("rating", 1000)))
 			li.wins = int(lad.get("wins", 0))
@@ -141,8 +237,40 @@ func _resolve_guild_name_from_account(acc: Dictionary) -> String:
 	return ""
 
 
+func _resolve_item_cat_and_slot(ctx: AppContext, item_id: int, slot_wire: int, it_d: Dictionary) -> Array[int]:
+	var eq_slot: int = UserItem.SLOT_NONE
+	var has_explicit_slot: bool = it_d.has("equip_slot")
+	if has_explicit_slot:
+		eq_slot = int(it_d.get("equip_slot", UserItem.SLOT_NONE))
+	elif slot_wire >= 0 and slot_wire != 255:
+		eq_slot = slot_wire
+
+	var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+	var cat: int = int(it_d.get("category", -1))
+
+	if eq_slot < 0 and not has_explicit_slot:
+		if not spec.is_empty():
+			eq_slot = int(spec.get("equip_slot", UserItem.SLOT_NONE))
+			if cat < 0:
+				cat = int(spec.get("category", UserItem.CATEGORY_DECO))
+		elif ctx != null:
+			var master: Dictionary = ctx.get_master_item_entry(item_id, cat, UserItem.SLOT_NONE)
+			if not master.is_empty():
+				var mapped: Array[int] = AppContext._map_master_slot_type(
+					str(master.get("slot_type", "")),
+					str(master.get("item_code", ""))
+				)
+				if cat < 0:
+					cat = mapped[0]
+				eq_slot = mapped[1]
+
+	if cat < 0:
+		cat = _infer_category_from_slot(ctx, item_id, eq_slot)
+	return [cat, eq_slot]
+
+
 func _infer_category_from_slot(ctx: AppContext, item_id: int, eq_slot: int) -> int:
-	if eq_slot == CosmeticRegistry.SLOT_PET or item_id == 4001 or item_id == 4002:
+	if eq_slot == CosmeticRegistry.SLOT_PET or (item_id >= 4001 and item_id <= 4027):
 		return UserItem.CATEGORY_PET
 	if eq_slot in [CosmeticRegistry.SLOT_HEAD, CosmeticRegistry.SLOT_CLOTH, CosmeticRegistry.SLOT_FACE]:
 		return UserItem.CATEGORY_AVATAR
@@ -160,19 +288,19 @@ func _resolve_remaining_days_from_dict(it_d: Dictionary) -> int:
 		return int(it_d.get("remaining_days", -1))
 	var ole_date: float = float(it_d.get("expire_ole_date", 73050.0))
 	var rem_dur: int = int(it_d.get("remain_duration", -1))
-	if ole_date >= 73050.0 or rem_dur < 0:
-		return -1
 	if ole_date <= 0.0 or rem_dur == 0:
 		return 0
+	if ole_date >= 73050.0 or rem_dur < 0:
+		return -1
 	return maxi(1, int(ceil(float(rem_dur) / 24.0)))
 
 
 func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = false) -> bool:
 	if ctx == null or acc.is_empty():
 		return false
-	var aid: String = str(acc.get("account_id", acc.get("user_id", "")))
+	var aid: String = str(acc.get("user_id", acc.get("account_id", "")))
 	var nick: String = str(acc.get("nickname", aid))
-	var char_id: int = clampi(int(acc.get("selected_character_id", acc.get("preferred_character_id", 0))), 0, 7)
+	var char_id: int = clampi(int(acc.get("selected_character_id", acc.get("preferred_character_id", 0))), 0, 18)
 
 	if is_p2:
 		ctx.active_account_p2_id = aid
@@ -206,20 +334,11 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 		ctx.ai_slot_levels[i_lv] = ctx.ai_battle_tier
 	ctx.pve_difficulty = clampi(int(acc.get("pve_difficulty", 1)), 1, 3)
 
-	# Profile stats (supports account_schema.json top-level level + stats.* and legacy profile.*)
-	var prof: Dictionary = acc.get("profile", {}) as Dictionary
-	var stats_d: Dictionary = acc.get("stats", {}) as Dictionary
-	if ctx.profile_mgr != null:
-		ctx.profile_mgr.player_nickname = nick
-		ctx.profile_mgr.level = maxi(int(prof.get("level", acc.get("level", 1))), 1)
-		ctx.profile_mgr.exp = maxi(int(prof.get("exp", 0)), 0)
-		var ch_wins: int = int(stats_d.get("channel72_73_win_count", 0)) + int(stats_d.get("channel74_win_count", 0))
-		ctx.profile_mgr.wins = maxi(int(prof.get("wins", stats_d.get("wins", ch_wins))), 0)
-		ctx.profile_mgr.losses = maxi(int(prof.get("losses", stats_d.get("losses", 0))), 0)
-		ctx.profile_mgr.draws = maxi(int(prof.get("draws", stats_d.get("draws", 0))), 0)
-		ctx.profile_mgr.equipped_title_id = int(prof.get("equipped_title_id", -1))
-		ctx.profile_mgr.status_message = str(prof.get("status_message", ""))
-		ctx.profile_mgr.preferred_character_id = char_id
+	# Profile & dynamic account info (canonical UserDynamicInfo)
+	if ctx.user_dynamic_info != null:
+		ctx.user_dynamic_info.apply_from_account_dict(acc, session)
+		ctx.user_dynamic_info.player_nickname = nick
+		ctx.user_dynamic_info.selected_character_id = char_id
 
 	# Currency & Inventory (supports account_schema.json slots + item_count/slot_index/item_state/expire_ole_date)
 	ctx.ensure_item_master_loaded()
@@ -233,11 +352,12 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 		var extra_rows: int = int(slots_d.get("extra_slot_rows", 0))
 		var computed_slots: int = 8 * pages_cfg + 4 * extra_rows if pages_cfg > 0 else int(acc.get("max_bag_slots", 40))
 		ctx.item_inventory.max_bag_slots = clampi(computed_slots, 40, 120)
-		var raw_lucci: int = maxi(int(cur.get("lucci", acc.get("lucci", 5000))), 0)
+		var raw_lucci: int = maxi(int(acc.get("lucci", cur.get("lucci", 5000))), 0)
 		var lucci_mult: int = maxi(int(acc.get("lucci_limit_multiplier", 1)), 1)
 		ctx.item_inventory.lucci_balance = mini(raw_lucci, 3000000 * lucci_mult)
-		ctx.item_inventory.cash_balance = maxi(int(cur.get("cash", acc.get("cash", 0))), 0)
+		ctx.item_inventory.cash_balance = maxi(int(acc.get("cash", cur.get("cash", 0))), 0)
 
+		var equipped_pet_item_id: int = -1
 		var raw_inv: Variant = acc.get("inventory", [])
 		if raw_inv is Array:
 			for raw_it in (raw_inv as Array):
@@ -246,10 +366,11 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 				var it_d: Dictionary = raw_it as Dictionary
 				var raw_id: int = int(it_d.get("item_id", 0))
 				var slot_wire: int = int(it_d.get("slot_index", 255))
-				var eq_slot: int = int(it_d.get("equip_slot", slot_wire if (slot_wire >= 0 and slot_wire != 255) else UserItem.SLOT_NONE))
-				var cat: int = int(it_d.get("category", _infer_category_from_slot(ctx, raw_id, eq_slot)))
+				var resolved_meta: Array[int] = _resolve_item_cat_and_slot(ctx, raw_id, slot_wire, it_d)
+				var cat: int = resolved_meta[0]
+				var eq_slot: int = resolved_meta[1]
 				var raw_name: String = str(it_d.get("item_name", "Item"))
-				var qty: int = maxi(int(it_d.get("quantity", it_d.get("item_count", 1))), 1)
+				var qty: int = maxi(int(it_d.get("item_count", it_d.get("quantity", 1))), 1)
 				var rem_days: int = _resolve_remaining_days_from_dict(it_d)
 				var is_locked: bool = bool(it_d.get("locked", int(it_d.get("item_state", 0)) == 2))
 				var is_equipped: bool = bool(it_d.get("equipped", slot_wire != 255 and eq_slot >= 0))
@@ -265,8 +386,12 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 				)
 				if created != null:
 					created.locked = is_locked
+					if is_locked:
+						created.item_state = ItemInfo.STATE_LOCKED_MARKET
 					if is_equipped:
 						ctx.item_inventory.equip_by_sn(created.item_sn)
+						if cat == UserItem.CATEGORY_PET or eq_slot == CosmeticRegistry.SLOT_PET:
+							equipped_pet_item_id = raw_id
 
 		# Hydrate pet bag from account_schema.json pets[] when pure C-schema input omits pet items in inventory[]
 		if ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_PET).is_empty():
@@ -290,15 +415,17 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 					)
 					if p_created != null and p_idx == 0:
 						ctx.item_inventory.equip_by_sn(p_created.item_sn)
+						equipped_pet_item_id = pet_item_id
 
+		if ctx.user_pet_man != null:
+			ctx.user_pet_man.load_from_account_pets(acc.get("pets", []), equipped_pet_item_id)
 		if ctx.lucci_display != null:
 			ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, true)
 		if ctx.avatar_context != null:
 			if ctx.avatar_context.avatar_data != null:
 				ctx.avatar_context.avatar_data.char_id = char_id
 			ctx.avatar_context.apply_from_inventory(ctx.item_inventory)
-		if ctx.user_inventory_man != null:
-			ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		ctx.sync_inventory_managers()
 
 	# Starter active item belt for offline testing
 	ctx.active_starter_belt.clear()
@@ -313,44 +440,8 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 
 	# Quests (supports BOTH account_schema.json {records:[...]} and legacy Array)
 	if ctx.quest_log != null:
-		ctx.quest_log.quests.clear()
-		var raw_q_container: Variant = acc.get("quests", [])
-		var raw_q_list: Array = []
-		var is_schema_q: bool = false
-		if raw_q_container is Dictionary:
-			is_schema_q = true
-			var recs: Variant = (raw_q_container as Dictionary).get("records", [])
-			if recs is Array:
-				raw_q_list = recs as Array
-		elif raw_q_container is Array:
-			raw_q_list = raw_q_container as Array
-
-		for rq in raw_q_list:
-			if not (rq is Dictionary):
-				continue
-			var qd: Dictionary = rq as Dictionary
-			var qid: int = int(qd.get("quest_id", qd.get("id", 0)))
-			var qtype: int = int(qd.get("quest_type", 0))
-			var is_daily: bool = bool(qd.get("is_daily", qtype == 0))
-			var logs_arr: Variant = qd.get("log_1_to_6", [])
-			var prog: int = int((logs_arr as Array)[0]) if (logs_arr is Array and not (logs_arr as Array).is_empty()) else int(qd.get("progress", 0))
-			var goal_v: int = maxi(int(qd.get("goal", 1)), 1)
-			var reward_v: int = maxi(int(qd.get("reward_lucci", 200)), 0)
-			var title_v: String = str(qd.get("title", "Nhiệm vụ #%d" % qid))
-			ctx.quest_log.accept_quest(qid, title_v, goal_v, reward_v, is_daily)
-			if ctx.quest_log.quests.has(qid):
-				var qref: Dictionary = ctx.quest_log.quests[qid]
-				qref["progress"] = clampi(prog, 0, int(qref["goal"]))
-				if is_schema_q or qd.has("quest_state"):
-					var wire_state: int = int(qd.get("quest_state", 1))
-					if bool(qd.get("claimed", false)) or wire_state >= 3:
-						qref["state"] = UserQuestLog.STATE_CLAIMED
-					elif wire_state == 2:
-						qref["state"] = UserQuestLog.STATE_COMPLETED
-					else:
-						qref["state"] = UserQuestLog.STATE_ACTIVE
-				else:
-					qref["state"] = clampi(int(qd.get("state", UserQuestLog.STATE_ACTIVE)), UserQuestLog.STATE_ACTIVE, UserQuestLog.STATE_CLAIMED)
+		ctx.quest_log.load_from_account_quests(acc.get("quests", []))
+		ctx.quest_log.sync_to_quest_man(ctx.user_quest_man)
 
 	# Couple
 	if ctx.couple_mgr != null:
@@ -432,34 +523,33 @@ func sync_context_back_to_account(ctx: AppContext) -> bool:
 		return false
 	var acc: Dictionary = accounts[idx]
 	acc["selected_character_id"] = ctx.selected_character_id
-	acc["preferred_character_id"] = ctx.selected_character_id
+	acc.erase("preferred_character_id")
+	acc.erase("account_id")
+	acc.erase("profile")
+	acc.erase("currency")
+	acc.erase("max_bag_slots")
 	acc["preferred_map"] = ctx.selected_map_name
 	acc["preferred_mode"] = ctx.selected_game_mode
 	acc["ai_battle_tier"] = ctx.ai_battle_tier
 	acc["pve_difficulty"] = ctx.pve_difficulty
-	if ctx.profile_mgr != null:
-		acc["level"] = ctx.profile_mgr.level
-		acc["medal_tier"] = int(ctx.profile_mgr.level / 24)
-		acc["profile"] = {
-			"level": ctx.profile_mgr.level,
-			"exp": ctx.profile_mgr.exp,
-			"wins": ctx.profile_mgr.wins,
-			"losses": ctx.profile_mgr.losses,
-			"draws": ctx.profile_mgr.draws,
-			"equipped_title_id": ctx.profile_mgr.equipped_title_id,
-			"status_message": ctx.profile_mgr.status_message,
-		}
+	if ctx.user_dynamic_info != null:
+		ctx.user_dynamic_info.selected_character_id = ctx.selected_character_id
+		acc["level"] = ctx.user_dynamic_info.level
+		acc["medal_tier"] = ctx.user_dynamic_info.get_medal_tier()
 		var stats_d: Dictionary = (acc.get("stats", {}) as Dictionary).duplicate(true)
-		stats_d["wins"] = ctx.profile_mgr.wins
-		stats_d["losses"] = ctx.profile_mgr.losses
-		stats_d["draws"] = ctx.profile_mgr.draws
+		var prev_total_wins: int = int(stats_d.get("channel72_73_win_count", 0)) + int(stats_d.get("channel74_win_count", 0))
+		if ctx.user_dynamic_info.wins > prev_total_wins:
+			stats_d["channel72_73_win_count"] = int(stats_d.get("channel72_73_win_count", 0)) + (ctx.user_dynamic_info.wins - prev_total_wins)
+		stats_d.erase("wins")
+		stats_d["exp"] = ctx.user_dynamic_info.exp
+		stats_d["losses"] = ctx.user_dynamic_info.losses
+		stats_d["draws"] = ctx.user_dynamic_info.draws
+		stats_d["equipped_title_id"] = ctx.user_dynamic_info.equipped_title_id
+		stats_d["status_message"] = ctx.user_dynamic_info.status_message
 		acc["stats"] = stats_d
 	if ctx.item_inventory != null:
 		acc["lucci"] = ctx.item_inventory.lucci_balance
-		acc["currency"] = {
-			"lucci": ctx.item_inventory.lucci_balance,
-			"cash": ctx.item_inventory.cash_balance,
-		}
+		acc["cash"] = ctx.item_inventory.cash_balance
 		var inv_out: Array = []
 		for ui: UserItem in ctx.item_inventory.items:
 			var slot_idx_wire: int = ui.equip_slot if (ui.equipped and ui.equip_slot >= 0) else 255
@@ -473,13 +563,6 @@ func sync_context_back_to_account(ctx: AppContext) -> bool:
 				"expire_ole_date": expire_ole,
 				"remain_duration": rem_dur,
 				"item_state": 2 if ui.locked else 0,
-				"item_name": ui.item_name,
-				"category": ui.category,
-				"quantity": ui.quantity,
-				"equip_slot": ui.equip_slot,
-				"remaining_days": ui.remaining_days,
-				"equipped": ui.equipped,
-				"locked": ui.locked,
 			})
 		acc["inventory"] = inv_out
 		var prev_slots: Dictionary = acc.get("slots", {}) as Dictionary
@@ -488,32 +571,10 @@ func sync_context_back_to_account(ctx: AppContext) -> bool:
 			"inventory_slot_pages": maxi(1, int((ctx.item_inventory.max_bag_slots - 4 * extra_rows) / 8)),
 			"extra_slot_rows": extra_rows,
 		}
-		acc["max_bag_slots"] = ctx.item_inventory.max_bag_slots
+	if ctx.user_pet_man != null and not ctx.user_pet_man.owned_pets.is_empty():
+		acc["pets"] = ctx.user_pet_man.export_account_pets()
 	if ctx.quest_log != null:
-		var q_records: Array = []
-		for qv in ctx.quest_log.quests.values():
-			if qv is Dictionary:
-				var qd: Dictionary = qv as Dictionary
-				var st_log: int = int(qd.get("state", UserQuestLog.STATE_ACTIVE))
-				var is_daily_q: bool = bool(qd.get("is_daily", true))
-				q_records.append({
-					"quest_id": int(qd.get("id", 0)),
-					"log_1_to_6": [int(qd.get("progress", 0)), 0, 0, 0, 0, 0],
-					"quest_type": 0 if is_daily_q else 1,
-					"quest_state": 2 if st_log >= UserQuestLog.STATE_COMPLETED else 1,
-					"claimed": st_log == UserQuestLog.STATE_CLAIMED,
-					"title": str(qd.get("title", "Nhiệm vụ")),
-					"goal": int(qd.get("goal", 1)),
-					"reward_lucci": int(qd.get("reward_lucci", 200)),
-					"is_daily": is_daily_q,
-				})
-		var prev_q: Variant = acc.get("quests", {})
-		var prev_qd: Dictionary = prev_q as Dictionary if prev_q is Dictionary else {}
-		acc["quests"] = {
-			"records": q_records,
-			"hud_quest_tracker_map_1": (prev_qd.get("hud_quest_tracker_map_1", []) as Array).duplicate(true),
-			"hud_quest_tracker_map_2": (prev_qd.get("hud_quest_tracker_map_2", []) as Array).duplicate(true),
-		}
+		acc["quests"] = ctx.quest_log.export_account_quests()
 	if ctx.ladder_man != null and ctx.ladder_man.my_ladder_info != null:
 		var li: LadderInfo = ctx.ladder_man.my_ladder_info
 		acc["ladder"] = {
@@ -526,6 +587,8 @@ func sync_context_back_to_account(ctx: AppContext) -> bool:
 	ctx.ensure_emote_slots_size()
 	acc["emote_slots"] = ctx.emote_slots.duplicate(true)
 	accounts[idx] = acc
+	if auto_save_enabled and not save_file_path.is_empty():
+		save_to_disk(save_file_path)
 	return true
 
 
@@ -536,5 +599,5 @@ func export_all_dict() -> Dictionary:
 		"session": session.duplicate(true),
 		"channels": channels.duplicate(true),
 		"guilds": guilds.duplicate(true),
-		"accounts": accounts.duplicate(true),
+		"users": accounts.duplicate(true),
 	}

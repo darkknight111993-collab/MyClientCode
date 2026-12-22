@@ -3,6 +3,16 @@
 class_name ItemWnd
 extends UIDialog
 
+const BTN_ID_CAT_BASE: int = 5100
+const SPRITE_BACK_ITEM_DECO: String = "MyInfo/MP_Back_ItemDeco"
+const SPRITE_ITEM_BAG: String = "MyInfo/MP_ItemBag"
+const SPRITE_BT_ITEM_BACK_LIST: Array[String] = [
+	"MyInfo/MP_BtItemBack00",
+	"MyInfo/MP_BtItemBack01",
+	"MyInfo/MP_BtItemBack02",
+	"MyInfo/MP_BtItemBack03",
+]
+
 var equipped_preview_ids: Array[int] = []
 var active_tab: int = 0
 

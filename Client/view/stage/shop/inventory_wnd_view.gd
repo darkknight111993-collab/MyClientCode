@@ -86,7 +86,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		if _scroll_bar != null:
 			_scroll_bar.bind_sprites(img_lib)
 	if _avatar_view != null and ctx != null:
-		var p_lv: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
+		var p_lv: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
 		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory", -1, p_lv)
 	refresh_inventory()
 
@@ -129,7 +129,7 @@ func refresh_inventory() -> void:
 				continue
 			visible_items.append(ui)
 	if _avatar_view != null and ctx != null:
-		var p_lv2: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
+		var p_lv2: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
 		_avatar_view.bind_slot(img_lib, null, ctx.selected_character_id, ctx.get_active_cosmetic_loadout(), ctx.player_name, "inventory", -1, p_lv2)
 	_render_grid()
 	_refresh_detail()
@@ -238,6 +238,7 @@ func _toggle_equip_selected() -> void:
 		else:
 			ctx.emit_ui_sound("Bt_c_Cancle")
 			_set_status(str(res.get("error", res.get("reason", "Vật phẩm này không thể trang bị trực tiếp."))))
+	ctx.sync_active_account_snapshot()
 	refresh_inventory()
 
 
@@ -437,6 +438,7 @@ func _on_command(cid: int) -> void:
 				if bool(lock_res.get("ok", false)):
 					var lock_name: String = ctx.resolve_item_display_name(selected_item)
 					_set_status("Đã %s vật phẩm %s." % ["khóa bảo vệ" if selected_item.locked else "mở khóa", lock_name])
+					ctx.sync_active_account_snapshot()
 					refresh_inventory()
 		CMD_OPEN_MAGIC:
 			open_magic_box_requested.emit()

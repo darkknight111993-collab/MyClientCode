@@ -178,7 +178,7 @@ func _sync_time_limit_preview() -> void:
 	var cid: int = ctx.selected_character_id if ctx != null else 0
 	var loadout: Dictionary = ctx.get_active_cosmetic_loadout().duplicate(true) if ctx != null else {}
 	loadout = CosmeticRegistry.apply_preview_item_to_loadout(loadout, current_item.item_id, cid)
-	var lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	var lv: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 	_preview_slot_view.bind_slot(img_lib, null, cid, loadout, "", "shop", -1, lv)
 	if time_limit_sim != null:
 		var itype: int = 18 if current_item.equip_slot == CosmeticRegistry.SLOT_FLAG else (4 if current_item.item_code.begins_with("IDDeco") else 19)
@@ -327,6 +327,7 @@ func _execute_transaction() -> void:
 				_set_status("Không đủ Cash để tặng quà.", Color(0.82, 0.16, 0.14))
 				return
 			ctx.item_inventory.cash_balance -= cost
+		ctx.sync_active_account_snapshot()
 		close_dialog()
 		gift_sent.emit(current_item, recip, msg)
 		return
@@ -340,6 +341,7 @@ func _execute_transaction() -> void:
 	if ctx.lucci_display != null:
 		ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
 	ctx.sync_privileges_from_inventory()
+	ctx.sync_active_account_snapshot()
 	close_dialog()
 	purchase_completed.emit(current_item, ui)
 

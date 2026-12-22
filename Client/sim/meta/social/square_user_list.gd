@@ -4,6 +4,11 @@
 class_name SquareUserList
 extends UIDialog
 
+const BTN_ID_LEFT: int = 6007
+const BTN_ID_RIGHT: int = 6008
+const SPRITE_BT_EVENT_LEFT: String = "MyInfo/MP_BtEventLeft"
+const SPRITE_BT_EVENT_RIGHT: String = "MyInfo/MP_BtEventRight"
+
 var users: Array[User] = []
 
 

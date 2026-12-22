@@ -5,6 +5,13 @@ class_name GCouponShopDlg
 extends UIDialog
 
 const UNKNOWN_SERVER_COUPON_FLAGS: String = "UNKNOWN_SERVER_COUPON_FLAGS"
+const BTN_ID_EXIT: int = 2
+const SPRITE_BT_SEL_CHA_DOWN: String = "MyInfo/MP_BtSelChaDown"
+const SPRITE_BT_SEL_CHA_UP: String = "MyInfo/MP_BtSelChaUp"
+const SPRITE_BAR_SEL_CHA: String = "MyInfo/MP_BarSelCha"
+const SPRITE_CHA_MEMO: String = "MyInfo/Cha_memo"
+const SPRITE_SEL_ZERO: String = "MyInfo/Selzero"
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtExit"
 
 var id_slot: IDSlot = null
 var game_slot: GameSlot = null

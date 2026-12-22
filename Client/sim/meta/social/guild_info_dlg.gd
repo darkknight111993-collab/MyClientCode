@@ -1,7 +1,14 @@
 # @orig_class: CGuildInfoDlg
+# @c_ref: myinfo_dialog_matrix.md §2.7 (sub_8369F2, sub_837823)
 # @status: done
 class_name GuildInfoDlg
 extends UIDialog
+
+const BTN_ID_EXIT: int = 4000
+const BTN_ID_ENTRY: int = 4001
+const SPRITE_DIG: String = "MyInfo/MP_DigGuildinfo"
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtGuildEXIT"
+const SPRITE_BT_ENTRY: String = "MyInfo/MP_BtGuildentry"
 
 var guild_id: int = 0
 var guild_name: String = ""

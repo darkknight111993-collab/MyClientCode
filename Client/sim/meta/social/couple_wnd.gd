@@ -1,7 +1,10 @@
 # @orig_class: CCoupleWnd
+# @c_ref: myinfo_dialog_matrix.md §4 (sub_80EDE2, sub_80C983)
 # @status: done
 class_name CoupleWnd
 extends UIDialog
+
+const SPRITE_ITEM_EVENT_ICON: String = "Item/ItemEventIcon"
 
 var partner_display: String = ""
 var couple_level: int = 1

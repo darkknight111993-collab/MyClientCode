@@ -1,7 +1,22 @@
 # @orig_class: CFindGuildDlg
+# @c_ref: myinfo_dialog_matrix.md §2.7 (sub_82D30B, sub_82C50F)
 # @status: done
 class_name FindGuildDlg
 extends UIDialog
+
+const BTN_ID_SEARCH: int = 8000
+const BTN_ID_RELOAD: int = 8001
+const BTN_ID_EXIT: int = 8002
+const SPRITE_DLG: String = "MyInfo/MP_DlgGuildSearch"
+const SPRITE_BT_SCR_LEFT: String = "MyInfo/MP_BtScrLeft"
+const SPRITE_BT_SCR_RIGHT: String = "MyInfo/MP_BtScrRight"
+const SPRITE_BT_SEARCH: String = "MyInfo/MP_BtMemberSearch"
+const SPRITE_BT_RELOAD: String = "MyInfo/MP_BtMemberReload"
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtGuildEXIT"
+const SPRITE_BT_SCR_NUM_BACK: String = "MyInfo/MP_BtguildMBListScrNumBack"
+const SPRITE_SCR_NUM: String = "MyInfo/MP_GuildScrNum"
+const SPRITE_FRAME_LIST: String = "MyInfo/MP_MyguildF"
+const SPRITE_BAR_SEARCH: String = "MyInfo/MP_BarGuildSearch"
 
 var search_query: String = ""
 var search_results: Array[Dictionary] = []

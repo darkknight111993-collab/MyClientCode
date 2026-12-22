@@ -4,6 +4,11 @@
 class_name EmotionPopupDlg
 extends UIDialog
 
+const BTN_ID_NO_ENTER: int = 8002
+const SPRITE_DIG_EMOTION: String = "MyInfo/MP_DigEmotion"
+const SPRITE_BT_NO_ENTER: String = "MyInfo/MP_BtNoenter"
+const SPRITE_MP_IMG: String = "MyInfo/MP_Img"
+
 var preview_avatar: GOAvatar = null
 var emotion_actor: GOEmotionActor = null
 var char_id: int = 0

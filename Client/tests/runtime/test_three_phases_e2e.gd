@@ -965,18 +965,20 @@ func test_mock_accounts_json_offline_flows() -> void:
 	# 3. Full VIP login (test01 BazziPro)
 	var ok1: Dictionary = ctx.login_mock_account("test01", "123456")
 	_expect(bool(ok1.get("ok", false)), "test01 BazziPro login succeeds")
-	_expect(ctx.player_name == "BazziPro" and ctx.profile_mgr.level == 45, "test01 loads nickname BazziPro and Lv.45")
-	_expect(ctx.selected_character_id == GameplayEnums.ECharacterId.CHAR_C01, "test01 selects Bazzi (CHAR_C01)")
+	_expect(ctx.player_name == "BazziPro" and ctx.user_dynamic_info.level == 45, "test01 loads nickname BazziPro and Lv.45")
+	_expect(ctx.selected_character_id == GameplayEnums.ECharacterId.CHAR_C06, "test01 selects Bazzi (CHAR_C06)")
 	_expect(ctx.item_inventory.lucci_balance == 99999 and ctx.item_inventory.cash_balance == 5000, "test01 loads 99999 Lucci and 5000 Cash")
 	_expect(ctx.couple_mgr.is_coupled() and ctx.couple_mgr.partner_name == "DizniLove", "test01 loads Couple partner DizniLove")
 	_expect(ctx.active_guild_name == "BoomVN Legends" and ctx.active_friends.size() == 5, "test01 loads Guild & 5 friends")
 	_expect(not ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_PET).is_empty(), "test01 owns Rescue Puppy Pet in Pet bag")
+	_expect(ctx.user_pet_man.active_pet_id == 1 and int(ctx.user_pet_man.get_active_pet_record().get("is_limitless_unsealed", 0)) == 1, "test01 hydrates UserPetMan active pet #1")
+	_expect(not ctx.user_inventory_man.item_records.is_empty(), "test01 syncs UserInventoryMan item_records")
 
 	# Modify test01 Lucci, switch to test03 (NewbieDao), then switch back and verify snapshot persistence
 	ctx.item_inventory.lucci_balance -= 1000
 	var ok3: Dictionary = ctx.login_mock_account("test03", "123456")
 	_expect(bool(ok3.get("ok", false)) and ctx.player_name == "NewbieDao", "Switching to test03 NewbieDao succeeds")
-	_expect(ctx.profile_mgr.level == 1 and ctx.item_inventory.lucci_balance == 500 and ctx.item_inventory.items.is_empty(), "test03 starts at Lv.1, 500 Lucci, empty inventory")
+	_expect(ctx.user_dynamic_info.level == 1 and ctx.item_inventory.lucci_balance == 500 and ctx.item_inventory.items.is_empty(), "test03 starts at Lv.1, 500 Lucci, empty inventory")
 	_expect(not ctx.couple_mgr.is_coupled() and ctx.active_guild_name.is_empty(), "test03 has no couple and no guild")
 	ctx.login_mock_account("test01", "123456")
 	_expect(ctx.item_inventory.lucci_balance == 98999, "Switching back to test01 preserves modified Lucci balance (98999)")
@@ -1001,7 +1003,7 @@ func test_mock_accounts_json_offline_flows() -> void:
 	_expect(ctx.quest_log.quests.size() == 2, "test05 loads 2 quests from quests.records")
 	ctx.set_local_player_count(2)
 	_expect(ctx.select_mock_p2_account("test02"), "Selecting test02 DizniLove as P2 succeeds")
-	_expect(ctx.player2_name == "DizniLove" and ctx.selected_character_id_p2 == GameplayEnums.ECharacterId.CHAR_C02, "P2 uses DizniLove and CHAR_C02")
+	_expect(ctx.player2_name == "DizniLove" and ctx.selected_character_id_p2 == GameplayEnums.ECharacterId.CHAR_C01, "P2 uses DizniLove and CHAR_C01")
 	var mc: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 1, 6001)
 	_expect(mc.item_belts[0].count_charges_in_groups([ActiveItemMan.GRP_NEEDLE]) == 5, "Match grants test05 starter belt needles (5) to P1")
 	_expect(mc.item_belts[0].count_charges_in_groups([ActiveItemMan.GRP_RADIO_BOMB]) == 4, "Match grants test05 starter belt radio bombs (4) to P1")
@@ -1028,17 +1030,53 @@ func test_mock_accounts_json_offline_flows() -> void:
 	_expect(pure_loaded == 1 and pure_store.apply_account_to_context(pure_ctx, pure_store.find_account("schema_only"), false), "Pure account_schema.json users[] loads cleanly")
 	_expect(pure_ctx.item_inventory.lucci_balance == 150000 and pure_ctx.item_inventory.max_bag_slots == 52, "Pure schema_only applies lucci=150000 and slots=8*6+4*1=52")
 	_expect(not pure_ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_PET).is_empty() and pure_ctx.quest_log.quests.has(1001), "Pure schema_only hydrates pets[] and quests.records[]")
+	_expect(pure_ctx.user_pet_man.owned_pets.has(1) and pure_ctx.user_quest_man.completed_quest_ids.has(1001), "Pure schema_only syncs UserPetMan and UserQuestMan")
+
+	# 7. Verify offline disk persistence roundtrip via user:// temp file
+	var tmp_save_path: String = "user://_e2e_test_accounts_save.json"
+	if FileAccess.file_exists(tmp_save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_save_path))
+	var persist_base: Dictionary = {
+		"schema_version": 2,
+		"users": [{
+			"user_sn": 300001,
+			"user_id": "persist_u1",
+			"password": "pw",
+			"nickname": "PersistOne",
+			"level": 5,
+			"lucci": 2000,
+			"cash": 100,
+			"selected_character_id": GameplayEnums.ECharacterId.CHAR_C06,
+			"slots": {"inventory_slot_pages": 5, "extra_slot_rows": 0},
+			"inventory": [],
+			"pets": [{"pet_id": 1, "pet_name": "PersistPet", "pet_stage": 1, "is_limitless_unsealed": 0, "satiety_days": 5}],
+			"quests": {"records": [], "hud_quest_tracker_map_1": [], "hud_quest_tracker_map_2": []},
+		}],
+	}
+	var persist_ctx1 := AppContext.new()
+	_expect(persist_ctx1.load_mock_accounts_with_persistence(persist_base, tmp_save_path, true) == 1, "Persistence loads base user")
+	_expect(bool(persist_ctx1.login_mock_account("persist_u1", "pw").get("ok", false)), "Persistence login succeeds")
+	persist_ctx1.item_inventory.lucci_balance = 7777
+	persist_ctx1.user_pet_man.feed_pet(1, 3)
+	persist_ctx1.sync_active_account_snapshot()
+
+	var persist_ctx2 := AppContext.new()
+	persist_ctx2.load_mock_accounts_with_persistence(persist_base, tmp_save_path, true)
+	persist_ctx2.login_mock_account("persist_u1", "pw")
+	_expect(persist_ctx2.item_inventory.lucci_balance == 7777 and int(persist_ctx2.user_pet_man.get_active_pet_record().get("satiety_days", 0)) == 8, "Persistence roundtrip restores Lucci and pet satiety from disk")
+	if FileAccess.file_exists(tmp_save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_save_path))
 
 
 func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	# 1. Character body groups match CharTEObjectTable AvatarDeco prefixes
-	_expect(CosmeticRegistry.get_char_body_group(GameplayEnums.ECharacterId.CHAR_C01) == CosmeticRegistry.GROUP_A02, "Bazzi (C01) belongs to AvatarDeco group A02")
-	_expect(CosmeticRegistry.get_char_body_group(GameplayEnums.ECharacterId.CHAR_C04) == CosmeticRegistry.GROUP_A06, "Uni (C04) belongs to AvatarDeco group A06")
-	_expect(CosmeticRegistry.get_char_body_group(GameplayEnums.ECharacterId.CHAR_C05) == CosmeticRegistry.GROUP_A10, "Kephi (C05) belongs to AvatarDeco group A10")
+	_expect(CosmeticRegistry.get_char_body_group(GameplayEnums.ECharacterId.CHAR_C02) == CosmeticRegistry.GROUP_A02, "Uni (C02) belongs to AvatarDeco group A02")
+	_expect(CosmeticRegistry.get_char_body_group(GameplayEnums.ECharacterId.CHAR_C06) == CosmeticRegistry.GROUP_A06, "Bazzi (C06) belongs to AvatarDeco group A06")
+	_expect(CosmeticRegistry.get_char_body_group(GameplayEnums.ECharacterId.CHAR_C10) == CosmeticRegistry.GROUP_A10, "Luxury Marid (C10) belongs to AvatarDeco group A10")
 
 	var ctx := AppContext.new()
 	var router := StageRouter.new(ctx)
-	ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C01 # Bazzi (A02)
+	ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C02 # Uni (A02)
 
 	# 2. Equip group-matched gear (A02), reject mismatched group (A10), and allow shared cosmetics
 	var hat_a02: UserItem = ctx.item_inventory.add_user_item(2001, "Mũ Thuyền Trưởng (A02)", 1, 1, CosmeticRegistry.SLOT_HEAD)
@@ -1050,13 +1088,13 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	var flag: UserItem = ctx.item_inventory.add_user_item(6102, "Cờ Chiến Thần", 4, 1, CosmeticRegistry.SLOT_FLAG)
 	var bomb_skin: UserItem = ctx.item_inventory.add_user_item(7004, "Bóng Nước Rồng Lửa", 4, 1, CosmeticRegistry.SLOT_BOMB)
 
-	_expect(bool(ctx.item_inventory.equip_by_sn_for_char(hat_a02.item_sn, GameplayEnums.ECharacterId.CHAR_C01).get("ok", false)), "Bazzi (A02) can equip A02 Pirate Hat")
-	_expect(bool(ctx.item_inventory.equip_by_sn_for_char(cloth_a02.item_sn, GameplayEnums.ECharacterId.CHAR_C01).get("ok", false)), "Bazzi (A02) can equip A02 Pirate Coat")
-	var bad_grp: Dictionary = ctx.item_inventory.equip_by_sn_for_char(armor_a10.item_sn, GameplayEnums.ECharacterId.CHAR_C01)
-	_expect(not bool(bad_grp.get("ok", true)) and str(bad_grp.get("code", "")) == "group_mismatch", "Bazzi (A02) rejects A10 Boss Hunter Armor with code=group_mismatch")
+	_expect(bool(ctx.item_inventory.equip_by_sn_for_char(hat_a02.item_sn, GameplayEnums.ECharacterId.CHAR_C02).get("ok", false)), "Uni (A02) can equip A02 Pirate Hat")
+	_expect(bool(ctx.item_inventory.equip_by_sn_for_char(cloth_a02.item_sn, GameplayEnums.ECharacterId.CHAR_C02).get("ok", false)), "Uni (A02) can equip A02 Pirate Coat")
+	var bad_grp: Dictionary = ctx.item_inventory.equip_by_sn_for_char(armor_a10.item_sn, GameplayEnums.ECharacterId.CHAR_C02)
+	_expect(not bool(bad_grp.get("ok", true)) and str(bad_grp.get("code", "")) == "group_mismatch", "Uni (A02) rejects A10 Boss Hunter Armor with code=group_mismatch")
 
 	for shared_ui: UserItem in [wings, aura, frame, flag, bomb_skin]:
-		_expect(bool(ctx.item_inventory.equip_by_sn_for_char(shared_ui.item_sn, GameplayEnums.ECharacterId.CHAR_C01).get("ok", false)), "Shared cosmetic #%d equips cleanly" % shared_ui.item_id)
+		_expect(bool(ctx.item_inventory.equip_by_sn_for_char(shared_ui.item_sn, GameplayEnums.ECharacterId.CHAR_C02).get("ok", false)), "Shared cosmetic #%d equips cleanly" % shared_ui.item_id)
 
 	var ld_a02: Dictionary = ctx.get_active_cosmetic_loadout()
 	_expect(int((ld_a02.get("head", {}) as Dictionary).get("item_id", 0)) == 2001, "Active A02 loadout contains Pirate Hat")
@@ -1065,15 +1103,15 @@ func test_cosmetics_frames_groups_shared_and_bomb_deco() -> void:
 	_expect(int((ld_a02.get("flag", {}) as Dictionary).get("item_id", 0)) == 6102, "Active loadout contains LadderDeco Flag")
 	_expect(int(ld_a02.get("bomb_deco_id", 0)) == 18, "Active loadout resolves Dragon Bomb deco_id == 18")
 
-	# 3. Switching character to Kephi (A10) filters out incompatible A02 gear while keeping shared cosmetics
-	ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C05
+	# 3. Switching character to Luxury Marid (A10) filters out incompatible A02 gear while keeping shared cosmetics
+	ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C10
 	var ld_a10: Dictionary = ctx.get_active_cosmetic_loadout()
-	_expect((ld_a10.get("head", {}) as Dictionary).is_empty() and (ld_a10.get("cloth", {}) as Dictionary).is_empty(), "Switching to Kephi (A10) filters out incompatible A02 head & cloth")
+	_expect((ld_a10.get("head", {}) as Dictionary).is_empty() and (ld_a10.get("cloth", {}) as Dictionary).is_empty(), "Switching to Luxury Marid (A10) filters out incompatible A02 head & cloth")
 	_expect(int((ld_a10.get("accessory", {}) as Dictionary).get("item_id", 0)) == 2002, "Switching character preserves shared Angel Wings")
 	_expect(int((ld_a10.get("frame", {}) as Dictionary).get("item_id", 0)) == 6001 and int(ld_a10.get("bomb_deco_id", 0)) == 18, "Switching character preserves shared Frame & BombDeco")
 
 	# 4. In-match binding: bomber loadout, CharDeco followers, BombDeco spawn & explosion flame tint
-	ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C01
+	ctx.selected_character_id = GameplayEnums.ECharacterId.CHAR_C02
 	var mc: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 1, 7001)
 	var p0: GOBomber = mc.bombers[0]
 	_expect(p0.bomb_deco_id == 18, "MatchController assigns equipped bomb_deco_id (18) to P1 bomber")

@@ -101,7 +101,7 @@ func _load_asset_tables() -> void:
 	if FileAccess.file_exists(mock_json_path):
 		var parsed_mock: Variant = JSON.parse_string(FileAccess.get_file_as_string(mock_json_path))
 		if parsed_mock is Dictionary:
-			ctx.load_mock_accounts_dict(parsed_mock as Dictionary)
+			ctx.load_mock_accounts_with_persistence(parsed_mock as Dictionary)
 
 	ctx.ensure_shop_catalog_loaded()
 	ctx.ensure_manifest_and_events_loaded()
@@ -404,9 +404,12 @@ func request_quit_game() -> void:
 
 
 func _exit_tree() -> void:
+	var was_quitting: bool = _quitting
 	_quitting = true
 	set_process(false)
 	set_process_input(false)
+	if not was_quitting and ctx != null:
+		ctx.sync_active_account_snapshot()
 	if net_bridge != null:
 		net_bridge.stop_network()
 	if audio_bridge != null:

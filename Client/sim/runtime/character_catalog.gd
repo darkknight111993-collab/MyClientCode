@@ -11,10 +11,26 @@ extends RefCounted
 
 const CHAR_C00: int = 0
 const CHAR_DAO: int = 0
-const CHAR_BAZZI: int = 1
+const CHAR_DIZNI: int = 1
+const CHAR_MOS: int = 2
+const CHAR_ETHI: int = 3
+const CHAR_MARID: int = 4
+const CHAR_BAZZI: int = 5
+const CHAR_UNI: int = 6
+const CHAR_KEPHI: int = 7
+const CHAR_SUE: int = 8
+const CHAR_HOOU: int = 9
+const CHAR_LUXURY_MARID: int = 10
+const CHAR_LUXURY_KEPHI: int = 11
+const CHAR_SUPER_UNI: int = 12
+const CHAR_LUXURY_DAO: int = 13
+const CHAR_SUPER_BAZZI: int = 14
+const CHAR_SUPER_SUE: int = 15
+const CHAR_LODUMANI: int = 16
+const CHAR_SANTA: int = 17
 const CHAR_C07: int = 7
 const CHAR_C08: int = 8
-const CHAR_C18: int = 18
+const CHAR_C18: int = 15
 
 const CHAR_N01: int = 20
 const CHAR_N02: int = 21
@@ -62,141 +78,141 @@ const AI_BATTLE_STALKER_EVENT_IDS: Array[int] = [36, 39]
 const CAHERO_BOSS_IDS: Array[int] = [16, 21, 22, 26, 27, 29, 34, 36, 37, 38]
 
 const CHAR_META: Dictionary = {
-	# Core C00..C07
+	# Core 0..7 (exact C++ ca_part1.c:483431-483502 & BomberAttr)
 	0: {
 		"code": "C00",
-		"name": "Khò Khò",
-		"desc": "Cậu bé ngủ gật với chỉ số toàn diện nhất.",
+		"name": "Dao (Nhanh Nhảu)",
+		"desc": "Nhanh Nhảu / Dao — chỉ số cân bằng (tốc độ 5..7, bóng 1..10, lực 1..7).",
 		"select": "Shop/S_SelChara00",
-		"color": Color(0.20, 0.55, 0.95, 1.0),
+		"color": Color(0.92, 0.24, 0.24, 1.0),
 	},
 	1: {
 		"code": "C01",
-		"name": "Nhanh Nhảu",
-		"desc": "Cậu bé nhanh nhẹn, di chuyển tốc độ cao.",
+		"name": "Dizni (Mật Ngọt)",
+		"desc": "Mật Ngọt / Dizni — khởi đầu 2 bóng nước, lực tối đa 9.",
 		"select": "Shop/S_SelChara01",
-		"color": Color(0.95, 0.25, 0.25, 1.0),
+		"color": Color(0.96, 0.46, 0.66, 1.0),
 	},
 	2: {
-		"code": "C02",
-		"name": "Bé Bỏng",
-		"desc": "Cô bé dễ thương thích đặt nhiều bóng nước.",
+		"code": "C03",
+		"name": "Mos (Đầu Đinh)",
+		"desc": "Đầu Đinh / Mos — di chuyển nhanh, chỉ số cân bằng (5..8 / 1..8 / 1..5).",
 		"select": "Shop/S_SelChara02",
-		"color": Color(0.95, 0.45, 0.70, 1.0),
+		"color": Color(0.24, 0.72, 0.36, 1.0),
 	},
 	3: {
-		"code": "C03",
-		"name": "Mật Ngọt",
-		"desc": "Cô bé ngọt ngào với tầm nổ bóng lớn.",
+		"code": "C05",
+		"name": "Ethi (Mọt Sách)",
+		"desc": "Mọt Sách / Ethi — đặt tới 10 bóng nước, tầm nổ tối đa 8.",
 		"select": "Shop/S_SelChara03",
-		"color": Color(0.95, 0.70, 0.15, 1.0),
+		"color": Color(0.22, 0.64, 0.94, 1.0),
 	},
 	4: {
 		"code": "C04",
-		"name": "Tí Bảnh",
-		"desc": "Chàng trai sành điệu có sức công phá mạnh.",
+		"name": "Marid (Mắt Xanh)",
+		"desc": "Mắt Xanh / Marid — khởi đầu 2 bóng nước (4..8 / 2..9 / 1..6).",
 		"select": "Shop/S_SelChara04",
-		"color": Color(0.25, 0.80, 0.40, 1.0),
+		"color": Color(0.58, 0.42, 0.92, 1.0),
 	},
 	5: {
-		"code": "C05",
-		"name": "Thịt Mỡ",
-		"desc": "Chú bé tròn trĩnh đặt bóng cực nhanh.",
+		"code": "C06",
+		"name": "Bazzi (Khò Khò)",
+		"desc": "Khò Khò / Bazzi — tốc độ cao nhất nhóm cơ bản (5..9 / 1..6 / 1..7).",
 		"select": "Shop/S_SelChara05",
-		"color": Color(0.75, 0.40, 0.90, 1.0),
+		"color": Color(0.16, 0.46, 0.88, 1.0),
 	},
 	6: {
-		"code": "C06",
-		"name": "Đầu Đinh",
-		"desc": "Cậu bé tinh nghịch, cân bằng mọi chỉ số.",
+		"code": "C02",
+		"name": "Uni (Bé Bỏng)",
+		"desc": "Bé Bỏng / Uni — tầm nổ khởi đầu 2 (5..8 / 1..6 / 2..7).",
 		"select": "Shop/S_SelChara06",
-		"color": Color(0.95, 0.50, 0.15, 1.0),
+		"color": Color(0.98, 0.80, 0.18, 1.0),
 	},
 	7: {
 		"code": "C07",
-		"name": "Mắt Biếc",
-		"desc": "Cô bé thông minh, phản xạ siêu nhanh.",
+		"name": "Kephi (Thịt Mỡ)",
+		"desc": "Thịt Mỡ / Kephi — lực nổ khởi đầu 2, tối đa 9 bóng (4..8 / 1..9 / 2..8).",
 		"select": "Shop/S_SelChara07",
-		"color": Color(0.20, 0.75, 0.80, 1.0),
+		"color": Color(0.95, 0.52, 0.18, 1.0),
 	},
 
-	# Extended Playable C08..C18
+	# Special & Extended Playable 8..18 (exact C++ BomberAttr & sub_970B1D)
 	8: {
 		"code": "C08",
-		"name": "Thiên Sứ",
-		"desc": "Chiến binh mang đôi cánh công lý, cân bằng toàn diện.",
-		"select": "Character/C08-Portrait_ALayerStatic",
+		"name": "Sue (Thiên Sứ)",
+		"desc": "Thiên Sứ / Sue — nhân vật đặc biệt (5..8 / 1..8 / 1..8).",
+		"select": "Shop/S_SelChara14",
 		"color": Color(0.76, 0.88, 1.0, 1.0),
 	},
 	9: {
 		"code": "C09",
-		"name": "Tí Điệu",
-		"desc": "Nhân vật thời thượng, khởi đầu linh hoạt và uyển chuyển.",
-		"select": "Character/C09-Portrait_ALayerStatic",
+		"name": "HooU (Tí Điệu)",
+		"desc": "Tí Điệu / HooU — nhân vật đặc biệt (5..8 / 1..8 / 1..7).",
+		"select": "Shop/S_SelChara15",
 		"color": Color(0.96, 0.56, 0.82, 1.0),
 	},
 	10: {
 		"code": "C10",
-		"name": "Mắt Biếc (Bản Đặc Biệt)",
-		"desc": "Phiên bản đặc biệt với khả năng đặt nhiều bóng liên tiếp.",
+		"name": "Luxury Marid",
+		"desc": "Marid Quý Tộc (Luxury Marid) — nâng cấp từ Marid (4..8 / 2..9 / 2..8).",
 		"select": "Shop/S_SelChara10",
-		"color": Color(0.22, 0.82, 0.92, 1.0),
+		"color": Color(0.62, 0.44, 0.96, 1.0),
 	},
 	11: {
 		"code": "C11",
-		"name": "Tí Bảnh (Bản Đặc Biệt)",
-		"desc": "Phiên bản tốc độ cao, chuyên bứt tốc áp sát đối thủ.",
+		"name": "Luxury Kephi",
+		"desc": "Kephi Quý Tộc (Luxury Kephi) — nâng cấp từ Kephi (5..9 / 1..8 / 1..7).",
 		"select": "Shop/S_SelChara11",
-		"color": Color(0.24, 0.86, 0.48, 1.0),
+		"color": Color(0.96, 0.62, 0.24, 1.0),
 	},
 	12: {
 		"code": "C12",
-		"name": "Su",
-		"desc": "Nhân vật bí ẩn sở hữu giới hạn sức mạnh cực đại.",
-		"select": "Character/C12-Portrait_ALayerStatic",
-		"color": Color(0.62, 0.44, 0.96, 1.0),
+		"name": "Super Uni",
+		"desc": "Siêu Uni (Super Uni) — nâng cấp từ Uni, kế thừa AvatarDeco A02 (4..8 / 1..9 / 2..9).",
+		"select": "Shop/S_SelChara06",
+		"color": Color(0.98, 0.84, 0.26, 1.0),
 	},
 	13: {
 		"code": "C13",
-		"name": "Tia Chớp",
-		"desc": "Tốc độ tia chớp, di chuyển vượt trội ngay từ đầu trận.",
+		"name": "Luxury Dao",
+		"desc": "Dao Quý Tộc (Luxury Dao) — nâng cấp từ Dao (6..9 / 1..8 / 1..7).",
 		"select": "Shop/S_SelChara13",
-		"color": Color(0.98, 0.84, 0.22, 1.0),
+		"color": Color(0.98, 0.34, 0.26, 1.0),
 	},
 	14: {
-		"code": "C14",
-		"name": "Hải Tặc",
-		"desc": "Thuyền trưởng biển cả, sức công phá bóng nước dồi dào.",
-		"select": "Shop/S_SelChara14",
-		"color": Color(0.86, 0.30, 0.24, 1.0),
+		"code": "C17",
+		"name": "Super Bazzi",
+		"desc": "Siêu Bazzi (Super Bazzi) — nâng cấp từ Bazzi, kế thừa AvatarDeco A06 (5..8 / 1..8 / 2..7).",
+		"select": "Shop/S_SelChara05",
+		"color": Color(0.24, 0.56, 0.98, 1.0),
 	},
 	15: {
-		"code": "C15",
-		"name": "Ông Già Noel",
-		"desc": "Nhân vật Giáng Sinh với túi bóng nước khổng lồ.",
-		"select": "Shop/S_SelChara15",
-		"color": Color(0.92, 0.18, 0.22, 1.0),
+		"code": "C18",
+		"name": "Super Sue",
+		"desc": "Siêu Sue (Super Sue) — nâng cấp từ Sue, kế thừa AvatarDeco A08 (5..9 / 1..8 / 1..7).",
+		"select": "Shop/S_SelChara14",
+		"color": Color(0.46, 0.90, 0.74, 1.0),
 	},
 	16: {
-		"code": "C16",
-		"name": "Ruci",
-		"desc": "Chiến binh trẻ năng động với combo đặt bóng chuẩn xác.",
-		"select": "Character/C16-Portrait_ALayerStatic",
-		"color": Color(0.32, 0.72, 0.98, 1.0),
+		"code": "C14",
+		"name": "Lodumani (Hải Tặc)",
+		"desc": "Thuyền trưởng Hải Tặc Lodumani (4..8 / 1..9 / 2..8).",
+		"select": "Character/C14-Portrait_ALayerStatic",
+		"color": Color(0.86, 0.30, 0.24, 1.0),
 	},
 	17: {
-		"code": "C17",
-		"name": "Tutu",
-		"desc": "Tân binh nhanh nhẹn, chuyên áp chế khu vực trung tâm.",
-		"select": "Character/C17-Portrait_ALayerStatic",
-		"color": Color(0.98, 0.62, 0.26, 1.0),
+		"code": "C15",
+		"name": "Santa (Ông Già Noel)",
+		"desc": "Ông Già Noel Santa bản chơi được (4..8 / 2..9 / 1..8).",
+		"select": "Character/C15-Portrait_ALayerStatic",
+		"color": Color(0.92, 0.18, 0.22, 1.0),
 	},
 	18: {
-		"code": "C18",
-		"name": "Plopi",
-		"desc": "Tinh linh nhỏ nhắn, khả năng bứt tốc ấn tượng.",
-		"select": "Character/C18-Portrait_ALayerStatic",
-		"color": Color(0.46, 0.90, 0.74, 1.0),
+		"code": "C16",
+		"name": "C16",
+		"desc": "Nhân vật mở rộng C16 trong BomberAttr (5..8 / 2..8 / 1..8; tên bản địa hóa gốc: unknown).",
+		"select": "Character/C16-Portrait_ALayerStatic",
+		"color": Color(0.32, 0.72, 0.98, 1.0),
 	},
 
 	# NPC / AI Battle / Event NPC / CAHero N01..N19 + C15 (id 39)

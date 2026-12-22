@@ -78,13 +78,20 @@ static func format_avatar_deco_path(group_num: int, slot: int, item_num: int) ->
 	return "AvatarDeco/%s" % format_avatar_deco_name(group_num, slot, item_num)
 
 
-# @c_ref: sub_58E2DA (character_costume_matrix.md §6.1-6.2)
+# @c_ref: sub_58E2DA & sub_970BBC (character_costume_matrix.md §6.1-6.2)
 # Extracts the 2 digits [11..12] from real BomberAttr[char_id].name ("Character/Cxx"),
-# NOT directly from char_id. In real VN BomberAttr, id=5 is "Character/C06" (Bazzi),
-# so both char 5 and char 14 (sub_970B60(14)=5) resolve to group 6 ("A06_*").
+# inheriting base group ONLY for Super upgrades (12<-6, 14<-5, 15<-8);
+# Luxury upgrades (10, 11, 13) use their own C10/C11/C13 prefixes.
 static func get_avatar_deco_group_num(char_id: int) -> int:
-	var base_id: int = get_base_char_id(char_id)
-	match base_id:
+	var mapped_id: int = char_id
+	match char_id:
+		12:
+			mapped_id = 6  # Super Uni -> Character/C02 -> A02
+		14:
+			mapped_id = 5  # Super Bazzi -> Character/C06 -> A06
+		15:
+			mapped_id = 8  # Super Sue -> Character/C08 -> A08
+	match mapped_id:
 		0:
 			return 0  # Character/C00 (Dao)
 		1:
@@ -96,15 +103,27 @@ static func get_avatar_deco_group_num(char_id: int) -> int:
 		4:
 			return 4  # Character/C04 (Marid)
 		5:
-			return 6  # Character/C06 (Bazzi) -> A06_30_0001 / A06_30_0010
+			return 6  # Character/C06 (Bazzi) -> A06
 		6:
-			return 2  # Character/C02 (Uni)
+			return 2  # Character/C02 (Uni) -> A02
 		7:
 			return 7  # Character/C07 (Kephi)
 		8:
 			return 8  # Character/C08 (Sue)
 		9:
 			return 9  # Character/C09 (HooU)
+		10:
+			return 10 # Character/C10 (Luxury Marid) -> A10
+		11:
+			return 11 # Character/C11 (Luxury Kephi)
+		13:
+			return 13 # Character/C13 (Luxury Dao)
+		16:
+			return 14 # Character/C14 (Lodumani)
+		17:
+			return 15 # Character/C15 (Santa)
+		18:
+			return 16 # Character/C16
 		_:
 			return char_id
 
@@ -215,7 +234,8 @@ func equip_from_tuple(item_char_id: int, slot: int, item_num: int) -> bool:
 		return false
 	if item_char_id >= 0 and not is_avatar_group_compatible(item_char_id, avatar_char_id):
 		return false
-	var path: String = format_avatar_deco_path(item_char_id if item_char_id >= 0 else avatar_char_id, slot, item_num)
+	var resolved_cid: int = item_char_id if item_char_id >= 0 else avatar_char_id
+	var path: String = format_avatar_deco_path(get_avatar_deco_group_num(resolved_cid), slot, item_num)
 	set_avatar_deco_slot(slot, path, item_num)
 	resolve_composite_layers()
 	return true
@@ -236,7 +256,11 @@ static func parse_avatar_deco_char_id(tpl: String) -> int:
 	if head_tok.begins_with("A"):
 		var num_str: String = head_tok.substr(1)
 		if num_str.is_valid_int():
-			return int(num_str)
+			var code_num: int = int(num_str)
+			var mapped_cid: int = CharacterCatalog.get_char_id_for_code("C%02d" % code_num)
+			if mapped_cid >= 0:
+				return mapped_cid
+			return code_num
 	return -1
 
 
@@ -501,8 +525,9 @@ func apply_cosmetic_loadout_to_avatar_slots(loadout: Dictionary, p_char_id: int 
 func bind_avatar(data: DataI16Avatar) -> void:
 	avatar_data = data if data != null else DataI16Avatar.new(0)
 	clear_avatar_deco_slots()
+	var group_num: int = get_avatar_deco_group_num(avatar_char_id)
 	for s in range(mini(DataI16Avatar.SLOT_COUNT, AVATAR_SLOT_COUNT)):
 		var pid: int = avatar_data.get_part(s)
 		if pid > 0:
-			set_avatar_deco_slot(s, format_avatar_deco_path(avatar_char_id, s, pid), pid)
+			set_avatar_deco_slot(s, format_avatar_deco_path(group_num, s, pid), pid)
 	resolve_composite_layers()

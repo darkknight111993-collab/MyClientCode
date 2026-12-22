@@ -4,6 +4,8 @@
 class_name SelectBoxDlg
 extends UIDialog
 
+const SPRITE_SELECT_BOX: String = "MyInfo/MP_SelectBox"
+
 var prompt_text: String = ""
 var options: Array[String] = []
 var selected_index: int = -1

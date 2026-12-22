@@ -107,7 +107,7 @@ func _refresh_ui() -> void:
 	if _self_slot_view != null:
 		var char_id: int = ctx.selected_character_id if ctx != null else 0
 		var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
-		var lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+		var lv: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 		_self_slot_view.bind_slot(img_lib, null, char_id, loadout, me, "myinfo", -1, lv)
 		if _self_slot_view.get_sim_game_slot() != null:
 			_self_slot_view.get_sim_game_slot().couple_ring_active = coupled

@@ -4,6 +4,8 @@
 class_name ShopTextDialog
 extends UIDialog
 
+const SPRITE_DLG: String = "MyInfo/Dlg_MI-Dialog"
+
 var message_text: String = ""
 var accepted: bool = false
 

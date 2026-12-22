@@ -4,6 +4,8 @@
 class_name StringDlg
 extends UIDialog
 
+const SPRITE_DLG: String = "MyInfo/Dlg_MI-Dialog"
+
 var title_text: String = ""
 var input_value: String = ""
 var confirmed: bool = false

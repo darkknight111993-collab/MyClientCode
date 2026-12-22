@@ -7,6 +7,8 @@ extends UIDialog
 const GRID_COLS: int = 4
 const GRID_ROWS: int = 3
 const GRID_SLOTS: int = 12
+const SPRITE_BACK_CHAR_DECO: String = "MyInfo/MP_Back_CharDeco"
+const SPRITE_ITEM_BAG: String = "MyInfo/MP_ItemBag"
 
 var avatar_ctx: AvatarContextMyInfo = null
 var avatar_viewer: SlotViewer = null    # Table 5 (AvatarDeco)

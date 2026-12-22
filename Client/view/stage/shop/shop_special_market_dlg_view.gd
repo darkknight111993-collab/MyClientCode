@@ -119,7 +119,7 @@ func _sync_market_sims() -> void:
 
 	var cid: int = ctx.selected_character_id if ctx != null else 0
 	var loadout: Dictionary = ctx.get_active_cosmetic_loadout() if ctx != null else {}
-	var lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+	var lv: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 	var sel_entry: Dictionary = SPECIAL_LISTINGS[selected_listing_idx] as Dictionary if (selected_listing_idx >= 0 and selected_listing_idx < SPECIAL_LISTINGS.size()) else {}
 	var sel_market: String = str(sel_entry.get("market", ""))
 	var sel_iid: int = int(sel_entry.get("item_id", 0))

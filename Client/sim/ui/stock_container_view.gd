@@ -4,6 +4,9 @@
 class_name StockContainerView
 extends UIDialog
 
+const BTN_ID_SEARCH_ITEM: int = 3559
+const SPRITE_BT_SEARCH_ITEM: String = "MyInfo/MP_BtSearchItem"
+
 var stock_entries: Array[Dictionary] = []
 var scroll_offset: int = 0
 

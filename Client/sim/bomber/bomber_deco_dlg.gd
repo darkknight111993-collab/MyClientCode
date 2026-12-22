@@ -5,6 +5,9 @@ extends UIDialog
 
 const DECO_BUTTON_COUNT: int = 6
 const DECO_TAB_COUNT: int = 3
+const BTN_ID_EXIT: int = 2
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtExit"
+const SPRITE_MP_IMG: String = "MyInfo/MP_Img"
 
 var selected_slot_index: int = -1
 var selected_item_id: int = -1

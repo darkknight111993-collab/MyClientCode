@@ -1745,9 +1745,9 @@ func _resolve_slot_level(slot_idx: int) -> int:
 		var st_lv: int = int(match_ctrl.bomber_stats[slot_idx].get("level", 0))
 		if st_lv > 0:
 			return st_lv
-	if match_ctrl.ctx != null and match_ctrl.ctx.profile_mgr != null:
+	if match_ctrl.ctx != null and match_ctrl.ctx.user_dynamic_info != null:
 		if slot_idx == 0 or (slot_idx == 1 and match_ctrl.is_two_player_match()):
-			return maxi(match_ctrl.ctx.profile_mgr.level, 1)
+			return maxi(match_ctrl.ctx.user_dynamic_info.level, 1)
 	return maxi(1, slot_idx * 5 + 1)
 
 
@@ -2161,7 +2161,7 @@ func _open_detailed_result_dlg() -> void:
 			"exp": exp_gain if i == 0 else maxi(20, int(exp_gain / 2)),
 			"lucci": lucci_gain if i == 0 else maxi(30, int(lucci_gain / 2)),
 		})
-	var cur_lv: int = match_ctrl.ctx.profile_mgr.level if (match_ctrl.ctx != null and match_ctrl.ctx.profile_mgr != null) else 1
+	var cur_lv: int = match_ctrl.ctx.user_dynamic_info.level if (match_ctrl.ctx != null and match_ctrl.ctx.user_dynamic_info != null) else 1
 	var mode_title: String = CAOrigUI.get_mode_vn_name(match_ctrl.ctx.selected_game_mode) if match_ctrl.ctx != null else "Classic Battle"
 	if _event_banner_holder != null:
 		_event_banner_holder.visible = false

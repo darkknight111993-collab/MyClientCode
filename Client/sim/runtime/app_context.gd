@@ -14,6 +14,7 @@ var bomb_deco_man: BombDecoMan = null
 var avatar_man: AvatarMan = null
 var character_name_man: CharacterNameMan = null
 var user_inventory_man: UserInventoryMan = null
+var user_pet_man: UserPetMan = null
 var user_quest_man: UserQuestMan = null
 var replay_man: ReplayMan = null
 var net_sync_man: NetSyncMan = null
@@ -31,6 +32,7 @@ var lobby_strategy: LobbyStrategy = null
 var quest_log: UserQuestLog = null
 var guild_msg_mgr: GuildMessageManager = null
 var couple_mgr: CoupleManager = null
+var user_dynamic_info: UserDynamicInfo = null
 var profile_mgr: ClientProfileMgr = null
 var event_mgr: EventManager = null
 var chat_cmd: ChatCommand = null
@@ -118,6 +120,7 @@ func _init() -> void:
 	avatar_man = AvatarMan.new()
 	character_name_man = CharacterNameMan.new()
 	user_inventory_man = UserInventoryMan.new()
+	user_pet_man = UserPetMan.new()
 	user_quest_man = UserQuestMan.new()
 	replay_man = ReplayMan.new()
 	net_sync_man = NetSyncMan.new()
@@ -140,11 +143,14 @@ func _init() -> void:
 	quest_log = UserQuestLog.new()
 	quest_log.accept_quest(1, "Win 1 Match", 1, 250, true)
 	quest_log.accept_quest(2, "Play 3 Matches", 3, 400, true)
+	quest_log.sync_to_quest_man(user_quest_man)
 	guild_msg_mgr = GuildMessageManager.new(100)
 	guild_msg_mgr.set_notice("Welcome to Crazy Arcade Guild!")
 	guild_msg_mgr.push_message("GuildMaster", "Good luck in Arena matches!", 0)
 	couple_mgr = CoupleManager.new()
-	profile_mgr = ClientProfileMgr.new(player_name)
+	user_dynamic_info = UserDynamicInfo.new()
+	user_dynamic_info.player_nickname = player_name
+	profile_mgr = ClientProfileMgr.new(player_name, user_dynamic_info)
 	event_mgr = EventManager.new()
 	chat_cmd = ChatCommand.new()
 	mock_accounts = MockAccountStore.new()
@@ -169,14 +175,9 @@ func _register_default_bomb_decos() -> void:
 
 
 func _register_default_character_names() -> void:
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C00, "Dao")
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C01, "Bazzi")
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C02, "Dizni")
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C03, "Marid")
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C04, "Uni")
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C05, "Kephi")
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C06, "Ethi")
-	character_name_man.set_character_name(GameplayEnums.ECharacterId.CHAR_C07, "Mos")
+	for cid: int in CharacterCatalog.get_all_char_ids():
+		if cid >= 0 and cid <= 18:
+			character_name_man.set_character_name(cid, CharacterCatalog.get_char_name(cid))
 
 
 func _register_default_shop_catalog() -> void:
@@ -274,6 +275,7 @@ func _index_item_master_dict(master_data: Dictionary) -> int:
 	var by_id: Dictionary = {}
 	var by_code: Dictionary = {}
 	var by_sprite: Dictionary = {}
+	var by_item_id: Dictionary = {}
 	var count: int = 0
 	for raw_entry in (raw_items as Array):
 		if not (raw_entry is Dictionary):
@@ -283,6 +285,9 @@ func _index_item_master_dict(master_data: Dictionary) -> int:
 		var code_low: String = str(entry.get("item_code", "")).strip_edges().to_lower()
 		var spr_low: String = str(entry.get("sprite", "")).strip_edges().to_lower()
 		var in_shop: bool = (entry.get("in_shop_catalog", false) == true)
+		var explicit_iid: int = int(entry.get("item_id", 0))
+		if explicit_iid > 0 and not by_item_id.has(explicit_iid):
+			by_item_id[explicit_iid] = entry
 		if not id_low.is_empty():
 			by_id[id_low] = entry
 		if not code_low.is_empty():
@@ -308,6 +313,8 @@ func _index_item_master_dict(master_data: Dictionary) -> int:
 		_master_entry_by_id = by_id
 		_master_entry_by_code = by_code
 		_master_entry_by_sprite = by_sprite
+		if not by_item_id.is_empty():
+			_master_entry_by_item_id = by_item_id
 		item_master_loaded_from_json = true
 	return count
 
@@ -352,8 +359,13 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		var cat: int = mapped[0]
 		var eq_slot: int = mapped[1]
 
-		var resolved_id: int = next_item_id
-		next_item_id += 1
+		var explicit_iid: int = int(entry.get("item_id", 0))
+		var resolved_id: int = explicit_iid
+		if resolved_id <= 0 or by_iid.has(resolved_id):
+			while by_iid.has(next_item_id):
+				next_item_id += 1
+			resolved_id = next_item_id
+			next_item_id += 1
 
 		var si := ShopItem.new(next_shop_id, resolved_id, name_vn_str, price_val, cat, currency_type, eq_slot, -1, charges_val)
 		next_shop_id += 1
@@ -411,7 +423,8 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		_shop_item_by_item_id = by_iid
 		_item_id_by_code = by_code
 		_item_id_by_master_id = by_mid
-		_master_entry_by_item_id = master_by_iid
+		for k_iid in master_by_iid.keys():
+			_master_entry_by_item_id[k_iid] = master_by_iid[k_iid]
 		shop_catalog_loaded_from_json = true
 	sync_privileges_from_inventory()
 	return shop_catalog.size()
@@ -645,11 +658,8 @@ func _legacy_item_code_candidates(item_id: int, category: int = -1, equip_slot: 
 		out.append("Item/Shield")
 		out.append("Item/ItemShield")
 		return out
-	if item_id == 4001:
-		out.append("Item/ItemPet001")
-		return out
-	if item_id == 4002:
-		out.append("Item/ItemPet002")
+	if item_id >= 4001 and item_id <= 4027:
+		out.append("Item/ItemPet%03d" % (item_id - 4000))
 		return out
 	if item_id >= 6401 and item_id <= 6408:
 		var cid_em: int = char_id_override if char_id_override >= 0 else selected_character_id
@@ -694,6 +704,8 @@ func _find_master_by_code_or_sprite(code_or_sprite: String) -> Dictionary:
 func get_master_item_entry(item_id: int, category: int = -1, equip_slot: int = UserItem.SLOT_NONE, hint_name: String = "") -> Dictionary:
 	if not item_master_loaded_from_json:
 		ensure_item_master_loaded()
+	if item_id >= 5001 and item_id <= 5003 and category == UserItem.CATEGORY_CONSUME and equip_slot < 0:
+		return {}
 	if _master_entry_by_item_id.has(item_id):
 		return _master_entry_by_item_id[item_id] as Dictionary
 	var si: ShopItem = _shop_item_by_item_id.get(item_id, null) as ShopItem
@@ -1084,8 +1096,8 @@ func set_player_name(p_name: String) -> void:
 	if clean.is_empty():
 		clean = "Player1"
 	player_name = clean
-	if profile_mgr != null:
-		profile_mgr.player_nickname = clean
+	if user_dynamic_info != null:
+		user_dynamic_info.player_nickname = clean
 
 
 func set_player2_name(p_name: String) -> void:
@@ -1196,11 +1208,11 @@ func set_ai_enemy_char_id(enemy_idx: int, char_id: int) -> bool:
 
 func on_match_completed(result: int, exp_override: int = -1, lucci_override: int = -1) -> void:
 	var privs: Dictionary = get_privilege_summary()
-	if profile_mgr != null:
-		profile_mgr.record_match_result(result)
+	if user_dynamic_info != null:
+		user_dynamic_info.record_match_result(result)
 		var raw_exp: int = 120 if result == GameplayEnums.EGameResult.RESULT_WIN else (45 if result == GameplayEnums.EGameResult.RESULT_DRAW else 40)
 		var exp_gain: int = exp_override if exp_override >= 0 else int(round(float(raw_exp) * float(privs.get("exp_mult", 1.0))))
-		profile_mgr.add_exp(exp_gain)
+		user_dynamic_info.add_exp(exp_gain)
 	var ev_cfg_mult: float = event_config.get_combined_lucci_multiplier() if event_config != null else 1.0
 	var mult: float = (event_mgr.get_total_lucci_multiplier() if event_mgr != null else 1.0) * float(privs.get("lucci_mult", 1.0)) * ev_cfg_mult
 	var lucci_gain: int = lucci_override if lucci_override >= 0 else int(round(float(100 if result == GameplayEnums.EGameResult.RESULT_WIN else (50 if result == GameplayEnums.EGameResult.RESULT_DRAW else 30)) * mult))
@@ -1212,6 +1224,7 @@ func on_match_completed(result: int, exp_override: int = -1, lucci_override: int
 		quest_log.advance_quest(2, 1)
 		if result == GameplayEnums.EGameResult.RESULT_WIN:
 			quest_log.advance_quest(1, 1)
+		quest_log.sync_to_quest_man(user_quest_man)
 	sync_active_account_snapshot()
 
 
@@ -1219,6 +1232,15 @@ func load_mock_accounts_dict(raw: Dictionary) -> int:
 	if mock_accounts == null:
 		mock_accounts = MockAccountStore.new()
 	var count: int = mock_accounts.load_from_dict(raw)
+	if count > 0:
+		mock_accounts.seed_world_to_context(self)
+	return count
+
+
+func load_mock_accounts_with_persistence(raw: Dictionary, save_path: String = MockAccountStore.DEFAULT_SAVE_PATH, auto_save: bool = true) -> int:
+	if mock_accounts == null:
+		mock_accounts = MockAccountStore.new()
+	var count: int = mock_accounts.load_with_persistence(raw, save_path, auto_save)
 	if count > 0:
 		mock_accounts.seed_world_to_context(self)
 	return count
@@ -1253,7 +1275,17 @@ func select_mock_p2_account(id_or_nick: String) -> bool:
 	return false
 
 
+func sync_inventory_managers() -> void:
+	if item_inventory != null and user_inventory_man != null:
+		item_inventory.sync_to_legacy_manager(user_inventory_man, user_dynamic_info, emote_slots)
+	if item_inventory != null and user_pet_man != null:
+		user_pet_man.sync_from_inventory(item_inventory)
+
+
 func sync_active_account_snapshot() -> void:
+	sync_inventory_managers()
+	if quest_log != null and user_quest_man != null:
+		quest_log.sync_to_quest_man(user_quest_man)
 	if mock_accounts != null and not active_account_id.is_empty():
 		mock_accounts.sync_context_back_to_account(self)
 

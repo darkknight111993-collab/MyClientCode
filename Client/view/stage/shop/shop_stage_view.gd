@@ -295,7 +295,7 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 		preview_char_id = ctx.selected_character_id
 		preview_loadout = ctx.get_active_cosmetic_loadout().duplicate(true)
 		if ctx.item_inventory != null and ctx.user_inventory_man != null:
-			ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+			ctx.sync_inventory_managers()
 		if shop_stage_sim != null:
 			shop_stage_sim.inventory_man = ctx.user_inventory_man
 	_rebuild_main_tab_buttons()
@@ -458,7 +458,7 @@ func _apply_preview_visuals() -> void:
 	var facing_str: String = PORTRAIT_FACINGS[preview_facing_idx % PORTRAIT_FACINGS.size()]
 	if _preview_avatar != null:
 		_preview_avatar.facing_state = facing_str
-		var p_lv: int = ctx.profile_mgr.level if (ctx != null and ctx.profile_mgr != null) else 1
+		var p_lv: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 		# Explicitly assign cosmetic_loadout via bind_slot so empty {} (Hide 6101) clears previous layers
 		_preview_avatar.bind_slot(img_lib, null, preview_char_id, preview_loadout, "", "shop", -1, p_lv)
 	_bind_shop_preview_bomber(preview_char_id, preview_loadout)
@@ -1895,7 +1895,7 @@ func _can_purchase_with_upgrade_gate(si: ShopItem) -> bool:
 	if si == null or shop_stage_sim == null:
 		return true
 	if ctx != null and ctx.item_inventory != null and ctx.user_inventory_man != null:
-		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		ctx.sync_inventory_managers()
 		shop_stage_sim.inventory_man = ctx.user_inventory_man
 	var tup: Dictionary = _resolve_shop_item_tuple(si)
 	var gate: Dictionary = shop_stage_sim.can_purchase_item(

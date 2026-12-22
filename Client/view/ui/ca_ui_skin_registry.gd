@@ -130,7 +130,7 @@ const BUTTON_SKINS: Dictionary = {
 	"prepare_char_next": ["Etc/BtCharacterRight", "Prepare/PRE_Tab-R"],
 	"prepare_map_list_all": ["Prepare/Dlg_PRE-SelMapBt_ListAll"],
 	"prepare_map_list_avail": ["Prepare/Dlg_PRE-SelMapBt_ListAvailable"],
-	"prepare_map_list_cleared": ["MyInfo/MP_DigRank_Bt_Clear", "Prepare/Dlg_PRE-SelMapBt_ListAvailable"],
+	"prepare_map_list_cleared": ["MyInfo/MP_DigRANKBt_ClearMap", "Prepare/Dlg_PRE-SelMapBt_ListAvailable"],
 	"prepare_map_bookmark": ["Prepare/Dlg_PRE-SelMapBt_BookMark", "Theme/BookMarkRandom"],
 	"prepare_map_select_bar_renew": ["Prepare/Dlg_PRE-SelMap_SelectBar_Renew", "Prepare/Dlg_PRE-SelMapSelectBar_Renew", "Prepare/Dlg_PRE-SelectBar_Renew", "Prepare/Dlg_PRE-SelMap_SelectBar"],
 	"prepare_map_select_bar": ["Prepare/Dlg_PRE-SelMap_SelectBar", "Prepare/Dlg_PRE-SelMapSelectBar", "Prepare/Dlg_PRE-SelectBar"],
@@ -206,7 +206,7 @@ const BUTTON_SKINS: Dictionary = {
 	"shop_pet": ["GlobalUI/BtMixItem", "GlobalUI/BtMagic"],
 	"shop_back": ["GlobalUI/BtBack", "Shop/BtCancel"],
 	"shop_magic_open": ["Dialog/Mix_BtMagicBox_00", "Shop/S_DlgBigLuckBox_BtBuy", "Etc/BtOk"],
-	"pet_feed": ["MyInfo/MP_Pet_feed", "MyInfo/MP_Pet_Feed_Short", "Etc/BtOk"],
+	"pet_feed": ["MyInfo/MP_Pet_Feed_Short", "MyInfo/MP_Pet_feed", "Etc/BtOk"],
 	"pet_upgrade": ["MyInfo/MP_Pet_Bt_Upgrade", "Shop/btApply"],
 	# Inventory / MyInfo
 	"inven_equip": ["Shop/btApply", "RPGMyInfo/RPG_MP_IcoEquip"],

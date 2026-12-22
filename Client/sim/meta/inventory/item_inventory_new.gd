@@ -46,6 +46,17 @@ func add_user_item(
 	var sn: int = _next_sn
 	_next_sn += 1
 	var created: UserItem = UserItem.new(sn, item_id, item_name, category, qty, equip_slot, days)
+	if not (item_id >= 5001 and item_id <= 5003 and category == UserItem.CATEGORY_CONSUME and equip_slot < 0):
+		var spec: Dictionary = CosmeticRegistry.get_spec(item_id)
+		if not spec.is_empty():
+			created.item_char_id = int(spec.get("item_char_id", -1))
+			created.item_num = int(spec.get("item_num", 0))
+			if category == UserItem.CATEGORY_AVATAR:
+				created.item_type = UserInventoryMan.ITEM_TYPE_AVATAR_DECO
+			elif equip_slot == CosmeticRegistry.SLOT_EMOTE:
+				created.item_type = UserInventoryMan.ITEM_TYPE_EMOTION
+			elif equip_slot in [CosmeticRegistry.SLOT_ACCESSORY, CosmeticRegistry.SLOT_EFFECT]:
+				created.item_type = UserInventoryMan.ITEM_TYPE_CHAR_DECO
 	items.append(created)
 	return created
 
@@ -230,11 +241,37 @@ func purchase_shop_item(shop_item: ShopItem) -> UserItem:
 	)
 
 
-func sync_to_legacy_manager(legacy_man: UserInventoryMan) -> void:
+func sync_to_legacy_manager(
+	legacy_man: UserInventoryMan,
+	dynamic_info: UserDynamicInfo = null,
+	emote_slots: Array = []
+) -> void:
 	if legacy_man == null:
 		return
 	legacy_man.dispose()
+	for hk in legacy_man.emotion_hotkeys:
+		if hk is Array:
+			for hi: int in range((hk as Array).size()):
+				(hk as Array)[hi] = null
+	var info_by_item_id: Dictionary = {}
 	for it: UserItem in items:
-		legacy_man.add_item(it.item_id, it.quantity)
+		if it == null:
+			continue
+		var info: ItemInfo = it.to_item_info()
+		legacy_man.add_item_record(info)
+		if not info_by_item_id.has(it.item_id):
+			info_by_item_id[it.item_id] = info
 		if it.equipped and it.equip_slot >= 0:
 			legacy_man.equip(it.equip_slot, it.item_id)
+			if info.item_type == UserInventoryMan.ITEM_TYPE_AVATAR_DECO and it.equip_slot < legacy_man.avatar_deco_table.size():
+				legacy_man.avatar_deco_table[it.equip_slot] = info
+			elif info.item_type == UserInventoryMan.ITEM_TYPE_CHAR_DECO and it.equip_slot < legacy_man.char_deco_table.size():
+				legacy_man.char_deco_table[it.equip_slot] = info
+	for ei: int in range(mini(8, emote_slots.size())):
+		var raw_s: Variant = emote_slots[ei]
+		if raw_s is Dictionary:
+			var em_iid: int = int((raw_s as Dictionary).get("item_id", 0))
+			if em_iid > 0 and info_by_item_id.has(em_iid):
+				legacy_man.set_emotion_hotkey(0, ei, info_by_item_id[em_iid] as ItemInfo)
+	legacy_man.rebuild_effective_chars(0, dynamic_info)
+

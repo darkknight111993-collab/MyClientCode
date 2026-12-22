@@ -1,7 +1,12 @@
 # @orig_class: CMapSelectDialog
+# @c_ref: myinfo_dialog_matrix.md §2.4 (sub_648692, sub_648F3F)
 # @status: done
 class_name MapSelectDialog
 extends UIDialog
+
+const BTN_ID_CLEAR_MAP: int = 1202
+const SPRITE_MR_STAGE: String = "MyInfo/MR_Stage"
+const SPRITE_BT_CLEAR_MAP: String = "MyInfo/MP_DigRANKBt_ClearMap"
 
 var strategy: MapSelectDialogStrategy = null
 var mode_id: int = GameplayEnums.EGameMode.MODE_NORMAL

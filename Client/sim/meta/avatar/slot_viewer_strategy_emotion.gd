@@ -14,6 +14,8 @@ func evaluate_item(item: Variant, current_char_id: int) -> Dictionary:
 	var item_char_id: int = -1
 	if item is UserItem:
 		item_char_id = (item as UserItem).item_char_id
+	elif item is ItemInfo:
+		item_char_id = (item as ItemInfo).item_char_id
 	elif item is Dictionary:
 		item_char_id = int((item as Dictionary).get("item_char_id", -1))
 

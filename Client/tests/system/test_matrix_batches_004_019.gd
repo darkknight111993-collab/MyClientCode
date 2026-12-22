@@ -266,9 +266,11 @@ func _test_stage5_myinfo_guild_quest_social(failures: Array[String]) -> void:
 	_assert_eq(failures, "B013.mypage_cell4_label", c4.get("label_key", ""), "MP_CharSlot04")
 	_assert_eq(failures, "B013.mypage_cell11_no_label", c11.get("label_key", "x"), "")
 
-	# Resolved SeasonWinningWnd VN vs KR sprites & EtcAdminWnd VN bg
-	_assert_eq(failures, "B013.season_bg_vn", SeasonWinningWnd.get_background_sprite(false), "MyInfo/MP_BackLadderSn")
-	_assert_eq(failures, "B013.season_bg_kr_noseason", SeasonWinningWnd.get_background_sprite(true, false), "MyInfo/MP_BackLadderSnKoreaNoSeason")
+	# Resolved SeasonLadderWnd VN vs KR sprites, SeasonWinningWnd active/inactive & EtcAdminWnd VN bg
+	_assert_eq(failures, "B013.season_ladder_bg_vn", SeasonLadderWnd.get_background_sprite(false), "MyInfo/MP_BackLadderSn")
+	_assert_eq(failures, "B013.season_ladder_bg_kr_noseason", SeasonLadderWnd.get_background_sprite(true, false), "MyInfo/MP_BackLadderSnKoreaNoSeason")
+	_assert_eq(failures, "B013.season_win_bg_active", SeasonWinningWnd.get_background_sprite(true), "MyInfo/MP_BackWinnigSeason")
+	_assert_eq(failures, "B013.season_win_bg_inactive", SeasonWinningWnd.get_background_sprite(false), "MyInfo/MP_BackWinnigSeasonOff")
 	_assert_eq(failures, "B014.etc_admin_bg_vn", EtcAdminWnd.BG_SPRITE_VN, "MyInfo/MP_Back_GuildControl-etc")
 
 	var guild_menu := GuildPopUpMenuDlg.new()
@@ -515,7 +517,7 @@ func _test_stage7_view_matrix_wiring(failures: Array[String]) -> void:
 	bp.free()
 
 	# Batch 4: MyPageWnd, ProfilePartySystemDlgView, CoupleDlgView, RpgModeViews
-	sctx.selected_character_id = 0 # Dao (A02)
+	sctx.selected_character_id = 6 # Uni (A02)
 	sctx.item_inventory.items.clear()
 	var compat_hat: UserItem = sctx.item_inventory.add_user_item(2001, "Hat A02", UserItem.CATEGORY_AVATAR, 1, CosmeticRegistry.SLOT_HEAD)
 	var incompat_hat: UserItem = sctx.item_inventory.add_user_item(2003, "Hat A06", UserItem.CATEGORY_AVATAR, 1, CosmeticRegistry.SLOT_HEAD)
@@ -544,7 +546,7 @@ func _test_stage7_view_matrix_wiring(failures: Array[String]) -> void:
 	cdlg.free()
 
 	var rpgv := RpgModeViews.new()
-	sctx.profile_mgr.level = 12
+	sctx.user_dynamic_info.level = 12
 	rpgv.bind_context(sctx, null)
 	_assert_true(failures, "W4.rpg_sims_synced", rpgv.rpg_my_info_sim.rpg_level == 12 and rpgv._hero_slot_view is CAGameSlotView)
 	rpgv.free()

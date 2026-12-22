@@ -1,7 +1,12 @@
 # @orig_class: CQuestDialog
+# @c_ref: myinfo_dialog_matrix.md §2.8 (sub_60135E, sub_6012B7)
 # @status: done
 class_name QuestDialog
 extends UIDialog
+
+const BTN_ID_CLOSE: int = 4500
+const SPRITE_STAGE: String = "MyInfo/MP_Quest"
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtExit"
 
 var quest_id: int = -1
 var quest_title: String = ""

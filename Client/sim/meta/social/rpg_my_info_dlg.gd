@@ -4,6 +4,23 @@
 class_name RPGMyInfoDlg
 extends UIDialog
 
+const SPRITE_BT_BUY_BAG: String = "MyInfo/MP_BtBuyBag"
+const SPRITE_SCR_NUM_BACK: String = "MyInfo/MP_ScrNumBack"
+const SPRITE_SKILL_ICONS: Array[String] = [
+	"Item/SkillDirBomb",
+	"Item/SkillCrossBomb",
+	"Item/SkillNuclear",
+	"Item/SkillFallingNuclear",
+	"Item/SkillChargeDash",
+	"Item/SkillBombMissile",
+	"Item/SkillDodge",
+	"Item/SkillDefenseUp",
+	"Item/SkillPowerUp",
+	"Item/SkillConfuse",
+]
+const SPRITE_SKILL_PLUS_MAX: String = "Item/RPG_ItemSkill_PlusMax"
+const SPRITE_SKILL_PLUS_MIN: String = "Item/RPG_ItemSkill_PlusMin"
+
 var game_slot: GameSlot = null
 var rpg_level: int = 1
 var rpg_exp: int = 0

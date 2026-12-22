@@ -466,9 +466,9 @@ func refresh_all() -> void:
 		return
 	var bal: int = ctx.item_inventory.lucci_balance if ctx.item_inventory != null else 0
 	var cash: int = ctx.item_inventory.cash_balance if ctx.item_inventory != null else 0
-	var lvl: int = ctx.profile_mgr.level if ctx.profile_mgr != null else 1
-	var wins: int = ctx.profile_mgr.wins if ctx.profile_mgr != null else 0
-	var losses: int = ctx.profile_mgr.losses if ctx.profile_mgr != null else 0
+	var lvl: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
+	var wins: int = ctx.user_dynamic_info.wins if ctx.user_dynamic_info != null else 0
+	var losses: int = ctx.user_dynamic_info.losses if ctx.user_dynamic_info != null else 0
 	_lucci_label.text = "%s (%s • Lv.%d • %dT-%dB)  |  Lucci: %d  |  Cash: %d" % [
 		ctx.player_name,
 		CAOrigUI.get_char_vn_name(ctx.selected_character_id),
@@ -722,7 +722,7 @@ func _on_buy_pressed() -> void:
 	var bought: UserItem = buy_dlg.confirm_purchase(ctx.item_inventory)
 	if bought != null:
 		ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
-		ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+		ctx.sync_inventory_managers()
 		ctx.sync_privileges_from_inventory()
 		ctx.sync_active_account_snapshot()
 		ctx.emit_ui_sound("Bt_c_Buy")
@@ -833,7 +833,7 @@ func _on_toggle_equip_pressed() -> void:
 		else:
 			_status_label.text = str(res.get("error", "Không thể trang bị %s." % ui.item_name))
 	ctx.avatar_context.apply_from_inventory(ctx.item_inventory, ctx.selected_character_id)
-	ctx.item_inventory.sync_to_legacy_manager(ctx.user_inventory_man)
+	ctx.sync_inventory_managers()
 	ctx.sync_active_account_snapshot()
 	inventory_changed.emit()
 	refresh_all()
@@ -865,6 +865,7 @@ func _on_claim_quests_pressed() -> void:
 	for qid in ctx.quest_log.quests.keys():
 		total_reward += ctx.quest_log.claim_reward(int(qid), ctx.item_inventory)
 	if total_reward > 0:
+		ctx.quest_log.sync_to_quest_man(ctx.user_quest_man)
 		ctx.lucci_display.set_lucci(ctx.item_inventory.lucci_balance, false)
 		ctx.sync_active_account_snapshot()
 		_status_label.text = "Đã nhận thưởng +%d Lucci từ nhiệm vụ!" % total_reward

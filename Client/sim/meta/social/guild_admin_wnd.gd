@@ -1,7 +1,10 @@
 # @orig_class: CGuildAdminWnd
+# @c_ref: myinfo_dialog_matrix.md §2.7 (sub_833E1A)
 # @status: done
 class_name GuildAdminWnd
 extends UIDialog
+
+const SPRITE_BT_CONTROL_TAB: String = "MyInfo/MP_BtguildControl-Tab"
 
 var pending_applicants: Array[String] = []
 var auto_approve: bool = false

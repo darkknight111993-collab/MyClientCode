@@ -22,24 +22,24 @@ const COL_TEXT_SUB: Color = Color(0.22, 0.38, 0.58, 1.0)
 const COL_GOLD: Color = Color(1.0, 0.82, 0.14, 1.0)
 
 const CHAR_COLORS: Array[Color] = [
-	Color(0.92, 0.24, 0.24), # C00 Dao / Nhanh Nhẩu (Red)
-	Color(0.96, 0.46, 0.66), # C01 Dizni / Mật Ngọt (Pink)
-	Color(0.98, 0.80, 0.18), # C02 Uni / Bé Bỏng (Yellow)
-	Color(0.24, 0.72, 0.36), # C03 Mos / Đầu Đinh (Green)
-	Color(0.58, 0.42, 0.92), # C04 Marid / Mắt Xanh (Violet)
-	Color(0.22, 0.64, 0.94), # C05 Ethi / Mọt Sách (Sky Blue)
-	Color(0.16, 0.46, 0.88), # C06 Bazzi / Khò Khò (Royal Blue)
-	Color(0.95, 0.52, 0.18), # C07 Kephi / Thịt Mỡ (Orange)
+	Color(0.92, 0.24, 0.24), # 0: C00 Dao / Nhanh Nhẩu (Red)
+	Color(0.96, 0.46, 0.66), # 1: C01 Dizni / Mật Ngọt (Pink)
+	Color(0.24, 0.72, 0.36), # 2: C03 Mos / Đầu Đinh (Green)
+	Color(0.22, 0.64, 0.94), # 3: C05 Ethi / Mọt Sách (Sky Blue)
+	Color(0.58, 0.42, 0.92), # 4: C04 Marid / Mắt Xanh (Violet)
+	Color(0.16, 0.46, 0.88), # 5: C06 Bazzi / Khò Khò (Royal Blue)
+	Color(0.98, 0.80, 0.18), # 6: C02 Uni / Bé Bỏng (Yellow)
+	Color(0.95, 0.52, 0.18), # 7: C07 Kephi / Thịt Mỡ (Orange)
 ]
 
 const DEFAULT_PREPARE_CHAR_SLOTS: Array[Dictionary] = [
 	{"slot": 0, "char_id": 0, "code": "C00", "name_vn": "Nhanh Nhẩu", "button_sprite": "Shop/S_SelChara00", "banner_sprite": "Etc/ChaInfo_Char00"},
 	{"slot": 1, "char_id": 1, "code": "C01", "name_vn": "Mật Ngọt", "button_sprite": "Shop/S_SelChara01", "banner_sprite": "Etc/ChaInfo_Char01"},
-	{"slot": 2, "char_id": 3, "code": "C03", "name_vn": "Đầu Đinh", "button_sprite": "Shop/S_SelChara03", "banner_sprite": "Etc/ChaInfo_Char02"},
-	{"slot": 3, "char_id": 5, "code": "C05", "name_vn": "Mọt Sách", "button_sprite": "Shop/S_SelChara05", "banner_sprite": "Etc/ChaInfo_Char03"},
+	{"slot": 2, "char_id": 2, "code": "C03", "name_vn": "Đầu Đinh", "button_sprite": "Shop/S_SelChara02", "banner_sprite": "Etc/ChaInfo_Char02"},
+	{"slot": 3, "char_id": 3, "code": "C05", "name_vn": "Mọt Sách", "button_sprite": "Shop/S_SelChara03", "banner_sprite": "Etc/ChaInfo_Char03"},
 	{"slot": 4, "char_id": 4, "code": "C04", "name_vn": "Mắt Xanh", "button_sprite": "Shop/S_SelChara04", "banner_sprite": "Etc/ChaInfo_Char04"},
-	{"slot": 5, "char_id": 6, "code": "C06", "name_vn": "Khò Khò", "button_sprite": "Shop/S_SelChara06", "banner_sprite": "Etc/ChaInfo_Char05"},
-	{"slot": 6, "char_id": 2, "code": "C02", "name_vn": "Bé Bỏng", "button_sprite": "Shop/S_SelChara02", "banner_sprite": "Etc/ChaInfo_Char06"},
+	{"slot": 5, "char_id": 5, "code": "C06", "name_vn": "Khò Khò", "button_sprite": "Shop/S_SelChara05", "banner_sprite": "Etc/ChaInfo_Char05"},
+	{"slot": 6, "char_id": 6, "code": "C02", "name_vn": "Bé Bỏng", "button_sprite": "Shop/S_SelChara06", "banner_sprite": "Etc/ChaInfo_Char06"},
 	{"slot": 7, "char_id": 7, "code": "C07", "name_vn": "Thịt Mỡ", "button_sprite": "Shop/S_SelChara07", "banner_sprite": "Etc/ChaInfo_Char07"},
 	{"slot": 8, "char_id": 8, "code": "C08", "name_vn": "Thiên Sứ", "button_sprite": "Shop/S_SelChara14", "banner_sprite": "Etc/ChaInfo_Char08"},
 	{"slot": 9, "char_id": 9, "code": "C09", "name_vn": "Tí Điệu", "button_sprite": "Shop/S_SelChara15", "banner_sprite": "Etc/ChaInfo_Char09"},
@@ -404,7 +404,18 @@ static func get_char_banner_sprite(char_id: int) -> String:
 			return str(def_s.get("banner_sprite", "Etc/ChaInfo_Random"))
 	if char_id < 0:
 		return "Etc/ChaInfo_Random"
-	return "Etc/ChaInfo_Char%02d" % char_id
+	match char_id:
+		12:
+			return "Etc/ChaInfo_Char06"
+		14:
+			return "Etc/ChaInfo_Char05"
+		15:
+			return "Etc/ChaInfo_Char08"
+		16, 17, 18, 19, 99:
+			return "Etc/ChaInfo_Random"
+	if char_id <= 13:
+		return "Etc/ChaInfo_Char%02d" % char_id
+	return "Etc/ChaInfo_Random"
 
 
 static func get_char_vn_name(char_id: int) -> String:

@@ -57,24 +57,24 @@ const VK_SLASH: int = 191
 const CHAR_TEMPLATES: Array[String] = [
 	"Character/C00_A",
 	"Character/C01_A",
-	"Character/C02_A",
 	"Character/C03_A",
-	"Character/C04_A",
 	"Character/C05_A",
+	"Character/C04_A",
 	"Character/C06_A",
+	"Character/C02_A",
 	"Character/C07_A",
 ]
 
-# Per-character starting and maximum stats from Client/Assets/fx/Attr/BomberAttr/bomber_attr.json
+# Per-character starting and maximum stats from Client/data/bomber_attr.json (0..7 C++ order)
 const CHAR_BASE_STATS: Array[Dictionary] = [
-	{"speed_init": 5, "speed_max": 7, "bombs_init": 1, "bombs_max": 10, "power_init": 1, "power_max": 7}, # 0: C00 (Bazzi)
-	{"speed_init": 4, "speed_max": 8, "bombs_init": 2, "bombs_max": 7, "power_init": 1, "power_max": 9},  # 1: C01 (Dao)
-	{"speed_init": 5, "speed_max": 8, "bombs_init": 1, "bombs_max": 6, "power_init": 2, "power_max": 7},  # 2: C02 (Dizni)
-	{"speed_init": 5, "speed_max": 8, "bombs_init": 1, "bombs_max": 8, "power_init": 1, "power_max": 5},  # 3: C03 (Cappi)
-	{"speed_init": 4, "speed_max": 8, "bombs_init": 2, "bombs_max": 9, "power_init": 1, "power_max": 6},  # 4: C04 (Ethi)
-	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 10, "power_init": 1, "power_max": 8}, # 5: C05 (Kephi)
-	{"speed_init": 5, "speed_max": 9, "bombs_init": 1, "bombs_max": 6, "power_init": 1, "power_max": 7},  # 6: C06 (Uni)
-	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 9, "power_init": 2, "power_max": 8},  # 7: C07 (Mos)
+	{"speed_init": 5, "speed_max": 7, "bombs_init": 1, "bombs_max": 10, "power_init": 1, "power_max": 7}, # 0: C00 (Dao)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 2, "bombs_max": 7, "power_init": 1, "power_max": 9},  # 1: C01 (Dizni)
+	{"speed_init": 5, "speed_max": 8, "bombs_init": 1, "bombs_max": 8, "power_init": 1, "power_max": 5},  # 2: C03 (Mos)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 10, "power_init": 1, "power_max": 8}, # 3: C05 (Ethi)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 2, "bombs_max": 9, "power_init": 1, "power_max": 6},  # 4: C04 (Marid)
+	{"speed_init": 5, "speed_max": 9, "bombs_init": 1, "bombs_max": 6, "power_init": 1, "power_max": 7},  # 5: C06 (Bazzi)
+	{"speed_init": 5, "speed_max": 8, "bombs_init": 1, "bombs_max": 6, "power_init": 2, "power_max": 7},  # 6: C02 (Uni)
+	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 9, "power_init": 2, "power_max": 8},  # 7: C07 (Kephi)
 ]
 
 const DATA_BOMBER_ATTR_PATH: String = "res://data/bomber_attr.json"
@@ -702,7 +702,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		var label_name: String = ctx.player_name if slot == 0 else (
 			ctx.player2_name if is_local_p2 else CharacterCatalog.get_char_name_vn(b.char_id)
 		)
-		var base_lv: int = maxi(ctx.profile_mgr.level, 1) if (ctx != null and ctx.profile_mgr != null) else 1
+		var base_lv: int = maxi(ctx.user_dynamic_info.level, 1) if (ctx != null and ctx.user_dynamic_info != null) else 1
 		var is_practice_bot: bool = is_ai_slot and ctx != null and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_PRACTICE
 		var slot_lv: int = base_lv if (slot == 0 or is_local_p2) else (
 			AIBattleUtil.get_ai_level_badge_value(slot_ai_lv) if (is_ai_battle_enemy or is_practice_bot) else maxi(1, base_lv + slot * 3)
@@ -4195,7 +4195,7 @@ func _init_local_pet_and_cosmetics() -> void:
 			local_pet.pet_id = pit.item_id
 			local_pet.owner = player
 			local_pet.owner_slot = 0
-			local_pet.bind_template("Pet/Pet_002" if pit.item_id == 4002 else "Pet/Pet_001", -1, [])
+			local_pet.bind_template(CosmeticRegistry.get_pet_template_for_item(pit.item_id), -1, [])
 			local_pet.bind_map(tile_grid)
 			var cell: Vector2i = player.get_grid_cell()
 			var pet_cell: Vector2i = cell

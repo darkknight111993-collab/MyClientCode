@@ -638,14 +638,16 @@ func populate_mock_accounts() -> void:
 	var accs: Array[Dictionary] = ctx.mock_accounts.accounts
 	for i in range(accs.size()):
 		var a: Dictionary = accs[i]
-		var aid: String = str(a.get("account_id", a.get("user_id", "")))
+		var aid: String = str(a.get("user_id", a.get("account_id", "")))
 		var nick: String = str(a.get("nickname", aid))
 		var prof: Dictionary = a.get("profile", {}) as Dictionary
-		var lvl: int = int(prof.get("level", a.get("level", 1)))
-		var role_tag: String = "[BỊ KHÓA]" if bool(a.get("banned", false)) else ("Lv.%d • %s" % [lvl, str(a.get("role", "PLAYER"))])
+		var lvl: int = int(a.get("level", prof.get("level", 1)))
+		var rest: Dictionary = a.get("restrictions", {}) as Dictionary
+		var is_banned: bool = bool(a.get("banned", false)) or int(rest.get("restrict_mask", 0)) != 0
+		var role_tag: String = "[BỊ KHÓA]" if is_banned else ("Lv.%d • %s" % [lvl, str(a.get("role", "PLAYER"))])
 		var label: String = "%s — %s (%s)" % [aid, nick, role_tag]
 		_mock_account_opt.add_item(label, i + 1)
-		if not bool(a.get("banned", false)):
+		if not is_banned:
 			_p2_mock_opt.add_item(label, i + 1)
 	if accs.size() >= 1:
 		_mock_account_opt.select(1)
@@ -666,7 +668,7 @@ func _on_mock_account_selected(idx: int) -> void:
 		return
 	var a: Dictionary = ctx.mock_accounts.accounts[acc_idx]
 	if edit_p1_id != null:
-		edit_p1_id.text = str(a.get("account_id", a.get("user_id", "")))
+		edit_p1_id.text = str(a.get("user_id", a.get("account_id", "")))
 	if edit_p1_pw != null:
 		edit_p1_pw.text = str(a.get("password", "123456"))
 	if _scenario_lbl != null:
@@ -681,7 +683,7 @@ func _on_p2_mock_selected(idx: int) -> void:
 		return
 	var a: Dictionary = ctx.mock_accounts.accounts[acc_idx]
 	if edit_p2_id != null:
-		edit_p2_id.text = str(a.get("account_id", a.get("user_id", "")))
+		edit_p2_id.text = str(a.get("user_id", a.get("account_id", "")))
 	if edit_p2_pw != null:
 		edit_p2_pw.text = str(a.get("password", "123456"))
 

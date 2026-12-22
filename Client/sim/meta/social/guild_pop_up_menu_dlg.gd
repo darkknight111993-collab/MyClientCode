@@ -4,6 +4,8 @@
 class_name GuildPopUpMenuDlg
 extends UIDialog
 
+const SPRITE_POPUP: String = "MyInfo/MP_GuildControl-Popup"
+
 var target_member_id: int = -1
 var menu_actions: Array[String] = []
 

@@ -86,3 +86,20 @@ func consume(amount: int = 1) -> bool:
 		return false
 	quantity -= amount
 	return true
+
+
+func to_item_info() -> ItemInfo:
+	var info := ItemInfo.new(
+		item_id,
+		item_type,
+		item_char_id,
+		equip_slot if equip_slot >= 0 else 0,
+		item_num
+	)
+	info.item_count = maxi(quantity, 0)
+	info.item_state = ItemInfo.STATE_LOCKED_MARKET if locked else item_state
+	info.remain_duration_hours = remain_duration_hours
+	info.expire_year = expire_year
+	info.slot_index = equip_slot if (equipped and equip_slot >= 0) else UserInventoryMan.SLOT_UNEQUIPPED
+	return info
+

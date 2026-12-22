@@ -1,8 +1,10 @@
 # @orig_class: CUserPasswordDlg
-# @c_ref: myinfo_dialog_matrix.md (CUserPasswordDlg)
+# @c_ref: myinfo_dialog_matrix.md §2.4 (sub_81746D -> sub_62D724)
 # @status: done
 class_name UserPasswordDlg
 extends UIDialog
+
+const SPRITE_DLG_PASS_CHANGE: String = "MyInfo/Dlg_MI-PassChange"
 
 var input_password: String = ""
 var confirmed: bool = false

@@ -3,6 +3,10 @@
 class_name InventoryWndNew
 extends UIDialog
 
+const SPRITE_MP_IMG: String = "MyInfo/MP_Img"
+const SPRITE_ICO_NEW: String = "MyInfo/MP_IcoNew"
+const SPRITE_SCR_NUM_BACK: String = "MyInfo/MP_ScrNumBack"
+
 var inventory: ItemInventoryNew = null
 var strategy: InventoryWndStrategy = null
 var active_bag: int = ItemBagMapper.BAG_AVATAR

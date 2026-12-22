@@ -48,6 +48,13 @@ func sync_from_context(ctx: AppContext) -> void:
 				pet_wnd.active_pet_id = it.item_id
 				active_pet_name = ctx.resolve_item_display_name(it)
 				break
+	if ctx.user_pet_man != null:
+		var prec: Dictionary = ctx.user_pet_man.get_active_pet_record()
+		if not prec.is_empty():
+			pet_wnd.is_limitless = int(prec.get("is_limitless_unsealed", 0)) != 0
+			var sat_days: int = int(prec.get("satiety_days", 10))
+			pet_wnd.is_sealed = (not pet_wnd.is_limitless) and sat_days <= 0
+			pet_wnd.satiety = clampi(sat_days * 10, 0, pet_wnd.max_satiety)
 
 
 func open_tab(tab_idx: int = 0) -> void:

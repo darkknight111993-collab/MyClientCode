@@ -1,8 +1,18 @@
 # @orig_class: CUserPageWnd
-# @c_ref: myinfo_dialog_matrix.md (CUserPageWnd — viewing another player's profile)
+# @c_ref: myinfo_dialog_matrix.md §2.2 (sub_9619D8, sub_961B37)
 # @status: done
 class_name UserPageWnd
 extends UIDialog
+
+const BTN_ID_CLOSE: int = 4500
+const BTN_ID_GM_KICK: int = 6000
+const BTN_ID_GM_RESTRICT: int = 6001
+const SPRITE_STAGE: String = "MyInfo/UP_Stage"
+const SPRITE_TABBAR_MYINFO: String = "MyInfo/MP_TabBarMyInfo"
+const SPRITE_BT_EXIT: String = "MyInfo/MP_BtExit"
+const SPRITE_BAR_MYINFO: String = "MyInfo/MP_BarMyInfo"
+const SPRITE_BT_KICK_OFF: String = "MyInfo/Up_BtKickOff"
+const SPRITE_BT_USER_RESTRICT: String = "MyInfo/UP_BtUserRestrict"
 
 var target_user: User = null
 var game_slot: GameSlot = null
