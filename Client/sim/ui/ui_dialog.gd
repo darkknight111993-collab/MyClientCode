@@ -52,6 +52,11 @@ func create(config: Dictionary = {}, register_modal: bool = false) -> bool:
 	return true
 
 
+func open() -> void:
+	is_open = true
+	visible = true
+
+
 # @orig_method: 0x00A70B28 CUIDialog::~CUIDialog
 func close() -> void:
 	is_open = false
