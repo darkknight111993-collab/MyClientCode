@@ -895,13 +895,17 @@ func _ensure_event_button(gev: Dictionary) -> CACtrlButton:
 	var gid: String = str(gev.get("id", ""))
 	if _event_buttons.has(gid):
 		return _event_buttons[gid] as CACtrlButton
-	var ctrl_id: int = int(gev.get("ctrl_id", 0))
+	var raw_cid: Variant = gev.get("ctrl_id", 0)
+	var ctrl_id: int = int(raw_cid) if raw_cid != null else 0
 	var meta: Dictionary = EVENT_FALLBACK_METADATA.get(gid, {}) as Dictionary
 	var lbl: String = str(meta.get("label", str(gev.get("c_name", gid))))
 	var fsize: Vector2 = meta.get("size", Vector2(48.0, 26.0)) as Vector2
 	var tip: String = str(meta.get("tooltip", str(gev.get("c_name", gid))))
-	var snd_id: int = int(gev.get("click_sound_id", -1))
+	var raw_snd: Variant = gev.get("click_sound_id", -1)
+	var snd_id: int = int(raw_snd) if raw_snd != null else -1
 	var click_snd: String = "Bt_c_Pop" if snd_id == 23 else ""
+	var raw_sprites: Variant = gev.get("sprites", [])
+	var spr_cands: Array = raw_sprites as Array if raw_sprites is Array else []
 
 	var ebtn := CACtrlButton.new(ctrl_id, Vector2.ZERO)
 	ebtn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_PUSH
@@ -912,7 +916,7 @@ func _ensure_event_button(gev: Dictionary) -> CACtrlButton:
 	ebtn.visible = false
 	ebtn.bind_sprite(
 		img_lib,
-		gev.get("sprites", []) as Array,
+		spr_cands,
 		Vector2.ZERO,
 		lbl,
 		fsize,
@@ -939,7 +943,8 @@ func _ensure_event_button(gev: Dictionary) -> CACtrlButton:
 	add_child(ebtn)
 	_event_buttons[gid] = ebtn
 
-	var anims: Array = gev.get("anim_sprites", []) as Array
+	var raw_anims: Variant = gev.get("anim_sprites", [])
+	var anims: Array = raw_anims as Array if raw_anims is Array else []
 	if not anims.is_empty():
 		var anim_img := CACtrlImage.new(0, Vector2.ZERO)
 		anim_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1034,11 +1039,14 @@ func _sync_event_buttons() -> void:
 			if not event_config.is_global_bar_event_enabled(did):
 				continue
 			var d_gev: Dictionary = event_config.get_global_bar_event(did)
+			if d_gev.is_empty():
+				continue
 			var dbtn: CACtrlButton = _ensure_event_button(d_gev)
 			var dw: float = dbtn.size.x
 			if dbtn.has_orig_sprite and dbtn.sprite_res != null and dbtn.sprite_res.is_valid():
 				dw = dbtn.sprite_res.get_frame_size(0).x
-			var def_pos: Array = d_gev.get("pos", [0, 3]) as Array
+			var def_pos_v: Variant = d_gev.get("pos", [0, 3])
+			var def_pos: Array = def_pos_v as Array if def_pos_v is Array else []
 			var dy: float = float(def_pos[1]) if def_pos.size() >= 2 else 3.0
 			var dx: float = flow_x - dw
 			_activate_event_button(d_gev, Vector2(dx, dy), true, true)
@@ -1057,8 +1065,10 @@ func _sync_event_buttons() -> void:
 		if _is_event_blocked_by_channel(gev):
 			continue
 		var arr_pos: Array = pos_v as Array
-		var en_stages: Array = gev.get("enabled_stages", []) as Array
-		var dis_stages: Array = gev.get("disabled_stages", []) as Array
+		var en_v: Variant = gev.get("enabled_stages", [])
+		var dis_v: Variant = gev.get("disabled_stages", [])
+		var en_stages: Array = en_v as Array if en_v is Array else []
+		var dis_stages: Array = dis_v as Array if dis_v is Array else []
 		var is_en: bool = true
 		if not en_stages.is_empty():
 			is_en = _stage_in_list(cpp_stage, en_stages)
@@ -1074,9 +1084,11 @@ func _activate_event_button(gev: Dictionary, pos_v: Vector2, enabled: bool, play
 	var fsize: Vector2 = meta.get("size", Vector2(48.0, 26.0)) as Vector2
 	var ebtn: CACtrlButton = _ensure_event_button(gev)
 	ebtn.no_fallback_draw = no_fallback_draw
+	var raw_act_sprites: Variant = gev.get("sprites", [])
+	var act_sprites: Array = raw_act_sprites as Array if raw_act_sprites is Array else []
 	ebtn.bind_sprite(
 		img_lib,
-		gev.get("sprites", []) as Array,
+		act_sprites,
 		pos_v,
 		lbl,
 		fsize,
@@ -1091,7 +1103,8 @@ func _activate_event_button(gev: Dictionary, pos_v: Vector2, enabled: bool, play
 
 	var anim_img: CACtrlImage = _event_anims.get(gid, null) as CACtrlImage
 	if anim_img != null:
-		var anim_cands: Array = gev.get("anim_sprites", []) as Array
+		var raw_anim_cands: Variant = gev.get("anim_sprites", [])
+		var anim_cands: Array = raw_anim_cands as Array if raw_anim_cands is Array else []
 		if play_anim and img_lib != null and not anim_cands.is_empty():
 			var ok: bool = anim_img.bind_sprite(img_lib, anim_cands, Vector2.ZERO, true, Vector2.ZERO, true, true)
 			anim_img.visible = ok
