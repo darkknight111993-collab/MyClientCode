@@ -62,18 +62,18 @@ const CHARA_SLOT_DEFS: Array[Dictionary] = [
 	{"slot_idx": 11, "equip_slot": SLOT_POWERUP_2, "label": "PowerUP 2"},
 ]
 
-# 10 slot-decoration slots (5x2) for CSlotDecoWnd (ca_part1.c:876126-876139)
+# 10 slot-decoration slots (5x2) for CSlotDecoWnd (IDA 0xE45EC0 + sub_894C22)
 const DECO_SLOT_DEFS: Array[Dictionary] = [
 	{"slot_idx": 0, "equip_slot": SLOT_SLOT_BG, "layer_idx": 1, "label": "Hình nền"},
-	{"slot_idx": 1, "equip_slot": SLOT_FLAG, "layer_idx": -1, "label": "Cờ"},
-	{"slot_idx": 2, "equip_slot": SLOT_SLOT_BG, "layer_idx": 3, "label": "Trang trí"},
-	{"slot_idx": 3, "equip_slot": SLOT_SLOT_BG, "layer_idx": 4, "label": "Viền"},
-	{"slot_idx": 4, "equip_slot": SLOT_SLOT_BG, "layer_idx": 2, "label": "Kèn hiệu"},
+	{"slot_idx": 1, "equip_slot": SLOT_SLOT_BG, "layer_idx": 4, "label": "Cờ"},
+	{"slot_idx": 2, "equip_slot": SLOT_SLOT_BG, "layer_idx": 6, "label": "Trang trí"},
+	{"slot_idx": 3, "equip_slot": SLOT_SLOT_BG, "layer_idx": 7, "label": "Viền"},
+	{"slot_idx": 4, "equip_slot": SLOT_SLOT_BG, "layer_idx": 0, "label": "Kèn hiệu"},
 	{"slot_idx": 5, "equip_slot": SLOT_ID_DECO, "layer_idx": -1, "label": "Nhãn"},
 	{"slot_idx": 6, "equip_slot": SLOT_SLOT_BG, "layer_idx": 5, "label": "Hiệu ứng"},
-	{"slot_idx": 7, "equip_slot": SLOT_SLOT_BG, "layer_idx": 6, "label": "Huy hiệu"},
+	{"slot_idx": 7, "equip_slot": SLOT_SLOT_BG, "layer_idx": 2, "label": "Huy hiệu"},
 	{"slot_idx": 8, "equip_slot": SLOT_FRAME, "layer_idx": -1, "label": "Cấp"},
-	{"slot_idx": 9, "equip_slot": SLOT_SLOT_BG, "layer_idx": 7, "label": "Nền cấp"},
+	{"slot_idx": 9, "equip_slot": SLOT_FLAG, "layer_idx": -1, "label": "Nền cấp"},
 ]
 
 static var _catalog: Dictionary = {}
@@ -132,7 +132,7 @@ static func _ensure_catalog() -> void:
 		"LadderDeco/LadderDeco_A001", "flag_master", Color(1.0, 0.78, 0.16), Color(0.84, 0.18, 0.22), 0, "", "emote/Wave/Fanfare001")
 	_reg(6102, "Cờ Đấu Hạng Chiến Thần", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
 		"LadderDeco/LadderDeco_A005", "flag_legend", Color(0.68, 0.26, 0.96), Color(1.0, 0.90, 0.28), 0, "", "emote/Wave/Fanfare005")
-	_reg(6103, "Cờ Kèn Chào Mừng", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
+	_reg(6103, "Kèn Hiệu Chào Mừng", UserItem.CATEGORY_DECO, SLOT_SLOT_BG, KIND_SLOT_BG, GROUP_SHARED,
 		"Fanfare/Fanfare000", "flag_fanfare", Color(1.0, 0.86, 0.22), Color(0.20, 0.72, 1.0), 0, "", "emote/Wave/Fanfare000")
 
 	# --- 5b. Slot Backgrounds (emote/Slot/*) & ID Frame Decorations (emote/IDDeco/*) ---
@@ -987,12 +987,26 @@ static func is_slot_deco_subtab_slot(equip_slot: int) -> bool:
 
 
 static func get_slot_deco_layer_index(item_id: int, hint_name: String = "") -> int:
+	if item_id == 6103 or (item_id >= 60000 and item_id < 61000):
+		return 0
+	if item_id >= 70000 and item_id < 80000:
+		return 1
+	if item_id >= 80000 and item_id < 90000:
+		return 4
+	if item_id >= 90000 and item_id < 100000:
+		return 6
+	if item_id >= 100000 and item_id < 110000:
+		return 7
 	var spec: Dictionary = get_spec(item_id)
 	if not spec.is_empty():
 		var tpl: String = str(spec.get("template", ""))
+		if "fanfare" in tpl.to_lower():
+			return 0
 		var idx: int = _extract_slot_deco_index(tpl, -1)
 		if idx >= 0:
 			return idx
+	if "fanfare" in hint_name.to_lower() or "kèn hiệu" in hint_name.to_lower():
+		return 0
 	var hint_idx: int = _extract_slot_deco_index(hint_name, -1)
 	if hint_idx >= 0:
 		return hint_idx

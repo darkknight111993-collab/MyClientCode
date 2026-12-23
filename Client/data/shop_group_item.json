@@ -319,18 +319,18 @@
           ],
           "ItemTypeIDs": [
             3,
-            10,
             12,
+            14,
             16,
             19,
-            28,
-            29
+            42,
+            57
           ],
           "InventoryGroupIDs": [
+            4,
             5,
             6,
             8,
-            9,
             10
           ]
         },
@@ -368,10 +368,10 @@
             "bomb_skin"
           ],
           "ItemTypeIDs": [
-            28
+            14
           ],
           "InventoryGroupIDs": [
-            9
+            10
           ]
         },
         {
@@ -394,12 +394,14 @@
             "glasses"
           ],
           "ItemTypeIDs": [
+            12,
             19
           ],
           "InventoryGroupIDs": [
-            5
+            5,
+            10
           ],
-          "notes": "Gộp Tóc + Mũ + Mặt + Kính để tab con luôn nằm gọn 1 hàng"
+          "notes": "Gộp Tóc + Mũ (gồm CharDeco_A/B G10 S0/1) + Mặt + Kính để tab con luôn nằm gọn 1 hàng"
         },
         {
           "shop_group_id": "char_outfit",
@@ -417,12 +419,14 @@
             "body_acc"
           ],
           "ItemTypeIDs": [
+            12,
             19
           ],
           "InventoryGroupIDs": [
-            5
+            5,
+            10
           ],
-          "notes": "Gộp Y phục + Phụ kiện thân"
+          "notes": "Gộp Y phục + Phụ kiện thân (gồm CharDeco_D G10 S3)"
         },
         {
           "shop_group_id": "char_deco",
@@ -444,16 +448,16 @@
           ],
           "ItemTypeIDs": [
             3,
-            10,
             12,
-            29
+            42,
+            57
           ],
           "InventoryGroupIDs": [
+            4,
             8,
-            9,
             10
           ],
-          "notes": "Gộp Cánh + Hiệu ứng + Biểu hiện"
+          "notes": "Gộp Cánh (CharDeco_E) + Hiệu ứng (CharDeco_G) + Biểu cảm (Group 4, Type 57/42)"
         }
       ]
     },
@@ -473,42 +477,64 @@
           "name_vng_2015": "Tất Cả",
           "filter_mode": "tab_all",
           "source_sub_tabs": [
-            "slot_bg"
+            "slot_bg",
+            "slot_id",
+            "slot_grade",
+            "slot_fanfare"
           ],
           "slot_types": [
-            "id_deco",
             "slot_bg",
             "slot_flag",
-            "flag",
+            "slot_deco",
+            "slot_border",
+            "id_deco",
             "slot_frame",
-            "slot_horn",
             "fanfare"
           ],
           "ItemTypeIDs": [
-            12,
-            14,
+            4,
+            10,
             18,
-            28
+            28,
+            29
           ],
           "InventoryGroupIDs": [
-            9,
-            10
+            9
           ]
         },
         {
           "shop_group_id": "slot_bg",
           "sub_tab_id": 5200,
           "sub_tab_idx": 1,
-          "name_vng_2015": "Khung IDDeco",
-          "filter_mode": "code_prefix",
-          "code_prefix": "IDDeco/IDDeco",
+          "name_vng_2015": "Nền/Viền",
+          "filter_mode": "sub_tabs",
           "source_sub_tabs": [
             "slot_bg"
           ],
           "slot_types": [
-            "id_deco",
             "slot_bg",
-            "slot_frame"
+            "slot_flag",
+            "slot_deco",
+            "slot_border"
+          ],
+          "ItemTypeIDs": [
+            10
+          ],
+          "InventoryGroupIDs": [
+            9
+          ]
+        },
+        {
+          "shop_group_id": "slot_id",
+          "sub_tab_id": 5201,
+          "sub_tab_idx": 2,
+          "name_vng_2015": "Nhãn Tên",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": [
+            "slot_id"
+          ],
+          "slot_types": [
+            "id_deco"
           ],
           "ItemTypeIDs": [
             18
@@ -518,20 +544,40 @@
           ]
         },
         {
-          "shop_group_id": "slot_shop",
-          "sub_tab_id": 5201,
-          "sub_tab_idx": 2,
-          "name_vng_2015": "Khung Shop",
-          "filter_mode": "code_prefix",
-          "code_prefix": "IDDeco/Shop_IDDeco",
+          "shop_group_id": "slot_grade",
+          "sub_tab_id": 5202,
+          "sub_tab_idx": 3,
+          "name_vng_2015": "Cấp/Cờ",
+          "filter_mode": "sub_tabs",
           "source_sub_tabs": [
-            "slot_bg"
+            "slot_grade"
           ],
           "slot_types": [
-            "id_deco"
+            "slot_frame",
+            "slot_flag"
           ],
           "ItemTypeIDs": [
-            18
+            28,
+            29
+          ],
+          "InventoryGroupIDs": [
+            9
+          ]
+        },
+        {
+          "shop_group_id": "slot_fanfare",
+          "sub_tab_id": 5203,
+          "sub_tab_idx": 4,
+          "name_vng_2015": "Kèn Hiệu",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": [
+            "slot_fanfare"
+          ],
+          "slot_types": [
+            "fanfare"
+          ],
+          "ItemTypeIDs": [
+            4
           ],
           "InventoryGroupIDs": [
             9

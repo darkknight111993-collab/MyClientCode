@@ -467,7 +467,12 @@ func hydrate_manifest_catalog() -> int:
 	for rec: Dictionary in hydrated:
 		var code_s: String = str(rec.get("item_code", ""))
 		var code_low: String = code_s.to_lower()
-		if not code_low.is_empty() and _item_id_by_code.has(code_low):
+		var code_stripped: String = code_low
+		for arch_pfx: String in ["emote/", "charte/", "fx/", "fxasset/"]:
+			if code_stripped.begins_with(arch_pfx):
+				code_stripped = code_stripped.substr(arch_pfx.length())
+				break
+		if not code_low.is_empty() and (_item_id_by_code.has(code_low) or _item_id_by_code.has(code_stripped)):
 			continue
 		var iid: int = int(rec.get("item_id", 0))
 		if iid <= 0 or _shop_item_by_item_id.has(iid):
@@ -582,10 +587,14 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String, 
 					9: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_BOMB]
 					10: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_POWERUP_1]
 					11: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_POWERUP_2]
+			elif gid == 4:
+				return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE]
 			elif gid == 9:
 				match gslot:
+					0, 4, 7, 9, 10: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_SLOT_BG]
 					15: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ID_DECO]
-					16: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_BOMB]
+					16: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FRAME]
+					17: return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FLAG]
 		elif gid_v != null:
 			var gid_only: int = int(gid_v)
 			if gid_only == 3:
@@ -615,7 +624,7 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String, 
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_ACCESSORY]
 		"char_deco":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EFFECT]
-		"slot_bg":
+		"slot_bg", "slot_deco", "slot_border", "fanfare", "slot_horn":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_SLOT_BG]
 		"slot_frame", "grade_deco":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FRAME]
@@ -625,6 +634,8 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String, 
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_FLAG]
 		"motion_blur":
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_MOTION_BLUR]
+		"emotion", "emote":
+			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE]
 		"pet":
 			return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
 		"privilege", "misc", "gacha_box", "event_box", "couple_ring":

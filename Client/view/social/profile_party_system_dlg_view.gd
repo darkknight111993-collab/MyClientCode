@@ -1868,7 +1868,10 @@ func _toggle_equip_selected() -> void:
 			if mp.avatar_ctx != null:
 				mp.avatar_ctx.equip_preview(selected_item.equip_slot, selected_item.item_id)
 			ctx.sync_privileges_from_inventory()
-			if selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG:
+			var is_fanfare: bool = (selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG) or (
+				selected_item.equip_slot == CosmeticRegistry.SLOT_SLOT_BG and CosmeticRegistry.get_slot_deco_layer_index(selected_item.item_id, selected_item.item_name) == 0
+			)
+			if is_fanfare:
 				equipped_flag_id = maxi(1, selected_item.item_id)
 				ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(selected_item.item_id), ctx.selected_character_id, true)
 			else:
