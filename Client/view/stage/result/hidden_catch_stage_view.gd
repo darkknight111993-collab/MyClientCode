@@ -420,5 +420,5 @@ func _on_command(cid: int) -> void:
 			_btn_continue.visible = false
 		_refresh_header()
 	elif cid == CMD_EXIT:
-		is_playing = false
+		# Defer clearing is_playing until caller confirms exit (mirrors sub_4B5AB4 state == 3 check).
 		exit_hidden_catch.emit()

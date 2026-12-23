@@ -31,6 +31,7 @@ var max_lines: int = 120
 var _entries: Array[Dictionary] = []
 var _rtl: RichTextLabel = null
 var no_fallback_draw: bool = false
+var normal_text_hex: String = ""
 
 
 func _init(p_id: int = 0, p_size: Vector2 = Vector2(360.0, 120.0)) -> void:
@@ -119,13 +120,18 @@ func set_transparent_over_sprite(transparent: bool, font_size: int = 11) -> void
 			vsb.visible = not (transparent or no_fallback_draw)
 
 
+func set_normal_text_color(col: Color) -> void:
+	normal_text_hex = "#" + col.to_html(false)
+	_rebuild_bbcode()
+
+
 func _rebuild_bbcode() -> void:
 	if _rtl == null:
 		return
 	var out: PackedStringArray = PackedStringArray()
 	for e: Dictionary in _entries:
 		var kind: int = int(e.get("kind", EMsgKind.MSG_NORMAL))
-		var hex: String = str(KIND_HEX.get(kind, "#F4FAFF"))
+		var hex: String = normal_text_hex if (kind == EMsgKind.MSG_NORMAL and not normal_text_hex.is_empty()) else str(KIND_HEX.get(kind, "#F4FAFF"))
 		var sender: String = _escape_bbcode(str(e.get("sender", "")))
 		var text_str: String = _escape_bbcode(str(e.get("text", "")))
 		if kind == EMsgKind.MSG_ADMIN:

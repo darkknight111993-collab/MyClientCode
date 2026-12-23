@@ -65,7 +65,7 @@ const CHAR_TEMPLATES: Array[String] = [
 	"Character/C07_A",
 ]
 
-# Per-character starting and maximum stats from Client/data/bomber_attr.json (0..7 C++ order)
+# Fallback per-character starting and maximum stats matching Assets/fx/Attr/BomberAttr/bomber_attr.json (0..7 C++ order)
 const CHAR_BASE_STATS: Array[Dictionary] = [
 	{"speed_init": 5, "speed_max": 7, "bombs_init": 1, "bombs_max": 10, "power_init": 1, "power_max": 7}, # 0: C00 (Dao)
 	{"speed_init": 4, "speed_max": 8, "bombs_init": 2, "bombs_max": 7, "power_init": 1, "power_max": 9},  # 1: C01 (Dizni)
@@ -77,11 +77,24 @@ const CHAR_BASE_STATS: Array[Dictionary] = [
 	{"speed_init": 4, "speed_max": 8, "bombs_init": 1, "bombs_max": 9, "power_init": 2, "power_max": 8},  # 7: C07 (Kephi)
 ]
 
-const DATA_BOMBER_ATTR_PATH: String = "res://data/bomber_attr.json"
+const BOMBER_ATTR_REL_DIR: String = "fx/Attr/BomberAttr"
 const BOMBER_ATTR_DIR: String = "res://Assets/fx/Attr/BomberAttr"
 const BOMBER_ATTR_PATH: String = "res://Assets/fx/Attr/BomberAttr/bomber_attr.json"
 static var _bomber_attr_by_name: Dictionary = {}
 static var _bomber_attr_loaded: bool = false
+
+
+static func _resolve_bomber_attr_dir() -> String:
+	var env_root: String = OS.get_environment("CA_ASSETS_ROOT").strip_edges()
+	if not env_root.is_empty():
+		var env_dir: String = env_root.path_join(BOMBER_ATTR_REL_DIR)
+		if DirAccess.dir_exists_absolute(env_dir):
+			return env_dir
+	if not OS.has_feature("editor"):
+		var exe_dir: String = OS.get_executable_path().get_base_dir().path_join("Assets").path_join(BOMBER_ATTR_REL_DIR)
+		if DirAccess.dir_exists_absolute(exe_dir):
+			return exe_dir
+	return BOMBER_ATTR_DIR
 
 
 static func _parse_bomber_attr_file(path: String) -> void:
@@ -108,18 +121,19 @@ static func _parse_bomber_attr_file(path: String) -> void:
 			"power_init": int(cd.get("power_start", cd.get("power_init", 1))),
 			"power_max": int(cd.get("power_max", 7)),
 		}
-		if cid_val >= 20:
+		if cid_val >= 0:
 			_bomber_attr_by_name["#id:%d" % cid_val] = stat_entry
-		if not cname.is_empty():
+		if not cname.is_empty() and (cid_val < 20 or not _bomber_attr_by_name.has(cname)):
 			_bomber_attr_by_name[cname] = stat_entry
 
 
 static func _get_char_base_stats(char_id: int) -> Dictionary:
 	if not _bomber_attr_loaded:
 		_bomber_attr_loaded = true
-		_parse_bomber_attr_file(DATA_BOMBER_ATTR_PATH)
-		_parse_bomber_attr_file(BOMBER_ATTR_PATH)
-		var attr_dir: DirAccess = DirAccess.open(BOMBER_ATTR_DIR)
+		var resolved_dir: String = _resolve_bomber_attr_dir()
+		var primary_path: String = resolved_dir.path_join("bomber_attr.json")
+		_parse_bomber_attr_file(primary_path)
+		var attr_dir: DirAccess = DirAccess.open(resolved_dir)
 		if attr_dir != null:
 			var json_files: Array[String] = []
 			attr_dir.list_dir_begin()
@@ -131,11 +145,11 @@ static func _get_char_base_stats(char_id: int) -> Dictionary:
 			attr_dir.list_dir_end()
 			json_files.sort()
 			for jf: String in json_files:
-				var jpath: String = "%s/%s" % [BOMBER_ATTR_DIR, jf]
-				if jpath != BOMBER_ATTR_PATH:
+				var jpath: String = resolved_dir.path_join(jf)
+				if jpath != primary_path:
 					_parse_bomber_attr_file(jpath)
 	var id_key: String = "#id:%d" % char_id
-	if char_id >= 20 and _bomber_attr_by_name.has(id_key):
+	if _bomber_attr_by_name.has(id_key):
 		return _bomber_attr_by_name[id_key] as Dictionary
 	var key: String = CharacterCatalog.get_bomber_attr_key(char_id)
 	if _bomber_attr_by_name.has(key):

@@ -80,15 +80,17 @@ func _run_step(step_id: int) -> void:
 	match step_id:
 		0:
 			print("[SMOKE][STEP 0] Boot & STAGE_LOGIN")
-			_check(ctx != null and router != null and ui != null and meta != null and gv != null,
-				"MainRuntime nodes & controllers initialized",
-				"MainRuntime missing core child/controller (ctx=%s router=%s ui=%s meta=%s gv=%s)" % [ctx, router, ui, meta, gv])
+			var main_wnd: Variant = _main_node.get("main_wnd")
+			var wm_view: Variant = _main_node.get("window_man_view")
+			_check(ctx != null and router != null and ui != null and meta != null and gv != null and main_wnd != null and wm_view != null,
+				"MainRuntime nodes, CAMainWnd & CAWindowManagerView initialized",
+				"MainRuntime missing core child/controller (ctx=%s router=%s ui=%s meta=%s gv=%s main_wnd=%s wm=%s)" % [ctx, router, ui, meta, gv, main_wnd, wm_view])
 			if router != null and ui != null:
 				var cur_st: Stage = router.current_stage
 				var login_root: Control = ui.get("_login_root") as Control
-				_check(cur_st != null and cur_st.stage_id == StageEnums.EStageId.STAGE_LOGIN and login_root != null and login_root.visible,
-					"Initial screen is STAGE_LOGIN and visible",
-					"Expected STAGE_LOGIN visible at startup")
+				_check(cur_st != null and cur_st.stage_id == StageEnums.EStageId.STAGE_LOGIN and login_root != null and login_root.visible and main_wnd != null and main_wnd.get_stage_id() == StageEnums.EStageId.STAGE_LOGIN and ui.get("window_man_view") == wm_view,
+					"Initial screen is STAGE_LOGIN, visible, and synced with CAMainWnd/CAWindowManagerView",
+					"Expected STAGE_LOGIN visible and synced with CAMainWnd at startup")
 
 		1:
 			print("[SMOKE][STEP 1] Login -> STAGE_SELECT_SERVER")

@@ -51,6 +51,7 @@ func _stage_suites() -> Array:
 func _ui_suites() -> Array:
 	return [
 		TestUIFramework.new(),
+		TestGlobalComponents.new(),
 	]
 
 

@@ -110,7 +110,12 @@ var _create_uidialog: UIDialog = null
 var _create_diag_logged: bool = false
 
 var img_lib: CAImageLib = null
+var main_wnd: CAMainWnd = null
 var window_man_view: CAWindowManagerView = null
+var loading_dlg: CALoadingDlg = null
+var loading_dlg_ex: CALoadingDlgEx = null
+var move_area_loading_dlg: CAMoveAreaLoadingDlg = null
+var confused_fight_loading: CAConfusedFightLoading = null
 var _login_view: LoginStageView = null
 var _server_view: SelectServerStageView = null
 var _lobby_view: LobbyStageView = null
@@ -226,11 +231,65 @@ func _ready() -> void:
 	_build_create_room_modal()
 	_build_feature_modal_hub()
 
-	window_man_view = CAWindowManagerView.new()
-	add_child(window_man_view)
+	_ensure_main_wnd()
+	_ensure_loading_dialogs()
 
 	_fx_overlay = CAUiFxOverlayView.new()
 	add_child(_fx_overlay)
+
+
+func attach_main_wnd(p_main_wnd: CAMainWnd) -> void:
+	if p_main_wnd == null:
+		return
+	main_wnd = p_main_wnd
+	window_man_view = main_wnd.window_man_view
+	if main_wnd.get_parent() == null and (_fx_overlay != null or is_inside_tree()):
+		add_child(main_wnd)
+		if _fx_overlay != null and _fx_overlay.get_parent() == self:
+			move_child(_fx_overlay, get_child_count() - 1)
+
+
+func _ensure_main_wnd() -> void:
+	if main_wnd == null:
+		main_wnd = CAMainWnd.new()
+	window_man_view = main_wnd.window_man_view
+	if main_wnd.get_parent() == null:
+		add_child(main_wnd)
+
+
+func _ensure_loading_dialogs() -> void:
+	_ensure_main_wnd()
+	var host: Node = window_man_view if window_man_view != null else self
+	if loading_dlg == null:
+		loading_dlg = CALoadingDlg.new(7001)
+		loading_dlg.show_wnd(false)
+		host.add_child(loading_dlg)
+	if loading_dlg_ex == null:
+		loading_dlg_ex = CALoadingDlgEx.new(7002)
+		loading_dlg_ex.show_wnd(false)
+		host.add_child(loading_dlg_ex)
+	if move_area_loading_dlg == null:
+		move_area_loading_dlg = CAMoveAreaLoadingDlg.new(7003)
+		move_area_loading_dlg.show_wnd(false)
+		host.add_child(move_area_loading_dlg)
+	if confused_fight_loading == null:
+		confused_fight_loading = CAConfusedFightLoading.new(7004)
+		confused_fight_loading.show_wnd(false)
+		host.add_child(confused_fight_loading)
+
+
+func _bind_loading_dialogs() -> void:
+	_ensure_loading_dialogs()
+	if img_lib == null:
+		return
+	if loading_dlg != null:
+		loading_dlg.bind_loading_bg(img_lib)
+	if loading_dlg_ex != null:
+		loading_dlg_ex.bind_assets(img_lib)
+	if move_area_loading_dlg != null:
+		move_area_loading_dlg.bind_assets(img_lib)
+	if confused_fight_loading != null:
+		confused_fight_loading.bind_assets(img_lib)
 
 
 func _process(_delta: float) -> void:
@@ -244,6 +303,22 @@ func bind_runtime(p_ctx: AppContext, p_router: StageRouter, p_maps: Array[String
 	img_lib = catalog.get_shared_image_lib() if catalog != null else CAImageLib.new(null)
 	available_maps = p_maps.duplicate()
 	_bound_views.clear()
+	_ensure_main_wnd()
+	if window_man_view != null:
+		if ctx != null and ctx.window_man != null:
+			window_man_view.bind_sim_window_man(ctx.window_man)
+		window_man_view.bind_dim_sprite(img_lib)
+	_bind_loading_dialogs()
+	if main_wnd != null:
+		if _server_view != null:
+			main_wnd.register_stage_instance(StageEnums.EStageId.STAGE_SELECT_SERVER, _server_view)
+		if _lobby_view != null:
+			main_wnd.register_stage_instance(StageEnums.EStageId.STAGE_LOBBY, _lobby_view)
+		if _lobby_square_view != null:
+			main_wnd.register_stage_instance(StageEnums.EStageId.STAGE_LOBBY_SQUARE, _lobby_square_view)
+			main_wnd.register_stage_instance(StageEnums.EStageId.STAGE_SQUARE, _lobby_square_view)
+		if _prepare_view != null:
+			main_wnd.register_stage_instance(StageEnums.EStageId.STAGE_PREPARE, _prepare_view)
 	if ctx != null:
 		_sync_ai_levels_from_context()
 	if ctx != null and ctx.map_select_dlg != null:
@@ -397,7 +472,7 @@ func has_open_modal() -> bool:
 		or (_prepare_view != null and _prepare_view.is_ai_npc_selector_open())
 		or (_lobby_view != null and _lobby_view.is_room_detail_open())
 		or (_login_view != null and _login_view.is_helper_modal_open())
-		or (window_man_view != null and window_man_view.has_open_modal())
+		or (window_man_view != null and (window_man_view.has_open_modal() or window_man_view.has_active_loading()))
 	)
 
 
@@ -416,6 +491,79 @@ func close_active_modal() -> void:
 		_login_view.close_helper_modal()
 	if window_man_view != null:
 		window_man_view.close_all_modals()
+
+
+func show_loading_dlg(bg_asset: String = CALoadingDlg.ASSET_LADDER_STAGE, duration_ms: int = CALoadingDlg.DURATION_LADDER_MS, now_ms: int = 0) -> CALoadingDlg:
+	_ensure_main_wnd()
+	_ensure_loading_dialogs()
+	if loading_dlg != null:
+		loading_dlg.set_raw_total(duration_ms)
+		loading_dlg.start_ms = now_ms
+		if img_lib != null:
+			loading_dlg.bind_loading_bg(img_lib, bg_asset)
+		loading_dlg.show_wnd(true)
+		if window_man_view != null:
+			window_man_view.push_loading(loading_dlg)
+	return loading_dlg
+
+
+func show_loading_dlg_ex(bg_override: String = "", now_ms: int = 0) -> CALoadingDlgEx:
+	_ensure_main_wnd()
+	_ensure_loading_dialogs()
+	if loading_dlg_ex != null:
+		if img_lib != null:
+			loading_dlg_ex.bind_assets(img_lib, bg_override)
+		loading_dlg_ex.open_loading(window_man_view, now_ms)
+	return loading_dlg_ex
+
+
+func show_move_area_loading(area_a: int, area_b: int, area_c: int) -> CAMoveAreaLoadingDlg:
+	_ensure_main_wnd()
+	_ensure_loading_dialogs()
+	if move_area_loading_dlg != null:
+		if img_lib != null:
+			move_area_loading_dlg.bind_assets(img_lib)
+		move_area_loading_dlg.set_target_area(area_a, area_b, area_c, true)
+		move_area_loading_dlg.open_loading(window_man_view)
+	return move_area_loading_dlg
+
+
+func show_confused_fight_loading() -> CAConfusedFightLoading:
+	_ensure_main_wnd()
+	_ensure_loading_dialogs()
+	if confused_fight_loading != null:
+		if img_lib != null:
+			confused_fight_loading.bind_assets(img_lib)
+		confused_fight_loading.clear_fail_overlay()
+		confused_fight_loading.show_loading(window_man_view)
+	return confused_fight_loading
+
+
+func hide_all_loading_dialogs() -> void:
+	if window_man_view != null:
+		window_man_view.clear_loading()
+	if loading_dlg != null:
+		loading_dlg.show_wnd(false)
+	if loading_dlg_ex != null:
+		loading_dlg_ex.show_wnd(false)
+	if move_area_loading_dlg != null:
+		move_area_loading_dlg.show_wnd(false)
+	if confused_fight_loading != null:
+		confused_fight_loading.show_wnd(false)
+
+
+func step_loading_overlays(now_ms: int, now_tick: int) -> void:
+	if window_man_view == null or not window_man_view.has_active_loading():
+		return
+	var active_ld: Control = window_man_view.get_active_loading()
+	if active_ld == loading_dlg and loading_dlg != null:
+		loading_dlg.compute_bar_segments(now_ms)
+	elif active_ld == loading_dlg_ex and loading_dlg_ex != null:
+		loading_dlg_ex.compute_bar_segments(now_ms)
+	elif active_ld == move_area_loading_dlg and move_area_loading_dlg != null:
+		move_area_loading_dlg.step_state(now_tick)
+	elif active_ld == confused_fight_loading and confused_fight_loading != null:
+		confused_fight_loading.step_tick(1)
 
 
 func open_feature_dialog(dialog_key: String) -> void:
@@ -601,6 +749,31 @@ func refresh_for_stage(stage: Stage) -> void:
 	elif sid == StageEnums.EStageId.STAGE_MAGIC_BOOK_MARKET or sid == StageEnums.EStageId.STAGE_USER_MARKET:
 		open_feature_dialog("user_market")
 
+	_sync_main_wnd_stage(stage)
+
+
+func _sync_main_wnd_stage(stage: Stage) -> void:
+	if main_wnd == null:
+		return
+	if stage == null:
+		main_wnd.sync_external_stage(CAMainWnd.STAGE_ID_NONE, null)
+		return
+	var sid: int = stage.stage_id
+	var stage_view: CAStageBaseView = null
+	if sid == StageEnums.EStageId.STAGE_SELECT_SERVER:
+		stage_view = _server_view
+	elif sid == StageEnums.EStageId.STAGE_LOBBY and not (stage is ShopStageNew):
+		stage_view = _lobby_view
+	elif sid == StageEnums.EStageId.STAGE_LOBBY_SQUARE or sid == StageEnums.EStageId.STAGE_SQUARE:
+		stage_view = _lobby_square_view
+	elif sid == StageEnums.EStageId.STAGE_PREPARE:
+		stage_view = _prepare_view
+	main_wnd.sync_external_stage(sid, stage_view)
+	if main_wnd.get_parent() == self:
+		move_child(main_wnd, get_child_count() - 1)
+		if _fx_overlay != null and _fx_overlay.get_parent() == self:
+			move_child(_fx_overlay, get_child_count() - 1)
+
 
 func _quit_game() -> void:
 	var p: Node = get_parent()
@@ -608,6 +781,23 @@ func _quit_game() -> void:
 		p.call("request_quit_game")
 	elif get_tree() != null:
 		get_tree().quit()
+
+
+# @c_ref: sub_5E127D (ca_part1.c:398603), sub_5FCF72 (ca_part1.c:420005)
+# GlobalBar exit button (ID 6014) shows CNoticeDlg Yes/No before exiting.
+# Note: post-confirm gift/event (sub_695B32) and CCandyDlg (sub_61524F) follow-up dialogs are not yet modeled in AppContext.
+func _request_global_exit_confirm() -> void:
+	_ensure_main_wnd()
+	if window_man_view != null:
+		window_man_view.show_confirm_notice_dlg(
+			"Bạn có muốn thoát trò chơi không?",
+			Callable(self, "_quit_game"),
+			Callable(),
+			CANoticeDlg.ENoticeLayout.LAYOUT_YES_NO,
+			img_lib
+		)
+	else:
+		_quit_game()
 
 
 # ==============================================================================
@@ -693,7 +883,7 @@ func _build_lobby_screen() -> void:
 			_lobby_util_dlg.open_select_user(uname, 2)
 	)
 	_lobby_view.back_to_server_requested.connect(_on_lobby_change_channel_pressed)
-	_lobby_view.exit_game_requested.connect(_quit_game)
+	_lobby_view.exit_game_requested.connect(_request_global_exit_confirm)
 	_lobby_view.lobby_chat_sent.connect(_on_lobby_view_chat_sent)
 	_lobby_view.append_chat("Hệ thống", "Chào mừng đến Sảnh Chờ Boom Online! Nhấn thanh công cụ để mở Quảng trường, Shop G4, Xã hội, Cài đặt.", CACtrlMsgView.EMsgKind.MSG_SYSTEM)
 	add_child(_lobby_view)
@@ -723,7 +913,7 @@ func _build_lobby_square_screen() -> void:
 	)
 	_lobby_square_view.feature_dialog_requested.connect(open_feature_dialog)
 	_lobby_square_view.back_to_server_requested.connect(_on_lobby_change_channel_pressed)
-	_lobby_square_view.exit_game_requested.connect(_quit_game)
+	_lobby_square_view.exit_game_requested.connect(_request_global_exit_confirm)
 	add_child(_lobby_square_view)
 
 
@@ -767,7 +957,7 @@ func _build_shop_stage_screen() -> void:
 		if router != null:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 	)
-	_shop_stage_view.exit_game_requested.connect(_quit_game)
+	_shop_stage_view.exit_game_requested.connect(_request_global_exit_confirm)
 	add_child(_shop_stage_view)
 
 
@@ -782,7 +972,7 @@ func _build_prepare_screen() -> void:
 		if router != null:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 	)
-	_prepare_view.exit_game_requested.connect(_quit_game)
+	_prepare_view.exit_game_requested.connect(_request_global_exit_confirm)
 	_prepare_view.open_map_select_requested.connect(_open_map_modal)
 	_prepare_view.open_room_info_requested.connect(_open_room_info_modal)
 	_prepare_view.random_map_requested.connect(_on_random_map_pressed)
@@ -2239,9 +2429,24 @@ func _on_lobby_change_channel_pressed() -> void:
 		router.enter_stage(StageEnums.EStageId.STAGE_SELECT_SERVER)
 
 
+# @c_ref: sub_4B5AB4 (ca_part1.c:147956)
+# HiddenCatch prompts CNoticeDlg only while actively playing (C state == 3).
 func _on_hc_back_to_lobby() -> void:
-	if router != null:
-		router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
+	var do_exit: Callable = func() -> void:
+		if _hidden_catch_view != null:
+			_hidden_catch_view.is_playing = false
+		if router != null:
+			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
+	if _hidden_catch_view != null and _hidden_catch_view.is_playing and window_man_view != null:
+		window_man_view.show_confirm_notice_dlg(
+			"Bạn có muốn thoát khỏi trận Tìm điểm khác biệt không?",
+			do_exit,
+			Callable(),
+			CANoticeDlg.ENoticeLayout.LAYOUT_YES_NO,
+			img_lib
+		)
+		return
+	do_exit.call()
 
 
 func _on_lobby_view_chat_sent(_ch: int, _target: String, msg: String) -> void:

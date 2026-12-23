@@ -5,6 +5,7 @@ extends Node2D
 
 signal restart_requested
 signal return_to_prepare_requested
+signal exit_button_pressed
 signal return_to_lobby_requested
 signal open_meta_overlay_requested
 
@@ -340,7 +341,7 @@ func _build_hud() -> void:
 	_btn_exit.hover_sound_wave = "Bt_r_Default"
 	_btn_exit.click_sound_wave = "Bt_c_Out"
 	_btn_exit.tooltip_text = "Thoát về phòng chờ"
-	_btn_exit.pressed.connect(func() -> void: return_to_prepare_requested.emit())
+	_btn_exit.pressed.connect(func() -> void: exit_button_pressed.emit())
 	_hud_layer.add_child(_btn_exit)
 
 	# --- Countdown Timer Digits (sub_7E979D @ L828800-828811: Game/Timer) ---

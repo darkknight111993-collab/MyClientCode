@@ -18,6 +18,8 @@ var audio_bridge: AudioBridge = null
 var flag_audio_player: CAFlagAudioPlayer = null
 var net_bridge: LanNetBridge = null
 var game_view: GameStageView = null
+var main_wnd: CAMainWnd = null
+var window_man_view: CAWindowManagerView = null
 var stage_flow_ui: StageFlowUI = null
 var meta_overlay: MetaOverlayUI = null
 
@@ -65,10 +67,19 @@ func _ready() -> void:
 	game_view.set_view_active(false)
 	game_view.restart_requested.connect(_start_selected_match)
 	game_view.return_to_prepare_requested.connect(func() -> void: router.enter_stage(StageEnums.EStageId.STAGE_PREPARE, _elapsed_total_ms))
+	game_view.exit_button_pressed.connect(request_exit_match_with_confirm)
 	game_view.return_to_lobby_requested.connect(func() -> void: router.enter_stage(StageEnums.EStageId.STAGE_LOBBY, _elapsed_total_ms))
 	game_view.open_meta_overlay_requested.connect(func() -> void: meta_overlay.open_tab(0))
 
+	main_wnd = CAMainWnd.new()
+	window_man_view = main_wnd.window_man_view
+	if window_man_view != null:
+		window_man_view.bind_sim_window_man(ctx.window_man)
+		if catalog != null:
+			window_man_view.bind_dim_sprite(catalog.get_shared_image_lib())
+
 	stage_flow_ui = StageFlowUI.new()
+	stage_flow_ui.attach_main_wnd(main_wnd)
 	add_child(stage_flow_ui)
 	stage_flow_ui.bind_runtime(ctx, router, _available_maps, catalog)
 	stage_flow_ui.quick_play_requested.connect(_on_quick_play_requested)
@@ -80,6 +91,16 @@ func _ready() -> void:
 	meta_overlay.bind_runtime(ctx, net_bridge, catalog)
 	meta_overlay.inventory_changed.connect(_on_meta_changed)
 	meta_overlay.overlay_closed.connect(_on_meta_changed)
+
+	# Parent CAMainWnd directly on MainRuntime above game_view, stage_flow_ui, and meta_overlay
+	# so CAWindowManagerView dialogs (e.g., CANoticeDlg exit confirms) remain visible when STAGE_GAME hides stage_flow_ui.
+	if main_wnd != null:
+		if main_wnd.get_parent() != self:
+			if main_wnd.get_parent() != null:
+				main_wnd.get_parent().remove_child(main_wnd)
+			add_child(main_wnd)
+		else:
+			move_child(main_wnd, get_child_count() - 1)
 
 	# Enter Phase 2 LoginStage by default (with 1-click Quick Play button right on Login screen).
 	router.enter_stage(StageEnums.EStageId.STAGE_LOGIN, 0)
@@ -175,6 +196,8 @@ func _on_stage_changed(new_stage: Stage) -> void:
 		game_view.set_view_active(in_game)
 	if stage_flow_ui != null:
 		stage_flow_ui.refresh_for_stage(new_stage)
+	elif main_wnd != null:
+		main_wnd.sync_external_stage(new_stage.stage_id if new_stage != null else CAMainWnd.STAGE_ID_NONE, null)
 	if new_stage != null and ctx != null:
 		_sync_bgm_for_stage(new_stage)
 
@@ -302,15 +325,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 
 	if kev.keycode == KEY_ESCAPE:
+		if main_wnd != null and main_wnd.dispatch_escape():
+			return
 		if meta_overlay != null and meta_overlay.visible:
 			meta_overlay.close_overlay()
 		elif stage_flow_ui != null and stage_flow_ui.has_open_modal():
 			stage_flow_ui.close_active_modal()
 		elif router != null and router.current_stage != null and router.current_stage.stage_id == StageEnums.EStageId.STAGE_GAME:
-			if router.current_stage is GameStage:
-				(router.current_stage as GameStage).request_exit_stage(false)
-			else:
-				router.enter_stage(StageEnums.EStageId.STAGE_PREPARE, _elapsed_total_ms)
+			request_exit_match_with_confirm()
 		return
 
 	if meta_overlay != null and meta_overlay.visible:
@@ -358,6 +380,8 @@ func _process(delta: float) -> void:
 		if net_bridge != null and router != null:
 			net_bridge.step_network(router.active_match, _elapsed_total_ms)
 
+	if stage_flow_ui != null and router != null:
+		stage_flow_ui.step_loading_overlays(_elapsed_total_ms, router.total_ticks)
 	if game_view != null and game_view.visible:
 		game_view.sync_from_sim(int(_accum_ms))
 	if audio_bridge != null:
@@ -369,6 +393,37 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		request_quit_game()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and window_man_view != null:
+		window_man_view.set_app_active(true)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and window_man_view != null:
+		window_man_view.set_app_active(false)
+
+
+# @c_ref: sub_7E9BE0 (ca_part1.c:828964), sub_7E84EF (ca_part1.c:827829), sub_7E6C02 (ca_part1.c:826261)
+func request_exit_match_with_confirm() -> void:
+	if router == null or router.current_stage == null or router.current_stage.stage_id != StageEnums.EStageId.STAGE_GAME:
+		return
+	var do_exit: Callable = func() -> void:
+		if router != null and router.current_stage is GameStage:
+			(router.current_stage as GameStage).request_exit_stage(false)
+		elif router != null:
+			router.enter_stage(StageEnums.EStageId.STAGE_PREPARE, _elapsed_total_ms)
+	var mode_id: int = ctx.selected_game_mode if ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
+	var is_bonus_key: bool = false
+	if router.current_stage is GameStage:
+		mode_id = (router.current_stage as GameStage).game_mode
+	var msg: String = GameStage.get_exit_confirm_message(mode_id, is_bonus_key)
+	if msg.is_empty() or window_man_view == null:
+		do_exit.call()
+		return
+	var img_lib: CAImageLib = catalog.get_shared_image_lib() if catalog != null else null
+	window_man_view.show_confirm_notice_dlg(
+		msg,
+		do_exit,
+		Callable(),
+		CANoticeDlg.ENoticeLayout.LAYOUT_YES_NO,
+		img_lib
+	)
 
 
 func request_quit_game() -> void:

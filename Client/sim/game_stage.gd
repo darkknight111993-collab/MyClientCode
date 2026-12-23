@@ -322,6 +322,27 @@ func request_exit_stage(return_to_lobby: bool = false) -> void:
 	request_transition(StageEnums.EStageId.STAGE_LOBBY if return_to_lobby else StageEnums.EStageId.STAGE_PREPARE)
 
 
+# @c_ref: sub_7E9BE0 (ca_part1.c:828964), sub_7E84EF (ca_part1.c:827829), sub_7E6C02 (ca_part1.c:826261)
+# Returns empty string when the original C client exits immediately without a CNoticeDlg prompt.
+static func get_exit_confirm_message(mode_id: int, is_bonus_key_active: bool = false) -> String:
+	if is_bonus_key_active:
+		return "Bạn đang có chìa khóa Bonus Map.\nBạn có chắc muốn thoát màn chơi?"
+	match mode_id:
+		GameplayEnums.EGameMode.MODE_MONSTER, GameplayEnums.EGameMode.MODE_MONSTER_SEASON2, GameplayEnums.EGameMode.MODE_RPG:
+			return "Bạn có muốn thoát màn chơi này không?"
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			return "Bạn có muốn thoát chế độ Hỗn chiến không?"
+		GameplayEnums.EGameMode.MODE_ZOMBIE:
+			return "Bạn có muốn thoát chế độ Zombie không?"
+		GameplayEnums.EGameMode.MODE_LADDER:
+			return "Bạn có muốn rời khỏi trận đấu Xếp hạng không?"
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+			return "Bạn có muốn thoát chế độ Ném tuyết không?"
+		GameplayEnums.EGameMode.MODE_CA_HERO:
+			return "Bạn có muốn thoát chế độ CAHero không?"
+	return ""
+
+
 # @orig_method: 0x0071AD24 CGameStage::AdvanceNextStage
 func advance_next_stage(next_map_id: int) -> void:
 	if result_reward_dlg != null:
