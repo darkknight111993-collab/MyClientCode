@@ -22,6 +22,7 @@ var window_man_view: CAWindowManagerView = null
 var canvas: CACanvasView = null
 var glyph_banner: CAGlyphBannerView = null
 var tooltip: CACtrlTooltip = null
+var admin_msg_view: CAAdminMsgViewORG = null # CStage::this[72] (sub_6A92FB -> sub_A81143)
 var has_stage_bg: bool = false
 var has_bg_sprite: bool = false
 var _bg_res: CAImageResource = null
@@ -38,6 +39,10 @@ func _init(p_stage_key: String = "Stage") -> void:
 
 	tooltip = CACtrlTooltip.new()
 	add_child(tooltip)
+
+	admin_msg_view = CAAdminMsgViewORG.new()
+	admin_msg_view.visible = false
+	add_child(admin_msg_view)
 
 
 func bind_stage_services(

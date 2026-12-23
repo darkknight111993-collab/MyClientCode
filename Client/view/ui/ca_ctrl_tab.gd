@@ -14,6 +14,7 @@ var active_index: int = 0
 var tab_spacing: float = 4.0
 var default_tab_size: Vector2 = Vector2(88.0, 28.0)
 
+var _tab_list: CATabWithTextList = CATabWithTextList.new() # CTabWithTextList (sub_9078AF)
 var _tab_buttons: Array[CACtrlButton] = []
 var _tab_pages: Dictionary = {} # tab_index -> Control
 var _tab_row: HBoxContainer = null
@@ -41,20 +42,21 @@ func bind_sim_tab(p_sim: UITab) -> void:
 
 
 func clear_tabs() -> void:
-	for b: CACtrlButton in _tab_buttons:
-		if b != null:
-			b.queue_free()
+	_tab_list.clear(true)
 	_tab_buttons.clear()
 	_tab_pages.clear()
 	active_index = 0
+	_tab_list.init_list(_tab_row)
 
 
 func add_tab(title: String, img_lib: CAImageLib = null, sprite_candidates: Array = [], page_ctrl: Control = null) -> int:
+	if not _tab_list.initialized:
+		_tab_list.init_list(_tab_row)
 	var idx: int = _tab_buttons.size()
 	var btn := CACtrlButton.new(idx + 1, Vector2.ZERO)
 	btn.bind_sprite(img_lib, sprite_candidates, Vector2.ZERO, title, default_tab_size, "blue", false)
 	btn.pressed.connect(func() -> void: select_tab(idx, true))
-	_tab_row.add_child(btn)
+	_tab_list.register_button(idx + 1, btn, title)
 	_tab_buttons.append(btn)
 	if page_ctrl != null:
 		_tab_pages[idx] = page_ctrl
@@ -74,6 +76,7 @@ func select_tab(index: int, emit_sig: bool = true) -> void:
 		return
 	var clamped: int = clampi(index, 0, _tab_buttons.size() - 1)
 	active_index = clamped
+	_tab_list.select_tab(clamped + 1, false)
 	if sim_tab != null:
 		sim_tab.select_tab(clamped)
 	_refresh_visuals()

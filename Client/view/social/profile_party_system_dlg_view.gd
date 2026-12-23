@@ -214,6 +214,7 @@ var _inv_pager_fg: Control = null
 
 # Character selector overlay (sub_95863D / sub_957855)
 var _char_sel_layer: Control = null
+var _char_sel_tab_list: CATabList = CATabList.new() # CMyPageWnd this+28177 (CTabList sub_9077FD)
 var _char_slot_btns: Array[CACtrlButton] = []
 
 # Left column labels
@@ -1011,11 +1012,13 @@ func _build_char_selector_layer() -> void:
 	_char_sel_layer.draw.connect(_draw_char_selector_bg)
 	_mypage_panel.add_child(_char_sel_layer)
 
+	_char_sel_tab_list.clear(true)
 	_char_slot_btns.clear()
+	_char_sel_tab_list.init_list(_char_sel_layer)
 	for i: int in range(CHAR_SLOT_POS.size()):
 		var sb := _make_orig_btn(ID_CHAR_SLOT_BASE + i, CHAR_SLOT_POS[i], Vector2(88.0, 62.0), CAOrigUI.get_char_vn_name(i))
 		sb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
-		_char_sel_layer.add_child(sb)
+		_char_sel_tab_list.register_button(ID_CHAR_SLOT_BASE + i, sb)
 		_char_slot_btns.append(sb)
 
 
@@ -1428,8 +1431,7 @@ func _refresh_left_column() -> void:
 		_left_id_val.text = acc_name
 	if sim_dialog != null and sim_dialog.my_page_wnd.avatar_ctx != null and sim_dialog.my_page_wnd.avatar_ctx.preview_data != null:
 		sim_dialog.my_page_wnd.avatar_ctx.preview_data.char_id = char_id
-	for i: int in range(_char_slot_btns.size()):
-		_char_slot_btns[i].set_selected(i == char_id)
+	_char_sel_tab_list.select_tab(ID_CHAR_SLOT_BASE + char_id, true, false)
 	_refresh_pet_pane()
 
 

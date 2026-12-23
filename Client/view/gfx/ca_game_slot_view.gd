@@ -62,6 +62,7 @@ var _sim_accum_ms: float = 0.0
 var _avatar_renderer: CAAvatarRenderer = null
 var _front_canvas: Control = null
 var _id_slot_lbl: CACtrlLabel = null
+var grade_icon_tab: CAGradeIconTab = null # CGameSlot (sub_65023B -> sub_904DEA)
 
 
 func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_slot_position: String = "bottom") -> void:
@@ -107,6 +108,10 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 	_front_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_front_canvas.draw.connect(_draw_front_decorators)
 	add_child(_front_canvas)
+
+	grade_icon_tab = CAGradeIconTab.new()
+	grade_icon_tab.visible = false
+	add_child(grade_icon_tab)
 
 	# Optional CIDSlot label (used by MyInfo / Shop / Inventory when show_id_slot = true)
 	_id_slot_lbl = CACtrlLabel.new(0, "", Vector2(2.0, 99.0))
@@ -553,9 +558,6 @@ func _rebuild_all_tiers() -> void:
 			if not flag_cands.has(def_flag):
 				flag_cands.append(def_flag)
 		var flag_res: CAImageResource = img_lib.load_sprite_candidates(flag_cands)
-		if flag_res != null and flag_res.is_valid():
-			_front_layers.append(_make_deco_layer("flag", flag_res, "slot_native"))
-
 		var grade_cands: Array[String] = []
 		var g_spec: Dictionary = cosmetic_loadout.get("grade_deco", {}) as Dictionary
 		if g_spec.is_empty():
@@ -585,8 +587,10 @@ func _rebuild_all_tiers() -> void:
 			if not grade_cands.has(def_grade):
 				grade_cands.append(def_grade)
 		var grade_res: CAImageResource = img_lib.load_sprite_candidates(grade_cands)
-		if grade_res != null and grade_res.is_valid():
-			_front_layers.append(_make_deco_layer("grade_badge", grade_res, "grade_badge"))
+		if grade_icon_tab != null:
+			grade_icon_tab.bind_slot_badge(flag_res, grade_res, _slot_rect.position)
+	elif grade_icon_tab != null:
+		grade_icon_tab.visible = false
 
 	if fanfare_on and sim_game_slot != null and sim_game_slot.fanfare_actor != null:
 		var ff_tpl: String = sim_game_slot.fanfare_actor.sprite_path
@@ -751,10 +755,6 @@ func _draw_deco_pass(canvas: Control, layers: Array[Dictionary]) -> void:
 				var lv_sz: Vector2 = tex.get_size()
 				var lv_off: Vector2 = res.get_frame_offset_wrapped(f_idx)
 				canvas.draw_texture_rect(tex, Rect2(s_pos + LEVEL_ICON_POS + lv_off, lv_sz), false)
-			"grade_badge":
-				var gb_sz: Vector2 = tex.get_size()
-				var gb_off: Vector2 = res.get_frame_offset_wrapped(f_idx)
-				canvas.draw_texture_rect(tex, Rect2(s_pos + GRADE_BADGE_POS + gb_off, gb_sz), false)
 			_:
 				var tsz: Vector2 = tex.get_size()
 				var base_off: Vector2 = res.get_frame_offset(0)

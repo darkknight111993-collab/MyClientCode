@@ -233,6 +233,7 @@ var _page_digits: Array[ShopDigitStrip] = []
 var _char_banner_img: CACtrlImage = null
 var _char_select_panel: Control = null
 var _char_select_bg: CACtrlImage = null
+var _char_icon_tab_list: CATabList = CATabList.new() # CShopStageNew this+5899 (CTabList sub_9077FD)
 var _char_icon_btns: Dictionary = {} # char_id -> CACtrlButton
 var _btn_char_toggle: CACtrlButton = null
 
@@ -1573,7 +1574,9 @@ func _build_right_pane() -> void:
 	_char_select_bg.fallback_border = Color(0.24, 0.56, 0.90, 0.90)
 	_char_select_panel.add_child(_char_select_bg)
 
+	_char_icon_tab_list.clear(true)
 	_char_icon_btns.clear()
+	_char_icon_tab_list.init_list(_char_select_panel)
 	for idx in range(SHOP_CHAR_IDS.size()):
 		var cid: int = SHOP_CHAR_IDS[idx]
 		var col: int = idx % 7
@@ -1583,8 +1586,9 @@ func _build_right_pane() -> void:
 		cbtn.click_sound_wave = "Bt_c_Pop"
 		cbtn.bind_sprite(null, [], cpos, CharacterCatalog.get_char_name_vn(cid).left(4), Vector2(34.0, 48.0), "blue", true)
 		cbtn.command_triggered.connect(_on_command)
-		_char_select_panel.add_child(cbtn)
+		_char_icon_tab_list.register_button(ID_CHAR_ICON_BASE + cid, cbtn)
 		_char_icon_btns[cid] = cbtn
+	_char_icon_tab_list.select_tab(ID_CHAR_ICON_BASE + preview_char_id, true, false)
 
 	# Character toggle button 6100: (557, 5) collapsed <-> (557, 149) expanded
 	_btn_char_toggle = CACtrlButton.new(ID_CHAR_TOGGLE, Vector2(557.0, 5.0))
