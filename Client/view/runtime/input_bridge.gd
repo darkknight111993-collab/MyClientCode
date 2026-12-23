@@ -25,6 +25,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				ctx.input_man.dispatch_window_message(msg, MatchController.VK_SHIFT)
 			elif vk == MatchController.VK_LCONTROL or vk == MatchController.VK_RCONTROL:
 				ctx.input_man.dispatch_window_message(msg, MatchController.VK_CTRL)
+			elif vk == MatchController.VK_LMENU or vk == MatchController.VK_RMENU:
+				ctx.input_man.dispatch_window_message(msg, MatchController.VK_MENU)
+			if vk == MatchController.VK_MENU or vk == MatchController.VK_LMENU or vk == MatchController.VK_RMENU:
+				# Prevent Alt from opening OS window menu during gameplay.
+				get_viewport().set_input_as_handled()
 			if ctx.window_man.focused_dialog != null:
 				ctx.window_man.focused_dialog.on_window_message(msg, vk, 0)
 		if kev.pressed and kev.unicode >= 32 and ctx.window_man.focused_dialog != null:
@@ -58,6 +63,8 @@ static func _godot_key_event_to_vk(kev: InputEventKey) -> int:
 		return MatchController.VK_RSHIFT if kev.location == KEY_LOCATION_RIGHT else MatchController.VK_LSHIFT
 	if kev.keycode == KEY_CTRL:
 		return MatchController.VK_RCONTROL if kev.location == KEY_LOCATION_RIGHT else MatchController.VK_LCONTROL
+	if kev.keycode == KEY_ALT:
+		return MatchController.VK_RMENU if kev.location == KEY_LOCATION_RIGHT else MatchController.VK_LMENU
 	return _godot_key_to_vk(kev.keycode)
 
 
@@ -89,6 +96,12 @@ static func _godot_key_to_vk(kc: Key) -> int:
 			return MatchController.VK_SHIFT
 		KEY_CTRL:
 			return MatchController.VK_CTRL
+		KEY_ALT:
+			return MatchController.VK_MENU
+		KEY_ESCAPE:
+			return MatchController.VK_ESCAPE
+		KEY_Z:
+			return MatchController.VK_Z
 		KEY_ENTER:
 			return MatchController.VK_RETURN
 		KEY_KP_ENTER:

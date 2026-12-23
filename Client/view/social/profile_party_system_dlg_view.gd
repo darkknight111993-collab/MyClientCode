@@ -254,6 +254,9 @@ var _inv_page_btns: Array[CACtrlButton] = []
 var _chara_slots_root: Control = null
 var _chara_slot_nodes: Array[CACtrlSlotLayout] = []
 var _chara_slot_lbls: Array[CACtrlLabel] = []
+# SUBTAB_ITEM (subtab 10) equipped starter belt slots (1..6 cross boxes)
+var _item_belt_slots_root: Control = null
+var _item_belt_slot_nodes: Array[CACtrlSlotLayout] = []
 
 # CEmotionWnd & CEmotionPopupDlg (subtab 12)
 var _emote_slots_root: Control = null
@@ -723,6 +726,7 @@ func _build_item_pane() -> void:
 		_item_cat_btns.append(cb)
 
 	_build_chara_slots_ui()
+	_build_item_belt_slots_ui()
 	_build_emote_slots_ui()
 	_build_deco_slots_ui()
 
@@ -1590,6 +1594,8 @@ func _refresh_active_pane() -> void:
 		_chk_ladder_show.set_checked(sim_dialog.my_page_wnd.ladder_show_enabled, false)
 	if _chara_slots_root != null:
 		_chara_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_CHARA)
+	if _item_belt_slots_root != null:
+		_item_belt_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_ITEM)
 	if _emote_slots_root != null:
 		_emote_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_EMOTE)
 	if _deco_slots_root != null:
@@ -1695,9 +1701,17 @@ func _refresh_item_pane() -> void:
 				_visible_item_entries.append(re as Dictionary)
 	for i: int in range(_item_cat_btns.size()):
 		_item_cat_btns[i].set_selected(i == mp.selected_item_category)
-	if selected_item != null and not all_items.has(selected_item):
-		selected_item = null
-		mp.inven_wnd.selected_sn = -1
+	if selected_item != null:
+		var matched_sel: UserItem = null
+		for cand_sel: UserItem in all_items:
+			if cand_sel != null and cand_sel.item_sn == selected_item.item_sn:
+				matched_sel = cand_sel
+				break
+		if matched_sel != null:
+			selected_item = matched_sel
+		else:
+			selected_item = null
+			mp.inven_wnd.selected_sn = -1
 
 	var cur_page: int = int(paged.get("page_index", 0))
 	var total_pages: int = int(paged.get("total_pages", 1))
@@ -1745,6 +1759,8 @@ func _refresh_item_pane() -> void:
 
 	if active_sub_tab == MyPageWnd.SUBTAB_CHARA:
 		_refresh_chara_slots_ui()
+	elif active_sub_tab == MyPageWnd.SUBTAB_ITEM:
+		_refresh_item_belt_slots_ui()
 	elif active_sub_tab == MyPageWnd.SUBTAB_EMOTE:
 		_refresh_emote_slots_ui()
 	elif active_sub_tab == MyPageWnd.SUBTAB_SLOT:
@@ -1893,7 +1909,110 @@ func _activate_selected_item_by_subtab() -> void:
 			_refresh_all()
 			item_equipped_changed.emit(selected_item.item_sn, true)
 		return
+	if active_sub_tab == MyPageWnd.SUBTAB_ITEM:
+		_toggle_consumable_belt_item(selected_item)
+		return
 	_toggle_equip_selected()
+
+
+func _build_item_belt_slots_ui() -> void:
+	_item_belt_slots_root = Control.new()
+	_item_belt_slots_root.position = Vector2.ZERO
+	_item_belt_slots_root.size = _mypage_size
+	_item_belt_slots_root.visible = false
+	_item_belt_slots_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pane_item.add_child(_item_belt_slots_root)
+	_item_belt_slot_nodes.clear()
+	# Numbered cross boxes 1..6 measured on personal_08_item_item.png relative to mypage_pos (187, 31)
+	var belt_rects: Array[Rect2] = [
+		Rect2(385.0, 158.0, 29.0, 27.0), # 1: up inner
+		Rect2(305.0, 218.0, 29.0, 27.0), # 2: left inner
+		Rect2(385.0, 278.0, 29.0, 27.0), # 3: down inner
+		Rect2(465.0, 218.0, 29.0, 27.0), # 4: right inner
+		Rect2(385.0, 123.0, 29.0, 27.0), # 5: up outer
+		Rect2(266.0, 218.0, 29.0, 27.0), # 6: left outer
+	]
+	for i: int in range(belt_rects.size()):
+		var r: Rect2 = belt_rects[i]
+		var bslot := CACtrlSlotLayout.new(i, r.size)
+		bslot.no_fallback_draw = true
+		bslot.compact_frame_mode = true
+		bslot.position = r.position
+		bslot.slot_index = i
+		bslot.tooltip_text = "Ô vật dụng %d (double-click để gỡ)" % (i + 1)
+		bslot.slot_double_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_belt_slot_idx(s_idx)
+		)
+		bslot.slot_right_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_belt_slot_idx(s_idx)
+		)
+		_item_belt_slots_root.add_child(bslot)
+		_item_belt_slot_nodes.append(bslot)
+
+
+func _refresh_item_belt_slots_ui() -> void:
+	if _item_belt_slot_nodes.is_empty():
+		return
+	var belt: Array[Dictionary] = ctx.active_starter_belt if ctx != null else []
+	for i: int in range(_item_belt_slot_nodes.size()):
+		var slot: CACtrlSlotLayout = _item_belt_slot_nodes[i]
+		slot.icon_renderer = icon_renderer
+		if i < belt.size():
+			var ent: Dictionary = belt[i]
+			var ec: int = int(ent.get("item_code", 0))
+			var cnt: int = maxi(int(ent.get("count", 1)), 1)
+			var ui_match: UserItem = null
+			if ctx != null and ctx.item_inventory != null:
+				for it: UserItem in ctx.item_inventory.items:
+					if it != null and it.category == UserItem.CATEGORY_CONSUME and ctx.resolve_inventory_consumable_code(it) == ec:
+						ui_match = it
+						break
+			var icon_p: String = ctx.resolve_item_icon_path(ui_match) if ui_match != null else ""
+			slot.set_slot_item(ui_match.item_id if ui_match != null else ec, cnt, icon_p)
+			slot.equipped = true
+			slot.tooltip_text = "Ô vật dụng %d (x%d) — double-click để gỡ" % [i + 1, cnt]
+		else:
+			slot.clear_slot()
+			slot.equipped = false
+			slot.tooltip_text = "Ô vật dụng %d (trống)" % (i + 1)
+
+
+func _toggle_consumable_belt_item(it: UserItem) -> void:
+	if it == null or ctx == null:
+		return
+	var ec: int = ctx.resolve_inventory_consumable_code(it)
+	if ec <= 0:
+		ctx.emit_ui_sound("Bt_c_Cancle")
+		return
+	var found_idx: int = -1
+	for i: int in range(ctx.active_starter_belt.size()):
+		if int(ctx.active_starter_belt[i].get("item_code", 0)) == ec:
+			found_idx = i
+			break
+	if found_idx >= 0:
+		ctx.active_starter_belt.remove_at(found_idx)
+		ctx.sync_active_account_snapshot()
+		ctx.emit_ui_sound("Bt_c_Cancle")
+		_refresh_all()
+		item_equipped_changed.emit(it.item_sn, false)
+	elif ctx.active_starter_belt.size() < ActiveItemMan.MAX_BELT_SLOTS:
+		ctx.active_starter_belt.append({"item_code": ec, "count": maxi(it.quantity, 1)})
+		ctx.sync_active_account_snapshot()
+		ctx.emit_ui_sound("Bt_c_Success")
+		_refresh_all()
+		item_equipped_changed.emit(it.item_sn, true)
+	else:
+		ctx.emit_ui_sound("Bt_c_Cancle")
+
+
+func _unequip_belt_slot_idx(slot_idx: int) -> void:
+	if ctx == null or slot_idx < 0 or slot_idx >= ctx.active_starter_belt.size():
+		return
+	ctx.active_starter_belt.remove_at(slot_idx)
+	ctx.sync_active_account_snapshot()
+	ctx.emit_ui_sound("Bt_c_Cancle")
+	_refresh_all()
+	item_equipped_changed.emit(-1, false)
 
 
 func _toggle_equip_selected() -> void:
@@ -1905,6 +2024,7 @@ func _toggle_equip_selected() -> void:
 	if selected_item.equipped:
 		if mp.inven_strategy.on_item_clicked(ctx.item_inventory, selected_item):
 			ctx.sync_privileges_from_inventory()
+			ctx.sync_active_account_snapshot()
 			ctx.emit_ui_sound("Bt_c_Cancle")
 			item_equipped_changed.emit(selected_item.item_sn, false)
 	else:
@@ -1913,6 +2033,7 @@ func _toggle_equip_selected() -> void:
 			if mp.avatar_ctx != null:
 				mp.avatar_ctx.equip_preview(selected_item.equip_slot, selected_item.item_id)
 			ctx.sync_privileges_from_inventory()
+			ctx.sync_active_account_snapshot()
 			var is_fanfare: bool = (selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG) or (
 				selected_item.equip_slot == CosmeticRegistry.SLOT_SLOT_BG and CosmeticRegistry.get_slot_deco_layer_index(selected_item.item_id, selected_item.item_name) == 0
 			)
@@ -1984,6 +2105,7 @@ func _on_inv_slot_unequip_dropped(payload: Dictionary) -> void:
 	if it != null and it.equipped:
 		if ctx.item_inventory.unequip_by_sn(sn):
 			ctx.sync_privileges_from_inventory()
+			ctx.sync_active_account_snapshot()
 			ctx.emit_ui_sound("Bt_c_Cancle")
 			item_equipped_changed.emit(sn, false)
 			_refresh_all()
@@ -1994,10 +2116,12 @@ func _on_chara_slot_clicked(slot_idx: int) -> void:
 	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_chara_slot_entries(ctx)
 	if slot_idx < 0 or slot_idx >= entries.size():
 		return
-	var bound: UserItem = entries[slot_idx].get("bound_item", null) as UserItem
+	var e: Dictionary = entries[slot_idx]
+	sim_dialog.my_page_wnd.prioritize_slot(int(e.get("equip_slot", -1)))
+	var bound: UserItem = e.get("bound_item", null) as UserItem
 	if bound != null:
 		selected_item = bound
-		_refresh_item_pane()
+	_refresh_item_pane()
 
 
 func _unequip_chara_slot_idx(slot_idx: int) -> void:
@@ -2012,6 +2136,7 @@ func _unequip_chara_slot_idx(slot_idx: int) -> void:
 		return
 	if ctx.item_inventory.unequip_by_sn(bound.item_sn):
 		ctx.sync_privileges_from_inventory()
+		ctx.sync_active_account_snapshot()
 		ctx.emit_ui_sound("Bt_c_Cancle")
 		item_equipped_changed.emit(bound.item_sn, false)
 		_refresh_all()
@@ -2022,10 +2147,12 @@ func _on_deco_slot_clicked(slot_idx: int) -> void:
 	var entries: Array[Dictionary] = sim_dialog.my_page_wnd.get_deco_slot_entries(ctx)
 	if slot_idx < 0 or slot_idx >= entries.size():
 		return
-	var bound: UserItem = entries[slot_idx].get("bound_item", null) as UserItem
+	var e: Dictionary = entries[slot_idx]
+	sim_dialog.my_page_wnd.prioritize_slot(int(e.get("equip_slot", -1)), int(e.get("layer_idx", -1)))
+	var bound: UserItem = e.get("bound_item", null) as UserItem
 	if bound != null:
 		selected_item = bound
-		_refresh_item_pane()
+	_refresh_item_pane()
 
 
 func _unequip_deco_slot_idx(slot_idx: int) -> void:
@@ -2040,6 +2167,7 @@ func _unequip_deco_slot_idx(slot_idx: int) -> void:
 		return
 	if ctx.item_inventory.unequip_by_sn(bound.item_sn):
 		ctx.sync_privileges_from_inventory()
+		ctx.sync_active_account_snapshot()
 		ctx.emit_ui_sound("Bt_c_Cancle")
 		item_equipped_changed.emit(bound.item_sn, false)
 		_refresh_all()
@@ -2327,9 +2455,12 @@ func _draw_inv_pager_fg() -> void:
 	if _inv_pager_fg == null or active_main_tab != 1:
 		return
 	var cur_page: int = sim_dialog.my_page_wnd.item_page_index if (sim_dialog != null and sim_dialog.my_page_wnd != null) else 0
+	var block_start: int = int(cur_page / INV_PAGE_COUNT) * INV_PAGE_COUNT
 	for p: int in range(INV_PAGE_COUNT):
+		var page_idx: int = block_start + p
 		var rect := Rect2(Vector2(293.0 + float(p) * 34.0, 489.0), Vector2(30.0, 22.0))
-		_draw_pager_two_digits(_inv_pager_fg, rect, p + 1, p == cur_page)
+		var is_enabled: bool = (p < _inv_page_btns.size() and not _inv_page_btns[p].disabled)
+		_draw_pager_two_digits(_inv_pager_fg, rect, page_idx + 1, page_idx == cur_page, is_enabled)
 
 
 func _draw_pet_pager_fg() -> void:
@@ -2337,25 +2468,27 @@ func _draw_pet_pager_fg() -> void:
 		return
 	for p: int in range(PET_PAGE_COUNT):
 		var rect := Rect2(Vector2(54.0 + float(p) * 34.0, 378.0), Vector2(28.0, 20.0))
-		_draw_pager_two_digits(_pet_pager_fg, rect, p + 1, p == _pet_page_index)
+		_draw_pager_two_digits(_pet_pager_fg, rect, p + 1, p == _pet_page_index, true)
 
 
-func _draw_pager_two_digits(target: Control, rect: Rect2, page_num: int, is_active: bool) -> void:
+func _draw_pager_two_digits(target: Control, rect: Rect2, page_num: int, is_active: bool, is_enabled: bool = true) -> void:
 	if target == null:
 		return
 	var label_str: String = "%02d" % page_num
 	if _spr_s_scr_num != null and _spr_s_scr_num.is_valid() and _spr_s_scr_num.get_frame_count() >= 10:
+		# Shop/S_ScrNum: frames 0..9 = cyan (inactive), frames 11..20 = bright white (active)
+		var base_idx: int = 11 if (is_active and _spr_s_scr_num.get_frame_count() >= 21) else 0
 		var glyphs: Array[Texture2D] = []
 		var total_w: float = 0.0
 		for ci: int in range(label_str.length()):
 			var d: int = int(label_str.substr(ci, 1))
-			var tex: Texture2D = _spr_s_scr_num.get_frame_texture(d)
+			var tex: Texture2D = _spr_s_scr_num.get_frame_texture(base_idx + d)
 			if tex != null:
 				glyphs.append(tex)
 				total_w += tex.get_size().x
 		if glyphs.size() == 2:
 			var cur_x: float = rect.position.x + roundf((rect.size.x - total_w) * 0.5)
-			var mod_col: Color = Color.WHITE if is_active else Color(0.56, 0.86, 1.0, 0.92)
+			var mod_col: Color = Color.WHITE if (is_active or is_enabled) else Color(0.45, 0.58, 0.72, 0.55)
 			for tex: Texture2D in glyphs:
 				var tsz: Vector2 = tex.get_size()
 				var dy: float = rect.position.y + roundf((rect.size.y - tsz.y) * 0.5)

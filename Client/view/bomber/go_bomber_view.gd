@@ -15,8 +15,11 @@ var _shadow_sprite: Sprite2D = null
 var _held_item_sprite: Sprite2D = null
 var _absorbed_item_back_sprite: Sprite2D = null
 var _ship_back_sprite: Sprite2D = null
+const CHAR_DECO_KEYS: Array[String] = ["accessory", "bag", "effect", "char_deco_head"]
 var _back_deco_sprite: Sprite2D = null
 var _back_deco_adj_sprite: Sprite2D = null
+var _back_deco_sprites: Array[Sprite2D] = []
+var _back_deco_adj_sprites: Array[Sprite2D] = []
 
 # 13-slot CGOAvatar composite (slots 0..12 Static + Adjust, all child Sprite2Ds for atomic painter order).
 var _avatar_static_sprites: Array[Sprite2D] = []
@@ -38,6 +41,8 @@ var _attached_fx_holder: Node2D = null
 var _attached_fx_sprites: Array[Sprite2D] = []
 var _front_deco_sprite: Sprite2D = null
 var _front_deco_adj_sprite: Sprite2D = null
+var _front_deco_sprites: Array[Sprite2D] = []
+var _front_deco_adj_sprites: Array[Sprite2D] = []
 var _absorbed_item_front_sprite: Sprite2D = null
 var _overhead_icon_sprite: Sprite2D = null
 var _mode_overlay_sprite: Sprite2D = null
@@ -303,8 +308,13 @@ func _ensure_layer_nodes() -> void:
 	_ship_back_sprite = _make_layer_sprite()
 
 	# 5. Back-side CharDeco + CharDecoAdj (sub_5A15BF @ 0x005A1A74)
-	_back_deco_sprite = _make_layer_sprite()
-	_back_deco_adj_sprite = _make_layer_sprite()
+	_back_deco_sprites.clear()
+	_back_deco_adj_sprites.clear()
+	for _di in range(CHAR_DECO_KEYS.size()):
+		_back_deco_sprites.append(_make_layer_sprite())
+		_back_deco_adj_sprites.append(_make_layer_sprite())
+	_back_deco_sprite = _back_deco_sprites[0]
+	_back_deco_adj_sprite = _back_deco_adj_sprites[0]
 
 	# 6. 13-slot CGOAvatar composite (slots 0..12, each Static then Adjust)
 	_avatar_static_sprites.clear()
@@ -324,8 +334,13 @@ func _ensure_layer_nodes() -> void:
 	_emotion_adjust_sprite = _make_layer_sprite()
 
 	# 7. Front-side CharDeco + CharDecoAdj (sub_5A15BF @ 0x005A1A8C)
-	_front_deco_sprite = _make_layer_sprite()
-	_front_deco_adj_sprite = _make_layer_sprite()
+	_front_deco_sprites.clear()
+	_front_deco_adj_sprites.clear()
+	for _di in range(CHAR_DECO_KEYS.size()):
+		_front_deco_sprites.append(_make_layer_sprite())
+		_front_deco_adj_sprites.append(_make_layer_sprite())
+	_front_deco_sprite = _front_deco_sprites[0]
+	_front_deco_adj_sprite = _front_deco_adj_sprites[0]
 
 	# 8. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21) + Bomb/Help (0x00574370)
 	_bubble_sprite = _make_layer_sprite()
@@ -1007,51 +1022,65 @@ func _sync_absorbed_item_sprites(rs: Dictionary) -> void:
 
 
 func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
-	for sp in [_back_deco_sprite, _back_deco_adj_sprite, _front_deco_sprite, _front_deco_adj_sprite]:
-		if sp != null:
-			sp.visible = false
+	for sp_arr in [_back_deco_sprites, _back_deco_adj_sprites, _front_deco_sprites, _front_deco_adj_sprites]:
+		for sp: Sprite2D in sp_arr:
+			if sp != null:
+				sp.visible = false
 	if _cur_is_dead or bool(rs.get("hide_costumes", false)) or _cur_loadout.is_empty() or catalog == null:
-		return
-	var deco_tpl: String = ""
-	for slot_key: String in ["accessory", "effect"]:
-		var spec_v: Variant = _cur_loadout.get(slot_key, null)
-		if spec_v is Dictionary:
-			var cand: String = str((spec_v as Dictionary).get("resolved_template", (spec_v as Dictionary).get("template", "")))
-			if not cand.is_empty():
-				deco_tpl = cand
-				break
-	if deco_tpl.is_empty():
 		return
 	var dir_names: Array[String] = ["Left", "Up", "Right", "Down"]
 	var face_name: String = dir_names[clampi(_cur_facing_dir, 0, 3)]
-	var vis_pair: Dictionary = catalog.get_char_deco_layer_visuals(deco_tpl, face_name, _cur_anim_tick)
-	if vis_pair.is_empty():
-		vis_pair = catalog.get_avatar_deco_layer_visuals(deco_tpl, face_name, _cur_anim_tick)
-	if vis_pair.is_empty():
-		return
-	var behind: bool = bool(rs.get("char_deco_behind", true))
+	var default_behind: bool = bool(rs.get("char_deco_behind", true))
 	var dir_off_v: Variant = rs.get("char_deco_dir_offset", Vector2i.ZERO)
 	var dir_off := Vector2(float((dir_off_v as Vector2i).x), float((dir_off_v as Vector2i).y)) if dir_off_v is Vector2i else Vector2.ZERO
-	var target_s: Sprite2D = _back_deco_sprite if behind else _front_deco_sprite
-	var target_a: Sprite2D = _back_deco_adj_sprite if behind else _front_deco_adj_sprite
+	for idx: int in range(CHAR_DECO_KEYS.size()):
+		var slot_key: String = CHAR_DECO_KEYS[idx]
+		var spec_v: Variant = _cur_loadout.get(slot_key, null)
+		if not (spec_v is Dictionary):
+			continue
+		var deco_tpl: String = str((spec_v as Dictionary).get("resolved_template", (spec_v as Dictionary).get("template", "")))
+		if deco_tpl.is_empty():
+			continue
+		var vis_pair: Dictionary = catalog.get_char_deco_layer_visuals(deco_tpl, face_name, _cur_anim_tick)
+		if vis_pair.is_empty():
+			vis_pair = catalog.get_avatar_deco_layer_visuals(deco_tpl, face_name, _cur_anim_tick)
+		if vis_pair.is_empty():
+			continue
+		var behind: bool = (not CosmeticRegistry.is_char_deco_front(deco_tpl, face_name)) if deco_tpl.replace("\\", "/").to_lower().begins_with("chardeco/") else default_behind
+		var target_s: Sprite2D = _back_deco_sprites[idx] if behind else _front_deco_sprites[idx]
+		var target_a: Sprite2D = _back_deco_adj_sprites[idx] if behind else _front_deco_adj_sprites[idx]
 
-	var vis_s: Dictionary = vis_pair.get("static", {}) as Dictionary
-	var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
-	if target_s != null and tex_s != null:
-		target_s.texture = tex_s
-		target_s.offset = (vis_s.get("offset", Vector2.ZERO) as Vector2) + dir_off
-		target_s.modulate = Color.WHITE
-		target_s.material = null
-		target_s.visible = true
+		var vis_s: Dictionary = vis_pair.get("static", {}) as Dictionary
+		var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
+		if target_s != null and tex_s != null:
+			target_s.texture = tex_s
+			target_s.offset = (vis_s.get("offset", Vector2.ZERO) as Vector2) + dir_off
+			target_s.modulate = Color.WHITE
+			target_s.material = null
+			target_s.visible = true
 
-	var vis_a: Dictionary = vis_pair.get("adjust", {}) as Dictionary
-	var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
-	if target_a != null and tex_a != null:
-		target_a.texture = tex_a
-		target_a.offset = (vis_a.get("offset", Vector2.ZERO) as Vector2) + dir_off
-		target_a.modulate = Color.WHITE
-		target_a.material = team_mat
-		target_a.visible = true
+		var vis_a: Dictionary = vis_pair.get("adjust", {}) as Dictionary
+		var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
+		if target_a != null and tex_a != null:
+			target_a.texture = tex_a
+			target_a.offset = (vis_a.get("offset", Vector2.ZERO) as Vector2) + dir_off
+			target_a.modulate = Color.WHITE
+			target_a.material = team_mat
+			target_a.visible = true
+	_back_deco_sprite = _back_deco_sprites[0]
+	_back_deco_adj_sprite = _back_deco_adj_sprites[0]
+	_front_deco_sprite = _front_deco_sprites[0]
+	_front_deco_adj_sprite = _front_deco_adj_sprites[0]
+	for idx_b: int in range(CHAR_DECO_KEYS.size()):
+		if _back_deco_sprites[idx_b].visible:
+			_back_deco_sprite = _back_deco_sprites[idx_b]
+			_back_deco_adj_sprite = _back_deco_adj_sprites[idx_b]
+			break
+	for idx_f: int in range(CHAR_DECO_KEYS.size()):
+		if _front_deco_sprites[idx_f].visible:
+			_front_deco_sprite = _front_deco_sprites[idx_f]
+			_front_deco_adj_sprite = _front_deco_adj_sprites[idx_f]
+			break
 
 
 func _sync_bubble_sprite(bomber: GOBomber, rs: Dictionary) -> void:
@@ -1394,15 +1423,15 @@ func _hide_aux_layers() -> void:
 	_reset_item_sprite(_held_item_sprite)
 	_reset_item_sprite(_absorbed_item_back_sprite)
 	_reset_item_sprite(_absorbed_item_front_sprite)
+	for sp_arr in [_back_deco_sprites, _back_deco_adj_sprites, _front_deco_sprites, _front_deco_adj_sprites]:
+		for sp: Sprite2D in sp_arr:
+			if sp != null:
+				sp.visible = false
 	for sp in [
 		_shadow_sprite,
 		_held_item_sprite,
 		_absorbed_item_back_sprite,
 		_ship_back_sprite,
-		_back_deco_sprite,
-		_back_deco_adj_sprite,
-		_front_deco_sprite,
-		_front_deco_adj_sprite,
 		_bubble_sprite,
 		_bubble_help_sprite,
 		_shield_sprite,

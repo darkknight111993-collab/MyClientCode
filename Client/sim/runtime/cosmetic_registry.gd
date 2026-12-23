@@ -958,9 +958,11 @@ static func is_equip_mutually_excluded(new_g: int, new_s: int, cur_g: int, cur_s
 			return true
 		if (cur_s == 12 and new_s == 10) or (new_s == 12 and cur_s == 10):
 			return true
-	# Group 10 (CharDeco) <-> Group 10 (0x895f93..0x895fc7)
+	# Group 10 (CharDeco) <-> Group 10 (0x895f93..0x895fc7, 0x896000: PowerUP 10<->11)
 	elif new_g == 10 and cur_g == 10:
 		if (cur_s == 0 and new_s == 1) or (cur_s == 1 and new_s == 0):
+			return true
+		if (cur_s == 10 and new_s == 11) or (cur_s == 11 and new_s == 10):
 			return true
 	# Cross Group 10 equipping -> unequips Group 5 (0x896009..0x896067)
 	elif new_g == 10 and cur_g == 5:
@@ -1144,6 +1146,8 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 		"face": {},
 		"cloth": {},
 		"accessory": {},
+		"bag": {},
+		"char_deco_head": {},
 		"effect": {},
 		"slot_bg": {},
 		"frame": {},
@@ -1204,6 +1208,8 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 		"face": {},
 		"cloth": {},
 		"accessory": {},
+		"bag": {},
+		"char_deco_head": {},
 		"effect": {},
 		"slot_bg": {},
 		"frame": {},
@@ -1267,6 +1273,12 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 	spec["resolved_template"] = resolve_template_for_char(spec, char_id)
 	var kind: String = str(spec.get("kind", ""))
 	var tpl_str: String = str(spec.get("resolved_template", spec.get("template", "")))
+	if "CharDeco/CharDeco_A" in tpl_str or "CharDeco/CharDeco_B" in tpl_str:
+		out["char_deco_head"] = spec
+		return
+	if "CharDeco/CharDeco_D" in tpl_str:
+		out["bag"] = spec
+		return
 	match kind:
 		KIND_AVATAR_HEAD:
 			out["head"] = spec
@@ -1314,6 +1326,56 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["emote"] = spec
 		KIND_SHIP:
 			out["ship"] = spec
+
+
+static var _char_deco_front_loaded: bool = false
+static var _char_deco_front_map: Dictionary = {} # key: "chardeco/chardeco_xxxx|dir" -> bool (ca.exe.c:378780 byte[2] == 'U')
+
+
+static func is_char_deco_front(template: String, face_key: String) -> bool:
+	if not _char_deco_front_loaded:
+		_char_deco_front_loaded = true
+		var f := FileAccess.open("res://Assets/charte/ObjectTable/CharTEObjectTable/objecttable.json", FileAccess.READ)
+		if f != null:
+			var parsed: Variant = JSON.parse_string(f.get_as_text())
+			f.close()
+			if parsed is Array:
+				for obj in (parsed as Array):
+					if not (obj is Dictionary):
+						continue
+					var nm: String = str((obj as Dictionary).get("name", "")).replace("\\", "/").strip_edges().to_lower()
+					if not nm.begins_with("chardeco/"):
+						continue
+					var states: Variant = (obj as Dictionary).get("states", null)
+					if not (states is Array):
+						continue
+					for st in (states as Array):
+						if not (st is Dictionary):
+							continue
+						var st_name: String = str((st as Dictionary).get("state", ""))
+						# 'U' = Under (back pass behind character, sub_5A96B1); absent = front pass (sub_5A9601).
+						var is_under: bool = st_name.length() >= 3 and st_name[2] == "U"
+						var low: String = st_name.to_lower()
+						var dk: String = "default"
+						if "left" in low:
+							dk = "left"
+						elif "right" in low:
+							dk = "right"
+						elif "down" in low:
+							dk = "down"
+						elif "up" in low:
+							dk = "up"
+						_char_deco_front_map["%s|%s" % [nm, dk]] = not is_under
+	var clean_tpl: String = template.replace("\\", "/").strip_edges().to_lower()
+	for suffix: String in ["left", "right", "down", "up"]:
+		if clean_tpl.ends_with(suffix):
+			clean_tpl = clean_tpl.substr(0, clean_tpl.length() - suffix.length())
+			break
+	var fk: String = face_key.strip_edges().to_lower()
+	var k: String = "%s|%s" % [clean_tpl, fk]
+	if _char_deco_front_map.has(k):
+		return bool(_char_deco_front_map[k])
+	return bool(_char_deco_front_map.get("%s|default" % clean_tpl, false))
 
 
 static func count_active_cosmetics(loadout: Dictionary) -> int:

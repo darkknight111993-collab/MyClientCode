@@ -57,6 +57,7 @@ Dev chỉ đọc/ghi file: mọi thứ dev cần phải nằm sẵn trong gói v
 - Tin RESULT.md mà không tự chạy test.
 - Không biết thì ghi `unknown`, tuyệt đối không được suy diễn.
 - Tuyệt đối không tự suy diễn hành vi/luật/hằng số: mọi kết luận, spec, sửa lỗi và expected đều phải dựa trực tiếp vào IDA `AnalizeVNClient/ca_unpacked.exe.i64` (assembly/decompile qua MCP) và `AnalizeVNClient/ca.exe.c`.
+- Khi đối chiếu code C, **bắt buộc phải mở/dùng phiên `ida-pro` MCP** trên `AnalizeVNClient/ca_unpacked.exe.i64` (không chỉ đọc `AnalizeVNClient/ca.exe.c`). Nếu phiên IDA MCP chưa mở hoặc đã hết TTL thì phải mở lại trước khi kết luận; không mở được thì báo lỗi và dừng.
 
 ## STATUS.md
 | Cơ chế | Hàm gốc | Spec | Port | Kiểm chứng (Unicorn / asm / video / chưa) |

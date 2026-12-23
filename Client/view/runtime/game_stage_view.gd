@@ -142,6 +142,13 @@ var _item_box_2p_res: CAImageResource = null
 var _user_item_box_res: CAImageResource = null
 var _user_item_key_res: CAImageResource = null
 var _item_count_res: CAImageResource = null
+# Floating Etc/ItemBox popup toggled with Alt (sub_5B8997 / sub_5B7676 / sub_5B8A8B)
+var _popup_item_box_res: CAImageResource = null
+var _popup_item_cursor_res: CAImageResource = null
+var _popup_item_box_roots: Array[Node2D] = []
+var _popup_item_box_bgs: Array[Sprite2D] = []
+var _popup_item_box_cursors: Array[Sprite2D] = []
+var _popup_item_box_icons: Array[Array] = []
 
 # Bottom Quick-Item Bar (Game/GameStageItem: sub_7EB0F3 bg frames 0/1/2 + sub_7EAE1D keys 1~6)
 var _quick_bar_bg_p1: Sprite2D = null           # 1P frame 0 @ (153, 564); 2P frame 1 @ (24, 564)
@@ -692,6 +699,8 @@ func _load_stage_hud_skins() -> void:
 		_user_item_box_res = _img_lib.load_sprite_candidates(["Game/UserItemBox00"])
 		_user_item_key_res = _img_lib.load_sprite_candidates(["Game/UserItemkey00"]) # 0x7EA6C9 (ca_part1.c:829542)
 		_item_count_res = _img_lib.load_sprite_candidates(["Game/ItemCount"])
+		_popup_item_box_res = _img_lib.load_sprite_candidates(["Etc/ItemBox"])
+		_popup_item_cursor_res = _img_lib.load_sprite_candidates(["Etc/ItemBoxCursor"])
 		_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItem"])     # 0x7E979D (0xC6BD98)
 		_coin_eff_res = _img_lib.load_sprite_candidates([GOMovingLucciEffect.NUMBER_SPRITE_TPL]) # 0x57F047 Game/CoinEffImg
 
@@ -1952,6 +1961,94 @@ func _sync_active_item_box(is_2p: bool) -> void:
 				c_fb.visible = true
 			else:
 				c_fb.visible = false
+	_sync_popup_item_boxes(is_2p)
+
+
+func _ensure_popup_item_boxes_built() -> void:
+	if not _popup_item_box_roots.is_empty() or _hud_layer == null:
+		return
+	for _pidx: int in range(2):
+		var root_n := Node2D.new()
+		root_n.z_index = 90
+		root_n.visible = false
+		_hud_layer.add_child(root_n)
+		_popup_item_box_roots.append(root_n)
+
+		var bg := Sprite2D.new()
+		bg.centered = true
+		bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		root_n.add_child(bg)
+		_popup_item_box_bgs.append(bg)
+
+		var icons: Array[Sprite2D] = []
+		for _si: int in range(ActiveItemMan.MAX_BELT_SLOTS):
+			var sp := Sprite2D.new()
+			sp.centered = true
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sp.visible = false
+			root_n.add_child(sp)
+			icons.append(sp)
+		_popup_item_box_icons.append(icons)
+
+		var cur := Sprite2D.new()
+		cur.centered = true
+		cur.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		root_n.add_child(cur)
+		_popup_item_box_cursors.append(cur)
+
+
+func _sync_popup_item_boxes(is_2p: bool) -> void:
+	_ensure_popup_item_boxes_built()
+	if _popup_item_box_roots.size() < 2 or match_ctrl == null:
+		return
+	var p_count: int = 2 if is_2p else 1
+	for pidx: int in range(2):
+		var root_n: Node2D = _popup_item_box_roots[pidx]
+		var is_open: bool = pidx < p_count and pidx < match_ctrl.item_box_open.size() and match_ctrl.item_box_open[pidx]
+		root_n.visible = is_open
+		if not is_open:
+			continue
+		if pidx < match_ctrl.bombers.size() and match_ctrl.bombers[pidx] != null:
+			var b: GOBomber = match_ctrl.bombers[pidx]
+			var bx: float = clampf(float(b.pos_x) + 20.0, 55.0, 620.0 - 55.0)
+			var by: float = clampf(float(b.pos_y) - 18.0, 55.0, 520.0 - 55.0)
+			root_n.position = Vector2(bx, by)
+		var bg: Sprite2D = _popup_item_box_bgs[pidx]
+		if _popup_item_box_res != null and _popup_item_box_res.is_valid():
+			bg.texture = _popup_item_box_res.get_frame_texture(0)
+			bg.visible = (bg.texture != null)
+		else:
+			bg.visible = false
+		var belt: ActiveItemMan = match_ctrl.get_belt(pidx)
+		var icons: Array = _popup_item_box_icons[pidx]
+		for si: int in range(mini(icons.size(), MatchController.ITEM_BOX_BELT_CELLS.size())):
+			var cell: Vector2i = MatchController.ITEM_BOX_BELT_CELLS[si]
+			var cell_pos := Vector2((float(cell.x) - 2.0) * 20.0, (float(cell.y) - 2.0) * 20.0)
+			var sp: Sprite2D = icons[si] as Sprite2D
+			var sl: Dictionary = belt.get_slot(si) if belt != null else {}
+			if not sl.is_empty() and int(sl.get("charges", 0)) > 0:
+				var ivis: Dictionary = _resolve_belt_item_visual(int(sl.get("code", 0)), str(sl.get("template", "")))
+				var itex: Texture2D = ivis.get("texture", null) as Texture2D
+				if itex != null:
+					sp.texture = itex
+					sp.position = cell_pos
+					var sc: float = minf(18.0 / maxf(itex.get_width(), 1.0), 18.0 / maxf(itex.get_height(), 1.0))
+					sp.scale = Vector2(minf(sc, 1.0), minf(sc, 1.0))
+					sp.visible = true
+				else:
+					sp.visible = false
+			else:
+				sp.visible = false
+		var cur: Sprite2D = _popup_item_box_cursors[pidx]
+		if _popup_item_cursor_res != null and _popup_item_cursor_res.is_valid():
+			var c_idx: int = clampi(match_ctrl.item_box_cursor_idx[pidx], 0, MatchController.ITEM_BOX_BELT_CELLS.size() - 1)
+			var c_cell: Vector2i = MatchController.ITEM_BOX_BELT_CELLS[c_idx]
+			var c_frame: int = int(match_ctrl.sim_tick_index / 10) % maxi(_popup_item_cursor_res.get_frame_count(), 1)
+			cur.texture = _popup_item_cursor_res.get_frame_texture(c_frame)
+			cur.position = Vector2((float(c_cell.x) - 2.0) * 20.0, (float(c_cell.y) - 2.0) * 20.0)
+			cur.visible = (cur.texture != null)
+		else:
+			cur.visible = false
 
 
 func _sync_quick_item_bar(is_2p: bool) -> void:

@@ -17,6 +17,8 @@ const REMOTE_BOMB_FUSE_TICKS: int = 900
 const VK_RETURN: int = 13
 const VK_SHIFT: int = 16
 const VK_CTRL: int = 17
+const VK_MENU: int = 18
+const VK_ESCAPE: int = 27
 const VK_SPACE: int = 32
 const VK_LEFT: int = 37
 const VK_UP: int = 38
@@ -38,6 +40,7 @@ const VK_E: int = 69
 const VK_Q: int = 81
 const VK_S: int = 83
 const VK_W: int = 87
+const VK_Z: int = 90
 const VK_KP_0: int = 96
 const VK_KP_1: int = 97
 const VK_KP_2: int = 98
@@ -50,6 +53,8 @@ const VK_LSHIFT: int = 160
 const VK_RSHIFT: int = 161
 const VK_LCONTROL: int = 162
 const VK_RCONTROL: int = 163
+const VK_LMENU: int = 164
+const VK_RMENU: int = 165
 const VK_EQUAL: int = 187
 const VK_MINUS: int = 189
 const VK_SLASH: int = 191
@@ -258,6 +263,21 @@ var _prev_p2_bomb_pressed: bool = false
 var _prev_p2_item_pressed: bool = false
 var _prev_p2_ctrl_pressed: bool = false
 var _prev_p2_belt_keys: Array[bool] = [false, false, false, false, false, false]
+# Floating Etc/ItemBox state per local player (sub_5B8997 / sub_5B7676 / sub_5B8A8B)
+# Cross layout cells on 110x110 Etc/ItemBox: (2,2) center + 8 arms; belt slots map to arms.
+const ITEM_BOX_BELT_CELLS: Array[Vector2i] = [
+	Vector2i(2, 1), # Up inner (slot 0)
+	Vector2i(3, 2), # Right inner (slot 1)
+	Vector2i(2, 3), # Down inner (slot 2)
+	Vector2i(1, 2), # Left inner (slot 3)
+	Vector2i(2, 0), # Up outer (slot 4)
+	Vector2i(4, 2), # Right outer (slot 5)
+]
+var item_box_open: Array[bool] = [false, false]
+var item_box_cursor_idx: Array[int] = [0, 0]
+var _prev_alt_pressed: Array[bool] = [false, false]
+var _prev_box_dir: Array[int] = [-1, -1]
+var _prev_esc_pressed: bool = false
 var remote_controlled_slots: Dictionary = {} # slot -> true
 var remote_slot_inputs: Dictionary = {} # slot -> {dir, place_bomb, use_needle}
 var is_network_client: bool = false
@@ -362,6 +382,11 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	_prev_p2_item_pressed = false
 	_prev_p2_ctrl_pressed = false
 	_prev_p2_belt_keys = [false, false, false, false, false, false]
+	item_box_open = [false, false]
+	item_box_cursor_idx = [0, 0]
+	_prev_alt_pressed = [false, false]
+	_prev_box_dir = [-1, -1]
+	_prev_esc_pressed = false
 	match_winner_slot = -1
 	match_winner_label = ""
 	remote_controlled_slots.clear()
@@ -1338,6 +1363,43 @@ func _trigger_needle_or_remote(slot: int) -> void:
 		detonate_remote_bombs(slot)
 
 
+func _handle_item_box_input(slot: int, dir: int, alt_down: bool, confirm_down: bool) -> bool:
+	if alt_down and not _prev_alt_pressed[slot]:
+		item_box_open[slot] = not item_box_open[slot]
+		if item_box_open[slot] and slot < item_belts.size():
+			item_box_cursor_idx[slot] = clampi(item_belts[slot].selected_slot, 0, ActiveItemMan.MAX_BELT_SLOTS - 1)
+		_prev_box_dir[slot] = -1
+	_prev_alt_pressed[slot] = alt_down
+	if not item_box_open[slot]:
+		_prev_box_dir[slot] = -1
+		return false
+	if dir >= 0 and dir != _prev_box_dir[slot]:
+		# sub_5B7676: step cursor across the 6 belt slots (0..5)
+		match dir:
+			GOBomberBase.DIR_UP, GOBomberBase.DIR_LEFT:
+				item_box_cursor_idx[slot] = posmod(item_box_cursor_idx[slot] - 1, ActiveItemMan.MAX_BELT_SLOTS)
+			GOBomberBase.DIR_DOWN, GOBomberBase.DIR_RIGHT:
+				item_box_cursor_idx[slot] = posmod(item_box_cursor_idx[slot] + 1, ActiveItemMan.MAX_BELT_SLOTS)
+	_prev_box_dir[slot] = dir
+	if confirm_down:
+		# sub_5B8A8B: select highlighted item slot and close box
+		if slot < item_belts.size():
+			var sel: int = clampi(item_box_cursor_idx[slot], 0, ActiveItemMan.MAX_BELT_SLOTS - 1)
+			if not item_belts[slot].get_slot(sel).is_empty():
+				item_belts[slot].selected_slot = sel
+		item_box_open[slot] = false
+	return true
+
+
+func toggle_item_box(slot: int) -> bool:
+	if slot < 0 or slot > 1:
+		return false
+	item_box_open[slot] = not item_box_open[slot]
+	if item_box_open[slot] and slot < item_belts.size():
+		item_box_cursor_idx[slot] = clampi(item_belts[slot].selected_slot, 0, ActiveItemMan.MAX_BELT_SLOTS - 1)
+	return item_box_open[slot]
+
+
 func _trigger_selected_belt_or_remote(slot: int) -> void:
 	if slot < 0 or slot >= bombers.size():
 		return
@@ -1381,13 +1443,23 @@ func _handle_local_input() -> void:
 			dir = GOBomberBase.DIR_UP
 		elif im.is_key_down(VK_DOWN) or im.is_key_down(VK_S):
 			dir = GOBomberBase.DIR_DOWN
-	player.move_input_dir = dir
+	var esc_down: bool = im.is_key_down(VK_ESCAPE)
+	if esc_down and not _prev_esc_pressed:
+		item_box_open[0] = false
+		item_box_open[1] = false
+	_prev_esc_pressed = esc_down
 
 	var bomb_down: bool = (im.is_key_down(VK_SPACE) or im.is_key_down(VK_LSHIFT)) if is_2p else im.is_key_down(VK_SPACE)
-	if bomb_down and not _prev_bomb_pressed:
-		if not player.is_dead and player.is_normal_alive():
-			player.trigger_bomb_or_action()
-	_prev_bomb_pressed = bomb_down
+	var p1_alt_down: bool = (im.is_key_down(VK_LMENU) or im.is_key_down(VK_Z)) if is_2p else im.is_key_down(VK_MENU)
+	if _handle_item_box_input(0, dir, p1_alt_down, bomb_down and not _prev_bomb_pressed):
+		player.move_input_dir = -1
+		_prev_bomb_pressed = bomb_down
+	else:
+		player.move_input_dir = dir
+		if bomb_down and not _prev_bomb_pressed:
+			if not player.is_dead and player.is_normal_alive():
+				player.trigger_bomb_or_action()
+		_prev_bomb_pressed = bomb_down
 
 	var item_down: bool = im.is_key_down(VK_E) if is_2p else (im.is_key_down(VK_E) or im.is_key_down(VK_SHIFT))
 	if item_down and not _prev_item_pressed:
@@ -1429,13 +1501,17 @@ func _handle_local_input() -> void:
 		dir2 = GOBomberBase.DIR_UP
 	elif im.is_key_down(VK_DOWN):
 		dir2 = GOBomberBase.DIR_DOWN
-	p2.move_input_dir = dir2
-
 	var p2_bomb_down: bool = im.is_key_down(VK_RETURN) or im.is_key_down(VK_RSHIFT) or im.is_key_down(VK_KP_0)
-	if p2_bomb_down and not _prev_p2_bomb_pressed:
-		if not p2.is_dead and p2.is_normal_alive():
-			p2.trigger_bomb_or_action()
-	_prev_p2_bomb_pressed = p2_bomb_down
+	var p2_alt_down: bool = im.is_key_down(VK_RMENU) or im.is_key_down(VK_SLASH)
+	if _handle_item_box_input(1, dir2, p2_alt_down, p2_bomb_down and not _prev_p2_bomb_pressed):
+		p2.move_input_dir = -1
+		_prev_p2_bomb_pressed = p2_bomb_down
+	else:
+		p2.move_input_dir = dir2
+		if p2_bomb_down and not _prev_p2_bomb_pressed:
+			if not p2.is_dead and p2.is_normal_alive():
+				p2.trigger_bomb_or_action()
+		_prev_p2_bomb_pressed = p2_bomb_down
 
 	var p2_item_down: bool = im.is_key_down(VK_SLASH) or im.is_key_down(VK_KP_ENTER)
 	if p2_item_down and not _prev_p2_item_pressed:

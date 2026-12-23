@@ -85,6 +85,9 @@ var last_info_sub_tab: int = SUBTAB_PROFILE
 var last_item_sub_tab: int = SUBTAB_CHARA
 var last_guild_sub_tab: int = SUBTAB_GUILD_INFO
 var has_guild: bool = false
+# @c_ref: sub_80B72B -> sub_89938B (partition clicked equip slot items to front)
+var prioritized_equip_slot: int = -1
+var prioritized_deco_layer: int = -1
 var char_selector_open: bool = false
 var selected_character_id: int = 0
 var selected_item_category: int = 0
@@ -190,6 +193,9 @@ func change_tab(tab_or_subtab_id: int) -> void:
 		return
 
 	# Direct sub-tab id (3..17)
+	if active_sub_tab != tab_or_subtab_id:
+		prioritized_equip_slot = -1
+		prioritized_deco_layer = -1
 	active_sub_tab = tab_or_subtab_id
 	if tab_or_subtab_id >= SUBTAB_PROFILE and tab_or_subtab_id <= SUBTAB_TITLE:
 		active_main_tab = TAB_MY_INFO
@@ -235,14 +241,33 @@ func get_visible_items_for_active_subtab(ctx: AppContext) -> Array[UserItem]:
 					out.append(it)
 		SUBTAB_ITEM:
 			# IDA sub_95681B (0x956af6): case 10 -> sub_89949F(inv, 2, -1) — ONLY in-match consumable items (BAG_CONSUME)
+			# Stack identical consumable types (same resolved item_code) summing quantity for display.
 			inven_wnd.select_bag(ItemBagMapper.BAG_CONSUME)
+			var belt_codes: Dictionary = {}
+			for b_ent: Dictionary in ctx.active_starter_belt:
+				var bc: int = int(b_ent.get("item_code", 0))
+				if bc > 0:
+					belt_codes[bc] = true
+			var stack_idx_by_key: Dictionary = {}
 			for iv: InvenItemView in inven_wnd.item_views:
 				var it: UserItem = iv.bound_item
 				if it == null or seen_sn.has(it.item_sn):
 					continue
 				if it.category == UserItem.CATEGORY_CONSUME:
 					seen_sn[it.item_sn] = true
-					out.append(it)
+					var ec: int = ctx.resolve_inventory_consumable_code(it)
+					var skey: int = ec if ec > 0 else -it.item_id
+					if stack_idx_by_key.has(skey):
+						var existing: UserItem = out[int(stack_idx_by_key[skey])]
+						existing.quantity += it.quantity
+					else:
+						var stacked := UserItem.new(it.item_sn, it.item_id, it.item_name, it.category, it.quantity, it.equip_slot, it.remaining_days)
+						stacked.item_type = it.item_type
+						stacked.item_state = it.item_state
+						stacked.locked = it.locked
+						stacked.equipped = (ec > 0 and belt_codes.has(ec))
+						stack_idx_by_key[skey] = out.size()
+						out.append(stacked)
 		SUBTAB_CHARA:
 			# Wearable cosmetics compatible with selected_character_id (CMyPageCharaWnd)
 			for it: UserItem in ctx.item_inventory.items:
@@ -339,6 +364,12 @@ func get_visible_item_entries_with_alpha(ctx: AppContext) -> Array[Dictionary]:
 	return entries
 
 
+func prioritize_slot(equip_slot: int, deco_layer: int = -1) -> void:
+	prioritized_equip_slot = equip_slot
+	prioritized_deco_layer = deco_layer
+	item_page_index = 0
+
+
 func get_paged_visible_entries(ctx: AppContext) -> Dictionary:
 	var all_entries: Array[Dictionary] = []
 	if active_sub_tab == SUBTAB_CHARA or active_sub_tab == SUBTAB_EMOTE:
@@ -346,6 +377,20 @@ func get_paged_visible_entries(ctx: AppContext) -> Dictionary:
 	else:
 		for ui: UserItem in get_visible_items_for_active_subtab(ctx):
 			all_entries.append({"item": ui, "alpha": 255, "compatible": true, "locked": ui.locked})
+	if prioritized_equip_slot >= 0:
+		var front: Array[Dictionary] = []
+		var rest: Array[Dictionary] = []
+		for e_ord: Dictionary in all_entries:
+			var ui_ord: UserItem = e_ord.get("item", null) as UserItem
+			var match_slot: bool = ui_ord != null and ui_ord.equip_slot == prioritized_equip_slot
+			if match_slot and prioritized_deco_layer >= 0 and prioritized_equip_slot == CosmeticRegistry.SLOT_SLOT_BG:
+				match_slot = CosmeticRegistry.get_slot_deco_layer_index(ui_ord.item_id, ui_ord.item_name) == prioritized_deco_layer
+			if match_slot:
+				front.append(e_ord)
+			else:
+				rest.append(e_ord)
+		front.append_array(rest)
+		all_entries = front
 	var total_count: int = all_entries.size()
 	var total_pages: int = maxi(1, int((total_count + ITEMS_PER_PAGE - 1) / ITEMS_PER_PAGE))
 	item_page_index = clampi(item_page_index, 0, total_pages - 1)

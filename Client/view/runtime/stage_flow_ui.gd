@@ -679,8 +679,9 @@ func _sync_scrim_visibility() -> void:
 	_modal_scrim.visible = false
 
 
-func refresh_for_stage(stage: Stage) -> void:
-	close_active_modal()
+func refresh_for_stage(stage: Stage, p_close_modal: bool = true) -> void:
+	if p_close_modal:
+		close_active_modal()
 	if stage == null:
 		visible = false
 		return
@@ -2564,7 +2565,7 @@ func _build_feature_modal_hub() -> void:
 	_inventory_dlg = InventoryWndView.new()
 	_inventory_dlg.item_equipped_changed.connect(func(_sn: int, _eq: bool) -> void:
 		if router != null:
-			refresh_for_stage(router.current_stage)
+			refresh_for_stage(router.current_stage, false)
 	)
 	_inventory_dlg.open_magic_box_requested.connect(func() -> void: open_feature_dialog("magic_box"))
 	_inventory_dlg.open_exchange_requested.connect(func() -> void: open_feature_dialog("exchange"))
@@ -2664,7 +2665,7 @@ func _build_feature_modal_hub() -> void:
 	_profile_party_dlg = ProfilePartySystemDlgView.new()
 	_profile_party_dlg.item_equipped_changed.connect(func(_sn: int, _eq: bool) -> void:
 		if router != null:
-			refresh_for_stage(router.current_stage)
+			refresh_for_stage(router.current_stage, false)
 	)
 	_profile_party_dlg.emotion_triggered.connect(func(emote_code: String) -> void:
 		var pname: String = ctx.player_name if ctx != null and not ctx.player_name.is_empty() else "Player"

@@ -244,14 +244,22 @@ func rebuild_layers() -> void:
 	if ship_res != null and ship_res.is_valid():
 		_layers.append(_make_layer("ship", ship_res, false))
 
-	var back_slots: Array[String] = ["accessory"]
-	if not skip_slot_decorators:
-		back_slots = ["effect", "accessory"]
-	for back_slot: String in back_slots:
-		var b_spec: Dictionary = cosmetic_loadout.get(back_slot, {}) as Dictionary
-		var b_res: CAImageResource = _load_cosmetic_res(b_spec, face_key)
-		if b_res != null and b_res.is_valid():
-			_layers.append(_make_layer(back_slot, b_res, false))
+	# 3b. Split CharDeco slots by CharTEObjectTable 'U' flag (ca.exe.c:378780 -> sub_5A9601/sub_5A96B1)
+	var cd_back: Array[Dictionary] = []
+	var cd_front: Array[Dictionary] = []
+	for cd_slot: String in ["effect", "bag", "accessory", "char_deco_head"]:
+		var cd_spec: Dictionary = cosmetic_loadout.get(cd_slot, {}) as Dictionary
+		var cd_res: CAImageResource = _load_cosmetic_res(cd_spec, face_key)
+		if cd_res == null or not cd_res.is_valid():
+			continue
+		var cd_tpl: String = str(cd_spec.get("resolved_template", cd_spec.get("template", "")))
+		var cd_layer: Dictionary = _make_layer(cd_slot, cd_res, false)
+		if CosmeticRegistry.is_char_deco_front(cd_tpl, face_key):
+			cd_front.append(cd_layer)
+		else:
+			cd_back.append(cd_layer)
+	for b_layer: Dictionary in cd_back:
+		_layers.append(b_layer)
 
 	# 4. Authentic 13-slot CGOAvatar layers (0..12, each Static + Adjust)
 	for slot_i in range(GOAvatar.AVATAR_SLOT_COUNT):
@@ -283,6 +291,10 @@ func rebuild_layers() -> void:
 			var deco_a_res: CAImageResource = img_lib.load_sprite_candidates(adj_cands)
 			if deco_a_res != null and deco_a_res.is_valid():
 				_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, deco_a_res, false))
+
+	# 4a. Front-pass CharDeco layers (state byte[2] == 'U' in CharTEObjectTable)
+	for f_layer: Dictionary in cd_front:
+		_layers.append(f_layer)
 
 	# 4b. Equipped Pet (skipped when hosted inside CAGameSlotView, which renders CGOPet unclipped in Pass 3)
 	if not skip_slot_decorators:
@@ -360,7 +372,7 @@ func _draw() -> void:
 			var pos: Vector2 = center - sz * 0.5
 			if use_frame_offset:
 				var cur_off: Vector2 = res.get_frame_offset_wrapped(l_idx)
-				if tag.begins_with("avatar_slot_") or tag == "accessory" or tag == "effect" or tag == "shadow" or tag == "ship":
+				if tag.begins_with("avatar_slot_") or tag == "accessory" or tag == "bag" or tag == "char_deco_head" or tag == "effect" or tag == "shadow" or tag == "ship":
 					pos = body_anchor + cur_off
 				else:
 					var base_sz2: Vector2 = layer_d.get("base_sz", sz) as Vector2

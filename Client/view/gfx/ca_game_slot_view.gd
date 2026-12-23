@@ -515,10 +515,7 @@ func _rebuild_all_tiers() -> void:
 				var lv_idx: int = clampi(comp_frames[ci], 0, lv_fcount - 1)
 				_back_layers.append(_make_deco_layer(comp_tags[ci], lv_res, "level_icon", lv_idx, false))
 
-	var eff_spec: Dictionary = cosmetic_loadout.get("effect", {}) as Dictionary
-	var eff_res: CAImageResource = _load_cosmetic_res(eff_spec, face_key)
-	if eff_res != null and eff_res.is_valid():
-		_back_layers.append(_make_deco_layer("back_deco", eff_res, "center_slot"))
+	# CharDeco effect (CGOCharDecoratorSet) is rendered in Pass 2 inside CAAvatarRenderer at body_anchor (sub_650712).
 
 	# ------------------------------------------------------------------
 	# Pass 4 (sub_650483 / sub_9049A5): Front CGOSlotDecorator[5..8] + emote + CGradeIconTab
