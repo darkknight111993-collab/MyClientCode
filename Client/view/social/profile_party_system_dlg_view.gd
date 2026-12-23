@@ -153,6 +153,9 @@ var _pet_size: Vector2 = FALLBACK_PET_SIZE
 # Verified sprites from assets_compact.txt
 var _spr_tabbar_info: CAImageResource = null
 var _spr_tabbar_item: CAImageResource = null
+var _spr_tabbar_guild: CAImageResource = null
+var _spr_bar_myinfo: CAImageResource = null
+var _spr_bar_myitem: CAImageResource = null
 var _spr_bar_sub_tap: CAImageResource = null
 var _spr_exp_bar: CAImageResource = null
 var _spr_char_sel_bg: CAImageResource = null
@@ -1216,6 +1219,9 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 		# Shared sub-panel and slot cell sprites
 		_spr_tabbar_info = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_TABBAR_MYINFO])
 		_spr_tabbar_item = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_TABBAR_MYITEM])
+		_spr_tabbar_guild = img_lib.load_sprite_candidates(["MyInfo/MP_BarMyguild"])
+		_spr_bar_myinfo = img_lib.load_sprite_candidates(["MyInfo/MP_BarMyInfo"])
+		_spr_bar_myitem = img_lib.load_sprite_candidates(["MyInfo/MP_BarMyItem"])
 		_spr_bar_sub_tap = img_lib.load_sprite_candidates([MyInfoWnd.SPRITE_BAR_SUB_TAP])
 		_spr_exp_bar = img_lib.load_sprite_candidates(["Etc/ExpImg"])
 		_spr_char_sel_bg = img_lib.load_sprite_candidates([MyPageWnd.SPRITE_BAR_SEL_CHA])
@@ -2157,6 +2163,10 @@ func _save_intro() -> void:
 			ctx.emit_ui_sound("Bt_c_Success")
 
 
+func _draw_subtab_list_frames(spr: CAImageResource) -> void:
+	_subtab_list.draw_bar_frames(_mypage_bg_draw, spr)
+
+
 func _draw_tabbar_3slice(spr: CAImageResource) -> void:
 	if spr == null or not spr.is_valid():
 		return
@@ -2192,8 +2202,13 @@ func _draw_bar_sub_tap(btn: CACtrlButton) -> void:
 func _draw_mypage_overlays() -> void:
 	if active_main_tab == 0:
 		_draw_tabbar_3slice(_spr_tabbar_info)
+		_draw_subtab_list_frames(_spr_bar_myinfo)
 	elif active_main_tab == 1:
 		_draw_tabbar_3slice(_spr_tabbar_item)
+		_draw_subtab_list_frames(_spr_bar_myitem)
+	elif active_main_tab == 2:
+		_draw_tabbar_3slice(_spr_tabbar_guild)
+		_draw_subtab_list_frames(_spr_tabbar_guild)
 
 	if active_main_tab == 0:
 		match active_sub_tab:
@@ -2251,7 +2266,7 @@ func _draw_mypage_overlays() -> void:
 					if lv_idx >= 0 and lv_idx < lv_res.get_frame_count():
 						var ltex: Texture2D = lv_res.get_frame_texture(lv_idx)
 						if ltex != null:
-							_mypage_bg_draw.draw_texture(ltex, Vector2(61.0, 123.0) + lv_res.get_frame_offset(lv_idx))
+							_mypage_bg_draw.draw_texture(ltex, Vector2(64.0, 126.0) + lv_res.get_frame_offset(lv_idx))
 		if _spr_mp_img != null and _spr_mp_img.is_valid():
 			if _spr_mp_img.get_frame_count() > 14:
 				_draw_spr_frame_on(_mypage_bg_draw, _spr_mp_img, 13, Vector2(134.0, 389.0))

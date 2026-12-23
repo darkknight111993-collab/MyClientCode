@@ -40,13 +40,13 @@ func bind_slot_badge(flag_res: CAImageResource, grade_res: CAImageResource, pos:
 	orig_pos = pos
 	if flag_img != null:
 		if flag_res != null and flag_res.is_valid():
-			flag_img.bind_image(flag_res, flag_res.get_frame_offset_wrapped(0), false, false)
+			flag_img.bind_image(flag_res, flag_res.get_frame_offset_wrapped(0), true, false)
 			flag_img.visible = true
 		else:
 			flag_img.visible = false
 	if icon_img != null:
 		if grade_res != null and grade_res.is_valid():
-			icon_img.bind_image(grade_res, OFFSET_GRADE_ICON + grade_res.get_frame_offset_wrapped(0), false, false)
+			icon_img.bind_image(grade_res, OFFSET_GRADE_ICON + grade_res.get_frame_offset_wrapped(0), true, false)
 			icon_img.visible = true
 		else:
 			icon_img.visible = false

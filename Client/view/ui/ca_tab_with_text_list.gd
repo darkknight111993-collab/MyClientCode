@@ -48,6 +48,35 @@ func get_selected_id() -> int:
 	return selected_id
 
 
+# Exact CButtonWithTextList::Draw (ca.exe.c:1060590-1060613):
+#   Selected tab (state 4): 3-slice pill frames 0 (left 4px), 1 (mid w-8), 2 (right 4px)
+#   Divider between tabs (i > 0): frame 3 at (x - 4, y)
+func draw_bar_frames(canvas: CanvasItem, spr: CAImageResource) -> void:
+	if canvas == null or spr == null or not spr.is_valid() or spr.get_frame_count() < 4:
+		return
+	var t0: Texture2D = spr.get_frame_texture(0)
+	var t1: Texture2D = spr.get_frame_texture(1)
+	var t2: Texture2D = spr.get_frame_texture(2)
+	var t3: Texture2D = spr.get_frame_texture(3)
+	var visible_idx: int = 0
+	for cid: int in _button_order:
+		var b: CACtrlButton = _buttons_by_id.get(cid, null) as CACtrlButton
+		if b == null or not b.visible:
+			continue
+		var bx: float = b.position.x
+		var by: float = b.position.y
+		var bw: float = b.size.x
+		var bh: float = b.size.y
+		if b.is_selected and t0 != null and t1 != null and t2 != null:
+			canvas.draw_texture_rect(t0, Rect2(bx, by, 4.0, bh), false)
+			if bw > 8.0:
+				canvas.draw_texture_rect(t1, Rect2(bx + 4.0, by, bw - 8.0, bh), false)
+			canvas.draw_texture_rect(t2, Rect2(bx + bw - 4.0, by, 4.0, bh), false)
+		if visible_idx > 0 and t3 != null:
+			canvas.draw_texture(t3, Vector2(bx - 3.0, by + (bh - t3.get_size().y) * 0.5))
+		visible_idx += 1
+
+
 func _on_btn_triggered(ctrl_id: int) -> void:
 	select_tab(ctrl_id, true)
 	super._on_btn_triggered(ctrl_id)
