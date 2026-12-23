@@ -108,11 +108,11 @@ const MYGUILD_SUBTAB_DEFS: Array[Dictionary] = [
 ]
 
 # CMyPageWnd inventory bag grid from sub_88E9F7 (ca_part2.c:227910: 4x2, cell 61x54, dx=72, dy=59)
-const INV_GRID_ORIGIN: Vector2 = Vector2(259.0, 367.0)
+const INV_GRID_ORIGIN: Vector2 = Vector2(260.0, 368.0)
 const INV_GRID_COLS: int = 4
 const INV_GRID_ROWS: int = 2
-const INV_CELL_SIZE: Vector2 = Vector2(61.0, 54.0)
-const INV_STEP: Vector2 = Vector2(72.0, 59.0)
+const INV_CELL_SIZE: Vector2 = Vector2(64.0, 54.0)
+const INV_STEP: Vector2 = Vector2(72.0, 58.0)
 const INV_PAGE_COUNT: int = 5
 
 # CPetWnd embedded bag grid from sub_95E772 -> sub_88E9F7 (ca_part2.c:234570: 2x2, 2 pages)
@@ -551,7 +551,7 @@ func _build_ui() -> void:
 
 	_left_edit_2 = CACtrlEdit.new(ID_EDIT_LEFT_2, 10, false)
 	_left_edit_2.no_fallback_draw = true
-	_left_edit_2.set_orig_rect(114.0, 412.0, 24.0, 18.0)
+	_left_edit_2.set_orig_rect(114.0, 408.0, 24.0, 18.0)
 	_left_edit_2.apply_orig_style(true, 10)
 	_left_edit_2.add_theme_color_override("font_color", Color(198.0 / 255.0, 247.0 / 255.0, 1.0, 1.0))
 	_left_edit_2.add_theme_color_override("font_uneditable_color", Color(198.0 / 255.0, 247.0 / 255.0, 1.0, 1.0))
