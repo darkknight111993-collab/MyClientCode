@@ -206,8 +206,10 @@ var _btn_search_close: CACtrlButton = null
 
 # Main tabs (5000..5004) & Sub-tabs + Currency filters (4900, 4901)
 var _main_tab_container: Control = null
+var _main_tab_list: CATabList = CATabList.new() # CTabList (sub_9077FD)
 var _main_tab_btns: Dictionary = {} # main_tab_id -> CACtrlButton
 var _sub_tab_row: Control = null
+var _sub_tab_list: CATabWithTextList = CATabWithTextList.new() # CTabWithTextList (sub_9078AF)
 var _sub_tab_btns: Dictionary = {} # sub_tab_id -> Button
 var _btn_filter_cash: CACtrlButton = null
 var _btn_filter_lucci: CACtrlButton = null
@@ -1250,10 +1252,10 @@ func _build_ui() -> void:
 
 
 func _rebuild_main_tab_buttons() -> void:
-	for btn: CACtrlButton in _main_tab_btns.values():
-		if is_instance_valid(btn):
-			btn.queue_free()
+	_main_tab_list.clear(true)
 	_main_tab_btns.clear()
+	var host: Node = _main_tab_container if _main_tab_container != null else self
+	_main_tab_list.init_list(host)
 
 	for i in range(shop_groups.size()):
 		var tab_d: Dictionary = shop_groups[i]
@@ -1264,18 +1266,17 @@ func _rebuild_main_tab_buttons() -> void:
 		btn.click_sound_wave = "Bt_c_Pop"
 		btn.bind_sprite(null, [], pos, label_vn, Vector2(80.0, 34.0), "gold" if tid == active_main_tab_id else "blue", true)
 		btn.command_triggered.connect(_on_command)
-		if _main_tab_container != null:
-			_main_tab_container.add_child(btn)
-		else:
-			add_child(btn)
+		_main_tab_list.register_button(tid, btn)
 		_main_tab_btns[tid] = btn
+	_main_tab_list.select_tab(active_main_tab_id, true, false)
 
 
 func _update_main_tab_visual_states() -> void:
+	_main_tab_list.select_tab(active_main_tab_id, true, false)
 	for i in range(shop_groups.size()):
 		var tab_d: Dictionary = shop_groups[i]
 		var tid: int = int(tab_d.get("main_tab_id", ID_MAIN_TAB_BASE + i))
-		var btn: CACtrlButton = _main_tab_btns.get(tid, null) as CACtrlButton
+		var btn: CACtrlButton = _main_tab_list.get_button(tid)
 		if btn == null:
 			continue
 		var is_active: bool = (tid == active_main_tab_id)
@@ -1288,9 +1289,11 @@ func _update_main_tab_visual_states() -> void:
 func _rebuild_sub_tab_bar() -> void:
 	if _sub_tab_row == null:
 		return
+	_sub_tab_list.clear(true)
 	for ch: Node in _sub_tab_row.get_children():
 		ch.queue_free()
 	_sub_tab_btns.clear()
+	_sub_tab_list.init_list(_sub_tab_row)
 
 	var mt: Dictionary = get_active_main_tab()
 	var subs: Variant = mt.get("sub_tabs", [])
@@ -1314,10 +1317,9 @@ func _rebuild_sub_tab_bar() -> void:
 			_sub_tab_row.add_child(sep)
 			cur_x += 6.0
 
-		var btn := Button.new()
+		var btn := CACtrlButton.new(sid, Vector2(cur_x, 1.0))
 		btn.flat = true
 		btn.text = sname
-		btn.position = Vector2(cur_x, 1.0)
 		var est_w: float = clampf(float(sname.length()) * 6.4 + 10.0, 42.0, 92.0)
 		btn.size = Vector2(est_w, 22.0)
 		btn.custom_minimum_size = btn.size
@@ -1326,9 +1328,10 @@ func _rebuild_sub_tab_bar() -> void:
 		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		_style_sub_tab_button(btn, is_active)
 		btn.pressed.connect(func() -> void: select_sub_tab(sid))
-		_sub_tab_row.add_child(btn)
+		_sub_tab_list.register_button(sid, btn, sname)
 		_sub_tab_btns[sid] = btn
 		cur_x += est_w + 2.0
+	_sub_tab_list.select_tab(active_sub_tab_id, false)
 
 
 func _style_sub_tab_button(btn: Button, is_active: bool) -> void:
@@ -1340,6 +1343,7 @@ func _style_sub_tab_button(btn: Button, is_active: bool) -> void:
 
 
 func _update_sub_tab_visual_states() -> void:
+	_sub_tab_list.select_tab(active_sub_tab_id, false)
 	for sid_v in _sub_tab_btns.keys():
 		var sid: int = int(sid_v)
 		var btn: Button = _sub_tab_btns[sid] as Button

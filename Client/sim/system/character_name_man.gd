@@ -4,16 +4,14 @@
 class_name CharacterNameMan
 extends RefCounted
 
-# Direct port of CCharacterNameMan (dword_E608AC, sub_652D7E).
-# Verified against ca_part1.c:483431-483889, GameplayEnums.ECharacterId, and assets_compact.txt.
-# IDs 0 ("Dao"), 2 ("Mos"), 6 ("Uni") correspond to 4-byte NUL-terminated .rdata strings
-# misclassified as off_C48FFC/off_C48FF0/off_C3E6C4 by IDA (cross-verified by CHAR_C00/C03/C02
-# and LuxuryDao=13, SuperUni=12). AI NPC keys (20..39, aAibattlenpcnam.._18) are NOT in
-# fx/Etc/FxLang/data.json; C resolves them via sub_98DB56 -> CSysStr (CSysStr.ssd, synced
-# by server packet type 2 in sub_8E2DEC ca_part2.c:130256-130260) and remain UNKNOWN_VALUE.
+# Direct port of CCharacterNameMan (dword_E608AC, sub_652CD6 ctor / sub_652D7E init).
+# Verified against IDA AnalizeVNClient/ca_unpacked.exe.i64 (sub_652D7E, 0x652D7E..0x654125),
+# GameplayEnums.ECharacterId, and assets_compact.txt.
+# IDs 0 ("Dao"), 2 ("Mos"), 6 ("Uni") are 4-byte NUL-terminated .rdata strings
+# (off_C48FFC/off_C48FF0/off_C3E6C4). AI NPC table this+19 (IDs 20..39) stores exact
+# ASCII CSysStr keys "AIBattleNpcName00".."AIBattleNpcName19" (.rdata 0xC48C94..0xC48B18).
 
 const NOT_FOUND_SENTINEL: String = "NotFound"
-const UNKNOWN_VALUE: String = "unknown"
 
 # @c_ref: sub_652D7E (this + 3, ca_part1.c:483431-483502)
 const DEFAULT_NAMES_BY_ID: Dictionary = {
@@ -151,8 +149,8 @@ func init_default_tables() -> void:
 	chainfo_by_id = CHA_INFO_SPRITES.duplicate()
 	ai_npc_names_by_id = {}
 	for npc_id: int in range(20, 40):
-		# aAibattlenpcnam..aAibattlenpcnam_18 string table values are not inline in ca_part1.c
-		ai_npc_names_by_id[npc_id] = UNKNOWN_VALUE
+		# @c_ref: sub_652D7E (0x653A7D..0x653DDF, .rdata 0xC48C94..0xC48B18): "AIBattleNpcName00".."AIBattleNpcName19"
+		ai_npc_names_by_id[npc_id] = "AIBattleNpcName%02d" % (npc_id - 20)
 
 
 # @orig_method: 0x00652CD6 CCharacterNameMan::~CCharacterNameMan

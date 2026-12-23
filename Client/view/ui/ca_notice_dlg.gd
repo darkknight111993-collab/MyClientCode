@@ -21,17 +21,18 @@ extends CAWndView
 #     - Yes+No (sub_5FD638): ID 1 at (51, 207) Etc/BtYes; ID 2 at (167, 207) Etc/BtNo
 #     - Single Close (sub_5FD4E2): ID 2 at (109, 207) Etc/BtClose
 #     - Single OK (sub_5FE047): ID 1 at (109, 269) Etc/BtOk
-#   Missing/unverified variant sprites in assets_compact.txt:
-#     - Delete / Receive button sprite variants -> "unknown" (not present in fx/Etc/Bt*).
+#     - Receive+Delete (sub_5FD638 mode 2): ID 1 at (51, 207) Etc/BtReceive; ID 2 at (167, 207) Etc/BtDelete
+#       (verified in IDA 0x5FD73F..0x5FD754; note: VN fx.idx omits these 2 unused sprites).
 
 signal dialog_closed(result_id: int)
 
 enum ENoticeLayout {
-	LAYOUT_SINGLE_CLOSE = 0,  # sub_5FD4E2
-	LAYOUT_OK_CANCEL = 1,     # sub_5FDB92
-	LAYOUT_YES_NO = 2,        # sub_5FD638
-	LAYOUT_SINGLE_OK = 3,     # sub_5FE047
-	LAYOUT_NONE = 4,          # CNoticeDlgWithoutButton
+	LAYOUT_SINGLE_CLOSE = 0,   # sub_5FD4E2
+	LAYOUT_OK_CANCEL = 1,      # sub_5FDB92 / sub_5FD638 mode 0
+	LAYOUT_YES_NO = 2,         # sub_5FD638 mode 1
+	LAYOUT_SINGLE_OK = 3,      # sub_5FE047
+	LAYOUT_NONE = 4,           # CNoticeDlgWithoutButton
+	LAYOUT_RECEIVE_DELETE = 5, # sub_5FD638 mode 2 (Etc/BtReceive + Etc/BtDelete)
 }
 
 const CTRL_ID_OK: int = 1
@@ -55,10 +56,10 @@ const ASSET_BT_CANCEL: String = "Etc/BtCancel"
 const ASSET_BT_YES: String = "Etc/BtYes"
 const ASSET_BT_NO: String = "Etc/BtNo"
 const ASSET_BT_CLOSE: String = "Etc/BtClose"
-const ASSET_BT_DELETE: String = "unknown"
-const ASSET_BT_RECEIVE: String = "unknown"
+const ASSET_BT_DELETE: String = "Etc/BtDelete"   # sub_5FD638 0xC3D6A0 (absent in VN fx.idx)
+const ASSET_BT_RECEIVE: String = "Etc/BtReceive" # sub_5FD638 0xC3D6B0 (absent in VN fx.idx)
 
-var layout_mode: int = ENoticeLayout.LAYOUT_SINGLE_CLOSE
+var notice_layout: int = ENoticeLayout.LAYOUT_SINGLE_CLOSE
 var bg_sprite_path: String = ASSET_BG_NOTICE
 var last_result_id: int = 0
 var is_closed: bool = false
@@ -73,27 +74,27 @@ var btn_secondary: CACtrlButton = null
 # @c_ref: sub_5F9C57 (ca_part1.c:417625)
 func _init(p_id: int = 0, p_layout: int = ENoticeLayout.LAYOUT_SINGLE_CLOSE, p_bg_sprite: String = "") -> void:
 	super._init(p_id, Vector2.ZERO, Vector2.ZERO)
-	layout_mode = p_layout
+	notice_layout = p_layout
 	if not p_bg_sprite.is_empty():
 		bg_sprite_path = p_bg_sprite
 	else:
-		bg_sprite_path = ASSET_BG_NOTICE_RET if (layout_mode == ENoticeLayout.LAYOUT_OK_CANCEL or layout_mode == ENoticeLayout.LAYOUT_YES_NO) else ASSET_BG_NOTICE
+		bg_sprite_path = ASSET_BG_NOTICE_RET if (notice_layout == ENoticeLayout.LAYOUT_OK_CANCEL or notice_layout == ENoticeLayout.LAYOUT_YES_NO or notice_layout == ENoticeLayout.LAYOUT_RECEIVE_DELETE) else ASSET_BG_NOTICE
 	_build_controls()
 
 
 func _build_controls() -> void:
-	var msg_rect: Rect2 = MSG_RECT_SINGLE_OK if layout_mode == ENoticeLayout.LAYOUT_SINGLE_OK else MSG_RECT_STANDARD
+	var msg_rect: Rect2 = MSG_RECT_SINGLE_OK if notice_layout == ENoticeLayout.LAYOUT_SINGLE_OK else MSG_RECT_STANDARD
 	msg_view = CACtrlMsgView.new(CTRL_ID_MSG_VIEW, msg_rect.size)
 	msg_view.position = msg_rect.position
 	msg_view.set_no_fallback_draw(true, 11)
 	register_ctrl(CTRL_ID_MSG_VIEW, msg_view)
 
-	if layout_mode != ENoticeLayout.LAYOUT_SINGLE_OK and layout_mode != ENoticeLayout.LAYOUT_NONE:
+	if notice_layout != ENoticeLayout.LAYOUT_SINGLE_OK and notice_layout != ENoticeLayout.LAYOUT_NONE:
 		vscroll = CACtrlPosition.new(CTRL_ID_MSG_VIEW + 1, SCROLL_RECT_STANDARD.position, SCROLL_RECT_STANDARD.size, true, false)
 		register_ctrl(CTRL_ID_MSG_VIEW + 1, vscroll)
 
-	match layout_mode:
-		ENoticeLayout.LAYOUT_OK_CANCEL, ENoticeLayout.LAYOUT_YES_NO:
+	match notice_layout:
+		ENoticeLayout.LAYOUT_OK_CANCEL, ENoticeLayout.LAYOUT_YES_NO, ENoticeLayout.LAYOUT_RECEIVE_DELETE:
 			btn_primary = CACtrlButton.new(CTRL_ID_OK, POS_BTN_LEFT)
 			btn_primary.no_fallback_draw = true
 			register_ctrl(CTRL_ID_OK, btn_primary)
@@ -125,7 +126,7 @@ func bind_assets(img_lib: CAImageLib) -> bool:
 	if vscroll != null:
 		if vscroll.bind_assets(img_lib, false):
 			any_ok = true
-	match layout_mode:
+	match notice_layout:
 		ENoticeLayout.LAYOUT_OK_CANCEL:
 			if btn_primary != null and btn_primary.bind_sprite(img_lib, [ASSET_BT_OK], POS_BTN_LEFT, "", Vector2.ZERO, "blue", true):
 				any_ok = true
@@ -135,6 +136,11 @@ func bind_assets(img_lib: CAImageLib) -> bool:
 			if btn_primary != null and btn_primary.bind_sprite(img_lib, [ASSET_BT_YES], POS_BTN_LEFT, "", Vector2.ZERO, "blue", true):
 				any_ok = true
 			if btn_secondary != null and btn_secondary.bind_sprite(img_lib, [ASSET_BT_NO], POS_BTN_RIGHT, "", Vector2.ZERO, "blue", true):
+				any_ok = true
+		ENoticeLayout.LAYOUT_RECEIVE_DELETE:
+			if btn_primary != null and btn_primary.bind_sprite(img_lib, [ASSET_BT_RECEIVE], POS_BTN_LEFT, "", Vector2.ZERO, "blue", true):
+				any_ok = true
+			if btn_secondary != null and btn_secondary.bind_sprite(img_lib, [ASSET_BT_DELETE], POS_BTN_RIGHT, "", Vector2.ZERO, "blue", true):
 				any_ok = true
 		ENoticeLayout.LAYOUT_SINGLE_CLOSE:
 			if btn_secondary != null and btn_secondary.bind_sprite(img_lib, [ASSET_BT_CLOSE], POS_BTN_CENTER_CLOSE, "", Vector2.ZERO, "blue", true):

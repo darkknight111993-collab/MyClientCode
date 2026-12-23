@@ -72,15 +72,15 @@ func run() -> Array[String]:
 	rg.select_id(102)
 	_check(rg.get_selected_id() == 102 and rb2.selected and not rb1.selected, "CARadioButtonGroup exclusive selection", failures)
 
-	# 3. CCharacterNameMan (resolved IDs 0/2/6 + 4 sprite tables + FxLang AI NPC 20..39 unknown)
+	# 3. CCharacterNameMan (resolved IDs 0/2/6 + 4 sprite tables + AI NPC 20..39 keys from IDA .rdata)
 	var cnm := CharacterNameMan.new()
 	_check(
 		cnm.get_character_name(0) == "Dao"
 		and cnm.get_character_name(2) == "Mos"
 		and cnm.get_character_name(6) == "Uni"
-		and cnm.get_ai_npc_name(20) == "unknown"
-		and cnm.get_ai_npc_name(39) == "unknown",
-		"CharacterNameMan resolved IDs 0/2/6 and FxLang AI NPC 20..39 unknown",
+		and cnm.get_ai_npc_name(20) == "AIBattleNpcName00"
+		and cnm.get_ai_npc_name(39) == "AIBattleNpcName19",
+		"CharacterNameMan resolved IDs 0/2/6 and AI NPC keys AIBattleNpcName00..19",
 		failures
 	)
 	_check(cnm.get_etc_sel_chara_sprite(1) == "Etc/SelChara01", "CharacterNameMan Etc/SelChara01 (id=1)", failures)
@@ -108,7 +108,14 @@ func run() -> Array[String]:
 	var ndlg := CANoticeDlg.new(21, CANoticeDlg.ENoticeLayout.LAYOUT_OK_CANCEL)
 	ndlg.set_notice_text("Line 1")
 	_check(CANoticeDlg.compute_center_padding_lines(1) == 3 and ndlg.msg_view.get_line_count() == 4, "CANoticeDlg vertical centering < 7 lines", failures)
-	_check(ndlg.btn_primary.orig_pos == Vector2(51.0, 207.0) and ndlg.btn_secondary.orig_pos == Vector2(167.0, 207.0), "CANoticeDlg OK/Cancel C coords", failures)
+	_check(
+		CANoticeDlg.ASSET_BT_RECEIVE == "Etc/BtReceive"
+		and CANoticeDlg.ASSET_BT_DELETE == "Etc/BtDelete"
+		and ndlg.btn_primary.orig_pos == Vector2(51.0, 207.0)
+		and ndlg.btn_secondary.orig_pos == Vector2(167.0, 207.0),
+		"CANoticeDlg OK/Cancel C coords and verified Etc/BtReceive + Etc/BtDelete paths",
+		failures
+	)
 	ndlg.btn_primary.pressed.emit()
 	_check(ndlg.is_closed and ndlg.last_result_id == CANoticeDlg.CTRL_ID_OK, "CANoticeDlg OK closes with ID 1", failures)
 	ndlg.free()
@@ -355,10 +362,15 @@ func run() -> Array[String]:
 		main_wnd.get_stage_id() == CAMainWnd.STAGE_ID_NONE
 		and main_wnd.get_stage_id() == 23
 		and main_wnd.get_prev_stage_id() == 23
+		and CAMainWnd.get_stage_class_name(CAMainWnd.STAGE_ID_LOGIN) == "CLoginStage"
+		and CAMainWnd.get_stage_class_name(CAMainWnd.STAGE_ID_SHOP) == "CShopStageNew"
+		and CAMainWnd.get_stage_class_name(CAMainWnd.STAGE_ID_MAGIC_BOOK_MARKET) == "CMagicBookMarketStage"
+		and CAMainWnd.is_valid_stage_id(14)
+		and not CAMainWnd.is_valid_stage_id(22)
 		and wm_view.get_root_window() == main_wnd
 		and wm_view.dim_opacity_byte == 51
 		and CAWindowManagerView.ASSET_DIM_BACKDROP == "Etc/Dlg_Opacity",
-		"CAMainWnd initial stage 23, CAWindowManagerView root binding and Etc/Dlg_Opacity 51",
+		"CAMainWnd initial stage 23, verified sub_8F8EEC stage table, CAWindowManagerView root binding",
 		failures
 	)
 

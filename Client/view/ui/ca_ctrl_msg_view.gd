@@ -50,6 +50,12 @@ func _init(p_id: int = 0, p_size: Vector2 = Vector2(360.0, 120.0)) -> void:
 	add_child(_rtl)
 
 
+func set_orig_rect(x: float, y: float, w: float, h: float) -> void:
+	position = Vector2(x, y)
+	size = Vector2(w, h)
+	custom_minimum_size = size
+
+
 func bind_sim_text_box(p_sim: UITextBox) -> void:
 	sim_text_box = p_sim
 	if sim_text_box != null:

@@ -192,7 +192,9 @@ var _mypage_bg_draw: Control = null
 var _title_lbl: CACtrlLabel = null
 var _lucci_title_lbl: CACtrlLabel = null
 var _lucci_val_lbl: CACtrlLabel = null
+var _main_tab_list: CATabList = CATabList.new() # CTabList (sub_9077FD)
 var _main_tab_btns: Array[CACtrlButton] = []
+var _subtab_list: CATabWithTextList = CATabWithTextList.new() # CTabWithTextList (sub_9078AF)
 var _subtab_btns: Array[CACtrlButton] = []
 var _left_chk_1: CACtrlToggle = null
 var _left_chk_2: CACtrlToggle = null
@@ -439,14 +441,17 @@ func _build_ui() -> void:
 	_title_lbl.apply_outline_style(15, COL_VALUE_WHITE, COL_VALUE_OUT)
 	_mypage_panel.add_child(_title_lbl)
 
-	# Top-right main tabs: THÔNG TIN | VẬT PHẨM | HỘI NHÓM
+	# Top-right main tabs: THÔNG TIN | VẬT PHẨM | HỘI NHÓM (CTabList)
+	_main_tab_list.clear(true)
 	_main_tab_btns.clear()
+	_main_tab_list.init_list(_mypage_panel)
 	var main_titles: Array[String] = ["THÔNG TIN", "VẬT PHẨM", "HỘI NHÓM"]
 	for i: int in range(3):
 		var tb := _make_orig_btn(ID_TAB_MAIN_BASE + i, Vector2(310.0 + float(i) * 84.0, 27.0), Vector2(84.0, 49.0), main_titles[i])
 		tb.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
-		_mypage_panel.add_child(tb)
+		_main_tab_list.register_button(ID_TAB_MAIN_BASE + i, tb)
 		_main_tab_btns.append(tb)
+	_main_tab_list.select_tab(ID_TAB_MAIN_BASE + active_main_tab, true, false)
 
 	# Magnifier search button (4511 @ (242, 43)) left of tabs
 	_btn_search_inven = _make_orig_btn(ID_BTN_SEARCH_INVEN, Vector2(242.0, 43.0), Vector2(56.0, 24.0), "Tìm")
@@ -631,54 +636,55 @@ func _build_profile_pane() -> void:
 	_pane_profile.add_child(_profile_btn_chg_pwd)
 
 	var fdefs: Array[Dictionary] = [
-		{"x": 249.0, "y": 177.0, "w": 84.0, "t": "Giới thiệu"},
-		{"x": 249.0, "y": 283.0, "w": 84.0, "t": "Thành tích"},
-		{"x": 249.0, "y": 307.0, "w": 84.0, "t": "Cấp bậc"},
-		{"x": 249.0, "y": 331.0, "w": 84.0, "t": "Kinh nghiệm"},
-		{"x": 248.0, "y": 370.0, "w": 84.0, "t": "Điểm"},
-		{"x": 248.0, "y": 394.0, "w": 84.0, "t": "Hội nhóm"},
-		{"x": 248.0, "y": 418.0, "w": 84.0, "t": "Cặp đôi"},
-		{"x": 404.0, "y": 370.0, "w": 84.0, "t": "Vàng"},
-		{"x": 404.0, "y": 395.0, "w": 84.0, "t": "Xu"},
+		{"x": 249.0, "y": 177.0, "w": 81.0, "t": "Giới thiệu"},
+		{"x": 249.0, "y": 280.0, "w": 81.0, "t": "Thành tích"},
+		{"x": 249.0, "y": 304.0, "w": 81.0, "t": "Cấp bậc"},
+		{"x": 249.0, "y": 328.0, "w": 81.0, "t": "Kinh nghiệm"},
+		{"x": 249.0, "y": 367.0, "w": 81.0, "t": "Điểm"},
+		{"x": 249.0, "y": 391.0, "w": 81.0, "t": "Hội nhóm"},
+		{"x": 249.0, "y": 415.0, "w": 81.0, "t": "Cặp đôi"},
+		{"x": 404.0, "y": 367.0, "w": 76.0, "t": "Vàng"},
+		{"x": 404.0, "y": 391.0, "w": 76.0, "t": "Xu"},
 	]
 	_profile_field_lbls.clear()
 	for i: int in range(fdefs.size()):
 		var d: Dictionary = fdefs[i]
 		var fl := CACtrlLabel.new(8100 + i, str(d["t"]))
 		fl.set_orig_rect(float(d["x"]), float(d["y"]), float(d["w"]), 16.0)
-		fl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		fl.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+		fl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP)
 		_pane_profile.add_child(fl)
 		_profile_field_lbls.append(fl)
 
+	# Exact C sub_A26DB0 / sub_A26E70 coordinates (ca.exe.c:862224-862297, top-aligned)
 	var vpos: Array[Vector2] = [
-		Vector2(351.0, 283.0),
-		Vector2(351.0, 308.0),
-		Vector2(351.0, 333.0),
-		Vector2(352.0, 370.0),
-		Vector2(352.0, 394.0),
-		Vector2(352.0, 418.0),
-		Vector2(505.0, 370.0),
-		Vector2(500.0, 394.0),
+		Vector2(351.0, 280.0), # C: (351, 283) Win/Draw/Lose
+		Vector2(351.0, 305.0), # C: (351, 308) Grade/Level
+		Vector2(351.0, 330.0), # C: (351, 333) Exp
+		Vector2(352.0, 367.0), # C: (352, 370) Ladder point
+		Vector2(352.0, 391.0), # C: (352, 394) Guild
+		Vector2(352.0, 415.0), # C: (352, 418) Couple
+		Vector2(505.0, 367.0), # C: (505, 370) Gold/Rank
+		Vector2(500.0, 391.0), # C: (500, 394) Points/Rate
 	]
 	_profile_value_lbls.clear()
 	for i: int in range(vpos.size()):
 		var vl := CACtrlLabel.new(8200 + i, "")
-		vl.set_orig_rect(vpos[i].x, vpos[i].y, 140.0, 16.0)
-		vl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+		var vw: float = 54.0 if (i == 3 or i == 4) else (58.0 if (i == 6 or i == 7) else 140.0)
+		vl.set_orig_rect(vpos[i].x, vpos[i].y, vw, 16.0)
+		vl.clip_text = true
+		vl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		vl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT, 2, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 		_pane_profile.add_child(vl)
 		_profile_value_lbls.append(vl)
 
 	_profile_mon_rank_val = CACtrlLabel.new(8210, "-")
-	_profile_mon_rank_val.set_orig_rect(256.0, 457.0, 60.0, 16.0)
-	_profile_mon_rank_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_profile_mon_rank_val.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_profile_mon_rank_val.set_orig_rect(256.0, 455.0, 60.0, 16.0) # C: sub_A26E70(2, 286, 457)
+	_profile_mon_rank_val.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP)
 	_pane_profile.add_child(_profile_mon_rank_val)
 
 	_profile_bat_rank_val = CACtrlLabel.new(8211, "-")
-	_profile_bat_rank_val.set_orig_rect(409.0, 457.0, 60.0, 16.0)
-	_profile_bat_rank_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_profile_bat_rank_val.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT)
+	_profile_bat_rank_val.set_orig_rect(409.0, 455.0, 60.0, 16.0) # C: sub_A26E70(2, 439, 457)
+	_profile_bat_rank_val.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP)
 	_pane_profile.add_child(_profile_bat_rank_val)
 
 
@@ -1072,18 +1078,22 @@ func _rebuild_main_tabs_layout() -> void:
 		var b: CACtrlButton = _main_tab_btns[i]
 		b.visible = (i < tab_count)
 		b.set_orig_pos(start_x + float(i) * 84.0, 27.0)
-		b.set_selected(i == active_main_tab)
 		_apply_text_tab_highlight(b, i == active_main_tab, false)
+	_main_tab_list.select_tab(ID_TAB_MAIN_BASE + active_main_tab, true, false)
 	if img_lib != null and _main_tab_btns.size() >= 2:
 		var item_tab_spr: String = MyPageWnd.SPRITE_TAB_MYITEM_2 if tab_count == 2 else MyPageWnd.SPRITE_TAB_MYITEM
 		_main_tab_btns[1].bind_sprite(img_lib, [item_tab_spr, MyPageWnd.SPRITE_TAB_MYITEM], _main_tab_btns[1].orig_pos, "", _main_tab_btns[1].fixed_hitbox_size)
 		_apply_text_tab_highlight(_main_tab_btns[1], 1 == active_main_tab, false)
+	if active_main_tab >= 0 and active_main_tab < _main_tab_btns.size():
+		var active_btn: CACtrlButton = _main_tab_btns[active_main_tab]
+		if active_btn.get_parent() != null:
+			active_btn.get_parent().move_child(active_btn, active_btn.get_parent().get_child_count() - 1)
 
 
 func _rebuild_subtab_buttons() -> void:
-	for b: CACtrlButton in _subtab_btns:
-		b.queue_free()
+	_subtab_list.clear(true)
 	_subtab_btns.clear()
+	_subtab_list.init_list(_mypage_panel)
 
 	var defs: Array[Dictionary] = []
 	var origin: Vector2 = Vector2(243.0, 82.0)
@@ -1101,14 +1111,18 @@ func _rebuild_subtab_buttons() -> void:
 		if sid == MyPageWnd.SUBTAB_GUILD_ADMIN and not can_guild_admin:
 			continue
 		var label_str: String = str(d["label"])
-		var w: float = maxf(46.0, float(label_str.length()) * 7.2 + 12.0)
-		var b := _make_orig_btn(ID_SUBTAB_BASE + (sid - 3), Vector2(cur_x, origin.y), Vector2(w, 18.0), label_str)
+		var w: float = maxf(38.0, float(label_str.length()) * 5.8 + 8.0)
+		var btn_id: int = ID_SUBTAB_BASE + (sid - 3)
+		var b := _make_orig_btn(btn_id, Vector2(cur_x, origin.y), Vector2(w, 18.0), label_str)
 		b.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
-		b.set_selected(sid == active_sub_tab)
 		_apply_text_tab_highlight(b, sid == active_sub_tab, true)
-		_mypage_panel.add_child(b)
+		_subtab_list.register_button(btn_id, b, label_str)
 		_subtab_btns.append(b)
-		cur_x += w + 4.0
+		cur_x += w + 2.0
+	_subtab_list.select_tab(ID_SUBTAB_BASE + (active_sub_tab - 3), false)
+	if _btn_guild_act != null and active_main_tab == 2:
+		var gx: float = maxf(478.0, cur_x + 4.0)
+		_btn_guild_act.set_orig_pos(minf(gx, _mypage_size.x - _btn_guild_act.size.x - 16.0), 81.0)
 
 
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
@@ -1591,17 +1605,17 @@ func _refresh_profile_pane() -> void:
 
 	if _profile_value_lbls.size() >= 8:
 		if is_win_mode:
-			_profile_value_lbls[3].set_orig_pos(350.0, 370.0)
-			_profile_value_lbls[4].set_orig_pos(350.0, 394.0)
-			_profile_value_lbls[5].set_orig_pos(350.0, 418.0)
-			_profile_value_lbls[6].set_orig_pos(499.0, 370.0)
-			_profile_value_lbls[7].set_orig_pos(500.0, 394.0)
+			_profile_value_lbls[3].set_orig_pos(350.0, 367.0)
+			_profile_value_lbls[4].set_orig_pos(350.0, 391.0)
+			_profile_value_lbls[5].set_orig_pos(350.0, 415.0)
+			_profile_value_lbls[6].set_orig_pos(499.0, 367.0)
+			_profile_value_lbls[7].set_orig_pos(500.0, 391.0)
 		else:
-			_profile_value_lbls[3].set_orig_pos(352.0, 370.0)
-			_profile_value_lbls[4].set_orig_pos(352.0, 394.0)
-			_profile_value_lbls[5].set_orig_pos(352.0, 418.0)
-			_profile_value_lbls[6].set_orig_pos(505.0, 370.0)
-			_profile_value_lbls[7].set_orig_pos(500.0, 394.0)
+			_profile_value_lbls[3].set_orig_pos(352.0, 367.0)
+			_profile_value_lbls[4].set_orig_pos(352.0, 391.0)
+			_profile_value_lbls[5].set_orig_pos(352.0, 415.0)
+			_profile_value_lbls[6].set_orig_pos(505.0, 367.0)
+			_profile_value_lbls[7].set_orig_pos(500.0, 391.0)
 
 	var vals: Array[String] = [
 		"%dT / %dH / %dB" % [mi.wins, mi.draws, mi.losses],
@@ -2189,6 +2203,8 @@ func _draw_mypage_overlays() -> void:
 			13:
 				_draw_spr(_spr_sub_back_slot, Vector2(239.0, 114.0))
 		_draw_spr(_spr_item_back, Vector2(239.0, 361.0))
+	elif active_main_tab == 2:
+		_draw_spr(_spr_sub_back_guild, Vector2(239.0, 114.0))
 
 	# Left column sprite overlays (IDA sub_957A7F: gender icons MP_Img 13/14, lucci Shop/S_MoneyCount, EXP bar sub_955DBD)
 	if not char_selector_open:

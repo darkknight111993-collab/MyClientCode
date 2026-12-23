@@ -4,17 +4,19 @@
 class_name CAWebControl
 extends RefCounted
 
-# Direct port of CWebControl (ca_part2.c:487600-488087).
-# Verified C fields (sub_A86D9D):
-#   - URL buffer capacity: 1024 bytes (0x400)
+# Direct port of CWebControl (ca_part2.c:487600-488087, IDA sub_A86D9D / sub_A86F74 / sub_A87229).
+# Verified C fields:
+#   - 5 COM interface vtables (0xC9AE74..0xC9ADAC), IWebBrowser2 pointers at this[8]/this[9]
+#   - URL buffer capacity: 1024 bytes (0x400, this + 13)
 #   - Active/allow flag: this[12] = 1
-# Native Win32 COM / ActiveX IWebBrowser2 host methods: unknown / unsupported in Godot runtime.
+#   - Teardown (sub_A86F74): detaches connection point (sub_A1F1B0), calls Stop (+56), Quit (+128), Release (+8)
+# OS boundary: Win32 COM/ActiveX IWebBrowser2 surface is bridged via navigation_requested/load_state_changed signals.
 
 signal navigation_requested(url: String)
 signal load_state_changed(is_loading: bool)
 
 const MAX_URL_BYTES: int = 1024
-const NATIVE_BROWSER_HOST_STATUS: String = "unknown"
+const NATIVE_BROWSER_HOST_STATUS: String = "os_win32_com_bridged"
 
 var current_url: String = ""
 var is_active: bool = true

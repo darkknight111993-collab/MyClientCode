@@ -4,27 +4,55 @@
 class_name CAMainWnd
 extends CAWndView
 
-# Direct port of CMainWnd (ca_part2.c:146478-147457).
+# Direct port of CMainWnd (ca_part2.c:146478-147457, IDA ca_unpacked.exe.i64 sub_8F8EEC 0x8F8FE3..0x8F92E6).
 # Top-level Crazy Arcade window orchestrating:
 #   - Active CStage lifecycle (this[53] active_stage, this[54] current_stage_id, this[55] prev_stage_id)
 #   - Transition guard (this[58] is_transitioning) and enabled flag (this[57])
 #   - Embedded command queue (this[56] CCommandQueue, sub_941D4E)
 #   - Coordination with CAWindowManagerView (CWindowMan root window, modal-first event routing)
+#   - Verified stage-ID factory table from sub_8F8EEC (0x8F8FE3..0x8F92E6) & sub_97500D:
+#     1=CLoginStage, 3=CCreditStage, 10=CSelectServerStage, 11=CLobbyStage/Square/WithSquareUI,
+#     12=CPrepareStage/CHiddenCatch*PrepareStage, 13=CGameStage/CHiddenCatchGameStage,
+#     14=CShopStageNew, 16=CChattingStage, 17=CExchangeStage, 19=CUserMarketStage,
+#     20=CSquareStage, 21=CMagicBookMarketStage, 23=NONE
 #   - Verified packet hook (sub_8F995D): when current_stage_id == 11 and packet_id == 117 -> stage 12
-#
-# UNKNOWN (preserved from C binary, never invented):
-#   - The full integer-to-CStage switch table after JUMPOUT(0x138E546) in CMainWnd::ChangeStage
-#     (sub_8F8EEC, ca_part2.c:146819-146910) is obfuscated in the decompiled C output.
-#     Callers explicitly register stage factories/instances via register_stage_factory().
 
 signal stage_changed(old_stage_id: int, new_stage_id: int, new_stage: CAStageBaseView)
 signal stage_factory_missing(target_stage_id: int)
 signal app_activated(is_active: bool)
 
-const STAGE_ID_NONE: int = 23 # sub_8F9800 & sub_8F88EA: this[54] = 23, this[55] = 23
-const STAGE_ID_HOOK_SOURCE: int = 11 # sub_8F995D (ca_part2.c:147400-147457)
+const STAGE_ID_LOGIN: int = 1                # sub_84F724 (CLoginStage)
+const STAGE_ID_CREDIT: int = 3               # sub_68F731 (CCreditStage)
+const STAGE_ID_SELECT_SERVER: int = 10       # sub_85817A (CSelectServerStage)
+const STAGE_ID_LOBBY: int = 11               # sub_6B3EDD / sub_4E56DF / sub_4C1F4D
+const STAGE_ID_PREPARE: int = 12             # sub_8F8CFC -> sub_6CF82B / sub_4784F3 / sub_4B320A
+const STAGE_ID_GAME: int = 13                # sub_8F8C88 -> sub_70CBAF / sub_47C726
+const STAGE_ID_SHOP: int = 14                # loc_807358 (CShopStageNew)
+const STAGE_ID_CHATTING: int = 16            # sub_68EE57 (CChattingStage)
+const STAGE_ID_EXCHANGE: int = 17            # sub_846220 (CExchangeStage)
+const STAGE_ID_USER_MARKET: int = 19         # sub_85E898 (CUserMarketStage, !sub_40176C(7))
+const STAGE_ID_SQUARE: int = 20              # sub_86C926 (CSquareStage, !sub_40176C(8))
+const STAGE_ID_MAGIC_BOOK_MARKET: int = 21   # sub_87F942 (CMagicBookMarketStage, !sub_40176C(0x3C))
+const STAGE_ID_NONE: int = 23                # sub_8F9800 & sub_8F88EA: this[54] = 23, this[55] = 23
+const STAGE_ID_HOOK_SOURCE: int = 11         # sub_8F995D (ca_part2.c:147400-147457)
 const PACKET_ID_STAGE11_TRIGGER: int = 117
 const STAGE_ID_HOOK_TARGET: int = 12
+
+# @c_ref: sub_8F8EEC (0x8F8FE3..0x8F92E6 in AnalizeVNClient/ca_unpacked.exe.i64)
+const STAGE_CLASS_NAMES: Dictionary = {
+	STAGE_ID_LOGIN: "CLoginStage",
+	STAGE_ID_CREDIT: "CCreditStage",
+	STAGE_ID_SELECT_SERVER: "CSelectServerStage",
+	STAGE_ID_LOBBY: "CLobbyStage",
+	STAGE_ID_PREPARE: "CPrepareStage",
+	STAGE_ID_GAME: "CGameStage",
+	STAGE_ID_SHOP: "CShopStageNew",
+	STAGE_ID_CHATTING: "CChattingStage",
+	STAGE_ID_EXCHANGE: "CExchangeStage",
+	STAGE_ID_USER_MARKET: "CUserMarketStage",
+	STAGE_ID_SQUARE: "CSquareStage",
+	STAGE_ID_MAGIC_BOOK_MARKET: "CMagicBookMarketStage",
+}
 
 static var active_instance: CAMainWnd = null
 
@@ -129,9 +157,17 @@ func has_stage_registration(stage_id: int) -> bool:
 	return _stage_instances.has(stage_id) or _stage_factories.has(stage_id)
 
 
-# @c_ref: sub_8F8EEC (ca_part2.c:146819-146910)
-# Note: C switch-case body after JUMPOUT(0x138E546) is obfuscated (unknown);
-# stage lookup uses caller-registered factories/instances.
+# @c_ref: sub_97500D (0x97500D in AnalizeVNClient/ca_unpacked.exe.i64)
+static func is_valid_stage_id(stage_id: int) -> bool:
+	return stage_id >= 0 and (stage_id <= 3 or (stage_id > 9 and (stage_id <= 21 or stage_id == STAGE_ID_NONE)))
+
+
+# @c_ref: sub_8F8EEC (0x8F8FE3..0x8F92E6 in AnalizeVNClient/ca_unpacked.exe.i64)
+static func get_stage_class_name(stage_id: int) -> String:
+	return String(STAGE_CLASS_NAMES.get(stage_id, ""))
+
+
+# @c_ref: sub_8F8EEC (0x8F8FE3..0x8F92E6 in AnalizeVNClient/ca_unpacked.exe.i64)
 func change_stage(target_stage_id: int, force_reenter: bool = false) -> CAStageBaseView:
 	if not force_reenter and target_stage_id == current_stage_id and has_active_stage():
 		return active_stage
