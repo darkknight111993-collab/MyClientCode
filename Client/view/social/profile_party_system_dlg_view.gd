@@ -485,7 +485,7 @@ func _build_ui() -> void:
 	_mypage_panel.add_child(_avatar_view)
 
 	_avatar_header_lbl = CACtrlLabel.new(4519, "")
-	_avatar_header_lbl.set_orig_rect(76.0, 127.0, 108.0, 20.0)
+	_avatar_header_lbl.set_orig_rect(80.0, 121.0, 102.0, 22.0)
 	_avatar_header_lbl.clip_text = true
 	_avatar_header_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_avatar_header_lbl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
@@ -1421,7 +1421,7 @@ func _refresh_left_column() -> void:
 		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
 		_sync_avatar_facing(_avatar_view)
 	if _avatar_header_lbl != null:
-		_avatar_header_lbl.text = "Lv.%d %s" % [lvl, pname]
+		_avatar_header_lbl.text = pname
 		_avatar_header_lbl.visible = not char_selector_open
 	if _lucci_val_lbl != null:
 		_lucci_val_lbl.text = _format_comma_number(lucci_val)
@@ -2233,6 +2233,25 @@ func _draw_mypage_overlays() -> void:
 
 	# Left column sprite overlays (IDA sub_957A7F: gender icons MP_Img 13/14, lucci Shop/S_MoneyCount, EXP bar sub_955DBD)
 	if not char_selector_open:
+		# Avatar header strip: equipped IDDeco background + Etc/LevelIcons badge on left rounded slot
+		if img_lib != null and ctx != null:
+			var ld: Dictionary = ctx.get_active_cosmetic_loadout()
+			var id_spec: Dictionary = ld.get("id_deco", {}) as Dictionary
+			if not id_spec.is_empty():
+				var id_tpl: String = str(id_spec.get("resolved_template", id_spec.get("template", "")))
+				var id_res: CAImageResource = img_lib.load_sprite_candidates(CosmeticRegistry.expand_sprite_candidates(id_tpl, "Down"))
+				if id_res != null and id_res.is_valid():
+					var id_tex: Texture2D = id_res.get_frame_texture(0)
+					if id_tex != null:
+						_mypage_bg_draw.draw_texture_rect(id_tex, Rect2(59.0, 121.0, 125.0, 22.0), false)
+			var lv_val: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
+			var lv_res: CAImageResource = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
+			if lv_res != null and lv_res.is_valid():
+				for lv_idx: int in LevelIconDrawer.get_composite_frames(lv_val):
+					if lv_idx >= 0 and lv_idx < lv_res.get_frame_count():
+						var ltex: Texture2D = lv_res.get_frame_texture(lv_idx)
+						if ltex != null:
+							_mypage_bg_draw.draw_texture(ltex, Vector2(61.0, 123.0) + lv_res.get_frame_offset(lv_idx))
 		if _spr_mp_img != null and _spr_mp_img.is_valid():
 			if _spr_mp_img.get_frame_count() > 14:
 				_draw_spr_frame_on(_mypage_bg_draw, _spr_mp_img, 13, Vector2(134.0, 389.0))
