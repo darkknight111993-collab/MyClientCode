@@ -188,6 +188,7 @@ var _has_mypage_bg: bool = false
 var _has_pet_bg: bool = false
 var _avatar_view: CAGameSlotView = null
 var _avatar_hitbox: AvatarPreviewHitbox = null
+var _avatar_header_lbl: CACtrlLabel = null
 var _mypage_bg_draw: Control = null
 var _title_lbl: CACtrlLabel = null
 var _lucci_title_lbl: CACtrlLabel = null
@@ -482,6 +483,13 @@ func _build_ui() -> void:
 	_avatar_view.position = Vector2(73.0, 155.0)
 	_avatar_view.size = Vector2(98.0, 98.0)
 	_mypage_panel.add_child(_avatar_view)
+
+	_avatar_header_lbl = CACtrlLabel.new(4519, "")
+	_avatar_header_lbl.set_orig_rect(76.0, 127.0, 108.0, 20.0)
+	_avatar_header_lbl.clip_text = true
+	_avatar_header_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_avatar_header_lbl.apply_outline_style(10, COL_VALUE_WHITE, COL_VALUE_OUT, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	_mypage_panel.add_child(_avatar_header_lbl)
 
 	_avatar_hitbox = AvatarPreviewHitbox.new(Rect2(_avatar_view.position, _avatar_view.size), false)
 	_avatar_hitbox.tooltip_text = "Chuột phải để xoay hướng nhân vật"
@@ -1249,6 +1257,12 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 			_item_cat_btns[ci].bind_sprite(img_lib, ["MyInfo/MP_BtItemBack%02d" % ci], _item_cat_btns[ci].orig_pos, "", _item_cat_btns[ci].fixed_hitbox_size)
 
 		var dig_em: CAImageResource = img_lib.load_sprite_candidates(["MyInfo/MP_DigEmotion"])
+		var cnm := CharacterNameMan.new()
+		for si: int in range(_char_slot_btns.size()):
+			var cid_map: int = si if si < 8 else (si + 2 if si < 10 else 99)
+			var spr_p: String = cnm.get_etc_sel_chara_sprite(cid_map)
+			if not spr_p.is_empty() and spr_p != CharacterNameMan.NOT_FOUND_SENTINEL:
+				_char_slot_btns[si].bind_sprite(img_lib, [spr_p], CHAR_SLOT_POS[si], "", Vector2(88.0, 62.0))
 		if dig_em != null and dig_em.is_valid() and _emote_popup_panel != null:
 			_emote_popup_panel.set_bg_image(dig_em)
 			var dsz: Vector2 = dig_em.get_frame_size(0)
@@ -1334,15 +1348,21 @@ func _sync_char_selector_ui() -> void:
 	if _char_sel_layer != null:
 		_char_sel_layer.visible = char_selector_open
 		_char_sel_layer.queue_redraw()
+		if char_selector_open and _char_sel_layer.get_parent() != null:
+			_char_sel_layer.get_parent().move_child(_char_sel_layer, _char_sel_layer.get_parent().get_child_count() - 1)
 	if _btn_sel_char != null:
 		var y_pos: float = 445.0 if char_selector_open else 73.0
 		_btn_sel_char.set_orig_pos(21.0, y_pos)
+		if char_selector_open and _btn_sel_char.get_parent() != null:
+			_btn_sel_char.get_parent().move_child(_btn_sel_char, _btn_sel_char.get_parent().get_child_count() - 1)
 		if img_lib != null:
 			var spr_name: String = "MyInfo/MP_BtSelChaUp" if char_selector_open else "MyInfo/MP_BtSelChaDown"
 			_btn_sel_char.bind_sprite(img_lib, [spr_name], Vector2(21.0, y_pos), "", Vector2(204.0, 38.0))
 	var show_left: bool = not char_selector_open
 	if _avatar_view != null:
 		_avatar_view.visible = show_left
+	if _avatar_header_lbl != null:
+		_avatar_header_lbl.visible = show_left
 	if _avatar_hitbox != null:
 		_avatar_hitbox.visible = show_left
 	if _lucci_title_lbl != null:
@@ -1400,6 +1420,9 @@ func _refresh_left_column() -> void:
 	if _avatar_view != null:
 		_avatar_view.bind_slot(img_lib, null, char_id, loadout, pname, "myinfo", -1, lvl)
 		_sync_avatar_facing(_avatar_view)
+	if _avatar_header_lbl != null:
+		_avatar_header_lbl.text = "Lv.%d %s" % [lvl, pname]
+		_avatar_header_lbl.visible = not char_selector_open
 	if _lucci_val_lbl != null:
 		_lucci_val_lbl.text = _format_comma_number(lucci_val)
 		_lucci_val_lbl.visible = (not char_selector_open) and (_spr_money_count == null or not _spr_money_count.is_valid())
@@ -2356,7 +2379,12 @@ func _draw_number_right_aligned(target: Control, spr: CAImageResource, val: int,
 
 
 func _draw_char_selector_bg() -> void:
-	_draw_spr_on(_char_sel_layer, _spr_char_sel_bg, Vector2(21.0, 73.0))
+	# Cover left column cleanly (202x372 @ (21, 73)) behind MP_BarSelCha 3-slice so nothing bleeds through
+	_char_sel_layer.draw_rect(Rect2(21.0, 73.0, 202.0, 372.0), Color8(0, 128, 224), true)
+	if _spr_char_sel_bg != null and _spr_char_sel_bg.is_valid():
+		var t: Texture2D = _spr_char_sel_bg.get_frame_texture(0)
+		if t != null:
+			_char_sel_layer.draw_texture_rect(t, Rect2(21.0, 73.0, 202.0, 372.0), false)
 	_draw_spr_on(_char_sel_layer, _spr_char_memo_bg, Vector2(28.0, 414.0))
 	_draw_spr_on(_char_sel_layer, _spr_char_sel_zero, Vector2(120.0, 343.0))
 
