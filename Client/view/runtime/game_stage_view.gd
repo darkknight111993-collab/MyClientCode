@@ -174,6 +174,12 @@ var _static_hud_skins_lib: CAImageLib = null
 var _ui_fx_overlay: CAUiFxOverlayView = null
 var _rpg_skill_bar: RpgSkillBarView = null
 var _result_dlg_view: GameResultDlgView = null
+var _antarctic_result_view: AntarcticResultDlgView = null
+var _horde_challenge_popup: HordeChallengePopupView = null
+var _tracking_arrows_drawer: Node2D = null
+var _boss_hp_hud_drawer: Node2D = null
+var _arrow_res_cache: Dictionary = {}
+var _boss_hp_res_cache: Dictionary = {}
 var _result_uidialog: UIDialog = null
 
 var _fx_hurry_30_shown: bool = false
@@ -249,6 +255,13 @@ func _ensure_scene_built() -> void:
 	_dynamic_overlay_drawer.z_index = -10 # Above ground (-100), behind entities (>= 0)
 	_dynamic_overlay_drawer.draw.connect(_draw_dynamic_overlays)
 	_board_root.add_child(_dynamic_overlay_drawer)
+
+	# Tracking arrows drawer (sub_7569A4 / sub_7DB8A1: RPG/RPG_ArrowMyTeam, RPG_ArrowSM01, RPG_ArrowBM01)
+	_tracking_arrows_drawer = Node2D.new()
+	_tracking_arrows_drawer.z_index = 2005
+	_tracking_arrows_drawer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_tracking_arrows_drawer.draw.connect(_draw_tracking_arrows)
+	_board_root.add_child(_tracking_arrows_drawer)
 
 	# 3. Authentic CGameStage HUD overlay layer
 	_build_hud()
@@ -606,11 +619,27 @@ func _build_hud() -> void:
 	_rpg_skill_bar.skill_cast_requested.connect(_on_rpg_skill_cast)
 	_hud_layer.add_child(_rpg_skill_bar)
 
-	# --- Authentic Match Result Dialog (CGameResultRewardDlg / CDlgAIBattleResult) ---
+	# --- Authentic Match Result Dialog (CGameResultRewardDlg / CDlgAIBattleResult / CMonSeason2ResultDlg) ---
 	_result_dlg_view = GameResultDlgView.new()
 	_result_dlg_view.result_confirmed.connect(func() -> void: return_to_prepare_requested.emit())
 	_result_dlg_view.replay_requested.connect(func() -> void: restart_requested.emit())
 	_hud_layer.add_child(_result_dlg_view)
+
+	# --- Monster Season 2 Boss HP HUD (CMonSeasonBossHP: icon (208,50), bar (291,81) width 280px) ---
+	_boss_hp_hud_drawer = Node2D.new()
+	_boss_hp_hud_drawer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_boss_hp_hud_drawer.draw.connect(_draw_boss_hp_hud)
+	_hud_layer.add_child(_boss_hp_hud_drawer)
+
+	# --- Antarctic Result & Daily Record Dialogs (CDlgAntarcticResult + CDlgAntarcticDailyRecord, sub_75718C) ---
+	_antarctic_result_view = AntarcticResultDlgView.new()
+	_antarctic_result_view.confirm_requested.connect(func() -> void: return_to_prepare_requested.emit())
+	_hud_layer.add_child(_antarctic_result_view)
+
+	# --- Horde Event Challenge Next Stage Popup (sub_7190C6, Packet 184) ---
+	_horde_challenge_popup = HordeChallengePopupView.new()
+	_horde_challenge_popup.choice_selected.connect(_on_horde_challenge_choice)
+	_hud_layer.add_child(_horde_challenge_popup)
 
 
 func _create_quick_slot_widgets(player_idx: int, slot_idx: int) -> Dictionary:
@@ -872,9 +901,17 @@ func _bind_match_internal(p_match: MatchController, p_catalog: CatalogDB) -> voi
 	_result_dlg_opened = false
 	if _result_dlg_view != null:
 		_result_dlg_view.close_result()
+	if _antarctic_result_view != null:
+		_antarctic_result_view.close_dialog()
+	if _horde_challenge_popup != null:
+		_horde_challenge_popup.close_popup()
+	if match_ctrl != null and match_ctrl.horde_challenge_prompt_requested.is_connected(_on_horde_challenge_prompt_requested):
+		match_ctrl.horde_challenge_prompt_requested.disconnect(_on_horde_challenge_prompt_requested)
 	match_ctrl = p_match
 	catalog = p_catalog
 	_img_lib = catalog.get_shared_image_lib() if catalog != null else (_img_lib if _img_lib != null else CAImageLib.new(null))
+	_arrow_res_cache.clear()
+	_boss_hp_res_cache.clear()
 	_active_blink_ticks = [0, 0]
 	_last_active_item_sig = ["", ""]
 	_last_blink_sim_tick = -1
@@ -888,6 +925,8 @@ func _bind_match_internal(p_match: MatchController, p_catalog: CatalogDB) -> voi
 		_rpg_skill_bar.bind_image_lib(_img_lib)
 	if _result_dlg_view != null:
 		_result_dlg_view.bind_image_lib(_img_lib)
+	if _antarctic_result_view != null:
+		_antarctic_result_view.bind_image_lib(_img_lib)
 
 	_fx_hurry_30_shown = false
 	_fx_hurry_10_shown = false
@@ -895,16 +934,22 @@ func _bind_match_internal(p_match: MatchController, p_catalog: CatalogDB) -> voi
 
 	if _rpg_skill_bar != null:
 		var mode_id2: int = match_ctrl.ctx.selected_game_mode if (match_ctrl != null and match_ctrl.ctx != null) else 0
+		# @c_ref: CGameStage::sub_70139A (ca_part1.c:623554 / code_0310.c): only MODE_RPG (17) creates RPG HUD/windows.
 		var show_skill_bar: bool = (
 			mode_id2 == GameplayEnums.EGameMode.MODE_RPG
-			or mode_id2 == GameplayEnums.EGameMode.MODE_MONSTER
-			or mode_id2 == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
 			or mode_id2 == GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT
 		)
 		_rpg_skill_bar.visible = show_skill_bar
 
 	if match_ctrl != null:
-		_play_event_banner(["Game/Start"], 1.35)
+		if not match_ctrl.horde_challenge_prompt_requested.is_connected(_on_horde_challenge_prompt_requested):
+			match_ctrl.horde_challenge_prompt_requested.connect(_on_horde_challenge_prompt_requested)
+		var start_banners: Array[String] = ["Game/Start"]
+		if match_ctrl.monster_component == match_ctrl.mon_s2_component and match_ctrl.mon_s2_component != null:
+			start_banners = match_ctrl.mon_s2_component.get_start_banner_candidates()
+		elif match_ctrl.monster_component == match_ctrl.stage_clear_component and match_ctrl.stage_clear_component != null:
+			start_banners = StageClearComponent.get_start_banner_candidates(match_ctrl.match_map_theme_id)
+		_play_event_banner(start_banners, 1.35)
 
 	_rebuild_scene_nodes()
 	sync_from_sim(0)
@@ -915,6 +960,10 @@ func _open_result_uidialog() -> void:
 		return
 	if match_ctrl.ai_battle_result_dlg != null:
 		_result_uidialog = match_ctrl.ai_battle_result_dlg
+	elif match_ctrl.antarctic_result_dlg != null:
+		_result_uidialog = match_ctrl.antarctic_result_dlg
+	elif match_ctrl.mon_s2_result_dlg != null:
+		_result_uidialog = match_ctrl.mon_s2_result_dlg
 	elif match_ctrl.result_reward_dlg != null:
 		_result_uidialog = match_ctrl.result_reward_dlg
 	else:
@@ -1328,6 +1377,10 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		_dynamic_overlay_drawer.queue_redraw()
 	if _foreground_fx_drawer != null:
 		_foreground_fx_drawer.queue_redraw()
+	if _tracking_arrows_drawer != null:
+		_tracking_arrows_drawer.queue_redraw()
+	if _boss_hp_hud_drawer != null:
+		_boss_hp_hud_drawer.queue_redraw()
 	_sync_fx_layers()
 	_sync_hud()
 
@@ -1353,6 +1406,119 @@ func _draw_foreground_fx() -> void:
 		return
 	_draw_moving_lucci_effects()
 	_draw_item_pickup_effects()
+
+
+# @c_ref: CStageClearComponent::sub_7569A4 / CMonSeason2Component::sub_7DB8A1
+# Draws RPG/RPG_ArrowMyTeam, RPG/RPG_ArrowSM01, RPG/RPG_ArrowBM01 tracking arrows above targets.
+func _draw_tracking_arrows() -> void:
+	if match_ctrl == null or _tracking_arrows_drawer == null or match_ctrl.monster_component == null:
+		return
+	if not match_ctrl.monster_component.enabled:
+		return
+	var clear_flag: int = 1
+	if match_ctrl.monster_component == match_ctrl.stage_clear_component and match_ctrl.stage_clear_component != null:
+		clear_flag = match_ctrl.stage_clear_component.clear_condition_flag
+	elif match_ctrl.monster_component == match_ctrl.mon_s2_component and match_ctrl.mon_s2_component != null:
+		clear_flag = match_ctrl.mon_s2_component.clear_condition_flag
+	var arrows: Array[Dictionary] = match_ctrl.monster_component.compute_tracking_arrows(
+		match_ctrl.bombers,
+		0,
+		match_ctrl.game_stage.game_result,
+		clear_flag
+	)
+	if arrows.is_empty():
+		return
+	var anim_idx: int = int(match_ctrl.sim_tick_index / 4)
+	for arr: Dictionary in arrows:
+		var spr_key: String = str(arr.get("sprite", ""))
+		var wx: float = float(arr.get("x", 0))
+		var wy: float = float(arr.get("y", 0)) - 58.0
+		var res: CAImageResource = null
+		if _arrow_res_cache.has(spr_key):
+			res = _arrow_res_cache[spr_key] as CAImageResource
+		elif _img_lib != null and not spr_key.is_empty():
+			res = _img_lib.load_sprite_candidates([spr_key])
+			_arrow_res_cache[spr_key] = res
+		if res != null and res.is_valid():
+			var tex: Texture2D = res.get_frame_texture_wrapped(anim_idx)
+			var off: Vector2 = res.get_frame_offset(posmod(anim_idx, maxi(1, res.get_frame_count())))
+			if tex != null:
+				_tracking_arrows_drawer.draw_texture(tex, Vector2(wx, wy) + off)
+				continue
+		# Clean pointer fallback if Assets/fx/RPG/RPG_Arrow* not mounted locally
+		var col: Color = Color(0.35, 0.85, 1.0, 0.95)
+		if str(arr.get("kind", "")) == "small_mon":
+			col = Color(1.0, 0.72, 0.25, 0.95)
+		elif str(arr.get("kind", "")) == "boss_mon":
+			col = Color(1.0, 0.22, 0.22, 0.98)
+		var pts := PackedVector2Array([Vector2(wx, wy + 12.0), Vector2(wx - 7.0, wy), Vector2(wx + 7.0, wy)])
+		_tracking_arrows_drawer.draw_colored_polygon(pts, col)
+
+
+# @c_ref: CMonSeasonBossHP::sub_7DD83C (ca_part1.c:818500): icon at (208, 50), bar at (291, 81), width 280 px.
+func _draw_boss_hp_hud() -> void:
+	if match_ctrl == null or _boss_hp_hud_drawer == null or match_ctrl.monster_component == null:
+		return
+	var hp_bar: MonSeasonBossHP = match_ctrl.monster_component.boss_hp_bar
+	if hp_bar == null:
+		return
+	var info: Dictionary = hp_bar.get_render_info()
+	if not bool(info.get("visible", false)):
+		return
+	var shake_amp: int = int(info.get("shake_amp", 0))
+	var shake_off := Vector2.ZERO
+	if shake_amp > 0:
+		var phase: int = match_ctrl.sim_tick_index % 4
+		shake_off = Vector2(float(shake_amp if (phase == 0 or phase == 2) else -shake_amp), float(shake_amp if phase < 2 else -shake_amp))
+	var icon_pos: Vector2 = Vector2(info.get("icon_pos", MonSeasonBossHP.ICON_POS)) + shake_off
+	var bar_pos: Vector2 = Vector2(info.get("bar_pos", MonSeasonBossHP.BAR_POS)) + shake_off
+	var fill_px: float = float(clampi(int(info.get("fill_px", 0)), 0, MonSeasonBossHP.BAR_WIDTH_PX))
+	var bar_idx: int = clampi(int(info.get("bar_index", 0)), 0, 3)
+
+	# Boss icon at (208, 50)
+	var icon_cands: Array[String] = ["MonsterSeason2/UI_BossHP_Icon_SandKing", "MonsterSeason2/UI_BossHP_Icon"] if str(info.get("icon_key", "")) == MonSeasonBossHP.SPRITE_ICON_SANDKING else ["MonsterSeason2/UI_BossHP_Icon"]
+	var icon_res: CAImageResource = _load_boss_hp_res(str(info.get("icon_key", "")), icon_cands)
+	if icon_res != null and icon_res.is_valid():
+		var itex: Texture2D = icon_res.get_frame_texture(0)
+		if itex != null:
+			_boss_hp_hud_drawer.draw_texture(itex, icon_pos)
+	else:
+		_boss_hp_hud_drawer.draw_rect(Rect2(icon_pos, Vector2(68.0, 52.0)), Color(0.14, 0.06, 0.10, 0.92), true)
+		_boss_hp_hud_drawer.draw_rect(Rect2(icon_pos, Vector2(68.0, 52.0)), Color(1.0, 0.42, 0.25, 0.95), false, 2.0)
+		_boss_hp_hud_drawer.draw_string(ThemeDB.fallback_font, icon_pos + Vector2(10.0, 30.0), "BOSS", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.85, 0.4, 1.0))
+
+	# Boss HP bar at (291, 81), width 280 px (4 threshold color stages per bar_thresholds)
+	var bar_colors: Array[Color] = [
+		Color(0.95, 0.16, 0.16, 1.0),
+		Color(1.0, 0.52, 0.14, 1.0),
+		Color(0.98, 0.84, 0.18, 1.0),
+		Color(0.28, 0.88, 0.32, 1.0),
+	]
+	var bg_rect := Rect2(bar_pos, Vector2(float(MonSeasonBossHP.BAR_WIDTH_PX), 18.0))
+	_boss_hp_hud_drawer.draw_rect(bg_rect, Color(0.08, 0.08, 0.12, 0.88), true)
+	if fill_px > 0.0:
+		_boss_hp_hud_drawer.draw_rect(Rect2(bar_pos + Vector2(1.0, 1.0), Vector2(maxf(0.0, fill_px - 2.0), 16.0)), bar_colors[bar_idx], true)
+	_boss_hp_hud_drawer.draw_rect(bg_rect, Color(1.0, 0.88, 0.55, 0.95), false, 1.5)
+	var hp_txt: String = "%s %d / %d" % [hp_bar.boss_name if not hp_bar.boss_name.is_empty() else "BOSS", hp_bar.current_hp, hp_bar.max_hp]
+	_boss_hp_hud_drawer.draw_string(ThemeDB.fallback_font, bar_pos + Vector2(6.0, 14.0), hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+
+
+func _load_boss_hp_res(cache_key: String, cands: Array[String]) -> CAImageResource:
+	if _boss_hp_res_cache.has(cache_key):
+		return _boss_hp_res_cache[cache_key] as CAImageResource
+	var res: CAImageResource = _img_lib.load_sprite_candidates(cands) if _img_lib != null else null
+	_boss_hp_res_cache[cache_key] = res
+	return res
+
+
+func _on_horde_challenge_prompt_requested(stage_no: int, next_map_code: String) -> void:
+	if _horde_challenge_popup != null:
+		_horde_challenge_popup.open_challenge(stage_no, next_map_code)
+
+
+func _on_horde_challenge_choice(choice: int) -> void:
+	if match_ctrl != null:
+		match_ctrl.submit_horde_challenge_choice(choice)
 
 
 func _resolve_coin_lucci_visual(coin_state: int, age_ticks: int) -> Dictionary:
@@ -2174,7 +2340,9 @@ func _sync_hud() -> void:
 			if res_code == GameplayEnums.EGameResult.RESULT_WIN:
 				var is_perf: bool = (match_ctrl.game_wnd.notice_banner == "PERFECT!")
 				var win_cands: Array[String] = ["Game/Win"]
-				if is_perf:
+				if match_ctrl.monster_component == match_ctrl.stage_clear_component and match_ctrl.stage_clear_component != null:
+					win_cands = match_ctrl.stage_clear_component.get_win_banner_candidates()
+				elif is_perf:
 					win_cands = ["Game/Perfect", "Game/Win"]
 				_play_event_banner(win_cands, 2.2)
 			elif res_code == GameplayEnums.EGameResult.RESULT_DRAW:
@@ -2189,6 +2357,8 @@ func _sync_hud() -> void:
 		_close_result_uidialog()
 		if _result_dlg_view != null and _result_dlg_view.visible:
 			_result_dlg_view.close_result()
+		if _antarctic_result_view != null and _antarctic_result_view.visible:
+			_antarctic_result_view.close_dialog()
 
 
 func _sync_fx_layers() -> void:
@@ -2219,7 +2389,14 @@ func _on_rpg_skill_cast(skill_id: String, _level: int) -> void:
 
 
 func _open_detailed_result_dlg() -> void:
-	if _result_dlg_view == null or match_ctrl == null:
+	if match_ctrl == null:
+		return
+	if match_ctrl.antarctic_result_dlg != null and _antarctic_result_view != null:
+		if _event_banner_holder != null:
+			_event_banner_holder.visible = false
+		_antarctic_result_view.open_with_models(match_ctrl.antarctic_result_dlg, match_ctrl.antarctic_daily_record_dlg)
+		return
+	if _result_dlg_view == null:
 		return
 	var res_code: int = match_ctrl.game_stage.game_result
 	var outcome: String = "DRAW"

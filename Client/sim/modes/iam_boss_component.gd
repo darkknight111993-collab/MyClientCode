@@ -77,6 +77,63 @@ func convert_human_to_infectee(bomber: GOBomber) -> void:
 	sync_hud()
 
 
+const PACKET_OP_IAM_BOSS_173: int = 173
+const PACKET_173_SUB_TRIGGER: int = 3
+const SFX_IAM_BOSS_TRIGGER: int = 131
+
+var send_count_by_slot: Dictionary = {}
+var outbound_packets: Array[Dictionary] = []
+var role_assigned_by_server: bool = false
+
+
+# @orig_method: 0x004A9860 CIamBossComponent::SendTriggerPacket173
+# @c_ref: ca_part1.c:138023-138065 / code_0064.c:
+#   plays anim 200 (vtable+516), SFX 131 (sub_6734D5(131, 1, 0)), increments slot counter,
+#   and sends client->server Packet 173(sub_op=3, slot=v2).
+func build_packet_173_sub3(slot_idx: int) -> Dictionary:
+	var prev: int = int(send_count_by_slot.get(slot_idx, 0))
+	send_count_by_slot[slot_idx] = prev + 1
+	var pkt: Dictionary = {
+		"opcode": PACKET_OP_IAM_BOSS_173,
+		"sub_op": PACKET_173_SUB_TRIGGER,
+		"slot": slot_idx,
+		"anim_id": 200,
+		"sfx_id": SFX_IAM_BOSS_TRIGGER,
+		"send_count": prev + 1,
+	}
+	outbound_packets.append(pkt)
+	return pkt
+
+
+# @orig_method: 0x0071B0xx CGameStage::case 173 -> CIamBossComponent::OnPacket173
+# @c_ref: ca_part1.c:645466-645470 (case 173 dispatches to vtable+596 when !sub_8DB058())
+func handle_packet_173(payload: Dictionary, bombers: Array[GOBomber] = []) -> bool:
+	var sub_op: int = int(payload.get("sub_op", 0))
+	if payload.has("boss_slot"):
+		var srv_slot: int = int(payload.get("boss_slot", -1))
+		var srv_hp: int = maxi(1, int(payload.get("boss_hp", 10)))
+		role_assigned_by_server = true
+		init_mode(bombers, srv_slot, srv_hp)
+		return true
+	if payload.has("infectee_slot"):
+		var inf_slot: int = int(payload.get("infectee_slot", -1))
+		for b: GOBomber in bombers:
+			if b != null and b.player_slot == inf_slot:
+				convert_human_to_infectee(b)
+				return true
+	if payload.has("boss_hp"):
+		var bst: SeedIamBossState = states_by_slot.get(boss_slot, null) as SeedIamBossState
+		if bst != null:
+			bst.hp = clampi(int(payload.get("boss_hp", bst.hp)), 0, bst.max_hp)
+			if _boss_bomber_ref != null:
+				var ib: GOIamBossBomber = _boss_bomber_ref.get_ref() as GOIamBossBomber
+				if ib != null:
+					ib.hp = bst.hp
+			sync_hud()
+			return true
+	return sub_op == PACKET_173_SUB_TRIGGER
+
+
 func sync_hud() -> void:
 	var bst: SeedIamBossState = states_by_slot.get(boss_slot, null) as SeedIamBossState
 	var surv: int = 0

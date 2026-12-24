@@ -43,6 +43,8 @@ signal open_meta_tab_requested(tab_idx: int)
 signal prepare_chat_sent(channel: int, target: String, msg: String)
 signal feature_dialog_requested(dialog_key: String)
 signal auto_ready_toggled(enabled: bool)
+signal map_shortcut_triggered(cmd_id: int)
+signal golem_2p_blocked(popup_key: String)
 
 # CPrepareStage::CPrepareStage (sub_6CF82B L580102-580230) exact slot coordinates
 const SLOT_POS_PVP_8: Array[Vector2] = [
@@ -180,6 +182,9 @@ var _hc_level_img: CACtrlImage = null
 # Bottom Global Bar (0, 566, 800, 34)
 var _global_bar: CACtrlGlobalBar = null
 var _ai_npc_selector: AIBattleNpcSelectorView = null
+var _map_shortcut_widget: MapShortcutWidgetView = null
+var _golem_2p_popup: Panel = null
+var _golem_2p_popup_lbl: Label = null
 
 # Active Runtime State
 var _current_mode_id: int = GameplayEnums.EGameMode.MODE_NORMAL
@@ -348,6 +353,8 @@ func refresh_assets() -> void:
 		_global_bar.configure_for_stage("prepare")
 	if _ai_npc_selector != null:
 		_ai_npc_selector.bind_image_lib(img_lib)
+	if _map_shortcut_widget != null:
+		_map_shortcut_widget.bind_image_lib(img_lib)
 
 	_update_char_selection_visuals()
 	_update_team_selection_visuals()
@@ -794,7 +801,7 @@ func _build_ui() -> void:
 	_btn_start.no_fallback_draw = true
 	_btn_start.click_sound_wave = "Bt_c_GameStart"
 	_btn_start.hover_sound_wave = "Bt_r_Default"
-	_btn_start.pressed.connect(func() -> void: start_match_requested.emit())
+	_btn_start.pressed.connect(_on_start_button_pressed)
 	add_child(_btn_start)
 
 	# AutoReady CheckBox (ID 3617: (719, 525) / RPG (708, 516), NO invented caption)
@@ -870,11 +877,60 @@ func _build_ui() -> void:
 	)
 	add_child(_ai_npc_selector)
 
+	# 15. CMapShortcutWidget at (465, 255) (CPrepareStrategyStageClear::sub_6D5B3A, cmd 3900 Golem / 3901 Antarctic)
+	_map_shortcut_widget = MapShortcutWidgetView.new()
+	_map_shortcut_widget.shortcut_command_triggered.connect(func(cmd_id: int) -> void:
+		map_shortcut_triggered.emit(cmd_id)
+	)
+	add_child(_map_shortcut_widget)
+
+	# 16. 2P GolemRun (theme 247) warning popup (CPrepareStage::sub_6C3557 -> 2PCannotEnterGolemRun)
+	_golem_2p_popup = Panel.new()
+	_golem_2p_popup.position = Vector2(210.0, 225.0)
+	_golem_2p_popup.size = Vector2(380.0, 128.0)
+	_golem_2p_popup.visible = false
+	var pop_sb := StyleBoxFlat.new()
+	pop_sb.bg_color = Color(0.08, 0.13, 0.24, 0.96)
+	pop_sb.border_color = Color(0.95, 0.72, 0.28, 1.0)
+	pop_sb.set_border_width_all(2)
+	pop_sb.set_corner_radius_all(6)
+	_golem_2p_popup.add_theme_stylebox_override("panel", pop_sb)
+	_golem_2p_popup_lbl = Label.new()
+	_golem_2p_popup_lbl.position = Vector2(18.0, 18.0)
+	_golem_2p_popup_lbl.size = Vector2(344.0, 56.0)
+	_golem_2p_popup_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_golem_2p_popup_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_golem_2p_popup_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_golem_2p_popup_lbl.add_theme_font_size_override("font_size", 13)
+	_golem_2p_popup_lbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.85, 1.0))
+	_golem_2p_popup_lbl.text = "Chế độ 2P không thể vào map Golem Run! (2PCannotEnterGolemRun)"
+	_golem_2p_popup.add_child(_golem_2p_popup_lbl)
+	var ok_btn := Button.new()
+	ok_btn.text = "Đóng"
+	ok_btn.position = Vector2(145.0, 84.0)
+	ok_btn.size = Vector2(90.0, 28.0)
+	ok_btn.pressed.connect(func() -> void: _golem_2p_popup.visible = false)
+	_golem_2p_popup.add_child(ok_btn)
+	add_child(_golem_2p_popup)
+
 	# Keep CAStageBaseView glyph_banner & tooltip above all stage controls
 	if glyph_banner != null:
 		move_child(glyph_banner, -1)
 	if tooltip != null:
 		move_child(tooltip, -1)
+
+
+# @c_ref: CPrepareStage::sub_6C3557 (ca_part1.c:571834-571874) — Packet 88 + 2P theme 247 gate
+func _on_start_button_pressed() -> void:
+	var theme_id: int = PrepareStage.resolve_map_theme_id(_current_map_name)
+	var gate: Dictionary = PrepareStage.evaluate_golem_run_2p_gate(theme_id, 2 if _is_2p else 1)
+	if bool(gate.get("blocked", false)):
+		var pop_key: String = str(gate.get("popup_key", PrepareStage.POPUP_2P_CANNOT_ENTER_GOLEM_RUN))
+		if _golem_2p_popup != null:
+			_golem_2p_popup.visible = true
+		golem_2p_blocked.emit(pop_key)
+		return
+	start_match_requested.emit()
 
 
 func _on_slot_ai_select_requested(slot_idx: int) -> void:
@@ -1028,6 +1084,13 @@ func apply_mode_state(state: Dictionary) -> void:
 	_current_map_name = mname
 	if map_changed or mode_changed_flag:
 		_refresh_map_preview_sprite()
+	if _map_shortcut_widget != null:
+		var theme_id: int = int(state.get("map_theme_id", PrepareStage.resolve_map_theme_id(mname)))
+		var shortcut_count: int = int(state.get("shortcut_count", 0))
+		if is_monster:
+			_map_shortcut_widget.configure_for_theme(theme_id, shortcut_count)
+		else:
+			_map_shortcut_widget.configure_for_theme(-1, 0)
 	var minfo: Dictionary = CAOrigUI.get_map_vn_info(mname) if not mname.is_empty() else {}
 	var w1_teams: int = int(state.get("w1_teams", minfo.get("w1_teams", 8)))
 

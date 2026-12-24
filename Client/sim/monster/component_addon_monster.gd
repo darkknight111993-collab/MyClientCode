@@ -57,5 +57,60 @@ func dispatch_to_npcs(param_a: int, param_b: int) -> int:
 	return dispatched
 
 
+const PACKET_OP_NPC_541: int = 541
+const PACKET_OP_NPC_542: int = 542
+const PACKET_OP_NPC_543: int = 543
+
+var handled_packet_log: Array[Dictionary] = []
+
+
+# @orig_method: 0x007C6E46 CComponentAddOnMonster::HandlePacket
+# @c_ref: ca_part1.c:sub_7C6E46 (L797836-797861 / code_0393.c):
+#   541 -> sub_7C2091 (NPC spawn/sync), 542 -> sub_7C66BD (NPC state/action), 543 -> sub_7C44B2 (NPC attack/damage/death)
+func handle_addon_packet(opcode: int, payload: Dictionary = {}) -> bool:
+	if opcode != PACKET_OP_NPC_541 and opcode != PACKET_OP_NPC_542 and opcode != PACKET_OP_NPC_543:
+		return false
+	var npc_idx: int = int(payload.get("npc_index", payload.get("target_id", -1)))
+	var param_a: int = int(payload.get("param_a", payload.get("state", 0)))
+	var param_b: int = int(payload.get("param_b", payload.get("value", 0)))
+	target_id = npc_idx
+	if opcode == PACKET_OP_NPC_541:
+		# sub_7C2091: spawn / position sync
+		if map_script != null and npc_idx >= 0 and npc_idx < map_script.script_objects.size():
+			var npc541: GONpcObject = map_script.script_objects[npc_idx]
+			if npc541 != null:
+				if payload.has("pos_x") and payload.has("pos_y"):
+					npc541.set_world_pos(int(payload.get("pos_x", npc541.pos_x)), int(payload.get("pos_y", npc541.pos_y)))
+				if payload.has("hp"):
+					npc541.hp = maxi(0, int(payload.get("hp", npc541.hp)))
+	elif opcode == PACKET_OP_NPC_542:
+		# sub_7C66BD: NPC state / action event
+		if map_script != null and npc_idx >= 0 and npc_idx < map_script.script_objects.size():
+			var npc542: GONpcObject = map_script.script_objects[npc_idx]
+			if npc542 != null and npc542.is_valid:
+				npc542.on_monster_addon_event(param_a, param_b)
+		else:
+			dispatch_to_npcs(param_a, param_b)
+	elif opcode == PACKET_OP_NPC_543:
+		# sub_7C44B2: NPC attack / damage / death sync
+		if map_script != null and npc_idx >= 0 and npc_idx < map_script.script_objects.size():
+			var npc543: GONpcObject = map_script.script_objects[npc_idx]
+			if npc543 != null and npc543.is_valid:
+				var dmg: int = int(payload.get("damage", 0))
+				if dmg > 0:
+					npc543.take_damage(dmg)
+				elif payload.has("hp"):
+					npc543.hp = maxi(0, int(payload.get("hp", npc543.hp)))
+					if npc543.hp <= 0:
+						npc543.set_valid(false)
+	handled_packet_log.append({
+		"opcode": opcode,
+		"npc_index": npc_idx,
+		"param_a": param_a,
+		"param_b": param_b,
+	})
+	return true
+
+
 func step_addon(_delta_ms: int) -> void:
 	pass

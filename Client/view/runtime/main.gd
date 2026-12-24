@@ -332,10 +332,20 @@ func _start_selected_match() -> void:
 		match_seed
 	)
 	_load_stage_clear_script_if_needed(mc, mname)
+	if mc != null and not mc.stage_advance_requested.is_connected(_on_stage_advance_requested):
+		mc.stage_advance_requested.connect(_on_stage_advance_requested)
 	if game_view != null:
 		game_view.bind_game_stage(router.current_stage as GameStage, catalog)
 		game_view.set_view_active(true)
 	_accum_ms = 0.0
+
+
+# @c_ref: CGameStage::sub_71ADEC (Packet 571 -> Packet 140(1)) multi-stage progression via fxdynmapinfo.json
+func _on_stage_advance_requested(next_map_code: String, _next_map_id: int, _effect_sprite: String) -> void:
+	if next_map_code.is_empty() or ctx == null:
+		return
+	ctx.selected_map_name = next_map_code
+	call_deferred("_start_selected_match")
 
 
 func _load_stage_clear_script_if_needed(mc: MatchController, map_name: String) -> void:

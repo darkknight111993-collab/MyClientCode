@@ -159,6 +159,9 @@ func _bg_candidates_for_mode(m: int) -> Array[String]:
 			return ["Antarctic/Result_back", "Game/RewResultDlg01_1p"]
 		EResultMode.MODE_SUPER_FIGHTER:
 			return ["Game/SF_ResultImg", "Game/RewResultDlg01_1p", "AIBattle/Dlg_Result_Back"]
+		EResultMode.MODE_MONSTER2:
+			# @c_ref: sub_524976 (0xC29398 MonsterSeason2/UI_Mon2Result_BG0), sub_525C72 (MonsterSeason2/UI_Mon2Result_BG)
+			return ["MonsterSeason2/UI_Mon2Result_BG0", "MonsterSeason2/UI_Mon2Result_BG", "Game/RewResultDlg01_1p"]
 		_:
 			return ["Game/RewResultDlg01_1p", "Game/RewResultDlg01", "AIBattle/Dlg_Result_Back", "Antarctic/Result_back"]
 

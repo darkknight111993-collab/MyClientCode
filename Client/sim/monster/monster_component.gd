@@ -105,7 +105,7 @@ func spawn_combo_glyph(bomber_x: int, bomber_y: int, offset_x: int = 0, offset_y
 
 
 # @orig_method: 0x007B66EA CMonsterComponent::HandlePacket
-# @c_ref: ca_part1.c:sub_7B66EA (L782679): packet 299 / packet 357 -> sub_7B6090
+# @c_ref: ca_part1.c:sub_7B66EA (L782679): packet 299 -> sub_7B6306, packet 357 -> sub_7B6090, fallback -> sub_7C6E46 (541-543)
 func handle_monster_packet(opcode: int, payload: Dictionary = {}) -> bool:
 	if opcode == PACKET_OP_COMBO_GLYPH_357:
 		spawn_combo_glyph(
@@ -122,7 +122,69 @@ func handle_monster_packet(opcode: int, payload: Dictionary = {}) -> bool:
 				int(payload.get("param_b", 0))
 			)
 		return true
+	if monster_addon != null and monster_addon.handle_addon_packet(opcode, payload):
+		return true
 	return false
+
+
+# @orig_method: 0x007569A4 / 0x007DB8A1 (RPG/RPG_ArrowMyTeam, RPG/RPG_ArrowSM01, RPG/RPG_ArrowBM01)
+# @c_ref: ca_part1.c:696613-696726 / 816645-816820 / code_0346.c / code_0402.c
+# Exact C++ rules:
+# - Active only when match_result < 0 (sub_6E200E < 0) and clear_flag == 1 (this[20] == 1).
+# - Draws RPG/RPG_ArrowMyTeam for alive teammates.
+# - Counts alive monsters: normal_count = total_alive - boss_count (type 2).
+# - Only when normal_count < 3:
+#   - If normal_count > 0: RPG/RPG_ArrowSM01 over each alive non-boss monster.
+#   - Else if normal_count == 0 and boss_count <= 1: RPG/RPG_ArrowBM01 over alive boss monster.
+func compute_tracking_arrows(
+	bombers: Array[GOBomber],
+	local_slot: int = 0,
+	match_result: int = -1,
+	clear_flag: int = 1
+) -> Array[Dictionary]:
+	var arrows: Array[Dictionary] = []
+	if not enabled or match_result >= 0 or clear_flag != 1:
+		return arrows
+	for b: GOBomber in bombers:
+		if b != null and b.is_valid and not b.is_dead and b.player_slot != local_slot:
+			arrows.append({
+				"kind": "teammate",
+				"sprite": "RPG/RPG_ArrowMyTeam",
+				"x": b.pos_x,
+				"y": b.pos_y,
+				"slot": b.player_slot,
+			})
+	var normal_mons: Array[GONpcObject] = []
+	var boss_mons: Array[GONpcObject] = []
+	for m: GONpcObject in monsters:
+		if m == null or not m.is_valid or m.hp <= 0:
+			continue
+		if m.is_boss:
+			boss_mons.append(m)
+		else:
+			normal_mons.append(m)
+	var normal_count: int = normal_mons.size()
+	var boss_count: int = boss_mons.size()
+	if normal_count < 3:
+		if normal_count > 0:
+			for nm: GONpcObject in normal_mons:
+				arrows.append({
+					"kind": "small_mon",
+					"sprite": "RPG/RPG_ArrowSM01",
+					"x": nm.pos_x,
+					"y": nm.pos_y,
+					"boss": false,
+				})
+		elif boss_count <= 1:
+			for bm: GONpcObject in boss_mons:
+				arrows.append({
+					"kind": "boss_mon",
+					"sprite": "RPG/RPG_ArrowBM01",
+					"x": bm.pos_x,
+					"y": bm.pos_y,
+					"boss": true,
+				})
+	return arrows
 
 
 func get_alive_monster_count() -> int:

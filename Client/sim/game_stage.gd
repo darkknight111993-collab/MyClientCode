@@ -133,6 +133,11 @@ static func is_mon_season2_theme(map_theme_id: int) -> bool:
 	return map_theme_id == 113 or map_theme_id == 115
 
 
+# @orig_method: 0x00988BAD IsStageClearTheme (ca_part2.c:269076-269079 / code_0578.c)
+static func is_stage_clear_theme(map_theme_id: int) -> bool:
+	return map_theme_id == 131 or map_theme_id == 134 or map_theme_id == 132 or map_theme_id == 136
+
+
 func _apply_default_hud_layout() -> void:
 	chat_rect = Rect2i(25, 463, 442, 66)
 	chat_input_rect = Rect2i(25, 539, 438, 12)
@@ -218,6 +223,41 @@ static func to_cpp_component_case(e_game_mode: int) -> int:
 			return 32
 		_:
 			return 0
+
+
+# @orig_method: 0x0070C092 CGameStage::ResolveComponentCase (ca_part1.c:633011-633136 / code_0314.c)
+static func resolve_cpp_component_case(
+	e_game_mode: int,
+	map_theme_id: int = -1,
+	is_bonus: bool = false,
+	is_sub_8e7f2e: bool = false
+) -> int:
+	var comp_case: int = to_cpp_component_case(e_game_mode)
+	var allow_theme_override: bool = (not is_bonus) or comp_case == 16 or comp_case == 17
+	if allow_theme_override:
+		match map_theme_id:
+			109:
+				return 18
+			112:
+				return 21
+			123:
+				return 26
+			137:
+				return 27
+			114:
+				return 23
+		if is_mon_season2_theme(map_theme_id):
+			return 22
+		if map_theme_id == 118 or is_stage_clear_theme(map_theme_id):
+			return 14
+	elif is_bonus:
+		if map_theme_id == 95:
+			return 14
+		if map_theme_id == 96:
+			return 20
+		if is_sub_8e7f2e and map_theme_id == 98:
+			return 0
+	return comp_case
 
 
 func create_strategy_for_godot_mode(
@@ -428,7 +468,10 @@ func init_stage_for_match(
 			old_c.on_end()
 	active_components.clear()
 	backup_components.clear()
-	var comp_obj: RefCounted = GameComponent.create_for_case(to_cpp_component_case(p_mode), p_is_bonus)
+	var comp_obj: RefCounted = GameComponent.create_for_case(
+		resolve_cpp_component_case(p_mode, p_map_theme_id, p_is_bonus),
+		p_is_bonus
+	)
 	if comp_obj is GameComponent:
 		var comp: GameComponent = comp_obj as GameComponent
 		comp.on_start()

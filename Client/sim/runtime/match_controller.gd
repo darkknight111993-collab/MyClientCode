@@ -1,6 +1,9 @@
 class_name MatchController
 extends RefCounted
 
+signal stage_advance_requested(next_map_code: String, next_map_id: int, effect_sprite: String)
+signal horde_challenge_prompt_requested(stage_no: int, next_map_code: String)
+
 const DEFAULT_FUSE_TICKS: int = 90
 const BLAST_DURATION_TICKS: int = 20
 const TRAP_DURATION_TICKS: int = 150
@@ -198,6 +201,20 @@ var game_wnd: GameWnd = GameWnd.new()
 var game_strategy: GameStrategy = GameStrategy.new()
 var result_reward_dlg: GameResultRewardDlg = null
 var ai_battle_result_dlg: DlgAIBattleResult = null
+var mon_s2_result_dlg: MonSeason2ResultDlg = null
+var antarctic_result_dlg: DlgAntarcticResult = null
+var antarctic_daily_record_dlg: DlgAntarcticDailyRecord = null
+var dyn_map_db: DynMapInfoDB = null
+var current_stage_info: Dictionary = {}
+var current_stage_idx: int = 0
+var is_final_stage: bool = true
+var stage_fail_flag: bool = false
+var stage_fail_reason_a: int = 0
+var stage_fail_reason_b: int = 0
+var horde_challenge_pending: bool = false
+var pending_next_stage_map_code: String = ""
+var pending_stage_change_effect: String = ""
+var outbound_boss_packets: Array[Dictionary] = []
 var match_end_reason: String = ""
 var match_winner_slot: int = -1
 var match_winner_label: String = ""
@@ -428,6 +445,16 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	game_strategy = GameStrategy.new(ctx.selected_game_mode)
 	result_reward_dlg = null
 	ai_battle_result_dlg = null
+	mon_s2_result_dlg = null
+	antarctic_result_dlg = null
+	antarctic_daily_record_dlg = null
+	stage_fail_flag = false
+	stage_fail_reason_a = 0
+	stage_fail_reason_b = 0
+	horde_challenge_pending = false
+	pending_next_stage_map_code = ""
+	pending_stage_change_effect = ""
+	outbound_boss_packets.clear()
 	match_end_reason = ""
 	last_reward_summary = {}
 	bombs.clear()
@@ -476,17 +503,28 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	ctx.grid_man.tile_size_px = TileGrid.TILE_SIZE
 	ctx.grid_man.load_from_tile_grid(tile_grid)
 	_init_special_tiles_from_grid(map_data)
+	dyn_map_db = DynMapInfoDB.get_shared()
+	current_stage_info = dyn_map_db.get_stage_info(map_name) if dyn_map_db != null else {}
+	current_stage_idx = int(current_stage_info.get("stage_idx", 0))
+	is_final_stage = bool(current_stage_info.get("is_final_stage", true))
 	match_map_theme_id = int(map_data.get("theme_id", map_data.get("map_theme_id", -1)))
 	match_map_sub_type = int(map_data.get("sub_type", map_data.get("map_sub_type", 0)))
 	match_is_bonus = (ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_BONUS) or bool(map_data.get("is_bonus", false))
 	match_ai_sub_mode = int(map_data.get("ai_sub_mode", 0))
 	if match_map_theme_id < 0:
-		if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-			match_map_theme_id = 113
-		elif ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+		var lower_mname: String = map_name.to_lower()
+		if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
 			match_map_theme_id = 114
 		elif ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_OLYMPIC:
 			match_map_theme_id = 132
+		elif "antarctic" in lower_mname:
+			match_map_theme_id = StageClearComponent.LONG_TIME_MAP_TYPE
+		elif "golemrun" in lower_mname:
+			match_map_theme_id = 247
+		elif int(current_stage_info.get("group_id", -1)) > 0:
+			match_map_theme_id = int(current_stage_info.get("group_id", -1))
+	var match_time_limit_ms: int = _resolve_match_time_limit_ms(ctx.selected_game_mode, match_map_theme_id, match_is_bonus)
+	game_context.time_limit_ms = match_time_limit_ms
 	game_stage.init_stage_for_match(
 		ctx.selected_game_mode,
 		map_name,
@@ -496,7 +534,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 		match_map_theme_id,
 		match_is_bonus,
 		2 if ctx.is_two_player_mode() else 1,
-		180000
+		match_time_limit_ms
 	)
 	game_strategy = game_stage.game_strategy
 	# Reuse the component created by GameStage.init_stage_for_match so both point to the same instance.
@@ -620,19 +658,32 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	_init_local_pet_and_cosmetics()
 	_init_special_mode()
 	play_map.bind_tile_grid(map_name, tile_grid, map_bgm_path)
-	game_wnd.init_for_match(bombers.size(), tile_grid.cols, tile_grid.rows, 180000)
+	game_wnd.init_for_match(bombers.size(), tile_grid.cols, tile_grid.rows, game_stage.time_limit_ms)
 	game_context.push_event(GameEvent.new(GameEvent.EV_MATCH_START, 0, -1, {"map": map_name}, 0))
 	game_stage.game_mode = ctx.selected_game_mode
 	game_stage.bind_match_controller(self)
 	game_stage.set_sub_tick_callback(Callable(self, "_on_stage_sub_tick"))
 	game_stage.set_result_tick_callback(Callable(self, "_on_stage_result_tick"))
 	game_stage.set_match_end_callback(Callable(self, "_on_stage_timeout"))
-	game_stage.start_match(180000, 0)
+	game_stage.start_match(game_stage.time_limit_ms, 0)
 	ctx.emit_sound(425 + (_next_rand(4) % 4)) # Wave/Ntc_GameStart1..4
+	var banner_sfx: int = StageClearComponent.get_start_banner_sound_id(match_map_theme_id) if monster_component == stage_clear_component else -1
+	if banner_sfx >= 0:
+		ctx.emit_sound(banner_sfx)
 	var match_bgm: String = _resolve_match_bgm()
 	if not match_bgm.is_empty():
 		game_stage.active_bgm = match_bgm
 		ctx.request_stage_bgm(match_bgm)
+
+
+static func _resolve_match_time_limit_ms(e_game_mode: int, map_theme_id: int, is_bonus: bool) -> int:
+	# @c_ref: sub_7563FC (ca_part1.c:696305-696373 / code_0346.c), sub_7DB74D (ca_part1.c:816557-816610 / code_0402.c)
+	var comp_case: int = GameStage.resolve_cpp_component_case(e_game_mode, map_theme_id, is_bonus)
+	if comp_case == StageClearComponent.MODE_CASE_ID:
+		return StageClearComponent.compute_time_limit_ms(map_theme_id)
+	if comp_case == MonSeason2Component.MODE_CASE_ID:
+		return MonSeason2Component.TIME_LIMIT_MS
+	return 180000
 
 
 func _resolve_match_bgm() -> String:
@@ -644,9 +695,11 @@ func _resolve_match_bgm() -> String:
 		GameplayEnums.EGameMode.MODE_IAM_BOSS:
 			return "Mp3/IamBoss"
 		GameplayEnums.EGameMode.MODE_MONSTER:
-			return "Mp3/boss"
+			# @c_ref: sub_754AC5 (ca_part1.c:695159) prefers map/<Bgm>; Mp3/boss exists in sub_BFE1A4 (0xC4ED18).
+			return map_bgm_path if not map_bgm_path.is_empty() else "Mp3/boss"
 		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-			return "Mp3/M2_Sand_Normal"
+			# @c_ref: sub_754AC5 prefers map/<Bgm>; Mp3/M2_Sand_Normal exists in sub_BFE1A4 (0xC4E6D4).
+			return map_bgm_path if not map_bgm_path.is_empty() else "Mp3/M2_Sand_Normal"
 		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
 			return "Mp3/ConfusedFight_Normal"
 		_:
@@ -2600,7 +2653,7 @@ func _spawn_blast_cell(
 					pslot.record_kill()
 			var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 			_spawn_simple_fx(anchor.x, anchor.y, "Monster2nd/Effect_MonExplosion00", 18)
-			if not entrance_tiles.is_empty() and monster_component.get_alive_monster_count() == 0:
+			if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG and not entrance_tiles.is_empty() and monster_component.get_alive_monster_count() == 0:
 				activate_all_entrances()
 	var blast_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
 	if blast_pt != null:
@@ -2653,7 +2706,7 @@ func load_stage_clear_script_xml(
 	sc_script.load_from_xml(xml_text, game_context, mon_level, eff_diff, assets_root, sim_tick_index)
 	stage_play_map.map_scripts.clear()
 	stage_play_map.map_scripts.append(sc_script)
-	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+	if monster_component == mon_s2_component or GameStage.is_mon_season2_theme(match_map_theme_id):
 		mon_s2_component.bind_map_script_and_boss_hp(stage_play_map, game_context)
 		monster_component = mon_s2_component
 	else:
@@ -2728,7 +2781,7 @@ func _step_monsters() -> void:
 			var mslot: int = int(ev.get("slot", -1))
 			if mslot >= 0 and mslot < bombers.size() and not bombers[mslot].is_trapped:
 				_kill_bomber(mslot)
-	if not entrance_tiles.is_empty() and not monster_component.monsters.is_empty() and monster_component.get_alive_monster_count() == 0:
+	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG and not entrance_tiles.is_empty() and not monster_component.monsters.is_empty() and monster_component.get_alive_monster_count() == 0:
 		activate_all_entrances()
 	mon_s2_component.step_banners()
 
@@ -4483,7 +4536,9 @@ func _init_special_mode() -> void:
 			zombie_component.init_mode(bombers, 1 if bombers.size() > 1 else 0)
 			_sync_special_mode_character_forms()
 		GameplayEnums.EGameMode.MODE_IAM_BOSS:
-			iam_boss_component.init_mode(bombers, 1 if bombers.size() > 1 else 0, 10)
+			# @c_ref: CIamBossComponent::sub_4A9860 (Packet 173 sub_op 3) + CGameStage case 173 role/HP sync.
+			if not iam_boss_component.role_assigned_by_server:
+				iam_boss_component.init_mode(bombers, 1 if bombers.size() > 1 else 0, 10)
 			_sync_special_mode_character_forms()
 			if iam_boss_component.boss_slot >= 0 and iam_boss_component.boss_slot < bombers.size():
 				var boss_b: GOBomber = bombers[iam_boss_component.boss_slot]
@@ -4515,12 +4570,14 @@ func _init_special_mode() -> void:
 		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
 			confused_fight_component.enabled = true
 		GameplayEnums.EGameMode.MODE_MONSTER:
-			# CStageClearComponent (case 14): monsters are loaded from <StageClearScript> + fx/MapScriptTemplate XML via load_stage_clear_script_xml().
-			stage_clear_component.init_stage_clear(0)
+			# @c_ref: CStageClearComponent::sub_7563FC (ca_part1.c:696305-696373), stage_idx & is_final_stage from fxdynmapinfo.json
+			stage_clear_component.init_stage_clear(match_map_theme_id, false, current_stage_idx, is_final_stage)
 			monster_component = stage_clear_component
 		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-			# CMonSeason2Component (case 22): monsters & boss HP bind via CMapScriptStageClear (sub_7DB4ED / sub_7DB74D).
-			mon_s2_component.init_mon_season2(false, MonSeason2Component.STAGE_TYPE_113)
+			# @c_ref: CMonSeason2Component::sub_7DB74D (ca_part1.c:816557-816610) & sub_7DB4ED (CMonSeasonBossHP bind)
+			var eff_s2_type: int = match_map_theme_id if GameStage.is_mon_season2_theme(match_map_theme_id) else MonSeason2Component.STAGE_TYPE_113
+			mon_s2_component.init_mon_season2(is_final_stage, eff_s2_type, false, bombers.size())
+			mon_s2_component.bind_map_script_and_boss_hp(stage_play_map, game_context)
 			monster_component = mon_s2_component
 		GameplayEnums.EGameMode.MODE_RPG:
 			monster_component.init_stage(3)
@@ -4856,6 +4913,7 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 	var total_lucci: int = int(reward_totals.get("total_lucci", 0))
 
 	if AIBattleClientUtil.is_ai_battle_mode(game_stage.game_mode):
+		mon_s2_result_dlg = null
 		var prev_tier: int = ai_battle_component.stage_level
 		var next_tier: int = ai_battle_component.on_round_finished(result == GameplayEnums.EGameResult.RESULT_WIN)
 		ctx.ai_battle_tier = next_tier
@@ -4873,8 +4931,52 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		last_reward_summary["next_tier"] = next_tier
 		last_reward_summary["reason"] = reason
 		last_reward_summary["dialog_class"] = "CDlgAIBattleResult"
+	elif match_map_theme_id == StageClearComponent.LONG_TIME_MAP_TYPE:
+		# @c_ref: CStageClearComponent::sub_75718C (ca_part1.c:697014-697170) -> CDlgAntarcticResult (sub_64F64A) + CDlgAntarcticDailyRecord (sub_64E7DE)
+		ai_battle_result_dlg = null
+		mon_s2_result_dlg = null
+		var elapsed_ms: int = maxi(0, game_context.time_limit_ms - game_context.get_remaining_ms())
+		var p_records: Array[Dictionary] = [{
+			"slot": 0,
+			"player_name": ctx.player_name,
+			"clear_time_ms": elapsed_ms,
+			"cleared": result == GameplayEnums.EGameResult.RESULT_WIN,
+		}]
+		antarctic_result_dlg = DlgAntarcticResult.new()
+		antarctic_result_dlg.set_result(result == GameplayEnums.EGameResult.RESULT_WIN, total_lucci, elapsed_ms, total_exp, p_records)
+		antarctic_daily_record_dlg = DlgAntarcticDailyRecord.new()
+		if result == GameplayEnums.EGameResult.RESULT_WIN:
+			antarctic_daily_record_dlg.record_local_clear(ctx.player_name, elapsed_ms)
+		last_reward_summary = reward_totals.duplicate()
+		last_reward_summary["base_exp"] = result_reward_dlg.base_exp
+		last_reward_summary["bonus_exp"] = result_reward_dlg.bonus_exp
+		last_reward_summary["base_lucci"] = result_reward_dlg.base_lucci
+		last_reward_summary["bonus_lucci"] = result_reward_dlg.bonus_lucci
+		last_reward_summary["clear_time_ms"] = elapsed_ms
+		last_reward_summary["time_text"] = antarctic_result_dlg.get_formatted_clear_time()
+		last_reward_summary["reason"] = reason
+		last_reward_summary["dialog_class"] = "CDlgAntarcticResult"
+		game_stage.mode_result_dlg = antarctic_result_dlg
+	elif game_stage.game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2 or GameStage.is_mon_season2_theme(match_map_theme_id):
+		# @c_ref: CGameStage::sub_7190C6 (ca_part1.c:643385-643912 / code_0321.c) -> CMonSeason2ResultDlg (sub_524976)
+		ai_battle_result_dlg = null
+		antarctic_result_dlg = null
+		antarctic_daily_record_dlg = null
+		mon_s2_result_dlg = MonSeason2ResultDlg.new()
+		last_reward_summary = reward_totals.duplicate()
+		last_reward_summary["base_exp"] = result_reward_dlg.base_exp
+		last_reward_summary["bonus_exp"] = result_reward_dlg.bonus_exp
+		last_reward_summary["base_lucci"] = result_reward_dlg.base_lucci
+		last_reward_summary["bonus_lucci"] = result_reward_dlg.bonus_lucci
+		last_reward_summary["reason"] = reason
+		last_reward_summary["dialog_class"] = "CMonSeason2ResultDlg"
+		mon_s2_result_dlg.apply_result(last_reward_summary)
+		game_stage.mode_result_dlg = mon_s2_result_dlg
 	else:
 		ai_battle_result_dlg = null
+		mon_s2_result_dlg = null
+		antarctic_result_dlg = null
+		antarctic_daily_record_dlg = null
 		last_reward_summary = reward_totals.duplicate()
 		last_reward_summary["base_exp"] = result_reward_dlg.base_exp
 		last_reward_summary["bonus_exp"] = result_reward_dlg.bonus_exp
@@ -4932,6 +5034,22 @@ func _check_match_result() -> void:
 		if all_humans_dead:
 			_finalize_match(GameplayEnums.EGameResult.RESULT_LOSE, "boss_fail")
 		elif monster_component.get_alive_monster_count() == 0 and (not monster_component.monsters.is_empty() or monster_component.defeated_count > 0):
+			if horde_challenge_pending:
+				return
+			var next_info: Dictionary = dyn_map_db.get_next_stage_map(map_name) if dyn_map_db != null else {}
+			var next_code: String = str(next_info.get("map_code", ""))
+			if not next_code.is_empty():
+				var next_id: int = int(next_info.get("map_id", 0))
+				var stage_no_1based: int = current_stage_idx + 1
+				var is_horde_map: bool = ("horde" in map_name.to_lower()) or match_map_theme_id == 254
+				# @c_ref: CGameStage::sub_7190C6 (ca_part1.c:643881-643906): Horde popup at stage_idx + 1 == 3 || 6
+				if monster_component == stage_clear_component and is_horde_map and (stage_no_1based == 3 or stage_no_1based == 6):
+					horde_challenge_pending = true
+					pending_next_stage_map_code = next_code
+					horde_challenge_prompt_requested.emit(stage_no_1based, next_code)
+					return
+				handle_stage_clear_advance_packet(2, next_id, next_code)
+				return
 			_finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "boss_clear")
 		return
 	if bombers.size() <= 1:
@@ -4952,6 +5070,143 @@ func _check_match_result() -> void:
 	var outcome: int = game_strategy.evaluate_outcome(allies_alive > 0, enemies_alive, rem_ms)
 	if outcome >= 0:
 		_finalize_match(outcome, "eliminate")
+
+
+# @orig_method: 0x0071ADEC CGameStage::OnPacket571_StageAdvance (ca_part1.c:644919-645090 / code_0322.c)
+# @c_ref: Closes result dialogs, updates next_map_id via sub_71ADEC, and queues outbound Packet 140(1) via sub_71AD24.
+func handle_stage_clear_advance_packet(action_code: int, next_map_id: int, explicit_map_code: String = "") -> bool:
+	if action_code != 2:
+		return false
+	result_reward_dlg = null
+	mon_s2_result_dlg = null
+	antarctic_result_dlg = null
+	antarctic_daily_record_dlg = null
+	horde_challenge_pending = false
+	var next_code: String = explicit_map_code
+	if next_code.is_empty() and dyn_map_db != null and next_map_id > 0:
+		var rec: Dictionary = dyn_map_db.get_map_by_id(next_map_id)
+		next_code = str(rec.get("map_code", ""))
+	if next_code.is_empty() and dyn_map_db != null:
+		var ninfo: Dictionary = dyn_map_db.get_next_stage_map(map_name)
+		next_code = str(ninfo.get("map_code", ""))
+		if next_map_id <= 0:
+			next_map_id = int(ninfo.get("map_id", 0))
+	pending_next_stage_map_code = next_code
+	pending_stage_change_effect = dyn_map_db.get_stage_change_effect(match_map_theme_id) if dyn_map_db != null else ""
+	game_stage.advance_next_stage(next_map_id)
+	# @c_ref: sub_71AD24 -> Packet 140(1) client->server ready ack
+	outbound_boss_packets.append({
+		"opcode": 140,
+		"sub_op": 1,
+		"next_map_id": next_map_id,
+		"next_map_code": next_code,
+	})
+	stage_advance_requested.emit(next_code, next_map_id, pending_stage_change_effect)
+	return true
+
+
+# @orig_method: 0x00709D5E CGameStage::OnPacket572_StageClearFail (ca_part1.c:630895-630985 / code_0313.c)
+# Sets fail flag (this+19700=1), records reason ints (this+19736, this+19740), locks bombers (sub_592ADE(b,1)),
+# and plays fail anim (24, 9973) on active bombers.
+func handle_stage_clear_fail_packet(payload: Dictionary = {}) -> bool:
+	stage_fail_flag = true
+	stage_fail_reason_a = int(payload.get("reason_a", payload.get("v34", 0)))
+	stage_fail_reason_b = int(payload.get("reason_b", payload.get("v3", 0)))
+	horde_challenge_pending = false
+	for b: GOBomber in bombers:
+		if b != null and b.is_valid and not b.is_dead:
+			b.set_state_and_reset(GOBomber.STATE_FAINT)
+			b.action_state_ticks = 9973
+	if game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
+		_finalize_match(GameplayEnums.EGameResult.RESULT_LOSE, "stage_clear_fail_572")
+	return true
+
+
+# @orig_method: 0x007190C6 CGameStage::OnHordeChallengeChoice (ca_part1.c:643881-643906)
+# choice: 3 = accept challenge (Packet 184 accept=1 & advance), 2 = cancel/dismiss (no packet), 1/0 = decline (Packet 184 accept=0 & finish)
+func submit_horde_challenge_choice(choice: int) -> Dictionary:
+	horde_challenge_pending = false
+	if choice == 2:
+		return {"sent": false, "choice": 2, "accepted": false}
+	var accepted: bool = (choice == 3)
+	var pkt: Dictionary = {
+		"opcode": 184,
+		"accept": 1 if accepted else 0,
+		"stage_no": current_stage_idx + 1,
+	}
+	outbound_boss_packets.append(pkt)
+	if accepted:
+		var next_info: Dictionary = dyn_map_db.get_next_stage_map(map_name) if dyn_map_db != null else {}
+		var next_code: String = str(next_info.get("map_code", pending_next_stage_map_code))
+		var next_id: int = int(next_info.get("map_id", 0))
+		handle_stage_clear_advance_packet(2, next_id, next_code)
+	else:
+		_finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "horde_challenge_declined")
+	return {"sent": true, "choice": choice, "accepted": accepted, "packet": pkt}
+
+
+# @orig_method: 0x004A9860 CIamBossComponent::SendTriggerPacket173
+func trigger_iam_boss_packet_173_sub3(slot_idx: int = 0) -> Dictionary:
+	if iam_boss_component == null:
+		return {}
+	var pkt: Dictionary = iam_boss_component.build_packet_173_sub3(slot_idx)
+	outbound_boss_packets.append(pkt)
+	if ctx != null:
+		ctx.emit_sound(IamBossComponent.SFX_IAM_BOSS_TRIGGER)
+	return pkt
+
+
+# Unified Boss Mode packet dispatcher for offline/online simulation:
+# 169 (CMonSeason2Component::sub_7DBE7B), 299/357/541-543 (CMonsterComponent::sub_7B66EA + CComponentAddOnMonster::sub_7C6E46),
+# 340/580 (CStageClearComponent::sub_756CDA), 571 (sub_71ADEC -> 140(1)), 572 (sub_709D5E), 184 (sub_7190C6), 173 (CIamBossComponent).
+func dispatch_boss_mode_packet(opcode: int, payload: Dictionary = {}) -> bool:
+	match opcode:
+		571:
+			return handle_stage_clear_advance_packet(
+				int(payload.get("action_code", payload.get("action", 2))),
+				int(payload.get("next_map_id", payload.get("map_id", 0))),
+				str(payload.get("next_map_code", ""))
+			)
+		572:
+			return handle_stage_clear_fail_packet(payload)
+		184:
+			var res184: Dictionary = submit_horde_challenge_choice(int(payload.get("choice", 3 if bool(payload.get("accept", true)) else 1)))
+			return bool(res184.get("sent", false))
+		173:
+			if iam_boss_component == null:
+				return false
+			var handled173: bool = iam_boss_component.handle_packet_173(payload, bombers)
+			if handled173:
+				_sync_special_mode_character_forms()
+			return handled173
+		169:
+			if mon_s2_component == null:
+				return false
+			var prev_cnt: int = mon_s2_component.packet_169_fx_events.size()
+			var ok169: bool = mon_s2_component.handle_monster_packet(169, payload)
+			if ok169 and mon_s2_component.packet_169_fx_events.size() > prev_cnt:
+				var last_ev: Dictionary = mon_s2_component.packet_169_fx_events[-1]
+				var sub_case: int = int(last_ev.get("case", -1))
+				if sub_case == 4 or sub_case == 5:
+					if ctx != null:
+						ctx.emit_sound(MonSeason2Component.SFX_RECOVERY_358)
+					var fx_x: float = float(last_ev.get("x", 0))
+					var fx_y: float = float(last_ev.get("y", 0))
+					var slot_i: int = int(last_ev.get("slot", 0))
+					if fx_x == 0.0 and fx_y == 0.0 and slot_i >= 0 and slot_i < bombers.size() and bombers[slot_i] != null:
+						fx_x = bombers[slot_i].pos_x
+						fx_y = bombers[slot_i].pos_y
+					_spawn_simple_fx(fx_x, fx_y, MonSeason2Component.FX_RECOVERY_SPRITE, 24)
+			return ok169
+		299, 340, 357, 541, 542, 543, 580:
+			if monster_component == null:
+				return false
+			var ok_mon: bool = monster_component.handle_monster_packet(opcode, payload)
+			if ok_mon and opcode == 357 and ctx != null:
+				ctx.emit_sound(MonsterComponent.SFX_PACKET_357_RESCUE)
+			return ok_mon
+		_:
+			return false
 
 
 # @c_ref: sub_89EE86 (ca_part2.c:69928-69980) — exact ItemAttr / canonical enum lookup via ActiveItemMan

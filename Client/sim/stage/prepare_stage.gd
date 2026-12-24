@@ -24,9 +24,16 @@ var max_player_slots: int = DEFAULT_SLOT_COUNT
 var all_ready: bool = false
 var event_widget: RefCounted = null
 var map_select_dialog: MapSelectDialog = null
+const PACKET_OP_PREPARE_START_88: int = 88
+const GOLEM_RUN_THEME_ID: int = 247
+const ANTARCTIC_THEME_ID: int = 244
+const POPUP_2P_CANNOT_ENTER_GOLEM_RUN: String = "2PCannotEnterGolemRun"
+
 var room_ticket_active: bool = false
 var super_chief_active: bool = false
 var ban_reflex_protected: bool = false
+var outbound_prepare_packets: Array[Dictionary] = []
+var last_gate_popup_key: String = ""
 
 
 # @orig_method: 0x006CF82B CPrepareStage::CPrepareStage
@@ -151,7 +158,8 @@ func configure_for_mode(mode_id: int) -> int:
 		map_select_dialog.mode_id = mode_id
 		if mode_id == GameplayEnums.EGameMode.MODE_RPG:
 			map_select_dialog.strategy = MapSelectRPGStrategy.new()
-		elif mode_id == GameplayEnums.EGameMode.MODE_MONSTER or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+		elif mode_id == GameplayEnums.EGameMode.MODE_MONSTER:
+			# @c_ref: CPrepareStage::sub_6D0A68 (ca_part1.c:580789-580920 / code_0290.c): only mode 14 uses sub_6477A8; mode 19 uses sub_647774.
 			map_select_dialog.strategy = MapSelectStageClearStrategy.new()
 		else:
 			map_select_dialog.strategy = MapSelectNormalStrategy.new()
@@ -207,3 +215,48 @@ func start_room_match() -> bool:
 	room_state = StageEnums.ERoomState.ROOM_PLAYING
 	request_transition(StageEnums.EStageId.STAGE_GAME)
 	return true
+
+
+static func resolve_map_theme_id(map_name: String) -> int:
+	var low: String = map_name.strip_edges().to_lower()
+	if low.is_empty():
+		return -1
+	if "antarctic" in low:
+		return ANTARCTIC_THEME_ID
+	if "golemrun" in low:
+		return GOLEM_RUN_THEME_ID
+	var db: DynMapInfoDB = DynMapInfoDB.get_shared()
+	if db != null:
+		var gid: int = db.get_group_id_for_map(map_name, -1)
+		if gid > 0:
+			return gid
+	return -1
+
+
+# @orig_method: 0x006C3557 CPrepareStage::OnStartPressed_CheckGolemRun2P
+# @c_ref: ca_part1.c:571834-571874: calls sub_88849F(88) BEFORE checking
+#   (sub_6DC339(a3) == 247 && sub_9B6F3B(dword_E60848) >= 2).
+# When blocked, triggers popup key "2PCannotEnterGolemRun" (0xC195C8) and skips start flag,
+# while still having sent Packet 88.
+static func evaluate_golem_run_2p_gate(map_theme_id: int, local_player_count: int) -> Dictionary:
+	var pkt88: Dictionary = {
+		"opcode": PACKET_OP_PREPARE_START_88,
+		"map_theme_id": map_theme_id,
+		"local_players": local_player_count,
+	}
+	var blocked: bool = (map_theme_id == GOLEM_RUN_THEME_ID and local_player_count >= 2)
+	return {
+		"allowed": not blocked,
+		"blocked": blocked,
+		"popup_key": POPUP_2P_CANNOT_ENTER_GOLEM_RUN if blocked else "",
+		"packet_88_sent": true,
+		"packet": pkt88,
+	}
+
+
+func check_golem_run_2p_gate(map_theme_id: int, local_player_count: int) -> Dictionary:
+	var res: Dictionary = evaluate_golem_run_2p_gate(map_theme_id, local_player_count)
+	outbound_prepare_packets.append(res["packet"])
+	last_gate_popup_key = str(res["popup_key"])
+	return res
+
