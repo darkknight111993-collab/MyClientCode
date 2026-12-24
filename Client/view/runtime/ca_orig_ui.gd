@@ -799,7 +799,7 @@ static func is_map_allowed_for_mode(map_name: String, mode_id: int) -> bool:
 
 	match mode_id:
 		GameplayEnums.EGameMode.MODE_RPG:
-			return combo.contains("rpg") or combo.contains("dungeon") or combo.contains("raid")
+			return (combo.contains("rpg") or combo.contains("dungeon") or combo.contains("raid")) and not combo.contains("bonus")
 		GameplayEnums.EGameMode.MODE_MONSTER:
 			return (
 				(combo.contains("monster") or combo.contains("mon") or combo.contains("boss") or combo.contains("stage") or combo.contains("octopus") or combo.contains("penguin") or combo.contains("seal"))
@@ -808,7 +808,10 @@ static func is_map_allowed_for_mode(map_name: String, mode_id: int) -> bool:
 				and not combo.contains("season2")
 			)
 		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-			return combo.contains("mons2") or combo.contains("season2") or combo.contains("monster2") or combo.contains("sand") or combo.contains("mon") or combo.contains("boss")
+			return (
+				(combo.contains("mons2") or combo.contains("season2") or combo.contains("monster2"))
+				and not combo.contains("iamboss")
+			)
 		GameplayEnums.EGameMode.MODE_AI_BATTLE:
 			if combo.contains("aibattle") or combo.contains("ai_"):
 				return true

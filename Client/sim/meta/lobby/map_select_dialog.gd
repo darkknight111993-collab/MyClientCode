@@ -42,7 +42,7 @@ func load_filtered_catalog(mode_maps: Array[String], all_maps: Array[String] = [
 	if not all_maps.is_empty():
 		full_catalog_maps = all_maps.duplicate()
 	available_maps = mode_maps.duplicate() if not mode_maps.is_empty() else full_catalog_maps.duplicate()
-	if not available_maps.is_empty() and not available_maps.has(selected_map_name):
+	if not available_maps.is_empty() and not available_maps.has(selected_map_name) and not full_catalog_maps.has(selected_map_name):
 		selected_map_name = available_maps[0]
 
 

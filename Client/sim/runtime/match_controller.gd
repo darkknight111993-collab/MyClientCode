@@ -4931,7 +4931,7 @@ func _check_match_result() -> void:
 		var all_humans_dead: bool = player.is_dead and (not is_two_player_match() or bombers[1].is_dead)
 		if all_humans_dead:
 			_finalize_match(GameplayEnums.EGameResult.RESULT_LOSE, "boss_fail")
-		elif monster_component.get_alive_monster_count() == 0:
+		elif monster_component.get_alive_monster_count() == 0 and (not monster_component.monsters.is_empty() or monster_component.defeated_count > 0):
 			_finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "boss_clear")
 		return
 	if bombers.size() <= 1:

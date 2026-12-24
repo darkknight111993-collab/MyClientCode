@@ -166,12 +166,31 @@ func _discover_maps() -> void:
 	ctx.selected_map_name = CAOrigUI.get_default_map_for_mode(ctx.selected_game_mode, _available_maps)
 
 
+func _resolve_map_dir(map_name: String) -> String:
+	if map_name.is_empty():
+		return ""
+	var exact: String = "res://Assets/fx/Map/%s" % map_name
+	if DirAccess.dir_exists_absolute(exact):
+		return exact
+	var target_low: String = map_name.to_lower()
+	var dir := DirAccess.open("res://Assets/fx/Map")
+	if dir != null:
+		for sub: String in dir.get_directories():
+			if sub.to_lower() == target_low:
+				return "res://Assets/fx/Map/%s" % sub
+	return ""
+
+
 func _load_map_dict(map_name: String) -> Dictionary:
-	var path: String = "res://Assets/fx/Map/%s/map.json" % map_name
-	if FileAccess.file_exists(path):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if parsed is Dictionary:
-			return parsed as Dictionary
+	var map_dir: String = _resolve_map_dir(map_name)
+	if not map_dir.is_empty():
+		var path: String = "%s/map.json" % map_dir
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary:
+				return parsed as Dictionary
+	if map_name != "FallbackArena":
+		push_warning("[Main] Map '%s' missing or invalid map.json; using FallbackArena" % map_name)
 	return _build_fallback_arena()
 
 
@@ -327,26 +346,44 @@ func _load_stage_clear_script_if_needed(mc: MatchController, map_name: String) -
 		and mode != GameplayEnums.EGameMode.MODE_MONSTER_SEASON2 \
 		and mode != GameplayEnums.EGameMode.MODE_RPG:
 		return
-	var script_path: String = "res://Assets/fx/Map/%s/script.xml" % map_name
+	var map_dir: String = _resolve_map_dir(map_name)
+	var script_path: String = "%s/script.xml" % map_dir if not map_dir.is_empty() else "res://Assets/fx/Map/%s/script.xml" % map_name
 	if not FileAccess.file_exists(script_path):
+		push_warning("[Main] Missing script.xml for PvE map '%s' (mode=%d)" % [map_name, mode])
 		return
 	var script_xml: String = StageClearScriptParser.read_xml_file_with_bom(script_path)
 	if script_xml.strip_edges().is_empty():
+		push_warning("[Main] Empty script.xml for PvE map '%s'" % map_name)
 		return
 	var diff_zero_based: int = maxi(ctx.pve_difficulty - 1, 0)
+	var tried_diffs: Array[int] = [diff_zero_based]
 	var sc: MapScriptStageClear = mc.load_stage_clear_script_xml(
 		script_xml,
 		1,
 		diff_zero_based,
 		"res://Assets"
 	)
-	if sc != null and sc.script_objects.is_empty() and ctx.pve_difficulty != diff_zero_based:
-		mc.load_stage_clear_script_xml(
+	var has_script_defs: bool = sc != null and (not sc.script_objects.is_empty() or not sc.script_object_infos.is_empty())
+	if not has_script_defs and not tried_diffs.has(ctx.pve_difficulty):
+		tried_diffs.append(ctx.pve_difficulty)
+		sc = mc.load_stage_clear_script_xml(
 			script_xml,
 			1,
 			ctx.pve_difficulty,
 			"res://Assets"
 		)
+		has_script_defs = sc != null and (not sc.script_objects.is_empty() or not sc.script_object_infos.is_empty())
+	if not has_script_defs and not tried_diffs.has(0):
+		tried_diffs.append(0)
+		sc = mc.load_stage_clear_script_xml(
+			script_xml,
+			1,
+			0,
+			"res://Assets"
+		)
+		has_script_defs = sc != null and (not sc.script_objects.is_empty() or not sc.script_object_infos.is_empty())
+	if not has_script_defs:
+		push_warning("[Main] PvE map '%s' loaded 0 monsters from script.xml (tried diffs=%s)" % [map_name, str(tried_diffs)])
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

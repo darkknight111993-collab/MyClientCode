@@ -61,6 +61,7 @@ var ctx: AppContext = null
 var router: StageRouter = null
 var catalog: CatalogDB = null
 var available_maps: Array[String] = []
+var _last_synced_mode_id: int = -1
 
 var _backdrop: Control = null
 var _login_root: Control = null
@@ -1638,6 +1639,8 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 
 func _sync_mode_map_catalog(stage: PrepareStage = null) -> Array[String]:
 	var mode_id: int = ctx.selected_game_mode if ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
+	var mode_changed: bool = (mode_id != _last_synced_mode_id)
+	_last_synced_mode_id = mode_id
 	var mode_maps: Array[String] = CAOrigUI.get_maps_for_mode(mode_id, available_maps, true)
 	if ctx != null and ctx.map_select_dlg != null:
 		ctx.map_select_dlg.load_filtered_catalog(mode_maps, available_maps, mode_id)
@@ -1645,11 +1648,23 @@ func _sync_mode_map_catalog(stage: PrepareStage = null) -> Array[String]:
 		stage.map_select_dialog.load_filtered_catalog(mode_maps, available_maps, mode_id)
 	if ctx != null:
 		var cur_m: String = ctx.selected_map_name
-		if cur_m.is_empty() or (not mode_maps.is_empty() and not mode_maps.has(cur_m)):
+		var in_avail: bool = _has_map_name_ci(available_maps, cur_m)
+		var in_mode: bool = _has_map_name_ci(mode_maps, cur_m)
+		if cur_m.is_empty() or (not available_maps.is_empty() and not in_avail) or (mode_changed and not mode_maps.is_empty() and not in_mode):
 			var def_m: String = CAOrigUI.get_default_map_for_mode(mode_id, available_maps)
 			if not def_m.is_empty():
 				ctx.selected_map_name = def_m
 	return mode_maps
+
+
+static func _has_map_name_ci(maps: Array[String], target: String) -> bool:
+	if target.is_empty():
+		return false
+	var low: String = target.to_lower()
+	for m: String in maps:
+		if m.to_lower() == low:
+			return true
+	return false
 
 
 func _sync_ai_levels_from_context() -> void:
@@ -2414,7 +2429,9 @@ func _on_mode_selected_by_id(mode_id: int) -> void:
 func _on_start_match_pressed() -> void:
 	if router != null and router.current_stage is PrepareStage:
 		var ps: PrepareStage = router.current_stage as PrepareStage
-		ps.start_room_match()
+		if not ps.check_all_ready():
+			return
+		ps.room_state = StageEnums.ERoomState.ROOM_PLAYING
 	start_match_requested.emit()
 
 

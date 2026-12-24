@@ -582,7 +582,10 @@ static func decode_xml_bytes(raw: PackedByteArray) -> String:
 		return ""
 	# UTF-16LE BOM (0xFF 0xFE) as explicitly checked in CStageClearComponent::sub_756F14
 	if raw.size() >= 2 and raw[0] == 0xFF and raw[1] == 0xFE:
-		return raw.slice(2).get_string_from_utf16()
+		var end_le: int = raw.size()
+		while end_le >= 4 and raw[end_le - 2] == 0 and raw[end_le - 1] == 0:
+			end_le -= 2
+		return raw.slice(2, end_le).get_string_from_utf16()
 	# UTF-16BE BOM (0xFE 0xFF)
 	if raw.size() >= 2 and raw[0] == 0xFE and raw[1] == 0xFF:
 		var swapped := PackedByteArray()
@@ -593,14 +596,31 @@ static func decode_xml_bytes(raw: PackedByteArray) -> String:
 			swapped[idx] = raw[idx + 3]
 			swapped[idx + 1] = raw[idx + 2]
 			idx += 2
-		return swapped.get_string_from_utf16()
+		var end_be: int = swapped.size()
+		while end_be >= 2 and swapped[end_be - 2] == 0 and swapped[end_be - 1] == 0:
+			end_be -= 2
+		return swapped.slice(0, end_be).get_string_from_utf16()
 	# UTF-8 BOM (0xEF 0xBB 0xBF)
 	if raw.size() >= 3 and raw[0] == 0xEF and raw[1] == 0xBB and raw[2] == 0xBF:
-		return raw.slice(3).get_string_from_utf8()
+		return _strip_nul_bytes(raw.slice(3)).get_string_from_utf8()
 	# BOM-less UTF-16LE heuristic (odd bytes are 0x00 in ASCII XML header)
 	if raw.size() >= 4 and raw[0] != 0 and raw[1] == 0 and raw[3] == 0:
-		return raw.get_string_from_utf16()
-	return raw.get_string_from_utf8()
+		var end_bl: int = raw.size()
+		while end_bl >= 2 and raw[end_bl - 2] == 0 and raw[end_bl - 1] == 0:
+			end_bl -= 2
+		return raw.slice(0, end_bl).get_string_from_utf16()
+	return _strip_nul_bytes(raw).get_string_from_utf8()
+
+
+static func _strip_nul_bytes(raw: PackedByteArray) -> PackedByteArray:
+	if raw.find(0) < 0:
+		return raw
+	var cleaned := PackedByteArray()
+	cleaned.reserve(raw.size())
+	for b: int in raw:
+		if b != 0:
+			cleaned.append(b)
+	return cleaned
 
 
 static func _strip_xml_prolog(xml_text: String) -> String:
