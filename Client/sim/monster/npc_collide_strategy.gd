@@ -43,7 +43,9 @@ func on_collide_solid(_other_npc: GONpcObject) -> Dictionary:
 	return {"handled": false, "event": {}}
 
 
-# @c_ref: ca_part1.c:sub_778043 (L725081-725119) & sub_72C0DF — tile walkability using NPC passType flags (pass_box, pass_static, pass_bomb) and GOTilePassable exit/enter masks.
+# @c_ref: ca_part1.c:sub_778043 (L725081-725119) & sub_72C0DF (L660859-660867):
+# In C++ & MapScript XML: passType flags are BLOCK masks (1 = blocked by obstacle, 0 = can pass through).
+# e.g. SmallMonster passType="box=1,static=1,bomb=1" (blocked by all); MonGhost passType="box=0,static=0,bomb=0" (ghost passes all).
 static func can_npc_enter_cell(
 	npc: GONpcObject,
 	grid: TileGrid,
@@ -53,14 +55,19 @@ static func can_npc_enter_cell(
 ) -> bool:
 	if grid == null or not grid.is_in_bounds(col, row):
 		return false
-	var pass_static: bool = (npc is GONpcBasicMon) and (npc as GONpcBasicMon).pass_static != 0
-	var pass_box: bool = (npc is GONpcBasicMon) and (npc as GONpcBasicMon).pass_box != 0
-	var pass_bomb: bool = (npc is GONpcBasicMon) and (npc as GONpcBasicMon).pass_bomb != 0
-	if not pass_static and grid.is_solid_blocked(col, row):
+	var block_static: bool = true
+	var block_box: bool = true
+	var block_bomb: bool = true
+	if npc is GONpcBasicMon:
+		var bm: GONpcBasicMon = npc as GONpcBasicMon
+		block_static = bm.pass_static != 0
+		block_box = bm.pass_box != 0
+		block_bomb = bm.pass_bomb != 0
+	if block_static and grid.is_solid_blocked(col, row):
 		return false
-	if not pass_box and grid.is_box_blocked(col, row):
+	if block_box and grid.is_box_blocked(col, row):
 		return false
-	if not pass_bomb and has_bomb:
+	if block_bomb and has_bomb:
 		return false
 	return true
 

@@ -313,7 +313,16 @@ func _parse_init_info(node: Dictionary, info: StageClearScriptObjectInfo, is_ove
 	if _has_attr_ci(attrs, "collisionsolid"):
 		info.collision_solid = int(_attr_ci(attrs, "collisionsolid", "0"))
 	if _has_attr_ci(attrs, "lucci"):
-		info.lucci = int(_attr_ci(attrs, "lucci", "0"))
+		var lucci_raw: String = _attr_ci(attrs, "lucci", "0").strip_edges().to_lower()
+		match lucci_raw:
+			"none":
+				info.lucci = 0
+			"one":
+				info.lucci = 1
+			"many":
+				info.lucci = 2
+			_:
+				info.lucci = int(lucci_raw)
 	if _has_attr_ci(attrs, "class"):
 		info.object_class = int(_attr_ci(attrs, "class", "-1"))
 	if _has_attr_ci(attrs, "fromstart"):
@@ -381,17 +390,21 @@ func _parse_init_info(node: Dictionary, info: StageClearScriptObjectInfo, is_ove
 			info.lock_hurryup_time = int(kv_lk["hurryuptime"])
 		if kv_lk.has("locked"):
 			info.lock_flag = int(kv_lk["locked"])
-	if _has_attr_ci(attrs, "noinfluencegame"):
+	if _has_attr_ci(attrs, "noinfluencegameend"):
+		info.no_influence_game = _parse_bool(_attr_ci(attrs, "noinfluencegameend", "0"))
+	elif _has_attr_ci(attrs, "noinfluencegame"):
 		info.no_influence_game = _parse_bool(_attr_ci(attrs, "noinfluencegame", "0"))
 	if _has_attr_ci(attrs, "damage"):
 		info.damage = int(_attr_ci(attrs, "damage", "1"))
 	if _has_attr_ci(attrs, "damageshow"):
-		info.damage_show = int(_attr_ci(attrs, "damageshow", "0"))
+		info.damage_show = 1 if _parse_bool(_attr_ci(attrs, "damageshow", "0")) else 0
 	if _has_attr_ci(attrs, "nodamagedelay"):
 		info.no_damage_delay = int(_attr_ci(attrs, "nodamagedelay", "0"))
 	if _has_attr_ci(attrs, "dierewarditemprob"):
 		info.die_reward_item_prob = int(_attr_ci(attrs, "dierewarditemprob", "0"))
-	if _has_attr_ci(attrs, "dierewardlucci"):
+	if _has_attr_ci(attrs, "dierewardlucciprob"):
+		info.die_reward_lucci = int(_attr_ci(attrs, "dierewardlucciprob", "0"))
+	elif _has_attr_ci(attrs, "dierewardlucci"):
 		info.die_reward_lucci = int(_attr_ci(attrs, "dierewardlucci", "0"))
 	if _has_attr_ci(attrs, "damageinterval"):
 		info.damage_interval_ms = int(_attr_ci(attrs, "damageinterval", "0"))
@@ -599,41 +612,148 @@ static func _strip_xml_prolog(xml_text: String) -> String:
 	return xml_text
 
 
-# Lightweight recursive XML DOM parser using Godot's built-in XMLParser.
+# Tolerant recursive XML DOM parser matching Nexon's C++ XML reader on real MapScript / MapScriptTemplate files:
+# handles <!-- comments -->, <?prolog?>, unquoted attribute values (name=setTriggerOption),
+# spaces around '=' (exp = "100"), adjacent attributes without whitespace (type="minigolem"defaultspeed="0"),
+# non-tag text dividers (# comment, ====), and case-insensitive closing tags.
 static func parse_xml_nodes(xml_text: String) -> Array[Dictionary]:
 	var roots: Array[Dictionary] = []
-	var cleaned: String = _strip_xml_prolog(xml_text)
-	if cleaned.strip_edges().is_empty():
-		return roots
-	var parser := XMLParser.new()
-	var err: int = parser.open_buffer(cleaned.to_utf8_buffer())
-	if err != OK:
+	var s: String = _strip_xml_prolog(xml_text)
+	var n: int = s.length()
+	if n == 0:
 		return roots
 	var stack: Array[Dictionary] = []
-	while parser.read() == OK:
-		var ntype: int = parser.get_node_type()
-		if ntype == XMLParser.NODE_ELEMENT:
-			var attrs: Dictionary = {}
-			var acount: int = parser.get_attribute_count()
-			for i: int in range(acount):
-				attrs[parser.get_attribute_name(i)] = parser.get_attribute_value(i)
-			var elem: Dictionary = {
-				"tag": parser.get_node_name(),
-				"attrs": attrs,
-				"children": [] as Array[Dictionary],
-			}
-			if stack.is_empty():
-				roots.append(elem)
-			else:
-				var parent: Dictionary = stack[stack.size() - 1]
-				var pchildren: Array = parent["children"]
-				pchildren.append(elem)
-			if not parser.is_empty():
-				stack.append(elem)
-		elif ntype == XMLParser.NODE_ELEMENT_END:
+	var i: int = 0
+	while i < n:
+		var lt: int = s.find("<", i)
+		if lt < 0:
+			break
+		# Comment <!-- ... -->
+		if lt + 3 < n and s.substr(lt, 4) == "<!--":
+			var ce: int = s.find("-->", lt + 4)
+			if ce < 0:
+				break
+			i = ce + 3
+			continue
+		# Processing instruction <? ... ?> or declaration <! ... >
+		if lt + 1 < n and (s[lt + 1] == "?" or s[lt + 1] == "!"):
+			var pe: int = s.find(">", lt + 2)
+			if pe < 0:
+				break
+			i = pe + 1
+			continue
+		# Closing tag </tag>
+		if lt + 1 < n and s[lt + 1] == "/":
+			var ge: int = s.find(">", lt + 2)
+			if ge < 0:
+				break
+			var close_name: String = s.substr(lt + 2, ge - (lt + 2)).strip_edges().to_lower()
 			if not stack.is_empty():
-				stack.pop_back()
+				var match_idx: int = -1
+				for k: int in range(stack.size() - 1, -1, -1):
+					if str(stack[k].get("tag", "")).to_lower() == close_name:
+						match_idx = k
+						break
+				if match_idx >= 0:
+					stack.resize(match_idx)
+				else:
+					stack.pop_back()
+			i = ge + 1
+			continue
+		# Opening / self-closing tag <TagName ...>
+		var p: int = lt + 1
+		while p < n and _is_xml_space(s[p]):
+			p += 1
+		var name_start: int = p
+		while p < n and _is_xml_name_char(s[p]):
+			p += 1
+		if p == name_start:
+			i = lt + 1
+			continue
+		var tag_name: String = s.substr(name_start, p - name_start)
+		var attrs: Dictionary = {}
+		var self_closing: bool = false
+		while p < n:
+			while p < n and _is_xml_space(s[p]):
+				p += 1
+			if p >= n:
+				break
+			var ch: String = s[p]
+			if ch == ">":
+				p += 1
+				break
+			if ch == "/":
+				if p + 1 < n and s[p + 1] == ">":
+					self_closing = true
+					p += 2
+					break
+				p += 1
+				continue
+			# Attribute name
+			var k_start: int = p
+			while p < n and _is_xml_name_char(s[p]):
+				p += 1
+			if p == k_start:
+				p += 1
+				continue
+			var attr_key: String = s.substr(k_start, p - k_start)
+			while p < n and _is_xml_space(s[p]):
+				p += 1
+			var attr_val: String = ""
+			if p < n and s[p] == "=":
+				p += 1
+				while p < n and _is_xml_space(s[p]):
+					p += 1
+				if p < n and (s[p] == "\"" or s[p] == "'"):
+					var q: String = s[p]
+					p += 1
+					var v_start: int = p
+					while p < n and s[p] != q:
+						p += 1
+					attr_val = s.substr(v_start, p - v_start)
+					if p < n and s[p] == q:
+						p += 1
+				else:
+					# Unquoted value (e.g. name=setTriggerOption)
+					var v_start: int = p
+					while p < n and not _is_xml_space(s[p]) and s[p] != ">" and not (s[p] == "/" and p + 1 < n and s[p + 1] == ">"):
+						p += 1
+					attr_val = s.substr(v_start, p - v_start)
+			attrs[attr_key] = attr_val
+		var elem: Dictionary = {
+			"tag": tag_name,
+			"attrs": attrs,
+			"children": [] as Array[Dictionary],
+		}
+		if stack.is_empty():
+			roots.append(elem)
+		else:
+			var parent: Dictionary = stack[stack.size() - 1]
+			var pchildren: Array = parent["children"]
+			pchildren.append(elem)
+		if not self_closing:
+			stack.append(elem)
+		i = p
 	return roots
+
+
+static func _is_xml_space(ch: String) -> bool:
+	return ch == " " or ch == "\t" or ch == "\r" or ch == "\n"
+
+
+static func _is_xml_name_char(ch: String) -> bool:
+	if ch.is_empty():
+		return false
+	var c: int = ch.unicode_at(0)
+	return (
+		(c >= 65 and c <= 90)
+		or (c >= 97 and c <= 122)
+		or (c >= 48 and c <= 57)
+		or ch == "_"
+		or ch == "-"
+		or ch == ":"
+		or ch == "."
+	)
 
 
 static func _has_attr_ci(attrs: Dictionary, key_lower: String) -> bool:
@@ -656,7 +776,8 @@ static func _parse_bool(s: String) -> bool:
 
 
 static func _parse_vec2i(s: String) -> Vector2i:
-	var parts: PackedStringArray = s.replace(";", ",").split(",", false)
+	var norm: String = s.strip_edges().replace(";", ",").replace("x", ",").replace("X", ",")
+	var parts: PackedStringArray = norm.split(",", false)
 	if parts.size() < 2:
 		return Vector2i.ZERO
 	return Vector2i(int(parts[0].strip_edges()), int(parts[1].strip_edges()))

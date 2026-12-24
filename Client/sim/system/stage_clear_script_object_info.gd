@@ -55,10 +55,10 @@ var center_base: Vector2i = Vector2i.ZERO
 var tile_pos: Vector2i = Vector2i.ZERO
 # Offset +216 (a2[54]): hide
 var hide: bool = false
-# Offset +220..+232 (a2[55..58]): passType (Box, Static, Bomb, extra default=1)
-var pass_box: int = 0
-var pass_static: int = 0
-var pass_bomb: int = 0
+# Offset +220..+232 (a2[55..58]): passType (Box, Static, Bomb, extra default=1; 1 = blocked, 0 = pass through per sub_72C0DF)
+var pass_box: int = 1
+var pass_static: int = 1
+var pass_bomb: int = 1
 var pass_extra: int = 1
 # Offset +236 (a2[59]): boss flag
 var is_boss: bool = false

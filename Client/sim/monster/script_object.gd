@@ -39,6 +39,9 @@ var script_param_1: int = 0
 var script_flag: int = 0
 var object_class: int = -1
 
+# Max call-stack depth for ActionList next="-1"/"back" (guard against malformed cyclic scripts)
+const MAX_CALL_STACK_DEPTH: int = 32
+
 # Runtime trigger/action tables populated by sub_7E098E & sub_7E09E4
 var action_lists: Dictionary = {}
 var _action_lists_lower: Dictionary = {}
@@ -48,6 +51,8 @@ var current_time_block_index: int = 0
 var active_action_list_name: String = ""
 var active_action_index: int = 0
 var last_triggered_event_id: int = -1
+# Call stack for ActionList next="-1" / next="back" (ca_part1.c:sub_7E12C1, sub_7E13B5, sub_7E14AC L821824)
+var _call_stack: Array[Dictionary] = []
 
 # Active CMapAction execution state (CActionRunner sub_7E16AE)
 var _action_initialized: bool = false
@@ -61,8 +66,15 @@ var _pattern_think_flag: bool = true
 var _pattern_first_tick: bool = true
 var _pattern_prev_open_neighbors: int = -1
 var _pattern_prev_cell: Vector2i = Vector2i(-1, -1)
+var _move_func_mode: int = 0 # 1=absolute, 2=relative, 3=absolute2, 4=absolutex, 5=absolutey, 0=legacy
 var _move_target_dir: int = -1
+var _move_target_cell: Vector2i = Vector2i(-1, -1)
+var _move_start_cell: Vector2i = Vector2i(-1, -1)
+var _move_timeout_ticks: int = 0
+var _move_last_progress_tick: int = 0
+var _move_visited_cells: Dictionary = {}
 var _move_remaining_px: float = 0.0
+var _anim_wait_ticks: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -85,6 +97,7 @@ func _init(p_owner: Variant = null) -> void:
 	active_action_list_name = ""
 	active_action_index = 0
 	last_triggered_event_id = -1
+	_call_stack = []
 	_reset_action_runtime()
 	_rng.randomize()
 
@@ -101,8 +114,15 @@ func _reset_action_runtime() -> void:
 	_pattern_first_tick = true
 	_pattern_prev_open_neighbors = -1
 	_pattern_prev_cell = Vector2i(-1, -1)
+	_move_func_mode = 0
 	_move_target_dir = -1
+	_move_target_cell = Vector2i(-1, -1)
+	_move_start_cell = Vector2i(-1, -1)
+	_move_timeout_ticks = 0
+	_move_last_progress_tick = 0
+	_move_visited_cells = {}
 	_move_remaining_px = 0.0
+	_anim_wait_ticks = 0
 
 
 # @orig_method: 0x007E0C26 CScriptObject::InitFromScriptInfo
@@ -135,6 +155,7 @@ func init_from_script_info(p_context: Variant, info: StageClearScriptObjectInfo,
 func init_action_lists(info: StageClearScriptObjectInfo) -> void:
 	action_lists = info.action_lists.duplicate(true)
 	_action_lists_lower.clear()
+	_call_stack.clear()
 	for k: Variant in action_lists.keys():
 		_action_lists_lower[str(k).to_lower()] = str(k)
 
@@ -196,27 +217,79 @@ func _resolve_action_list_key(name: String) -> String:
 	return ""
 
 
-# @orig_method: 0x007E0A7B CScriptObject::DispatchTrigger
-func dispatch_trigger(trigger_id: int) -> bool:
+# @orig_method: 0x007E12C1 CActionRunner::IsBackName
+# @c_ref: ca_part1.c:sub_7E12C1 (L821667-821682): returns true for "-1" or "back"
+static func _is_back_name(name: String) -> bool:
+	var low: String = name.strip_edges().to_lower()
+	return low == "-1" or low == "back"
+
+
+# @orig_method: 0x007E0A7B CScriptObject::DispatchTrigger -> sub_7E0A4D -> sub_7E15CC(v5, 0, a2)
+func dispatch_trigger(trigger_id: int, force_restart: bool = false) -> bool:
 	last_triggered_event_id = trigger_id
 	var raw_name: String = resolve_action_list_for_trigger(trigger_id)
-	var resolved: String = _resolve_action_list_key(raw_name)
-	if resolved.is_empty():
+	if raw_name.is_empty():
 		return false
-	active_action_list_name = resolved
-	active_action_index = 0
-	_reset_action_runtime()
-	return true
+	if not _is_back_name(raw_name) and _resolve_action_list_key(raw_name).is_empty():
+		return false
+	return _switch_action_list(raw_name, false, force_restart)
 
 
-# @orig_method: 0x007E15CC CActionRunner::SwitchActionList
-func _switch_action_list(next_name: String) -> bool:
+# @orig_method: 0x007E15CC CActionRunner::SwitchActionList -> sub_7E13B5 (pop) / sub_7E14AC (push & enter)
+# @c_ref: ca_part1.c:sub_7E13B5 (L821711), sub_7E14AC (L821774), sub_7E15CC (L821851)
+func _switch_action_list(next_name: String, allow_restart_same: bool = true, force_restart: bool = false, depth: int = 0) -> bool:
+	if depth > MAX_CALL_STACK_DEPTH:
+		active_action_list_name = ""
+		active_action_index = 0
+		_reset_action_runtime()
+		return false
+	# sub_7E15CC L821853 -> sub_7E13B5 L821711: pop saved (list, index) when next is "-1" or "back"
+	if _is_back_name(next_name):
+		if _call_stack.is_empty():
+			active_action_list_name = ""
+			active_action_index = 0
+			_reset_action_runtime()
+			return false
+		var saved: Dictionary = _call_stack.pop_back() as Dictionary
+		var prev_list: String = str(saved.get("list", ""))
+		var prev_idx: int = int(saved.get("index", 0))
+		if prev_list.is_empty() or _resolve_action_list_key(prev_list).is_empty():
+			active_action_list_name = ""
+			active_action_index = 0
+			_reset_action_runtime()
+			return false
+		active_action_list_name = _resolve_action_list_key(prev_list)
+		active_action_index = prev_idx
+		_reset_action_runtime()
+		return true
 	var resolved: String = _resolve_action_list_key(next_name)
 	if resolved.is_empty():
 		active_action_list_name = ""
 		active_action_index = 0
 		_reset_action_runtime()
 		return false
+	# sub_7E14AC L821817-821820: if already in same list and (!a3 && !a4), do not restart
+	var is_same_list: bool = (active_action_list_name == resolved)
+	if is_same_list and not allow_restart_same and not force_restart:
+		return true
+	var list_def: Dictionary = action_lists[resolved] as Dictionary
+	var target_next: String = str(list_def.get("next", ""))
+	# sub_7E14AC L821824-821828: push return frame when switching to a different list whose next is "-1"/"back"
+	if not is_same_list and _is_back_name(target_next) and not active_action_list_name.is_empty():
+		if _call_stack.size() < MAX_CALL_STACK_DEPTH:
+			_call_stack.append({
+				"list": active_action_list_name,
+				"index": active_action_index,
+			})
+	var actions: Array = list_def.get("actions", [])
+	# sub_7E14AC L821830-821840: EmptyActionList immediately follows its next(target_next, 0, 0)
+	if actions.is_empty():
+		if target_next.is_empty():
+			active_action_list_name = ""
+			active_action_index = 0
+			_reset_action_runtime()
+			return false
+		return _switch_action_list(target_next, false, false, depth + 1)
 	active_action_list_name = resolved
 	active_action_index = 0
 	_reset_action_runtime()
@@ -224,6 +297,7 @@ func _switch_action_list(next_name: String) -> bool:
 
 
 # @orig_method: 0x007E15FA CActionRunner::AdvanceAction
+# @c_ref: ca_part1.c:sub_7E15FA (L821860-821875): calls sub_7E15CC(next, 1, 0) at end of list
 func _advance_action() -> bool:
 	var list_key: String = _resolve_action_list_key(active_action_list_name)
 	if list_key.is_empty():
@@ -238,7 +312,7 @@ func _advance_action() -> bool:
 			active_action_list_name = ""
 			active_action_index = 0
 			return false
-		return _switch_action_list(next_name)
+		return _switch_action_list(next_name, true, false)
 	return true
 
 
@@ -276,12 +350,16 @@ func step_script(
 				break
 			chained += 1
 			continue
+		var pre_list: String = active_action_list_name
+		var pre_idx: int = active_action_index
 		var action_dict: Dictionary = actions[active_action_index] as Dictionary
 		var finished: bool = _execute_action(action_dict, current_tick, grid, bombers, bomb_cells, passable_tiles)
 		if not finished:
 			break
-		if not _advance_action():
-			break
+		# sub_7E16AE L821912: only advance if action execution did not switch lists (e.g. failAction / selfDamage trigger)
+		if active_action_list_name == pre_list and active_action_index == pre_idx:
+			if not _advance_action():
+				break
 		chained += 1
 
 
@@ -329,7 +407,8 @@ static func _parse_direction(raw: String) -> int:
 
 
 static func _parse_vec2i(s: String) -> Vector2i:
-	var parts: PackedStringArray = s.replace(";", ",").split(",", false)
+	var normalized: String = s.replace(";", ",").replace("x", ",").replace("X", ",")
+	var parts: PackedStringArray = normalized.split(",", false)
 	if parts.size() < 2:
 		return Vector2i.ZERO
 	return Vector2i(int(parts[0].strip_edges()), int(parts[1].strip_edges()))
@@ -390,7 +469,9 @@ func _exec_set_state(attrs: Dictionary) -> bool:
 		npc.collision_user = int(_attr_ci(attrs, "collisionuser", "0"))
 	if _has_attr_ci(attrs, "collisionbomb"):
 		npc.collision_bomb = int(_attr_ci(attrs, "collisionbomb", "0"))
-	if _has_attr_ci(attrs, "collisionflame"):
+	if _has_attr_ci(attrs, "collisionflames"):
+		npc.collision_flames = int(_attr_ci(attrs, "collisionflames", "0"))
+	elif _has_attr_ci(attrs, "collisionflame"):
 		npc.collision_flames = int(_attr_ci(attrs, "collisionflame", "0"))
 	if _has_attr_ci(attrs, "collisionnpc"):
 		npc.collision_solid = int(_attr_ci(attrs, "collisionnpc", "0"))
@@ -410,19 +491,23 @@ func _exec_set_state(attrs: Dictionary) -> bool:
 
 
 # @orig_class: CMapActionWait
-# @c_ref: ca_part1.c:sub_777C29 (L724786), sub_777C88 (L724810), sub_777CD3 (L724845)
+# @c_ref: ca_part1.c:sub_777C29 (L724786), sub_777C88 (L724810), sub_777CD3 (L724845), sub_777D54 (L724901 aTime)
 func _exec_wait(attrs: Dictionary, current_tick: int) -> bool:
 	if not _action_initialized:
 		_action_initialized = true
 		_action_start_tick = current_tick
-		_action_duration_ms = _parse_duration_range_ms(_attr_ci(attrs, "duration", "0"))
+		# L724901: CMapActionWait parses attribute "time" ("%u~%u"); fallback to "duration" if present
+		var time_raw: String = _attr_ci(attrs, "time", _attr_ci(attrs, "duration", "0"))
+		_action_duration_ms = _parse_duration_range_ms(time_raw)
 		if owner is GONpcObject:
 			var npc: GONpcObject = owner as GONpcObject
 			var stop_st: int = 6 + clampi(npc.move_dir, 0, 3)
 			if npc.state >= 2 and npc.state <= 5:
 				npc.set_state_and_reset(stop_st)
 	var elapsed_ms: int = 30 * (current_tick - _action_start_tick)
-	return elapsed_ms >= _action_duration_ms
+	if _action_duration_ms <= 0:
+		return true
+	return elapsed_ms > _action_duration_ms
 
 
 # @orig_class: CMapActionTurn
@@ -438,39 +523,175 @@ func _exec_turn(attrs: Dictionary) -> bool:
 
 
 # @orig_class: CMapActionObjAnim
-# @c_ref: ca_part1.c:sub_772B03 (L720624)
+# @c_ref: ca_part1.c:sub_772D7B (L720824), sub_772CAA (L720764), sub_772CF5 (L720786), sub_772D0D (L720793), sub_772B67 (L720649)
+const ANI_TYPE_TO_NPC_EVENT: Dictionary = {
+	"beforeattack": 15,
+	"attack": 16,
+	"beforeattack2": 17,
+	"attack2": 19,
+	"angry": 20,
+	"damaged": 18,
+	"beforeattack3": 25,
+	"attack3": 26,
+	"afterattack": 27,
+	"bossappear": 37,
+	"bossdisappear": 38,
+}
+
+
+func _estimate_anim_total_ticks(count: int) -> int:
+	# Headless fallback when sprite frame metadata is not bound so PlayAndWait/WaitOnly never hang.
+	return maxi(count, 1) * 10
+
+
 func _exec_play_anim(attrs: Dictionary, current_tick: int) -> bool:
+	var func_low: String = _attr_ci(attrs, "func", "playandwait").strip_edges().to_lower()
+	var count: int = int(_attr_ci(attrs, "count", "1"))
+	if func_low == "playandwait" and count == -1:
+		return true
+	var ani_type_low: String = _attr_ci(attrs, "anitype", "").strip_edges().to_lower()
+	var duration_raw: String = _attr_ci(attrs, "duration", "0")
 	if not _action_initialized:
 		_action_initialized = true
 		_action_start_tick = current_tick
-		_action_duration_ms = _parse_duration_range_ms(_attr_ci(attrs, "duration", "0"))
+		_action_duration_ms = _parse_duration_range_ms(duration_raw)
+		_anim_wait_ticks = 0
 		if owner is GONpcObject:
 			var npc: GONpcObject = owner as GONpcObject
 			var st_raw: String = _attr_ci(attrs, "state", _attr_ci(attrs, "anim", ""))
-			if not st_raw.is_empty() and st_raw.is_valid_int():
-				npc.set_state_and_reset(int(st_raw))
-	if _action_duration_ms <= 0:
+			if func_low != "waitonly":
+				if not st_raw.is_empty() and st_raw.is_valid_int():
+					npc.set_state_and_reset(int(st_raw))
+				elif ANI_TYPE_TO_NPC_EVENT.has(ani_type_low) and npc.has_method("on_script_anim_event"):
+					npc.call("on_script_anim_event", int(ANI_TYPE_TO_NPC_EVENT[ani_type_low]), count)
+		if func_low == "playonly":
+			return true
+		if _action_duration_ms <= 0 and not ani_type_low.is_empty():
+			_anim_wait_ticks = _estimate_anim_total_ticks(count)
+	if func_low == "playonly":
 		return true
-	return 30 * (current_tick - _action_start_tick) >= _action_duration_ms
+	if _action_duration_ms > 0:
+		return 30 * (current_tick - _action_start_tick) > _action_duration_ms
+	if _anim_wait_ticks > 0:
+		return (current_tick - _action_start_tick) >= _anim_wait_ticks
+	return true
 
 
 # @orig_class: CMapActionMove
-# @c_ref: ca_part1.c:sub_77234D (L720331)
+# @c_ref: ca_part1.c:sub_77234D (L720331), sub_771F6A (L720104), sub_772026 (L720161), sub_7720B5 (L720192), sub_771D71 (L719976), sub_771DD8 (L720003)
 func _exec_move(attrs: Dictionary, current_tick: int, grid: TileGrid, bomb_cells: Dictionary, passable_tiles: Dictionary) -> bool:
 	if not (owner is GONpcObject):
 		return true
 	var npc: GONpcObject = owner as GONpcObject
+	var cur_cell: Vector2i = npc.get_grid_cell()
+	var max_cols: int = grid.cols if grid != null else 15
+	var max_rows: int = grid.rows if grid != null else 13
 	if not _action_initialized:
 		_action_initialized = true
 		_action_start_tick = current_tick
+		_move_start_cell = cur_cell
+		_move_last_progress_tick = current_tick
+		_move_visited_cells = {cur_cell: true}
 		_action_duration_ms = _parse_duration_range_ms(_attr_ci(attrs, "duration", "0"))
-		var dir: int = _parse_direction(_attr_ci(attrs, "direction", ""))
-		if dir < 0:
-			dir = clampi(npc.move_dir, 0, 3)
-		_move_target_dir = dir
-		var dist_tiles: int = int(_attr_ci(attrs, "distance", "0"))
-		_move_remaining_px = float(dist_tiles * 40) if dist_tiles > 0 else 0.0
-		npc.set_walk_direction(dir)
+		var timeout_ms: int = int(_attr_ci(attrs, "timeout", "0"))
+		_move_timeout_ticks = timeout_ms / 30 if timeout_ms > 0 else 0
+		var func_low: String = _attr_ci(attrs, "func", "").strip_edges().to_lower()
+		match func_low:
+			"absolute":
+				_move_func_mode = 1
+				_move_target_cell = _parse_vec2i(_attr_ci(attrs, "pos", "-1,-1"))
+			"relative":
+				_move_func_mode = 2
+				var rdir: int = _parse_direction(_attr_ci(attrs, "direction", ""))
+				var rlen: int = int(_attr_ci(attrs, "len", _attr_ci(attrs, "distance", "0")))
+				_move_target_dir = rdir
+				if rdir >= 0 and rdir < 4:
+					var dd: Vector2i = GOBomb.BOMB_DIR_DELTAS[rdir]
+					_move_target_cell = Vector2i(
+						clampi(cur_cell.x + dd.x * rlen, 0, max_cols - 1),
+						clampi(cur_cell.y + dd.y * rlen, 0, max_rows - 1)
+					)
+				else:
+					_move_target_cell = Vector2i(-1, -1)
+			"absolute2":
+				_move_func_mode = 3
+				_move_target_cell = _parse_vec2i(_attr_ci(attrs, "pos", "-1,-1"))
+			"absolutex":
+				_move_func_mode = 4
+				var tx: int = int(_attr_ci(attrs, "posx", _attr_ci(attrs, "pos", str(cur_cell.x))))
+				_move_target_cell = Vector2i(clampi(tx, 0, max_cols - 1), cur_cell.y)
+			"absolutey":
+				_move_func_mode = 5
+				var ty: int = int(_attr_ci(attrs, "posy", _attr_ci(attrs, "pos", str(cur_cell.y))))
+				_move_target_cell = Vector2i(cur_cell.x, clampi(ty, 0, max_rows - 1))
+			_:
+				_move_func_mode = 0
+				var dir: int = _parse_direction(_attr_ci(attrs, "direction", ""))
+				if dir < 0:
+					dir = clampi(npc.move_dir, 0, 3)
+				_move_target_dir = dir
+				var dist_tiles: int = int(_attr_ci(attrs, "distance", "0"))
+				_move_remaining_px = float(dist_tiles * 40) if dist_tiles > 0 else 0.0
+				npc.set_walk_direction(dir)
+
+	# CMapActionMove modes 1..5 (ca_part1.c:sub_7720B5 L720218-720290)
+	if _move_func_mode >= 1 and _move_func_mode <= 5:
+		# sub_772026 L720172-720188: timeout fires failAction (trigger 11) if no new cell visited
+		if _move_timeout_ticks > 0:
+			if not _move_visited_cells.has(cur_cell):
+				_move_visited_cells[cur_cell] = true
+				_move_last_progress_tick = current_tick
+			elif (current_tick - _move_last_progress_tick) >= _move_timeout_ticks:
+				var stop_st_to: int = 6 + clampi(npc.move_dir, 0, 3)
+				npc.set_state_and_reset(stop_st_to)
+				dispatch_trigger(11)
+				return true
+		var next_dir: int = -1
+		match _move_func_mode:
+			1, 2:
+				# sub_771D71 L719993-719999
+				if _move_target_cell.x >= 0 and _move_target_cell.x < max_cols and _move_target_cell.y >= 0 and _move_target_cell.y < max_rows:
+					if cur_cell != _move_target_cell:
+						if cur_cell.y != _move_target_cell.y:
+							next_dir = 3 if _move_target_cell.y > cur_cell.y else 1
+						else:
+							next_dir = 0 if _move_target_cell.x <= cur_cell.x else 2
+			3:
+				# sub_771DD8 L720020-720035: pixel-precise <= 5px around tile center (40*tx+20, 40*ty+20)
+				if _move_target_cell.x >= 0 and _move_target_cell.x < max_cols and _move_target_cell.y >= 0 and _move_target_cell.y < max_rows:
+					var tx_px: int = 40 * _move_target_cell.x + 20
+					var ty_px: int = 40 * _move_target_cell.y + 20
+					var adx: int = absi(tx_px - npc.pos_x)
+					var ady: int = absi(ty_px - npc.pos_y)
+					if adx <= 5 and ady <= 5:
+						next_dir = -1
+					elif ady > 5:
+						next_dir = 3 if ty_px > npc.pos_y else 1
+					else:
+						next_dir = 0 if tx_px <= npc.pos_x else 2
+			4:
+				# sub_7720B5 L720246-720254
+				var tx_px4: int = 40 * _move_target_cell.x + 20
+				if _move_start_cell.x != _move_target_cell.x:
+					if _move_start_cell.x >= _move_target_cell.x:
+						next_dir = 0 if npc.pos_x > tx_px4 else -1
+					else:
+						next_dir = 2 if npc.pos_x < tx_px4 else -1
+			5:
+				# sub_7720B5 L720274-720282
+				var ty_px5: int = 40 * _move_target_cell.y + 20
+				if _move_start_cell.y != _move_target_cell.y:
+					if _move_start_cell.y >= _move_target_cell.y:
+						next_dir = 1 if npc.pos_y > ty_px5 else -1
+					else:
+						next_dir = 3 if npc.pos_y < ty_px5 else -1
+		if next_dir == -1:
+			npc.set_state_and_reset(6 + clampi(npc.move_dir, 0, 3))
+			return true
+		npc.set_walk_direction(next_dir)
+		return false
+
+	# Legacy fallback (mode 0)
 	if _action_duration_ms > 0:
 		if 30 * (current_tick - _action_start_tick) >= _action_duration_ms:
 			return true
@@ -478,13 +699,11 @@ func _exec_move(attrs: Dictionary, current_tick: int, grid: TileGrid, bomb_cells
 	if _move_remaining_px > 0.0:
 		_move_remaining_px -= maxf(npc.move_speed, 1.0)
 		return _move_remaining_px <= 0.0
-	# If neither duration nor distance given, advance until blocked
 	if grid != null and _move_target_dir >= 0:
-		var cell: Vector2i = npc.get_grid_cell()
 		var d: Vector2i = GOBomb.BOMB_DIR_DELTAS[_move_target_dir]
 		if not NpcCollideStrategy.can_npc_move_between_cells(
-			npc, grid, cell.x, cell.y, cell.x + d.x, cell.y + d.y, _move_target_dir,
-			bomb_cells.has(Vector2i(cell.x + d.x, cell.y + d.y)), passable_tiles
+			npc, grid, cur_cell.x, cur_cell.y, cur_cell.x + d.x, cur_cell.y + d.y, _move_target_dir,
+			bomb_cells.has(Vector2i(cur_cell.x + d.x, cur_cell.y + d.y)), passable_tiles
 		):
 			return true
 	return true
@@ -506,7 +725,7 @@ func _exec_order_script(attrs: Dictionary) -> bool:
 	var trig_name: String = _attr_ci(attrs, "trigger", "")
 	if target_cls >= 0 and not trig_name.is_empty() and game_context is MapScriptStageClear:
 		var ms: MapScriptStageClear = game_context as MapScriptStageClear
-		var trig_id: int = StageClearScriptParser.resolve_trigger_type_id(trig_name)
+		var trig_id: int = ms.parser.resolve_trigger_type_id(trig_name) if ms.parser != null else -1
 		if trig_id >= 0:
 			for other: GONpcObject in ms.script_objects:
 				if other != null and other.is_valid and other.object_class == target_cls and other.script_obj != null:
@@ -530,7 +749,7 @@ func _exec_pattern(
 	if not _action_initialized:
 		_action_initialized = true
 		_action_start_tick = current_tick
-		_action_duration_ms = _parse_duration_range_ms(_attr_ci(attrs, "duration", "0"))
+		_action_duration_ms = _parse_duration_range_ms(_attr_ci(attrs, "duration", _attr_ci(attrs, "timeout", "0")))
 		var func_low: String = _attr_ci(attrs, "func", "free").strip_edges().to_lower()
 		if func_low == "line":
 			_pattern_func_id = PATTERN_LINE
@@ -551,7 +770,7 @@ func _exec_pattern(
 			_:
 				_pattern_event_id = PATTERN_NONE
 		_pattern_user_dist = maxi(int(_attr_ci(attrs, "userdist", "5")), 1)
-		_pattern_wait_flag = StageClearScriptParser._parse_bool(_attr_ci(attrs, "wait", "0"))
+		_pattern_wait_flag = StageClearScriptParser._parse_bool(_attr_ci(attrs, "wait", _attr_ci(attrs, "wiat", "0")))
 		_pattern_think_flag = StageClearScriptParser._parse_bool(_attr_ci(attrs, "think", "1"))
 		_pattern_first_tick = true
 		_pattern_prev_open_neighbors = -1
@@ -859,4 +1078,5 @@ func reset() -> void:
 	current_time_block_index = 0
 	last_triggered_event_id = -1
 	script_flag = 0
+	_call_stack.clear()
 	_reset_action_runtime()
