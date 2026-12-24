@@ -37,6 +37,8 @@ var pass_bomb: int = 1
 var movable_force: bool = false
 var movable_absolute_pos: bool = false
 var movable_area: Vector4i = Vector4i.ZERO
+# Resolved tile bounds [L, T, R, B] matching CGONpcBasicMon::this[315..318] (sub_75CC11 L703108-703148)
+var movable_area_bounds: Vector4i = Vector4i(0, 0, 0x7FFFFFFF, 0x7FFFFFFF)
 var spawn_origin_px: Vector2i = Vector2i.ZERO
 var last_freeze_sfx: int = -1
 var last_subcode_v3: int = -1
@@ -65,6 +67,7 @@ func _init(p_id: int = 0) -> void:
 	movable_force = false
 	movable_absolute_pos = false
 	movable_area = Vector4i.ZERO
+	movable_area_bounds = Vector4i(0, 0, 0x7FFFFFFF, 0x7FFFFFFF)
 	spawn_origin_px = Vector2i.ZERO
 	last_freeze_sfx = -1
 	last_subcode_v3 = -1
@@ -72,7 +75,7 @@ func _init(p_id: int = 0) -> void:
 
 
 # @orig_method: 0x0075EF83 CGONpcBasicMon::InitFromScriptInfo
-# @c_ref: ca_part1.c:sub_75EF83 (L704979-705031)
+# @c_ref: ca_part1.c:sub_75EF83 (L704979-705031) & sub_75CC11 (L703108-703148)
 func init_from_script_info(game_context: Variant, info: StageClearScriptObjectInfo, current_tick: int = 0) -> void:
 	if info == null:
 		return
@@ -108,10 +111,23 @@ func init_from_script_info(game_context: Variant, info: StageClearScriptObjectIn
 	spawn_origin_px = info.pixel_pos
 	listen_class = info.listen_class.duplicate()
 	die_drop_item_table = info.die_drop_item_table
-	# L705029: sub_75CC11 movableArea
-	movable_force = info.movable_force
+	# L705029: sub_75CC11 movableArea (L703121-703146)
 	movable_absolute_pos = info.movable_absolute_pos
 	movable_area = info.movable_area
+	if movable_area.x != 0 or movable_area.y != 0 or movable_area.z != 0 or movable_area.w != 0:
+		movable_force = info.movable_force
+		if movable_absolute_pos:
+			movable_area_bounds = movable_area
+		else:
+			movable_area_bounds = Vector4i(
+				movable_area.x + info.tile_pos.x,
+				movable_area.y + info.tile_pos.y,
+				movable_area.z + info.tile_pos.x,
+				movable_area.w + info.tile_pos.y
+			)
+	else:
+		movable_force = false
+		movable_area_bounds = Vector4i(0, 0, 0x7FFFFFFF, 0x7FFFFFFF)
 	# Bind base CGONpcObject fields + CScriptObject + fire default / createDefault trigger (sub_7E0C26)
 	super.init_from_script_info(game_context, info, current_tick)
 

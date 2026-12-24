@@ -51,6 +51,9 @@ var die_reward_lucci: int = 0
 var die_drop_item_table: int = 0
 var listen_class: Array[int] = []
 var last_addon_event: Vector2i = Vector2i.ZERO
+# Cell history matching CGONpcBasicMon::this[321..324] updated by sub_75CF77 (ca_part1.c:L703291-703308)
+var recorded_grid_cell: Vector2i = Vector2i.ZERO
+var prev_grid_cell: Vector2i = Vector2i(-1, 0)
 
 var collide_strategy: NpcCollideStrategy = null
 var chase_handler: PatternHandlerMonChase = null
@@ -95,6 +98,8 @@ func _init(p_id: int = 0, p_name: String = "", p_max_hp: int = 0, p_speed: float
 	die_drop_item_table = 0
 	listen_class = []
 	last_addon_event = Vector2i.ZERO
+	recorded_grid_cell = Vector2i.ZERO
+	prev_grid_cell = Vector2i(-1, 0)
 	collision_checker = NpcCollisionChecker.new(self)
 	collide_strategy = NpcCollideStrategyFactory.create_for_basic_mon(self)
 	collision_checker.add_strategy(collide_strategy)
@@ -113,9 +118,9 @@ func register_collide_strategy(strategy: NpcCollideStrategy) -> void:
 
 
 # @orig_method: 0x005B97A8 CGONpcObject::InitFromScriptInfo
-# @c_ref: ca_part1.c:sub_5B97A8 (L365762): binds CScriptObject (sub_7E0C26), copies image/chatPos/
-# collisionAttr/collisionSolid/lucci/class/collisionSize/collisionBase/centerBase, sets pixel pos
-# (a3[42], a3[43]), and calls bind_template(image, -1).
+# @c_ref: ca_part1.c:sub_5B97A8 (L365762) & sub_75EF83 (L704989 sub_5B8FF3 state=10):
+# binds CScriptObject (sub_7E0C26), copies image/chatPos/collisionAttr/collisionSolid/lucci/class/
+# collisionSize/collisionBase/centerBase, sets pixel pos (a3[42], a3[43]), initializes state=10 and cell history.
 func init_from_script_info(game_context: Variant, info: StageClearScriptObjectInfo, current_tick: int = 0) -> void:
 	if info == null:
 		return
@@ -136,8 +141,11 @@ func init_from_script_info(game_context: Variant, info: StageClearScriptObjectIn
 	object_class = info.object_class
 	set_pos(info.pixel_pos.x, info.pixel_pos.y)
 	sync_last_update_pos()
+	reset_cell_history()
 	if not info.image.is_empty():
 		bind_template(info.image, -1, [])
+	# L704989: sub_5B8FF3(this, a2, 10) initializes monster to Ready/Idle (10) so state >= 2 is controllable
+	set_state_and_reset(10)
 	set_valid(not info.hide)
 	# Dispatch CScriptObject::InitFromScriptInfo (sub_7E0C26) AFTER position & base attrs are copied
 	if script_obj != null:
@@ -168,11 +176,56 @@ func spawn_at_cell(col: int, row: int) -> void:
 	damage_cooldown_ticks = 0
 	set_valid(true)
 	sync_last_update_pos()
+	reset_cell_history()
 	set_state_and_reset(9) # 09 Stop Down
 
 
+# @orig_method: 0x0044AFC4 CGONpcObject::GetCenterPos / 0x005B8F7D / 0x005B8FB4
+# @c_ref: ca_part1.c:sub_5B8F7D (L365270-365283), sub_5B8FB4 (L365286-365297), sub_44AFC4 (L60755-60768)
+# If center_base is specified (non-zero), returns (pos_x + center_base.x, pos_y - center_base.y).
+# Otherwise returns default 40x40 feet-box center (pos_x + 20, pos_y - 20).
+func get_center_pos() -> Vector2i:
+	if center_base != Vector2i.ZERO:
+		return Vector2i(pos_x + center_base.x, pos_y - center_base.y)
+	return Vector2i(pos_x + 20, pos_y - 20)
+
+
+# @orig_method: 0x0044AF7C CGONpcObject::GetGridCell
+# @c_ref: ca_part1.c:sub_44AF7C (L60740-60752) & sub_5B90E6 cases 0/1/2 (L365375-365385)
+# Divides center pixel (GetCenterX, GetCenterY) by 40 rather than raw bottom-left anchor (pos_x, pos_y).
 func get_grid_cell() -> Vector2i:
-	return TileGrid.pixel_to_grid(pos_x, pos_y)
+	var c: Vector2i = get_center_pos()
+	return Vector2i(int(floor(float(c.x) / 40.0)), int(floor(float(c.y) / 40.0)))
+
+
+# @orig_method: 0x0075CF77 CGONpcBasicMon::UpdateCellHistory
+# @c_ref: ca_part1.c:sub_75CF77 (L703291-703308): shifts prev_grid_cell = recorded_grid_cell ONLY when cell changes.
+func reset_cell_history() -> void:
+	recorded_grid_cell = get_grid_cell()
+	prev_grid_cell = Vector2i(-1, 0)
+
+
+func update_cell_history() -> void:
+	var cur: Vector2i = get_grid_cell()
+	if cur != recorded_grid_cell:
+		prev_grid_cell = recorded_grid_cell
+		recorded_grid_cell = cur
+
+
+# @orig_method: 0x0075C707 CGONpcBasicMon::IsScriptControllable (vtable+76, query 18)
+# @c_ref: ca_part1.c:sub_75C707 (L702711-702714): returns state >= 2 (not Appear=0 and not Die=1).
+func is_script_controllable() -> bool:
+	return state >= 2
+
+
+# @orig_method: 0x0075C5B6 CGONpcBasicMon::GetFacingDir (vtable+160)
+# @c_ref: ca_part1.c:sub_75C5B6 (L702606-702618): state 2..5 -> state-2, state 6..9 -> state-6, else move_dir (default 3).
+func get_facing_dir() -> int:
+	if state >= 2 and state <= 5:
+		return state - 2
+	if state >= 6 and state <= 9:
+		return state - 6
+	return clampi(move_dir, 0, 3)
 
 
 # @c_ref: ca_part1.c:sub_75DA28 (L703883): walk states are 2=Left, 3=Up, 4=Right, 5=Down (dir = state - 2)
@@ -184,7 +237,7 @@ func get_walk_direction() -> int:
 
 func set_walk_direction(dir: int) -> void:
 	if dir < 0 or dir > 3:
-		var stop_st: int = 6 + clampi(move_dir, 0, 3)
+		var stop_st: int = 6 + get_facing_dir()
 		if state != stop_st:
 			set_state_and_reset(stop_st)
 		return
@@ -226,8 +279,247 @@ func take_damage(amount: int = 1) -> bool:
 	return false
 
 
-# @c_ref: ca_part2.c:sub_95199B / sub_951E9F / sub_951F8C & ca_part1.c:sub_75DA28 (L703883-703886)
-# Moves NPC along dir (0=L, 1=U, 2=R, 3=D) by pixel_step, clamping smoothly at blocked tile edges and aligning perpendicular axis to corridor center.
+# @orig_method: 0x0075C441 CGONpcBasicMon::CanMoveInMovableArea
+# @c_ref: ca_part1.c:sub_75C441 (L702507-702538)
+func _can_move_within_forced_area(dir: int) -> bool:
+	if not (self is GONpcBasicMon):
+		return true
+	var bm: GONpcBasicMon = self as GONpcBasicMon
+	if not bm.movable_force:
+		return true
+	var b: Vector4i = bm.movable_area_bounds
+	match dir:
+		0:
+			return pos_x >= 40 * b.x
+		1:
+			return pos_y >= 40 * b.y + 39
+		2:
+			return pos_x <= 40 * b.z - 1
+		3:
+			return pos_y <= 40 * b.w + 39
+		_:
+			return true
+
+
+# @orig_method: 0x009517D3 CMovable::IsAlignedOnAxis
+# @c_ref: ca_part2.c:sub_9517D3 (L224247-224261)
+func _is_aligned_on_move_axis(dir: int) -> bool:
+	if dir == 0 or dir == 2:
+		return (pos_x % 40) == 0
+	return ((pos_y - 39) % 40) == 0
+
+
+# @orig_method: 0x0095199B CMovable::MoveSingle
+# @c_ref: ca_part2.c:sub_95199B (L224360-224685)
+# Sweeps the 40x40 feet rect [pos_x, pos_y - 39, 40, 40] along dir by step_len, clips to map bounds,
+# checks BOTH leading corners on tile boundary crossing (exit mask + target obstacle + enter mask),
+# clamps flush to the old tile edge if blocked, and advances pos by moved pixels.
+func _move_single_px(
+	dir: int,
+	step_len: int,
+	grid: TileGrid,
+	bomb_cells: Dictionary,
+	passable_tiles: Dictionary
+) -> int:
+	if step_len <= 0 or dir < 0 or dir > 3 or grid == null:
+		return 0
+	var left: int = pos_x
+	var top: int = pos_y - 39
+	var s_left: int = left
+	var s_top: int = top
+	var s_w: int = 40
+	var s_h: int = 40
+	match dir:
+		0:
+			s_left -= step_len
+			s_w += step_len
+		1:
+			s_top -= step_len
+			s_h += step_len
+		2:
+			s_w += step_len
+		3:
+			s_h += step_len
+
+	# L224484: sub_A21800 clip swept rect to map bounds [0, 0, 40*cols, 40*rows]
+	var max_w: int = 40 * grid.cols
+	var max_h: int = 40 * grid.rows
+	var s_right_excl: int = mini(s_left + s_w, max_w)
+	var s_bottom_excl: int = mini(s_top + s_h, max_h)
+	s_left = maxi(s_left, 0)
+	s_top = maxi(s_top, 0)
+	s_w = s_right_excl - s_left
+	s_h = s_bottom_excl - s_top
+	if s_w < 40 or s_h < 40:
+		return 0
+
+	# L224485-224497: old tile edges (v77..v80) vs swept tile edges (v73..v76)
+	var old_l: int = int(floor(float(left) / 40.0))
+	var old_t: int = int(floor(float(top) / 40.0))
+	var old_r: int = int(floor(float(left + 39) / 40.0))
+	var old_b: int = int(floor(float(pos_y) / 40.0))
+
+	var new_l: int = int(floor(float(s_left) / 40.0))
+	var new_t: int = int(floor(float(s_top) / 40.0))
+	var new_r: int = int(floor(float(s_left + s_w - 1) / 40.0))
+	var new_b: int = int(floor(float(s_top + s_h - 1) / 40.0))
+
+	var old_edge: int = old_l
+	var new_edge: int = new_l
+	match dir:
+		1:
+			old_edge = old_t
+			new_edge = new_t
+		2:
+			old_edge = old_r
+			new_edge = new_r
+		3:
+			old_edge = old_b
+			new_edge = new_b
+
+	# L224544: only test tile collisions when the swept leading edge crosses into a new tile
+	if new_edge != old_edge:
+		var blocked: bool = false
+		if dir == 0 or dir == 2:
+			# L224568-224595: source GOTilePassable exit mask (sub_5C1027) on (old_edge, old_t) & (old_edge, old_b)
+			if not passable_tiles.is_empty():
+				var src_pt0: GOTilePassable = passable_tiles.get(Vector2i(old_edge, old_t), null) as GOTilePassable
+				var src_pt1: GOTilePassable = passable_tiles.get(Vector2i(old_edge, old_b), null) as GOTilePassable
+				if (src_pt0 != null and not src_pt0.can_walk_exit_dir(dir)) or (src_pt1 != null and not src_pt1.can_walk_exit_dir(dir)):
+					blocked = true
+			if not blocked:
+				# L224598-224616: target cells (new_edge, new_t) & (new_edge, new_b)
+				var c0 := Vector2i(new_edge, new_t)
+				var c1 := Vector2i(new_edge, new_b)
+				var ok0: bool = NpcCollideStrategy.can_npc_enter_cell(self, grid, c0.x, c0.y, bomb_cells.has(c0))
+				var ok1: bool = NpcCollideStrategy.can_npc_enter_cell(self, grid, c1.x, c1.y, bomb_cells.has(c1))
+				if ok0 and not passable_tiles.is_empty():
+					var dst_pt0: GOTilePassable = passable_tiles.get(c0, null) as GOTilePassable
+					if dst_pt0 != null and not dst_pt0.can_walk_enter_dir(dir):
+						ok0 = false
+				if ok1 and not passable_tiles.is_empty():
+					var dst_pt1: GOTilePassable = passable_tiles.get(c1, null) as GOTilePassable
+					if dst_pt1 != null and not dst_pt1.can_walk_enter_dir(dir):
+						ok1 = false
+				blocked = (not ok0) or (not ok1)
+		else:
+			# Vertical (dir 1=U, 3=D): L224550-224564 source exit mask on (old_l, old_edge) & (old_r, old_edge)
+			if not passable_tiles.is_empty():
+				var src_pt0: GOTilePassable = passable_tiles.get(Vector2i(old_l, old_edge), null) as GOTilePassable
+				var src_pt1: GOTilePassable = passable_tiles.get(Vector2i(old_r, old_edge), null) as GOTilePassable
+				if (src_pt0 != null and not src_pt0.can_walk_exit_dir(dir)) or (src_pt1 != null and not src_pt1.can_walk_exit_dir(dir)):
+					blocked = true
+			if not blocked:
+				# L224638-224616: target cells (new_l, new_edge) & (new_r, new_edge)
+				var c0 := Vector2i(new_l, new_edge)
+				var c1 := Vector2i(new_r, new_edge)
+				var ok0: bool = NpcCollideStrategy.can_npc_enter_cell(self, grid, c0.x, c0.y, bomb_cells.has(c0))
+				var ok1: bool = NpcCollideStrategy.can_npc_enter_cell(self, grid, c1.x, c1.y, bomb_cells.has(c1))
+				if ok0 and not passable_tiles.is_empty():
+					var dst_pt0: GOTilePassable = passable_tiles.get(c0, null) as GOTilePassable
+					if dst_pt0 != null and not dst_pt0.can_walk_enter_dir(dir):
+						ok0 = false
+				if ok1 and not passable_tiles.is_empty():
+					var dst_pt1: GOTilePassable = passable_tiles.get(c1, null) as GOTilePassable
+					if dst_pt1 != null and not dst_pt1.can_walk_enter_dir(dir):
+						ok1 = false
+				blocked = (not ok0) or (not ok1)
+
+		if blocked:
+			# L224574-224587 / L224618-224632: clamp leading edge flush to old tile boundary
+			match dir:
+				0:
+					var clamp_l: int = 40 * old_l
+					s_w = (s_left + s_w) - clamp_l
+					s_left = clamp_l
+				1:
+					var clamp_t: int = 40 * old_t
+					s_h = (s_top + s_h) - clamp_t
+					s_top = clamp_t
+				2:
+					s_w = (40 * old_r + 39) - s_left + 1
+				3:
+					s_h = (40 * old_b + 39) - s_top + 1
+
+	# L224646-224656: moved = s_w + s_h - 80
+	var moved: int = s_w + s_h - 80
+	if moved > 0:
+		var dd: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
+		set_pos(pos_x + moved * dd.x, pos_y + moved * dd.y)
+		return moved
+	return 0
+
+
+# @orig_method: 0x00951E9F CMovable::CornerSlideVertical (called when blocked moving horizontally)
+# @c_ref: ca_part2.c:sub_951E9F (L224688-224748) & ca_part1.c:sub_75C4B8 (L702541-702561)
+func _corner_slide_vertical(
+	next_col: int,
+	rem_px: int,
+	grid: TileGrid,
+	bomb_cells: Dictionary,
+	passable_tiles: Dictionary
+) -> int:
+	var walk_dir: int = get_walk_direction()
+	if walk_dir != -1 and (walk_dir % 2) != 0:
+		return 0 # sub_75C4B8: only allow vertical corner-slide when walking horizontally (or idle)
+	var v7: int = pos_y - 39
+	var r0: int = int(floor(float(v7) / 40.0))
+	var r1: int = int(floor(float(pos_y) / 40.0))
+	var b0: bool = not NpcCollideStrategy.can_npc_enter_cell(self, grid, next_col, r0, bomb_cells.has(Vector2i(next_col, r0)))
+	var b1: bool = not NpcCollideStrategy.can_npc_enter_cell(self, grid, next_col, r1, bomb_cells.has(Vector2i(next_col, r1)))
+	if b0:
+		if b1:
+			return 0
+	else:
+		if (not b1) and r0 == r1:
+			return 0
+		if v7 + 30 < 40 * r1 + 14:
+			var slide_up: int = mini(posmod(v7, 40), rem_px)
+			return _move_single_px(1, slide_up, grid, bomb_cells, passable_tiles)
+		if b1:
+			return 0
+	if v7 + 30 < 40 * r0 + 26:
+		return 0
+	var slide_down: int = mini(40 * r1 - v7, rem_px)
+	return _move_single_px(3, slide_down, grid, bomb_cells, passable_tiles)
+
+
+# @orig_method: 0x00951F8C CMovable::CornerSlideHorizontal (called when blocked moving vertically)
+# @c_ref: ca_part2.c:sub_951F8C (L224751-224811) & ca_part1.c:sub_75C51B (L702564-702584)
+func _corner_slide_horizontal(
+	next_row: int,
+	rem_px: int,
+	grid: TileGrid,
+	bomb_cells: Dictionary,
+	passable_tiles: Dictionary
+) -> int:
+	var walk_dir: int = get_walk_direction()
+	if walk_dir != -1 and (walk_dir % 2) == 0:
+		return 0 # sub_75C51B: only allow horizontal corner-slide when walking vertically (or idle)
+	var v7: int = pos_x
+	var c0: int = int(floor(float(v7) / 40.0))
+	var c1: int = int(floor(float(v7 + 40) / 40.0))
+	var b0: bool = not NpcCollideStrategy.can_npc_enter_cell(self, grid, c0, next_row, bomb_cells.has(Vector2i(c0, next_row)))
+	var b1: bool = not NpcCollideStrategy.can_npc_enter_cell(self, grid, c1, next_row, bomb_cells.has(Vector2i(c1, next_row)))
+	if b0:
+		if b1:
+			return 0
+	else:
+		if (not b1) and c0 == c1:
+			return 0
+		if v7 + 20 < 40 * c1 + 14:
+			var slide_left: int = mini(posmod(v7, 40), rem_px)
+			return _move_single_px(0, slide_left, grid, bomb_cells, passable_tiles)
+		if b1:
+			return 0
+	if v7 + 20 < 40 * c0 + 26:
+		return 0
+	var slide_right: int = mini(40 * c1 - v7, rem_px)
+	return _move_single_px(2, slide_right, grid, bomb_cells, passable_tiles)
+
+
+# @orig_method: 0x0075CD28 CGONpcBasicMon::Move
+# @c_ref: ca_part1.c:sub_75CD28 (L703173-703215), sub_75C441 (L702507), ca_part2.c:sub_95199B/sub_9517D3/sub_951E9F/sub_951F8C
 func _move_along_dir_px(
 	dir: int,
 	pixel_step: int,
@@ -237,70 +529,36 @@ func _move_along_dir_px(
 ) -> int:
 	if pixel_step <= 0 or dir < 0 or dir > 3 or grid == null:
 		return 0
-	var cur: Vector2i = get_grid_cell()
-	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(cur.x, cur.y)
-	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
-	var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
-	var can_enter_next: bool = NpcCollideStrategy.can_npc_move_between_cells(
-		self, grid, cur.x, cur.y, nxt.x, nxt.y, dir, bomb_cells.has(nxt), passable_tiles
-	)
-	if can_enter_next and self is GONpcBasicMon:
-		var bm: GONpcBasicMon = self as GONpcBasicMon
-		if bm.movable_force and bm.movable_area != Vector4i.ZERO:
-			if bm.movable_absolute_pos:
-				can_enter_next = (
-					nxt.x >= bm.movable_area.x and nxt.y >= bm.movable_area.y
-					and nxt.x <= bm.movable_area.z and nxt.y <= bm.movable_area.w
-				)
-			else:
-				var origin: Vector2i = TileGrid.pixel_to_grid(bm.spawn_origin_px.x, bm.spawn_origin_px.y)
-				can_enter_next = (
-					nxt.x >= origin.x + bm.movable_area.x and nxt.y >= origin.y + bm.movable_area.y
-					and nxt.x <= origin.x + bm.movable_area.z and nxt.y <= origin.y + bm.movable_area.w
-				)
-
-	var new_x: int = pos_x
-	var new_y: int = pos_y
-	if delta.x != 0:
-		# Horizontal walk: smoothly align Y toward tile row anchor (sub_951E9F corner slide)
-		var dy_to_center: int = anchor.y - pos_y
-		if dy_to_center != 0:
-			var align_y: int = clampi(dy_to_center, -pixel_step, pixel_step)
-			new_y += align_y
-		var target_x: int = pos_x + delta.x * pixel_step
-		if not can_enter_next:
-			if delta.x < 0:
-				target_x = maxi(target_x, anchor.x)
-			else:
-				target_x = mini(target_x, anchor.x)
-		new_x = target_x
-	else:
-		# Vertical walk: smoothly align X toward tile col anchor (sub_951F8C corner slide)
-		var dx_to_center: int = anchor.x - pos_x
-		if dx_to_center != 0:
-			var align_x: int = clampi(dx_to_center, -pixel_step, pixel_step)
-			new_x += align_x
-		var target_y: int = pos_y + delta.y * pixel_step
-		if not can_enter_next:
-			if delta.y < 0:
-				target_y = maxi(target_y, anchor.y)
-			else:
-				target_y = mini(target_y, anchor.y)
-		new_y = target_y
-
-	# Clamp to map bounds
-	var max_x: int = maxi(0, (grid.cols - 1) * 40)
-	var max_y: int = maxi(39, (grid.rows - 1) * 40 + 39)
-	new_x = clampi(new_x, 0, max_x)
-	new_y = clampi(new_y, 39, max_y)
-	var moved: int = absi(new_x - pos_x) + absi(new_y - pos_y)
-	if moved > 0:
-		set_pos(new_x, new_y)
-	return moved
+	if not _can_move_within_forced_area(dir):
+		return 0
+	var rem: int = pixel_step
+	var dd: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
+	var guard: int = 0
+	while rem > 0 and guard < 8:
+		guard += 1
+		var moved: int = _move_single_px(dir, rem, grid, bomb_cells, passable_tiles)
+		rem -= moved
+		if rem <= 0:
+			break
+		if not _is_aligned_on_move_axis(dir):
+			break
+		var next_row: int = int(floor(float(pos_y) / 40.0)) + dd.y
+		var next_col: int = int(floor(float(pos_x) / 40.0)) + dd.x
+		if not grid.is_in_bounds(next_col, next_row):
+			break
+		var slid: int = 0
+		if dir == 1 or dir == 3:
+			slid = _corner_slide_horizontal(next_row, rem, grid, bomb_cells, passable_tiles)
+		else:
+			slid = _corner_slide_vertical(next_col, rem, grid, bomb_cells, passable_tiles)
+		rem -= slid
+		if slid <= 0 or rem <= 0:
+			break
+	return pixel_step - rem
 
 
 # @orig_method: 0x0075E5E5 CGONpcBasicMon::Update / 0x0075DA28 StepStateMovement
-# @c_ref: ca_part1.c:sub_75E5E5 (L704497-704557), sub_75DA28 (L703869-703893); ca_part2.c:sub_954148 (L226807)
+# @c_ref: ca_part1.c:sub_75E5E5 (L704497-704557), sub_75DA28 (L703869-703893), sub_75CF77 (L703291); ca_part2.c:sub_954148 (L226807)
 func step_monster(
 	grid: TileGrid,
 	bombers: Array[GOBomber],
@@ -326,6 +584,7 @@ func step_monster(
 	if state == 0:
 		if anim_res == 2 or anim_res <= 0:
 			set_state_and_reset(10)
+		update_cell_history()
 		return collision_events
 	if state == 1:
 		if anim_res == 2 or anim_res == 3:
@@ -341,15 +600,19 @@ func step_monster(
 			if step_px > 0:
 				move_accum_px -= float(step_px)
 				_move_along_dir_px(state - 2, step_px, grid, bomb_cells, passable_tiles)
+		# L704550: sub_75CF77 updates prev_grid_cell only when grid cell changes
+		update_cell_history()
 		return collision_events
 
 	# Standalone non-scripted monster fallback (unit tests / manual spawn without script.xml)
 	if move_speed <= 0.0 or grid == null:
+		update_cell_history()
 		return collision_events
 	var cur: Vector2i = get_grid_cell()
 	var dir: int = chase_handler.choose_direction(cur, bombers, grid, collide_strategy, passable_tiles)
 	if dir < 0:
 		set_walk_direction(-1)
+		update_cell_history()
 		return collision_events
 	set_walk_direction(dir)
 	move_accum_px += move_speed
@@ -357,4 +620,5 @@ func step_monster(
 	if step_px > 0:
 		move_accum_px -= float(step_px)
 		_move_along_dir_px(dir, step_px, grid, bomb_cells, passable_tiles)
+	update_cell_history()
 	return collision_events

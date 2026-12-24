@@ -64,8 +64,9 @@ var _pattern_user_dist: int = 5
 var _pattern_wait_flag: bool = false
 var _pattern_think_flag: bool = true
 var _pattern_first_tick: bool = true
-var _pattern_prev_open_neighbors: int = -1
-var _pattern_prev_cell: Vector2i = Vector2i(-1, -1)
+var _pattern_prev_open_neighbors: int = 0
+var _pattern_defense_rect: Rect2i = Rect2i()
+var _pattern_defense_active: bool = false
 var _move_func_mode: int = 0 # 1=absolute, 2=relative, 3=absolute2, 4=absolutex, 5=absolutey, 0=legacy
 var _move_target_dir: int = -1
 var _move_target_cell: Vector2i = Vector2i(-1, -1)
@@ -112,8 +113,9 @@ func _reset_action_runtime() -> void:
 	_pattern_wait_flag = false
 	_pattern_think_flag = true
 	_pattern_first_tick = true
-	_pattern_prev_open_neighbors = -1
-	_pattern_prev_cell = Vector2i(-1, -1)
+	_pattern_prev_open_neighbors = 0
+	_pattern_defense_rect = Rect2i()
+	_pattern_defense_active = false
 	_move_func_mode = 0
 	_move_target_dir = -1
 	_move_target_cell = Vector2i(-1, -1)
@@ -583,6 +585,9 @@ func _exec_move(attrs: Dictionary, current_tick: int, grid: TileGrid, bomb_cells
 	if not (owner is GONpcObject):
 		return true
 	var npc: GONpcObject = owner as GONpcObject
+	# L720216: CMapActionMove waits while NPC is not controllable (state < 2, e.g. Appear/Die)
+	if not npc.is_script_controllable():
+		return false
 	var cur_cell: Vector2i = npc.get_grid_cell()
 	var max_cols: int = grid.cols if grid != null else 15
 	var max_rows: int = grid.rows if grid != null else 13
@@ -628,7 +633,7 @@ func _exec_move(attrs: Dictionary, current_tick: int, grid: TileGrid, bomb_cells
 				_move_func_mode = 0
 				var dir: int = _parse_direction(_attr_ci(attrs, "direction", ""))
 				if dir < 0:
-					dir = clampi(npc.move_dir, 0, 3)
+					dir = npc.get_facing_dir()
 				_move_target_dir = dir
 				var dist_tiles: int = int(_attr_ci(attrs, "distance", "0"))
 				_move_remaining_px = float(dist_tiles * 40) if dist_tiles > 0 else 0.0
@@ -642,11 +647,12 @@ func _exec_move(attrs: Dictionary, current_tick: int, grid: TileGrid, bomb_cells
 				_move_visited_cells[cur_cell] = true
 				_move_last_progress_tick = current_tick
 			elif (current_tick - _move_last_progress_tick) >= _move_timeout_ticks:
-				var stop_st_to: int = 6 + clampi(npc.move_dir, 0, 3)
+				var stop_st_to: int = 6 + npc.get_facing_dir()
 				npc.set_state_and_reset(stop_st_to)
 				dispatch_trigger(11)
 				return true
 		var next_dir: int = -1
+		var center_px: Vector2i = npc.get_center_pos()
 		match _move_func_mode:
 			1, 2:
 				# sub_771D71 L719993-719999
@@ -657,36 +663,36 @@ func _exec_move(attrs: Dictionary, current_tick: int, grid: TileGrid, bomb_cells
 						else:
 							next_dir = 0 if _move_target_cell.x <= cur_cell.x else 2
 			3:
-				# sub_771DD8 L720020-720035: pixel-precise <= 5px around tile center (40*tx+20, 40*ty+20)
+				# sub_771DD8 L720020-720035: compares NPC center pixel (query 3 = GetCenterPos) vs (40*tx+20, 40*ty+20) within <= 5px
 				if _move_target_cell.x >= 0 and _move_target_cell.x < max_cols and _move_target_cell.y >= 0 and _move_target_cell.y < max_rows:
 					var tx_px: int = 40 * _move_target_cell.x + 20
 					var ty_px: int = 40 * _move_target_cell.y + 20
-					var adx: int = absi(tx_px - npc.pos_x)
-					var ady: int = absi(ty_px - npc.pos_y)
+					var adx: int = absi(tx_px - center_px.x)
+					var ady: int = absi(ty_px - center_px.y)
 					if adx <= 5 and ady <= 5:
 						next_dir = -1
 					elif ady > 5:
-						next_dir = 3 if ty_px > npc.pos_y else 1
+						next_dir = 3 if ty_px > center_px.y else 1
 					else:
-						next_dir = 0 if tx_px <= npc.pos_x else 2
+						next_dir = 0 if tx_px <= center_px.x else 2
 			4:
-				# sub_7720B5 L720246-720254
+				# sub_7720B5 L720245-720254: compares NPC center X (query 3) vs 40*tx+20
 				var tx_px4: int = 40 * _move_target_cell.x + 20
 				if _move_start_cell.x != _move_target_cell.x:
 					if _move_start_cell.x >= _move_target_cell.x:
-						next_dir = 0 if npc.pos_x > tx_px4 else -1
+						next_dir = 0 if center_px.x > tx_px4 else -1
 					else:
-						next_dir = 2 if npc.pos_x < tx_px4 else -1
+						next_dir = 2 if center_px.x < tx_px4 else -1
 			5:
-				# sub_7720B5 L720274-720282
+				# sub_7720B5 L720273-720282: compares NPC center Y (query 3) vs 40*ty+20
 				var ty_px5: int = 40 * _move_target_cell.y + 20
 				if _move_start_cell.y != _move_target_cell.y:
 					if _move_start_cell.y >= _move_target_cell.y:
-						next_dir = 1 if npc.pos_y > ty_px5 else -1
+						next_dir = 1 if center_px.y > ty_px5 else -1
 					else:
-						next_dir = 3 if npc.pos_y < ty_px5 else -1
+						next_dir = 3 if center_px.y < ty_px5 else -1
 		if next_dir == -1:
-			npc.set_state_and_reset(6 + clampi(npc.move_dir, 0, 3))
+			npc.set_state_and_reset(6 + npc.get_facing_dir())
 			return true
 		npc.set_walk_direction(next_dir)
 		return false
@@ -717,6 +723,7 @@ func _exec_teleport(attrs: Dictionary) -> bool:
 			var cell: Vector2i = _parse_vec2i(pos_str)
 			npc.set_pos(40 * cell.x, 40 * cell.y + 39)
 			npc.sync_last_update_pos()
+			npc.reset_cell_history()
 	return true
 
 
@@ -731,6 +738,35 @@ func _exec_order_script(attrs: Dictionary) -> bool:
 				if other != null and other.is_valid and other.object_class == target_cls and other.script_obj != null:
 					other.script_obj.dispatch_trigger(trig_id)
 	return true
+
+
+# @c_ref: ca_part1.c:sub_7744AC (L721867-722041) & sub_778A80 (L725746-725774)
+# Parses defenseRange="Left=..;Top=..;BaseX=..;BaseY=.." (case-insensitive) and builds defense tile rect.
+func _init_pattern_defense_rect(attrs: Dictionary, npc: GONpcObject) -> void:
+	_pattern_defense_active = false
+	_pattern_defense_rect = Rect2i()
+	var raw: String = _attr_ci(attrs, "defenserange", "").strip_edges()
+	if raw.is_empty():
+		return
+	var kv: Dictionary = {}
+	var normalized: String = raw.replace(",", ";")
+	for token: String in normalized.split(";", false):
+		var pair: PackedStringArray = token.split("=", false, 1)
+		if pair.size() == 2:
+			var k: String = pair[0].strip_edges().to_lower()
+			var v_str: String = pair[1].strip_edges()
+			if v_str.is_valid_int():
+				kv[k] = int(v_str)
+	if not kv.has("left") or not kv.has("top"):
+		return
+	var half_x: int = int(kv["left"])
+	var half_y: int = int(kv["top"])
+	var init_cell: Vector2i = npc.get_grid_cell()
+	var base_x: int = int(kv["basex"]) if kv.has("basex") else init_cell.x
+	var base_y: int = int(kv["basey"]) if kv.has("basey") else init_cell.y
+	# sub_778A80 L725768-725771: rect = (base_x - left, base_y - top, 2*left, 2*top)
+	_pattern_defense_rect = Rect2i(base_x - half_x, base_y - half_y, 2 * half_x, 2 * half_y)
+	_pattern_defense_active = true
 
 
 # @orig_class: CMapActionPattern
@@ -773,8 +809,13 @@ func _exec_pattern(
 		_pattern_wait_flag = StageClearScriptParser._parse_bool(_attr_ci(attrs, "wait", _attr_ci(attrs, "wiat", "0")))
 		_pattern_think_flag = StageClearScriptParser._parse_bool(_attr_ci(attrs, "think", "1"))
 		_pattern_first_tick = true
-		_pattern_prev_open_neighbors = -1
-		_pattern_prev_cell = npc.get_grid_cell()
+		_pattern_prev_open_neighbors = 0
+		if _pattern_event_id == PATTERN_DEFENSE:
+			_init_pattern_defense_rect(attrs, npc)
+
+	# L721836-721838: query(18) = IsScriptControllable (state >= 2); if false -> finish when wait==0, else wait
+	if not npc.is_script_controllable():
+		return not _pattern_wait_flag
 
 	# L721839: if 30 * (cur_tick - start_tick) > duration_ms -> finished
 	var elapsed_ms: int = 30 * (current_tick - _action_start_tick)
@@ -808,12 +849,64 @@ func _step_pattern_handler(
 			return _step_pattern_chase(npc, grid, bombers, bomb_cells, passable_tiles)
 		PATTERN_AVOID:
 			return _step_pattern_avoid(npc, grid, bombers, bomb_cells, passable_tiles)
+		PATTERN_DEFENSE:
+			return _step_pattern_defense(npc, grid, bomb_cells, passable_tiles)
 		_:
 			return false
 
 
-# @c_ref: ca_part1.c:sub_778043 (L725081) — returns true if target cell is BLOCKED for NPC entering along dir
-func _is_cell_blocked_for_npc(
+# @orig_method: 0x00777F2E CPatternHandler::GetLeadingCellForDir
+# @c_ref: ca_part1.c:sub_777F2E (L725005-725072):
+# Starts from center grid cell; for multi-tile bosses (rect w > 40 || h > 40), replaces the leading axis
+# coordinate with the leading edge of the collision/centerBase rect divided by 40.
+func _get_leading_cell_for_dir(npc: GONpcObject, dir: int) -> Vector2i:
+	var cell: Vector2i = npc.get_grid_cell()
+	var rect: Rect2i
+	if npc.center_base != Vector2i.ZERO:
+		rect = Rect2i(
+			npc.pos_x,
+			npc.pos_y - 2 * npc.center_base.y,
+			2 * npc.center_base.x,
+			2 * npc.center_base.y
+		)
+	else:
+		rect = npc.get_collision_rect()
+	if rect.size.x > 40 or rect.size.y > 40:
+		match dir:
+			0:
+				cell.x = int(floor(float(rect.position.x) / 40.0))
+			1:
+				cell.y = int(floor(float(rect.position.y) / 40.0))
+			2:
+				cell.x = int(floor(float(rect.position.x + rect.size.x - 1) / 40.0))
+			3:
+				cell.y = int(floor(float(rect.position.y + rect.size.y - 1) / 40.0))
+	return cell
+
+
+# @orig_method: 0x00777E86 CPatternHandler::IsDirWithinMovableBounds
+# @c_ref: ca_part1.c:sub_777E86 (L724964-724993) & sub_75DAAC case 32 (L703953):
+# Checks CGONpcBasicMon::this[315..318] (movable_area_bounds) for dir (0: col>=L, 1: row>=T, 2: col<=R, 3: row<=B).
+func _is_dir_within_movable_bounds(npc: GONpcObject, col: int, row: int, dir: int) -> bool:
+	if not (npc is GONpcBasicMon):
+		return true
+	var bm: GONpcBasicMon = npc as GONpcBasicMon
+	var b: Vector4i = bm.movable_area_bounds
+	match dir:
+		0:
+			return col >= b.x
+		1:
+			return row >= b.y
+		2:
+			return col <= b.z
+		3:
+			return row <= b.w
+		_:
+			return true
+
+
+# @c_ref: ca_part1.c:sub_778043 (L725081-725119) — returns true if target cell is BLOCKED for NPC entering along dir
+func _is_tile_blocked_for_npc(
 	npc: GONpcObject,
 	grid: TileGrid,
 	from_cell: Vector2i,
@@ -822,37 +915,16 @@ func _is_cell_blocked_for_npc(
 	bomb_cells: Dictionary,
 	passable_tiles: Dictionary
 ) -> bool:
-	if not _is_within_movable_area(npc, to_cell):
-		return true
 	return not NpcCollideStrategy.can_npc_move_between_cells(
 		npc, grid, from_cell.x, from_cell.y, to_cell.x, to_cell.y, dir,
 		bomb_cells.has(to_cell), passable_tiles
 	)
 
 
-func _is_within_movable_area(npc: GONpcObject, cell: Vector2i) -> bool:
-	if not (npc is GONpcBasicMon):
-		return true
-	var bm: GONpcBasicMon = npc as GONpcBasicMon
-	if not bm.movable_force:
-		return true
-	var area: Vector4i = bm.movable_area
-	if area == Vector4i.ZERO:
-		return true
-	if bm.movable_absolute_pos:
-		return cell.x >= area.x and cell.y >= area.y and cell.x <= area.z and cell.y <= area.w
-	var origin: Vector2i = TileGrid.pixel_to_grid(bm.spawn_origin_px.x, bm.spawn_origin_px.y)
-	return (
-		cell.x >= origin.x + area.x
-		and cell.y >= origin.y + area.y
-		and cell.x <= origin.x + area.z
-		and cell.y <= origin.y + area.w
-	)
-
-
 # @orig_method: 0x0077818C CPatternHandler::ChooseRandomDirection
 # @c_ref: ca_part1.c:sub_77818C (L725149-725222):
-# Evaluates all 4 dirs (0=L, 1=U, 2=R, 3=D); avoids immediate reverse back to _pattern_prev_cell unless it is the only open option.
+# Reads NPC prev_grid_cell (query 12 = CGONpcBasicMon::this[323..324], updated ONLY on cell transition by sub_75CF77),
+# checks all 4 directions using sub_777F2E + sub_77814D + sub_777E86, avoiding immediate reverse unless dead-end.
 func _choose_random_valid_dir(
 	npc: GONpcObject,
 	grid: TileGrid,
@@ -860,22 +932,24 @@ func _choose_random_valid_dir(
 	passable_tiles: Dictionary
 ) -> bool:
 	var cur: Vector2i = npc.get_grid_cell()
+	var prev: Vector2i = npc.prev_grid_cell
 	var back_dir: int = -1
-	if _pattern_prev_cell.x >= 0:
-		if _pattern_prev_cell.x < cur.x:
+	if prev.x >= 0:
+		if prev.x < cur.x:
 			back_dir = 0
-		elif _pattern_prev_cell.x > cur.x:
+		elif prev.x > cur.x:
 			back_dir = 2
-		elif _pattern_prev_cell.y < cur.y:
+		elif prev.y < cur.y:
 			back_dir = 1
-		elif _pattern_prev_cell.y > cur.y:
+		elif prev.y > cur.y:
 			back_dir = 3
 	var candidates: Array[int] = []
 	var fallback_back: int = -1
 	for d: int in range(4):
+		var lead: Vector2i = _get_leading_cell_for_dir(npc, d)
 		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-		var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
-		if not _is_cell_blocked_for_npc(npc, grid, cur, nxt, d, bomb_cells, passable_tiles):
+		var nxt := Vector2i(lead.x + delta.x, lead.y + delta.y)
+		if not _is_tile_blocked_for_npc(npc, grid, lead, nxt, d, bomb_cells, passable_tiles) and _is_dir_within_movable_bounds(npc, lead.x, lead.y, d):
 			if d == back_dir:
 				fallback_back = d
 			else:
@@ -891,77 +965,69 @@ func _choose_random_valid_dir(
 
 
 # @orig_class: CPatternHandlerLine
-# @c_ref: ca_part1.c:sub_778FB9 (L726066-726104):
-# Walks straight until blocked, then chooses a new valid direction via sub_77818C.
+# @c_ref: ca_part1.c:sub_778FB9 (L726036-726104):
+# Walks straight until leading-edge cell ahead is blocked, then chooses a new valid direction via sub_77818C.
 func _step_pattern_line(
 	npc: GONpcObject,
 	grid: TileGrid,
 	bomb_cells: Dictionary,
 	passable_tiles: Dictionary
 ) -> bool:
-	var cur: Vector2i = npc.get_grid_cell()
-	if cur != _pattern_prev_cell and _pattern_prev_cell.x >= 0:
-		_pattern_prev_cell = cur
 	if _pattern_first_tick:
 		_pattern_first_tick = false
 		if _pattern_think_flag:
 			return _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
-		npc.set_walk_direction(clampi(npc.move_dir, 0, 3))
+		npc.set_walk_direction(npc.get_facing_dir())
 		return true
 	var dir: int = npc.get_walk_direction()
 	if dir < 0:
 		return _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
+	var lead: Vector2i = _get_leading_cell_for_dir(npc, dir)
 	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
-	var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
-	if _is_cell_blocked_for_npc(npc, grid, cur, nxt, dir, bomb_cells, passable_tiles):
+	var nxt := Vector2i(lead.x + delta.x, lead.y + delta.y)
+	if _is_tile_blocked_for_npc(npc, grid, lead, nxt, dir, bomb_cells, passable_tiles):
 		return _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
 	return false
 
 
 # @orig_class: CPatternHandlerFree
 # @c_ref: ca_part1.c:sub_778D84 (L725913-725995):
-# Picks random direction on first tick, when blocked ahead, OR when open-neighbor count changes at a junction.
+# Picks random direction on first tick, when blocked ahead, OR whenever open-neighbor count around
+# leading cell changes (v8 >= 1 && v8 != this[13]); corner-slide in sub_75CD28 aligns 90-degree turns smoothly.
 func _step_pattern_free(
 	npc: GONpcObject,
 	grid: TileGrid,
 	bomb_cells: Dictionary,
 	passable_tiles: Dictionary
 ) -> bool:
-	var cur: Vector2i = npc.get_grid_cell()
 	if _pattern_first_tick:
 		_pattern_first_tick = false
-		_pattern_prev_cell = cur
 		return _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
 	var dir: int = npc.get_walk_direction()
 	if dir < 0:
 		return _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
+	var lead: Vector2i = _get_leading_cell_for_dir(npc, dir)
 	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
-	var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
-	if _is_cell_blocked_for_npc(npc, grid, cur, nxt, dir, bomb_cells, passable_tiles):
+	var nxt := Vector2i(lead.x + delta.x, lead.y + delta.y)
+	if _is_tile_blocked_for_npc(npc, grid, lead, nxt, dir, bomb_cells, passable_tiles):
 		return _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
-	# L725980-725991: count open neighbors in all 4 directions; if count >= 1 && changed, re-roll at tile center
+	# L725980-725994: count open neighbors around lead in all 4 directions
 	var open_count: int = 0
 	for d: int in range(4):
 		var dd: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-		var nb := Vector2i(cur.x + dd.x, cur.y + dd.y)
-		if not _is_cell_blocked_for_npc(npc, grid, cur, nb, d, bomb_cells, passable_tiles):
+		var nb := Vector2i(lead.x + dd.x, lead.y + dd.y)
+		if not _is_tile_blocked_for_npc(npc, grid, lead, nb, d, bomb_cells, passable_tiles):
 			open_count += 1
-	if cur != _pattern_prev_cell and open_count >= 1 and open_count != _pattern_prev_open_neighbors:
-		# Only turn near tile center so monster doesn't oscillate mid-tile
-		var tile_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(cur.x, cur.y)
-		if absi(npc.pos_x - tile_anchor.x) <= 6 and absi(npc.pos_y - tile_anchor.y) <= 6:
-			_pattern_prev_open_neighbors = open_count
-			var res: bool = _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
-			_pattern_prev_cell = cur
-			return res
-	if cur != _pattern_prev_cell:
-		_pattern_prev_cell = cur
+	if open_count >= 1 and open_count != _pattern_prev_open_neighbors:
+		_pattern_prev_open_neighbors = open_count
+		return _choose_random_valid_dir(npc, grid, bomb_cells, passable_tiles)
+	_pattern_prev_open_neighbors = open_count
 	return false
 
 
 # @orig_class: CPatternHandlerChase
 # @c_ref: ca_part1.c:sub_778849 (L725613-725692) & sub_77872C (L725534-725601):
-# Same cell: moves toward bomber if |dx| > 10 or |dy| > 10.
+# Same cell: compares NPC center pixel vs bomber center pixel if |dx| > 10 or |dy| > 10.
 # Same row/col within userDist tiles with clear line of sight (sub_77872C): chases straight along that axis.
 func _step_pattern_chase(
 	npc: GONpcObject,
@@ -971,17 +1037,19 @@ func _step_pattern_chase(
 	passable_tiles: Dictionary
 ) -> bool:
 	var mcell: Vector2i = npc.get_grid_cell()
+	var npc_center: Vector2i = npc.get_center_pos()
 	for b: GOBomber in bombers:
 		if b == null or not b.is_valid or b.is_dead:
 			continue
 		var bcell: Vector2i = b.get_grid_cell()
-		# L725662-725692: same cell pixel-threshold chase (> 10px)
+		# L725662-725692: same cell pixel-threshold chase (> 10px) using center pixels (query 3 vs bomber vtable+108)
 		if bcell == mcell:
-			var dx: int = npc.pos_x - b.pos_x
+			var b_center := Vector2i(b.pos_x + 20, b.pos_y - 15)
+			var dx: int = npc_center.x - b_center.x
 			if absi(dx) > 10:
 				npc.set_walk_direction(0 if dx >= 0 else 2)
 				return true
-			var dy: int = npc.pos_y - b.pos_y
+			var dy: int = npc_center.y - b_center.y
 			if absi(dy) > 10:
 				npc.set_walk_direction(1 if dy >= 0 else 3)
 				return true
@@ -994,7 +1062,7 @@ func _step_pattern_chase(
 
 
 # @orig_class: CPatternHandlerAvoid
-# @c_ref: ca_part1.c:sub_7782A8 (moves opposite LOS direction when bomber within userDist)
+# @c_ref: ca_part1.c:sub_778365 (L725280 scan), sub_7784A8 (L725350 select), sub_778592 (L725427 step)
 func _step_pattern_avoid(
 	npc: GONpcObject,
 	grid: TileGrid,
@@ -1002,20 +1070,131 @@ func _step_pattern_avoid(
 	bomb_cells: Dictionary,
 	passable_tiles: Dictionary
 ) -> bool:
-	var mcell: Vector2i = npc.get_grid_cell()
+	var bomber_cells: Dictionary = {}
 	for b: GOBomber in bombers:
-		if b == null or not b.is_valid or b.is_dead:
+		if b != null and b.is_valid and not b.is_dead:
+			bomber_cells[b.get_grid_cell()] = true
+	if bomber_cells.is_empty():
+		return false
+	var scores: Array[int] = [0, 0, 0, 0]
+	for d: int in range(4):
+		scores[d] = _avoid_scan_direction(npc, d, bomber_cells, grid, bomb_cells, passable_tiles)
+	# sub_7784A8 (L725372-725420)
+	var safe_dirs: Array[int] = []
+	var threat_count: int = 0
+	for d: int in range(4):
+		if scores[d] == 0:
+			safe_dirs.append(d)
+		elif scores[d] >= 1:
+			threat_count += 1
+	if threat_count == 0:
+		return false
+	var best_dist: int = _pattern_user_dist
+	var best_threat_dir: int = -1
+	for d: int in range(4):
+		var sc: int = scores[d]
+		if sc >= 1 and scores[(d + 2) % 4] != -1 and sc <= best_dist:
+			best_dist = sc
+			best_threat_dir = d
+	var chosen: int = -1
+	if best_threat_dir != -1:
+		chosen = (best_threat_dir + 2) % 4
+	elif not safe_dirs.is_empty():
+		chosen = safe_dirs[_rng.randi() % safe_dirs.size()]
+	if chosen != -1:
+		npc.set_walk_direction(chosen)
+	return true
+
+
+# @orig_method: 0x00778365 CPatternHandlerAvoid::ScanDirection
+# @c_ref: ca_part1.c:sub_778365 (L725280-725347):
+# Returns -1 if step 1 blocked, 0 if blocked at step > 1 or no threat within userDist,
+# or step distance k (1..userDist) if a bomber occupies step k (or either perpendicular neighbor for k > 1).
+func _avoid_scan_direction(
+	npc: GONpcObject,
+	dir: int,
+	bomber_cells: Dictionary,
+	grid: TileGrid,
+	bomb_cells: Dictionary,
+	passable_tiles: Dictionary
+) -> int:
+	if dir < 0 or dir > 3 or _pattern_user_dist < 1:
+		return 0
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
+	var cur: Vector2i = _get_leading_cell_for_dir(npc, dir)
+	for step_k: int in range(1, _pattern_user_dist + 1):
+		var nxt := Vector2i(cur.x + delta.x, cur.y + delta.y)
+		if _is_tile_blocked_for_npc(npc, grid, cur, nxt, dir, bomb_cells, passable_tiles):
+			return -1 if step_k == 1 else 0
+		cur = nxt
+		if bomber_cells.has(cur):
+			return step_k
+		if step_k > 1:
+			if (dir % 2) != 0:
+				if bomber_cells.has(Vector2i(cur.x - 1, cur.y)) or bomber_cells.has(Vector2i(cur.x + 1, cur.y)):
+					return step_k
+			else:
+				if bomber_cells.has(Vector2i(cur.x, cur.y - 1)) or bomber_cells.has(Vector2i(cur.x, cur.y + 1)):
+					return step_k
+	return 0
+
+
+# @orig_class: CPatternHandlerDefense
+# @c_ref: ca_part1.c:sub_778AE4 (L725777-725802) & sub_778BB5 (L725805-725870)
+func _is_defense_move_valid(
+	npc: GONpcObject,
+	from_cell: Vector2i,
+	to_cell: Vector2i,
+	dir: int,
+	grid: TileGrid,
+	bomb_cells: Dictionary,
+	passable_tiles: Dictionary
+) -> bool:
+	if _is_tile_blocked_for_npc(npc, grid, from_cell, to_cell, dir, bomb_cells, passable_tiles):
+		return false
+	var rx0: int = _pattern_defense_rect.position.x
+	var ry0: int = _pattern_defense_rect.position.y
+	var rx1: int = rx0 + maxi(_pattern_defense_rect.size.x - 1, 0)
+	var ry1: int = ry0 + maxi(_pattern_defense_rect.size.y - 1, 0)
+	# sub_A21440 inclusive rect check (L725790)
+	if to_cell.x >= rx0 and to_cell.x <= rx1 and to_cell.y >= ry0 and to_cell.y <= ry1:
+		return true
+	# sub_A21010 squared Euclidean distance to defense rect center (L725792-725801)
+	var cx: int = int((rx0 + rx1) / 2)
+	var cy: int = int((ry0 + ry1) / 2)
+	var d_cur: int = (from_cell.x - cx) * (from_cell.x - cx) + (from_cell.y - cy) * (from_cell.y - cy)
+	var d_nxt: int = (to_cell.x - cx) * (to_cell.x - cx) + (to_cell.y - cy) * (to_cell.y - cy)
+	return d_nxt <= d_cur
+
+
+func _step_pattern_defense(
+	npc: GONpcObject,
+	grid: TileGrid,
+	bomb_cells: Dictionary,
+	passable_tiles: Dictionary
+) -> bool:
+	if not _pattern_defense_active:
+		return false
+	var cur_dir: int = npc.get_walk_direction()
+	if cur_dir < 0:
+		cur_dir = npc.get_facing_dir()
+	var lead: Vector2i = _get_leading_cell_for_dir(npc, cur_dir)
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[cur_dir]
+	var nxt := Vector2i(lead.x + delta.x, lead.y + delta.y)
+	if _is_defense_move_valid(npc, lead, nxt, cur_dir, grid, bomb_cells, passable_tiles):
+		return false
+	var valid_dirs: Array[int] = []
+	for d: int in range(4):
+		if d == cur_dir:
 			continue
-		var bcell: Vector2i = b.get_grid_cell()
-		var los_dir: int = _line_of_sight_dir(npc, mcell, bcell, grid, bomb_cells, passable_tiles)
-		if los_dir >= 0:
-			var opp: int = (los_dir + 2) % 4
-			var dd: Vector2i = GOBomb.BOMB_DIR_DELTAS[opp]
-			var nxt := Vector2i(mcell.x + dd.x, mcell.y + dd.y)
-			if not _is_cell_blocked_for_npc(npc, grid, mcell, nxt, opp, bomb_cells, passable_tiles):
-				npc.set_walk_direction(opp)
-				return true
-	return false
+		var dd: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
+		var alt := Vector2i(lead.x + dd.x, lead.y + dd.y)
+		if _is_defense_move_valid(npc, lead, alt, d, grid, bomb_cells, passable_tiles):
+			valid_dirs.append(d)
+	if valid_dirs.is_empty():
+		return false
+	npc.set_walk_direction(valid_dirs[_rng.randi() % valid_dirs.size()])
+	return true
 
 
 # @orig_method: 0x0077872C CPatternHandlerChase::CheckLineOfSight
@@ -1036,7 +1215,7 @@ func _line_of_sight_dir(
 		var y: int = from_cell.y
 		while y != to_cell.y:
 			var ny: int = y + step
-			if _is_cell_blocked_for_npc(npc, grid, Vector2i(from_cell.x, y), Vector2i(from_cell.x, ny), dir, bomb_cells, passable_tiles):
+			if _is_tile_blocked_for_npc(npc, grid, Vector2i(from_cell.x, y), Vector2i(from_cell.x, ny), dir, bomb_cells, passable_tiles):
 				return -1
 			y = ny
 		return dir
@@ -1049,7 +1228,7 @@ func _line_of_sight_dir(
 		var x: int = from_cell.x
 		while x != to_cell.x:
 			var nx: int = x + step
-			if _is_cell_blocked_for_npc(npc, grid, Vector2i(x, from_cell.y), Vector2i(nx, from_cell.y), dir, bomb_cells, passable_tiles):
+			if _is_tile_blocked_for_npc(npc, grid, Vector2i(x, from_cell.y), Vector2i(nx, from_cell.y), dir, bomb_cells, passable_tiles):
 				return -1
 			x = nx
 		return dir
