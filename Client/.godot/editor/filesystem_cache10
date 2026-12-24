@@ -819,7 +819,7 @@ wriggle_component.gd::GDScript::4009754700177793747::1797940551::0::1::::Wriggle
 zombie_booster_gauge_ui.gd::GDScript::7561303609558170405::1797686499::0::1::::ZombieBoosterGaugeUI<>RefCounted<><>0<>0<><>::
 zombie_component.gd::GDScript::6728252696542967589::1797940551::0::1::::ZombieComponent<>GameComponent<><>0<>0<><>::
 zombie_state.gd::GDScript::3924190145174040776::1797686499::0::1::::ZombieState<>RefCounted<><>0<>0<><>::
-::res://sim/monster/::1798109239
+::res://sim/monster/::1798114287
 attack_mon_collider.gd::GDScript::3965183945161929045::1798085883::0::1::::AttackMonCollider<>NpcCollideStrategy<><>0<>0<><>::
 basic_mon_collider.gd::GDScript::1827807896952196081::1798085883::0::1::::BasicMonCollider<>NpcCollideStrategy<><>0<>0<><>::
 blue_mon_collider.gd::GDScript::8811101893945270725::1798085883::0::1::::BlueMonCollider<>NpcCollideStrategy<><>0<>0<><>::
@@ -835,7 +835,7 @@ go_mon_s2_ready_image.gd::GDScript::5220089269234205294::1798081520::0::1::::GOM
 go_mon_s2_skill_throw_nuclear_effect.gd::GDScript::7039540945885016136::1797686499::0::1::::GOMonS2SkillThrowNuclearEffect<>GameObject<><>0<>0<><>::
 go_mon_season2_player_missile.gd::GDScript::7242037610824230915::1797686499::0::1::::GOMonSeason2PlayerMissile<>MonSeason2PlayerMissile<><>0<>0<><>::
 go_npc_attack_mon.gd::GDScript::6088307202800250277::1798085883::0::1::::GONpcAttackMon<>GONpcBasicMon<><>0<>0<><>::
-go_npc_basic_mon.gd::GDScript::3423270413276670492::1798091791::0::1::::GONpcBasicMon<>GONpcObject<><>0<>0<><>::
+go_npc_basic_mon.gd::GDScript::3423270413276670492::1798114287::0::1::::GONpcBasicMon<>GONpcObject<><>0<>0<><>::
 go_npc_blue_mon.gd::GDScript::2869286127749283747::1798091791::0::1::::GONpcBlueMon<>GONpcBasicMon<><>0<>0<><>::
 go_npc_bounce_mon.gd::GDScript::5887589621263193383::1798091791::0::1::::GONpcBounceMon<>GONpcBasicMon<><>0<>0<><>::
 go_npc_golem_mon.gd::GDScript::6744804319103191656::1798081520::0::1::::GONpcGolemMon<>GONpcAttackMon<><>0<>0<><>::
@@ -845,7 +845,7 @@ go_npc_mon_egg.gd::GDScript::2121465943877893113::1798085883::0::1::::GONpcMonEg
 go_npc_mon_season2_basic_mon.gd::GDScript::3142311267002074562::1798085883::0::1::::GONpcMonSeason2BasicMon<>GONpcBasicMon<><>0<>0<><>::
 go_npc_mon_season2_fire_mon.gd::GDScript::5025379604332763204::1797686499::0::1::::GONpcMonSeason2FireMon<>GONpcObject<><>0<>0<><>::
 go_npc_mon_season2_sand_king.gd::GDScript::5558080116055879166::1798081520::0::1::::GONpcMonSeason2SandKing<>GONpcAttackMon<><>0<>0<><>::
-go_npc_object.gd::GDScript::1460722341382969018::1798085883::0::1::::GONpcObject<>GOMonster<><>0<>0<><>::
+go_npc_object.gd::GDScript::1460722341382969018::1798114287::0::1::::GONpcObject<>GOMonster<><>0<>0<><>::
 go_npc_robot_mon.gd::GDScript::3040003962404712297::1797686499::0::1::::GONpcRobotMon<>GONpcObject<><>0<>0<><>::
 go_npc_shark_mon.gd::GDScript::794698070005990173::1797686499::0::1::::GONpcSharkMon<>GONpcObject<><>0<>0<><>::
 go_npc_turtle_mon.gd::GDScript::4324462094312311068::1798085883::0::1::::GONpcTurtleMon<>GONpcBasicMon<><>0<>0<><>::
@@ -867,7 +867,7 @@ npc_object_factory.gd::GDScript::8419728293201278573::1798083516::0::1::::NpcObj
 npc_trigger.gd::GDScript::2696925052894725301::1797686499::0::1::::NpcTrigger<>RefCounted<><>0<>0<><>::
 pattern_handler.gd::GDScript::6128040182913031470::1797865711::0::1::::PatternHandler<>RefCounted<><>0<>0<><>::
 pattern_handler_mon_chase.gd::GDScript::8771494016780043380::1797686499::0::1::::PatternHandlerMonChase<>RefCounted<><>0<>0<><>::
-script_object.gd::GDScript::3583889746163165985::1798091791::0::1::::ScriptObject<>RefCounted<><>0<>0<><>::
+script_object.gd::GDScript::3583889746163165985::1798114287::0::1::::ScriptObject<>RefCounted<><>0<>0<><>::
 stage_clear_golem_guide.gd::GDScript::4917503597759610831::1797864139::0::1::::StageClearGolemGuide<>RefCounted<><>0<>0<><>::
 ::res://sim/monster/mon2_ui/::1797865778
 i_mon2_result_ui.gd::GDScript::7461982372741369049::1797864139::0::1::::IMon2ResultUI<>RefCounted<><>0<>0<><>::
