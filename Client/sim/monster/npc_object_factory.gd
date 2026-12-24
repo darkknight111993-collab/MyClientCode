@@ -39,23 +39,73 @@ const TYPE_MONS2_RKUO: int = 37             # CGONpcMonSeason2RKuo (sub_7D7ABC)
 const TYPE_MONS2_RIGUNER: int = 38          # CGONpcMonSeason2Riguner (sub_7D7F36)
 const TYPE_MONS2_SFLOWER: int = 39          # CGONpcMonSeason2SFlower (sub_7D8204)
 const TYPE_MONS2_FIRE_MON: int = 40         # CGONpcMonSeason2FireMon (sub_7D9F79)
+const TYPE_MONS2_SANCHO: int = 41           # Mon2ndSancho (ca_part2.c:550892)
 const TYPE_MONS2_MONKEY: int = 42           # CGONpcMonSeason2Monkey (sub_7D86A1)
 const TYPE_MONS2_SAND_KING: int = 43        # CGONpcMonSeason2SandKing (sub_7DA070)
+const TYPE_BOUNCE_MON: int = 44             # CGONpcBounceMon (ca_part2.c:550918)
 const TYPE_NPC_SHARK_MON: int = 45          # CGONpcSharkMon (sub_7DF321)
 const TYPE_GOLDEN_BONUS_MON: int = 46       # CGOGoldenBonusMon (sub_48B0BB)
 const TYPE_NPC_SNOW_BEAR_MON: int = 47      # CGONpcSnowBearMon (sub_44B344)
 const TYPE_SNOW_BEAR_STONE: int = 48        # CGOSnowBearStone (sub_44E872)
 const TYPE_NPC_SNOW_MON: int = 49           # CGONpcSnowMon (sub_44CC40, cases 49..50)
+const TYPE_NPC_SNOW_MON_50: int = 50        # PebbleSnow1 (ca_part2.c:550966)
 
-# String type-name aliases matching <InitInfo type="..."/> (resolved by CSyncGameObjectType::sub_980990).
-# Also accepts numeric type IDs directly.
+# Exact 50 CSyncGameObjectType XML string names from ca_part2.c:550658-550970 (dword_E5593C)
+# resolved by CSyncGameObjectType::sub_980990, plus normalized class-name aliases.
 const TYPE_NAME_TO_ID: Dictionary = {
+	# Exact C++ table (ca_part2.c:550658-550970):
+	"innersoul": TYPE_INNER_SOUL,
+	"outersoul": TYPE_OUTER_SOUL,
+	"bossmon1": TYPE_NPC_ATTACK_MON,
+	"basicmon": TYPE_NPC_BASIC_MON,
+	"icemon": TYPE_NPC_ICE_MON,
+	"eggmon": TYPE_NPC_MON_EGG,
+	"pudadakmon": TYPE_NPC_PUDADAK_MON,
+	"bossmon2": TYPE_NPC_SEAL_MON,
+	"smallrobot": TYPE_NPC_SMALL_ROBOT,
+	"bossrobot": TYPE_NPC_ROBOT_MON,
+	"bossrobotsmall": TYPE_NPC_ROBOT_MON,
+	"bossrobotsmall2": TYPE_NPC_ROBOT_MON,
+	"bombmissile": TYPE_NPC_BOMB_MISSILE,
+	"bombmissile2": 15,
+	"wrigglemon": TYPE_WRIGGLE_MON,
+	"haggardmon": 17,
+	"goldwrigglemon": 18,
+	"starfishmon": TYPE_NPC_STARFISH_MON,
+	"bossturtle": TYPE_NPC_TURTLE_MON,
+	"dynamicscript": TYPE_NPC_BASIC_MON_21,
+	"bluemon": TYPE_NPC_BLUE_MON,
+	"bossgolem": TYPE_NPC_GOLEM_MON,
+	"bossgolem2": TYPE_NPC_GOLEM_MON_24,
+	"minigolem": TYPE_NPC_MINI_GOLEM_MON,
+	"smallgolem": TYPE_NPC_BASIC_MON_27,
+	"pebblegolem": 28,
+	"aibasicmon": TYPE_AI_NPC_BASIC_MON,
+	"aizzolman": TYPE_ZZOLMAN_AI_MONSTER,
+	"largegourd": TYPE_NPC_LARGE_GOURD,
+	"largepoopoo": TYPE_NPC_LARGE_POOPOO,
+	"zzolman": TYPE_NPC_ZZOLMAN_MON,
+	"lodumanimon": 34,
+	"mon2ndkuo": TYPE_MONS2_KUO,
+	"mon2ndmkuo": TYPE_MONS2_MKUO,
+	"mon2ndrkuo": TYPE_MONS2_RKUO,
+	"mon2ndriguner": TYPE_MONS2_RIGUNER,
+	"mon2ndsflower": TYPE_MONS2_SFLOWER,
+	"mon2ndfiremon": TYPE_MONS2_FIRE_MON,
+	"mon2ndsancho": TYPE_MONS2_SANCHO,
+	"mon2ndmonkey": TYPE_MONS2_MONKEY,
+	"mon2ndsandking": TYPE_MONS2_SAND_KING,
+	"bouncemon": TYPE_BOUNCE_MON,
+	"sharkmon": TYPE_NPC_SHARK_MON,
+	"goldenbonusmon": TYPE_GOLDEN_BONUS_MON,
+	"snowbear": TYPE_NPC_SNOW_BEAR_MON,
+	"pebblesnow": TYPE_NPC_SNOW_MON,
+	"pebblesnow1": TYPE_NPC_SNOW_MON_50,
+	# Class-name aliases for test fixtures:
 	"npcattackmon": TYPE_NPC_ATTACK_MON,
 	"attackmon": TYPE_NPC_ATTACK_MON,
 	"npcbasicmon": TYPE_NPC_BASIC_MON,
-	"basicmon": TYPE_NPC_BASIC_MON,
 	"npcicemon": TYPE_NPC_ICE_MON,
-	"icemon": TYPE_NPC_ICE_MON,
 	"npcmonegg": TYPE_NPC_MON_EGG,
 	"monegg": TYPE_NPC_MON_EGG,
 	"npcrobotmon": TYPE_NPC_ROBOT_MON,
@@ -63,7 +113,6 @@ const TYPE_NAME_TO_ID: Dictionary = {
 	"npcturtlemon": TYPE_NPC_TURTLE_MON,
 	"turtlemon": TYPE_NPC_TURTLE_MON,
 	"npcbluemon": TYPE_NPC_BLUE_MON,
-	"bluemon": TYPE_NPC_BLUE_MON,
 	"npcgolemmon": TYPE_NPC_GOLEM_MON,
 	"golemmon": TYPE_NPC_GOLEM_MON,
 	"golem": TYPE_NPC_GOLEM_MON,
@@ -80,14 +129,13 @@ const TYPE_NAME_TO_ID: Dictionary = {
 	"npcmonseason2monkey": TYPE_MONS2_MONKEY,
 	"npcmonseason2sandking": TYPE_MONS2_SAND_KING,
 	"sandking": TYPE_MONS2_SAND_KING,
+	"npcbouncemon": TYPE_BOUNCE_MON,
 	"npcsharkmon": TYPE_NPC_SHARK_MON,
-	"sharkmon": TYPE_NPC_SHARK_MON,
-	"goldenbonusmon": TYPE_GOLDEN_BONUS_MON,
 }
 
 
 # @orig_method: 0x0048F258 ResolveSyncGameObjectType
-# @c_ref: ca_part1.c:sub_48F258 (L116301) -> ca_part2.c:sub_980990 (L262403)
+# @c_ref: ca_part1.c:sub_48F258 (L116301) -> ca_part2.c:sub_980990 (L262403), static table L550658-550970
 static func resolve_type_id(type_str: String) -> int:
 	var trimmed: String = type_str.strip_edges()
 	if trimmed.is_empty():
@@ -97,7 +145,6 @@ static func resolve_type_id(type_str: String) -> int:
 	var key: String = trimmed.to_lower()
 	if TYPE_NAME_TO_ID.has(key):
 		return int(TYPE_NAME_TO_ID[key])
-	# TODO_VERIFY: exact .rdata string table dword_E5593C in CSyncGameObjectType::sub_980ABE
 	return 0
 
 
@@ -127,17 +174,21 @@ static func create_npc_object(type_id: int, entity_id: int = 0) -> GONpcObject:
 		TYPE_AI_NPC_BASIC_MON:
 			npc = GOAINpcBasicMon.new(entity_id)
 		TYPE_ZZOLMAN_AI_MONSTER:
-			npc = GOZzolmanAIMonster.new(entity_id)
-		TYPE_MONS2_KUO, TYPE_MONS2_MKUO, TYPE_MONS2_RKUO, TYPE_MONS2_RIGUNER, TYPE_MONS2_SFLOWER, TYPE_MONS2_MONKEY:
+			npc = GOZzolmanAIMonster.new()
+			npc.npc_id = entity_id
+		TYPE_MONS2_KUO, TYPE_MONS2_MKUO, TYPE_MONS2_RKUO, TYPE_MONS2_RIGUNER, TYPE_MONS2_SFLOWER, TYPE_MONS2_SANCHO, TYPE_MONS2_MONKEY:
 			npc = GONpcMonSeason2BasicMon.new(entity_id)
 		TYPE_MONS2_FIRE_MON:
 			npc = GONpcMonSeason2FireMon.new(entity_id)
 		TYPE_MONS2_SAND_KING:
 			npc = GONpcMonSeason2SandKing.new(entity_id)
+		TYPE_BOUNCE_MON:
+			npc = GONpcBounceMon.new(entity_id)
 		TYPE_NPC_SHARK_MON:
 			npc = GONpcSharkMon.new(entity_id)
 		TYPE_GOLDEN_BONUS_MON:
-			npc = GOGoldenBonusMon.new(entity_id)
+			npc = GOGoldenBonusMon.new()
+			npc.npc_id = entity_id
 		_:
 			# Fallback for types without dedicated Godot subclasses yet (e.g. cases 7,8,12,14,19,31..33,47,49)
 			if type_id > 0:

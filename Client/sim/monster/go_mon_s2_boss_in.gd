@@ -50,9 +50,10 @@ func play_boss_in() -> void:
 func step_banner(anim_finished_override: bool = false) -> bool:
 	if not is_valid:
 		return false
-	step_anim()
+	var anim_res: int = step_anim()
 	if state == 0:
-		var anim_done: bool = anim_finished_override or anim_ended
+		# ca_part1.c:sub_7DC5E1 checks v2 = sub_58DF45(this); ... else if ( v2 == 2 )
+		var anim_done: bool = anim_finished_override or anim_res == 2 or anim_res == GameObject.ANIM_FINISHED
 		if anim_done:
 			if stage_type == STAGE_TYPE_113:
 				set_pos(HOLD_POS_113.x, HOLD_POS_113.y)

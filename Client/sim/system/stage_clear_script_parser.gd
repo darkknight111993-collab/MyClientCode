@@ -97,6 +97,7 @@ func parse_stage_clear_xml(
 					stage_clear_nodes.append(child)
 
 	for sc_node: Dictionary in stage_clear_nodes:
+		var matched_template_block: bool = false
 		for child: Dictionary in sc_node.get("children", []):
 			var child_tag: String = str(child.get("tag", "")).to_lower()
 			if child_tag == "customtriggertable":
@@ -106,8 +107,9 @@ func parse_stage_clear_xml(
 				# sub_4A18E8 (L131060)
 				_parse_inline_script_objects(child, object_infos)
 			elif child_tag == "scriptobjecttemplates":
-				# sub_4A1A6A (L131131-131327)
-				_parse_script_object_templates(child, mon_level, difficulty, assets_root, object_infos)
+				# sub_4A1A6A (L131131-131327): stops after first matching difficulty block (v24 = 1)
+				if not matched_template_block:
+					matched_template_block = _parse_script_object_templates(child, mon_level, difficulty, assets_root, object_infos)
 
 	return {
 		"custom_triggers": custom_triggers,
@@ -151,7 +153,7 @@ func _parse_script_object_templates(
 	difficulty: int,
 	assets_root: String,
 	out_infos: Array[StageClearScriptObjectInfo]
-) -> void:
+) -> bool:
 	var attrs: Dictionary = node.get("attrs", {})
 	var diff_attr: String = _attr_ci(attrs, "difficulty", "")
 	if not diff_attr.is_empty():
@@ -161,7 +163,7 @@ func _parse_script_object_templates(
 				matched = true
 				break
 		if not matched:
-			return
+			return false
 
 	for child: Dictionary in node.get("children", []):
 		var child_attrs: Dictionary = child.get("attrs", {})
@@ -180,6 +182,7 @@ func _parse_script_object_templates(
 		# sub_49C1BC(..., 1), sub_49F230(..., 1), sub_4A01B7(..., 1)
 		_apply_script_object_node(child, info, true)
 		out_infos.append(info)
+	return true
 
 
 # @c_ref: ca_part1.c:sub_4A15F7 (L130914-130974)
@@ -245,26 +248,47 @@ func _apply_mon_action_xml(xml_text: String, info: StageClearScriptObjectInfo) -
 		_apply_script_object_node(root, info, false)
 
 
+static func _is_init_info_tag(tag_low: String) -> bool:
+	return tag_low == "initinfo" or tag_low == "overrideinitinfo" or tag_low == "initinfooverride"
+
+
+static func _is_trigger_block_tag(tag_low: String) -> bool:
+	return tag_low == "triggers" or tag_low == "triggertable" or tag_low == "overridetriggers" or tag_low == "overridetriggertable"
+
+
+static func _is_action_lists_block_tag(tag_low: String) -> bool:
+	return tag_low == "actionlists" or tag_low == "overrideactionlists"
+
+
+static func _is_single_action_list_tag(tag_low: String) -> bool:
+	return tag_low == "actionlist" or tag_low == "overrideactionlist"
+
+
 func _apply_init_info_children(parent_node: Dictionary, info: StageClearScriptObjectInfo, is_override: bool) -> void:
-	if str(parent_node.get("tag", "")).to_lower() == "initinfo":
+	if _is_init_info_tag(str(parent_node.get("tag", "")).to_lower()):
 		_parse_init_info(parent_node, info, is_override)
 		return
 	for child: Dictionary in parent_node.get("children", []):
-		if str(child.get("tag", "")).to_lower() == "initinfo":
+		if _is_init_info_tag(str(child.get("tag", "")).to_lower()):
 			_parse_init_info(child, info, is_override)
 
 
-# @c_ref: ca_part1.c:sub_49C1BC (L127055), sub_49F230 (L129277), sub_4A01B7 (L129890)
+# @c_ref: ca_part1.c:sub_49C1BC (L127055, off_E25B60/off_E25B80), sub_49F230 (L129277, off_E25B64/off_E25B84), sub_4A01B7 (L129890, off_E25B68/off_E25B88)
 func _apply_script_object_node(node: Dictionary, info: StageClearScriptObjectInfo, is_override: bool) -> void:
+	var cleared_override_actions: bool = false
 	for child: Dictionary in node.get("children", []):
 		var tag_low: String = str(child.get("tag", "")).to_lower()
-		if tag_low == "initinfo":
+		if _is_init_info_tag(tag_low):
 			_parse_init_info(child, info, is_override)
-		elif tag_low == "triggers":
+		elif _is_trigger_block_tag(tag_low):
 			_parse_triggers_block(child, info, is_override)
-		elif tag_low == "actionlists":
+		elif _is_action_lists_block_tag(tag_low):
 			_parse_action_lists_block(child, info, is_override)
-		elif tag_low == "actionlist":
+		elif _is_single_action_list_tag(tag_low):
+			# sub_4A01B7 (L129942): when override block has action lists, clear existing before inserting
+			if is_override and not cleared_override_actions:
+				info.action_lists.clear()
+				cleared_override_actions = true
 			_parse_single_action_list(child, info)
 
 
@@ -502,20 +526,31 @@ static func _build_template_candidate_paths(template_name: String, assets_root: 
 		norm = norm.substr(1)
 	var out: Array[String] = []
 	var base: String = assets_root.replace("\\", "/").rstrip("/")
-	if norm.to_lower().ends_with(".xml"):
-		if not base.is_empty():
+	var stem: String = norm
+	if stem.to_lower().ends_with(".xml"):
+		stem = stem.substr(0, stem.length() - 4)
+	# Strip leading fx/ or MapScriptTemplate/ to obtain extracted folder name <MonInfo_*>/<MonAction_*>
+	var short_name: String = stem
+	if short_name.to_lower().begins_with("fx/"):
+		short_name = short_name.substr(3)
+	if short_name.to_lower().begins_with("mapscripttemplate/"):
+		short_name = short_name.substr(18)
+
+	var rel_data: String = "%s/%s/data.xml" % [MAP_SCRIPT_TEMPLATE_PREFIX, short_name]
+	var rel_plain: String = "%s/%s.xml" % [MAP_SCRIPT_TEMPLATE_PREFIX, short_name]
+	if not base.is_empty():
+		out.append("%s/%s" % [base, rel_data])
+		out.append("%s/fx/%s/data.xml" % [base, stem])
+		out.append("%s/%s/data.xml" % [base, stem])
+		if norm.to_lower().ends_with(".xml"):
 			out.append("%s/%s" % [base, norm])
+			out.append("%s/fx/%s" % [base, norm])
+		out.append("%s/%s" % [base, rel_plain])
+	out.append(rel_data)
+	if norm.to_lower().ends_with(".xml"):
 		out.append(norm)
-	else:
-		var rel_data: String = "%s/%s/data.xml" % [MAP_SCRIPT_TEMPLATE_PREFIX, norm]
-		var rel_plain: String = "%s/%s.xml" % [MAP_SCRIPT_TEMPLATE_PREFIX, norm]
-		if not base.is_empty():
-			out.append("%s/%s" % [base, rel_data])
-			out.append("%s/%s/data.xml" % [base, norm])
-			out.append("%s/%s" % [base, rel_plain])
-		out.append(rel_data)
-		out.append("%s/data.xml" % norm)
-		out.append(rel_plain)
+	out.append("%s/data.xml" % stem)
+	out.append(rel_plain)
 	return out
 
 
@@ -535,19 +570,43 @@ static func decode_xml_bytes(raw: PackedByteArray) -> String:
 	# UTF-16LE BOM (0xFF 0xFE) as explicitly checked in CStageClearComponent::sub_756F14
 	if raw.size() >= 2 and raw[0] == 0xFF and raw[1] == 0xFE:
 		return raw.slice(2).get_string_from_utf16()
+	# UTF-16BE BOM (0xFE 0xFF)
+	if raw.size() >= 2 and raw[0] == 0xFE and raw[1] == 0xFF:
+		var swapped := PackedByteArray()
+		var n: int = raw.size() - 2
+		swapped.resize(n)
+		var idx: int = 0
+		while idx + 1 < n:
+			swapped[idx] = raw[idx + 3]
+			swapped[idx + 1] = raw[idx + 2]
+			idx += 2
+		return swapped.get_string_from_utf16()
 	# UTF-8 BOM (0xEF 0xBB 0xBF)
 	if raw.size() >= 3 and raw[0] == 0xEF and raw[1] == 0xBB and raw[2] == 0xBF:
 		return raw.slice(3).get_string_from_utf8()
+	# BOM-less UTF-16LE heuristic (odd bytes are 0x00 in ASCII XML header)
+	if raw.size() >= 4 and raw[0] != 0 and raw[1] == 0 and raw[3] == 0:
+		return raw.get_string_from_utf16()
 	return raw.get_string_from_utf8()
+
+
+static func _strip_xml_prolog(xml_text: String) -> String:
+	var s: String = xml_text.strip_edges()
+	if s.begins_with("<?xml"):
+		var end_idx: int = s.find("?>")
+		if end_idx >= 0:
+			return s.substr(end_idx + 2)
+	return xml_text
 
 
 # Lightweight recursive XML DOM parser using Godot's built-in XMLParser.
 static func parse_xml_nodes(xml_text: String) -> Array[Dictionary]:
 	var roots: Array[Dictionary] = []
-	if xml_text.strip_edges().is_empty():
+	var cleaned: String = _strip_xml_prolog(xml_text)
+	if cleaned.strip_edges().is_empty():
 		return roots
 	var parser := XMLParser.new()
-	var err: int = parser.open_buffer(xml_text.to_utf8_buffer())
+	var err: int = parser.open_buffer(cleaned.to_utf8_buffer())
 	if err != OK:
 		return roots
 	var stack: Array[Dictionary] = []

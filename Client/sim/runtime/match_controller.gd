@@ -2650,7 +2650,7 @@ func load_stage_clear_script_xml(
 	var sc_script := MapScriptStageClear.new()
 	if file_reader.is_valid():
 		sc_script.parser.file_reader = file_reader
-	sc_script.load_from_xml(xml_text, game_context, mon_level, eff_diff, assets_root, tick_count)
+	sc_script.load_from_xml(xml_text, game_context, mon_level, eff_diff, assets_root, sim_tick_index)
 	stage_play_map.map_scripts.clear()
 	stage_play_map.map_scripts.append(sc_script)
 	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
@@ -2693,7 +2693,7 @@ func _step_monsters() -> void:
 	for bomb: GOBomb in bombs:
 		if bomb.is_valid:
 			bomb_cells[Vector2i(bomb.grid_col, bomb.grid_row)] = true
-	var events: Array[Dictionary] = monster_component.step_all(tile_grid, bombers, bomb_cells, passable_tiles, tick_count)
+	var events: Array[Dictionary] = monster_component.step_all(tile_grid, bombers, bomb_cells, passable_tiles, sim_tick_index)
 	for ev: Dictionary in events:
 		var kind: String = str(ev.get("kind", ""))
 		if kind == "contact":

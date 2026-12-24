@@ -306,16 +306,47 @@ func _start_selected_match() -> void:
 	var match_seed: int = (int(Time.get_ticks_usec()) ^ (1337 + _current_map_idx * 97)) & 0x7FFFFFFF
 	if match_seed == 0:
 		match_seed = 1337 + _current_map_idx * 97
-	router.start_match_from_context(
+	var mc: MatchController = router.start_match_from_context(
 		map_dict,
 		id_map,
 		_elapsed_total_ms,
 		match_seed
 	)
+	_load_stage_clear_script_if_needed(mc, mname)
 	if game_view != null:
 		game_view.bind_game_stage(router.current_stage as GameStage, catalog)
 		game_view.set_view_active(true)
 	_accum_ms = 0.0
+
+
+func _load_stage_clear_script_if_needed(mc: MatchController, map_name: String) -> void:
+	if mc == null or ctx == null or map_name.is_empty():
+		return
+	var mode: int = ctx.selected_game_mode
+	if mode != GameplayEnums.EGameMode.MODE_MONSTER \
+		and mode != GameplayEnums.EGameMode.MODE_MONSTER_SEASON2 \
+		and mode != GameplayEnums.EGameMode.MODE_RPG:
+		return
+	var script_path: String = "res://Assets/fx/Map/%s/script.xml" % map_name
+	if not FileAccess.file_exists(script_path):
+		return
+	var script_xml: String = StageClearScriptParser.read_xml_file_with_bom(script_path)
+	if script_xml.strip_edges().is_empty():
+		return
+	var diff_zero_based: int = maxi(ctx.pve_difficulty - 1, 0)
+	var sc: MapScriptStageClear = mc.load_stage_clear_script_xml(
+		script_xml,
+		1,
+		diff_zero_based,
+		"res://Assets"
+	)
+	if sc != null and sc.script_objects.is_empty() and ctx.pve_difficulty != diff_zero_based:
+		mc.load_stage_clear_script_xml(
+			script_xml,
+			1,
+			ctx.pve_difficulty,
+			"res://Assets"
+		)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
