@@ -374,6 +374,9 @@ func _test_stage6_gamescreen_engine_and_mon2(failures: Array[String]) -> void:
 	_assert_eq(failures, "B018.boss_hp_anger_sentinel_987", bhp.anger_hp_threshold, 987)
 	boss.hp = 987
 	bhp.sync_from_boss()
+	_assert_eq(failures, "B018.boss_hp_equal_anger_stays_active", bhp.ui_state, MonSeasonBossHP.STATE_ACTIVE)
+	boss.hp = 986
+	bhp.sync_from_boss()
 	_assert_eq(failures, "B018.boss_hp_shake_state_3", bhp.ui_state, MonSeasonBossHP.STATE_ANGER_SHAKE)
 
 	_assert_eq(failures, "B018.pattern_21_subcodes", PatternHandler.SUBCODE_V3_TABLE.size(), 21)

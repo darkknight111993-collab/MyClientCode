@@ -58,6 +58,7 @@ var _active_confirm_dlg: CANoticeDlg = null
 func _init() -> void:
 	position = Vector2.ZERO
 	size = SCREEN_SIZE
+	z_index = 0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
@@ -69,6 +70,8 @@ func _init() -> void:
 	_dim_backdrop.position = Vector2.ZERO
 	_dim_backdrop.size = SCREEN_SIZE
 	_dim_backdrop.color = Color(0.0, 0.0, 0.0, float(DEFAULT_DIM_OPACITY_BYTE) / 255.0)
+	_dim_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dim_backdrop.z_index = 0
 	_dim_backdrop.visible = false
 	add_child(_dim_backdrop)
 
@@ -78,6 +81,7 @@ func _init() -> void:
 	_dim_sprite_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_dim_sprite_rect.stretch_mode = TextureRect.STRETCH_SCALE
 	_dim_sprite_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dim_sprite_rect.z_index = 0
 	_dim_sprite_rect.visible = false
 	add_child(_dim_sprite_rect)
 
@@ -559,8 +563,13 @@ func _sync_visibility() -> void:
 	_sync_z_order_and_visibility()
 
 
+# @c_ref: sub_A78EF9, sub_A78A1A, sub_A78A68 (ca_part2.c:474285-474601)
+# Mirrors CWindowMan's doubly-linked list (this[5]) painter's order:
+# dim backdrop (Etc/Dlg_Opacity, sub_A70510) at index 0, then _modal_stack
+# bottom-to-top, then _loading_stack on top. Uses move_child order (z_index = 0).
 func _sync_z_order_and_visibility() -> void:
 	prune_invalid_modals()
+	z_index = 0
 	var has_any: bool = (not _modal_stack.is_empty()) or (not _loading_stack.is_empty())
 	visible = has_any
 	mouse_filter = Control.MOUSE_FILTER_STOP if has_any else Control.MOUSE_FILTER_IGNORE
@@ -568,18 +577,21 @@ func _sync_z_order_and_visibility() -> void:
 	var use_sprite_dim: bool = dim_sprite_res != null and dim_sprite_res.is_valid() and _dim_sprite_rect != null and _dim_sprite_rect.texture != null
 	if _dim_backdrop != null:
 		_dim_backdrop.visible = has_any and not use_sprite_dim
+		_dim_backdrop.z_index = 0
 		if _dim_backdrop.visible:
 			move_child(_dim_backdrop, 0)
 	if _dim_sprite_rect != null:
 		_dim_sprite_rect.visible = has_any and use_sprite_dim
+		_dim_sprite_rect.z_index = 0
 		if _dim_sprite_rect.visible:
 			move_child(_dim_sprite_rect, 0)
 
-	# Keep modal stack ordered below loading overlays
 	var idx: int = get_child_count() - 1
 	for m: Control in _modal_stack:
 		if m != null and is_instance_valid(m) and m.get_parent() == self:
+			m.z_index = 0
 			move_child(m, idx)
 	for l: Control in _loading_stack:
 		if l != null and is_instance_valid(l) and l.get_parent() == self:
+			l.z_index = 0
 			move_child(l, idx)

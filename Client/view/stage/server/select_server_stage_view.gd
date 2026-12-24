@@ -216,7 +216,9 @@ var _fail_draw_ctrl: Control = null
 var _fail_msg_lbl: Label = null
 var _fail_close_btn: CACtrlButton = null
 
-# CCandyExitDlg / WannaExitGame confirmation overlay (Etc/Dlg_Notice_Ret)
+# Fallback exit confirmation overlay when standalone (window_man_view == null).
+# At runtime, sub_8565DD (ca_part2.c:10143) routes through sub_5FCF72 (CNoticeDlg in CWindowMan).
+var _active_exit_dlg: CANoticeDlg = null
 var _exit_scrim: ColorRect = null
 var _exit_panel: Control = null
 var _exit_bg_rect: TextureRect = null
@@ -1121,12 +1123,33 @@ func _close_failed_dialog() -> void:
 		_fail_scrim.visible = false
 
 
+# @c_ref: sub_8565DD (ca_part2.c:10143), sub_5FCF72 (ca_part1.c:420005)
+# In C, CSelectServerStage exit calls sub_5FCF72 (CNoticeDlg with Etc/Dlg_Notice_Ret, mode 1 Yes/No, RGB(0,76,161)).
 func _show_exit_dialog() -> void:
+	if window_man_view != null:
+		_close_exit_dialog()
+		_active_exit_dlg = window_man_view.show_confirm_notice_dlg(
+			"Bạn có muốn thoát trò chơi không?",
+			func() -> void:
+				_active_exit_dlg = null
+				exit_requested.emit(),
+			func() -> void:
+				_active_exit_dlg = null,
+			CANoticeDlg.ENoticeLayout.LAYOUT_YES_NO,
+			img_lib
+		)
+		return
 	if _exit_scrim != null:
 		_exit_scrim.visible = true
 
 
 func _close_exit_dialog() -> void:
+	if _active_exit_dlg != null and is_instance_valid(_active_exit_dlg):
+		var dlg: CANoticeDlg = _active_exit_dlg
+		_active_exit_dlg = null
+		dlg.close_with_result(CANoticeDlg.CTRL_ID_CANCEL)
+	else:
+		_active_exit_dlg = null
 	if _exit_scrim != null:
 		_exit_scrim.visible = false
 

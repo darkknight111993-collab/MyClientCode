@@ -11,6 +11,7 @@ extends Control
 signal npc_selected(slot_idx: int, char_id: int)
 signal selector_closed
 
+# TODO_VERIFY: extract dword_C52EA4, dword_E3D34C, dword_E3D350, dword_C52E8C, dword_E3D2DC, dword_E3D394, dword_C52E94 from IDA .i64 for sub_6BBD02 (ca_part1.c:565887-565947)
 const FALLBACK_POPUP_SIZE: Vector2 = Vector2(316.0, 214.0)
 const CELL_ORIGIN: Vector2 = Vector2(18.0, 42.0)
 const CELL_STEP: Vector2 = Vector2(70.0, 52.0)

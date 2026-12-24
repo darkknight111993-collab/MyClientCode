@@ -336,7 +336,7 @@ static func register_dynamic_spec(
 	var c1: Color = Color(0.28, 0.72, 1.0)
 	var c2: Color = Color(0.95, 0.98, 1.0)
 	match equip_slot:
-		SLOT_HEAD:
+		SLOT_HEAD, SLOT_EXPRESSION:
 			kind = KIND_AVATAR_HEAD
 			style = "hat_pirate"
 			c1 = Color(0.24, 0.46, 0.86)
@@ -346,17 +346,22 @@ static func register_dynamic_spec(
 			style = "glasses_star"
 			c1 = Color(0.14, 0.18, 0.28)
 			c2 = Color(1.0, 0.86, 0.24)
-		SLOT_CLOTH:
+		SLOT_CLOTH, SLOT_WIG:
 			kind = KIND_AVATAR_CLOTH
 			style = "cloth_speed"
 			c1 = Color(0.20, 0.54, 0.90)
 			c2 = Color(0.96, 0.98, 1.0)
+		SLOT_BAG:
+			kind = KIND_CHAR_DECO_WING if template.begins_with("CharDeco/") else KIND_AVATAR_CLOTH
+			style = "wings_angel"
+			c1 = Color(0.96, 0.98, 1.0)
+			c2 = Color(0.62, 0.88, 1.0)
 		SLOT_ACCESSORY:
 			kind = KIND_CHAR_DECO_WING
 			style = "wings_angel"
 			c1 = Color(0.96, 0.98, 1.0)
 			c2 = Color(0.62, 0.88, 1.0)
-		SLOT_EFFECT:
+		SLOT_EFFECT, SLOT_POWERUP_1, SLOT_POWERUP_2:
 			kind = KIND_CHAR_DECO_AURA
 			style = "aura_star"
 			c1 = Color(1.0, 0.86, 0.24)
@@ -1279,6 +1284,12 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 	if "CharDeco/CharDeco_D" in tpl_str:
 		out["bag"] = spec
 		return
+	if tpl_str.begins_with("AvatarDeco/"):
+		var av_slot: int = GOAvatar.slot_from_avatar_deco_template(tpl_str, -1)
+		if av_slot >= 0:
+			if not (out.get("avatar_slots", null) is Dictionary):
+				out["avatar_slots"] = {}
+			(out["avatar_slots"] as Dictionary)[av_slot] = tpl_str
 	match kind:
 		KIND_AVATAR_HEAD:
 			out["head"] = spec

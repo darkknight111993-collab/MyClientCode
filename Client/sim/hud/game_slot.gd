@@ -113,12 +113,13 @@ func apply_loadout_decorators(
 	team_color = p_team_color
 	if not p_display_name.is_empty():
 		display_name = p_display_name
-	var eff_level: int = maxi(1, p_level)
-	var eff_grade: int = clampi(p_grade if p_grade >= 1 else (int((eff_level - 1) / 10) + 1), 1, 8)
+	var eff_level: int = p_level
+	var eff_grade: int = clampi(p_grade, 1, 8) if p_grade >= 1 else -1
 	if level_icon_effector != null:
-		level_icon_effector.enabled = (char_id >= 0 and not p_is_ai_npc)
-		level_icon_effector.set_level(eff_level)
-	if grade_icon_tab != null:
+		level_icon_effector.enabled = (char_id >= 0 and not p_is_ai_npc and eff_level >= 1)
+		if eff_level >= 1:
+			level_icon_effector.set_level(eff_level)
+	if grade_icon_tab != null and eff_grade >= 1:
 		grade_icon_tab.register_grade(eff_grade, 1)
 		grade_icon_tab.select_grade(eff_grade)
 	if avatar != null:
@@ -135,7 +136,7 @@ func apply_loadout_decorators(
 	var g_spec: Variant = p_loadout.get("grade_deco", null)
 	if g_spec is Dictionary and not (g_spec as Dictionary).is_empty():
 		grade_deco_path = str((g_spec as Dictionary).get("resolved_template", (g_spec as Dictionary).get("template", ""))).strip_edges()
-	elif grade_icon_tab != null and char_id >= 0 and not p_is_ai_npc:
+	elif grade_icon_tab != null and char_id >= 0 and not p_is_ai_npc and eff_grade >= 1:
 		grade_deco_path = grade_icon_tab.get_sprite_path(eff_grade)
 
 	if slot_decorator != null:

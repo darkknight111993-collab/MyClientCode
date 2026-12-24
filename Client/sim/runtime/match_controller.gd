@@ -171,7 +171,9 @@ var bomber_stats: Array[Dictionary] = []
 var ai_players: Array[AIBattlePlayer] = []
 var ai_battle_component: AIBattleComponent = AIBattleComponent.new()
 var monster_component: MonsterComponent = MonsterComponent.new()
+var stage_clear_component: StageClearComponent = StageClearComponent.new()
 var mon_s2_component: MonSeason2Component = MonSeason2Component.new()
+var stage_play_map: PlayMap = PlayMap.new()
 var zombie_component: ZombieComponent = ZombieComponent.new()
 var iam_boss_component: IamBossComponent = IamBossComponent.new()
 var snowball_component: SnowBallFightComponent = SnowBallFightComponent.new()
@@ -399,7 +401,9 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	ai_battle_component.clear_ai_players()
 	monster_component.init_stage(1)
 	monster_component.enabled = false
+	stage_clear_component = StageClearComponent.new()
 	mon_s2_component = MonSeason2Component.new()
+	stage_play_map = PlayMap.new()
 	zombie_component = ZombieComponent.new()
 	iam_boss_component = IamBossComponent.new()
 	snowball_component = SnowBallFightComponent.new()
@@ -499,8 +503,12 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	for comp: GameComponent in game_stage.active_components:
 		if comp is AIBattleComponent:
 			ai_battle_component = comp as AIBattleComponent
+		elif comp is StageClearComponent:
+			stage_clear_component = comp as StageClearComponent
+			monster_component = stage_clear_component
 		elif comp is MonSeason2Component:
 			mon_s2_component = comp as MonSeason2Component
+			monster_component = mon_s2_component
 		elif comp is ZombieComponent:
 			zombie_component = comp as ZombieComponent
 		elif comp is IamBossComponent:
@@ -2630,16 +2638,35 @@ func _step_blasts() -> void:
 	_check_flames_against_bombers()
 
 
+# @c_ref: CPlayMap::sub_72BD92 -> CMapScriptStageClear::sub_7546A5/sub_7546DF -> CStageClearComponent::sub_756F14 / CMonSeason2Component::sub_7DB4ED
+func load_stage_clear_script_xml(
+	xml_text: String,
+	mon_level: int = 0,
+	difficulty: int = -1,
+	assets_root: String = "",
+	file_reader: Callable = Callable()
+) -> MapScriptStageClear:
+	var eff_diff: int = difficulty if difficulty >= 0 else maxi(ctx.pve_difficulty, 0)
+	var sc_script := MapScriptStageClear.new()
+	if file_reader.is_valid():
+		sc_script.parser.file_reader = file_reader
+	sc_script.load_from_xml(xml_text, game_context, mon_level, eff_diff, assets_root, tick_count)
+	stage_play_map.map_scripts.clear()
+	stage_play_map.map_scripts.append(sc_script)
+	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+		mon_s2_component.bind_map_script_and_boss_hp(stage_play_map, game_context)
+		monster_component = mon_s2_component
+	else:
+		stage_clear_component.bind_map_script_stage_clear(sc_script)
+		monster_component = stage_clear_component
+	return sc_script
+
+
 func spawn_monster_encounter(mon: GONpcObject, col: int, row: int) -> void:
 	if mon == null:
 		return
 	if mon.template_name.is_empty():
 		mon.bind_template(_resolve_monster_template_name(mon), -1, [])
-	var diff: int = clampi(ctx.pve_difficulty, 1, 3)
-	if diff > 1:
-		var hp_mult: float = 1.5 if diff == 2 else 2.0
-		mon.max_hp = maxi(int(round(float(mon.max_hp) * hp_mult)), mon.max_hp)
-		mon.hp = mon.max_hp
 	monster_component.enabled = true
 	mon.spawn_at_cell(col, row)
 	monster_component.spawn_monster(mon)
@@ -2666,7 +2693,7 @@ func _step_monsters() -> void:
 	for bomb: GOBomb in bombs:
 		if bomb.is_valid:
 			bomb_cells[Vector2i(bomb.grid_col, bomb.grid_row)] = true
-	var events: Array[Dictionary] = monster_component.step_all(tile_grid, bombers, bomb_cells, passable_tiles)
+	var events: Array[Dictionary] = monster_component.step_all(tile_grid, bombers, bomb_cells, passable_tiles, tick_count)
 	for ev: Dictionary in events:
 		var kind: String = str(ev.get("kind", ""))
 		if kind == "contact":
@@ -4481,28 +4508,15 @@ func _init_special_mode() -> void:
 		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
 			confused_fight_component.enabled = true
 		GameplayEnums.EGameMode.MODE_MONSTER:
-			monster_component.init_stage(1)
-			_clear_cell_for_spawn(mid_c, mid_r)
-			_clear_cell_for_spawn(maxi(mid_c - 2, 1), mid_r)
-			_clear_cell_for_spawn(mini(mid_c + 2, tile_grid.cols - 2), mid_r)
-			spawn_monster_encounter(GONpcBasicMon.new(1), maxi(mid_c - 2, 1), mid_r)
-			spawn_monster_encounter(GONpcBasicMon.new(2), mini(mid_c + 2, tile_grid.cols - 2), mid_r)
-			spawn_monster_encounter(GONpcGolemMon.new(10), mid_c, mid_r)
+			# CStageClearComponent (case 14): monsters are loaded from <StageClearScript> + fx/MapScriptTemplate XML via load_stage_clear_script_xml().
+			stage_clear_component.init_stage_clear(0)
+			monster_component = stage_clear_component
 		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
-			mon_s2_component.start_wave(1)
-			monster_component.init_stage(2)
-			_clear_cell_for_spawn(mid_c, mid_r)
-			_clear_cell_for_spawn(maxi(mid_c - 2, 1), mid_r)
-			spawn_monster_encounter(GONpcMonSeason2BasicMon.new(20), maxi(mid_c - 2, 1), mid_r)
-			spawn_monster_encounter(GONpcMonSeason2SandKing.new(30), mid_c, mid_r)
+			# CMonSeason2Component (case 22): monsters & boss HP bind via CMapScriptStageClear (sub_7DB4ED / sub_7DB74D).
+			mon_s2_component.init_mon_season2(false, MonSeason2Component.STAGE_TYPE_113)
+			monster_component = mon_s2_component
 		GameplayEnums.EGameMode.MODE_RPG:
 			monster_component.init_stage(3)
-			_clear_cell_for_spawn(mid_c, mid_r)
-			_clear_cell_for_spawn(maxi(mid_c - 2, 1), mid_r)
-			_clear_cell_for_spawn(mini(mid_c + 2, tile_grid.cols - 2), mid_r)
-			spawn_monster_encounter(GONpcAttackMon.new(40), maxi(mid_c - 2, 1), mid_r)
-			spawn_monster_encounter(GONpcBlueMon.new(41), mini(mid_c + 2, tile_grid.cols - 2), mid_r)
-			spawn_monster_encounter(GONpcGolemMon.new(42), mid_c, mid_r)
 		GameplayEnums.EGameMode.MODE_PRACTICE:
 			var practice_humans: int = 2 if is_two_player_match() else 1
 			for hslot in range(mini(practice_humans, bomber_stats.size())):

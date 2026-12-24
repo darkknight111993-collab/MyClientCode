@@ -172,7 +172,7 @@ func run() -> Array[String]:
 
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_AI_BATTLE, "map_name": "Patrit01", "room_title": "AI Room", "slots": []})
 	_check(prep_view._use_4_team_bar and prep_view._team_btns_4[0].visible and not prep_view._team_btns_4[0].disabled and prep_view._team_btns_4[1].disabled, "PrepareStageView AI Battle shows 4-team bar with team 0 enabled & 1..3 disabled", failures)
-	_check(prep_view._slot_views[0].position == Vector2(27.0, 94.0) and prep_view._slot_views[4].position == Vector2(27.0, 239.0) and prep_view._slot_views[7].visible, "PrepareStageView AI Battle places 8 slots at y=94 & y=239", failures)
+	_check(prep_view._slot_views[0].position == Vector2(27.0, 113.0) and prep_view._slot_views[4].position == Vector2(27.0, 239.0) and prep_view._slot_views[7].visible, "PrepareStageView AI Battle places 8 slots at y=113 & y=239 per sub_6CF82B", failures)
 	_check(prep_view._chat_view.position == Vector2(28.0, 396.0) and prep_view._chat_view.size == Vector2(391.0, 116.0) and prep_view._chat_scroll.position == Vector2(425.0, 393.0) and prep_view._chat_scroll.size == Vector2(19.0, 120.0), "PrepareStageView AI Battle uses 8-slot chat rect below bottom slots", failures)
 	_check(prep_view._map_max_lbl.text.begins_with("Người :") and prep_view._map_lv_lbl.text.begins_with("Cấp") and prep_view._map_diff_lbl.text == "Sao   :", "PrepareStageView renders Vietnamese Map Info labels", failures)
 	_check(prep_view._room_title_lbl.visible, "PrepareStageView Normal/AI shows room title label", failures)
@@ -182,7 +182,7 @@ func run() -> Array[String]:
 	_check(prep_view._chat_view.position == Vector2(28.0, 396.0) and prep_view._chat_scroll.position == Vector2(425.0, 393.0), "PrepareStageView HiddenCatch uses standard chat y=396", failures)
 
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE, "map_name": "Patrit01", "slots": []})
-	_check(prep_view._slot_views[0].position == Vector2(27.0, 94.0) and not prep_view._slot_views[1].visible and prep_view._chat_view.position == Vector2(28.0, 396.0), "PrepareStageView HiddenCatch Single places 1 slot at (27,94) and chat y=396", failures)
+	_check(prep_view._slot_views[0].position == Vector2(54.0, 113.0) and not prep_view._slot_views[1].visible and prep_view._chat_view.position == Vector2(28.0, 396.0), "PrepareStageView HiddenCatch Single places 1 slot at (54,113) and chat y=396", failures)
 
 	for hide_hdr_m: int in [GameplayEnums.EGameMode.MODE_PRACTICE, GameplayEnums.EGameMode.MODE_BONUS]:
 		prep_view.apply_mode_state({"mode_id": hide_hdr_m, "map_name": "Patrit01", "room_id": 119, "room_title": "Hidden Header", "slots": []})
@@ -249,7 +249,7 @@ func run() -> Array[String]:
 	]})
 	_check(prep_view._slot_views[0]._game_slot is CAGameSlotView and prep_view._slot_views[0]._game_slot.position == Vector2(0.0, 0.0) and prep_view._slot_views[0]._game_slot.team_color == GameplayEnums.ETeamColor.TEAM_BLUE and prep_view._slot_views[0]._game_slot.player_level == 32, "CASlotViewerView hosts CAGameSlotView at (0,0) and forwards team_color + player_level", failures)
 	prep_view.apply_mode_state({"mode_id": GameplayEnums.EGameMode.MODE_RPG, "map_name": "Patrit01", "slots": []})
-	_check(prep_view._slot_views[0]._game_slot.position == Vector2(40.0, 25.0) and prep_view._slot_views[0].get_avatar_renderer() == prep_view._slot_views[0]._game_slot.get_avatar_renderer(), "CASlotViewerView centers CAGameSlotView at (40,25) in RPG mode", failures)
+	_check(prep_view._slot_views[0]._game_slot.position == Vector2.ZERO and prep_view._slot_views[0].get_avatar_renderer() == prep_view._slot_views[0]._game_slot.get_avatar_renderer(), "CASlotViewerView keeps CAGameSlotView at (0,0) in RPG mode per sub_6CE9B8", failures)
 
 	# Mock image library verifying all 6 CGameSlot / CASlotViewerView invariants
 	var mock_slot_lib := CAImageLib.new()
@@ -295,8 +295,8 @@ func run() -> Array[String]:
 	_check(f_tags.has("slot_deco_6") and f_tags.has("flag") and f_tags.has("grade_badge") and not f_tags.has("id_deco"), "CAGameSlotView Pass 4 draws Slot06 + CGradeIconTab (flag + grade_badge) while excluding IDDeco from 98x98", failures)
 	_check(gs_std._id_deco_res != null and gs_id.show_id_slot, "CAGameSlotView separates IDDeco into CIDSlot only when show_id_slot is true", failures)
 
-	# 2) Occupied slot with EMPTY loadout gets PRE_Img frame 10 shadow + 3-layer Etc/LevelIcons + default CGradeIconTab (flag + grade_badge)
-	gs_std.bind_slot(mock_slot_lib, null, 2, {}, "EmptyLoadout", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE, 10, 1)
+	# 2) Occupied slot with EMPTY loadout gets PRE_Img frame 10 shadow + no invented default LadderDeco flag
+	gs_std.bind_slot(mock_slot_lib, null, 2, {}, "EmptyLoadout", "prepare", GameplayEnums.ETeamColor.TEAM_BLUE, 10, -1)
 	var has_def_shadow: bool = false
 	for bl_d2: Dictionary in gs_std._back_layers:
 		if str(bl_d2.get("tag", "")) == "pre_shadow" and int(bl_d2.get("frame_idx", -1)) == 10 and str(bl_d2.get("mode", "")) == "pre_shadow":
@@ -304,7 +304,7 @@ func run() -> Array[String]:
 	var f_tags_def: Array[String] = []
 	for fl_d2: Dictionary in gs_std._front_layers:
 		f_tags_def.append(str(fl_d2.get("tag", "")))
-	_check(has_def_shadow and f_tags_def.has("flag") and f_tags_def.has("grade_badge"), "CAGameSlotView draws default PRE_Img frame 10 shadow and CGradeIconTab flag+grade on occupied slots with empty loadout", failures)
+	_check(has_def_shadow and not f_tags_def.has("flag") and not f_tags_def.has("grade_badge") and not gs_std.grade_icon_tab.visible, "CAGameSlotView draws PRE_Img frame 10 shadow without inventing default flag/grade on empty loadout", failures)
 
 	# 3) Slot00 full-set override skips Slot01..03 and Slot05..08
 	var ld_s00: Dictionary = {
@@ -345,7 +345,8 @@ func run() -> Array[String]:
 		prep_view.apply_mode_state({"mode_id": ai_m, "map_name": "Patrit01", "slots": slots_cfg})
 		var sv_ai: CASlotViewerView = prep_view.get_slot_view(bot_sidx)
 		sv_ai.apply_slot_data(slots_cfg[bot_sidx] as Dictionary, mock_slot_lib)
-		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and not sv_ai._ai_lv_lbl.visible, "CASlotViewerView shows AIBattle_Lev_Flag & LevelUp/Down and hides text label on bot slot in mode %d" % ai_m, failures)
+		var expect_ai_flag: bool = (ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE)
+		_check(sv_ai._ai_flag_ctrl.visible and sv_ai._btn_lv_up.visible and sv_ai._btn_lv_down.visible and ((sv_ai._ai_lev_flag_res != null) == expect_ai_flag), "CASlotViewerView shows LevelIcons & LevelUp/Down on bot slot and loads AIBattle_Lev_Flag only in AI Battle (mode %d)" % ai_m, failures)
 		_check(sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(CASlotViewerView.get_ai_badge_level(4)) and CASlotViewerView.get_ai_badge_level(1) == 3 and CASlotViewerView.get_ai_badge_level(5) == 163 and CASlotViewerView.AI_LEVEL_ICON_POS == Vector2(72.0, 60.0), "CASlotViewerView draws 3-layer Etc/LevelIcons badge at (72,60) via 0x00E54644 table for AI level 1..5", failures)
 		var exp_lv_up_pos: Vector2 = Vector2(63.0, 22.0) if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE else Vector2(63.0, 26.0)
 		var exp_lv_dn_pos: Vector2 = Vector2(63.0, 78.0) if ai_m == GameplayEnums.EGameMode.MODE_AI_BATTLE else Vector2(63.0, 70.0)
@@ -374,7 +375,7 @@ func run() -> Array[String]:
 			sv_ally.apply_slot_data(slots_cfg[1] as Dictionary, mock_slot_lib)
 			_check(not sv_ally._ai_flag_ctrl.visible and not sv_ally._btn_lv_up.visible and not sv_ally._btn_lv_down.visible and not sv_ally._game_slot.is_ai_npc, "AI Battle top slots 0..3 never show AIBattle_Lev_Flag or AI Up/Down arrows", failures)
 		var sv_host: CASlotViewerView = prep_view.get_slot_view(0)
-		_check(sv_host._id_deco_clip.clip_contents and sv_host._id_deco_clip.size.x == 98.0, "CASlotViewerView clips IDDeco strictly to 98px nickname strip", failures)
+		_check(sv_host._game_slot._id_deco_clip.clip_contents and sv_host._game_slot._id_deco_clip.size.x == 98.0, "CASlotViewerView reuses CAGameSlotView _id_deco_clip strictly clipped to 98px nickname strip", failures)
 		var click_ev := InputEventMouseButton.new()
 		click_ev.button_index = MOUSE_BUTTON_LEFT
 		click_ev.pressed = true
@@ -688,34 +689,13 @@ func run() -> Array[String]:
 		"2-team map clicking 4-team bar index 1 selects TEAM_BLUE instead of Orange/Yellow",
 		failures
 	)
-	# Runtime swatch calibration reads button textures so swapped sprite palettes never mismatch character hue
-	GOBomberView.clear_shared_materials()
-	var test_swatch_colors: Array[Color] = [
-		Color(0.20, 0.45, 0.98, 1.0), # index 0 carries Blue sprite
-		Color(0.95, 0.55, 0.12, 1.0), # Orange
-		Color(0.98, 0.35, 0.68, 1.0), # Pink
-		Color(0.96, 0.88, 0.15, 1.0), # Yellow
-		Color(0.15, 0.85, 0.92, 1.0), # Cyan
-		Color(0.92, 0.16, 0.16, 1.0), # index 5 carries Red sprite
-		Color(0.18, 0.82, 0.28, 1.0), # Green
-		Color(0.62, 0.24, 0.88, 1.0), # Purple
-	]
-	for sbi: int in range(8):
-		var sw_img := Image.create(12, 12, false, Image.FORMAT_RGBA8)
-		sw_img.fill(test_swatch_colors[sbi])
-		var sw_res := CAImageResource.new()
-		sw_res.append_frame(ImageTexture.create_from_image(sw_img))
-		sf_prep._prepare_view._team_btns_8[sbi].sprite_res = sw_res
-	sf_prep._prepare_view._calibrate_team_buttons_from_sprites()
-	var cal_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(GameplayEnums.ETeamColor.TEAM_BLUE)
+	# Deterministic sub_6C003F 8-team identity mapping (heuristic PNG swatch calibration removed)
 	_check(
-		sf_prep._prepare_view._get_team8_id(0) == GameplayEnums.ETeamColor.TEAM_BLUE
-		and sf_prep._prepare_view._get_team8_id(5) == GameplayEnums.ETeamColor.TEAM_RED
-		and cal_mat != null,
-		"PrepareStageView runtime swatch calibration bijectively maps button sprite hue to ETeamColor and GOBomberView tint",
+		sf_prep._prepare_view._get_team8_id(0) == GameplayEnums.ETeamColor.TEAM_RED
+		and sf_prep._prepare_view._get_team8_id(5) == GameplayEnums.ETeamColor.TEAM_BLUE,
+		"PrepareStageView uses deterministic sub_6C003F 8-team mapping without sprite hue heuristics",
 		failures
 	)
-	GOBomberView.clear_shared_materials()
 
 	# 2) Room Info button (ID 3003) opens authentic ModifyRoomInfoDlgView (Full for Normal, Simple for AI Battle)
 	# Also verify dynamic Prepare/Dlg_PRE-R* frame discovery + Lobby/Dlg_LB-NMCreate fallback without losing dialog frame

@@ -118,13 +118,22 @@ func test_phase3_shop_pet_monster_and_lan_sync() -> void:
 	_expect(bought_pet != null, "Phase 3 purchased Rescue Puppy Pet")
 	_expect(ctx.item_inventory.equip_by_sn(bought_pet.item_sn), "Phase 3 equipped purchased Pet")
 
-	# Monster PvE auto-spawn + PvE victory when monsters defeated
+	# Monster PvE StageClearScript + fx/MapScriptTemplate load + PvE victory when monsters defeated
 	ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_MONSTER
 	ctx.room_bot_count = 1
 	var mc_pve: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 0, 42)
+	var sample_templates: Dictionary = {
+		"fx/MapScriptTemplate/MonInfo_00_MonGolem_00/data.xml":
+			"<MonInfo><InitInfo type=\"NpcGolemMon\" image=\"Game/MonGolem\" boss=\"1\" life=\"Max=2000,Anger=400,gageBar=1\" damage=\"1\" defaultSpeed=\"2\"/><MonLevel value=\"1\"><Difficulty value=\"1\"><InitInfo life=\"Max=1000,Anger=350,gageBar=1\"/></Difficulty><Difficulty value=\"3\"><InitInfo life=\"Max=2000,Anger=500,gageBar=1\"/></Difficulty></MonLevel></MonInfo>",
+		"fx/MapScriptTemplate/MonAction_00_MonGolem_00/data.xml":
+			"<MonAction><Triggers><Time until=\"-1\"><Trigger type=\"bossAnger\" actionList=\"601\"/></Time></Triggers><ActionLists><ActionList name=\"601\"><Action name=\"playAnim\"/></ActionList></ActionLists></MonAction>",
+	}
+	var sample_sc_xml: String = "<MapScript><StageClearScript><ScriptObjects><ScriptObject><InitInfo type=\"NpcBasicMon\" image=\"Game/AquaMon00\" pos=\"5,6\" life=\"Max=1\" fromStart=\"1\"/></ScriptObject><ScriptObject><InitInfo type=\"NpcBasicMon\" image=\"Game/AquaMon00\" pos=\"9,6\" life=\"Max=1\" fromStart=\"1\"/></ScriptObject></ScriptObjects><ScriptObjectTemplates difficulty=\"1,3\"><ScriptObjectTemplate monInfo=\"MonInfo_00_MonGolem_00\" monAction=\"MonAction_00_MonGolem_00\"><InitInfo pos=\"7,6\" fromStart=\"1\"/></ScriptObjectTemplate></ScriptObjectTemplates></StageClearScript></MapScript>"
+	var tpl_reader := func(p: String) -> String: return str(sample_templates.get(p, ""))
+	mc_pve.load_stage_clear_script_xml(sample_sc_xml, 1, 1, "", tpl_reader)
 	_expect(mc_pve.local_pet != null, "Phase 3 equipped pet spawned in match")
 	_expect(mc_pve.monster_component.enabled, "Phase 3 Monster PvE component enabled")
-	_expect(mc_pve.monster_component.get_alive_monster_count() == 3, "Phase 3 Monster PvE auto-spawns 2 Basic + 1 Golem boss")
+	_expect(mc_pve.monster_component.get_alive_monster_count() == 3, "Phase 3 Monster PvE spawns 2 Basic + 1 Golem from StageClearScript XML")
 
 	for mon: GONpcObject in mc_pve.monster_component.monsters:
 		mon.hp = 0
@@ -212,9 +221,11 @@ func test_templates_and_bgm_management() -> void:
 		ctx.item_inventory.equip_by_sn(bought_pet.item_sn)
 	ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_MONSTER
 	var mc_mon: MatchController = router.start_match_from_context(map_with_bgm, _sample_id_map(), 5000, 42)
+	var mon_tpl_xml: String = "<MapScript><StageClearScript><ScriptObjects><ScriptObject><InitInfo type=\"NpcBasicMon\" image=\"Game/AquaMon00\" pos=\"5,6\" life=\"Max=1\" fromStart=\"1\"/></ScriptObject><ScriptObject><InitInfo type=\"NpcBasicMon\" image=\"Game/AquaMon00\" pos=\"9,6\" life=\"Max=1\" fromStart=\"1\"/></ScriptObject><ScriptObject><InitInfo type=\"NpcGolemMon\" image=\"Game/MonGolem\" boss=\"1\" pos=\"7,6\" life=\"Max=2000,Anger=400,gageBar=1\" fromStart=\"1\"/></ScriptObject></ScriptObjects></StageClearScript></MapScript>"
+	mc_mon.load_stage_clear_script_xml(mon_tpl_xml, 1, 1)
 	_expect(ctx.sound_man.bgm_track == "Mp3/boss", "Monster mode switches BGM to Mp3/boss")
 	_expect(mc_mon.local_pet != null and mc_mon.local_pet.template_name == "Pet/Pet_001", "Local pet binds Pet/Pet_001 template")
-	_expect(mc_mon.monster_component.monsters.size() == 3 and mc_mon.monster_component.monsters[2].template_name == "Game/MonGolem", "Monsters bind authentic objecttable templates")
+	_expect(mc_mon.monster_component.monsters.size() == 3 and mc_mon.monster_component.monsters[2].template_name == "Game/MonGolem", "Monsters bind authentic StageClearScript XML templates")
 
 
 func test_prepare_room_dynamic_layouts() -> void:
@@ -265,17 +276,25 @@ func test_prepare_room_dynamic_layouts() -> void:
 	_expect(mc_pvp.bombers.size() == 3, "PvP spawns player + 2 bots")
 	_expect(mc_pvp.bombers[0].team_color == GameplayEnums.ETeamColor.TEAM_GREEN and mc_pvp.bombers[1].team_color == GameplayEnums.ETeamColor.TEAM_GREEN and mc_pvp.bombers[2].team_color == GameplayEnums.ETeamColor.TEAM_PURPLE, "PvP applies custom per-slot team colors")
 
-	# 4. MatchController PvE 4-slot cap, all-Red squad, and difficulty HP scaling (Hard x2.0)
+	# 4. MatchController PvE 4-slot cap, all-Red squad, and MonInfo <MonLevel><Difficulty> XML override
 	ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_MONSTER
 	ctx.room_bot_count = 6  # exceeds 4-slot cap -> must clamp to 3 allies (4 total)
+	var diff_tpls: Dictionary = {
+		"fx/MapScriptTemplate/MonInfo_00_MonGolem_00/data.xml":
+			"<MonInfo><InitInfo type=\"NpcGolemMon\" image=\"Game/MonGolem\" boss=\"1\" life=\"Max=2000,Anger=400,gageBar=1\"/><MonLevel value=\"1\"><Difficulty value=\"1\"><InitInfo life=\"Max=1000,Anger=350,gageBar=1\"/></Difficulty><Difficulty value=\"3\"><InitInfo life=\"Max=2000,Anger=500,gageBar=1\"/></Difficulty></MonLevel></MonInfo>",
+	}
+	var diff_sc_xml: String = "<MapScript><StageClearScript><ScriptObjectTemplates difficulty=\"1,3\"><ScriptObjectTemplate monInfo=\"MonInfo_00_MonGolem_00\"><InitInfo pos=\"7,6\" fromStart=\"1\"/></ScriptObjectTemplate></ScriptObjectTemplates></StageClearScript></MapScript>"
+	var diff_reader := func(p: String) -> String: return str(diff_tpls.get(p, ""))
 	ctx.pve_difficulty = 1
 	var mc_pve_easy: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 200, 22)
-	var easy_boss_hp: int = mc_pve_easy.monster_component.monsters[2].max_hp
+	mc_pve_easy.load_stage_clear_script_xml(diff_sc_xml, 1, 1, "", diff_reader)
+	var easy_boss_hp: int = mc_pve_easy.monster_component.monsters[0].max_hp
 	ctx.pve_difficulty = 3
 	var mc_pve_hard: MatchController = router.start_match_from_context(_sample_map(), _sample_id_map(), 300, 22)
+	mc_pve_hard.load_stage_clear_script_xml(diff_sc_xml, 1, 3, "", diff_reader)
 	_expect(mc_pve_hard.bombers.size() == 4, "PvE clamps squad size to 4 co-op bombers max")
 	_expect(mc_pve_hard.bombers[3].team_color == GameplayEnums.ETeamColor.TEAM_RED, "PvE puts all squad members on Red co-op team")
-	_expect(mc_pve_hard.monster_component.monsters[2].max_hp == easy_boss_hp * 2, "PvE Hard difficulty scales boss HP by 2.0x")
+	_expect(easy_boss_hp == 1000 and mc_pve_hard.monster_component.monsters[0].max_hp == 2000, "PvE difficulty overrides boss HP via MonInfo <MonLevel><Difficulty> XML")
 
 	# 5. MatchController AI Battle 2 factions (Red allies vs Blue enemies + AI tier)
 	ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_AI_BATTLE

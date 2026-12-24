@@ -317,6 +317,27 @@ func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib, p_win_man: CAWindowM
 	rebuild_catalog_view()
 
 
+func sync_preview_from_context(force_char_sync: bool = true) -> void:
+	if ctx == null:
+		return
+	if force_char_sync:
+		preview_char_id = ctx.selected_character_id
+	selected_item = null
+	preview_cosmetic_name = "Mặc định"
+	preview_loadout = ctx.get_active_cosmetic_loadout(preview_char_id).duplicate(true)
+	if ctx.item_inventory != null and ctx.user_inventory_man != null:
+		ctx.sync_inventory_managers()
+	if shop_stage_sim != null:
+		shop_stage_sim.inventory_man = ctx.user_inventory_man
+		if shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
+			shop_stage_sim.play_wnd.preview_bomber.reset_preview()
+	if _preview_avatar != null:
+		_preview_avatar.stop_fanfare()
+		_preview_avatar.stop_emotion_actor()
+	_sync_char_selector_ui()
+	_apply_preview_visuals()
+
+
 func _bind_stage_sprites() -> void:
 	# Main tabs (5000..5004)
 	for i in range(shop_groups.size()):
@@ -1139,7 +1160,7 @@ func _undo_preview() -> void:
 	# 6102 S_BtUndo (sub_8030D9): restores player's equipped loadout
 	selected_item = null
 	preview_cosmetic_name = "Mặc định"
-	preview_loadout = ctx.get_active_cosmetic_loadout().duplicate(true) if ctx != null else {}
+	preview_loadout = ctx.get_active_cosmetic_loadout(preview_char_id).duplicate(true) if ctx != null else {}
 	if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
 		shop_stage_sim.play_wnd.preview_bomber.reset_preview()
 	if _preview_avatar != null:
@@ -1865,6 +1886,8 @@ func _on_command(cid: int) -> void:
 	if cid >= ID_CHAR_ICON_BASE and cid < ID_CHAR_TOGGLE:
 		var target_char: int = cid - ID_CHAR_ICON_BASE
 		preview_char_id = target_char
+		if ctx != null:
+			preview_loadout = ctx.get_active_cosmetic_loadout(preview_char_id).duplicate(true)
 		char_selector_expanded = false
 		_sync_char_selector_ui()
 		_apply_preview_visuals()

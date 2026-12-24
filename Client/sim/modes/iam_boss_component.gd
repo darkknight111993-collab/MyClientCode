@@ -11,7 +11,9 @@ var _boss_bomber_ref: WeakRef = null
 
 
 # @orig_method: 0x004A962B CIamBossComponent::CIamBossComponent
+# @c_ref: ca_part1.c:sub_4A962B (ctor, case 27 in sub_73D4B0); dtor is sub_4A979F.
 func _init() -> void:
+	super._init(27, "CIamBossComponent")
 	enabled = false
 	boss_slot = -1
 	states_by_slot = {}
@@ -19,7 +21,7 @@ func _init() -> void:
 	_boss_bomber_ref = null
 
 
-# @orig_method: 0x004A979F CIamBossComponent::InitMode
+# TODO_VERIFY: server-authoritative IamBoss role assignment & boss HP (0x004A979F is ~CIamBossComponent dtor)
 func init_mode(bombers: Array[GOBomber], p_boss_slot: int = 1, p_boss_hp: int = 10) -> void:
 	enabled = true
 	boss_slot = p_boss_slot

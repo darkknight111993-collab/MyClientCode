@@ -38,6 +38,8 @@ const LAYER_SCRIPT_TAG: int = 12
 var grids: Array[Dictionary] = []
 var starting_points: Array[Vector2i] = []
 var camera_pos: Vector2i = Vector2i.ZERO
+# CPlayMap+1219 (this+4876): vector of CMapScript* created by sub_72BD92
+var map_scripts: Array[MapScript] = []
 
 
 # @c_ref: CPlayMap::CPlayMap
@@ -48,6 +50,57 @@ func _init(p_cols: int = 15, p_rows: int = 13) -> void:
 		grids.append({})
 	starting_points = []
 	camera_pos = Vector2i.ZERO
+	map_scripts = []
+
+
+# @orig_method: 0x0072BD92 CPlayMap::LoadMapScripts
+# @c_ref: ca_part1.c:sub_72BD92 (L660699-660832): scans XML tags <time>, <StageClearScript>,
+# <RabbitCatchScript>, <TutorialScript> (case 3: no factory), <SquareScript>, <LobbySquareScript>,
+# <WriggleScript>, <GeneralScript>, <RPGScript> and appends created CMapScript* to map_scripts.
+func load_map_scripts_from_xml(
+	xml_text: String,
+	game_context: Variant = null,
+	mon_level: int = 0,
+	difficulty: int = 0,
+	assets_root: String = "",
+	current_tick: int = 0
+) -> Array[MapScript]:
+	map_scripts.clear()
+	var roots: Array[Dictionary] = StageClearScriptParser.parse_xml_nodes(xml_text)
+	var candidate_nodes: Array[Dictionary] = []
+	for root: Dictionary in roots:
+		var tag_low: String = str(root.get("tag", "")).to_lower()
+		if tag_low == "mapscript":
+			for child: Dictionary in root.get("children", []):
+				candidate_nodes.append(child)
+		else:
+			candidate_nodes.append(root)
+
+	var recognized: PackedStringArray = PackedStringArray([
+		"time", "stageclearscript", "rabbitcatchscript", "tutorialscript",
+		"squarescript", "lobbysquarescript", "wrigglescript", "generalscript", "rpgscript",
+	])
+	for node: Dictionary in candidate_nodes:
+		var tag_low: String = str(node.get("tag", "")).to_lower()
+		if not recognized.has(tag_low):
+			continue
+		var script: MapScript = MapScript.create_from_xml_tag(tag_low)
+		if script == null:
+			continue
+		map_scripts.append(script)
+		if script is MapScriptStageClear:
+			(script as MapScriptStageClear).load_from_xml(
+				xml_text, game_context, mon_level, difficulty, assets_root, current_tick
+			)
+	return map_scripts
+
+
+# @c_ref: CStageClearComponent::sub_756F14 / CMonSeason2Component::sub_7DB4ED RTTI-cast CMapScript -> CMapScriptStageClear
+func get_stage_clear_script() -> MapScriptStageClear:
+	for s: MapScript in map_scripts:
+		if s is MapScriptStageClear:
+			return s as MapScriptStageClear
+	return null
 
 
 # @c_ref: sub_5CA183 (game_unknown_09: gate for sub_7298E9 writing static impassable flag 0x94E3C4)

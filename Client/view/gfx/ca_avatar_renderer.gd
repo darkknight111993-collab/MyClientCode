@@ -25,6 +25,7 @@ var auto_animate: bool = true
 var anim_speed: float = 1.0
 var use_frame_offset: bool = true
 var skip_slot_decorators: bool = false
+var skip_ground_shadow: bool = false
 var _layers: Array[Dictionary] = [] # ordered bottom -> top: slot_bg, frame, shadow, ship, back deco, 13-slot CGOAvatar, pet, front deco, emote, id_deco, flag
 var cosmetic_loadout: Dictionary = {}
 var _go_avatar: GOAvatar = null
@@ -204,6 +205,9 @@ func rebuild_layers() -> void:
 			var t_str: String = str((sv as Dictionary).get("resolved_template", (sv as Dictionary).get("template", "")))
 			if not t_str.is_empty():
 				slot_loadout[k_map[1]] = t_str
+	var av_slots_v: Variant = cosmetic_loadout.get("avatar_slots", null)
+	if av_slots_v is Dictionary and not (av_slots_v as Dictionary).is_empty():
+		slot_loadout["avatar_slots"] = (av_slots_v as Dictionary).duplicate(true)
 	_go_avatar.apply_cosmetic_loadout_to_avatar_slots(slot_loadout, char_id)
 
 	# 1. Slot Background (emote/Slot/*) — skipped when hosted inside CAGameSlotView (Tier 1 draws this)
@@ -231,13 +235,15 @@ func rebuild_layers() -> void:
 				_layers.append(_make_layer("frame", frame_res, false))
 
 	# 3. Ground shadow + Ship + Back CharDeco (effect / accessory)
-	var shadow_res: CAImageResource = img_lib.load_sprite_candidates([
-		"Shadow/Shadow",
-		"ExtensionShadow/Shadow",
-		"ExtensionShadow/Shadow_00",
-	])
-	if shadow_res != null and shadow_res.is_valid():
-		_layers.append(_make_layer("shadow", shadow_res, false))
+	# Skip ground shadow when hosted in CAGameSlotView (Pass 1 already draws PRE_Img[10] per sub_6504EC)
+	if not skip_ground_shadow:
+		var shadow_res: CAImageResource = img_lib.load_sprite_candidates([
+			"Shadow/Shadow",
+			"ExtensionShadow/Shadow",
+			"ExtensionShadow/Shadow_00",
+		])
+		if shadow_res != null and shadow_res.is_valid():
+			_layers.append(_make_layer("shadow", shadow_res, false))
 
 	var ship_spec: Dictionary = cosmetic_loadout.get("ship", {}) as Dictionary
 	var ship_res: CAImageResource = _load_cosmetic_res(ship_spec, face_key)

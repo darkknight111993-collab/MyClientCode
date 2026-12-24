@@ -1,18 +1,39 @@
 # @orig_class: CMonSeasonBossHP
-# @c_ref: sub_7DD4FE, sub_7DD537 (game_screen_matrix.md game_unknown_14: resolved XML Anger preset ratios & ActionList 600/601)
+# @c_ref: ca_part1.c:sub_7DD537 (L818356 ctor), sub_7DD4FE (L818332 dtor), sub_7DD5FD (L818388 tick), sub_7DD83C (L818500 render)
 # @status: done
 class_name MonSeasonBossHP
 extends RefCounted
 
-const STATE_IDLE: int = 0
+# Exact C++ state machine values (this[37] in sub_7DD5FD L818388-818497):
+const STATE_INIT_FIND_BOSS: int = 0
 const STATE_APPEAR: int = 1
 const STATE_ACTIVE: int = 2
 const STATE_ANGER_SHAKE: int = 3
-const STATE_DAMAGE_FLASH: int = 4
+const STATE_BOSS_LOST: int = 4
 const STATE_DEAD: int = 5
 const STATE_HIDDEN: int = 6
 
-# Resolved XML <Anger> preset ratios from MonInfo_* XMLs (game_unknown_14)
+# Exact C++ render layout & shake constants (sub_7DD5FD & sub_7DD83C):
+const SHAKE_TIMER_ON_DAMAGE: int = 5       # this[40] = 5 on HP drop in state 2
+const SHAKE_TIMER_ANGER_LOOP: int = 25     # this[40] reloads to 25 in state 3
+const SHAKE_AMP_DIVISOR: int = 8           # rand % (timer / 8) - (timer / 8) / 2
+const ICON_POS: Vector2i = Vector2i(208, 50)
+const BAR_POS: Vector2i = Vector2i(291, 81)
+const BAR_WIDTH_PX: int = 280
+const SANDKING_TYPE_ID: int = 43           # aMonsterseason2_16 if type == 43 else aMonsterseason2_17
+
+# Exact sprite keys referenced in ca_part1.c:sub_7DD537 / sub_7DD83C:
+const SPRITE_BAR_KEYS: Array[String] = [
+	"aMonsterseason2_12",
+	"aMonsterseason2_13",
+	"aMonsterseason2_14",
+	"aMonsterseason2_15",
+]
+const SPRITE_ICON_SANDKING: String = "aMonsterseason2_16"
+const SPRITE_ICON_DEFAULT: String = "aMonsterseason2_17"
+
+# Reference audit table of <InitInfo life="Max=...,Anger=..."/> ratios observed in fx/MapScriptTemplate/MonInfo_* XMLs
+# (game_unknown_14). Runtime HP & Anger always come from the bound GONpcObject initialized via StageClearScriptParser.
 const XML_ANGER_RATIOS: Dictionary = {
 	"MonGolem": 0.20,
 	"MonGolem_Lv1_Easy": 0.35,
@@ -27,104 +48,200 @@ const XML_ANGER_RATIOS: Dictionary = {
 	"MonGhost": 0.08,
 }
 
-# Resolved ActionList triggers (game_unknown_14):
-# - bossAnger (ActionList 601): speed=3, playAnim Angry PlayAndWait
-# - bossDamaged (ActionList 600): speed=5, chase 3000ms, speed=3
-const ACTION_LIST_BOSS_DAMAGED: int = 600
-const ACTION_LIST_BOSS_ANGER: int = 601
-const BOSS_ANGER_SPEED: int = 3
-const BOSS_DAMAGED_CHASE_SPEED: int = 5
-const BOSS_DAMAGED_CHASE_MS: int = 3000
-
 # SandKing MonInfo XML is absent from Drive MonInfo_* archive (kept Unknown)
 const UNKNOWN_SANDKING_MONINFO_XML: String = "unknown_sandking_moninfo_absent"
 
+var map_script: MapScriptStageClear = null
+var game_context: Variant = null
+var bound_boss: GONpcObject = null
+
 var boss_name: String = ""
 var current_hp: int = 0
-var max_hp: int = 1
+var prev_hp: int = 0           # this[36]
+var max_hp: int = 0
+var anger_hp_threshold: int = 0 # read from boss.anger_hp (vtable+192)
+var ui_state: int = STATE_INIT_FIND_BOSS # this[37]
+var shake_timer: int = 0       # this[40]
 var visible: bool = false
-var bound_boss: GONpcObject = null
-var ui_state: int = STATE_IDLE
-var anger_hp_threshold: int = -1 # Loaded from XML MonInfo_* <Anger>; -1 when unset
 var anger_triggered: bool = false
-var shake_ticks: int = 0
+# Exact 4 gauge bar thresholds in this+44..56: [anger_hp * 100 / max_hp, 50, 75, 100]
+var bar_thresholds: Array[int] = [0, 50, 75, 100]
+var boss_icon_key: String = SPRITE_ICON_DEFAULT
 
 
-# @orig_method: 0x007DD4FE CMonSeasonBossHP::CMonSeasonBossHP
-func _init() -> void:
+# @orig_method: 0x007DD537 CMonSeasonBossHP::CMonSeasonBossHP
+# @c_ref: ca_part1.c:sub_7DD537 (L818356)
+func _init(p_map_script: MapScriptStageClear = null, p_context: Variant = null) -> void:
 	reset()
+	map_script = p_map_script
+	game_context = p_context
 
 
+# @orig_method: 0x007DD4FE CMonSeasonBossHP::~CMonSeasonBossHP
 func reset() -> void:
+	map_script = null
+	game_context = null
+	bound_boss = null
 	boss_name = ""
 	current_hp = 0
-	max_hp = 1
+	prev_hp = 0
+	max_hp = 0
+	anger_hp_threshold = 0
+	ui_state = STATE_INIT_FIND_BOSS
+	shake_timer = 0
 	visible = false
-	bound_boss = null
-	ui_state = STATE_IDLE
-	anger_hp_threshold = -1
 	anger_triggered = false
-	shake_ticks = 0
+	bar_thresholds = [0, 50, 75, 100]
+	boss_icon_key = SPRITE_ICON_DEFAULT
 
 
-# @c_ref: game_unknown_14 (resolve XML Anger ratio by boss key; returns -1.0 if unknown e.g. SandKing)
 static func get_xml_anger_ratio(boss_key: String) -> float:
 	if XML_ANGER_RATIOS.has(boss_key):
 		return float(XML_ANGER_RATIOS[boss_key])
 	return -1.0
 
 
-# @c_ref: CMonSeasonBossHP::LoadAngerFromXml (reads Anger threshold from MonInfo_* XML instead of hardcoding 0.5/0.35)
-func set_anger_threshold_from_xml(xml_anger_hp: int) -> void:
-	anger_hp_threshold = xml_anger_hp
+func set_map_script(p_map_script: MapScriptStageClear, p_context: Variant = null) -> void:
+	map_script = p_map_script
+	if p_context != null:
+		game_context = p_context
+	ui_state = STATE_INIT_FIND_BOSS
 
 
-func apply_xml_anger_preset(boss_key: String, p_max_hp: int) -> int:
-	var ratio: float = get_xml_anger_ratio(boss_key)
-	if ratio < 0.0:
-		anger_hp_threshold = -1
-		return -1
-	anger_hp_threshold = int(round(float(maxi(1, p_max_hp)) * ratio))
-	return anger_hp_threshold
-
-
-# @orig_method: 0x007DD537 CMonSeasonBossHP::BindBoss
+# Binds a boss GONpcObject directly (mirroring state 0 lookup via CMapScriptStageClear::sub_753AC9).
 func bind_boss(boss: GONpcObject, xml_anger_hp: int = -1) -> void:
 	bound_boss = boss
 	if boss == null:
-		reset()
+		bound_boss = null
+		visible = false
+		ui_state = STATE_INIT_FIND_BOSS
 		return
 	boss_name = boss.monster_name
-	max_hp = maxi(boss.max_hp, 1)
-	current_hp = clampi(boss.hp, 0, max_hp)
-	visible = boss.is_valid and boss.hp > 0
+	max_hp = maxi(boss.max_hp, 0)
+	current_hp = maxi(boss.hp, 0)
+	prev_hp = current_hp
 	if xml_anger_hp >= 0:
 		anger_hp_threshold = xml_anger_hp
+	else:
+		anger_hp_threshold = boss.anger_hp
+	_recompute_bar_thresholds()
+	boss_icon_key = SPRITE_ICON_SANDKING if boss.npc_type_id == SANDKING_TYPE_ID else SPRITE_ICON_DEFAULT
+	visible = boss.is_valid and current_hp > 0
 	ui_state = STATE_APPEAR if visible else STATE_HIDDEN
 	anger_triggered = false
+	shake_timer = 0
 
 
-func sync_from_boss() -> void:
-	if bound_boss == null:
+# @c_ref: ca_part1.c:sub_7DD5FD (L818412): bar thresholds [anger_hp * 100 / max_hp, 50, 75, 100]
+func _recompute_bar_thresholds() -> void:
+	var anger_pct: int = 0
+	if max_hp > 0 and anger_hp_threshold > 0:
+		anger_pct = int((anger_hp_threshold * 100) / max_hp)
+	bar_thresholds = [anger_pct, 50, 75, 100]
+
+
+# @orig_method: 0x007DD5FD CMonSeasonBossHP::Update
+# @c_ref: ca_part1.c:sub_7DD5FD (L818388-818497)
+func step_boss_hp(is_context_hidden: bool = false) -> void:
+	if is_context_hidden:
+		ui_state = STATE_HIDDEN
+		visible = false
 		return
-	var prev_hp: int = current_hp
-	current_hp = clampi(bound_boss.hp, 0, maxi(bound_boss.max_hp, 1))
-	max_hp = maxi(bound_boss.max_hp, 1)
-	visible = bound_boss.is_valid and current_hp > 0
-	if current_hp <= 0:
-		ui_state = STATE_DEAD
-		return
-	if anger_hp_threshold >= 0 and current_hp <= anger_hp_threshold and not anger_triggered:
-		anger_triggered = true
-		ui_state = STATE_ANGER_SHAKE
-		shake_ticks = 30
-	elif current_hp < prev_hp and ui_state != STATE_ANGER_SHAKE:
-		ui_state = STATE_DAMAGE_FLASH
-	elif shake_ticks > 0:
-		shake_ticks -= 1
-		if shake_ticks == 0:
+
+	if shake_timer > 0:
+		shake_timer -= 1
+
+	match ui_state:
+		STATE_INIT_FIND_BOSS:
+			if bound_boss == null and map_script != null:
+				var found: GONpcObject = map_script.find_boss_script_object()
+				if found != null:
+					bind_boss(found)
+					return
+			elif bound_boss != null:
+				bind_boss(bound_boss)
+		STATE_APPEAR:
+			if bound_boss == null or not bound_boss.is_valid:
+				ui_state = STATE_BOSS_LOST
+				return
+			visible = true
 			ui_state = STATE_ACTIVE
+		STATE_ACTIVE:
+			if bound_boss == null or not bound_boss.is_valid:
+				ui_state = STATE_BOSS_LOST
+				return
+			max_hp = maxi(bound_boss.max_hp, 0)
+			current_hp = maxi(bound_boss.hp, 0)
+			if current_hp <= 0:
+				visible = false
+				ui_state = STATE_BOSS_LOST
+				return
+			if current_hp < prev_hp:
+				shake_timer = SHAKE_TIMER_ON_DAMAGE
+			prev_hp = current_hp
+			# Strict '<' check matching ca_part1.c:L818455 (hp < anger_hp -> state 3)
+			if anger_hp_threshold > 0 and current_hp < anger_hp_threshold:
+				anger_triggered = true
+				ui_state = STATE_ANGER_SHAKE
+				shake_timer = SHAKE_TIMER_ANGER_LOOP
+		STATE_ANGER_SHAKE:
+			if bound_boss == null or not bound_boss.is_valid:
+				ui_state = STATE_BOSS_LOST
+				return
+			max_hp = maxi(bound_boss.max_hp, 0)
+			current_hp = maxi(bound_boss.hp, 0)
+			prev_hp = current_hp
+			if current_hp <= 0:
+				visible = false
+				ui_state = STATE_BOSS_LOST
+				return
+			# L818466: reload shake timer to 25 when 0 while in anger state
+			if shake_timer <= 0:
+				shake_timer = SHAKE_TIMER_ANGER_LOOP
+		STATE_BOSS_LOST:
+			bound_boss = null
+			visible = false
+			ui_state = STATE_DEAD
+		STATE_DEAD, STATE_HIDDEN:
+			visible = false
+
+
+# Convenience sync wrapper invoking the exact C++ state machine tick.
+func sync_from_boss() -> void:
+	if ui_state == STATE_APPEAR:
+		step_boss_hp()
+	step_boss_hp()
+
+
+# @orig_method: 0x007DD83C CMonSeasonBossHP::GetRenderBarStage
+# Returns active gauge bar index (0..3) and bar pixel width (0..280).
+func get_render_info() -> Dictionary:
+	var hp_pct: int = 0
+	if max_hp > 0:
+		hp_pct = clampi(int((current_hp * 100) / max_hp), 0, 100)
+	var bar_index: int = 0
+	for i: int in range(bar_thresholds.size()):
+		if hp_pct <= bar_thresholds[i]:
+			bar_index = i
+			break
+	var fill_px: int = 0
+	if max_hp > 0:
+		fill_px = clampi(int((current_hp * BAR_WIDTH_PX) / max_hp), 0, BAR_WIDTH_PX)
+	var shake_amp: int = int(shake_timer / SHAKE_AMP_DIVISOR) if ui_state == STATE_ANGER_SHAKE else 0
+	return {
+		"visible": visible,
+		"ui_state": ui_state,
+		"icon_key": boss_icon_key,
+		"icon_pos": ICON_POS,
+		"bar_pos": BAR_POS,
+		"bar_sprite_key": SPRITE_BAR_KEYS[bar_index],
+		"bar_index": bar_index,
+		"fill_px": fill_px,
+		"shake_amp": shake_amp,
+	}
 
 
 func get_hp_ratio() -> float:
-	return clampf(float(current_hp) / float(maxi(max_hp, 1)), 0.0, 1.0)
+	if max_hp <= 0:
+		return 0.0
+	return clampf(float(current_hp) / float(max_hp), 0.0, 1.0)

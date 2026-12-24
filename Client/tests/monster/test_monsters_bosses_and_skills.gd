@@ -6,6 +6,9 @@
 # @orig_class: CIceMonCollider
 # @orig_class: CMiniGolemCollider
 # @orig_class: CEggMonCollider
+# @orig_class: CMapScriptStageClear
+# @orig_class: CScriptObject
+# @orig_class: CStageClearComponent
 # @orig_class: CMonsterComponent
 # @orig_class: CComponentAddOnMonster
 # @orig_class: CMonSeason2Component
@@ -103,17 +106,44 @@ func run() -> Array[String]:
 	var trig: NpcTrigger = NpcTrigger.new(1, Vector2i(3, 2), 2, 2)
 	_check(trig.check_proximity(p1) and not trig.check_proximity(p1), "NpcTrigger fires once on proximity", failures)
 
-	# 2. Monster roster & boss mechanics.
+	# 2. CPlayMap::sub_72BD92 + StageClearScriptParser + fx/MapScriptTemplate (MonInfo_* + MonAction_*) flow.
+	var templates: Dictionary = {
+		"fx/MapScriptTemplate/MonInfo_00_MonGolem_00/data.xml":
+			"<MonInfo><InitInfo type=\"NpcGolemMon\" image=\"Game/MonGolem\" boss=\"1\" life=\"Max=2000,Anger=400,gageBar=1\" damage=\"1\" damageInterval=\"300\" defaultSpeed=\"2\" firePos=\"Left=1,Top=2,Right=3,Bottom=4\"/><MonLevel value=\"1\"><Difficulty value=\"0\"><InitInfo life=\"Max=1000,Anger=350,gageBar=1\"/></Difficulty><Difficulty value=\"1\"><InitInfo life=\"Max=2000,Anger=790,gageBar=1\"/></Difficulty></MonLevel></MonInfo>",
+		"fx/MapScriptTemplate/MonAction_00_MonGolem_00/data.xml":
+			"<MonAction><Triggers timeRelative=\"1\"><Time until=\"-1\"><Trigger type=\"default\" actionList=\"100\"/><Trigger type=\"bossDamaged\" actionList=\"600\"/><Trigger type=\"bossAnger\" actionList=\"601\"/></Time></Triggers><ActionLists><ActionList name=\"100\"><Action name=\"wait\"/></ActionList><ActionList name=\"600\" next=\"100\"><Action name=\"chase\"/></ActionList><ActionList name=\"601\" next=\"100\"><Action name=\"playAnim\"/></ActionList></ActionLists></MonAction>",
+	}
+	var stage_xml: String = "<MapScript><StageClearScript><CustomTriggerTable><CustomTrigger triggerType=\"golemSpecial\" eventCode=\"2\"/></CustomTriggerTable><ScriptObjectTemplates difficulty=\"0,1\"><ScriptObjectTemplate monInfo=\"MonInfo_00_MonGolem_00\" monAction=\"MonAction_00_MonGolem_00\"><InitInfo pos=\"6,2\" fromStart=\"1\"/></ScriptObjectTemplate></ScriptObjectTemplates></StageClearScript></MapScript>"
+	var sc_map := MapScriptStageClear.new()
+	sc_map.parser.file_reader = func(p: String) -> String: return str(templates.get(p, ""))
+	var spawned: int = sc_map.load_from_xml(stage_xml, null, 1, 1, "", 10)
+	_check(spawned == 1, "MapScriptStageClear spawns 1 boss from ScriptObjectTemplates", failures)
+	_check(sc_map.parser.resolve_trigger_type_id("bossAnger") == 9, "StageClearScriptParser resolves built-in bossAnger == 9 (sub_497A42)", failures)
+	_check(sc_map.parser.resolve_trigger_type_id("golemSpecial") == 31, "StageClearScriptParser maps custom trigger eventCode 2 -> 29 + 2 == 31", failures)
+
+	var golem: GONpcGolemMon = sc_map.find_boss_script_object() as GONpcGolemMon
+	_check(golem != null and golem is GONpcAttackMon and golem is GONpcBasicMon, "CMapScriptStageClear::sub_753AC9 finds GONpcGolemMon extending GONpcAttackMon -> GONpcBasicMon", failures)
+	if golem != null:
+		_check(golem.max_hp == 2000 and golem.anger_hp == 790, "MonInfo <MonLevel=1><Difficulty=1> overrides boss Max=2000 Anger=790", failures)
+		_check(golem.pos_x == 240 and golem.pos_y == 119, "InitInfo pos=(6,2) computes pixel pos (40*6, 40*2+39) per sub_49A760", failures)
+		_check(golem.damage_interval_ticks == 10, "damageInterval=300ms converts to 300/30 == 10 ticks per sub_75EF83", failures)
+		_check(golem.gage_bar_width == 82 and golem.fire_pos == Vector4i(1, 2, 3, 4), "CGONpcAttackMon::sub_75BD63 sets gageBar width 82 & firePos", failures)
+		_check(golem.script_obj.time_relative_base_ms == 300, "CScriptObject::sub_7E09E4 records timeRelative base = 30 * tick", failures)
+		golem.take_damage(1211) # hp -> 789 (< 790 anger_hp)
+		_check(golem.hp == 789 and golem.script_obj.active_action_list_name == "601", "Taking damage below anger_hp dispatches bossAnger -> ActionList 601", failures)
+		var stone: GOGolemStone = golem.spawn_golem_stone(2, 2)
+		_check(stone != null and stone.is_valid and golem.peek_pending_stone() == stone, "GONpcGolemMon spawns & queues GOGolemStone", failures)
+
+	# 3. Monster roster & authentic CGONpcMonSeason2SandKing methods.
 	var basic_m: GONpcBasicMon = GONpcBasicMon.new(1)
+	basic_m.max_hp = 2
+	basic_m.hp = 2
 	basic_m.spawn_at_cell(5, 2)
 	basic_m.step_basic(grid, [p1])
 	_check(basic_m.is_valid, "GONpcBasicMon steps cleanly", failures)
 
 	var atk_m: GONpcAttackMon = GONpcAttackMon.new(2)
-	atk_m.spawn_at_cell(5, 3)
-	var spd_before: float = atk_m.move_speed
-	atk_m.trigger_charge()
-	_check(atk_m.move_speed > spd_before, "GONpcAttackMon charge boosts speed", failures)
+	_check(atk_m is GONpcBasicMon, "GONpcAttackMon inherits GONpcBasicMon per sub_75AD93", failures)
 
 	var blue_m: GONpcBlueMon = GONpcBlueMon.new(3)
 	_check(blue_m.can_phase_box(), "GONpcBlueMon phases boxes", failures)
@@ -125,18 +155,6 @@ func run() -> Array[String]:
 	var ice_m: GONpcIceMon = GONpcIceMon.new(5)
 	var ib: GOIceBubble = ice_m.freeze_bomber(p2)
 	_check(ib != null and ib.is_valid, "GONpcIceMon creates GOIceBubble", failures)
-
-	var golem: GONpcGolemMon = GONpcGolemMon.new(10)
-	golem.spawn_at_cell(6, 2)
-	# First 2 hits absorbed by shield_hits = 2.
-	_check(not golem.take_damage(1), "Golem shield absorbs hit 1", failures)
-	golem.invuln_ticks = 0
-	_check(not golem.take_damage(1), "Golem shield absorbs hit 2", failures)
-	golem.invuln_ticks = 0
-	golem.take_damage(1)
-	_check(golem.hp == 11, "Golem takes HP damage after shield breaks", failures)
-	var stone: GOGolemStone = golem.throw_golem_stone(2, 2)
-	_check(stone != null and stone.is_valid, "GONpcGolemMon throws GOGolemStone", failures)
 
 	var mini_g: GONpcMiniGolemMon = GONpcMiniGolemMon.new(11)
 	_check(mini_g.smash_box(grid, 4, 2) and not grid.is_box_blocked(4, 2), "GONpcMiniGolemMon smashes box tile", failures)
@@ -153,7 +171,7 @@ func run() -> Array[String]:
 
 	var turtle: GONpcTurtleMon = GONpcTurtleMon.new(14)
 	turtle.toggle_shell(true)
-	_check(turtle.shell_active and turtle.addon.shield_hits == 1, "GONpcTurtleMon activates shell guard", failures)
+	_check(turtle.shell_active and turtle.move_speed == 0.0, "GONpcTurtleMon activates shell stop", failures)
 
 	var shark: GONpcSharkMon = GONpcSharkMon.new(15)
 	shark.activate_fin_dash()
@@ -167,9 +185,17 @@ func run() -> Array[String]:
 	_check(s2_fire.cast_fire_line(GOBomberBase.DIR_RIGHT).size() == 3, "GONpcMonSeason2FireMon casts 3-tile fire line", failures)
 
 	var sand_king: GONpcMonSeason2SandKing = GONpcMonSeason2SandKing.new(30)
+	sand_king.max_hp = 500
+	sand_king.hp = 500
+	sand_king.anger_hp = 150
 	sand_king.spawn_at_cell(6, 5)
-	var nuke: GOMonS2SkillThrowNuclearEffect = sand_king.cast_sand_nuclear(2, 2)
-	_check(nuke != null and nuke.is_valid, "GONpcMonSeason2SandKing casts nuclear AoE", failures)
+	_check(sand_king.handle_action_case(25) and not sand_king.handle_action_case(99), "CGONpcMonSeason2SandKing::sub_7DA13E dispatches cases 25/26/37/38", failures)
+	var cd_roll: int = sand_king.roll_random_cooldown(100, 12)
+	_check(cd_roll == 7, "CGONpcMonSeason2SandKing::sub_7DA193 computes rand%5+5 (12%5+5==7)", failures)
+	sand_king.on_sand_king_state_change(43)
+	_check(sand_king.state_43_timer_ticks == 333, "CGONpcMonSeason2SandKing::sub_7DA3EA sets timer=333 for state 43", failures)
+	var nuke: GOMonS2SkillThrowNuclearEffect = sand_king.spawn_nuclear_effect(2, 2)
+	_check(nuke != null and nuke.is_valid, "GONpcMonSeason2SandKing spawns nuclear AoE", failures)
 	nuke.impact_countdown = 1
 	_check(nuke.step_nuclear().size() == 13 and nuke.detonated, "GOMonS2SkillThrowNuclearEffect detonates diamond AoE", failures)
 
@@ -177,24 +203,45 @@ func run() -> Array[String]:
 	ai_mon.spawn_at_cell(2, 5)
 	_check(ai_mon.step_with_adapter(grid, [p1]) == GOBomberBase.DIR_UP, "GOAINpcBasicMon steers toward player via AIMonsterAdapter", failures)
 
-	# 3. MonsterComponent, MonSeason2Component, BossHP, HpUI, Strategy & PlayerMissile.
-	var s2_comp: MonSeason2Component = MonSeason2Component.new()
-	s2_comp.start_wave(3)
-	_check(s2_comp.is_boss_wave() and s2_comp.boss_in_banner.is_valid and s2_comp.final_ready_banner.is_valid, "MonSeason2Component triggers final boss banners", failures)
-	s2_comp.monster_comp.spawn_monster(sand_king)
-	_check(s2_comp.monster_comp.boss_hp_bar.visible and s2_comp.monster_comp.boss_hp_bar.max_hp == 20, "MonSeasonBossHP binds SandKing HP", failures)
+	# 4. CStageClearComponent, CMonSeason2Component, CComponentAddOnMonster, CMonSeasonBossHP, Banners & Strategy.
+	var sc_comp := StageClearComponent.new()
+	_check(sc_comp is MonsterComponent and sc_comp is GameComponent, "StageClearComponent inherits MonsterComponent -> GameComponent", failures)
+	_check(StageClearComponent.compute_time_limit_ms(0) == 120000 and StageClearComponent.compute_time_limit_ms(244) == 600000 and StageClearComponent.compute_time_limit_ms(247) == 330000, "CStageClearComponent::sub_7563FC exact map type time limits", failures)
+
+	var pmap := PlayMap.new()
+	var s2_script := MapScriptStageClear.new()
+	s2_script.register_script_object(sand_king)
+	pmap.map_scripts.append(s2_script)
+
+	var s2_comp := MonSeason2Component.new(MonSeason2Component.STAGE_TYPE_113)
+	_check(s2_comp is MonsterComponent and s2_comp.mode_id == 22, "MonSeason2Component (case 22) inherits MonsterComponent", failures)
+	s2_comp.bind_map_script_and_boss_hp(pmap, null)
+	s2_comp.init_mon_season2(true, MonSeason2Component.STAGE_TYPE_113, false, 3)
+	_check(s2_comp.is_boss_stage() and s2_comp.boss_in_banner.is_valid and s2_comp.final_ready_banner.is_valid, "MonSeason2Component spawns BossIn + FinalReady banners on final stage", failures)
+	_check(s2_comp.boss_in_banner.last_sfx_id == 344 and s2_comp.boss_in_banner.pos_x == 900 and s2_comp.boss_in_banner.pos_y == 350, "CGOMonS2BossIn::sub_7DC98A stage 113 pos (900,350) & SFX 344", failures)
+	_check(s2_comp.boss_hp_bar != null and s2_comp.boss_hp_bar.visible and s2_comp.boss_hp_bar.max_hp == 500, "CMonSeason2Component::sub_7DB4ED binds CMonSeasonBossHP via CMapScriptStageClear::sub_753AC9", failures)
+	_check(s2_comp.boss_hp_bar.boss_icon_key == MonSeasonBossHP.SPRITE_ICON_SANDKING, "CMonSeasonBossHP selects SandKing icon for type 43", failures)
+	_check(s2_comp.boss_hp_bar.bar_thresholds == [30, 50, 75, 100], "CMonSeasonBossHP computes 4 bar thresholds [anger*100/max, 50, 75, 100]", failures)
+	_check(s2_comp.monster_addon.dispatch_to_npcs(7, 9) == 1 and sand_king.last_addon_event == Vector2i(7, 9), "CComponentAddOnMonster::sub_7BF26E dispatches to live CGONpcObject in CMapScriptStageClear", failures)
+	var combo_ev: Dictionary = s2_comp.spawn_combo_glyph(200, 300)
+	_check(int(combo_ev["x"]) == 143 and int(combo_ev["y"]) == 230 and int(combo_ev["sfx_id"]) == 229, "CMonsterComponent::sub_7B6090 offsets combo glyph (-57, -70) & SFX 229", failures)
+
 	s2_comp.hp_ui.set_hp(2, 3)
 	_check(absf(s2_comp.hp_ui.get_ratio() - (2.0 / 3.0)) < 0.01, "MonSeason2HpUI tracks party HP ratio", failures)
 	s2_comp.step_banners()
 
+	var ready_img := GOMonS2ReadyImage.new(113)
+	_check(ready_img.draw_pos == Vector2i(229, 89) and ready_img.is_valid, "CGOMonS2ReadyImage::sub_7DCA10 stage 113 pos (229, 89)", failures)
+
 	var s2_strat: MonSeason2GameStrategy = MonSeason2GameStrategy.new()
+	_check(s2_strat.time_limit_ms == 300000, "MonSeason2GameStrategy time_limit_ms == 300000 ms (sub_7DB74D)", failures)
 	_check(s2_strat.evaluate_pve_outcome(1, 0, true, 50000) == GameplayEnums.EGameResult.RESULT_WIN, "MonSeason2GameStrategy returns WIN on final boss clear", failures)
 
 	var p_mis: GOMonSeason2PlayerMissile = GOMonSeason2PlayerMissile.new()
 	p_mis.launch(0, 2, 5, GOBomberBase.DIR_RIGHT, 2, 6)
 	_check(p_mis.step_with_trail(grid) and p_mis.trail_ticks == 1, "GOMonSeason2PlayerMissile flies with trail", failures)
 
-	# 4. Skills: SkillCharacter, ComponentAddOnSkill & all 6 RPG skills + ContinueEffect.
+	# 5. Skills: SkillCharacter, ComponentAddOnSkill & all 6 RPG skills + ContinueEffect.
 	var sk_char: SkillCharacter = SkillCharacter.new(0, 0)
 	sk_char.skill_addon.equip_skill(RPGSkillChargeDash.new())
 	sk_char.skill_addon.equip_skill(RPGSkillConfuse.new())

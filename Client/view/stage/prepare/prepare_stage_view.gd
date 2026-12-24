@@ -49,6 +49,10 @@ const SLOT_POS_PVP_8: Array[Vector2] = [
 	Vector2(27.0, 94.0), Vector2(133.0, 94.0), Vector2(239.0, 94.0), Vector2(345.0, 94.0),
 	Vector2(27.0, 239.0), Vector2(133.0, 239.0), Vector2(239.0, 239.0), Vector2(345.0, 239.0),
 ]
+const SLOT_POS_AI_BATTLE_8: Array[Vector2] = [
+	Vector2(27.0, 113.0), Vector2(133.0, 113.0), Vector2(239.0, 113.0), Vector2(345.0, 113.0),
+	Vector2(27.0, 239.0), Vector2(133.0, 239.0), Vector2(239.0, 239.0), Vector2(345.0, 239.0),
+]
 const SLOT_POS_MONSTER_4: Array[Vector2] = [
 	Vector2(27.0, 113.0), Vector2(133.0, 113.0), Vector2(239.0, 113.0), Vector2(345.0, 113.0),
 ]
@@ -64,8 +68,9 @@ const SLOT_POS_PRACTICE_2: Array[Vector2] = [
 const SLOT_POS_HC_4: Array[Vector2] = [
 	Vector2(27.0, 94.0), Vector2(133.0, 94.0), Vector2(239.0, 94.0), Vector2(345.0, 94.0),
 ]
+# CPrepareStage::CPrepareStage (sub_6CF82B, ca_part1.c:580105-580109): single slot at (54, 113)
 const SLOT_POS_HC_1: Array[Vector2] = [
-	Vector2(27.0, 94.0),
+	Vector2(54.0, 113.0),
 ]
 
 # CPrepareStage::CPrepareStage (sub_6CF82B L580236-580317): 10 character buttons (72x47) + Random (ID 3200)
@@ -90,10 +95,8 @@ const TEAM4_ORIGIN: Vector2 = Vector2(487.0, 294.0)
 const TEAM4_STEP_X: float = 72.0
 const TEAM4_SIZE: Vector2 = Vector2(72.0, 32.0)
 
-# Authentic C++ PRE_SelTeam-Basic00..07 order consistent with sub_6C003F (ca_part1.c:569169):
-# 4-team buttons map to indices [0, 3, 5, 6] (Red, Yellow, Blue, Green); 2-team maps to [0, 5] (Red, Blue).
-# At runtime, _calibrate_team_buttons_from_sprites() samples the actual loaded PRE_SelTeam textures
-# so clicking any color swatch always tints the character with that button's exact hue.
+# Authentic C++ PRE_SelTeam-Basic00..07 order per sub_6C003F (ca_part1.c:569169-569199):
+# 4-team buttons map to indices [0, 3, 5, 6]; 2-team maps to [0, 5].
 const TEAM_IDS: Array[int] = [
 	GameplayEnums.ETeamColor.TEAM_RED,    # Basic00 (C++ index 0)
 	GameplayEnums.ETeamColor.TEAM_ORANGE, # Basic01 (C++ index 1)
@@ -115,7 +118,6 @@ var _resolved_team4_ids: Array[int] = [
 	GameplayEnums.ETeamColor.TEAM_GREEN,
 ]
 var _use_2_team_map: bool = false
-var _team_palette_logged: bool = false
 
 var _notice_lbl: CACtrlLabel = null
 
@@ -294,8 +296,6 @@ func refresh_assets() -> void:
 		var sk4: String = "prepare_hc_team4_1" if (is_hc and i == 1) else ("prepare_team4_%d" % i)
 		CAUISkinRegistry.bind_button(tb4, img_lib, sk4, "", TEAM4_SIZE, "blue", true)
 
-	_calibrate_team_buttons_from_sprites()
-
 	_bind_check_overlay(_team_check_1p, 7, Vector2(31.0, 23.0))
 	_bind_check_overlay(_team_check_2p, 8, Vector2(31.0, 23.0))
 	_bind_check_overlay(_team_check_both, 9, Vector2(31.0, 35.0))
@@ -421,170 +421,6 @@ func _get_team4_id(btn_idx: int) -> int:
 	if btn_idx >= 0 and btn_idx < active4.size():
 		return active4[btn_idx]
 	return GameplayEnums.ETeamColor.TEAM_RED
-
-
-static func _canonical_team_hue_deg(team_id: int) -> Vector2:
-	# Returns Vector2(hue_deg, lightness_hint) for matching loaded PRE_SelTeam swatch PNGs
-	match team_id:
-		GameplayEnums.ETeamColor.TEAM_RED:
-			return Vector2(2.0, 0.50)
-		GameplayEnums.ETeamColor.TEAM_ORANGE:
-			return Vector2(26.0, 0.52)
-		GameplayEnums.ETeamColor.TEAM_YELLOW:
-			return Vector2(52.0, 0.56)
-		GameplayEnums.ETeamColor.TEAM_GREEN:
-			return Vector2(128.0, 0.46)
-		GameplayEnums.ETeamColor.TEAM_CYAN:
-			return Vector2(188.0, 0.52)
-		GameplayEnums.ETeamColor.TEAM_BLUE:
-			return Vector2(218.0, 0.50)
-		GameplayEnums.ETeamColor.TEAM_PURPLE:
-			return Vector2(276.0, 0.50)
-		GameplayEnums.ETeamColor.TEAM_PINK:
-			return Vector2(330.0, 0.62)
-		_:
-			return Vector2(0.0, 0.50)
-
-
-static func _sample_button_swatch(btn: CACtrlButton) -> Dictionary:
-	if btn == null or btn.sprite_res == null or not btn.sprite_res.is_valid():
-		return {"valid": false}
-	var tex: Texture2D = btn.sprite_res.get_frame_texture(0)
-	if tex == null:
-		return {"valid": false}
-	var img: Image = tex.get_image()
-	if img == null or img.is_empty():
-		return {"valid": false}
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	if w <= 2 or h <= 2:
-		return {"valid": false}
-	var sin_sum: float = 0.0
-	var cos_sum: float = 0.0
-	var sat_sum: float = 0.0
-	var val_sum: float = 0.0
-	var light_sum: float = 0.0
-	var w_sum: float = 0.0
-	var x0: int = maxi(1, int(w * 0.15))
-	var x1: int = mini(w - 1, int(w * 0.85))
-	var y0: int = maxi(1, int(h * 0.15))
-	var y1: int = mini(h - 1, int(h * 0.85))
-	for y: int in range(y0, y1):
-		for x: int in range(x0, x1):
-			var c: Color = img.get_pixel(x, y)
-			if c.a < 0.75:
-				continue
-			var s: float = c.s
-			var v: float = c.v
-			if s < 0.30 or v < 0.18:
-				continue
-			var cmax: float = maxf(c.r, maxf(c.g, c.b))
-			var cmin: float = minf(c.r, minf(c.g, c.b))
-			var l_px: float = (cmax + cmin) * 0.5
-			if l_px > 0.92 or l_px < 0.12:
-				continue
-			var wt: float = s * s * c.a
-			var ang: float = c.h * TAU
-			sin_sum += sin(ang) * wt
-			cos_sum += cos(ang) * wt
-			sat_sum += s * wt
-			val_sum += v * wt
-			light_sum += l_px * wt
-			w_sum += wt
-	if w_sum <= 0.001:
-		return {"valid": false}
-	var mean_h: float = fposmod(atan2(sin_sum, cos_sum) / TAU, 1.0)
-	var mean_s: float = clampf(sat_sum / w_sum, 0.2, 1.0)
-	var mean_v: float = clampf(val_sum / w_sum, 0.2, 1.0)
-	var mean_l: float = clampf(light_sum / w_sum, 0.15, 0.85)
-	return {
-		"valid": true,
-		"hue_deg": mean_h * 360.0,
-		"l": mean_l,
-		"color": Color.from_hsv(mean_h, mean_s, mean_v),
-	}
-
-
-static func _swatch_distance(hue_deg: float, light_val: float, team_id: int) -> float:
-	var canon: Vector2 = _canonical_team_hue_deg(team_id)
-	var dh: float = absf(hue_deg - canon.x)
-	if dh > 180.0:
-		dh = 360.0 - dh
-	var dl: float = absf(light_val - canon.y) * 90.0
-	return dh + dl
-
-
-func _calibrate_team_buttons_from_sprites() -> void:
-	# Sample PRE_SelTeam-Basic00..07 textures on disk so each button emits its true ETeamColor
-	# and registers its exact hue into GOBomberView for 100% button-to-character color match.
-	var samples8: Array[Dictionary] = []
-	var valid_count: int = 0
-	for i: int in range(_team_btns_8.size()):
-		var sm: Dictionary = _sample_button_swatch(_team_btns_8[i])
-		samples8.append(sm)
-		if bool(sm.get("valid", false)):
-			valid_count += 1
-
-	if valid_count >= 4:
-		var unassigned: Array[int] = TEAM_IDS.duplicate()
-		var mapped: Array[int] = []
-		mapped.resize(8)
-		for k: int in range(8):
-			mapped[k] = -1
-		# Greedy global closest-pair matching ensures a clean 1-to-1 bijection across all 8 swatches
-		for _step: int in range(valid_count):
-			var best_bi: int = -1
-			var best_tid: int = -1
-			var best_d: float = 999999.0
-			for bi: int in range(8):
-				if mapped[bi] >= 0 or not bool(samples8[bi].get("valid", false)):
-					continue
-				var hdeg: float = float(samples8[bi]["hue_deg"])
-				var lval: float = float(samples8[bi]["l"])
-				for tid: int in unassigned:
-					var d: float = _swatch_distance(hdeg, lval, tid)
-					if d < best_d:
-						best_d = d
-						best_bi = bi
-						best_tid = tid
-			if best_bi < 0 or best_tid < 0:
-				break
-			mapped[best_bi] = best_tid
-			unassigned.erase(best_tid)
-			GOBomberView.register_runtime_team_color(best_tid, samples8[best_bi]["color"] as Color)
-		for bi: int in range(8):
-			if mapped[bi] < 0:
-				mapped[bi] = unassigned.pop_front() if not unassigned.is_empty() else TEAM_IDS[bi]
-		_resolved_team8_ids = mapped
-	else:
-		_resolved_team8_ids = TEAM_IDS.duplicate()
-
-	# Calibrate 4-team buttons (PRE_SelTeam-4_00..03) from their actual sprites,
-	# falling back to C++ sub_6C003F indices [0, 3, 5, 6].
-	var mapped4: Array[int] = []
-	for j: int in range(4):
-		var fb_idx: int = TEAM4_CPP_INDICES[j]
-		var fallback_tid: int = _get_team8_id(fb_idx)
-		if j < _team_btns_4.size():
-			var sm4: Dictionary = _sample_button_swatch(_team_btns_4[j])
-			if bool(sm4.get("valid", false)):
-				var h4: float = float(sm4["hue_deg"])
-				var l4: float = float(sm4["l"])
-				var best_tid4: int = fallback_tid
-				var best_d4: float = 999999.0
-				for tid: int in TEAM_IDS:
-					var d4: float = _swatch_distance(h4, l4, tid)
-					if d4 < best_d4:
-						best_d4 = d4
-						best_tid4 = tid
-				mapped4.append(best_tid4)
-				continue
-		mapped4.append(fallback_tid)
-	_resolved_team4_ids = mapped4
-
-	if not _team_palette_logged and valid_count >= 4:
-		_team_palette_logged = true
-		print("[PrepareStageView] Calibrated team buttons: 8=", _resolved_team8_ids, " | 4=", _resolved_team4_ids)
 
 
 func _char_button_candidates(cid: int) -> Array[String]:
@@ -734,7 +570,7 @@ func _resolve_slot_positions(mode_id: int) -> Array[Vector2]:
 		GameplayEnums.EGameMode.MODE_HIDDEN_CATCH:
 			return SLOT_POS_HC_4
 		GameplayEnums.EGameMode.MODE_AI_BATTLE:
-			return SLOT_POS_PVP_8
+			return SLOT_POS_AI_BATTLE_8
 		_:
 			return SLOT_POS_PVP_8
 

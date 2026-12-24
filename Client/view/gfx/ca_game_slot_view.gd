@@ -32,7 +32,7 @@ var id_slot_position: String = "bottom" # bottom | top
 var display_name: String = ""
 var team_color: int = GameplayEnums.ETeamColor.TEAM_RED
 var player_level: int = 1
-var player_grade: int = 1
+var player_grade: int = -1
 
 var img_lib: CAImageLib = null
 var sim_avatar: AvatarContextGame = null
@@ -58,6 +58,8 @@ var _pet_accum: float = 0.0
 var _id_deco_res: CAImageResource = null
 var _id_deco_frame_idx: int = 0
 var _id_deco_accum: float = 0.0
+var _id_deco_override_active: bool = false
+var _id_deco_override_rect: Rect2 = Rect2(0.0, 106.0, 98.0, 18.0)
 var _sim_accum_ms: float = 0.0
 var _avatar_renderer: CAAvatarRenderer = null
 var _front_canvas: Control = null
@@ -93,6 +95,7 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 
 	_avatar_renderer = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, SLOT_SIZE)
 	_avatar_renderer.skip_slot_decorators = true
+	_avatar_renderer.skip_ground_shadow = true
 	_avatar_renderer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tier2_clip.add_child(_avatar_renderer)
 
@@ -126,6 +129,7 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 func _sync_slot_geometry() -> void:
 	var total_sz: Vector2 = SLOT_SIZE
 	var id_clip_pos: Vector2 = Vector2(0.0, SLOT_SIZE.y)
+	var id_clip_sz: Vector2 = Vector2(SLOT_SIZE.x, ID_SLOT_HEIGHT)
 	if show_id_slot:
 		total_sz = Vector2(SLOT_SIZE.x, SLOT_SIZE.y + ID_SLOT_HEIGHT)
 		if id_slot_position == "top":
@@ -140,7 +144,11 @@ func _sync_slot_geometry() -> void:
 				_id_slot_lbl.set_orig_rect(2.0, SLOT_SIZE.y + 1.0, SLOT_SIZE.x - 4.0, 16.0)
 	else:
 		_slot_rect = Rect2(Vector2.ZERO, SLOT_SIZE)
+	if _id_deco_override_active:
+		id_clip_pos = _id_deco_override_rect.position
+		id_clip_sz = _id_deco_override_rect.size
 
+	var show_id_deco_clip: bool = (show_id_slot or _id_deco_override_active) and _id_deco_res != null and _id_deco_res.is_valid()
 	custom_minimum_size = total_sz
 	size = total_sz
 	if _back_canvas != null:
@@ -148,9 +156,9 @@ func _sync_slot_geometry() -> void:
 		_back_canvas.size = total_sz
 	if _id_deco_clip != null:
 		_id_deco_clip.position = id_clip_pos
-		_id_deco_clip.custom_minimum_size = Vector2(SLOT_SIZE.x, ID_SLOT_HEIGHT)
-		_id_deco_clip.size = Vector2(SLOT_SIZE.x, ID_SLOT_HEIGHT)
-		_id_deco_clip.visible = show_id_slot and _id_deco_res != null and _id_deco_res.is_valid()
+		_id_deco_clip.custom_minimum_size = id_clip_sz
+		_id_deco_clip.size = id_clip_sz
+		_id_deco_clip.visible = show_id_deco_clip
 	if _tier2_clip != null:
 		_tier2_clip.position = _slot_rect.position
 		_tier2_clip.custom_minimum_size = SLOT_SIZE
@@ -167,6 +175,15 @@ func _sync_slot_geometry() -> void:
 	if _id_slot_lbl != null:
 		_id_slot_lbl.text = display_name
 		_id_slot_lbl.visible = show_id_slot and not display_name.is_empty()
+
+
+func set_id_deco_override(p_active: bool, p_rect: Rect2 = Rect2(0.0, 106.0, 98.0, 18.0)) -> void:
+	_id_deco_override_active = p_active
+	if p_active:
+		_id_deco_override_rect = p_rect
+	_sync_slot_geometry()
+	if _id_deco_clip != null:
+		_id_deco_clip.queue_redraw()
 
 
 func configure_id_slot(p_show: bool, p_position: String = "bottom", p_name: String = "") -> void:
@@ -278,10 +295,7 @@ func bind_slot(
 		team_color = p_team_color
 	if p_player_level >= 1:
 		player_level = p_player_level
-	if p_player_grade >= 1:
-		player_grade = p_player_grade
-	elif p_player_level >= 1:
-		player_grade = clampi(int((player_level - 1) / 10) + 1, 1, 8)
+	player_grade = p_player_grade if p_player_grade >= 1 else -1
 	is_ai_npc = p_is_ai_npc
 	display_name = p_display_name
 	cosmetic_loadout = p_loadout.duplicate(true)
@@ -302,10 +316,7 @@ func bind_context(
 		team_color = p_team_color
 	if p_player_level >= 1:
 		player_level = p_player_level
-	if p_player_grade >= 1:
-		player_grade = p_player_grade
-	elif p_player_level >= 1:
-		player_grade = clampi(int((player_level - 1) / 10) + 1, 1, 8)
+	player_grade = p_player_grade if p_player_grade >= 1 else -1
 	is_ai_npc = p_is_ai_npc
 	cosmetic_loadout = p_loadout.duplicate(true)
 	_apply_binding(p_img_lib, p_sim_avatar, p_char_id)
@@ -454,6 +465,7 @@ func _rebuild_all_tiers() -> void:
 		_avatar_renderer.custom_state_name = custom_state_name
 		_avatar_renderer.auto_animate = auto_animate
 		_avatar_renderer.skip_slot_decorators = true
+		_avatar_renderer.skip_ground_shadow = true
 		_avatar_renderer.cosmetic_loadout = cosmetic_loadout.duplicate(true)
 		_avatar_renderer.bind_context(img_lib, sim_avatar, char_id, cosmetic_loadout)
 
@@ -505,7 +517,7 @@ func _rebuild_all_tiers() -> void:
 		if pre_res != null and pre_res.is_valid() and pre_res.get_frame_count() > 10:
 			_back_layers.append(_make_deco_layer("pre_shadow", pre_res, "pre_shadow", 10, false))
 
-	if char_id >= 0 and not is_ai_npc:
+	if char_id >= 0 and not is_ai_npc and player_level >= 1:
 		var lv_res: CAImageResource = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
 		if lv_res != null and lv_res.is_valid():
 			var lv_fcount: int = maxi(1, lv_res.get_frame_count())
@@ -551,10 +563,7 @@ func _rebuild_all_tiers() -> void:
 			var fl_cand: String = "LadderDeco/LadderDeco_A%03d" % fl_num
 			if not flag_cands.has(fl_cand):
 				flag_cands.append(fl_cand)
-		for def_flag: String in ["LadderDeco/LadderDeco_A000", "LadderDeco/LadderDeco_A"]:
-			if not flag_cands.has(def_flag):
-				flag_cands.append(def_flag)
-		var flag_res: CAImageResource = img_lib.load_sprite_candidates(flag_cands)
+		var flag_res: CAImageResource = img_lib.load_sprite_candidates(flag_cands) if not flag_cands.is_empty() else null
 		var grade_cands: Array[String] = []
 		var g_spec: Dictionary = cosmetic_loadout.get("grade_deco", {}) as Dictionary
 		if g_spec.is_empty():
@@ -574,16 +583,15 @@ func _rebuild_all_tiers() -> void:
 			var g_cand: String = "GradeDeco/GradeDeco_S001_%02d" % f_num
 			if not grade_cands.has(g_cand):
 				grade_cands.append(g_cand)
-		var gr_num: int = clampi(player_grade, 1, 8)
-		for def_grade: String in [
-			"GradeDeco/GradeDeco_S001_%02d" % gr_num,
-			"GradeDeco/GradeDeco_S001_%02dG" % gr_num,
-			"GradeDeco/GradeDeco_S001_01",
-			"GradeDeco/GradeDeco_S001_01G",
-		]:
-			if not grade_cands.has(def_grade):
-				grade_cands.append(def_grade)
-		var grade_res: CAImageResource = img_lib.load_sprite_candidates(grade_cands)
+		elif player_grade >= 1:
+			var gr_num: int = clampi(player_grade, 1, 8)
+			for def_grade: String in [
+				"GradeDeco/GradeDeco_S001_%02d" % gr_num,
+				"GradeDeco/GradeDeco_S001_%02dG" % gr_num,
+			]:
+				if not grade_cands.has(def_grade):
+					grade_cands.append(def_grade)
+		var grade_res: CAImageResource = img_lib.load_sprite_candidates(grade_cands) if not grade_cands.is_empty() else null
 		if grade_icon_tab != null:
 			grade_icon_tab.bind_slot_badge(flag_res, grade_res, _slot_rect.position)
 	elif grade_icon_tab != null:
@@ -596,11 +604,11 @@ func _rebuild_all_tiers() -> void:
 			if ff_res != null and ff_res.is_valid():
 				_front_layers.append(_make_deco_layer("fanfare", ff_res, "center_slot"))
 
-	# CIDSlot (sub_651BA7): IDDeco stored separately and drawn ONLY when show_id_slot = true
+	# CIDSlot (sub_651BA7): IDDeco stored separately and drawn when show_id_slot or external override is active
 	var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
 	_id_deco_res = _load_cosmetic_res(id_spec, face_key)
 	if _id_deco_clip != null:
-		_id_deco_clip.visible = show_id_slot and _id_deco_res != null and _id_deco_res.is_valid()
+		_id_deco_clip.visible = (show_id_slot or _id_deco_override_active) and _id_deco_res != null and _id_deco_res.is_valid()
 
 	_queue_decorator_redraws()
 
@@ -653,7 +661,7 @@ func _process(delta: float) -> void:
 
 	var redraw_back: bool = _step_deco_layers(_back_layers, delta)
 	var redraw_id: bool = false
-	if show_id_slot and _id_deco_res != null and _id_deco_res.is_valid():
+	if (show_id_slot or _id_deco_override_active) and _id_deco_res != null and _id_deco_res.is_valid():
 		var id_fcount: int = _id_deco_res.get_frame_count()
 		if id_fcount > 1:
 			var cur_idf: int = _id_deco_frame_idx % id_fcount
@@ -710,8 +718,8 @@ func _draw_back_decorators() -> void:
 
 
 func _draw_id_deco_strip() -> void:
-	# CIDSlot (sub_651BA7): IDDeco drawn 1:1 clipped to 98px CIDSlot width behind _id_slot_lbl
-	if show_id_slot and _id_deco_clip != null and _id_deco_res != null and _id_deco_res.is_valid():
+	# CIDSlot (sub_651BA7): IDDeco drawn 1:1 clipped to ID strip width behind nickname label
+	if (show_id_slot or _id_deco_override_active) and _id_deco_clip != null and _id_deco_res != null and _id_deco_res.is_valid():
 		var id_tex: Texture2D = _id_deco_res.get_frame_texture_wrapped(_id_deco_frame_idx)
 		if id_tex != null:
 			var tsz: Vector2 = id_tex.get_size()

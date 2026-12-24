@@ -18,6 +18,7 @@ var audio_bridge: AudioBridge = null
 var flag_audio_player: CAFlagAudioPlayer = null
 var net_bridge: LanNetBridge = null
 var game_view: GameStageView = null
+var main_wnd_layer: CanvasLayer = null
 var main_wnd: CAMainWnd = null
 var window_man_view: CAWindowManagerView = null
 var stage_flow_ui: StageFlowUI = null
@@ -92,15 +93,20 @@ func _ready() -> void:
 	meta_overlay.inventory_changed.connect(_on_meta_changed)
 	meta_overlay.overlay_closed.connect(_on_meta_changed)
 
-	# Parent CAMainWnd directly on MainRuntime above game_view, stage_flow_ui, and meta_overlay
-	# so CAWindowManagerView dialogs (e.g., CANoticeDlg exit confirms) remain visible when STAGE_GAME hides stage_flow_ui.
+	# Godot-only CanvasLayer plumbing (C uses one backbuffer where CWindowMan draws last, sub_A707F2 / sub_A78EF9).
+	# Because game_view._hud_layer (1), stage_flow_ui (5), and meta_overlay (15) are separate CanvasLayers,
+	# CAMainWnd must sit one layer above meta_overlay so CWindowMan modals draw on top of every screen.
+	var top_layer_idx: int = (meta_overlay.layer + 1) if meta_overlay != null else 16
+	main_wnd_layer = CanvasLayer.new()
+	main_wnd_layer.layer = top_layer_idx
+	add_child(main_wnd_layer)
 	if main_wnd != null:
-		if main_wnd.get_parent() != self:
+		if main_wnd.get_parent() != main_wnd_layer:
 			if main_wnd.get_parent() != null:
 				main_wnd.get_parent().remove_child(main_wnd)
-			add_child(main_wnd)
+			main_wnd_layer.add_child(main_wnd)
 		else:
-			move_child(main_wnd, get_child_count() - 1)
+			main_wnd_layer.move_child(main_wnd, main_wnd_layer.get_child_count() - 1)
 
 	# Enter Phase 2 LoginStage by default (with 1-click Quick Play button right on Login screen).
 	router.enter_stage(StageEnums.EStageId.STAGE_LOGIN, 0)

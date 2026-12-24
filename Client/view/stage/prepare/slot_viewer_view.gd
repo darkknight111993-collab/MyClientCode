@@ -23,8 +23,6 @@ const BTN_SIZE_RPG: Vector2 = Vector2(131.0, 110.0)
 const AI_FLAG_DEFAULT_POS: Vector2 = Vector2(55.0, 20.0)
 const AI_FLAG_DEFAULT_SIZE: Vector2 = Vector2(39.0, 68.0)
 const AI_LEVEL_ICON_POS: Vector2 = Vector2(72.0, 60.0) # sub_64FFFE L480838 / sub_64FB6D L27693
-const AI_FLAG_BADGE_OFFSET: Vector2 = Vector2(17.0, 30.0)
-const AI_FLAG_BADGE_BOX_SIZE: Vector2 = Vector2(19.0, 19.0)
 
 var slot_index: int = 0
 var slot_skin_mode: String = "normal" # normal | rpg | ai_battle | hc | practice
@@ -35,9 +33,7 @@ var _toggle_btn: CACtrlButton = null
 var _game_slot: CAGameSlotView = null
 var _ai_flag_ctrl: Control = null
 var _ai_flag_hit: Control = null
-var _ai_lv_lbl: CACtrlLabel = null
 var _rpg_lv_lbl: CACtrlLabel = null
-var _id_deco_clip: Control = null
 var _name_lbl: CACtrlLabel = null
 var _status_img: CACtrlImage = null
 var _heart_btn: CACtrlButton = null
@@ -56,9 +52,6 @@ var _last_img_lib: CAImageLib = null
 var _pre_img_res: CAImageResource = null
 var _ai_lev_flag_res: CAImageResource = null
 var _ai_lv_icon_res: CAImageResource = null
-var _id_deco_res: CAImageResource = null
-var _id_deco_frame_idx: int = 0
-var _id_deco_accum: float = 0.0
 var sim_id_slot: IDSlot = null
 var sim_fanfare: GameSlotFanfare = null
 
@@ -85,14 +78,15 @@ func _init(p_slot_index: int = 0) -> void:
 	)
 	add_child(_toggle_btn)
 
-	# 2. Shared CGameSlot (98x98 at (0, 0) for std; centered for RPG — sub_650852 / sub_6CE9B8)
+	# 2. Shared CGameSlot (98x98 at (0, 0) — sub_650852 / sub_6CE9B8); reuses single IDDeco clip at (0, 106, 98, 18)
 	_game_slot = CAGameSlotView.new("prepare", false)
 	_game_slot.position = Vector2.ZERO
 	_game_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_game_slot.set_id_deco_override(true, Rect2(0.0, 106.0, 98.0, 18.0))
 	_game_slot.visible = false
 	add_child(_game_slot)
 
-	# 2b. AI Battle / Practice AI Level Flag overlay (Prepare/AIBattle_Lev_Flag at (0,0) + sprite.json offset -> (55, 20))
+	# 2b. AI Level overlay: AI Battle draws AIBattle_Lev_Flag + LevelIcons; Practice draws LevelIcons only (sub_6D679F)
 	_ai_flag_ctrl = Control.new()
 	_ai_flag_ctrl.position = Vector2.ZERO
 	_ai_flag_ctrl.size = BTN_SIZE_STD
@@ -109,33 +103,14 @@ func _init(p_slot_index: int = 0) -> void:
 	_ai_flag_hit.gui_input.connect(_on_ai_flag_gui_input)
 	_ai_flag_ctrl.add_child(_ai_flag_hit)
 
-	_ai_lv_lbl = CACtrlLabel.new(4016 + slot_index, "1", Vector2(72.0, 50.0))
-	_ai_lv_lbl.custom_minimum_size = AI_FLAG_BADGE_BOX_SIZE
-	_ai_lv_lbl.set_orig_rect(72.0, 50.0, AI_FLAG_BADGE_BOX_SIZE.x, AI_FLAG_BADGE_BOX_SIZE.y)
-	_ai_lv_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ai_lv_lbl.apply_outline_style(11, Color.WHITE, Color.BLACK, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
-	_ai_lv_lbl.visible = false
-	_ai_flag_ctrl.add_child(_ai_lv_lbl)
-
-	# 3. RPG level label (sub_6CE9B8 L579534-579539: RGB(144, 255, 0), RPG mode only)
-	_rpg_lv_lbl = CACtrlLabel.new(3315 + slot_index, "", Vector2(8.0, 4.0))
-	_rpg_lv_lbl.set_orig_rect(8.0, 4.0, 42.0, 16.0)
+	# 3. RPG level label (sub_6CE9B8 L579534-579539: RGB(144, 255, 0) at (-23, -31))
+	_rpg_lv_lbl = CACtrlLabel.new(3315 + slot_index, "", Vector2(-23.0, -31.0))
+	_rpg_lv_lbl.set_orig_rect(-23.0, -31.0, 42.0, 16.0)
 	_rpg_lv_lbl.apply_outline_style(10, Color(0.565, 1.0, 0.0), Color.BLACK, 2, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_rpg_lv_lbl.visible = false
 	add_child(_rpg_lv_lbl)
 
-	# 4a. Clipped IDDeco strip behind nickname (98x18 at (0, 106) so wide IDDeco never overflows into neighbor slots)
-	_id_deco_clip = Control.new()
-	_id_deco_clip.position = Vector2(0.0, 106.0)
-	_id_deco_clip.custom_minimum_size = Vector2(98.0, 18.0)
-	_id_deco_clip.size = Vector2(98.0, 18.0)
-	_id_deco_clip.clip_contents = true
-	_id_deco_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_id_deco_clip.draw.connect(_draw_id_deco_strip)
-	_id_deco_clip.visible = false
-	add_child(_id_deco_clip)
-
-	# 4b. Player nickname (sub_6CE9B8 L579485, L579577: centered in 86px at (slot_x + 6, slot_y + 107))
+	# 4. Player nickname (sub_6CE9B8 L579485, L579577: centered in 86px at (slot_x + 6, slot_y + 107))
 	_name_lbl = CACtrlLabel.new(3330 + slot_index, "", Vector2(6.0, 107.0))
 	_name_lbl.set_orig_rect(6.0, 107.0, 86.0, 15.0)
 	_name_lbl.apply_outline_style(10, Color.WHITE, Color.BLACK, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
@@ -218,27 +193,22 @@ func set_skin_mode(p_mode: String) -> void:
 	if _toggle_btn != null:
 		_toggle_btn.fixed_hitbox_size = btn_sz
 	if is_rpg:
+		# Exact C++ sub_6CE9B8 (ca_part1.c:579539-579543, 579664-579667) & sub_6C2E81 (ca_part1.c:571518)
 		if _game_slot != null:
-			_game_slot.position = Vector2(40.0, 25.0)
-		if _id_deco_clip != null:
-			_id_deco_clip.position = Vector2(44.0, 2.0)
-			_id_deco_clip.custom_minimum_size = Vector2(130.0, 18.0)
-			_id_deco_clip.size = Vector2(130.0, 18.0)
-		_name_lbl.set_orig_rect(50.0, 4.0, 120.0, 16.0)
+			_game_slot.position = Vector2.ZERO
+			_game_slot.set_id_deco_override(false)
+		if _rpg_lv_lbl != null:
+			_rpg_lv_lbl.set_orig_rect(-23.0, -31.0, 42.0, 16.0)
+		_name_lbl.set_orig_rect(17.0, -31.0, 120.0, 16.0)
 		_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_status_img.set_orig_pos(0.0, 151.0)
+		_status_img.set_orig_pos(0.0, 161.0)
 	else:
 		if _game_slot != null:
 			_game_slot.position = Vector2.ZERO
-		if _id_deco_clip != null:
-			_id_deco_clip.position = Vector2(0.0, 106.0)
-			_id_deco_clip.custom_minimum_size = Vector2(98.0, 18.0)
-			_id_deco_clip.size = Vector2(98.0, 18.0)
+			_game_slot.set_id_deco_override(true, Rect2(0.0, 106.0, 98.0, 18.0))
 		_name_lbl.set_orig_rect(6.0, 107.0, 86.0, 15.0)
 		_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_status_img.set_orig_pos(2.0, 122.0)
-	if _id_deco_clip != null:
-		_id_deco_clip.queue_redraw()
 	queue_redraw()
 
 
@@ -265,9 +235,6 @@ func get_ai_badge_frame_index() -> int:
 
 func set_ai_level(p_lv: int) -> void:
 	ai_level = clampi(p_lv, 1, 5)
-	if _ai_lv_lbl != null:
-		_ai_lv_lbl.text = str(ai_level)
-		_ai_lv_lbl.visible = false
 	if _ai_flag_ctrl != null:
 		_ai_flag_ctrl.queue_redraw()
 
@@ -320,7 +287,7 @@ func _ensure_pre_img(img_lib: CAImageLib) -> void:
 
 func _sync_ai_flag_geometry() -> Rect2:
 	var flag_rect := Rect2(AI_FLAG_DEFAULT_POS, AI_FLAG_DEFAULT_SIZE)
-	if _ai_lev_flag_res != null and _ai_lev_flag_res.is_valid():
+	if slot_skin_mode == "ai_battle" and _ai_lev_flag_res != null and _ai_lev_flag_res.is_valid():
 		var tex: Texture2D = _ai_lev_flag_res.get_frame_texture_wrapped(0)
 		if tex != null:
 			var f_pos: Vector2 = _ai_lev_flag_res.get_frame_offset_wrapped(0)
@@ -330,23 +297,20 @@ func _sync_ai_flag_geometry() -> Rect2:
 	if _ai_flag_hit != null:
 		_ai_flag_hit.position = flag_rect.position
 		_ai_flag_hit.size = flag_rect.size
-	if _ai_lv_lbl != null:
-		var badge_pos: Vector2 = flag_rect.position + AI_FLAG_BADGE_OFFSET
-		_ai_lv_lbl.custom_minimum_size = AI_FLAG_BADGE_BOX_SIZE
-		_ai_lv_lbl.set_orig_rect(badge_pos.x, badge_pos.y, AI_FLAG_BADGE_BOX_SIZE.x, AI_FLAG_BADGE_BOX_SIZE.y)
-		_ai_lv_lbl.visible = false
 	return flag_rect
 
 
 func _sync_lv_button_positions(flag_rect: Rect2) -> void:
 	# Center level up/down buttons horizontally directly over the LevelIcons badge / flag column
-	# instead of hardcoding x=70.0 (which shifts +7..8px too far right).
+	# and restrict _ai_flag_hit vertically to the gap between them so hitboxes never overlap.
 	var col_center_x: float = AI_LEVEL_ICON_POS.x
 	if absf(flag_rect.position.x - AI_FLAG_DEFAULT_POS.x) > 1.0:
-		col_center_x = flag_rect.position.x + AI_FLAG_BADGE_OFFSET.x
+		col_center_x = flag_rect.position.x + 17.0
 	var is_ai_battle: bool = (slot_skin_mode == "ai_battle")
 	var base_up_y: float = (flag_rect.position.y + 2.0) if is_ai_battle else 26.0
 	var base_down_y: float = (base_up_y + 56.0) if is_ai_battle else (base_up_y + 44.0)
+	var up_bottom: float = base_up_y + 18.0
+	var down_top: float = base_down_y
 	var btn_pairs: Array = [
 		[_btn_lv_up, base_up_y],
 		[_btn_lv_down, base_down_y],
@@ -368,13 +332,24 @@ func _sync_lv_button_positions(flag_rect: Rect2) -> void:
 		var adj_y: float = roundf(target_y) - f_off.y
 		btn.fixed_hitbox_size = Vector2(maxf(vis_sz.x, 19.0), maxf(vis_sz.y, 18.0))
 		btn.set_orig_pos(target_x, adj_y)
+		if btn == _btn_lv_up:
+			up_bottom = adj_y + btn.fixed_hitbox_size.y
+		else:
+			down_top = adj_y
+	if _ai_flag_hit != null:
+		var mid_y0: float = maxf(flag_rect.position.y, up_bottom)
+		var mid_y1: float = minf(flag_rect.end.y, down_top)
+		if mid_y1 > mid_y0:
+			_ai_flag_hit.position = Vector2(flag_rect.position.x, mid_y0)
+			_ai_flag_hit.size = Vector2(flag_rect.size.x, mid_y1 - mid_y0)
 
 
 func _draw_ai_flag() -> void:
 	if _ai_flag_ctrl == null:
 		return
-	var f_pos: Vector2 = AI_FLAG_DEFAULT_POS
-	if _ai_lev_flag_res != null and _ai_lev_flag_res.is_valid():
+	# Prepare/AIBattle_Lev_Flag belongs to AI Battle only; Practice draws LevelIcons only (sub_6D679F:585665)
+	if slot_skin_mode == "ai_battle" and _ai_lev_flag_res != null and _ai_lev_flag_res.is_valid():
+		var f_pos: Vector2 = AI_FLAG_DEFAULT_POS
 		var tex: Texture2D = _ai_lev_flag_res.get_frame_texture_wrapped(0)
 		if tex != null:
 			var off_pos: Vector2 = _ai_lev_flag_res.get_frame_offset_wrapped(0)
@@ -412,7 +387,10 @@ func _bind_status_strip(frame_idx: int) -> void:
 		_status_img.visible = false
 		return
 	var skin_key: String = "prepare_rpg_img" if slot_skin_mode == "rpg" else "prepare_img"
-	var pos: Vector2 = Vector2(0.0, 151.0) if slot_skin_mode == "rpg" else Vector2(2.0, 122.0)
+	var pos: Vector2 = Vector2(2.0, 122.0)
+	if slot_skin_mode == "rpg":
+		# sub_6CE9B8 (ca_part1.c:579664-579667, 579710-579712): frames 1/3 at (-46, 151); sub_6C2E81 (571518): (0, 161)
+		pos = Vector2(-46.0, 151.0) if (frame_idx == 1 or frame_idx == 3) else Vector2(0.0, 161.0)
 	var ok: bool = _status_img.bind_sprite(
 		_last_img_lib,
 		CAUISkinRegistry.get_button_candidates(skin_key),
@@ -427,57 +405,6 @@ func _bind_status_strip(frame_idx: int) -> void:
 		_status_img.visible = true
 	else:
 		_status_img.visible = false
-
-
-func _load_id_deco_from_loadout(slot_ld: Dictionary) -> void:
-	_id_deco_res = null
-	_id_deco_frame_idx = 0
-	_id_deco_accum = 0.0
-	if _last_img_lib == null:
-		return
-	var id_spec: Dictionary = slot_ld.get("id_deco", {}) as Dictionary
-	if id_spec.is_empty():
-		return
-	var tpl: String = str(id_spec.get("resolved_template", id_spec.get("template", ""))).strip_edges()
-	if tpl.is_empty():
-		return
-	var res: CAImageResource = _last_img_lib.load_sprite_candidates(CosmeticRegistry.expand_sprite_candidates(tpl, "Down"))
-	if res != null and res.is_valid():
-		_id_deco_res = res
-
-
-func _process(delta: float) -> void:
-	if not visible or not _occupied or _id_deco_res == null or not _id_deco_res.is_valid():
-		return
-	var fcount: int = _id_deco_res.get_frame_count()
-	if fcount <= 1:
-		return
-	var cur_f: int = _id_deco_frame_idx % fcount
-	_id_deco_accum += delta
-	var delay: float = maxf(0.02, _id_deco_res.get_frame_delay_sec(cur_f))
-	var guard: int = 0
-	var changed: bool = false
-	while _id_deco_accum >= delay and guard < 8:
-		_id_deco_accum -= delay
-		cur_f = (cur_f + 1) % fcount
-		delay = maxf(0.02, _id_deco_res.get_frame_delay_sec(cur_f))
-		changed = true
-		guard += 1
-	if changed:
-		_id_deco_frame_idx = cur_f
-		if _id_deco_clip != null:
-			_id_deco_clip.queue_redraw()
-
-
-func _draw_id_deco_strip() -> void:
-	# CIDSlot (sub_651BA7): IDDeco drawn 1:1 clipped to 98px nickname strip behind _name_lbl (never inside 98x98 body or neighbor slots)
-	if _occupied and _id_deco_clip != null and _id_deco_res != null and _id_deco_res.is_valid():
-		var tex: Texture2D = _id_deco_res.get_frame_texture_wrapped(_id_deco_frame_idx)
-		if tex != null:
-			var tsz: Vector2 = tex.get_size()
-			var dx: float = roundf((_id_deco_clip.size.x - tsz.x) * 0.5)
-			var dy: float = roundf((_id_deco_clip.size.y - tsz.y) * 0.5)
-			_id_deco_clip.draw_texture_rect(tex, Rect2(Vector2(dx, dy), tsz), false)
 
 
 func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
@@ -501,7 +428,7 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	var raw_team: int = int(data.get("team", GameplayEnums.ETeamColor.TEAM_RED))
 	_team_idx = clampi(raw_team - 1 if raw_team >= 1 else raw_team, 0, 7)
 	var rpg_lv: int = int(data.get("rpg_level", 1))
-	var p_lv: int = int(data.get("level", data.get("player_level", 1)))
+	var p_lv: int = int(data.get("level", data.get("player_level", 0)))
 	var p_gr: int = int(data.get("grade", data.get("player_grade", -1)))
 	ai_level = clampi(int(data.get("ai_level", data.get("practice_level", 1))), 1, 5)
 
@@ -527,10 +454,6 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 		if _game_slot.sim_game_slot != null:
 			sim_fanfare = _game_slot.sim_game_slot.fanfare
 		_game_slot.bind_slot(_last_img_lib, null, cid, slot_ld, "", "prepare", raw_team, p_lv, p_gr, is_ai_npc_slot)
-	_load_id_deco_from_loadout(slot_ld)
-	if _id_deco_clip != null:
-		_id_deco_clip.visible = (_occupied and _id_deco_res != null and _id_deco_res.is_valid())
-		_id_deco_clip.queue_redraw()
 
 	# Nickname (+ RPG Lv.X in RPG mode)
 	if _rpg_lv_lbl != null:
@@ -551,7 +474,7 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 			_btn_ai_select.visible = true
 			_btn_ai_select.set_orig_pos(2.0, 122.0)
 			_btn_ai_select.fixed_hitbox_size = Vector2(94.0, 18.0)
-			CAUISkinRegistry.bind_button(_btn_ai_select, _last_img_lib, "prepare_ai_select_char", "Chọn AI", Vector2(94.0, 18.0), "blue", true)
+			CAUISkinRegistry.bind_button(_btn_ai_select, _last_img_lib, "prepare_ai_select_char", "", Vector2(94.0, 18.0), "blue", true)
 	else:
 		if _btn_ai_select != null:
 			_btn_ai_select.visible = false
@@ -574,9 +497,6 @@ func apply_slot_data(data: Dictionary, img_lib: CAImageLib = null) -> void:
 	if _ai_flag_ctrl != null:
 		_ai_flag_ctrl.visible = show_ai_lv
 		if show_ai_lv:
-			if _ai_lv_lbl != null:
-				_ai_lv_lbl.text = str(ai_level)
-				_ai_lv_lbl.visible = false
 			_ai_flag_ctrl.queue_redraw()
 	var lv_up_skin: String = "prepare_ai_level_up" if slot_skin_mode == "ai_battle" else "prepare_practice_level_up"
 	var lv_down_skin: String = "prepare_ai_level_down" if slot_skin_mode == "ai_battle" else "prepare_practice_level_down"
@@ -606,9 +526,6 @@ func set_empty(closed: bool = true, locked: bool = false) -> void:
 	_is_ready = false
 	_is_bot = false
 	ai_level = 1
-	_id_deco_res = null
-	_id_deco_frame_idx = 0
-	_id_deco_accum = 0.0
 	if sim_id_slot != null:
 		sim_id_slot.clear_slot()
 		sim_id_slot.is_closed = closed or locked
@@ -617,9 +534,6 @@ func set_empty(closed: bool = true, locked: bool = false) -> void:
 		_game_slot.visible = false
 		_game_slot.stop_fanfare()
 		_game_slot.stop_emotion_actor()
-	if _id_deco_clip != null:
-		_id_deco_clip.visible = false
-		_id_deco_clip.queue_redraw()
 	if _ai_flag_ctrl != null:
 		_ai_flag_ctrl.visible = false
 	if _name_lbl != null:

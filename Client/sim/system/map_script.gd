@@ -38,7 +38,7 @@ static func create_from_xml_tag(xml_tag: String) -> MapScript:
 		"tutorialscript":
 			# Case 3 has no factory in sub_72BD92; CTutorialComponent binds CGridMan directly.
 			return null
-		"sprinklerscript", "bombsprinkler":
+		"time", "sprinklerscript", "bombsprinkler":
 			return MapScriptSprinkler.new()
 		"stageclearscript":
 			return MapScriptStageClear.new()

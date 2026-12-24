@@ -12,6 +12,11 @@ var _accounts_by_id: Dictionary = {} # lower(account_id/user_id) -> index
 var _accounts_by_nick: Dictionary = {} # lower(nickname) -> index
 var auto_save_enabled: bool = false
 var save_file_path: String = DEFAULT_SAVE_PATH
+var base_fingerprint: String = ""
+
+
+static func _compute_base_fingerprint(raw: Dictionary) -> String:
+	return JSON.stringify(raw, "", true).sha256_text()
 
 
 func load_from_dict(raw: Dictionary) -> int:
@@ -118,6 +123,7 @@ func load_from_disk(source_path: String = "") -> int:
 
 func load_with_persistence(base_raw: Dictionary, p_save_path: String = DEFAULT_SAVE_PATH, p_auto_save: bool = true) -> int:
 	load_from_dict(base_raw)
+	base_fingerprint = _compute_base_fingerprint(base_raw)
 	save_file_path = p_save_path if not p_save_path.is_empty() else DEFAULT_SAVE_PATH
 	auto_save_enabled = p_auto_save
 	if FileAccess.file_exists(save_file_path):
@@ -127,6 +133,8 @@ func load_with_persistence(base_raw: Dictionary, p_save_path: String = DEFAULT_S
 			f.close()
 			if parsed is Dictionary:
 				var saved: Dictionary = parsed as Dictionary
+				var saved_fp: String = str(saved.get("base_fingerprint", ""))
+				var base_matches: bool = (not saved_fp.is_empty()) and (saved_fp == base_fingerprint)
 				var saved_users: Variant = saved.get("users", saved.get("accounts", []))
 				if saved_users is Array:
 					for su_v in (saved_users as Array):
@@ -142,10 +150,14 @@ func load_with_persistence(base_raw: Dictionary, p_save_path: String = DEFAULT_S
 							su["nickname"] = aid
 						var existing_idx: int = find_account_index(aid)
 						if existing_idx >= 0:
-							accounts[existing_idx] = su
+							# Only restore saved snapshot over base mock_accounts.json when base file is unchanged.
+							if base_matches:
+								accounts[existing_idx] = su
 						else:
 							accounts.append(su)
 					_rebuild_account_indices()
+				if not base_matches and auto_save_enabled and not save_file_path.is_empty():
+					save_to_disk(save_file_path)
 	return accounts.size()
 
 
@@ -600,6 +612,7 @@ func export_all_dict() -> Dictionary:
 	return {
 		"schema_version": schema_version,
 		"schema_ref": "account_schema.json#1.0.0",
+		"base_fingerprint": base_fingerprint,
 		"session": session.duplicate(true),
 		"channels": channels.duplicate(true),
 		"guilds": guilds.duplicate(true),

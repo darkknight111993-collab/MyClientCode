@@ -733,6 +733,7 @@ func refresh_for_stage(stage: Stage, p_close_modal: bool = true) -> void:
 
 	if is_shop_stage:
 		if _shop_stage_view != null:
+			_shop_stage_view.sync_preview_from_context(true)
 			_shop_stage_view.refresh_balances()
 			_shop_stage_view.rebuild_catalog_view()
 	elif sid == StageEnums.EStageId.STAGE_LOGIN:
@@ -1780,10 +1781,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 
 	# Build slot entries for PrepareStageView / CASlotViewerView
 	var slot_entries: Array[Dictionary] = []
-	var p1_level: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
-	var p1_grade: int = clampi(int((maxi(p1_level, 1) - 1) / 10) + 1, 1, 8)
-	var p2_level: int = maxi(1, p1_level - 3)
-	var p2_grade: int = clampi(int((p2_level - 1) / 10) + 1, 1, 8)
+	var p1_level: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 0
 	var hc_single: bool = (ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE)
 	for slot_i: int in range(8):
 		var sd: Dictionary = stage.slots[slot_i]
@@ -1813,7 +1811,7 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["bot"] = false
 			entry["is_ai_npc"] = false
 			entry["level"] = p1_level
-			entry["grade"] = p1_grade
+			entry["grade"] = -1 # TODO_VERIFY: no grade field in UserDynamicInfo
 			entry["loadout"] = ctx.get_active_cosmetic_loadout()
 			entry["badge"] = "★ CHỦ (%s)" % str(td["short"])
 			entry["state_text"] = "★ P1 SẴN SÀNG" if is_2p else "★ SẴN SÀNG"
@@ -1822,8 +1820,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["char_id"] = ctx.selected_character_id_p2
 			entry["bot"] = false
 			entry["is_ai_npc"] = false
-			entry["level"] = p2_level
-			entry["grade"] = p2_grade
+			entry["level"] = 0 # TODO_VERIFY: no P2 level field in AppContext
+			entry["grade"] = -1 # TODO_VERIFY: no P2 grade field in AppContext
 			entry["loadout"] = ctx.get_p2_cosmetic_loadout()
 			entry["badge"] = "P2 • %s ↻" % str(td["short"]) if layout == PrepareStage.LAYOUT_PVP_8 else "NGƯỜI CHƠI 2"
 			entry["state_text"] = "★ P2 SẴN SÀNG"
@@ -1842,8 +1840,8 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			entry["bot"] = true
 			entry["is_ai_npc"] = true
 			entry["ai_level"] = ai_lv
-			entry["level"] = ai_lv * 6
-			entry["grade"] = clampi(ai_lv, 1, 8)
+			entry["level"] = 0
+			entry["grade"] = -1
 			entry["badge"] = "AI ĐỊCH Lv.%d" % ai_lv
 			entry["state_text"] = "ĐỘI TRƯỞNG AI" if enemy_idx == 0 else "MÁY AI #%d" % (enemy_idx + 1)
 			entry["can_toggle"] = (ctx.get_active_ai_enemy_count() > 1)
@@ -1851,26 +1849,26 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 			var base_idx_p: int = maxi(0, CHAR_IDS.find(ctx.selected_character_id))
 			var cid_p: int = CHAR_IDS[(base_idx_p + 1) % CHAR_IDS.size()]
 			var p_lv: int = clampi(_practice_bot_levels[slot_i] if slot_i < _practice_bot_levels.size() else 1, 1, 5)
-			entry["name"] = "Bot Bia Tập"
+			# @c_ref: ca_part1.c sub_6D679F:585627 (aComputerD -> "Computer%d")
+			entry["name"] = "Computer%d" % slot_i
 			entry["char_id"] = cid_p
 			entry["bot"] = true
 			entry["is_ai_npc"] = true
 			entry["badge"] = "MÁY TẬP"
 			entry["practice_level"] = p_lv
 			entry["ai_level"] = p_lv
-			entry["level"] = p_lv * 5
-			entry["grade"] = clampi(p_lv, 1, 8)
+			entry["level"] = 0
+			entry["grade"] = -1
 		else:
 			var base_idx_b: int = maxi(0, CHAR_IDS.find(ctx.selected_character_id))
 			var cid_b: int = CHAR_IDS[(base_idx_b + slot_i) % CHAR_IDS.size()]
 			var bot_num: int = maxi(1, slot_i - human_count + 1)
-			var b_lv: int = clampi(4 + slot_i * 4, 1, 50)
 			entry["name"] = CAOrigUI.get_char_vn_name(cid_b)
 			entry["char_id"] = cid_b
 			entry["bot"] = true
 			entry["is_ai_npc"] = false
-			entry["level"] = b_lv
-			entry["grade"] = clampi(int((b_lv - 1) / 10) + 1, 1, 8)
+			entry["level"] = 0
+			entry["grade"] = -1
 			if layout == PrepareStage.LAYOUT_PVE_4:
 				entry["badge"] = "ĐỒNG ĐỘI #%d" % bot_num
 			elif layout == PrepareStage.LAYOUT_AI_BATTLE:

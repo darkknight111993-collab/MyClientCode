@@ -1,0 +1,147 @@
+# @orig_class: CSyncGameObjectFactory (sub_888B94) & CSyncGameObjectType (sub_980990)
+# @c_ref: ca_part2.c:sub_888B94 (L51239-51658), sub_980990 (L262403), ca_part1.c:sub_48F258 (L116301)
+# @status: done
+class_name NpcObjectFactory
+extends RefCounted
+
+# Confirmed type IDs from ca_part2.c:sub_888B94 (cases 1..50):
+const TYPE_INNER_SOUL: int = 1
+const TYPE_OUTER_SOUL: int = 2
+const TYPE_NPC_ATTACK_MON: int = 3          # CGONpcAttackMon (sub_75AD93)
+const TYPE_NPC_BASIC_MON: int = 4           # CGONpcBasicMon (sub_75F186)
+const TYPE_NPC_ICE_MON: int = 5             # CGONpcIceMon (sub_763BE7)
+const TYPE_NPC_MON_EGG: int = 6             # CGONpcMonEgg (sub_76523B)
+const TYPE_NPC_PUDADAK_MON: int = 7         # CGONpcPudadakMon (sub_765411)
+const TYPE_NPC_SEAL_MON: int = 8            # CGONpcSealMon (sub_765F86)
+const TYPE_SEAL_BOMB: int = 9               # CGOSealBomb (sub_769AE4)
+const TYPE_RABBIT: int = 10                 # CGORabbit (sub_77BB1C)
+const TYPE_NPC_SMALL_ROBOT: int = 12        # CGONpcSmallRobot (sub_7663A3)
+const TYPE_NPC_ROBOT_MON: int = 13          # CGONpcRobotMon (sub_765A67)
+const TYPE_NPC_BOMB_MISSILE: int = 14       # CGONpcBombMissile (sub_76056E, cases 14..15)
+const TYPE_WRIGGLE_MON: int = 16            # CGOWriggleMon (sub_7A5579, cases 16..18)
+const TYPE_NPC_STARFISH_MON: int = 19       # CGONpcStarFishMon (sub_767938, cases 19/28/34)
+const TYPE_NPC_TURTLE_MON: int = 20         # CGONpcTurtleMon (sub_768B1F)
+const TYPE_NPC_BASIC_MON_21: int = 21       # CGONpcBasicMon (sub_75F186)
+const TYPE_NPC_BLUE_MON: int = 22           # CGONpcBlueMon (sub_75F7DC)
+const TYPE_NPC_GOLEM_MON: int = 23          # CGONpcGolemMon (sub_763323, cases 23..24)
+const TYPE_NPC_GOLEM_MON_24: int = 24       # CGONpcGolemMon (sub_763323)
+const TYPE_GOLEM_STONE: int = 25            # CGOGolemStone (sub_75A9ED)
+const TYPE_NPC_MINI_GOLEM_MON: int = 26     # CGONpcMiniGolemMon (sub_764835)
+const TYPE_NPC_BASIC_MON_27: int = 27       # CGONpcBasicMon (sub_75F186)
+const TYPE_AI_NPC_BASIC_MON: int = 29       # CGOAINpcBasicMon (sub_75A420)
+const TYPE_ZZOLMAN_AI_MONSTER: int = 30     # CGOZzolmanAIMonster (sub_7BC0A4)
+const TYPE_NPC_LARGE_GOURD: int = 31        # CGONpcLargeGourd (sub_764174)
+const TYPE_NPC_LARGE_POOPOO: int = 32       # CGONpcLargePooPoo (sub_7642CA)
+const TYPE_NPC_ZZOLMAN_MON: int = 33        # CGONpcZzolmanMon (sub_7695A7)
+const TYPE_MONS2_KUO: int = 35              # CGONpcMonSeason2Kuo (sub_7D7895)
+const TYPE_MONS2_MKUO: int = 36             # CGONpcMonSeason2MKuo (sub_7D7CE3)
+const TYPE_MONS2_RKUO: int = 37             # CGONpcMonSeason2RKuo (sub_7D7ABC)
+const TYPE_MONS2_RIGUNER: int = 38          # CGONpcMonSeason2Riguner (sub_7D7F36)
+const TYPE_MONS2_SFLOWER: int = 39          # CGONpcMonSeason2SFlower (sub_7D8204)
+const TYPE_MONS2_FIRE_MON: int = 40         # CGONpcMonSeason2FireMon (sub_7D9F79)
+const TYPE_MONS2_MONKEY: int = 42           # CGONpcMonSeason2Monkey (sub_7D86A1)
+const TYPE_MONS2_SAND_KING: int = 43        # CGONpcMonSeason2SandKing (sub_7DA070)
+const TYPE_NPC_SHARK_MON: int = 45          # CGONpcSharkMon (sub_7DF321)
+const TYPE_GOLDEN_BONUS_MON: int = 46       # CGOGoldenBonusMon (sub_48B0BB)
+const TYPE_NPC_SNOW_BEAR_MON: int = 47      # CGONpcSnowBearMon (sub_44B344)
+const TYPE_SNOW_BEAR_STONE: int = 48        # CGOSnowBearStone (sub_44E872)
+const TYPE_NPC_SNOW_MON: int = 49           # CGONpcSnowMon (sub_44CC40, cases 49..50)
+
+# String type-name aliases matching <InitInfo type="..."/> (resolved by CSyncGameObjectType::sub_980990).
+# Also accepts numeric type IDs directly.
+const TYPE_NAME_TO_ID: Dictionary = {
+	"npcattackmon": TYPE_NPC_ATTACK_MON,
+	"attackmon": TYPE_NPC_ATTACK_MON,
+	"npcbasicmon": TYPE_NPC_BASIC_MON,
+	"basicmon": TYPE_NPC_BASIC_MON,
+	"npcicemon": TYPE_NPC_ICE_MON,
+	"icemon": TYPE_NPC_ICE_MON,
+	"npcmonegg": TYPE_NPC_MON_EGG,
+	"monegg": TYPE_NPC_MON_EGG,
+	"npcrobotmon": TYPE_NPC_ROBOT_MON,
+	"robotmon": TYPE_NPC_ROBOT_MON,
+	"npcturtlemon": TYPE_NPC_TURTLE_MON,
+	"turtlemon": TYPE_NPC_TURTLE_MON,
+	"npcbluemon": TYPE_NPC_BLUE_MON,
+	"bluemon": TYPE_NPC_BLUE_MON,
+	"npcgolemmon": TYPE_NPC_GOLEM_MON,
+	"golemmon": TYPE_NPC_GOLEM_MON,
+	"golem": TYPE_NPC_GOLEM_MON,
+	"npcminigolemmon": TYPE_NPC_MINI_GOLEM_MON,
+	"minigolemmon": TYPE_NPC_MINI_GOLEM_MON,
+	"ainpcbasicmon": TYPE_AI_NPC_BASIC_MON,
+	"zzolmanaimonster": TYPE_ZZOLMAN_AI_MONSTER,
+	"npcmonseason2kuo": TYPE_MONS2_KUO,
+	"npcmonseason2mkuo": TYPE_MONS2_MKUO,
+	"npcmonseason2rkuo": TYPE_MONS2_RKUO,
+	"npcmonseason2riguner": TYPE_MONS2_RIGUNER,
+	"npcmonseason2sflower": TYPE_MONS2_SFLOWER,
+	"npcmonseason2firemon": TYPE_MONS2_FIRE_MON,
+	"npcmonseason2monkey": TYPE_MONS2_MONKEY,
+	"npcmonseason2sandking": TYPE_MONS2_SAND_KING,
+	"sandking": TYPE_MONS2_SAND_KING,
+	"npcsharkmon": TYPE_NPC_SHARK_MON,
+	"sharkmon": TYPE_NPC_SHARK_MON,
+	"goldenbonusmon": TYPE_GOLDEN_BONUS_MON,
+}
+
+
+# @orig_method: 0x0048F258 ResolveSyncGameObjectType
+# @c_ref: ca_part1.c:sub_48F258 (L116301) -> ca_part2.c:sub_980990 (L262403)
+static func resolve_type_id(type_str: String) -> int:
+	var trimmed: String = type_str.strip_edges()
+	if trimmed.is_empty():
+		return 0
+	if trimmed.is_valid_int():
+		return int(trimmed)
+	var key: String = trimmed.to_lower()
+	if TYPE_NAME_TO_ID.has(key):
+		return int(TYPE_NAME_TO_ID[key])
+	# TODO_VERIFY: exact .rdata string table dword_E5593C in CSyncGameObjectType::sub_980ABE
+	return 0
+
+
+# @orig_method: 0x00888B94 CreateSyncGameObject
+# @c_ref: ca_part2.c:sub_888B94 (L51239-51658)
+static func create_npc_object(type_id: int, entity_id: int = 0) -> GONpcObject:
+	var npc: GONpcObject = null
+	match type_id:
+		TYPE_NPC_ATTACK_MON:
+			npc = GONpcAttackMon.new(entity_id)
+		TYPE_NPC_BASIC_MON, TYPE_NPC_BASIC_MON_21, TYPE_NPC_BASIC_MON_27:
+			npc = GONpcBasicMon.new(entity_id)
+		TYPE_NPC_ICE_MON:
+			npc = GONpcIceMon.new(entity_id)
+		TYPE_NPC_MON_EGG:
+			npc = GONpcMonEgg.new(entity_id)
+		TYPE_NPC_ROBOT_MON:
+			npc = GONpcRobotMon.new(entity_id)
+		TYPE_NPC_TURTLE_MON:
+			npc = GONpcTurtleMon.new(entity_id)
+		TYPE_NPC_BLUE_MON:
+			npc = GONpcBlueMon.new(entity_id)
+		TYPE_NPC_GOLEM_MON, TYPE_NPC_GOLEM_MON_24:
+			npc = GONpcGolemMon.new(entity_id)
+		TYPE_NPC_MINI_GOLEM_MON:
+			npc = GONpcMiniGolemMon.new(entity_id)
+		TYPE_AI_NPC_BASIC_MON:
+			npc = GOAINpcBasicMon.new(entity_id)
+		TYPE_ZZOLMAN_AI_MONSTER:
+			npc = GOZzolmanAIMonster.new(entity_id)
+		TYPE_MONS2_KUO, TYPE_MONS2_MKUO, TYPE_MONS2_RKUO, TYPE_MONS2_RIGUNER, TYPE_MONS2_SFLOWER, TYPE_MONS2_MONKEY:
+			npc = GONpcMonSeason2BasicMon.new(entity_id)
+		TYPE_MONS2_FIRE_MON:
+			npc = GONpcMonSeason2FireMon.new(entity_id)
+		TYPE_MONS2_SAND_KING:
+			npc = GONpcMonSeason2SandKing.new(entity_id)
+		TYPE_NPC_SHARK_MON:
+			npc = GONpcSharkMon.new(entity_id)
+		TYPE_GOLDEN_BONUS_MON:
+			npc = GOGoldenBonusMon.new(entity_id)
+		_:
+			# Fallback for types without dedicated Godot subclasses yet (e.g. cases 7,8,12,14,19,31..33,47,49)
+			if type_id > 0:
+				npc = GONpcBasicMon.new(entity_id)
+	if npc != null:
+		npc.npc_type_id = type_id
+	return npc

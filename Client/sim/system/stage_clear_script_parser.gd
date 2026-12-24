@@ -1,0 +1,626 @@
+# @orig_class: CStageClearScriptParser (free functions sub_4A1EEF..sub_4A21DD)
+# @c_ref: ca_part1.c:sub_497A42 (L124313), sub_499702 (L125627), sub_49A760 (L126195), sub_49C1BC (L127055), sub_49C43B (L127194), sub_49C687 (L127316), sub_49F230 (L129277), sub_4A01B7 (L129890), sub_4A052B (L130035), sub_4A15F7 (L130914), sub_4A18E8 (L131060), sub_4A1A6A (L131131), sub_4A1EEF (L131330), sub_4A217F (L131486)
+# @status: done
+class_name StageClearScriptParser
+extends RefCounted
+
+# Exact 29 built-in trigger names -> enum IDs from ca_part1.c:sub_497A42 (L124313-124467).
+# Custom triggers from <CustomTriggerTable> map to eventCode + 29 (eventCode in 0..14).
+const BUILTIN_TRIGGER_IDS: Dictionary = {
+	"default": 0,
+	"selflocked": 1,
+	"locked": 2,
+	"bomberlocked": 3,
+	"selfdie": 4,
+	"die": 5,
+	"bomberdie": 6,
+	"bosslocked": 7,
+	"bossdamaged": 8,
+	"bossanger": 9,
+	"monhpchanged": 10,
+	"failaction": 11,
+	"selfreleased": 12,
+	"released": 13,
+	"bomberreleased": 14,
+	"selfdamaged": 15,
+	"damaged": 16,
+	"bomberdamaged": 17,
+	"firstmondie": 18,
+	"lastmonleft": 19,
+	"createdefault": 20,
+	"combine": 21,
+	"transform": 22,
+	"bossin": 23,
+	"approach": 24,
+	"appear": 25,
+	"classalldie": 26,
+	"puzzlebox": 27,
+	"itemmeetthecondition": 28,
+}
+
+const CUSTOM_TRIGGER_BASE_ID: int = 29
+const CUSTOM_TRIGGER_MAX_EVENT_CODE: int = 14
+
+# Template XML root prefix matching fx/MapScriptTemplate/<name>/data.xml
+const MAP_SCRIPT_TEMPLATE_PREFIX: String = "fx/MapScriptTemplate"
+
+# Optional override loader Callable(path: String) -> String for tests or pack readers (sub_492236 -> sub_A37110).
+var file_reader: Callable = Callable()
+# In-memory template caches matching v18 in sub_4A1A6A / sub_4A15F7.
+var _mon_info_xml_cache: Dictionary = {}
+var _mon_action_xml_cache: Dictionary = {}
+# Registered custom triggers for current parse pass (name_lower -> eventCode + 29).
+var _custom_trigger_map: Dictionary = {}
+
+
+func clear_caches() -> void:
+	_mon_info_xml_cache.clear()
+	_mon_action_xml_cache.clear()
+	_custom_trigger_map.clear()
+
+
+# @c_ref: ca_part1.c:sub_497A42 (L124313-124467)
+func resolve_trigger_type_id(trigger_name: String) -> int:
+	var key: String = trigger_name.strip_edges().to_lower()
+	if BUILTIN_TRIGGER_IDS.has(key):
+		return int(BUILTIN_TRIGGER_IDS[key])
+	if _custom_trigger_map.has(key):
+		return int(_custom_trigger_map[key])
+	return -1
+
+
+# @c_ref: ca_part1.c:sub_4A1EEF (L131330-131483)
+# Parses a full <MapScript> or <StageClearScript> XML string and returns:
+# {
+#   "custom_triggers": Array[{"trigger_type": String, "event_code": int, "trigger_id": int}],
+#   "object_infos": Array[StageClearScriptObjectInfo],
+# }
+func parse_stage_clear_xml(
+	xml_text: String,
+	mon_level: int = 0,
+	difficulty: int = 0,
+	assets_root: String = ""
+) -> Dictionary:
+	_custom_trigger_map.clear()
+	var custom_triggers: Array[Dictionary] = []
+	var object_infos: Array[StageClearScriptObjectInfo] = []
+
+	var root_nodes: Array[Dictionary] = parse_xml_nodes(xml_text)
+	var stage_clear_nodes: Array[Dictionary] = []
+	for node: Dictionary in root_nodes:
+		var tag_low: String = str(node.get("tag", "")).to_lower()
+		if tag_low == "stageclearscript":
+			stage_clear_nodes.append(node)
+		elif tag_low == "mapscript":
+			for child: Dictionary in node.get("children", []):
+				if str(child.get("tag", "")).to_lower() == "stageclearscript":
+					stage_clear_nodes.append(child)
+
+	for sc_node: Dictionary in stage_clear_nodes:
+		for child: Dictionary in sc_node.get("children", []):
+			var child_tag: String = str(child.get("tag", "")).to_lower()
+			if child_tag == "customtriggertable":
+				# sub_49C687 (L127316)
+				_parse_custom_trigger_table(child, custom_triggers)
+			elif child_tag == "scriptobjects":
+				# sub_4A18E8 (L131060)
+				_parse_inline_script_objects(child, object_infos)
+			elif child_tag == "scriptobjecttemplates":
+				# sub_4A1A6A (L131131-131327)
+				_parse_script_object_templates(child, mon_level, difficulty, assets_root, object_infos)
+
+	return {
+		"custom_triggers": custom_triggers,
+		"object_infos": object_infos,
+	}
+
+
+# @c_ref: ca_part1.c:sub_49C687 (L127316)
+func _parse_custom_trigger_table(node: Dictionary, out_triggers: Array[Dictionary]) -> void:
+	for child: Dictionary in node.get("children", []):
+		if str(child.get("tag", "")).to_lower() != "customtrigger":
+			continue
+		var attrs: Dictionary = child.get("attrs", {})
+		var trig_type: String = _attr_ci(attrs, "triggertype", "")
+		var event_code: int = int(_attr_ci(attrs, "eventcode", "-1"))
+		if trig_type.is_empty() or event_code < 0 or event_code > CUSTOM_TRIGGER_MAX_EVENT_CODE:
+			continue
+		var trig_id: int = CUSTOM_TRIGGER_BASE_ID + event_code
+		_custom_trigger_map[trig_type.to_lower()] = trig_id
+		out_triggers.append({
+			"trigger_type": trig_type,
+			"event_code": event_code,
+			"trigger_id": trig_id,
+		})
+
+
+# @c_ref: ca_part1.c:sub_4A18E8 (L131060)
+func _parse_inline_script_objects(node: Dictionary, out_infos: Array[StageClearScriptObjectInfo]) -> void:
+	for child: Dictionary in node.get("children", []):
+		if str(child.get("tag", "")).to_lower() != "scriptobject":
+			continue
+		var info := StageClearScriptObjectInfo.new()
+		_apply_script_object_node(child, info, false)
+		out_infos.append(info)
+
+
+# @c_ref: ca_part1.c:sub_4A1A6A (L131131-131327)
+func _parse_script_object_templates(
+	node: Dictionary,
+	mon_level: int,
+	difficulty: int,
+	assets_root: String,
+	out_infos: Array[StageClearScriptObjectInfo]
+) -> void:
+	var attrs: Dictionary = node.get("attrs", {})
+	var diff_attr: String = _attr_ci(attrs, "difficulty", "")
+	if not diff_attr.is_empty():
+		var matched: bool = false
+		for tok: String in diff_attr.split(",", false):
+			if int(tok.strip_edges()) == difficulty:
+				matched = true
+				break
+		if not matched:
+			return
+
+	for child: Dictionary in node.get("children", []):
+		var child_attrs: Dictionary = child.get("attrs", {})
+		# sub_491F70 (aMoninfo) & sub_491FDF (aMonaction)
+		var mon_info_name: String = _attr_ci(child_attrs, "moninfo", "")
+		var mon_action_name: String = _attr_ci(child_attrs, "monaction", "")
+		if mon_info_name.is_empty() and mon_action_name.is_empty():
+			continue
+		# sub_4A15F7 (L130914-130974): load & merge cached MonInfo + MonAction templates
+		var info: StageClearScriptObjectInfo = _load_template_pair(
+			mon_info_name, mon_action_name, mon_level, difficulty, assets_root
+		)
+		if info == null:
+			continue
+		# Apply inline overrides from template reference element (override = true):
+		# sub_49C1BC(..., 1), sub_49F230(..., 1), sub_4A01B7(..., 1)
+		_apply_script_object_node(child, info, true)
+		out_infos.append(info)
+
+
+# @c_ref: ca_part1.c:sub_4A15F7 (L130914-130974)
+func _load_template_pair(
+	mon_info_name: String,
+	mon_action_name: String,
+	mon_level: int,
+	difficulty: int,
+	assets_root: String
+) -> StageClearScriptObjectInfo:
+	var info := StageClearScriptObjectInfo.new()
+	info.mon_info_path = mon_info_name
+	info.mon_action_path = mon_action_name
+
+	if not mon_info_name.is_empty():
+		var mon_info_xml: String = _read_template_xml(mon_info_name, assets_root, _mon_info_xml_cache)
+		if not mon_info_xml.is_empty():
+			# sub_49C43B (L127194)
+			_apply_mon_info_xml(mon_info_xml, mon_level, difficulty, info)
+
+	if not mon_action_name.is_empty():
+		var mon_action_xml: String = _read_template_xml(mon_action_name, assets_root, _mon_action_xml_cache)
+		if not mon_action_xml.is_empty():
+			# sub_4A052B (L130035)
+			_apply_mon_action_xml(mon_action_xml, info)
+
+	return info
+
+
+# @c_ref: ca_part1.c:sub_49C43B (L127194): base InitInfo -> matching <MonLevel value> -> matching <Difficulty value>
+func _apply_mon_info_xml(
+	xml_text: String,
+	mon_level: int,
+	difficulty: int,
+	info: StageClearScriptObjectInfo
+) -> void:
+	var roots: Array[Dictionary] = parse_xml_nodes(xml_text)
+	for root: Dictionary in roots:
+		# Base <InitInfo> (override = false)
+		_apply_init_info_children(root, info, false)
+		# <MonLevel value="..."> -> <Difficulty value="..."> overrides (override = true)
+		for child: Dictionary in root.get("children", []):
+			var tag_low: String = str(child.get("tag", "")).to_lower()
+			if tag_low == "monlevel":
+				var lv_val: String = _attr_ci(child.get("attrs", {}), "value", "")
+				if lv_val.is_empty() or int(lv_val) == mon_level:
+					_apply_init_info_children(child, info, true)
+					for diff_node: Dictionary in child.get("children", []):
+						if str(diff_node.get("tag", "")).to_lower() == "difficulty":
+							var d_val: String = _attr_ci(diff_node.get("attrs", {}), "value", "")
+							if d_val.is_empty() or int(d_val) == difficulty:
+								_apply_init_info_children(diff_node, info, true)
+			elif tag_low == "difficulty":
+				var d_val: String = _attr_ci(child.get("attrs", {}), "value", "")
+				if d_val.is_empty() or int(d_val) == difficulty:
+					_apply_init_info_children(child, info, true)
+
+
+# @c_ref: ca_part1.c:sub_4A052B (L130035): parses Triggers (sub_49F230) and ActionLists (sub_4A01B7)
+func _apply_mon_action_xml(xml_text: String, info: StageClearScriptObjectInfo) -> void:
+	var roots: Array[Dictionary] = parse_xml_nodes(xml_text)
+	for root: Dictionary in roots:
+		_apply_script_object_node(root, info, false)
+
+
+func _apply_init_info_children(parent_node: Dictionary, info: StageClearScriptObjectInfo, is_override: bool) -> void:
+	if str(parent_node.get("tag", "")).to_lower() == "initinfo":
+		_parse_init_info(parent_node, info, is_override)
+		return
+	for child: Dictionary in parent_node.get("children", []):
+		if str(child.get("tag", "")).to_lower() == "initinfo":
+			_parse_init_info(child, info, is_override)
+
+
+# @c_ref: ca_part1.c:sub_49C1BC (L127055), sub_49F230 (L129277), sub_4A01B7 (L129890)
+func _apply_script_object_node(node: Dictionary, info: StageClearScriptObjectInfo, is_override: bool) -> void:
+	for child: Dictionary in node.get("children", []):
+		var tag_low: String = str(child.get("tag", "")).to_lower()
+		if tag_low == "initinfo":
+			_parse_init_info(child, info, is_override)
+		elif tag_low == "triggers":
+			_parse_triggers_block(child, info, is_override)
+		elif tag_low == "actionlists":
+			_parse_action_lists_block(child, info, is_override)
+		elif tag_low == "actionlist":
+			_parse_single_action_list(child, info)
+
+
+# @c_ref: ca_part1.c:sub_49A760 (L126195-127052) & sub_499702 (L125627)
+func _parse_init_info(node: Dictionary, info: StageClearScriptObjectInfo, is_override: bool) -> void:
+	var attrs: Dictionary = node.get("attrs", {})
+	if _has_attr_ci(attrs, "type"):
+		info.object_type_name = _attr_ci(attrs, "type", "")
+		info.object_type = NpcObjectFactory.resolve_type_id(info.object_type_name)
+	if _has_attr_ci(attrs, "image"):
+		info.image = _attr_ci(attrs, "image", "")
+	if _has_attr_ci(attrs, "chatpos"):
+		info.chat_pos = _parse_vec2i(_attr_ci(attrs, "chatpos", ""))
+	if _has_attr_ci(attrs, "collisionattr"):
+		var kv: Dictionary = _parse_kv_pairs(_attr_ci(attrs, "collisionattr", ""))
+		if kv.has("user"):
+			info.collision_user = int(kv["user"])
+		if kv.has("bomb"):
+			info.collision_bomb = int(kv["bomb"])
+		if kv.has("flames"):
+			info.collision_flames = int(kv["flames"])
+	if _has_attr_ci(attrs, "collisionsolid"):
+		info.collision_solid = int(_attr_ci(attrs, "collisionsolid", "0"))
+	if _has_attr_ci(attrs, "lucci"):
+		info.lucci = int(_attr_ci(attrs, "lucci", "0"))
+	if _has_attr_ci(attrs, "class"):
+		info.object_class = int(_attr_ci(attrs, "class", "-1"))
+	if _has_attr_ci(attrs, "fromstart"):
+		info.from_start = _parse_bool(_attr_ci(attrs, "fromstart", "1"))
+	if _has_attr_ci(attrs, "collisionsize"):
+		info.collision_size = _parse_vec2i(_attr_ci(attrs, "collisionsize", ""))
+	if _has_attr_ci(attrs, "collisionbase"):
+		info.collision_base = _parse_vec2i(_attr_ci(attrs, "collisionbase", ""))
+	if _has_attr_ci(attrs, "centerbase"):
+		info.center_base = _parse_vec2i(_attr_ci(attrs, "centerbase", ""))
+	if _has_attr_ci(attrs, "pos"):
+		info.tile_pos = _parse_vec2i(_attr_ci(attrs, "pos", ""))
+		info.recompute_pixel_pos_from_tile()
+	if _has_attr_ci(attrs, "hide"):
+		info.hide = _parse_bool(_attr_ci(attrs, "hide", "0"))
+	if _has_attr_ci(attrs, "passtype"):
+		var kv_pass: Dictionary = _parse_kv_pairs(_attr_ci(attrs, "passtype", ""))
+		if kv_pass.has("box"):
+			info.pass_box = int(kv_pass["box"])
+		if kv_pass.has("static"):
+			info.pass_static = int(kv_pass["static"])
+		if kv_pass.has("bomb"):
+			info.pass_bomb = int(kv_pass["bomb"])
+	if _has_attr_ci(attrs, "boss"):
+		info.is_boss = _parse_bool(_attr_ci(attrs, "boss", "0"))
+	if _has_attr_ci(attrs, "combined"):
+		info.combined = _parse_bool(_attr_ci(attrs, "combined", "0"))
+	if _has_attr_ci(attrs, "gagebarpos"):
+		info.gage_bar_pos = _parse_vec2i(_attr_ci(attrs, "gagebarpos", ""))
+	if _has_attr_ci(attrs, "life"):
+		var kv_life: Dictionary = _parse_kv_pairs(_attr_ci(attrs, "life", ""))
+		if kv_life.has("max"):
+			info.life_max = int(kv_life["max"])
+		if kv_life.has("anger"):
+			info.life_anger = int(kv_life["anger"])
+		if kv_life.has("gagebar"):
+			info.life_gage_bar = _parse_bool(str(kv_life["gagebar"]))
+	if _has_attr_ci(attrs, "firepos"):
+		var kv_fp: Dictionary = _parse_kv_pairs(_attr_ci(attrs, "firepos", ""))
+		info.fire_pos = Vector4i(
+			int(kv_fp.get("left", info.fire_pos.x)),
+			int(kv_fp.get("top", info.fire_pos.y)),
+			int(kv_fp.get("right", info.fire_pos.z)),
+			int(kv_fp.get("bottom", info.fire_pos.w))
+		)
+	if _has_attr_ci(attrs, "movablearea"):
+		var kv_mv: Dictionary = _parse_kv_pairs(_attr_ci(attrs, "movablearea", ""))
+		if kv_mv.has("force"):
+			info.movable_force = _parse_bool(str(kv_mv["force"]))
+		if kv_mv.has("absolutepos"):
+			info.movable_absolute_pos = _parse_bool(str(kv_mv["absolutepos"]))
+		info.movable_area = Vector4i(
+			int(kv_mv.get("left", info.movable_area.x)),
+			int(kv_mv.get("top", info.movable_area.y)),
+			int(kv_mv.get("right", info.movable_area.z)),
+			int(kv_mv.get("bottom", info.movable_area.w))
+		)
+	if _has_attr_ci(attrs, "lockedattr"):
+		var kv_lk: Dictionary = _parse_kv_pairs(_attr_ci(attrs, "lockedattr", ""))
+		if kv_lk.has("lockdie"):
+			info.lock_die = int(kv_lk["lockdie"])
+		if kv_lk.has("waittime"):
+			info.lock_wait_time = int(kv_lk["waittime"])
+		if kv_lk.has("hurryuptime"):
+			info.lock_hurryup_time = int(kv_lk["hurryuptime"])
+		if kv_lk.has("locked"):
+			info.lock_flag = int(kv_lk["locked"])
+	if _has_attr_ci(attrs, "noinfluencegame"):
+		info.no_influence_game = _parse_bool(_attr_ci(attrs, "noinfluencegame", "0"))
+	if _has_attr_ci(attrs, "damage"):
+		info.damage = int(_attr_ci(attrs, "damage", "1"))
+	if _has_attr_ci(attrs, "damageshow"):
+		info.damage_show = int(_attr_ci(attrs, "damageshow", "0"))
+	if _has_attr_ci(attrs, "nodamagedelay"):
+		info.no_damage_delay = int(_attr_ci(attrs, "nodamagedelay", "0"))
+	if _has_attr_ci(attrs, "dierewarditemprob"):
+		info.die_reward_item_prob = int(_attr_ci(attrs, "dierewarditemprob", "0"))
+	if _has_attr_ci(attrs, "dierewardlucci"):
+		info.die_reward_lucci = int(_attr_ci(attrs, "dierewardlucci", "0"))
+	if _has_attr_ci(attrs, "damageinterval"):
+		info.damage_interval_ms = int(_attr_ci(attrs, "damageinterval", "0"))
+	if _has_attr_ci(attrs, "defaultspeed"):
+		info.default_speed = int(_attr_ci(attrs, "defaultspeed", "-1"))
+	if _has_attr_ci(attrs, "diedropitemtable"):
+		info.die_drop_item_table = int(_attr_ci(attrs, "diedropitemtable", "0"))
+	if _has_attr_ci(attrs, "listenpuzzle"):
+		info.listen_puzzle = _parse_int_list(_attr_ci(attrs, "listenpuzzle", ""))
+	if _has_attr_ci(attrs, "listentriggerid"):
+		info.listen_trigger_id = _parse_int_list(_attr_ci(attrs, "listentriggerid", ""))
+	if _has_attr_ci(attrs, "listenclass"):
+		info.listen_class = _parse_int_list(_attr_ci(attrs, "listenclass", ""))
+
+	# sub_49A760 L127049: clamp damage >= 1 when <= 0
+	if not is_override and info.damage <= 0:
+		info.damage = 1
+	elif info.damage <= 0:
+		info.damage = 1
+
+
+# @c_ref: ca_part1.c:sub_49F230 (L129277-129405)
+func _parse_triggers_block(node: Dictionary, info: StageClearScriptObjectInfo, is_override: bool) -> void:
+	var attrs: Dictionary = node.get("attrs", {})
+	if _has_attr_ci(attrs, "timerelative"):
+		info.time_relative = _parse_bool(_attr_ci(attrs, "timerelative", "0"))
+	if is_override and not node.get("children", []).is_empty():
+		info.trigger_time_blocks.clear()
+
+	for child: Dictionary in node.get("children", []):
+		var tag_low: String = str(child.get("tag", "")).to_lower()
+		if tag_low == "time":
+			var until_str: String = _attr_ci(child.get("attrs", {}), "until", "-1")
+			var until_ms: int = -1 if until_str.is_empty() else int(until_str)
+			var trig_entries: Array[Dictionary] = []
+			for tnode: Dictionary in child.get("children", []):
+				if str(tnode.get("tag", "")).to_lower() != "trigger":
+					continue
+				var t_attrs: Dictionary = tnode.get("attrs", {})
+				var t_name: String = _attr_ci(t_attrs, "type", "")
+				var a_list: String = _attr_ci(t_attrs, "actionlist", "")
+				var t_id: int = resolve_trigger_type_id(t_name)
+				if t_id == 20:
+					info.use_create_default = true
+				trig_entries.append({
+					"type_name": t_name,
+					"type_id": t_id,
+					"action_list": a_list,
+				})
+			info.trigger_time_blocks.append({
+				"until_ms": until_ms,
+				"triggers": trig_entries,
+			})
+		elif tag_low == "trigger":
+			# Flat <Triggers><Trigger .../></Triggers> shorthand -> single unbounded block
+			var t_attrs: Dictionary = child.get("attrs", {})
+			var t_name: String = _attr_ci(t_attrs, "type", "")
+			var a_list: String = _attr_ci(t_attrs, "actionlist", "")
+			var t_id: int = resolve_trigger_type_id(t_name)
+			if t_id == 20:
+				info.use_create_default = true
+			if info.trigger_time_blocks.is_empty():
+				info.trigger_time_blocks.append({"until_ms": -1, "triggers": []})
+			var last_blk: Dictionary = info.trigger_time_blocks[info.trigger_time_blocks.size() - 1]
+			var arr: Array = last_blk["triggers"]
+			arr.append({"type_name": t_name, "type_id": t_id, "action_list": a_list})
+
+
+# @c_ref: ca_part1.c:sub_4A01B7 (L129890-130032)
+func _parse_action_lists_block(node: Dictionary, info: StageClearScriptObjectInfo, is_override: bool) -> void:
+	if is_override and not node.get("children", []).is_empty():
+		pass # sub_4A01B7 merges/replaces matching actionList names
+	for child: Dictionary in node.get("children", []):
+		if str(child.get("tag", "")).to_lower() == "actionlist":
+			_parse_single_action_list(child, info)
+
+
+func _parse_single_action_list(node: Dictionary, info: StageClearScriptObjectInfo) -> void:
+	var attrs: Dictionary = node.get("attrs", {})
+	var list_name: String = _attr_ci(attrs, "name", "")
+	if list_name.is_empty():
+		return
+	var next_name: String = _attr_ci(attrs, "next", "")
+	var actions: Array[Dictionary] = []
+	for child: Dictionary in node.get("children", []):
+		if str(child.get("tag", "")).to_lower() != "action":
+			continue
+		var a_attrs: Dictionary = child.get("attrs", {})
+		actions.append({
+			"name": _attr_ci(a_attrs, "name", ""),
+			"attrs": a_attrs.duplicate(true),
+		})
+	info.action_lists[list_name] = {
+		"name": list_name,
+		"next": next_name,
+		"actions": actions,
+	}
+
+
+# @c_ref: ca_part1.c:sub_492236 (L118676) & sub_756F14 (UTF-16LE BOM 0xFF 0xFE handling)
+func _read_template_xml(template_name: String, assets_root: String, cache: Dictionary) -> String:
+	var key: String = template_name.strip_edges()
+	if cache.has(key):
+		return str(cache[key])
+
+	var candidate_paths: Array[String] = _build_template_candidate_paths(key, assets_root)
+	var xml_text: String = ""
+	if file_reader.is_valid():
+		for p: String in candidate_paths:
+			var res: Variant = file_reader.call(p)
+			if res is String and not (res as String).is_empty():
+				xml_text = res as String
+				break
+		if xml_text.is_empty():
+			var direct: Variant = file_reader.call(key)
+			if direct is String and not (direct as String).is_empty():
+				xml_text = direct as String
+	else:
+		for p: String in candidate_paths:
+			if FileAccess.file_exists(p):
+				xml_text = read_xml_file_with_bom(p)
+				if not xml_text.is_empty():
+					break
+
+	cache[key] = xml_text
+	return xml_text
+
+
+static func _build_template_candidate_paths(template_name: String, assets_root: String) -> Array[String]:
+	var norm: String = template_name.replace("\\", "/").strip_edges()
+	while norm.begins_with("/"):
+		norm = norm.substr(1)
+	var out: Array[String] = []
+	var base: String = assets_root.replace("\\", "/").rstrip("/")
+	if norm.to_lower().ends_with(".xml"):
+		if not base.is_empty():
+			out.append("%s/%s" % [base, norm])
+		out.append(norm)
+	else:
+		var rel_data: String = "%s/%s/data.xml" % [MAP_SCRIPT_TEMPLATE_PREFIX, norm]
+		var rel_plain: String = "%s/%s.xml" % [MAP_SCRIPT_TEMPLATE_PREFIX, norm]
+		if not base.is_empty():
+			out.append("%s/%s" % [base, rel_data])
+			out.append("%s/%s/data.xml" % [base, norm])
+			out.append("%s/%s" % [base, rel_plain])
+		out.append(rel_data)
+		out.append("%s/data.xml" % norm)
+		out.append(rel_plain)
+	return out
+
+
+# @c_ref: ca_part1.c:sub_756F14 (L696915: checks UTF-16LE BOM 0xFF 0xFE before XML parse)
+static func read_xml_file_with_bom(path: String) -> String:
+	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return ""
+	var raw: PackedByteArray = f.get_buffer(f.get_length())
+	f.close()
+	return decode_xml_bytes(raw)
+
+
+static func decode_xml_bytes(raw: PackedByteArray) -> String:
+	if raw.is_empty():
+		return ""
+	# UTF-16LE BOM (0xFF 0xFE) as explicitly checked in CStageClearComponent::sub_756F14
+	if raw.size() >= 2 and raw[0] == 0xFF and raw[1] == 0xFE:
+		return raw.slice(2).get_string_from_utf16()
+	# UTF-8 BOM (0xEF 0xBB 0xBF)
+	if raw.size() >= 3 and raw[0] == 0xEF and raw[1] == 0xBB and raw[2] == 0xBF:
+		return raw.slice(3).get_string_from_utf8()
+	return raw.get_string_from_utf8()
+
+
+# Lightweight recursive XML DOM parser using Godot's built-in XMLParser.
+static func parse_xml_nodes(xml_text: String) -> Array[Dictionary]:
+	var roots: Array[Dictionary] = []
+	if xml_text.strip_edges().is_empty():
+		return roots
+	var parser := XMLParser.new()
+	var err: int = parser.open_buffer(xml_text.to_utf8_buffer())
+	if err != OK:
+		return roots
+	var stack: Array[Dictionary] = []
+	while parser.read() == OK:
+		var ntype: int = parser.get_node_type()
+		if ntype == XMLParser.NODE_ELEMENT:
+			var attrs: Dictionary = {}
+			var acount: int = parser.get_attribute_count()
+			for i: int in range(acount):
+				attrs[parser.get_attribute_name(i)] = parser.get_attribute_value(i)
+			var elem: Dictionary = {
+				"tag": parser.get_node_name(),
+				"attrs": attrs,
+				"children": [] as Array[Dictionary],
+			}
+			if stack.is_empty():
+				roots.append(elem)
+			else:
+				var parent: Dictionary = stack[stack.size() - 1]
+				var pchildren: Array = parent["children"]
+				pchildren.append(elem)
+			if not parser.is_empty():
+				stack.append(elem)
+		elif ntype == XMLParser.NODE_ELEMENT_END:
+			if not stack.is_empty():
+				stack.pop_back()
+	return roots
+
+
+static func _has_attr_ci(attrs: Dictionary, key_lower: String) -> bool:
+	for k: Variant in attrs.keys():
+		if str(k).to_lower() == key_lower:
+			return true
+	return false
+
+
+static func _attr_ci(attrs: Dictionary, key_lower: String, default_val: String = "") -> String:
+	for k: Variant in attrs.keys():
+		if str(k).to_lower() == key_lower:
+			return str(attrs[k])
+	return default_val
+
+
+static func _parse_bool(s: String) -> bool:
+	var low: String = s.strip_edges().to_lower()
+	return low == "1" or low == "true" or low == "yes"
+
+
+static func _parse_vec2i(s: String) -> Vector2i:
+	var parts: PackedStringArray = s.replace(";", ",").split(",", false)
+	if parts.size() < 2:
+		return Vector2i.ZERO
+	return Vector2i(int(parts[0].strip_edges()), int(parts[1].strip_edges()))
+
+
+static func _parse_int_list(s: String) -> Array[int]:
+	var out: Array[int] = []
+	for tok: String in s.replace(";", ",").split(",", false):
+		var t: String = tok.strip_edges()
+		if not t.is_empty():
+			out.append(int(t))
+	return out
+
+
+# Parses comma-delimited Key=Value strings used in MapScriptTemplate XML attributes,
+# e.g. life="Max=2000,Anger=400,gageBar=1" or collisionAttr="User=1,Bomb=1,Flames=1".
+static func _parse_kv_pairs(s: String) -> Dictionary:
+	var out: Dictionary = {}
+	for tok: String in s.replace(";", ",").split(",", false):
+		var eq: int = tok.find("=")
+		if eq <= 0:
+			continue
+		var k: String = tok.substr(0, eq).strip_edges().to_lower()
+		var v: String = tok.substr(eq + 1).strip_edges()
+		out[k] = v
+	return out

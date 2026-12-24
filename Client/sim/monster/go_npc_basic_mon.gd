@@ -1,5 +1,5 @@
 # @orig_class: CGONpcBasicMon
-# @c_ref: sub_75ED92, sub_75F186, sub_75E814 (all 21 sub-codes v3), sub_75D1DE/75D2B8, vtable+368/+372/+480..+500 (game_unknown_13)
+# @c_ref: ca_part1.c:sub_75F186 (L705034 ctor), sub_75ED92 (L704920 dtor), sub_75EF83 (L704979 init from SStageClearScriptObjectInfo), sub_75E814 (all 21 sub-codes v3), sub_75D1DE/sub_75D2B8 (freeze 5000ms), vtable+480..+500
 # @status: done
 class_name GONpcBasicMon
 extends GONpcObject
@@ -11,6 +11,9 @@ const SFX_KICKED_EFFECT: int = 232
 const SFX_SPECIAL_SUBCODE_35: int = 286
 const SFX_FREEZE: int = 290
 const HIT_FLASH_TICKS: int = 16
+const DEFAULT_DAMAGE_INTERVAL_TICKS: int = 33 # sub_75F186 L705049: sub_4A3C82(this + 173, 33)
+const BASIC_GAGE_BAR_WIDTH: int = 38          # sub_75EF83 L705008
+const BASIC_GAGE_BAR_SPRITE: String = "Monster/mon_gagebar" # aMonsterMonGage (L705010)
 
 # Resolved game_unknown_13: CGONpcBasicMon vtable slots
 const VTABLE_368_FREEZE_ON_NOOP: String = "nullsub_2016"
@@ -28,23 +31,82 @@ var is_frozen: bool = false
 var freeze_remaining_ms: int = 0
 var hit_flash_ticks: int = 0
 var hidden_flag: bool = false
+var pass_box: int = 0
+var pass_static: int = 0
+var pass_bomb: int = 0
+var movable_force: bool = false
+var movable_absolute_pos: bool = false
+var movable_area: Vector4i = Vector4i.ZERO
+var spawn_origin_px: Vector2i = Vector2i.ZERO
 var last_freeze_sfx: int = -1
 var last_subcode_v3: int = -1
 var emitted_freeze_packets: Array[Dictionary] = []
 
 
-# @orig_method: 0x0075ED92 CGONpcBasicMon::CGONpcBasicMon
-func _init(p_id: int = 1) -> void:
-	super._init(p_id, "BasicMon", 1, 2.0, false)
+# @orig_method: 0x0075F186 CGONpcBasicMon::CGONpcBasicMon
+# @c_ref: ca_part1.c:sub_75F186 (L705034); dtor is sub_75ED92 (L704920).
+func _init(p_id: int = 0) -> void:
+	super._init(p_id, "BasicMon", 0, 0.0, false)
+	npc_type_id = NpcObjectFactory.TYPE_NPC_BASIC_MON
 	collide_strategy = BasicMonCollider.new()
-	bind_template("Monster/BasicMon", -1, [])
+	damage_interval_ticks = DEFAULT_DAMAGE_INTERVAL_TICKS
 	is_frozen = false
 	freeze_remaining_ms = 0
 	hit_flash_ticks = 0
 	hidden_flag = false
+	pass_box = 0
+	pass_static = 0
+	pass_bomb = 0
+	movable_force = false
+	movable_absolute_pos = false
+	movable_area = Vector4i.ZERO
+	spawn_origin_px = Vector2i.ZERO
 	last_freeze_sfx = -1
 	last_subcode_v3 = -1
 	emitted_freeze_packets = []
+
+
+# @orig_method: 0x0075EF83 CGONpcBasicMon::InitFromScriptInfo
+# @c_ref: ca_part1.c:sub_75EF83 (L704979-705031)
+func init_from_script_info(game_context: Variant, info: StageClearScriptObjectInfo, current_tick: int = 0) -> void:
+	super.init_from_script_info(game_context, info, current_tick)
+	if info == null:
+		return
+	pass_box = info.pass_box
+	pass_static = info.pass_static
+	pass_bomb = info.pass_bomb
+	if info.hide:
+		hidden_flag = true
+	# L704990-705001: life.Max, life.Anger, life.gageBar, gageBarPos, rewards, damage, noInfluenceGame
+	max_hp = maxi(info.life_max, 0)
+	hp = max_hp
+	anger_hp = maxi(info.life_anger, 0)
+	gage_bar = info.life_gage_bar
+	gage_bar_pos = info.gage_bar_pos
+	die_reward_item_prob = info.die_reward_item_prob
+	die_reward_lucci = info.die_reward_lucci
+	damage = maxi(info.damage, 1)
+	damage_show = info.damage_show
+	no_damage_delay = info.no_damage_delay
+	no_influence_game = info.no_influence_game
+	# L705002-705004: if damageInterval != 0 -> damage_interval_ticks = damageInterval / 30
+	if info.damage_interval_ms > 0:
+		damage_interval_ticks = int(info.damage_interval_ms / 30)
+	# L705005-705011: if gageBar -> width 38, sprite aMonsterMonGage
+	if gage_bar:
+		gage_bar_width = BASIC_GAGE_BAR_WIDTH
+		gage_bar_sprite = BASIC_GAGE_BAR_SPRITE
+	# L705012-705014: if defaultSpeed != -1 -> set speed
+	if info.default_speed != -1:
+		move_speed = float(info.default_speed)
+	# L705020-705024: spawn origin pixel pos, listenClass, dieDropItemTable
+	spawn_origin_px = info.pixel_pos
+	listen_class = info.listen_class.duplicate()
+	die_drop_item_table = info.die_drop_item_table
+	# L705029: sub_75CC11 movableArea
+	movable_force = info.movable_force
+	movable_absolute_pos = info.movable_absolute_pos
+	movable_area = info.movable_area
 
 
 # @c_ref: vtable+480..+500 (resolved attack animation state calculation)
@@ -133,7 +195,6 @@ func step_freeze_timer(delta_ms: int) -> bool:
 	return false
 
 
-# @orig_method: 0x0075F186 CGONpcBasicMon::StepBasic
 func step_basic(grid: TileGrid, bombers: Array[GOBomber]) -> void:
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
