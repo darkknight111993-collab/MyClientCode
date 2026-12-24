@@ -1,13 +1,20 @@
 # @orig_class: CGONpcMiniGolemMon
+# @c_ref: ca_part1.c:sub_764835 (ctor -> CGONpcBasicMon), sub_73F641 (CMiniGolemCollider)
 # @status: done
 class_name GONpcMiniGolemMon
-extends GONpcObject
+extends GONpcBasicMon
 
 
 # @orig_method: 0x00764835 CGONpcMiniGolemMon::CGONpcMiniGolemMon
 func _init(p_id: int = 11) -> void:
-	super._init(p_id, "MiniGolem", 3, 2.1, false)
-	collide_strategy = MiniGolemCollider.new()
+	super._init(p_id)
+	monster_name = "MiniGolem"
+	max_hp = 3
+	hp = 3
+	move_speed = 2.1
+	pass_box = 1
+	pass_bomb = 1
+	register_collide_strategy(NpcCollideStrategyFactory.create_for_mini_golem_mon(self))
 	bind_template("Monster/MiniGolem", -1, [])
 
 

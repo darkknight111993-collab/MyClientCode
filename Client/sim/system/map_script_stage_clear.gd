@@ -101,7 +101,8 @@ func _load_and_spawn(
 				next_id += 1
 				register_script_object(npc)
 				# vtable+244: InitFromScriptInfo(context, info)
-				npc.init_from_script_info(game_context, info, current_tick)
+				var ctx_arg: Variant = game_context if game_context != null else self
+				npc.init_from_script_info(ctx_arg, info, current_tick)
 				spawned_count += 1
 	return spawned_count
 
@@ -157,12 +158,18 @@ func step_bgm_timer(current_tick: int) -> bool:
 
 
 # @orig_method: 0x00754BF6 CMapScriptStageClear::StepScript
-# @c_ref: ca_part1.c:sub_754BF6 (L695211): calls sub_754AC5 then ticks each CScriptObject* via vtable+20
-func step_stage_clear(current_tick: int) -> void:
+# @c_ref: ca_part1.c:sub_754BF6 (L695211): calls sub_754AC5 then ticks each CScriptObject* via vtable+20 (sub_7E0B1F)
+func step_stage_clear(
+	current_tick: int,
+	grid: TileGrid = null,
+	bombers: Array[GOBomber] = [],
+	bomb_cells: Dictionary = {},
+	passable_tiles: Dictionary = {}
+) -> void:
 	step_bgm_timer(current_tick)
 	for npc: GONpcObject in script_objects:
 		if npc != null and npc.is_valid and npc.script_obj != null:
-			npc.script_obj.step_script(current_tick)
+			npc.script_obj.step_script(current_tick, grid, bombers, bomb_cells, passable_tiles)
 
 
 # @orig_method: 0x0075460C CMapScriptStageClear::Reset

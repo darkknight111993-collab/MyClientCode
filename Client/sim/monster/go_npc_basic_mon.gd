@@ -1,5 +1,5 @@
 # @orig_class: CGONpcBasicMon
-# @c_ref: ca_part1.c:sub_75F186 (L705034 ctor), sub_75ED92 (L704920 dtor), sub_75EF83 (L704979 init from SStageClearScriptObjectInfo), sub_75E814 (all 21 sub-codes v3), sub_75D1DE/sub_75D2B8 (freeze 5000ms), vtable+480..+500
+# @c_ref: ca_part1.c:sub_75F186 (L705034 ctor: this[48]=0 default trigger, sub_953D7A collision checker, sub_4A3C82(33)), sub_75ED92 (L704920 dtor), sub_75EF83 (L704979 init from SStageClearScriptObjectInfo), sub_75E5E5 (L704497 Update), sub_75E814 (all 21 sub-codes v3), sub_75D1DE/sub_75D2B8 (freeze 5000ms), vtable+480..+500
 # @status: done
 class_name GONpcBasicMon
 extends GONpcObject
@@ -44,11 +44,16 @@ var emitted_freeze_packets: Array[Dictionary] = []
 
 
 # @orig_method: 0x0075F186 CGONpcBasicMon::CGONpcBasicMon
-# @c_ref: ca_part1.c:sub_75F186 (L705034); dtor is sub_75ED92 (L704920).
+# @c_ref: ca_part1.c:sub_75F186 (L705034-705104); dtor is sub_75ED92 (L704920).
+# L705048: sub_953D7A(this) (CNpcCollisionChecker)
+# L705100: this[48] = 0 -> CScriptObject::default_trigger_id = 0 ("default")
 func _init(p_id: int = 0) -> void:
-	super._init(p_id, "BasicMon", 0, 0.0, false)
+	super._init(p_id, "BasicMon", 0, DEFAULT_NPC_SPEED, false)
 	npc_type_id = NpcObjectFactory.TYPE_NPC_BASIC_MON
-	collide_strategy = BasicMonCollider.new()
+	# L705100: CScriptObject offset +8 (this[48]) = 0 ("default"), createDefault = 20
+	if script_obj != null:
+		script_obj.default_trigger_id = 0
+		script_obj.create_default_trigger_id = 20
 	damage_interval_ticks = DEFAULT_DAMAGE_INTERVAL_TICKS
 	is_frozen = false
 	freeze_remaining_ms = 0
@@ -69,9 +74,9 @@ func _init(p_id: int = 0) -> void:
 # @orig_method: 0x0075EF83 CGONpcBasicMon::InitFromScriptInfo
 # @c_ref: ca_part1.c:sub_75EF83 (L704979-705031)
 func init_from_script_info(game_context: Variant, info: StageClearScriptObjectInfo, current_tick: int = 0) -> void:
-	super.init_from_script_info(game_context, info, current_tick)
 	if info == null:
 		return
+	# Copy stats/passType/speed/movableArea BEFORE super triggers CScriptObject::InitFromScriptInfo so initial actions see them
 	pass_box = info.pass_box
 	pass_static = info.pass_static
 	pass_bomb = info.pass_bomb
@@ -96,7 +101,7 @@ func init_from_script_info(game_context: Variant, info: StageClearScriptObjectIn
 	if gage_bar:
 		gage_bar_width = BASIC_GAGE_BAR_WIDTH
 		gage_bar_sprite = BASIC_GAGE_BAR_SPRITE
-	# L705012-705014: if defaultSpeed != -1 -> set speed
+	# L705012-705014: if defaultSpeed != -1 -> set speed (otherwise keeps sub_5B9646 L365721 default = 5)
 	if info.default_speed != -1:
 		move_speed = float(info.default_speed)
 	# L705020-705024: spawn origin pixel pos, listenClass, dieDropItemTable
@@ -107,6 +112,8 @@ func init_from_script_info(game_context: Variant, info: StageClearScriptObjectIn
 	movable_force = info.movable_force
 	movable_absolute_pos = info.movable_absolute_pos
 	movable_area = info.movable_area
+	# Bind base CGONpcObject fields + CScriptObject + fire default / createDefault trigger (sub_7E0C26)
+	super.init_from_script_info(game_context, info, current_tick)
 
 
 # @c_ref: vtable+480..+500 (resolved attack animation state calculation)
@@ -195,10 +202,20 @@ func step_freeze_timer(delta_ms: int) -> bool:
 	return false
 
 
-func step_basic(grid: TileGrid, bombers: Array[GOBomber]) -> void:
+# @orig_method: 0x0075E5E5 CGONpcBasicMon::Update
+func step_monster(
+	grid: TileGrid,
+	bombers: Array[GOBomber],
+	bomb_cells: Dictionary = {},
+	passable_tiles: Dictionary = {}
+) -> Array[Dictionary]:
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
 	if is_frozen:
 		step_freeze_timer(GameObject.TICK_MS)
-		return
-	step_monster(grid, bombers)
+		return []
+	return super.step_monster(grid, bombers, bomb_cells, passable_tiles)
+
+
+func step_basic(grid: TileGrid, bombers: Array[GOBomber]) -> Array[Dictionary]:
+	return step_monster(grid, bombers)

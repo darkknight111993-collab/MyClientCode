@@ -1,16 +1,23 @@
 # @orig_class: CGONpcBounceMon
+# @c_ref: ca_part1.c:sub_7620F2 (ctor -> CGONpcBasicMon), sub_73F484 (CBounceMonCollider)
 # @status: done
 class_name GONpcBounceMon
-extends GONpcObject
+extends GONpcBasicMon
 
 var bounce_count: int = 0
 
 
 # @orig_method: 0x007620F2 CGONpcBounceMon::CGONpcBounceMon
 func _init(p_id: int = 4) -> void:
-	super._init(p_id, "BounceMon", 2, 3.0, false)
+	super._init(p_id)
+	npc_type_id = NpcObjectFactory.TYPE_NPC_BOUNCE_MON
+	monster_name = "BounceMon"
+	max_hp = 2
+	hp = 2
+	move_speed = 3.0
+	pass_bomb = 1
 	bounce_count = 0
-	collide_strategy = BounceMonCollider.new()
+	register_collide_strategy(NpcCollideStrategyFactory.create_for_bounce_mon(self))
 	bind_template("Monster/BounceMon", -1, [])
 
 

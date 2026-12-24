@@ -155,7 +155,7 @@ func step_all(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary =
 
 	super.step(GameObject.TICK_MS)
 	if map_script != null:
-		map_script.step_stage_clear(current_tick)
+		map_script.step_stage_clear(current_tick, grid, bombers, bomb_cells, passable_tiles)
 
 	for trig: NpcTrigger in triggers:
 		for b: GOBomber in bombers:
@@ -163,17 +163,11 @@ func step_all(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary =
 				contacts.append({"kind": "trigger", "trigger_id": trig.trigger_id, "wave_id": trig.spawn_wave_id})
 
 	for m: GONpcObject in monsters:
-		if m == null or not m.is_valid or m.hp <= 0:
+		if m == null or not m.is_valid or (m.max_hp > 0 and m.hp <= 0):
 			continue
-		m.step_monster(grid, bombers, bomb_cells, passable_tiles)
-		var mcell: Vector2i = m.get_grid_cell()
-		for b: GOBomber in bombers:
-			if b == null or b.is_dead:
-				continue
-			if b.get_grid_cell() == mcell:
-				var act: int = m.collide_strategy.resolve_bomber_contact(b)
-				if act != NpcCollideStrategy.ACT_NONE:
-					contacts.append({"kind": "contact", "action": act, "slot": b.player_slot, "monster": m})
+		var mon_events: Array[Dictionary] = m.step_monster(grid, bombers, bomb_cells, passable_tiles)
+		for ev: Dictionary in mon_events:
+			contacts.append(ev)
 
 	var next_npc_m: Array[MonSeason2NpcMissile] = []
 	for nm: MonSeason2NpcMissile in npc_missiles:

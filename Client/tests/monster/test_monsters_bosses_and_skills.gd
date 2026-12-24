@@ -90,18 +90,49 @@ func run() -> Array[String]:
 	var p1: GOBomber = _make_bomber(stage, grid, 2, 2, 0)
 	var p2: GOBomber = _make_bomber(stage, grid, 6, 6, 1)
 
-	# 1. Collide strategies & Trigger.
-	var basic_col: BasicMonCollider = BasicMonCollider.new()
-	var atk_col: AttackMonCollider = AttackMonCollider.new()
-	var blue_col: BlueMonCollider = BlueMonCollider.new()
-	var bounce_col: BounceMonCollider = BounceMonCollider.new()
-	var ice_col: IceMonCollider = IceMonCollider.new()
-	var mg_col: MiniGolemCollider = MiniGolemCollider.new()
-	var egg_col: EggMonCollider = EggMonCollider.new()
-	_check(not basic_col.can_enter_cell(grid, 4, 2) and blue_col.can_enter_cell(grid, 4, 2), "BlueMonCollider phases through boxes unlike BasicMonCollider", failures)
-	_check(atk_col.resolve_bomber_contact(p1) == NpcCollideStrategy.ACT_KILL_PLAYER, "AttackMonCollider kills on contact", failures)
-	_check(ice_col.resolve_bomber_contact(p1) == NpcCollideStrategy.ACT_FREEZE_PLAYER, "IceMonCollider freezes on contact", failures)
-	_check(bounce_col.ignore_bombs and mg_col.ignore_boxes and egg_col.contact_action == NpcCollideStrategy.ACT_NONE, "Bounce/MiniGolem/Egg colliders configured", failures)
+	# 1. Real CNpcCollisionChecker + CNpcCollideStrategy stack & Trigger (ca_part2.c:sub_954148, ca_part1.c:sub_73FA78/sub_73EFFB/sub_73F08F/sub_73FB58/sub_73FBAC).
+	var bm_col_test: GONpcBasicMon = GONpcBasicMon.new(900)
+	bm_col_test.max_hp = 2
+	bm_col_test.hp = 2
+	bm_col_test.collision_user = 1
+	bm_col_test.collision_size = Vector2i(32, 32)
+	bm_col_test.collision_base = Vector2i(4, 4)
+	bm_col_test.spawn_at_cell(2, 2) # same tile as p1 -> pixel AABB overlap
+	var bm_hits: Array[Dictionary] = bm_col_test.collision_checker.update([p1])
+	_check(bm_hits.size() == 1 and str(bm_hits[0].get("kind", "")) == "bomber_collide_npc", "CNpcCollisionChecker + CBasicMonCollider emits bomber_collide_npc on pixel AABB overlap", failures)
+
+	var atk_col_test: GONpcAttackMon = GONpcAttackMon.new(901)
+	atk_col_test.max_hp = 2
+	atk_col_test.hp = 2
+	atk_col_test.collision_user = 1
+	atk_col_test.collision_size = Vector2i(32, 32)
+	atk_col_test.collision_base = Vector2i(4, 4)
+	atk_col_test.spawn_at_cell(2, 2)
+	atk_col_test.set_state(32)
+	var atk_hits: Array[Dictionary] = atk_col_test.collision_checker.update([p1])
+	_check(atk_hits.size() == 1 and str(atk_hits[0].get("kind", "")) == "attack_mon_hit", "CAttackMonCollider intercepts state 32 ahead of CBasicMonCollider", failures)
+
+	var blue_col_test: GONpcBlueMon = GONpcBlueMon.new(902)
+	blue_col_test.collision_user = 1
+	blue_col_test.spawn_at_cell(2, 2)
+	blue_col_test.set_state(15)
+	_check(blue_col_test.collision_checker.update([p1]).is_empty(), "CBlueMonCollider skips user collision in phase state 15..16 (sub_73F08F)", failures)
+	_check(not NpcCollideStrategy.can_npc_enter_cell(bm_col_test, grid, 4, 2) and NpcCollideStrategy.can_npc_enter_cell(blue_col_test, grid, 4, 2), "BlueMon pass_box=1 phases through boxes unlike BasicMon", failures)
+
+	var ice_col_test: GONpcIceMon = GONpcIceMon.new(903)
+	ice_col_test.collision_user = 1
+	ice_col_test.spawn_at_cell(2, 2)
+	ice_col_test.set_state(19)
+	_check(ice_col_test.collision_checker.update([p1]).is_empty(), "CIceMonCollider blocks user collision in state 19 (sub_73FB58)", failures)
+	ice_col_test.set_state(20)
+	var ice_hits: Array[Dictionary] = ice_col_test.collision_checker.update([p1])
+	_check(ice_hits.size() == 1 and str(ice_hits[0].get("kind", "")) == "ice_mon_special", "CIceMonCollider handles state 20..21 special hit (sub_73FBAC)", failures)
+
+	var egg_col_test: GONpcMonEgg = GONpcMonEgg.new(904, 10)
+	egg_col_test.collision_user = 1
+	egg_col_test.spawn_at_cell(2, 2)
+	egg_col_test.set_state(11)
+	_check(egg_col_test.collision_checker.update([p1]).is_empty(), "CEggMonCollider blocks user collision in state 11 (sub_73F2AA)", failures)
 
 	var trig: NpcTrigger = NpcTrigger.new(1, Vector2i(3, 2), 2, 2)
 	_check(trig.check_proximity(p1) and not trig.check_proximity(p1), "NpcTrigger fires once on proximity", failures)

@@ -2696,27 +2696,34 @@ func _step_monsters() -> void:
 	var events: Array[Dictionary] = monster_component.step_all(tile_grid, bombers, bomb_cells, passable_tiles, sim_tick_index)
 	for ev: Dictionary in events:
 		var kind: String = str(ev.get("kind", ""))
-		if kind == "contact":
+		if kind == "bomber_collide_npc" or kind == "attack_mon_hit":
+			# @c_ref: CBasicMonCollider::sub_73FA78 -> CGOBomber::sub_5AF0BD -> sub_71538D(slot, 1) (instant die + item drop)
 			var slot: int = int(ev.get("slot", -1))
-			var act: int = int(ev.get("action", NpcCollideStrategy.ACT_NONE))
 			if slot >= 0 and slot < bombers.size():
 				var b: GOBomber = bombers[slot]
-				if act == NpcCollideStrategy.ACT_KILL_PLAYER:
+				if b != null and not b.is_dead and b.invuln_timer <= 0 and int(b.buff_timers.get("shield", 0)) <= 0:
 					_kill_bomber(slot)
-				elif (act == NpcCollideStrategy.ACT_TRAP_PLAYER or act == NpcCollideStrategy.ACT_FREEZE_PLAYER) and not b.is_trapped:
-					b.trap_bubble_state = 0
-					bomber_stats[slot]["trap_timer"] = TRAP_DURATION_TICKS
-					b.action_state_ticks = 0
-					b.idle_ticks = 0
-					b.custom_state_name = ""
-					b.is_ice_sliding = false
-					b.jump_duration = 0
-					b.jump_timer = 0
-					b.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
-					var bub: GOBubble = GOIceBubble.new(slot, TRAP_DURATION_TICKS) if act == NpcCollideStrategy.ACT_FREEZE_PLAYER else GOBubble.new(slot, TRAP_DURATION_TICKS)
-					bub.attach_to_bomber(b, TRAP_DURATION_TICKS)
-					bubbles[slot] = bub
-					ctx.emit_sound(77) # Wave/Cha_LockedIn
+		elif kind == "ice_mon_special":
+			# @c_ref: CIceMonCollider::sub_73FBAC (states 20..21)
+			var islot: int = int(ev.get("slot", -1))
+			if islot >= 0 and islot < bombers.size():
+				var ib: GOBomber = bombers[islot]
+				if ib != null and not ib.is_dead and not ib.is_trapped:
+					ib.trap_bubble_state = 0
+					bomber_stats[islot]["trap_timer"] = TRAP_DURATION_TICKS
+					ib.action_state_ticks = 0
+					ib.idle_ticks = 0
+					ib.custom_state_name = ""
+					ib.is_ice_sliding = false
+					ib.jump_duration = 0
+					ib.jump_timer = 0
+					ib.set_state_and_reset(GOBomber.STATE_LOCKED_IN)
+					var ice_bub: GOBubble = GOIceBubble.new(islot, TRAP_DURATION_TICKS)
+					ice_bub.attach_to_bomber(ib, TRAP_DURATION_TICKS)
+					bubbles[islot] = ice_bub
+					ctx.emit_sound(77)
+		elif kind == "npc_frozen":
+			ctx.emit_sound(int(ev.get("sfx_id", GONpcBasicMon.SFX_FREEZE)))
 		elif kind == "npc_missile_hit":
 			var mslot: int = int(ev.get("slot", -1))
 			if mslot >= 0 and mslot < bombers.size() and not bombers[mslot].is_trapped:

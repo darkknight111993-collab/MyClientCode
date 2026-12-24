@@ -21,7 +21,7 @@ func _init(p_id: int = 0) -> void:
 	super._init(p_id)
 	npc_type_id = NpcObjectFactory.TYPE_NPC_ATTACK_MON
 	monster_name = "AttackMon"
-	collide_strategy = AttackMonCollider.new()
+	register_collide_strategy(NpcCollideStrategyFactory.create_for_attack_mon(self))
 	fire_pos = Vector4i.ZERO
 	is_big_monster_image = false
 

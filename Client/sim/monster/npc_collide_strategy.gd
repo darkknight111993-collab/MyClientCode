@@ -1,42 +1,73 @@
 # @orig_class: CNpcCollideStrategy
+# @c_ref: ca_part2.c:sub_952290..sub_9522DF (base vtable), sub_953086..sub_9532F6 (6 virtual hooks); ca_part1.c:sub_778043 (L725081 tile walkability)
 # @status: done
 class_name NpcCollideStrategy
 extends RefCounted
 
-const ACT_NONE: int = 0
-const ACT_TRAP_PLAYER: int = 1
-const ACT_KILL_PLAYER: int = 2
-const ACT_DAMAGE_MONSTER: int = 3
-const ACT_FREEZE_PLAYER: int = 4
-const ACT_BOUNCE_REVERSE: int = 5
-
-var ignore_boxes: bool = false
-var ignore_bombs: bool = false
-var contact_action: int = ACT_TRAP_PLAYER
+# Exact C++ CNpcCollideStrategy holds only a pointer to its owning CGONpcObject* (this[1]).
+var owner_npc: GONpcObject = null
 
 
-# @orig_method: 0x0073EFC4 CNpcCollideStrategy::CNpcCollideStrategy
-func _init(p_contact_action: int = ACT_TRAP_PLAYER, p_ignore_boxes: bool = false, p_ignore_bombs: bool = false) -> void:
-	contact_action = p_contact_action
-	ignore_boxes = p_ignore_boxes
-	ignore_bombs = p_ignore_bombs
+# @orig_method: 0x00952290 CNpcCollideStrategy::CNpcCollideStrategy
+func _init(p_owner: GONpcObject = null) -> void:
+	owner_npc = p_owner
 
 
-# @orig_method: 0x0073EFCD CNpcCollideStrategy::CanEnterCell
-func can_enter_cell(grid: TileGrid, col: int, row: int, has_bomb: bool = false) -> bool:
+# @orig_method: 0x00952297 CNpcCollideStrategy::CanCollideBomberSpecial (vtable+4)
+func can_collide_bomber_special(_bomber: GOBomber, _is_npc_side: bool) -> Dictionary:
+	return {"allow": false, "handled": false}
+
+
+# @orig_method: 0x009522A6 CNpcCollideStrategy::OnCollideBomberSpecial (vtable+8)
+func on_collide_bomber_special(_bomber: GOBomber, _is_npc_side: bool) -> Dictionary:
+	return {"handled": false, "event": {}}
+
+
+# @orig_method: 0x009522B5 CNpcCollideStrategy::CanCollideUser (vtable+12)
+func can_collide_user(_bomber: GOBomber) -> Dictionary:
+	return {"allow": false, "handled": false}
+
+
+# @orig_method: 0x009522C4 CNpcCollideStrategy::OnCollideUser (vtable+16)
+func on_collide_user(_bomber: GOBomber) -> Dictionary:
+	return {"handled": false, "event": {}}
+
+
+# @orig_method: 0x009522D3 CNpcCollideStrategy::CanCollideSolid (vtable+20)
+func can_collide_solid() -> Dictionary:
+	return {"allow": false, "handled": false}
+
+
+# @orig_method: 0x009522DF CNpcCollideStrategy::OnCollideSolid (vtable+24)
+func on_collide_solid(_other_npc: GONpcObject) -> Dictionary:
+	return {"handled": false, "event": {}}
+
+
+# @c_ref: ca_part1.c:sub_778043 (L725081-725119) & sub_72C0DF — tile walkability using NPC passType flags (pass_box, pass_static, pass_bomb) and GOTilePassable exit/enter masks.
+static func can_npc_enter_cell(
+	npc: GONpcObject,
+	grid: TileGrid,
+	col: int,
+	row: int,
+	has_bomb: bool = false
+) -> bool:
 	if grid == null or not grid.is_in_bounds(col, row):
 		return false
-	if grid.is_solid_blocked(col, row):
+	var pass_static: bool = (npc is GONpcBasicMon) and (npc as GONpcBasicMon).pass_static != 0
+	var pass_box: bool = (npc is GONpcBasicMon) and (npc as GONpcBasicMon).pass_box != 0
+	var pass_bomb: bool = (npc is GONpcBasicMon) and (npc as GONpcBasicMon).pass_bomb != 0
+	if not pass_static and grid.is_solid_blocked(col, row):
 		return false
-	if not ignore_boxes and grid.is_box_blocked(col, row):
+	if not pass_box and grid.is_box_blocked(col, row):
 		return false
-	if not ignore_bombs and has_bomb:
+	if not pass_bomb and has_bomb:
 		return false
 	return true
 
 
-# @c_ref: 0x0095E8C8 (ca_part2.c:234669..234671) — NPCs check TILE_PASSABLE exit/enter walk masks
-func can_move_between_cells(
+# @c_ref: ca_part1.c:sub_778043 (L725104-725117) — checks GOTilePassable exit mask (sub_5C1027) on source cell and enter mask (sub_5C0EE2) on target cell.
+static func can_npc_move_between_cells(
+	npc: GONpcObject,
 	grid: TileGrid,
 	from_col: int,
 	from_row: int,
@@ -53,12 +84,20 @@ func can_move_between_cells(
 		var dst_pt: GOTilePassable = passable_tiles.get(Vector2i(to_col, to_row), null) as GOTilePassable
 		if dst_pt != null and not dst_pt.can_walk_enter_dir(move_dir):
 			return false
-	return can_enter_cell(grid, to_col, to_row, has_bomb)
+	return can_npc_enter_cell(npc, grid, to_col, to_row, has_bomb)
 
 
-func resolve_bomber_contact(bomber: GOBomber) -> int:
-	if bomber == null or bomber.is_dead or bomber.invuln_timer > 0:
-		return ACT_NONE
-	if int(bomber.buff_timers.get("shield", 0)) > 0:
-		return ACT_NONE
-	return contact_action
+# Instance convenience wrapper delegating to static sub_778043 helper using owner_npc.
+func can_move_between_cells(
+	grid: TileGrid,
+	from_col: int,
+	from_row: int,
+	to_col: int,
+	to_row: int,
+	move_dir: int,
+	has_bomb: bool = false,
+	passable_tiles: Dictionary = {}
+) -> bool:
+	return NpcCollideStrategy.can_npc_move_between_cells(
+		owner_npc, grid, from_col, from_row, to_col, to_row, move_dir, has_bomb, passable_tiles
+	)

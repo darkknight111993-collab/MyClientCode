@@ -1,13 +1,16 @@
 # @orig_class: CGONpcMonSeason2BasicMon
 # @status: done
 class_name GONpcMonSeason2BasicMon
-extends GONpcObject
+extends GONpcBasicMon
 
 
 # @orig_method: 0x007D74A1 CGONpcMonSeason2BasicMon::CGONpcMonSeason2BasicMon
 func _init(p_id: int = 20) -> void:
-	super._init(p_id, "MonS2Basic", 2, 2.3, false)
-	collide_strategy = BasicMonCollider.new()
+	super._init(p_id)
+	monster_name = "MonS2Basic"
+	max_hp = 2
+	hp = 2
+	move_speed = 2.3
 	bind_template("MonsterSeason2/BasicMon", -1, [])
 
 

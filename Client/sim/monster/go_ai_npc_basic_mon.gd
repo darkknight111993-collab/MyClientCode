@@ -10,7 +10,6 @@ var ai_adapter: AIMonsterAdapter = null
 func _init(p_id: int = 40) -> void:
 	super._init(p_id, "AINpcBasicMon", 2, 2.2, false)
 	ai_adapter = AIMonsterAdapter.new(p_id, 8)
-	collide_strategy = BasicMonCollider.new()
 	bind_template("Monster/AIBasicMon", -1, [])
 
 

@@ -14,7 +14,6 @@ func _init(p_id: int = 0) -> void:
 	npc_type_id = NpcObjectFactory.TYPE_NPC_TURTLE_MON
 	monster_name = "TurtleMon"
 	shell_active = false
-	collide_strategy = BasicMonCollider.new()
 
 
 # TODO_VERIFY: exact shell defense behavior in CGONpcTurtleMon C++ state methods
