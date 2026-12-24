@@ -288,8 +288,6 @@ func refresh_assets() -> void:
 		return
 
 	var entries: Array[String] = img_lib.list_entries("LoginStage", "fx")
-	if not entries.is_empty():
-		print("[LoginStageView] Assets/fx/LoginStage entries (%d): %s" % [entries.size(), ", ".join(entries)])
 
 	# 1. Stage background (CStage::OnCreate -> sub_A28700("LoginStage/CAStage"))
 	var bg_cands: Array[String] = [
@@ -312,13 +310,6 @@ func refresh_assets() -> void:
 	canvas.set_background(_res_bg if has_bg_sprite else null, true)
 	if _fallback_logo != null:
 		_fallback_logo.visible = not has_bg_sprite
-
-	if has_bg_sprite:
-		print("[LoginStageView] BG loaded: path=%s disk=%s size=%s" % [
-			_res_bg.resource_path, _res_bg.resolved_disk_path, str(_res_bg.get_frame_size(0))
-		])
-	elif not entries.is_empty():
-		print("[LoginStageView] BG missing! Tried: %s" % ", ".join(bg_cands))
 
 	# 2. 1P / 2P Login Table (Standard LO_LogTable00/01 vs China Lo_LoginTable00/01)
 	var std_t0: CAImageResource = img_lib.load_sprite_candidates([
@@ -376,18 +367,6 @@ func refresh_assets() -> void:
 		"LoginStage/Dlg2PGuide",
 		"LoginStage/Dlg_2PGuide",
 	])
-
-	if not entries.is_empty():
-		print("[LoginStageView] Layout=%s Table1P=%s(size=%s off=%s) Table2P=%s(size=%s off=%s) Guide2P=%s" % [
-			"China" if layout_is_china else "Standard",
-			_res_table_1p.resolved_disk_path if _res_table_1p != null else "NONE",
-			str(_res_table_1p.get_frame_size(0)) if _res_table_1p != null else "null",
-			str(_res_table_1p.get_frame_offset(0)) if _res_table_1p != null else "(0,0)",
-			_res_table_2p.resolved_disk_path if _res_table_2p != null else "NONE",
-			str(_res_table_2p.get_frame_size(0)) if _res_table_2p != null else "null",
-			str(_res_table_2p.get_frame_offset(0)) if _res_table_2p != null else "(0,0)",
-			_res_guide_2p.resolved_disk_path if _res_guide_2p != null else "NONE",
-		])
 
 	_apply_button_sprites()
 	_style_edits()

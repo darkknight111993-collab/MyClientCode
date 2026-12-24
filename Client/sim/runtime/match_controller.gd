@@ -5203,7 +5203,7 @@ func dispatch_boss_mode_packet(opcode: int, payload: Dictionary = {}) -> bool:
 				return false
 			var ok_mon: bool = monster_component.handle_monster_packet(opcode, payload)
 			if ok_mon and opcode == 357 and ctx != null:
-				ctx.emit_sound(MonsterComponent.SFX_PACKET_357_RESCUE)
+				ctx.emit_sound(MonsterComponent.SFX_COMBO_GLYPH)
 			return ok_mon
 		_:
 			return false

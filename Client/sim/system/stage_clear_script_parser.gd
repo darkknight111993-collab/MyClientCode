@@ -616,10 +616,13 @@ static func _strip_nul_bytes(raw: PackedByteArray) -> PackedByteArray:
 	if raw.find(0) < 0:
 		return raw
 	var cleaned := PackedByteArray()
-	cleaned.reserve(raw.size())
+	cleaned.resize(raw.size())
+	var w: int = 0
 	for b: int in raw:
 		if b != 0:
-			cleaned.append(b)
+			cleaned[w] = b
+			w += 1
+	cleaned.resize(w)
 	return cleaned
 
 

@@ -16,7 +16,8 @@ var updated_today: bool = false
 
 # @orig_method: 0x0064E7DE CDlgAntarcticDailyRecord::CDlgAntarcticDailyRecord
 func _init() -> void:
-	super._init("CDlgAntarcticDailyRecord")
+	super._init()
+	bounds = Rect2i(628, 273, 173, 176)
 	rank_entries = []
 	best_time_ms = 0
 	daily_play_count = 0

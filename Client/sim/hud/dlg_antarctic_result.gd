@@ -21,7 +21,8 @@ var player_records: Array[Dictionary] = []
 
 # @orig_method: 0x0064F64A CDlgAntarcticResult::CDlgAntarcticResult
 func _init() -> void:
-	super._init("CDlgAntarcticResult")
+	super._init()
+	bounds = Rect2i(54, 427, 514, 137)
 	cleared = false
 	reward_lucci = 0
 	reward_exp = 0
