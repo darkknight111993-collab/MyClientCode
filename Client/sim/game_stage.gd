@@ -624,3 +624,14 @@ func on_leave() -> void:
 	for c: GameComponent in active_components:
 		if c != null:
 			c.on_end()
+
+
+# MISSING_SYMBOL — JUMPOUT(0x132171E) in code_0311.c:sub_705AF4 (ca_part1.c:627462)
+# Only caller in calls.txt: code_0320.c:sub_715E1B when tick % 50 == 0.
+# TODO_VERIFY: Body jumps outside analyzed code; provide handler only after target disassembly is verified.
+var sub_705af4_cb: Callable = Callable()
+
+# MISSING_SYMBOL — JUMPOUT(0x1329638) in code_0318.c:sub_712006 (ca_part1.c:638228)
+# Only caller in calls.txt: code_0320.c:sub_715E1B when sub_6FFFE2 && tick % 10 == 0.
+# TODO_VERIFY: Body jumps outside analyzed code; provide handler only after target disassembly is verified.
+var sub_712006_cb: Callable = Callable()
