@@ -65,6 +65,12 @@ var _avatar_renderer: CAAvatarRenderer = null
 var _front_canvas: Control = null
 var _id_slot_lbl: CACtrlLabel = null
 var grade_icon_tab: CAGradeIconTab = null # CGameSlot (sub_65023B -> sub_904DEA)
+var _emotion_static_sprite: Sprite2D = null # Pass 4 sub_64FB34 (LayerStatic)
+var _emotion_adjust_sprite: Sprite2D = null # Pass 4 sub_64FB34 (LayerAdjust + HLS team_mat)
+var _emotion_static_res: CAImageResource = null
+var _emotion_adjust_res: CAImageResource = null
+var _emotion_frame_idx: int = 0
+var _emotion_accum: float = 0.0
 
 
 func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_slot_position: String = "bottom") -> void:
@@ -115,6 +121,21 @@ func _init(p_slot_mode: String = "prepare", p_show_id_slot: bool = false, p_id_s
 	grade_icon_tab = CAGradeIconTab.new()
 	grade_icon_tab.visible = false
 	add_child(grade_icon_tab)
+
+	# Pass 4 (sub_650483 -> sub_64FB34): 2-layer CGOEmotionActor drawn after CGradeIconTab with HLS team shader
+	_emotion_static_sprite = Sprite2D.new()
+	_emotion_static_sprite.centered = false
+	_emotion_static_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_emotion_static_sprite.z_index = 0
+	_emotion_static_sprite.visible = false
+	add_child(_emotion_static_sprite)
+
+	_emotion_adjust_sprite = Sprite2D.new()
+	_emotion_adjust_sprite.centered = false
+	_emotion_adjust_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_emotion_adjust_sprite.z_index = 0
+	_emotion_adjust_sprite.visible = false
+	add_child(_emotion_adjust_sprite)
 
 	# Optional CIDSlot label (used by MyInfo / Shop / Inventory when show_id_slot = true)
 	_id_slot_lbl = CACtrlLabel.new(0, "", Vector2(2.0, 99.0))
@@ -434,6 +455,37 @@ func _sync_pet_sprite_frame() -> void:
 	_pet_sprite.visible = true
 
 
+func _sync_slot_emotion_sprites() -> void:
+	var emo_anchor: Vector2 = _slot_rect.position + Vector2(BOMBER_SLOT_POS) # sub_64FFFE: emotion_actor SetPos(a2 + 12, a3 + 94)
+	var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(team_color)
+	if _emotion_static_sprite != null:
+		var tex_s: Texture2D = _emotion_static_res.get_frame_texture_wrapped(_emotion_frame_idx) if (_emotion_static_res != null and _emotion_static_res.is_valid()) else null
+		if tex_s != null:
+			_emotion_static_sprite.texture = tex_s
+			_emotion_static_sprite.position = emo_anchor
+			_emotion_static_sprite.offset = _emotion_static_res.get_frame_offset_wrapped(_emotion_frame_idx)
+			_emotion_static_sprite.material = null
+			_emotion_static_sprite.visible = true
+		else:
+			_emotion_static_sprite.texture = null
+			_emotion_static_sprite.offset = Vector2.ZERO
+			_emotion_static_sprite.material = null
+			_emotion_static_sprite.visible = false
+	if _emotion_adjust_sprite != null:
+		var tex_a: Texture2D = _emotion_adjust_res.get_frame_texture_wrapped(_emotion_frame_idx) if (_emotion_adjust_res != null and _emotion_adjust_res.is_valid()) else null
+		if tex_a != null:
+			_emotion_adjust_sprite.texture = tex_a
+			_emotion_adjust_sprite.position = emo_anchor
+			_emotion_adjust_sprite.offset = _emotion_adjust_res.get_frame_offset_wrapped(_emotion_frame_idx)
+			_emotion_adjust_sprite.material = team_mat
+			_emotion_adjust_sprite.visible = true
+		else:
+			_emotion_adjust_sprite.texture = null
+			_emotion_adjust_sprite.offset = Vector2.ZERO
+			_emotion_adjust_sprite.material = null
+			_emotion_adjust_sprite.visible = false
+
+
 func _rebuild_all_tiers() -> void:
 	_back_layers.clear()
 	_front_layers.clear()
@@ -441,6 +493,10 @@ func _rebuild_all_tiers() -> void:
 	_pet_res = null
 	_pet_frame_idx = 0
 	_pet_accum = 0.0
+	_emotion_static_res = null
+	_emotion_adjust_res = null
+	_emotion_frame_idx = 0
+	_emotion_accum = 0.0
 	_id_deco_res = null
 	_id_deco_frame_idx = 0
 	_id_deco_accum = 0.0
@@ -451,6 +507,9 @@ func _rebuild_all_tiers() -> void:
 		sim_game_slot.apply_loadout_decorators(char_id, cosmetic_loadout, team_color, player_level, player_grade, display_name, is_ai_npc)
 	var fanfare_on: bool = is_fanfare_active()
 	var emotion_on: bool = is_emotion_active() and not fanfare_on
+	# sub_650712 (code_0235.c): skips CharDeco when sub_64FBF5(a1) == 19.
+	# TODO_VERIFY: sub_5AC55F(a1+12) guard object identity in CGameSlot not yet confirmed.
+	var skip_cd_pass2: bool = sim_game_slot != null and sim_game_slot.emotion_actor != null and sim_game_slot.emotion_actor.state == 19
 
 	# ------------------------------------------------------------------
 	# Pass 2 (sub_650712): CAAvatarRenderer (GOAvatar, clipped to 98x98) — matches CGameSlot + CGOAvatar (no CGOBomber)
@@ -466,6 +525,9 @@ func _rebuild_all_tiers() -> void:
 		_avatar_renderer.auto_animate = auto_animate
 		_avatar_renderer.skip_slot_decorators = true
 		_avatar_renderer.skip_ground_shadow = true
+		_avatar_renderer.skip_char_deco = skip_cd_pass2
+		_avatar_renderer.team_color_id = team_color
+		_avatar_renderer.team_color = GOBomberView.get_team_adjust_color(team_color)
 		_avatar_renderer.cosmetic_loadout = cosmetic_loadout.duplicate(true)
 		_avatar_renderer.bind_context(img_lib, sim_avatar, char_id, cosmetic_loadout)
 
@@ -484,6 +546,7 @@ func _rebuild_all_tiers() -> void:
 		_pet_sprite.visible = false
 
 	if img_lib == null:
+		_sync_slot_emotion_sprites()
 		_queue_decorator_redraws()
 		return
 
@@ -539,14 +602,15 @@ func _rebuild_all_tiers() -> void:
 				if res_j != null and res_j.is_valid():
 					_front_layers.append(_make_deco_layer("slot_deco_%d" % s_j, res_j, "slot_native"))
 
-	# IDA sub_650712 (0x650720): Emotes are NEVER static overlays on the character;
-	# they only play transiently via CGOEmotion (emotion_actor) which hides CGOAvatar while active.
+	# IDA sub_650712 (code_0235.c) & sub_64FB34 (code_0234.c): CGOEmotionActor uses 2-layer
+	# emote/Character/*LayerStatic + LayerAdjust (HLS team shader); hides Pass 2 while active.
 	if emotion_on and sim_game_slot != null and sim_game_slot.emotion_actor != null:
 		var actor_tpl: String = sim_game_slot.emotion_actor.template_name
 		if not actor_tpl.is_empty():
-			var actor_em_res: CAImageResource = img_lib.load_sprite_candidates([actor_tpl])
-			if actor_em_res != null and actor_em_res.is_valid():
-				_front_layers.append(_make_deco_layer("emotion_actor", actor_em_res, "center_slot"))
+			var em_pair: Dictionary = GOBomberView.resolve_emotion_resource_pair(img_lib, actor_tpl)
+			_emotion_static_res = em_pair.get("static", null) as CAImageResource
+			_emotion_adjust_res = em_pair.get("adjust", null) as CAImageResource
+	_sync_slot_emotion_sprites()
 
 	# CGradeIconTab (sub_9049A5 / sub_904DEA): active ONLY for real player slots (AI NPCs have no grade/ladder flag)
 	var ladder_visible: bool = show_grade_tab and bool(cosmetic_loadout.get("ladder_show", true))
@@ -675,6 +739,25 @@ func _process(delta: float) -> void:
 				redraw_id = true
 				id_guard += 1
 			_id_deco_frame_idx = cur_idf
+
+	var em_driver: CAImageResource = _emotion_static_res if (_emotion_static_res != null and _emotion_static_res.is_valid()) else _emotion_adjust_res
+	if em_driver != null and em_driver.is_valid():
+		var ef_count: int = em_driver.get_frame_count()
+		if ef_count > 1:
+			var cur_ef: int = _emotion_frame_idx % ef_count
+			_emotion_accum += delta
+			var e_delay: float = maxf(0.02, em_driver.get_frame_delay_sec(cur_ef))
+			var e_guard: int = 0
+			var e_changed: bool = false
+			while _emotion_accum >= e_delay and e_guard < 8:
+				_emotion_accum -= e_delay
+				cur_ef = (cur_ef + 1) % ef_count
+				e_delay = maxf(0.02, em_driver.get_frame_delay_sec(cur_ef))
+				e_changed = true
+				e_guard += 1
+			if e_changed:
+				_emotion_frame_idx = cur_ef
+				_sync_slot_emotion_sprites()
 
 	if redraw_back and _back_canvas != null:
 		_back_canvas.queue_redraw()

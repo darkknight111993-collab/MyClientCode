@@ -338,6 +338,7 @@ func has_cell_pin_dir(col: int, row: int, dir: int) -> bool:
 
 
 # @orig_method: 0x00729701 CMap::MoveCellPins
+# NOTE: C sub_729701 copies the full byte (including floor pin bit 0x10) and zeroes src; Godot intentionally preserves 0x10 and uses (col, row) instead of C (row, col).
 func move_cell_pins(from_col: int, from_row: int, to_col: int, to_row: int) -> void:
 	if not is_in_bounds(from_col, from_row) or not is_in_bounds(to_col, to_row):
 		return

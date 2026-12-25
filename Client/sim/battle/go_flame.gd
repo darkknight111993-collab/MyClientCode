@@ -293,9 +293,11 @@ func prepare_render(is_rpg_mode: bool = false, tile_allows_flame: bool = true) -
 			if target_variant == 0:
 				bind_template("Flame/Flame", -1, [])
 			elif target_variant == 1:
-				bind_template("Flame/FlameRPGC", -1, [])
+				# @c_ref: ca_part1.c:354965 (sub_5AD00C) / strings.txt 0xC35624 -> Drive fx/ObjectTable "Flame/FlameRPGChar"
+				bind_template("Flame/FlameRPGChar", -1, [])
 			else:
-				bind_template("Flame/FlameRPGM", -1, [])
+				# @c_ref: ca_part1.c:354969 (sub_5AD00C) / strings.txt 0xC35638 -> Drive fx/ObjectTable "Flame/FlameRPGMon"
+				bind_template("Flame/FlameRPGMon", -1, [])
 			rpg_variant = target_variant
 	if not tile_allows_flame:
 		return false

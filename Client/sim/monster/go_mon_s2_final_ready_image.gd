@@ -12,8 +12,8 @@ const FADE_IN_START_TICK: int = 133
 const FADE_IN_END_TICK: int = 166
 const HOLD_END_TICK: int = 200
 const FADE_OUT_END_TICK: int = 233
-const SPRITE_STAGE_113: String = "Dialog/DlgMonS2FinalStart" # aDialogDlgmons2
-const SPRITE_STAGE_115: String = "aMonsterseason2_10"
+const SPRITE_STAGE_113: String = "Dialog/DlgMonS2FinalStart"        # strings.txt 0xC6A4A0 (aDialogDlgmons2, Drive fx/)
+const SPRITE_STAGE_115: String = "MonsterSeason2/UI_StartBoss_Sand" # strings.txt 0xC6A4BC (aMonsterseason2_10, Drive fx/)
 
 var stage_type: int = STAGE_TYPE_113 # this[38]
 var elapsed_ticks: int = 0           # this[36]

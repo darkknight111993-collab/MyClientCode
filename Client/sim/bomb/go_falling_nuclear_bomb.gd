@@ -3,7 +3,8 @@
 class_name GOFallingNuclearBomb
 extends GameObject
 
-const TEMPLATE_NAME: String = "Game/MonSealBomb"
+# TODO_VERIFY: sub_7B3DD6 (ca_part1.c:780425) passes off_E42A38[0] (unresolved .rdata pointer not in strings.txt); verify exact template string from IDA .i64.
+const TEMPLATE_NAME: String = ""
 const SHADOW_TEMPLATE: String = "Shadow/Shadow"
 const TILE_SIZE: int = 40
 const TARGET_Y_OFFSET: int = 25
@@ -27,7 +28,7 @@ var emitted_impacts: Array[Dictionary] = []
 
 
 # @orig_method: 0x007B3DD6 CGOFallingNuclearBomb::CGOFallingNuclearBomb
-func _init(p_owner_id: int = 0, p_skill_level: int = 0, states: Array = []) -> void:
+func _init(p_owner_id: int = 0, p_skill_level: int = 0, states: Array = [], p_template_override: String = TEMPLATE_NAME) -> void:
 	owner_id = s32(p_owner_id)
 	skill_level = s32(p_skill_level)
 	target_col = 0
@@ -38,7 +39,8 @@ func _init(p_owner_id: int = 0, p_skill_level: int = 0, states: Array = []) -> v
 	fall_speed = 0
 	shadow_template = SHADOW_TEMPLATE
 	aux_45 = 0
-	bind_template(TEMPLATE_NAME, -1, states)
+	if not p_template_override.is_empty():
+		bind_template(p_template_override, -1, states)
 	set_state_and_reset(0)
 
 

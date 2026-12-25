@@ -51,6 +51,11 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	var item_outline_idx: int = -1
 	if is_item:
 		item_o = sim_obj as GOItem
+		if item_o.spawn_delay_ticks > 0:
+			visible = false
+			if _item_shadow_sprite != null:
+				_item_shadow_sprite.visible = false
+			return
 		modulate.a = float(item_o.alpha) / 255.0
 		if item_o.state == -1:
 			ipos = item_o.get_arc_draw_pos()
@@ -116,9 +121,19 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			_base_shadow_flag = int(visual.get("flag", -1))
 
 	if is_item:
-		offset = _base_offset + Vector2(0.0, float(bob_y))
+		# @c_ref: code_0172.c sub_5B5940: arc scales w*anim_index/arc_duration at (v5 - v9/2 + 20, v8)
+		if item_o.state == -1 and item_o.arc_duration > 0:
+			var arc_ratio: float = clampf(float(item_o.anim_index) / float(item_o.arc_duration), 0.0, 1.0)
+			scale = Vector2(arc_ratio, arc_ratio)
+			offset = _base_offset
+			if texture != null and _base_offset.x == 0.0:
+				position.x = float(ipos.x) + 20.0 - float(texture.get_width()) * arc_ratio * 0.5
+		else:
+			scale = Vector2.ONE
+			offset = _base_offset + Vector2(0.0, float(bob_y))
 		_sync_item_shadow(item_o, bob_y)
 	else:
+		scale = Vector2.ONE
 		offset = _base_offset
 		if _item_shadow_sprite != null:
 			_item_shadow_sprite.visible = false

@@ -127,19 +127,23 @@ func _test_step_anim_and_rehide_counter() -> void:
 	_expect_eq(p.counter_active, true, "rehide.counter_active")
 	_expect_eq(p.counter_target, 3, "rehide.counter_target_3")
 
-	# Overlap prevents reset from state 1 -> 0 when tile_attr_32 == 100
+	# Overlap returns 2 early and skips counter_ticks increment (sub_5C1380)
 	p.set_pass_state(1, false)
 	p.has_overlapping_bomber = true
-	p.step_anim() # tick 1 -> loops, stays 1
+	p.step_anim() # tick 1 -> loops, stays 1, counter_ticks remains 0
 	_expect_eq(p.state, 1, "overlap.keeps_state_1")
+	_expect_eq(p.counter_ticks, 0, "overlap.skips_rehide_counter")
 
-	# Clearing overlap lets loop reset state 1 -> 0 (tick 2)
+	# Clearing overlap lets loop reset state 1 -> 0 (tick 2, counter_ticks -> 1)
 	p.has_overlapping_bomber = false
-	p.step_anim() # tick 2 -> loops, resets to 0
-	_expect_eq(p.state, 0, "overlap.clears_to_0")
-
-	# Tick 3 hits counter_target == 3 -> transitions to state 3
 	p.step_anim()
+	_expect_eq(p.state, 0, "overlap.clears_to_0")
+	_expect_eq(p.counter_ticks, 1, "rehide.tick_1")
+
+	# Next two ticks hit counter_target == 3 -> transitions to state 3
+	p.step_anim() # counter_ticks -> 2
+	_expect_eq(p.state, 0, "rehide.tick_2_still_0")
+	p.step_anim() # counter_ticks -> 3 -> state 3
 	_expect_eq(p.state, 3, "rehide.transitions_to_3")
 	_expect_eq(p.counter_ticks, 0, "rehide.resets_counter_ticks")
 

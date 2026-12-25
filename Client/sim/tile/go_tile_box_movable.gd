@@ -1,4 +1,4 @@
-# @orig_class: CGOTileBoxMovable
+# @note: Godot-only synthetic intermediate class (no CGOTileBoxMovable RTTI in ca.exe; CGOTileMoveAbleBox extends CGOTileFixed).
 # @status: done
 class_name GOTileBoxMovable
 extends GOTileBox

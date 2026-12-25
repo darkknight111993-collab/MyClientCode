@@ -7,7 +7,7 @@ var candidate_items: Array[UserItem] = []
 var chosen_index: int = -1
 
 
-# @orig_method: 0x004C7DF3 CItemSelectDlg::CItemSelectDlg
+# @c_ref: code_0077.c sub_4C7DF3 is ~CItemSelectDlg (dtor); TODO_VERIFY ctor address
 func _init() -> void:
 	super._init()
 	candidate_items = []

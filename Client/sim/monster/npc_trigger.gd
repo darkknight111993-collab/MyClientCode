@@ -21,7 +21,7 @@ func _init(p_id: int = 0, p_cell: Vector2i = Vector2i.ZERO, p_radius: int = 2, p
 	spawn_wave_id = p_wave_id
 
 
-# @orig_method: 0x00577584 CNpcTrigger::CheckProximity
+# TODO_VERIFY: 0x00577584 is actually CBomberNpcTrigger::CBomberNpcTrigger (ca_part1.c:309879).
 func check_proximity(bomber: GOBomber) -> bool:
 	if bomber == null or bomber.is_dead:
 		return false

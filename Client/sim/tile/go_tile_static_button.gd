@@ -46,17 +46,21 @@ func _init(p_template_source: String = "") -> void:
 	tooltip_offset_x = 0
 	tooltip_offset_y = 0
 
+	var has_prefix: bool = false
 	if p_template_source.begins_with("TileSquare/"):
 		button_res = "Square/%sBt" % p_template_source.substr("TileSquare/".length())
+		has_prefix = true
 	elif p_template_source.begins_with("TileLobbySquare/"):
 		button_res = "LobbySquare/%sBt" % p_template_source.substr("TileLobbySquare/".length())
+		has_prefix = true
 	else:
 		button_res = p_template_source
 
-	if p_template_source.contains("SquareStaticBtFriendSearch"):
-		action_code = ACTION_FRIEND_SEARCH
-	elif p_template_source.contains("SquareStaticBtGamePlay"):
-		action_code = ACTION_GAME_PLAY
+	if has_prefix:
+		if p_template_source.contains("SquareStaticBtFriendSearch"):
+			action_code = ACTION_FRIEND_SEARCH
+		elif p_template_source.contains("SquareStaticBtGamePlay"):
+			action_code = ACTION_GAME_PLAY
 
 
 # @orig_method: 0x005C168E CGOTileStaticButton::StepAnim

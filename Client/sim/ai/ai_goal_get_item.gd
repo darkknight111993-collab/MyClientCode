@@ -7,10 +7,15 @@ extends AIGoalComposite
 var preferred_target: Vector2i = Vector2i(-1, -1)
 
 
-# @orig_method: 0x0078DD12 CAIGoalGetItem::CAIGoalGetItem
+# @orig_method: 0x0078DE14 CAIGoalGetItem::CAIGoalGetItem
 func _init(p_owner: AIPlayer = null, p_preferred_target: Vector2i = Vector2i(-1, -1)) -> void:
 	super._init(p_owner, GOAL_GET_ITEM)
 	preferred_target = p_preferred_target
+
+
+# @orig_method: 0x0078DD12 CAIGoalGetItem::~CAIGoalGetItem
+func dispose() -> void:
+	remove_all_subgoals()
 
 
 func activate() -> void:
@@ -38,7 +43,7 @@ func activate() -> void:
 	add_subgoal(AIGoalMove.new(owner_player, item_cell, true))
 
 
-# @orig_method: 0x0078DE14 CAIGoalGetItem::Process
+# TODO_VERIFY: original CAIGoalGetItem::Process address not yet verified (0x0078DE14 is ctor)
 func process() -> int:
 	activate_if_inactive()
 	if status != STATUS_ACTIVE or owner_player == null:

@@ -242,7 +242,7 @@ func _test_legacy_char_deco_helpers_preserved() -> void:
 func _test_char_decorator_and_set() -> void:
 	var d_back := GOCharDecorator.new(10)
 	d_back.template_name = "CharDeco/A"
-	d_back.back_flag = 1
+	d_back.back_flag = 0
 	_expect_eq(d_back.should_draw_back(), true, "deco.should_draw_back_true")
 	_expect_eq(d_back.should_draw_front(), false, "deco.should_draw_front_false")
 	d_back.set_dir_state(2)
@@ -251,13 +251,13 @@ func _test_char_decorator_and_set() -> void:
 
 	var d_front := GOCharDecorator.new(11)
 	d_front.template_name = "CharDeco/B"
-	d_front.back_flag = 0
+	d_front.back_flag = 1
 	_expect_eq(d_front.should_draw_back(), false, "deco_f.should_draw_back_false")
 	_expect_eq(d_front.should_draw_front(), true, "deco_f.should_draw_front_true")
 
 	var d_invalid := GOCharDecorator.new(-1)
 	d_invalid.template_name = "CharDeco/C"
-	d_invalid.back_flag = 1
+	d_invalid.back_flag = 0
 	_expect_eq(d_invalid.should_draw_back(), false, "deco_inv.back_false")
 	_expect_eq(d_invalid.should_draw_front(), false, "deco_inv.front_false")
 

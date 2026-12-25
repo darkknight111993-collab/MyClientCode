@@ -11,24 +11,24 @@ var portrait_wnd: Mon2SeasonPortraitWnd = null
 var components: Array[IMon2ResultUI] = []
 
 
-# @c_ref: CMonSeason2ResultDlg::CMonSeason2ResultDlg (14 Mon2 UI components)
+# @orig_method: 0x00524976 CMonSeason2ResultDlg::CMonSeason2ResultDlg
 func _init() -> void:
 	super._init()
 	portrait_wnd = Mon2SeasonPortraitWnd.new()
 	components = [
-		Mon2DamageComponentUI.new(),
-		Mon2DeathComponentUI.new(),
-		Mon2DeathTotalComponentUI.new(),
-		Mon2ExpComponentUI.new(),
-		Mon2GuildPointComponentUI.new(),
-		Mon2KillComponentUI.new(),
-		Mon2KillTotalComponentUI.new(),
-		Mon2LucciComponentUI.new(),
-		Mon2MissionComponentUI.new(),
-		Mon2PlayerInfoComponentUI.new(),
-		Mon2PlayTimeComponentUI.new(),
-		Mon2RescueComponentUI.new(),
-		Mon2ResultComponentUI.new(),
+		Mon2AvartarComponentUI.new(),
+		Mon2PetComponentUI.new(),
+		Mon2SelfPlayerNameComponentUI.new(),
+		Mon2RankTextureComponentUI.new(),
+		Mon2SimpleTextureComponentUI.new(),
+		Mon2SelfNumberComponentUI.new(),
+		Mon2SelfExpComponentUI.new(),
+		Mon2BonusTextureComponentUI.new(),
+		Mon2PlayerNameComponentUI.new(),
+		Mon2SimpleNumberComponentUI.new(),
+		Mon2OtherExpComponentUI.new(),
+		Mon2LucciBoxComponentUI.new(),
+		Mon2SimpleTextComponentUI.new(),
 	]
 
 

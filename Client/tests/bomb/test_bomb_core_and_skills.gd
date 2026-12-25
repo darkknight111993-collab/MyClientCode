@@ -21,7 +21,9 @@
 # @orig_class: CGOFallingNuclearBomb
 # @orig_class: CGONpcBombMissile
 # @orig_class: CGOSkillBombMissile
+# @orig_class: CGORPGSkillBombMissile
 # @orig_class: CGORPGSkillCrossBomb
+# @orig_class: CGORPGSkillDirBomb
 # @orig_class: CRpgSkillDirBomb
 # @orig_class: CRpgSkillCrossBomb
 # @orig_class: CRPGSkillBombMissile
@@ -51,6 +53,10 @@ func run() -> Array[String]:
 	_check(owner_base != null and owner_domino != null and owner_monster != null and owner_other != null, "BombOwner hierarchy instantiation", failures)
 
 	var deco_man: BombDecoMan = BombDecoMan.new()
+	deco_man.register_bomb_explosion(1)
+	_check(BombDecoMan.format_bomb_explosion_path(1) == "BombExplosion/BombExplosion001" and deco_man.check_explosion_table(1), "BombDecoMan uses BombExplosion/BombExplosion%03d", failures)
+	_check(not deco_man.check_explosion_table(99) and deco_man.missing_reports.has("CBombDecoMan::HasBombExplosionObjTbl:BombExplosion099"), "BombDecoMan reports missing BombExplosion%03d key", failures)
+
 	var ai_goal: AIGoalBomb = AIGoalBomb.new()
 	var collider: BombMissileCollider = BombMissileCollider.new()
 	var usable: BombUseAble = BombUseAble.new()
@@ -59,12 +65,20 @@ func run() -> Array[String]:
 	_check(deco_man != null and ai_goal != null and collider != null and usable != null and grid_usable != null and deco_item != null, "Bomb helpers instantiation", failures)
 
 	var bomb: GOBomb = GOBomb.new()
+	bomb.spawn_init({"col": 2, "row": 2, "aux_67": 12, "state": 0}, null, deco_man, true)
+	_check(bomb.template_name == "Bomb/RPGMonBomb01", "GOBomb resolves RPGMonBomb01 via sub_58FA7E", failures)
+	bomb.start_throw(GOBomb.DIR_RIGHT, false, 5, 2, true)
+	_check(bomb.is_thrown() and not bomb.can_draw_shadow(false) and bomb.get_render_layer_type() == GOBomb.RENDER_LAYER_MOVING, "GOBomb suppresses shadow and uses moving layer when thrown", failures)
+
 	var game_bomb: GOGameBomb = GOGameBomb.new()
 	var domino: GOBombDomino = GOBombDomino.new()
 	var sprinkler: GOBombSprinkler = GOBombSprinkler.new()
 	var seal_bomb: GOSealBomb = GOSealBomb.new()
 	var snow_bomb: GOSnowBomb = GOSnowBomb.new()
 	var throw_bomb: GOSpecialThrowBomb = GOSpecialThrowBomb.new()
+	throw_bomb.spawn_init({"col": 1, "row": 2, "bomb_type": 15}, null, deco_man)
+	throw_bomb.start_throw(GOBomb.DIR_RIGHT, true, 4, 2, true)
+	_check(throw_bomb.target_px_x == 40 and not throw_bomb.has_reached_target(), "GOSpecialThrowBomb initializes cursor at origin cell before marching", failures)
 	_check(bomb != null and game_bomb != null and domino != null and sprinkler != null, "Core bomb subclasses instantiation", failures)
 	_check(seal_bomb != null and snow_bomb != null and throw_bomb != null, "Special bomb subclasses instantiation", failures)
 
@@ -79,11 +93,14 @@ func run() -> Array[String]:
 	_check(finished_fx and not bomb_fx.is_valid, "GOBombExplosionEffect auto-invalidates on step_anim return 3", failures)
 	var shark_fx: GOShipEffectSharkEatBomb = GOShipEffectSharkEatBomb.new()
 	var nuclear: GOFallingNuclearBomb = GOFallingNuclearBomb.new()
+	_check(GOFallingNuclearBomb.TEMPLATE_NAME == "", "GOFallingNuclearBomb leaves unresolved off_E42A38[0] empty (TODO_VERIFY)", failures)
 	var npc_missile: GONpcBombMissile = GONpcBombMissile.new()
 	var skill_missile: GOSkillBombMissile = GOSkillBombMissile.new()
 	var cross_bomb: GORPGSkillCrossBomb = GORPGSkillCrossBomb.new()
+	var missile_fx: GORPGSkillBombMissile = GORPGSkillBombMissile.new()
+	var dir_fx: GORPGSkillDirBomb = GORPGSkillDirBomb.new()
 	_check(fx_exp != null and bomb_fx != null and shark_fx != null and nuclear != null, "M5 explosion effects instantiation", failures)
-	_check(npc_missile != null and skill_missile != null and cross_bomb != null, "M5 missile and cross bomb instantiation", failures)
+	_check(npc_missile != null and skill_missile != null and cross_bomb != null and missile_fx.template_name == "RPG/SkillBombMissile" and dir_fx.template_name == "RPG/SkillDirBomb", "M5 missile and RPG skill bomb effects instantiation", failures)
 
 	var dir_skill: RpgSkillDirBomb = RpgSkillDirBomb.new()
 	var cross_skill: RpgSkillCrossBomb = RpgSkillCrossBomb.new()
@@ -96,6 +113,7 @@ func run() -> Array[String]:
 	_check(nuc_skill != null and fall_nuc_skill != null and throw_nuc_skill != null and rect_nuc_boss != null, "M5 nuclear RPG skills", failures)
 
 	var present_box: PresentBombBox = PresentBombBox.new()
+	_check(PresentBombBox.map_item_icon_category(118) == 8 and PresentBombBox.map_item_icon_category(120) == 3 and PresentBombBox.map_item_icon_category(135) == 0 and PresentBombBox.map_item_icon_category(999) == -1, "PresentBombBox exact sub_658E3B switch mapping", failures)
 	var hc_bomb: HiddenCatchBomb = HiddenCatchBomb.new()
 	var hc_op: HiddenCatchBombOperator = HiddenCatchBombOperator.new()
 	_check(present_box != null and hc_bomb != null and hc_op != null, "M5 present box & hidden catch bomb", failures)

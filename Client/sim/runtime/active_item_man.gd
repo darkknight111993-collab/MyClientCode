@@ -1,3 +1,5 @@
+# @c_ref: Godot runtime coordinator (no standalone C class); anchors sub_89CAC8 (normal), sub_89BDEA (special), sub_89EE86 (lookup), sub_89F3DE/sub_8C20A1 (drop LUT)
+# @c_ref: DEFAULT_ITEM_ATTR_BASE_WEIGHTS verified 100% vs Drive fx/Attr/ItemAttr/item_attr.json (21 nonzero weights, sum=12925/32768)
 class_name ActiveItemMan
 extends RefCounted
 

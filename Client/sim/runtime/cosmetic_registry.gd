@@ -1364,8 +1364,10 @@ static func is_char_deco_front(template: String, face_key: String) -> bool:
 						if not (st is Dictionary):
 							continue
 						var st_name: String = str((st as Dictionary).get("state", ""))
-						# 'U' = Under (back pass behind character, sub_5A96B1); absent = front pass (sub_5A9601).
-						var is_under: bool = st_name.length() >= 3 and st_name[2] == "U"
+						# 'U' (byte[2] == 85 -> +20 = 1 in sub_5C7F8E) = front pass after avatar (sub_5A9CCC -> +41 sub_5A96B1).
+						# Absent (+20 = 0) = back pass before avatar (sub_5A9BE6 -> +39 sub_5A9601).
+						# Confirmed by CharTEObjectTable (69 'U' states, e.g. CharDeco_A0039/55/56/79 only have '01U Up').
+						var is_front: bool = st_name.length() >= 3 and st_name[2] == "U"
 						var low: String = st_name.to_lower()
 						var dk: String = "default"
 						if "left" in low:
@@ -1376,8 +1378,18 @@ static func is_char_deco_front(template: String, face_key: String) -> bool:
 							dk = "down"
 						elif "up" in low:
 							dk = "up"
-						_char_deco_front_map["%s|%s" % [nm, dk]] = not is_under
+						_char_deco_front_map["%s|%s" % [nm, dk]] = is_front
 	var clean_tpl: String = template.replace("\\", "/").strip_edges().to_lower()
+	if clean_tpl.begins_with("charte/"):
+		clean_tpl = clean_tpl.substr("charte/".length())
+	if clean_tpl.begins_with("chardecoadj/"):
+		var fname: String = clean_tpl.substr("chardecoadj/".length())
+		for suf: String in ["layerstatic", "layeradjust"]:
+			if fname.ends_with(suf):
+				fname = fname.substr(0, fname.length() - suf.length())
+				break
+		fname = fname.replace("chardecoadj_", "chardeco_")
+		clean_tpl = "chardeco/" + fname
 	for suffix: String in ["left", "right", "down", "up"]:
 		if clean_tpl.ends_with(suffix):
 			clean_tpl = clean_tpl.substr(0, clean_tpl.length() - suffix.length())

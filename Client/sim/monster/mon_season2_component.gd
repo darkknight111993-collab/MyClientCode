@@ -119,8 +119,12 @@ func is_boss_stage() -> bool:
 
 func get_start_banner_candidates() -> Array[String]:
 	if is_final_stage:
-		return ["MonsterSeason2/UI_BossIn", "MonsterSeason2/UI_FinalReady", "Game/Start"]
-	return ["MonsterSeason2/UI_Ready", "Game/Start"]
+		if stage_type == STAGE_TYPE_115:
+			return [GOMonS2BossIn.SPRITE_STAGE_115, GOMonS2FinalReadyImage.SPRITE_STAGE_115, "Game/Start"]
+		return [GOMonS2BossIn.SPRITE_STAGE_113, GOMonS2FinalReadyImage.SPRITE_STAGE_113, "Game/Start"]
+	if stage_type == STAGE_TYPE_115:
+		return [GOMonS2ReadyImage.SPRITE_STAGE_115, "Game/Start"]
+	return [GOMonS2ReadyImage.SPRITE_STAGE_113, "Game/Start"]
 
 
 # @orig_method: 0x007DBE7B CMonSeason2Component::HandlePacket169

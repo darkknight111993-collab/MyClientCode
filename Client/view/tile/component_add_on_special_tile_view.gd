@@ -6,11 +6,11 @@ const RIGHT_PANEL_POS: Vector2 = Vector2(354.0, 526.0)
 const LEFT_TIMER_POS: Vector2 = Vector2(119.0, 533.0)
 const RIGHT_TIMER_POS: Vector2 = Vector2(361.0, 533.0)
 const BADGE_SPRITES: Array[String] = [
-	"bnbolympic/Olympic_Count_Blue",
-	"bnbolympic/Olympic_Count_Green",
-	"bnbolympic/Olympic_Count_Yellow",
-	"bnbolympic/olympic_Count_Left_Back",
-	"bnbolympic/olympic_Count_Right_Back",
+	"BnbOlympic/Olympic_Count_Blue",
+	"BnbOlympic/Olympic_Count_Green",
+	"BnbOlympic/Olympic_Count_Yellow",
+	"BnbOlympic/olympic_Count_Left_Back",
+	"BnbOlympic/olympic_Count_Right_Back",
 ]
 
 var sim_component: ComponentAddOnSpecialTile = null

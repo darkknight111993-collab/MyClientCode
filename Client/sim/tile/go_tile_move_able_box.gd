@@ -13,7 +13,7 @@ var template_flag_68: int = 0
 var _passable_lookup: Callable = Callable()
 
 
-# @orig_method: 0x005C07F0 CGOTileMoveAbleBox::CGOTileMoveAbleBox
+# @c_ref: CGOTileMoveAbleBox::CGOTileMoveAbleBox (dtor 0x005C0798; ctor inlined/unindexed in ca.exe)
 func _init() -> void:
 	super._init()
 	just_snapped = 0
@@ -49,7 +49,7 @@ func init_move_able_box(
 	just_snapped = 0
 	prev_snapped = 0
 	template_flag_68 = u8(int(p_tile_info.get("template_flag_68", p_tile_info.get("tpl_68", 0))))
-	destroy_effect = str(p_tile_info.get("destroy_effect", p_tile_info.get("tpl_68", "")))
+	destroy_effect = str(p_tile_info.get("destroy_effect", ""))
 	damage_count = s32(int(p_tile_info.get("damage_count", p_tile_info.get("hp", 1))))
 	if damage_count == 0:
 		damage_count = 1
@@ -140,7 +140,7 @@ func hit(immediate_break: bool = false) -> int:
 	return 1
 
 
-# @orig_method: 0x005C0B81 CGOTileMoveAbleBox::SnapOnArrive
+# @orig_method: 0x005C0B81 CGOTileMoveAbleBox::SnapOnArrive (tail-split fragment inside sub_5C0A24)
 func _snap_on_arrive(tx: int, ty: int) -> void:
 	set_pos(tx, ty)
 	just_snapped = 1

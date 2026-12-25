@@ -1,4 +1,6 @@
 # @orig_class: CItemMan
+# @c_ref: code_0483.c sub_89DB3A (extends CGameStage sub_6E1585; 1000-slot array at this+14, stride 5 ints; allocates 12028B sub_89D49F + 65540B sub_8C2EA5)
+# TODO_VERIFY: Godot inherits RefCounted and uses Dictionary compatibility stub instead of CGameStage layout
 # @status: done
 class_name ItemMan
 extends RefCounted

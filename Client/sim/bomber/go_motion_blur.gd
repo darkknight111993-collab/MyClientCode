@@ -1,4 +1,5 @@
-# @orig_class: CGOMotionBlur
+# @orig_class: CMotionBlurFloorEffect
+# @c_ref: ca_part1.c:sub_594545, sub_5A6244 (no .?AVCGOMotionBlur@@ in ca.exe RTTI; real class is CMotionBlurFloorEffect)
 # @status: done
 class_name GOMotionBlur
 extends GameObject

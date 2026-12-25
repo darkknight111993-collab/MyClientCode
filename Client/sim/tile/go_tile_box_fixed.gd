@@ -1,4 +1,4 @@
-# @orig_class: CGOTileBoxFixed
+# @orig_class: CGOTileFixedBox
 # @status: done
 class_name GOTileBoxFixed
 extends GOTileBox
@@ -31,7 +31,7 @@ func init_box_fixed(
 	break_timer = -1
 	drop_trigger_flag = s32(int(p_tile_info.get("drop_trigger_flag", p_tile_info.get("tpl_69", 0))))
 	template_flag_68 = u8(int(p_tile_info.get("template_flag_68", p_tile_info.get("tpl_68", 0))))
-	destroy_effect = str(p_tile_info.get("destroy_effect", p_tile_info.get("tpl_68", "")))
+	destroy_effect = str(p_tile_info.get("destroy_effect", ""))
 	damage_count = s32(int(p_tile_info.get("damage_count", p_tile_info.get("hp", 1))))
 	if damage_count == 0:
 		damage_count = 1
@@ -122,4 +122,4 @@ func step_anim() -> int:
 
 # @orig_method: 0x005BF314 CGOTileFixedBox::Draw
 func get_peek_alpha_norm() -> float:
-	return float(mini(peek_alpha_step, PEEK_MAX_ALPHA_STEP)) / float(PEEK_MAX_ALPHA_STEP)
+	return float(8 * mini(peek_alpha_step, PEEK_MAX_ALPHA_STEP)) / 255.0

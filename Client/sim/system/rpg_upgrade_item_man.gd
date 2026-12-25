@@ -6,12 +6,12 @@ extends RefCounted
 var upgrade_recipes: Dictionary = {}
 
 
-# @orig_method: 0x0056FFF5 CRPGUpgradeItemMan::CRPGUpgradeItemMan
+# @orig_method: 0x00570064 CRPGUpgradeItemMan::CRPGUpgradeItemMan
 func _init() -> void:
 	upgrade_recipes = {}
 
 
-# @orig_method: 0x00570064 CRPGUpgradeItemMan::~CRPGUpgradeItemMan
+# @orig_method: 0x0056FFF5 CRPGUpgradeItemMan::~CRPGUpgradeItemMan
 func dispose() -> void:
 	upgrade_recipes.clear()
 

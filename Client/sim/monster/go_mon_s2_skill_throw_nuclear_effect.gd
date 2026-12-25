@@ -1,7 +1,10 @@
 # @orig_class: CGOMonS2SkillThrowNuclearEffect
+# @c_ref: ca_part1.c:sub_5764FF (L309106 ctor -> aMonster2ndEffe_5), sub_57584E (L308294 dtor)
 # @status: done
 class_name GOMonS2SkillThrowNuclearEffect
 extends GameObject
+
+const NUCLEAR_EFFECT_SPRITE: String = "Monster2nd/Effect_SkillThrowNuclear" # strings.txt 0xC2F6F8 (Drive OT)
 
 var target_col: int = 0
 var target_row: int = 0
@@ -10,7 +13,8 @@ var impact_countdown: int = 30
 var detonated: bool = false
 
 
-# @orig_method: 0x0057584E CGOMonS2SkillThrowNuclearEffect::CGOMonS2SkillThrowNuclearEffect
+# @orig_method: 0x005764FF CGOMonS2SkillThrowNuclearEffect::CGOMonS2SkillThrowNuclearEffect
+# @c_ref: ca_part1.c:sub_5764FF (L309106); dtor is sub_57584E (L308294).
 func _init() -> void:
 	target_col = 0
 	target_row = 0
@@ -18,10 +22,10 @@ func _init() -> void:
 	impact_countdown = 30
 	detonated = false
 	set_draw_z_bias(1100)
-	bind_template("MonsterSeason2/NuclearSkill", -1, [])
+	bind_template(NUCLEAR_EFFECT_SPRITE, -1, [])
 
 
-# @orig_method: 0x005764FF CGOMonS2SkillThrowNuclearEffect::CastAt
+# TODO_VERIFY: exact cast helper (previously mis-anchored to ctor 0x005764FF).
 func cast_at(col: int, row: int, p_radius: int = 2, p_delay_ticks: int = 30) -> void:
 	target_col = col
 	target_row = row

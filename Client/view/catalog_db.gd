@@ -1124,23 +1124,82 @@ func get_char_deco_layer_visuals(tpl: String, facing: String = "Down", anim_tick
 	if tpl.is_empty():
 		return {}
 	var clean: String = _strip_archive_prefix(tpl)
-	var base_name: String = clean.substr("CharDeco/".length()) if clean.begins_with("CharDeco/") else clean.get_file()
-	var static_rel: String = ""
-	for sc: String in [clean, "CharDeco/%s_%s" % [base_name, facing], "CharDeco/%s" % base_name]:
-		if has_sprite(sc):
-			static_rel = sc
+	var is_adj_input: bool = clean.begins_with("CharDecoAdj/")
+	var raw_file: String = clean.substr("CharDecoAdj/".length()) if is_adj_input else (clean.substr("CharDeco/".length()) if clean.begins_with("CharDeco/") else clean.get_file())
+	for suf: String in ["LayerStatic", "LayerAdjust"]:
+		if raw_file.ends_with(suf):
+			raw_file = raw_file.substr(0, raw_file.length() - suf.length())
 			break
-	var adjust_rel: String = ""
+	var base_name: String = raw_file.replace("CharDecoAdj_", "CharDeco_")
+	var base_stem: String = base_name
+	for dsuf: String in ["Left", "Right", "Down", "Up"]:
+		if base_stem.ends_with(dsuf):
+			base_stem = base_stem.substr(0, base_stem.length() - dsuf.length())
+			break
 	var adj_prefix: String = base_name.replace("CharDeco_", "CharDecoAdj_")
-	for ac: String in [
-		"CharDecoAdj/%s%sLayerAdjust" % [adj_prefix, facing],
-		"CharDecoAdj/%sDownLayerAdjust" % adj_prefix,
-		"CharDecoAdj/%sLayerAdjust" % adj_prefix,
-		derive_adjust_sprite_rel(static_rel),
-	]:
-		if not ac.is_empty() and has_sprite(ac):
-			adjust_rel = ac
-			break
+	var adj_stem: String = base_stem.replace("CharDeco_", "CharDecoAdj_")
+
+	var static_rel: String = ""
+	var adjust_rel: String = ""
+
+	# 1. Check CharTEObjectTable entry (197 states under CharDeco/* point sprite directly to CharDecoAdj/*).
+	var obj_key: String = "CharDeco/" + base_stem
+	if _by_name.has(obj_key):
+		var entry: Dictionary = _by_name[obj_key] as Dictionary
+		var states: Array = entry.get("states", []) as Array
+		var matched_st: Dictionary = {}
+		var face_low: String = facing.to_lower()
+		for st_v: Variant in states:
+			if not (st_v is Dictionary):
+				continue
+			var st_d: Dictionary = st_v as Dictionary
+			var st_nm: String = str(st_d.get("state", "")).to_lower()
+			if not face_low.is_empty() and face_low in st_nm:
+				matched_st = st_d
+				break
+		if matched_st.is_empty() and not states.is_empty() and states[0] is Dictionary:
+			matched_st = states[0] as Dictionary
+		if not matched_st.is_empty():
+			var srel: String = str(matched_st.get("sprite", ""))
+			if not srel.is_empty():
+				if has_sprite(srel):
+					static_rel = srel
+				elif has_sprite(srel + "LayerStatic"):
+					static_rel = srel + "LayerStatic"
+				var d_adj: String = derive_adjust_sprite_rel(static_rel)
+				if not d_adj.is_empty() and has_sprite(d_adj):
+					adjust_rel = d_adj
+				elif has_sprite(srel + "LayerAdjust"):
+					adjust_rel = srel + "LayerAdjust"
+
+	# 2. Direct CharDeco/ (663 flat) & CharDecoAdj/*LayerStatic (213 pairs) folder probing.
+	if static_rel.is_empty():
+		for sc: String in [
+			clean,
+			"%sLayerStatic" % clean if is_adj_input else "",
+			"CharDecoAdj/%s%sLayerStatic" % [adj_stem, facing],
+			"CharDecoAdj/%sDownLayerStatic" % adj_stem,
+			"CharDecoAdj/%sLayerStatic" % adj_prefix,
+			"CharDecoAdj/%sLayerStatic" % adj_stem,
+			"CharDeco/%s%s" % [base_stem, facing],
+			"CharDeco/%s_%s" % [base_stem, facing],
+			"CharDeco/%s" % base_name,
+			"CharDeco/%s" % base_stem,
+		]:
+			if not sc.is_empty() and has_sprite(sc):
+				static_rel = sc
+				break
+	if adjust_rel.is_empty():
+		for ac: String in [
+			derive_adjust_sprite_rel(static_rel),
+			"CharDecoAdj/%s%sLayerAdjust" % [adj_stem, facing],
+			"CharDecoAdj/%sDownLayerAdjust" % adj_stem,
+			"CharDecoAdj/%sLayerAdjust" % adj_prefix,
+			"CharDecoAdj/%sLayerAdjust" % adj_stem,
+		]:
+			if not ac.is_empty() and has_sprite(ac):
+				adjust_rel = ac
+				break
 	if static_rel.is_empty() and adjust_rel.is_empty():
 		return {}
 	var fcount: int = get_sprite_frame_count(static_rel) if not static_rel.is_empty() else get_sprite_frame_count(adjust_rel)

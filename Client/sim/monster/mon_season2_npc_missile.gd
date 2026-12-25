@@ -1,25 +1,43 @@
 # @orig_class: CMonSeason2NpcMissile
-# @status: done
+# @c_ref: ca_part1.c:sub_57CBC8 (L315351 ctor -> base sub_6E1585 IEffectRegister, not CGameObject), sub_57CC7B (L315390 dtor)
+# @status: partial
 class_name MonSeason2NpcMissile
-extends GameObject
+extends IEffectRegister
 
+var pos_x: int = 0
+var pos_y: int = 0
+var is_valid: bool = false
+var draw_z_bias: int = 60
 var move_dir: int = GOBomberBase.DIR_DOWN
 var speed_px: int = 8
 var damage: int = 1
 var remaining_px: int = 320
 
 
-# @orig_method: 0x0057CC7B CMonSeason2NpcMissile::CMonSeason2NpcMissile
+# @orig_method: 0x0057CBC8 CMonSeason2NpcMissile::CMonSeason2NpcMissile
+# @c_ref: ca_part1.c:sub_57CBC8 (L315351); dtor is sub_57CC7B (L315390).
+# NOTE: No standalone MonsterSeason2/NpcMissile asset exists on Drive fx/, OT, or strings.txt.
 func _init() -> void:
+	pos_x = 0
+	pos_y = 0
+	is_valid = false
+	draw_z_bias = 60
 	move_dir = GOBomberBase.DIR_DOWN
 	speed_px = 8
 	damage = 1
 	remaining_px = 320
-	set_draw_z_bias(60)
-	bind_template("MonsterSeason2/NpcMissile", -1, [])
 
 
-# @orig_method: 0x0057CBC8 CMonSeason2NpcMissile::Launch
+func set_pos(p_x: int, p_y: int) -> void:
+	pos_x = p_x
+	pos_y = p_y
+
+
+func set_valid(p_valid: bool) -> void:
+	is_valid = p_valid
+
+
+# TODO_VERIFY: exact launch helper (previously mis-anchored to ctor 0x0057CBC8).
 func launch(col: int, row: int, p_dir: int, p_damage: int = 1, p_range_cells: int = 8) -> void:
 	move_dir = clampi(p_dir, 0, 3)
 	damage = maxi(p_damage, 1)
@@ -27,8 +45,6 @@ func launch(col: int, row: int, p_dir: int, p_damage: int = 1, p_range_cells: in
 	var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 	set_pos(anchor.x, anchor.y)
 	set_valid(true)
-	sync_last_update_pos()
-	set_state_and_reset(move_dir)
 
 
 func get_cell() -> Vector2i:

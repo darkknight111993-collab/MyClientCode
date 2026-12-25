@@ -199,7 +199,10 @@ func run() -> Array[String]:
 	fl_wave.step_flame()
 	_check(int(fl_wave.get_active_layer()["state"]) == -1, "GOFlame still hidden after 1st tick of -2 delay", failures)
 	fl_wave.step_flame()
-	_check(fl_wave.prepare_render(true, true) and fl_wave.template_name == "Flame/FlameRPGM" and fl_wave.anim_index == 0, "GOFlame reveals wave layer at frame 0 and switches RPG template", failures)
+	_check(fl_wave.prepare_render(true, true) and fl_wave.template_name == "Flame/FlameRPGMon" and fl_wave.anim_index == 0, "GOFlame reveals wave layer at frame 0 and switches RPG monster template", failures)
+	var fl_char: GOFlame = GOFlame.new()
+	fl_char.add_flame(15, 0, 0, 5, 1, 0, 0)
+	_check(fl_char.prepare_render(true, true) and fl_char.template_name == "Flame/FlameRPGChar", "GOFlame switches to Flame/FlameRPGChar for team <= 11", failures)
 	for _l in range(20):
 		fl_wave.add_flame(30, 0, 0, 0, 1, 1, _l)
 	_check(fl_wave.layer_count == GOFlame.MAX_LAYERS, "GOFlame caps stack at 15 layers cleanly", failures)

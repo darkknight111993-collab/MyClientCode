@@ -8,7 +8,7 @@ var total_lucci: int = 0
 var total_cash: int = 0
 
 
-# @orig_method: 0x00415DD4 CBuyItemListDlg::CBuyItemListDlg
+# @c_ref: code_0008.c sub_415DD4 is ~CBuyItemListDlg (dtor); TODO_VERIFY ctor address
 func _init() -> void:
 	super._init()
 	cart_items = []

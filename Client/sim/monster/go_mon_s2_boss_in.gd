@@ -13,6 +13,8 @@ const HOLD_POS_115: Vector2i = Vector2i(1122, 189)
 const SFX_BOSS_IN_113: int = 344
 const SFX_BOSS_IN_115: int = 405
 const HOLD_DURATION_TICKS: int = 100 # sub_7DC5E1 L817367: ++this[37] > 100
+const SPRITE_STAGE_113: String = "Monster2nd/Effect_MonBossIn"          # strings.txt 0xC6A570 (aMonster2ndEffe_12, Drive OT)
+const SPRITE_STAGE_115: String = "Monster2nd/Effect_MonBossIn_SandKing" # strings.txt 0xC6A58C (aMonster2ndEffe_11, Drive OT)
 
 var stage_type: int = STAGE_TYPE_113 # this[38]
 var hold_ticks: int = 0              # this[37] (+148)
@@ -34,11 +36,11 @@ func _init(p_stage_type: int = STAGE_TYPE_113) -> void:
 func play_boss_in() -> void:
 	hold_ticks = 0
 	if stage_type == STAGE_TYPE_113:
-		bind_template("aMonster2ndEffe_12", -1, [])
+		bind_template(SPRITE_STAGE_113, -1, [])
 		set_pos(START_POS_113.x, START_POS_113.y)
 		last_sfx_id = SFX_BOSS_IN_113
 	elif stage_type == STAGE_TYPE_115:
-		bind_template("aMonster2ndEffe_11", -1, [])
+		bind_template(SPRITE_STAGE_115, -1, [])
 		set_pos(START_POS_115.x, START_POS_115.y)
 		last_sfx_id = SFX_BOSS_IN_115
 	set_state_and_reset(0)

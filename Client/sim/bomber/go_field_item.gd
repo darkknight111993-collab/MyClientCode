@@ -1,5 +1,5 @@
-# @orig_class: CGOFieldItem
-# @c_ref: bomber_tree_matrix.md (CGOBomber+9896, sub_595F46, sub_5B5828, sub_5A700B layers 3 & 8, sub_599099)
+# @orig_class: CGOBomber (embedded absorbed-item slot at +9896; no standalone .?AVCGOFieldItem@@ in ca.exe RTTI)
+# @c_ref: ca_part1.c:sub_595F46, sub_5B5828, sub_5A700B (layers 3 & 8), sub_599099
 # @status: done
 class_name GOFieldItem
 extends GameObject

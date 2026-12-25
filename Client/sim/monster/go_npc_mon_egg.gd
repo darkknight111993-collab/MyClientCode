@@ -1,6 +1,6 @@
 # @orig_class: CGONpcMonEgg
-# @c_ref: ca_part1.c:sub_764E63 (ctor -> CGONpcBasicMon), sub_73F27C/sub_73F2AA (CEggMonCollider)
-# @status: done
+# @c_ref: ca_part1.c:sub_76523B (L710193 ctor -> CGONpcBasicMon::sub_75F186), sub_764E63 (L709962 dtor), sub_73F27C/sub_73F2AA (CEggMonCollider)
+# @status: partial
 class_name GONpcMonEgg
 extends GONpcBasicMon
 
@@ -8,7 +8,9 @@ var hatch_ticks: int = 120
 var hatched: bool = false
 
 
-# @orig_method: 0x00764E63 CGONpcMonEgg::CGONpcMonEgg
+# @orig_method: 0x0076523B CGONpcMonEgg::CGONpcMonEgg
+# @c_ref: ca_part1.c:sub_76523B (L710193); dtor is sub_764E63 (L709962).
+# NOTE: No standalone Monster/MonEgg asset exists on Drive fx/, OT, or strings.txt.
 func _init(p_id: int = 12, p_hatch_ticks: int = 120) -> void:
 	super._init(p_id)
 	monster_name = "MonEgg"
@@ -18,10 +20,9 @@ func _init(p_id: int = 12, p_hatch_ticks: int = 120) -> void:
 	hatch_ticks = maxi(p_hatch_ticks, 1)
 	hatched = false
 	register_collide_strategy(NpcCollideStrategyFactory.create_for_egg_mon(self))
-	bind_template("Monster/MonEgg", -1, [])
 
 
-# @orig_method: 0x0076523B CGONpcMonEgg::StepHatch
+# TODO_VERIFY: exact hatch helper (previously mis-anchored to ctor 0x0076523B).
 func step_hatch() -> GONpcBasicMon:
 	if not is_valid or hatched or hp <= 0:
 		return null

@@ -1,5 +1,5 @@
 # @orig_class: CNpcCollideStrategy
-# @c_ref: ca_part2.c:sub_952290..sub_9522DF (base vtable), sub_953086..sub_9532F6 (6 virtual hooks); ca_part1.c:sub_778043 (L725081 tile walkability)
+# @c_ref: ca_part2.c:sub_952290..sub_9522DE (base vtable), sub_953086..sub_9532F6 (6 virtual hooks); ca_part1.c:sub_778043 (L725081 tile walkability)
 # @status: done
 class_name NpcCollideStrategy
 extends RefCounted
@@ -23,22 +23,22 @@ func on_collide_bomber_special(_bomber: GOBomber, _is_npc_side: bool) -> Diction
 	return {"handled": false, "event": {}}
 
 
-# @orig_method: 0x009522B5 CNpcCollideStrategy::CanCollideUser (vtable+12)
+# @orig_method: 0x009522B3 CNpcCollideStrategy::CanCollideUser (vtable+12)
 func can_collide_user(_bomber: GOBomber) -> Dictionary:
 	return {"allow": false, "handled": false}
 
 
-# @orig_method: 0x009522C4 CNpcCollideStrategy::OnCollideUser (vtable+16)
+# @orig_method: 0x009522C2 CNpcCollideStrategy::OnCollideUser (vtable+16)
 func on_collide_user(_bomber: GOBomber) -> Dictionary:
 	return {"handled": false, "event": {}}
 
 
-# @orig_method: 0x009522D3 CNpcCollideStrategy::CanCollideSolid (vtable+20)
+# @orig_method: 0x009522CF CNpcCollideStrategy::CanCollideSolid (vtable+20)
 func can_collide_solid() -> Dictionary:
 	return {"allow": false, "handled": false}
 
 
-# @orig_method: 0x009522DF CNpcCollideStrategy::OnCollideSolid (vtable+24)
+# @orig_method: 0x009522DE CNpcCollideStrategy::OnCollideSolid (vtable+24)
 func on_collide_solid(_other_npc: GONpcObject) -> Dictionary:
 	return {"handled": false, "event": {}}
 

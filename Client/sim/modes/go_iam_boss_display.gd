@@ -16,7 +16,8 @@ func _init() -> void:
 	survivors_left = 0
 
 
-# @orig_method: 0x004A6A58 CGOIamBossDisplay::UpdateBossHud
+# @c_ref: ca_part1.c:sub_4A6A58 (dtor ~CGOIamBossDisplay, L135459-135464)
+# TODO_VERIFY: exact HUD update helper (previously mis-anchored to dtor 0x004A6A58).
 func update_boss_hud(p_hp: int, p_max_hp: int, p_survivors: int) -> void:
 	boss_hp = maxi(p_hp, 0)
 	boss_max_hp = maxi(p_max_hp, 1)

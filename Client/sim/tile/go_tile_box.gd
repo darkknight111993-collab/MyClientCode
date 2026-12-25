@@ -1,4 +1,4 @@
-# @orig_class: CGOTileBox
+# @note: Godot-only synthetic shared base class (no CGOTileBox RTTI in ca.exe; real classes extend CGOTileFixed).
 # @status: done
 class_name GOTileBox
 extends GOTileFixed

@@ -841,6 +841,7 @@ func apply_ship_speed_modifiers(speed: int) -> int:
 		if ship_fuel < LOW_FUEL_THRESHOLD:
 			spd = int(spd / 2)
 		elif ship_fuel == 0:
+			# Intentional parity with ca.exe sub_5A6244: original binary checks `if (fuel >= 240) { if (!fuel) v58 = 2; } else v58 /= 2;`.
 			spd = 2
 		var turbo: bool = ship_turbo_override or (ship != null and ship.is_special_mount_anim())
 		if turbo:
@@ -1672,8 +1673,11 @@ func get_render_state(elapsed_ms: int = 0) -> Dictionary:
 		"held_item_draw": _build_held_item_render_dict(),
 		"absorbed_item_draw": _build_absorbed_item_render_dict(),
 		"ginseng_effect_active": ginseng_effect != null and ginseng_effect.active,
+		"ginseng_effect_draw": ginseng_effect.get_draw_state(is_mounted_ship and ship != null and ship.is_valid) if (ginseng_effect != null and not is_trapped and not emotion_block_flag and not is_hedgehog_form_active()) else {"visible": false},
 		"elec_display_active": elec_display != null and elec_display.active,
+		"elec_display_draw": elec_display.get_draw_state() if elec_display != null else {"visible": false},
 		"hide_costumes": should_hide_costumes(),
+		"emotion_block_flag": emotion_block_flag,
 		"avatar_alpha_override": 153 if emotion_block_flag else 255,
 		"shadow_visible": is_valid and not overlay_hidden and not is_dead,
 		"shadow_alpha": 0.5 if ghost_flag else 1.0,

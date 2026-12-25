@@ -34,7 +34,8 @@ func _init(p_seed: int = 42) -> void:
 	selected_npcs = []
 
 
-# @orig_method: 0x006BBFF5 CAIBattleNpcSelector::SelectNpcs
+# @c_ref: ca_part1.c:sub_6BBFF5 (L566052-566062 is dtor ~CAIBattleNpcSelector)
+# TODO_VERIFY: exact selection helper (previously mis-anchored to dtor 0x006BBFF5).
 func select_npcs(count: int, target_tier: int = 2, exclude_char_id: int = -1) -> Array[Dictionary]:
 	selected_npcs.clear()
 	var clamped_count: int = clampi(count, 0, NPC_ROSTER.size())

@@ -4212,7 +4212,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 				b.ginseng_effect.activate(dur * GameObject.TICK_MS)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
-			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffect", 24)
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffectStart", 24)
 			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 			return true
 
@@ -4304,7 +4304,7 @@ func _step_active_items() -> void:
 				if b.ginseng_effect != null:
 					b.ginseng_effect.deactivate()
 				if not b.is_dead:
-					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffect", 22, 2)
+					_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffectOff", 22, 0)
 
 	# Step active CloneBomber decoys and prune expired/popped clones.
 	var next_clones: Array[GOCloneBomber] = []

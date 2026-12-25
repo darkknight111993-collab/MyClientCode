@@ -7,6 +7,8 @@ extends Control
 #   - CAvatarContextGame   (in-match bomber + equipped costume/flag/frame composite)
 #   - CAvatarContextMyInfo (lobby/prepare/shop/myinfo portrait & full-body preview)
 # Strictly uses original unpacked sprites via CGOAvatar 13-slot rules — zero hand-drawn fallbacks.
+# Uses per-layer child Sprite2D nodes so LayerAdjust overlays receive the exact HLS team-color
+# ShaderMaterial (GOBomberView.get_team_adjust_material) without bleeding onto LayerStatic.
 
 enum EContextMode {
 	MODE_GAME = 0,
@@ -18,6 +20,7 @@ var img_lib: CAImageLib = null
 var sim_avatar: AvatarContextGame = null
 var char_id: int = 0
 var team_color: Color = Color(0.18, 0.56, 0.96)
+var team_color_id: int = GameplayEnums.ETeamColor.TEAM_NONE # ETeamColor for HLS shader (CE-04)
 var facing_state: String = "Down"
 var custom_state_name: String = ""
 var frame_idx: int = 0
@@ -26,9 +29,18 @@ var anim_speed: float = 1.0
 var use_frame_offset: bool = true
 var skip_slot_decorators: bool = false
 var skip_ground_shadow: bool = false
-var _layers: Array[Dictionary] = [] # ordered bottom -> top: slot_bg, frame, shadow, ship, back deco, 13-slot CGOAvatar, pet, front deco, emote, id_deco, flag
+var skip_char_deco: bool = false # Guard for sub_650712 (!sub_5AC55F(a1+12) && sub_64FBF5(a1) != 19)
+var hide_costumes: bool = false # Single-body filtering matching sub_5C9FF4 / sub_5A700B (CE-06)
+var draw_standalone_id_and_flag: bool = false # Opt-in only; CIDSlot/CGradeIconTab own these (CE-16)
+var avatar_alpha_override: float = 1.0 # 0..1 override (e.g. 153/255 for emotion_block_flag, CE-20)
+var char_deco_dir_offset: Vector2 = Vector2.ZERO # Directional offset matching sub_5A15BF (CE-20)
+var emotion_active: bool = false # Optional GOEmotionActor preview support (CE-15)
+var emotion_template: String = ""
+var _layers: Array[Dictionary] = [] # ordered bottom -> top
 var cosmetic_loadout: Dictionary = {}
 var _go_avatar: GOAvatar = null
+var _layer_sprites_root: Node2D = null
+var _layer_sprites: Array[Sprite2D] = []
 
 
 func _init(p_mode: int = EContextMode.MODE_MY_INFO, p_size: Vector2 = Vector2(96.0, 112.0)) -> void:
@@ -37,6 +49,9 @@ func _init(p_mode: int = EContextMode.MODE_MY_INFO, p_size: Vector2 = Vector2(96
 	custom_minimum_size = p_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_go_avatar = GOAvatar.new()
+	_layer_sprites_root = Node2D.new()
+	_layer_sprites_root.z_index = 0
+	add_child(_layer_sprites_root)
 
 
 func bind_context(p_img_lib: CAImageLib, p_sim_avatar: AvatarContextGame = null, p_char_id: int = -1, p_loadout: Dictionary = {}) -> void:
@@ -58,6 +73,23 @@ func set_character(p_char_id: int, p_facing: String = "Down", p_custom_state: St
 	rebuild_layers()
 
 
+func set_team_color_id(p_team_color_id: int) -> void:
+	team_color_id = p_team_color_id
+	if p_team_color_id >= 0:
+		team_color = GOBomberView.get_team_adjust_color(p_team_color_id)
+	_sync_layer_sprites()
+
+
+func set_emotion_actor(p_actor: GOEmotionActor) -> void:
+	if p_actor != null and p_actor.is_active() and not p_actor.template_name.is_empty():
+		emotion_active = true
+		emotion_template = p_actor.template_name
+	else:
+		emotion_active = false
+		emotion_template = ""
+	rebuild_layers()
+
+
 func set_auto_animate(enabled: bool, speed: float = 1.0) -> void:
 	auto_animate = enabled
 	anim_speed = maxf(0.05, speed)
@@ -70,7 +102,7 @@ func set_frame(p_frame_idx: int) -> void:
 		var fc: int = res.get_frame_count() if res != null else 1
 		layer_d["frame_idx"] = frame_idx % maxi(1, fc)
 		layer_d["accum"] = 0.0
-	queue_redraw()
+	_sync_layer_sprites()
 
 
 func _process(delta: float) -> void:
@@ -87,8 +119,8 @@ func _process(delta: float) -> void:
 		var fcount: int = res.get_frame_count()
 		if fcount <= 1:
 			continue
-		# Keep all 13-slot character parts & adjust overlays synchronized with slot 0 primary frame
-		if (tag.begins_with("avatar_slot_") or tag.ends_with("_adjust")) and tag != "avatar_slot_0_static" and body_frame >= 0:
+		# Keep all 13-slot character parts & adjust overlays synchronized with slot 0 / emotion static primary frame
+		if (tag.begins_with("avatar_slot_") or tag.ends_with("_adjust")) and tag != "avatar_slot_0_static" and tag != "emotion_static" and body_frame >= 0:
 			var synced: int = body_frame % fcount
 			if int(layer_d.get("frame_idx", 0)) != synced:
 				layer_d["frame_idx"] = synced
@@ -109,14 +141,14 @@ func _process(delta: float) -> void:
 		if advanced:
 			layer_d["frame_idx"] = cur_f
 			changed = true
-		if tag == "avatar_slot_0_static":
+		if tag == "avatar_slot_0_static" or tag == "emotion_static":
 			body_frame = cur_f
 			frame_idx = cur_f
 	if changed:
-		queue_redraw()
+		_sync_layer_sprites()
 
 
-func _make_layer(tag: String, res: CAImageResource, stretch: bool) -> Dictionary:
+func _make_layer(tag: String, res: CAImageResource, stretch: bool, p_is_adjust: bool = false) -> Dictionary:
 	var fc: int = res.get_frame_count() if res != null else 1
 	var init_f: int = frame_idx % maxi(1, fc)
 	var base_off: Vector2 = res.get_frame_offset(0) if res != null else Vector2.ZERO
@@ -125,6 +157,7 @@ func _make_layer(tag: String, res: CAImageResource, stretch: bool) -> Dictionary
 		"tag": tag,
 		"res": res,
 		"stretch": stretch,
+		"is_adjust": p_is_adjust or tag.ends_with("_adjust"),
 		"frame_idx": init_f,
 		"accum": 0.0,
 		"base_off": base_off,
@@ -142,6 +175,88 @@ func _load_cosmetic_res(spec: Dictionary, face_key: String) -> CAImageResource:
 	if cands.is_empty():
 		return null
 	return img_lib.load_sprite_candidates(cands)
+
+
+func _load_char_deco_resource_pair(tpl: String, face_key: String) -> Dictionary:
+	if img_lib == null or tpl.is_empty():
+		return {}
+	var clean: String = CatalogDB._strip_archive_prefix(tpl)
+	var is_adj_input: bool = clean.begins_with("CharDecoAdj/")
+	var raw_file: String = clean.substr("CharDecoAdj/".length()) if is_adj_input else (clean.substr("CharDeco/".length()) if clean.begins_with("CharDeco/") else clean.get_file())
+	for suf: String in ["LayerStatic", "LayerAdjust"]:
+		if raw_file.ends_with(suf):
+			raw_file = raw_file.substr(0, raw_file.length() - suf.length())
+			break
+	var base_name: String = raw_file.replace("CharDecoAdj_", "CharDeco_")
+	var base_stem: String = base_name
+	for dsuf: String in ["Left", "Right", "Down", "Up"]:
+		if base_stem.ends_with(dsuf):
+			base_stem = base_stem.substr(0, base_stem.length() - dsuf.length())
+			break
+	var adj_prefix: String = base_name.replace("CharDeco_", "CharDecoAdj_")
+	var adj_stem: String = base_stem.replace("CharDeco_", "CharDecoAdj_")
+
+	var static_cands: Array[String] = []
+	var adjust_cands: Array[String] = []
+
+	# 1. CharTEObjectTable lookup (197 states under CharDeco/* point directly to CharDecoAdj/*).
+	if img_lib.catalog != null:
+		var obj_entry: Dictionary = img_lib.catalog.get_by_name("CharDeco/" + base_stem)
+		var states: Array = obj_entry.get("states", []) as Array
+		var matched_st: Dictionary = {}
+		var face_low: String = face_key.to_lower()
+		for st_v: Variant in states:
+			if st_v is Dictionary:
+				var st_d: Dictionary = st_v as Dictionary
+				if not face_low.is_empty() and face_low in str(st_d.get("state", "")).to_lower():
+					matched_st = st_d
+					break
+		if matched_st.is_empty() and not states.is_empty() and states[0] is Dictionary:
+			matched_st = states[0] as Dictionary
+		if not matched_st.is_empty():
+			var srel: String = str(matched_st.get("sprite", ""))
+			if not srel.is_empty():
+				static_cands.append(srel)
+				static_cands.append(srel + "LayerStatic")
+				var d_adj: String = CatalogDB.derive_adjust_sprite_rel(srel)
+				if not d_adj.is_empty():
+					adjust_cands.append(d_adj)
+				adjust_cands.append(srel + "LayerAdjust")
+
+	# 2. Direct CharDecoAdj/*LayerStatic (213 pairs) + CharDeco/* (663 flat) candidates.
+	for sc: String in [
+		clean,
+		"%sLayerStatic" % clean if is_adj_input else "",
+		"CharDecoAdj/%s%sLayerStatic" % [adj_stem, face_key],
+		"CharDecoAdj/%sDownLayerStatic" % adj_stem,
+		"CharDecoAdj/%sLayerStatic" % adj_prefix,
+		"CharDecoAdj/%sLayerStatic" % adj_stem,
+		"CharDeco/%s%s" % [base_stem, face_key],
+		"CharDeco/%s_%s" % [base_stem, face_key],
+		"CharDeco/%s" % base_name,
+		"CharDeco/%s" % base_stem,
+	]:
+		if not sc.is_empty() and not static_cands.has(sc):
+			static_cands.append(sc)
+	for c: String in CosmeticRegistry.expand_sprite_candidates(tpl, face_key):
+		if not static_cands.has(c):
+			static_cands.append(c)
+
+	var res_s: CAImageResource = img_lib.load_sprite_candidates(static_cands)
+	if res_s != null and res_s.is_valid():
+		var derived: String = CatalogDB.derive_adjust_sprite_rel(res_s.resource_path)
+		if not derived.is_empty() and not adjust_cands.has(derived):
+			adjust_cands.push_front(derived)
+	for ac: String in [
+		"CharDecoAdj/%s%sLayerAdjust" % [adj_stem, face_key],
+		"CharDecoAdj/%sDownLayerAdjust" % adj_stem,
+		"CharDecoAdj/%sLayerAdjust" % adj_prefix,
+		"CharDecoAdj/%sLayerAdjust" % adj_stem,
+	]:
+		if not adjust_cands.has(ac):
+			adjust_cands.append(ac)
+	var res_a: CAImageResource = img_lib.load_sprite_candidates(adjust_cands)
+	return {"static": res_s, "adjust": res_a}
 
 
 func _build_char_part_candidates(ccode: String, part: String, pass_suffix: String, face_key: String) -> Array[String]:
@@ -184,7 +299,7 @@ func _build_char_part_candidates(ccode: String, part: String, pass_suffix: Strin
 func rebuild_layers() -> void:
 	_layers.clear()
 	if img_lib == null:
-		queue_redraw()
+		_sync_layer_sprites()
 		return
 
 	var ccode: String = CharacterCatalog.get_char_code(char_id)
@@ -234,14 +349,9 @@ func rebuild_layers() -> void:
 			if frame_res != null and frame_res.is_valid():
 				_layers.append(_make_layer("frame", frame_res, false))
 
-	# 3. Ground shadow + Ship + Back CharDeco (effect / accessory)
-	# Skip ground shadow when hosted in CAGameSlotView (Pass 1 already draws PRE_Img[10] per sub_6504EC)
+	# 3. Ground shadow + Ship
 	if not skip_ground_shadow:
-		var shadow_res: CAImageResource = img_lib.load_sprite_candidates([
-			"Shadow/Shadow",
-			"ExtensionShadow/Shadow",
-			"ExtensionShadow/Shadow_00",
-		])
+		var shadow_res: CAImageResource = img_lib.load_sprite_candidates(["Shadow/Shadow"])
 		if shadow_res != null and shadow_res.is_valid():
 			_layers.append(_make_layer("shadow", shadow_res, false))
 
@@ -250,55 +360,115 @@ func rebuild_layers() -> void:
 	if ship_res != null and ship_res.is_valid():
 		_layers.append(_make_layer("ship", ship_res, false))
 
-	# 3b. Split CharDeco slots by CharTEObjectTable 'U' flag (ca.exe.c:378780 -> sub_5A9601/sub_5A96B1)
+	# Optional GOEmotionActor override (CE-15): replaces CharDeco & 13-slot CGOAvatar (sub_5A15BF / sub_650712)
+	if emotion_active and not emotion_template.is_empty():
+		var em_pair: Dictionary = GOBomberView.resolve_emotion_resource_pair(img_lib, emotion_template)
+		var em_s: CAImageResource = em_pair.get("static", null) as CAImageResource
+		var em_a: CAImageResource = em_pair.get("adjust", null) as CAImageResource
+		if (em_s != null and em_s.is_valid()) or (em_a != null and em_a.is_valid()):
+			if em_s != null and em_s.is_valid():
+				_layers.append(_make_layer("emotion_static", em_s, false, false))
+			if em_a != null and em_a.is_valid():
+				_layers.append(_make_layer("emotion_adjust", em_a, false, true))
+			_sync_layer_sprites()
+			return
+
+	# Resolve slot 0 first to detect single-body states (Die/Faint/Ghost/Hedgehog/Locking, sub_5C9FF4, CE-06).
+	var slot0_tpl: String = _go_avatar.avatar_layer_paths[0] if not _go_avatar.avatar_layer_paths.is_empty() else ""
+	var slot0_st_res: CAImageResource = null
+	var slot0_adj_res: CAImageResource = null
+	if not slot0_tpl.is_empty():
+		if slot0_tpl.begins_with("Character/"):
+			var p0: String = "B" if slot0_tpl.ends_with("_B") else ("C" if slot0_tpl.ends_with("_C") else "A")
+			slot0_st_res = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, p0, "Static", face_key))
+			slot0_adj_res = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, p0, "Adjust", face_key))
+		else:
+			slot0_st_res = img_lib.load_sprite_candidates(CosmeticRegistry.expand_sprite_candidates(slot0_tpl, face_key))
+			var adj0_cands: Array[String] = []
+			if slot0_st_res != null and slot0_st_res.is_valid():
+				var d0: String = CatalogDB.derive_adjust_sprite_rel(slot0_st_res.resource_path)
+				if not d0.is_empty():
+					adj0_cands.append(d0)
+			for c0: String in ["%s_%sLayerAdjust" % [slot0_tpl, face_key], "%s_0LayerAdjust" % slot0_tpl, "%sLayerAdjust" % slot0_tpl]:
+				if not adj0_cands.has(c0):
+					adj0_cands.append(c0)
+			slot0_adj_res = img_lib.load_sprite_candidates(adj0_cands)
+
+	var slot0_path: String = slot0_st_res.resource_path if (slot0_st_res != null and slot0_st_res.is_valid()) else ""
+	var single_body_only: bool = hide_costumes or GOBomberView._sprite_rel_is_single_body(custom_state_name) or GOBomberView._sprite_rel_is_single_body(slot0_path)
+	var suppress_char_deco: bool = skip_char_deco or single_body_only
+
+	# 3b. Split CharDeco / CharDecoAdj slots by CharTEObjectTable 'U' flag (sub_5A9601 back == 0, sub_5A96B1 front == 1)
 	var cd_back: Array[Dictionary] = []
 	var cd_front: Array[Dictionary] = []
-	for cd_slot: String in ["effect", "bag", "accessory", "char_deco_head"]:
-		var cd_spec: Dictionary = cosmetic_loadout.get(cd_slot, {}) as Dictionary
-		var cd_res: CAImageResource = _load_cosmetic_res(cd_spec, face_key)
-		if cd_res == null or not cd_res.is_valid():
-			continue
-		var cd_tpl: String = str(cd_spec.get("resolved_template", cd_spec.get("template", "")))
-		var cd_layer: Dictionary = _make_layer(cd_slot, cd_res, false)
-		if CosmeticRegistry.is_char_deco_front(cd_tpl, face_key):
-			cd_front.append(cd_layer)
-		else:
-			cd_back.append(cd_layer)
+	if not suppress_char_deco:
+		for cd_slot: String in GOBomberView.CHAR_DECO_KEYS:
+			var cd_spec: Dictionary = cosmetic_loadout.get(cd_slot, {}) as Dictionary
+			if cd_spec.is_empty():
+				continue
+			var cd_tpl: String = str(cd_spec.get("resolved_template", cd_spec.get("template", "")))
+			if cd_tpl.is_empty():
+				continue
+			var cd_pair: Dictionary = _load_char_deco_resource_pair(cd_tpl, face_key)
+			var cd_s: CAImageResource = cd_pair.get("static", null) as CAImageResource
+			var cd_a: CAImageResource = cd_pair.get("adjust", null) as CAImageResource
+			var has_s: bool = cd_s != null and cd_s.is_valid()
+			var has_a: bool = cd_a != null and cd_a.is_valid()
+			if not has_s and not has_a:
+				continue
+			var target_arr: Array[Dictionary] = cd_front if CosmeticRegistry.is_char_deco_front(cd_tpl, face_key) else cd_back
+			if has_s:
+				target_arr.append(_make_layer(cd_slot, cd_s, false, false))
+			if has_a:
+				target_arr.append(_make_layer(cd_slot + "_adjust", cd_a, false, true))
 	for b_layer: Dictionary in cd_back:
 		_layers.append(b_layer)
 
 	# 4. Authentic 13-slot CGOAvatar layers (0..12, each Static + Adjust)
-	for slot_i in range(GOAvatar.AVATAR_SLOT_COUNT):
-		var slot_tpl: String = _go_avatar.avatar_layer_paths[slot_i] if slot_i < _go_avatar.avatar_layer_paths.size() else ""
-		if slot_tpl.is_empty():
-			continue
-		if slot_tpl.begins_with("Character/"):
-			var part: String = "A"
-			if slot_tpl.ends_with("_B"):
-				part = "B"
-			elif slot_tpl.ends_with("_C"):
-				part = "C"
-			var st_res: CAImageResource = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, part, "Static", face_key))
-			if st_res != null and st_res.is_valid():
-				_layers.append(_make_layer("avatar_slot_%d_static" % slot_i, st_res, false))
-			var adj_res: CAImageResource = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, part, "Adjust", face_key))
-			if adj_res != null and adj_res.is_valid():
-				_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, adj_res, false))
-		else:
-			var st_cands: Array[String] = CosmeticRegistry.expand_sprite_candidates(slot_tpl, face_key)
-			var deco_s_res: CAImageResource = img_lib.load_sprite_candidates(st_cands)
-			if deco_s_res != null and deco_s_res.is_valid():
-				_layers.append(_make_layer("avatar_slot_%d_static" % slot_i, deco_s_res, false))
-			var adj_cands: Array[String] = [
-				"%s_%sLayerAdjust" % [slot_tpl, face_key],
-				"%s_0LayerAdjust" % slot_tpl,
-				"%sLayerAdjust" % slot_tpl,
-			]
-			var deco_a_res: CAImageResource = img_lib.load_sprite_candidates(adj_cands)
-			if deco_a_res != null and deco_a_res.is_valid():
-				_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, deco_a_res, false))
+	if slot0_st_res != null and slot0_st_res.is_valid():
+		_layers.append(_make_layer("avatar_slot_0_static", slot0_st_res, false, false))
+	if slot0_adj_res != null and slot0_adj_res.is_valid():
+		_layers.append(_make_layer("avatar_slot_0_adjust", slot0_adj_res, false, true))
 
-	# 4a. Front-pass CharDeco layers (state byte[2] == 'U' in CharTEObjectTable)
+	if not single_body_only:
+		for slot_i in range(1, GOAvatar.AVATAR_SLOT_COUNT):
+			var slot_tpl: String = _go_avatar.avatar_layer_paths[slot_i] if slot_i < _go_avatar.avatar_layer_paths.size() else ""
+			if slot_tpl.is_empty():
+				continue
+			if slot_tpl.begins_with("Character/"):
+				var part: String = "A"
+				if slot_tpl.ends_with("_B"):
+					part = "B"
+				elif slot_tpl.ends_with("_C"):
+					part = "C"
+				var st_res: CAImageResource = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, part, "Static", face_key))
+				if st_res != null and st_res.is_valid():
+					_layers.append(_make_layer("avatar_slot_%d_static" % slot_i, st_res, false, false))
+				var adj_res: CAImageResource = img_lib.load_sprite_candidates(_build_char_part_candidates(ccode, part, "Adjust", face_key))
+				if adj_res != null and adj_res.is_valid():
+					_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, adj_res, false, true))
+			else:
+				var st_cands: Array[String] = CosmeticRegistry.expand_sprite_candidates(slot_tpl, face_key)
+				var deco_s_res: CAImageResource = img_lib.load_sprite_candidates(st_cands)
+				if deco_s_res != null and deco_s_res.is_valid():
+					_layers.append(_make_layer("avatar_slot_%d_static" % slot_i, deco_s_res, false, false))
+				var adj_cands: Array[String] = []
+				if deco_s_res != null and deco_s_res.is_valid():
+					var derived_adj: String = CatalogDB.derive_adjust_sprite_rel(deco_s_res.resource_path)
+					if not derived_adj.is_empty():
+						adj_cands.append(derived_adj)
+				for ca: String in [
+					"%s_%sLayerAdjust" % [slot_tpl, face_key],
+					"%s_0LayerAdjust" % slot_tpl,
+					"%sLayerAdjust" % slot_tpl,
+				]:
+					if not adj_cands.has(ca):
+						adj_cands.append(ca)
+				var deco_a_res: CAImageResource = img_lib.load_sprite_candidates(adj_cands)
+				if deco_a_res != null and deco_a_res.is_valid():
+					_layers.append(_make_layer("avatar_slot_%d_adjust" % slot_i, deco_a_res, false, true))
+
+	# 4a. Front-pass CharDeco layers (state byte[2] == 'U' -> sub_5A9CCC / sub_5A96B1)
 	for f_layer: Dictionary in cd_front:
 		_layers.append(f_layer)
 
@@ -313,16 +483,14 @@ func rebuild_layers() -> void:
 		if pet_res != null and pet_res.is_valid():
 			_layers.append(_make_layer("pet", pet_res, false))
 
-	if not skip_slot_decorators:
-		# 5. ID Frame Decoration banner at bottom (emote/IDDeco/*)
-		# Note: Emotes only play via CGOEmotion (IDA sub_650712), never as a static overlay on CGOAvatar.
+	# Standalone IDDeco / LadderDeco are owned by CIDSlot / CGradeIconTab; opt-in only to prevent overlap (CE-16).
+	if not skip_slot_decorators and draw_standalone_id_and_flag:
 		if context_mode == EContextMode.MODE_MY_INFO:
 			var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
 			var id_res: CAImageResource = _load_cosmetic_res(id_spec, face_key)
 			if id_res != null and id_res.is_valid():
 				_layers.append(_make_layer("id_deco", id_res, false))
 
-		# 7. Equipped flag / ladder deco badge at top-right corner (charte/LadderDeco/*)
 		var flag_cands: Array[String] = []
 		var fl_spec: Dictionary = cosmetic_loadout.get("flag", {}) as Dictionary
 		if not fl_spec.is_empty():
@@ -338,51 +506,92 @@ func rebuild_layers() -> void:
 			if flag_res != null and flag_res.is_valid():
 				_layers.append(_make_layer("flag", flag_res, false))
 
-	queue_redraw()
+	_sync_layer_sprites()
 
 
-func _draw() -> void:
-	if _layers.is_empty():
+func _sync_layer_sprites() -> void:
+	if _layer_sprites_root == null:
 		return
+	while _layer_sprites.size() < _layers.size():
+		var sp := Sprite2D.new()
+		sp.centered = false
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.z_index = 0
+		sp.visible = false
+		_layer_sprites_root.add_child(sp)
+		_layer_sprites.append(sp)
+	for hide_i: int in range(_layers.size(), _layer_sprites.size()):
+		_layer_sprites[hide_i].texture = null
+		_layer_sprites[hide_i].material = null
+		_layer_sprites[hide_i].visible = false
+
+	var apply_team: bool = GOBomberView.should_apply_team_color(-1, custom_state_name)
+	var team_mat: ShaderMaterial = GOBomberView.get_team_adjust_material(team_color_id) if apply_team else null
 	var center: Vector2 = size * 0.5
 	var body_anchor: Vector2 = Vector2(12.0, 94.0) # Exact CGameSlot::SetPos (sub_64FFFE 0x650032: a2 + 12, a3 + 94)
-	for layer_d: Dictionary in _layers:
+	var alpha_clamp: float = clampf(avatar_alpha_override, 0.0, 1.0)
+
+	for i: int in range(_layers.size()):
+		var layer_d: Dictionary = _layers[i]
+		var sp: Sprite2D = _layer_sprites[i]
 		var res: CAImageResource = layer_d.get("res", null) as CAImageResource
 		if res == null or not res.is_valid():
+			sp.texture = null
+			sp.material = null
+			sp.visible = false
 			continue
 		var l_idx: int = int(layer_d.get("frame_idx", frame_idx))
 		var tex: Texture2D = res.get_frame_texture_wrapped(l_idx)
 		if tex == null:
+			sp.texture = null
+			sp.material = null
+			sp.visible = false
 			continue
+
 		var tag: String = str(layer_d.get("tag", ""))
+		var is_adj: bool = bool(layer_d.get("is_adjust", false))
+		var is_char_deco: bool = tag in ["accessory", "bag", "effect", "char_deco_head", "accessory_adjust", "bag_adjust", "effect_adjust", "char_deco_head_adjust"]
+		var is_avatar_or_emo: bool = tag.begins_with("avatar_slot_") or tag.begins_with("emotion_")
+		var pos: Vector2 = Vector2.ZERO
 		if tag == "slot_bg":
-			var bg_sz: Vector2 = tex.get_size()
-			draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), bg_sz), false)
+			pos = res.get_frame_offset_wrapped(l_idx)
 		elif tag == "frame":
 			var fr_sz: Vector2 = tex.get_size()
 			if res.resource_path.to_lower().begins_with("slot/"):
-				draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), fr_sz), false)
+				pos = res.get_frame_offset_wrapped(l_idx)
 			elif fr_sz.x < 90.0 or fr_sz.y < 90.0:
-				draw_texture_rect(tex, Rect2(Vector2(-3.0, 6.0) + res.get_frame_offset_wrapped(l_idx), fr_sz), false)
+				pos = Vector2(-3.0, 6.0) + res.get_frame_offset_wrapped(l_idx)
 			else:
-				draw_texture_rect(tex, Rect2(Vector2.ZERO, fr_sz), false)
+				pos = Vector2.ZERO
 		elif tag == "flag":
-			var fsz: Vector2 = tex.get_size()
-			draw_texture_rect(tex, Rect2(res.get_frame_offset_wrapped(l_idx), fsz), false)
+			pos = res.get_frame_offset_wrapped(l_idx)
 		elif tag == "id_deco":
 			var isz: Vector2 = tex.get_size()
 			var id_y: float = maxf(0.0, size.y - isz.y)
-			draw_texture_rect(tex, Rect2(Vector2(0.0, id_y) + res.get_frame_offset_wrapped(l_idx), isz), false)
+			pos = Vector2(0.0, id_y) + res.get_frame_offset_wrapped(l_idx)
 		else:
 			var sz: Vector2 = tex.get_size()
-			var pos: Vector2 = center - sz * 0.5
+			pos = center - sz * 0.5
 			if use_frame_offset:
 				var cur_off: Vector2 = res.get_frame_offset_wrapped(l_idx)
-				if tag.begins_with("avatar_slot_") or tag == "accessory" or tag == "bag" or tag == "char_deco_head" or tag == "effect" or tag == "shadow" or tag == "ship":
+				if is_avatar_or_emo or is_char_deco or tag == "shadow" or tag == "ship":
 					pos = body_anchor + cur_off
 				else:
 					var base_sz2: Vector2 = layer_d.get("base_sz", sz) as Vector2
 					var base_off2: Vector2 = layer_d.get("base_off", cur_off) as Vector2
 					pos = center - base_sz2 * 0.5 + (cur_off - base_off2)
-			var mod_c: Color = Color(1.0, 1.0, 1.0, 0.5) if tag == "shadow" else Color.WHITE
-			draw_texture_rect(tex, Rect2(pos, sz), false, mod_c)
+			if is_char_deco:
+				pos += char_deco_dir_offset
+
+		var mod_c: Color = Color.WHITE
+		if tag == "shadow":
+			mod_c = Color(1.0, 1.0, 1.0, 0.5)
+		elif is_avatar_or_emo or is_char_deco:
+			mod_c = Color(1.0, 1.0, 1.0, alpha_clamp)
+
+		sp.texture = tex
+		sp.position = pos
+		sp.offset = Vector2.ZERO
+		sp.modulate = mod_c
+		sp.material = team_mat if (is_adj and team_mat != null) else null
+		sp.visible = true

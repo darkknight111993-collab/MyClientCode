@@ -1,4 +1,5 @@
-# @orig_class: CGOEffect
+# @orig_class: CGOBomberEffect
+# @c_ref: 0x00576189 CGOBomberEffect (legacy alias comment previously wrote CGOEffect)
 # @status: done
 class_name GOEffect
 extends GameObject

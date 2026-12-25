@@ -1,7 +1,11 @@
 # @orig_class: CItemLockQuestionMan
+# @c_ref: code_0577.c sub_986C73 (TSingleton<CItemLockQuestionMan> dword_E63FBC; string 0xC85060 "questionstr.ssd")
+# TODO_VERIFY: questionstr.ssd is MISSING_ASSET in assets_compact.txt; stub keeps Dictionary questions
 # @status: done
 class_name ItemLockQuestionMan
 extends RefCounted
+
+const SSD_QUESTION_STR: String = "questionstr.ssd"
 
 var questions: Dictionary = {}
 

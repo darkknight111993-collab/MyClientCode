@@ -27,7 +27,7 @@ func _init() -> void:
 	_next_sn = 1001
 
 
-# @orig_method: 0x01492F87 CItemInventoryNew::AddItem
+# TODO_VERIFY: 0x01492F87 (code_0723.c) is ~CItemInventoryNew (dtor), not AddItem
 func add_user_item(
 	item_id: int,
 	item_name: String,

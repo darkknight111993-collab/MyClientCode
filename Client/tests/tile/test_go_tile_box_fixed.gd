@@ -120,7 +120,7 @@ func _test_peek_visibility_and_clear_item() -> void:
 	for _i in range(16):
 		b.step_anim()
 	_expect_eq(b.peek_alpha_step, 16, "peek.alpha_16")
-	_expect_eq(b.get_peek_alpha_norm(), 1.0, "peek.alpha_norm_1")
+	_expect_eq(b.get_peek_alpha_norm(), 128.0 / 255.0, "peek.alpha_norm_128_255")
 	_expect_eq(b.peek_visible, false, "peek.visible_flips_false")
 	_expect_eq(b.peek_phase, 2, "peek.phase_2")
 

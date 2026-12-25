@@ -21,7 +21,8 @@ func _init(p_slot: int = -1, p_kind: int = KIND_HUMAN, p_hp: int = 1) -> void:
 	hp = max_hp
 
 
-# @orig_method: 0x004A6FD2 CIamBossState::TakeHit
+# @c_ref: ca_part1.c:sub_4A6FD2 (L135955-135972 is CIamBossState ctor)
+# TODO_VERIFY: exact hit handler (previously mis-anchored to ctor 0x004A6FD2).
 func take_hit(damage: int = 1) -> bool:
 	hp = maxi(hp - maxi(damage, 1), 0)
 	return hp <= 0

@@ -85,8 +85,8 @@ func _test_view_adapter_headless() -> void:
 	var comp := ComponentAddOnSpecialTile.new()
 	comp.team_elapsed_ms[0] = 65123 # 01:05.12
 	comp.team_elapsed_ms[1] = 3450  # 00:03.45
-	_expect_eq(ComponentAddOnSpecialTileView.BADGE_SPRITES[3], "bnbolympic/olympic_Count_Left_Back", "view.badge_left")
-	_expect_eq(ComponentAddOnSpecialTileView.BADGE_SPRITES[4], "bnbolympic/olympic_Count_Right_Back", "view.badge_right")
+	_expect_eq(ComponentAddOnSpecialTileView.BADGE_SPRITES[3], "BnbOlympic/olympic_Count_Left_Back", "view.badge_left")
+	_expect_eq(ComponentAddOnSpecialTileView.BADGE_SPRITES[4], "BnbOlympic/olympic_Count_Right_Back", "view.badge_right")
 
 	var view := ComponentAddOnSpecialTileView.new()
 	view._ready()

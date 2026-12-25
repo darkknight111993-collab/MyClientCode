@@ -108,8 +108,26 @@ func refresh_tooltip() -> String:
 	return tooltip_lines[0]
 
 
-# @orig_method: 0x00658E3B CPresentBombBox::MapItemIconCategory
+# @orig_method: 0x00658E3B CPresentBombBox::MapItemIconCategory (ca_part1.c:487911-487982)
 static func map_item_icon_category(item_id: int) -> int:
-	if item_id < 117 or item_id > 252:
-		return 0
-	return clampi(int((item_id - 117) / 16), 0, 8)
+	match item_id:
+		117, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 145, 157, 169, 225, 226, 251:
+			return 0
+		123, 158, 170, 252:
+			return 1
+		124, 146, 160, 172:
+			return 2
+		120, 147, 161, 173:
+			return 3
+		149, 162, 174:
+			return 4
+		122, 148:
+			return 5
+		200, 202, 203:
+			return 6
+		198:
+			return 7
+		118:
+			return 8
+		_:
+			return -1

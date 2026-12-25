@@ -1,8 +1,10 @@
 # @orig_class: CGONpcBounceMon
-# @c_ref: ca_part1.c:sub_7620F2 (ctor -> CGONpcBasicMon), sub_73F484 (CBounceMonCollider)
-# @status: done
+# @c_ref: ca_part1.c:sub_7620F2 (L707393 ctor -> CGONpcBasicMon::sub_75F186), sub_762328 (L707490 dtor), sub_73F484 (CBounceMonCollider)
+# @status: partial
 class_name GONpcBounceMon
 extends GONpcBasicMon
+
+const BOUNCE_MON_SPRITE: String = "Game/BounceMon" # Drive fx/ObjectTable
 
 var bounce_count: int = 0
 
@@ -18,10 +20,10 @@ func _init(p_id: int = 4) -> void:
 	pass_bomb = 0
 	bounce_count = 0
 	register_collide_strategy(NpcCollideStrategyFactory.create_for_bounce_mon(self))
-	bind_template("Monster/BounceMon", -1, [])
+	bind_template(BOUNCE_MON_SPRITE, -1, [])
 
 
-# @orig_method: 0x00762328 CGONpcBounceMon::BounceReverse
+# TODO_VERIFY: exact bounce reverse helper (previously mis-anchored to dtor 0x00762328).
 func bounce_reverse() -> int:
 	bounce_count += 1
 	match move_dir:

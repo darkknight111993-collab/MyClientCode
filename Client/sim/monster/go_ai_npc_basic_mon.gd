@@ -1,16 +1,21 @@
 # @orig_class: CGOAINpcBasicMon
-# @status: done
+# @c_ref: ca_part1.c:sub_75A420 (L700619 ctor -> CGONpcBasicMon::sub_75F186)
+# @status: partial
 class_name GOAINpcBasicMon
-extends GONpcObject
+extends GONpcBasicMon
 
 var ai_adapter: AIMonsterAdapter = null
 
 
 # @orig_method: 0x0075A420 CGOAINpcBasicMon::CGOAINpcBasicMon
+# NOTE: No standalone Monster/AIBasicMon asset exists on Drive fx/, OT, or strings.txt.
 func _init(p_id: int = 40) -> void:
-	super._init(p_id, "AINpcBasicMon", 2, 2.2, false)
+	super._init(p_id)
+	monster_name = "AINpcBasicMon"
+	max_hp = 2
+	hp = 2
+	move_speed = 2.2
 	ai_adapter = AIMonsterAdapter.new(p_id, 8)
-	bind_template("Monster/AIBasicMon", -1, [])
 
 
 func step_with_adapter(grid: TileGrid, bombers: Array[GOBomber]) -> int:

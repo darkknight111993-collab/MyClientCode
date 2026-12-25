@@ -36,6 +36,7 @@ var _head_sprite: Sprite2D = null
 var _bubble_sprite: Sprite2D = null
 var _bubble_help_sprite: Sprite2D = null
 var _shield_sprite: Sprite2D = null
+var _ginseng_sprite: Sprite2D = null
 var _curse_sprite: Sprite2D = null
 var _attached_fx_holder: Node2D = null
 var _attached_fx_sprites: Array[Sprite2D] = []
@@ -48,6 +49,8 @@ var _overhead_icon_sprite: Sprite2D = null
 var _mode_overlay_sprite: Sprite2D = null
 var _boss_gauge_sprite: Sprite2D = null
 var _overhead_indicator_sprite: Sprite2D = null
+var _elec_display_sprite: Sprite2D = null
+var _elec_display_label: Label = null
 var _id_tag_label: Label = null
 var _chat_balloon_sprite: Sprite2D = null
 var _chat_label: Label = null
@@ -295,7 +298,7 @@ func _ensure_layer_nodes() -> void:
 	texture = null
 
 	# Exact C CGOBomber::Draw (sub_5A700B) painter's order (all children z_index = 0 -> zero Z-bleed!):
-	# 1. Ground shadow (ExtensionShadow/Shadow)
+	# 1. Ground shadow (fx/Shadow/Shadow — verified on Drive)
 	_shadow_sprite = _make_layer_sprite()
 
 	# 2. Held CGOFieldItem (sub_59900F @ 0x005A7112 when emotion_block_flag && held_item_template != "")
@@ -346,8 +349,9 @@ func _ensure_layer_nodes() -> void:
 	_bubble_sprite = _make_layer_sprite()
 	_bubble_help_sprite = _make_layer_sprite()
 
-	# 9. Shields (Item/ShieldOn, ShieldFlash, TeamShieldOn, TeamShieldFlash)
+	# 9. Shields (Item/ShieldOn, ShieldFlash, TeamShieldOn, TeamShieldFlash) + Layer 7 CGOGinsengEffect (this+3352)
 	_shield_sprite = _make_layer_sprite()
+	_ginseng_sprite = _make_layer_sprite()
 
 	# 10. BlackDevilEffect & attached GOBomberEffects container
 	_curse_sprite = _make_layer_sprite()
@@ -358,11 +362,20 @@ func _ensure_layer_nodes() -> void:
 	# 11. Absorbed CGOFieldItem drawn in front of body (byte_E2E8E8 == 0 @ 0x005A7544)
 	_absorbed_item_front_sprite = _make_layer_sprite()
 
-	# 9. Overhead icons, mode overlays, boss gauge, CGOGameBomber indicator
+	# 9. Overhead icons, mode overlays, boss gauge, CGOGameBomber indicator, CGOElecDisplay (this+6868, sub_44F2A5)
 	_overhead_icon_sprite = _make_layer_sprite()
 	_mode_overlay_sprite = _make_layer_sprite()
 	_boss_gauge_sprite = _make_layer_sprite()
 	_overhead_indicator_sprite = _make_layer_sprite()
+	_elec_display_sprite = _make_layer_sprite()
+	_elec_display_label = Label.new()
+	_elec_display_label.visible = false
+	_elec_display_label.z_index = 0
+	_elec_display_label.clip_text = true
+	_elec_display_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_elec_display_label.add_theme_font_size_override("font_size", 11)
+	_elec_display_label.add_theme_constant_override("outline_size", 2)
+	add_child(_elec_display_label)
 
 	# 10. GOIdTag player nickname label (CGOGameId sub_5B273E/sub_5B27C6: centered above head at x=+20, y=-75/-95)
 	_id_tag_label = Label.new()
@@ -496,13 +509,22 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	var apply_team: bool = bool(rs.get("team_color_allowed", true)) and should_apply_team_color(bomber.state, custom_st)
 	var team_mat: ShaderMaterial = get_team_adjust_material(bomber.team_color) if apply_team else null
 
+	var emo_block: bool = bool(rs.get("emotion_block_flag", bomber.emotion_block_flag))
 	_cur_avatar_alpha_override = clampf(float(rs.get("avatar_alpha_override", 255)) / 255.0, 0.0, 1.0)
 
 	if portrait_mode:
 		z_index = 0
 		_hide_aux_layers()
-		_sync_char_deco_sprites(rs, team_mat)
-		_sync_avatar_13_slots(bomber, rs, team_mat)
+		_sync_locked_in_metrics(bomber, rs)
+		if _sync_emotion_sprites(bomber, rs, team_mat):
+			_hide_avatar_13_slots()
+			_hide_char_deco_sprites()
+		else:
+			if not emo_block:
+				_sync_char_deco_sprites(rs, team_mat)
+			else:
+				_hide_char_deco_sprites()
+			_sync_avatar_13_slots(bomber, rs, team_mat)
 		return
 
 	# Layer 1: Ground shadow (stays anchored at floor while jumping)
@@ -515,18 +537,20 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	# Layer 4: Mounted ship drawn behind rider body (sub_5A700B / sub_59923A)
 	_sync_ship_sprite(bomber, jump_z)
 
-	# Layer 5 & 7: CharDeco / CharDecoAdj (sub_5A15BF behind/front)
-	_sync_char_deco_sprites(rs, team_mat)
-
 	_sync_locked_in_metrics(bomber, rs)
 
-	# Layer 6: CGOEmotionActor override (0x005A7370..0x005A7393) or 13-slot CGOAvatar composite
+	# Layer 5, 6 & 7: sub_5A15BF returns early on emotion_active (L56) and skips CGOCharDecoratorSet on emotion_block_flag (L128).
 	if _sync_emotion_sprites(bomber, rs, team_mat):
 		_hide_avatar_13_slots()
+		_hide_char_deco_sprites()
 	else:
+		if emo_block:
+			_hide_char_deco_sprites()
+		else:
+			_sync_char_deco_sprites(rs, team_mat)
 		_sync_avatar_13_slots(bomber, rs, team_mat)
 
-	if (_cur_is_dead or bomber.state == GOBomber.STATE_DIE) and not has_visible_avatar_sprite():
+	if (_cur_is_dead or bomber.state == GOBomber.STATE_DIE) and not has_visible_avatar_sprite() and not has_visible_emotion_sprite():
 		_hide_aux_layers()
 		return
 
@@ -536,14 +560,16 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	# Layer 6: Shield / TeamShield
 	_sync_shield_sprite()
 
-	# Layer 7: BlackDevilEffect & attached GOBomberEffects
+	# Layer 7: CGOGinsengEffect (this+3352), BlackDevilEffect & attached GOBomberEffects
+	_sync_ginseng_sprite(rs)
 	_sync_curse_sprite()
 	_sync_attached_bomber_effects()
 
-	# Layer 9: Overhead icon, mode overlays, boss gauge, CGOGameBomber indicator
+	# Layer 9: Overhead icon, mode overlays, boss gauge, CGOGameBomber indicator, CGOElecDisplay (this+6868)
 	_sync_overhead_icon_sprite()
 	_sync_mode_overlay_sprite()
 	_sync_overhead_indicator_sprite()
+	_sync_elec_display(rs)
 
 	# Layer 10: GOIdTag nickname
 	_sync_id_tag(bomber)
@@ -562,6 +588,14 @@ func has_visible_avatar_sprite() -> bool:
 	return false
 
 
+func has_visible_emotion_sprite() -> bool:
+	if _emotion_static_sprite != null and _emotion_static_sprite.visible and _emotion_static_sprite.texture != null:
+		return true
+	if _emotion_adjust_sprite != null and _emotion_adjust_sprite.visible and _emotion_adjust_sprite.texture != null:
+		return true
+	return false
+
+
 func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:
 	if _shadow_sprite == null:
 		return
@@ -573,11 +607,7 @@ func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:
 		_last_shadow_loaded = true
 		var svis: Dictionary = catalog.get_sprite_frame_direct("Shadow/Shadow", 0)
 		if svis.is_empty() or svis.get("texture", null) == null:
-			svis = catalog.get_default_visual("ExtensionShadow/Shadow", "Default")
-		if svis.is_empty() or svis.get("texture", null) == null:
-			svis = catalog.get_sprite_frame_direct("ExtensionShadow/Shadow", 0)
-		if svis.is_empty() or svis.get("texture", null) == null:
-			svis = catalog.get_sprite_frame_direct("ExtensionShadow/Shadow_00", 0)
+			svis = catalog.get_default_visual("Shadow/Shadow", "Default")
 		if not svis.is_empty() and svis.get("texture", null) != null:
 			_shadow_sprite.texture = svis.get("texture", null) as Texture2D
 			_shadow_sprite.offset = svis.get("offset", Vector2.ZERO) as Vector2
@@ -849,42 +879,33 @@ func _hide_emotion_sprites() -> void:
 		if sp != null:
 			sp.texture = null
 			sp.material = null
+			sp.scale = Vector2.ONE
+			sp.position = Vector2.ZERO
 			sp.visible = false
 
 
-# @orig_method: 0x005A700B CGOBomber::Draw (0x005A7370..0x005A7393)
-# @orig_method: 0x005ABB87 CGOEmotionActor::Draw
-func _sync_emotion_sprites(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMaterial) -> bool:
-	if _cur_is_mounted:
-		if bomber != null and bomber.is_emotion_active():
-			bomber.stop_emotion()
-		_hide_emotion_sprites()
-		return false
-	if not bool(rs.get("emotion_active", false)) or catalog == null:
-		_hide_emotion_sprites()
-		return false
-	var emo_tpl: String = str(rs.get("emotion_template", ""))
-	if emo_tpl.is_empty():
-		_hide_emotion_sprites()
-		return false
-	var emo_idx: int = maxi(int(rs.get("emotion_anim_index", 0)), 0)
-
+# Shared 2-layer emotion visual lookup (EmoTEObjectTable + Drive emote/Character 685 Static/Adjust pairs).
+static func resolve_emotion_visual_pair(p_catalog: CatalogDB, emo_tpl: String, emo_idx: int) -> Dictionary:
+	if p_catalog == null or emo_tpl.is_empty():
+		return {}
 	var vis_s: Dictionary = {}
 	var vis_a: Dictionary = {}
+	var matched_static: String = ""
 
 	# 1. Try EmoTEObjectTable entry via CatalogDB (exact template name).
-	var obj_vis: Dictionary = catalog.get_frame_visual(emo_tpl, 0, emo_idx)
+	var obj_vis: Dictionary = p_catalog.get_frame_visual(emo_tpl, 0, emo_idx)
 	if not obj_vis.is_empty() and obj_vis.get("texture", null) != null:
 		vis_s = obj_vis
-		var entry: Dictionary = catalog.get_by_name(emo_tpl)
+		var entry: Dictionary = p_catalog.get_by_name(emo_tpl)
 		var states: Array = entry.get("states", []) as Array
 		if not states.is_empty() and states[0] is Dictionary:
 			var srel: String = str((states[0] as Dictionary).get("sprite", ""))
+			matched_static = srel
 			var arel: String = CatalogDB.derive_adjust_sprite_rel(srel)
-			if not arel.is_empty() and catalog.has_sprite(arel):
-				var acnt: int = catalog.get_sprite_frame_count(arel)
+			if not arel.is_empty() and p_catalog.has_sprite(arel):
+				var acnt: int = p_catalog.get_sprite_frame_count(arel)
 				if acnt > 0:
-					vis_a = catalog.get_sprite_frame_direct(arel, posmod(emo_idx, acnt))
+					vis_a = p_catalog.get_sprite_frame_direct(arel, posmod(emo_idx, acnt))
 
 	# 2. Direct emote/Character folder lookup (handles Cxx-Emotion* dash and Cxx_EmotionH041* underscore).
 	if vis_s.get("texture", null) == null and vis_a.get("texture", null) == null:
@@ -900,39 +921,111 @@ func _sync_emotion_sprites(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMat
 			dash_rel,
 			base_rel,
 		]
-		var matched_static: String = ""
 		for sc: String in static_cands:
-			if catalog.has_sprite(sc):
+			if p_catalog.has_sprite(sc):
 				matched_static = sc
 				break
 		if not matched_static.is_empty():
-			var fcnt: int = catalog.get_sprite_frame_count(matched_static)
+			var fcnt: int = p_catalog.get_sprite_frame_count(matched_static)
 			var fi: int = posmod(emo_idx, maxi(fcnt, 1))
-			vis_s = catalog.get_sprite_frame_direct(matched_static, fi)
+			vis_s = p_catalog.get_sprite_frame_direct(matched_static, fi)
 			var adj_rel: String = CatalogDB.derive_adjust_sprite_rel(matched_static)
 			if adj_rel.is_empty():
 				adj_rel = matched_static + "LayerAdjust"
-			if catalog.has_sprite(adj_rel):
-				var acnt2: int = catalog.get_sprite_frame_count(adj_rel)
+			if p_catalog.has_sprite(adj_rel):
+				var acnt2: int = p_catalog.get_sprite_frame_count(adj_rel)
 				if acnt2 > 0:
-					vis_a = catalog.get_sprite_frame_direct(adj_rel, posmod(fi, acnt2))
+					vis_a = p_catalog.get_sprite_frame_direct(adj_rel, posmod(fi, acnt2))
 
+	return {
+		"static": vis_s,
+		"adjust": vis_a,
+		"matched_static": matched_static,
+	}
+
+
+# Shared CAImageLib 2-layer emotion resource lookup for UI slots & CAAvatarRenderer (sub_64FB34 / emote/Character/).
+static func resolve_emotion_resource_pair(p_img_lib: CAImageLib, emo_tpl: String) -> Dictionary:
+	if p_img_lib == null or emo_tpl.is_empty():
+		return {}
+	var base_rel: String = CatalogDB._strip_archive_prefix(emo_tpl)
+	var dash_rel: String = base_rel.replace("_Emotion", "-Emotion")
+	var static_cands: Array[String] = [
+		"emote/" + dash_rel + "LayerStatic",
+		"emote/" + base_rel + "LayerStatic",
+		dash_rel + "LayerStatic",
+		base_rel + "LayerStatic",
+		"emote/" + dash_rel,
+		"emote/" + base_rel,
+		dash_rel,
+		base_rel,
+	]
+	var adj_cands: Array[String] = [
+		"emote/" + dash_rel + "LayerAdjust",
+		"emote/" + base_rel + "LayerAdjust",
+		dash_rel + "LayerAdjust",
+		base_rel + "LayerAdjust",
+	]
+	var res_s: CAImageResource = p_img_lib.load_sprite_candidates(static_cands)
+	var res_a: CAImageResource = null
+	if res_s != null and res_s.is_valid():
+		var derived: String = CatalogDB.derive_adjust_sprite_rel(res_s.resource_path)
+		if not derived.is_empty():
+			adj_cands.push_front(derived)
+	res_a = p_img_lib.load_sprite_candidates(adj_cands)
+	return {
+		"static": res_s,
+		"adjust": res_a,
+	}
+
+
+# @orig_method: 0x005A700B CGOBomber::Draw (code_0166.c:175-195)
+# @orig_method: 0x005ABB87 CGOEmotionActor::Draw
+func _sync_emotion_sprites(bomber: GOBomber, rs: Dictionary, team_mat: ShaderMaterial) -> bool:
+	if _cur_is_mounted:
+		if bomber != null and bomber.is_emotion_active():
+			bomber.stop_emotion()
+		_hide_emotion_sprites()
+		return false
+	# sub_5A700B checks hide_costumes/single-body (this[381]+38) and trapped/locked-in (this+595) BEFORE sub_5ABA84(this+605).
+	var hide_costumes: bool = bool(rs.get("hide_costumes", false)) or (bomber != null and bomber.should_hide_costumes())
+	var emo_block: bool = bool(rs.get("emotion_block_flag", bomber != null and bomber.emotion_block_flag))
+	if _cur_is_dead or _cur_is_trapped or hide_costumes or emo_block:
+		_hide_emotion_sprites()
+		return false
+	if not bool(rs.get("emotion_active", false)) or catalog == null:
+		_hide_emotion_sprites()
+		return false
+	var emo_tpl: String = str(rs.get("emotion_template", ""))
+	if emo_tpl.is_empty():
+		_hide_emotion_sprites()
+		return false
+	var emo_idx: int = maxi(int(rs.get("emotion_anim_index", 0)), 0)
+	var pair: Dictionary = resolve_emotion_visual_pair(catalog, emo_tpl, emo_idx)
+	var vis_s: Dictionary = pair.get("static", {}) as Dictionary
+	var vis_a: Dictionary = pair.get("adjust", {}) as Dictionary
 	var tex_s: Texture2D = vis_s.get("texture", null) as Texture2D
 	var tex_a: Texture2D = vis_a.get("texture", null) as Texture2D
 	if tex_s == null and tex_a == null:
 		_hide_emotion_sprites()
 		return false
 
+	var squish_scale: Vector2 = Vector2(0.85, 0.85) if _cur_apply_locked_squish else Vector2.ONE
+	var squish_pos: Vector2 = Vector2(3.0 + float(_cur_locked_bob.x), -5.0 + float(_cur_locked_bob.y)) if _cur_apply_locked_squish else Vector2.ZERO
 	var avatar_mod := Color(1.0, 1.0, 1.0, _cur_avatar_alpha_override)
 	if _emotion_static_sprite != null:
 		_emotion_static_sprite.texture = tex_s
 		_emotion_static_sprite.offset = vis_s.get("offset", Vector2.ZERO) as Vector2 if tex_s != null else Vector2.ZERO
+		_emotion_static_sprite.scale = squish_scale
+		_emotion_static_sprite.position = squish_pos
 		_emotion_static_sprite.modulate = avatar_mod
 		_emotion_static_sprite.material = null
 		_emotion_static_sprite.visible = (tex_s != null)
 	if _emotion_adjust_sprite != null:
 		_emotion_adjust_sprite.texture = tex_a
 		_emotion_adjust_sprite.offset = vis_a.get("offset", Vector2.ZERO) as Vector2 if tex_a != null else Vector2.ZERO
+		_emotion_adjust_sprite.scale = squish_scale
+		_emotion_adjust_sprite.position = squish_pos
 		_emotion_adjust_sprite.modulate = avatar_mod
 		_emotion_adjust_sprite.material = team_mat
 		_emotion_adjust_sprite.visible = (tex_a != null)
@@ -1021,11 +1114,31 @@ func _sync_absorbed_item_sprites(rs: Dictionary) -> void:
 	target.visible = true
 
 
-func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
+func _hide_char_deco_sprites() -> void:
 	for sp_arr in [_back_deco_sprites, _back_deco_adj_sprites, _front_deco_sprites, _front_deco_adj_sprites]:
 		for sp: Sprite2D in sp_arr:
 			if sp != null:
 				sp.visible = false
+
+
+static func _normalize_char_deco_key(tpl: String) -> String:
+	var low: String = tpl.replace("\\", "/").strip_edges().to_lower()
+	for pfx: String in ["charte/", "chardecoadj/", "chardeco/"]:
+		if low.begins_with(pfx):
+			low = low.substr(pfx.length())
+	for suf: String in ["layerstatic", "layeradjust"]:
+		if low.ends_with(suf):
+			low = low.substr(0, low.length() - suf.length())
+	low = low.replace("chardecoadj_", "chardeco_")
+	for dsuf: String in ["left", "right", "down", "up"]:
+		if low.ends_with(dsuf):
+			low = low.substr(0, low.length() - dsuf.length())
+			break
+	return low
+
+
+func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
+	_hide_char_deco_sprites()
 	if _cur_is_dead or bool(rs.get("hide_costumes", false)) or _cur_loadout.is_empty() or catalog == null:
 		return
 	var dir_names: Array[String] = ["Left", "Up", "Right", "Down"]
@@ -1033,6 +1146,19 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 	var default_behind: bool = bool(rs.get("char_deco_behind", true))
 	var dir_off_v: Variant = rs.get("char_deco_dir_offset", Vector2i.ZERO)
 	var dir_off := Vector2(float((dir_off_v as Vector2i).x), float((dir_off_v as Vector2i).y)) if dir_off_v is Vector2i else Vector2.ZERO
+	var back_set_keys: Dictionary = {}
+	for bd_v: Variant in (rs.get("char_deco_back_slots", []) as Array):
+		if bd_v is GOCharDecorator:
+			var bk: String = _normalize_char_deco_key((bd_v as GOCharDecorator).template_name)
+			if not bk.is_empty():
+				back_set_keys[bk] = true
+	var front_set_keys: Dictionary = {}
+	for fd_v: Variant in (rs.get("char_deco_front_slots", []) as Array):
+		if fd_v is GOCharDecorator:
+			var fk: String = _normalize_char_deco_key((fd_v as GOCharDecorator).template_name)
+			if not fk.is_empty():
+				front_set_keys[fk] = true
+	var deco_mod := Color(1.0, 1.0, 1.0, _cur_avatar_alpha_override)
 	for idx: int in range(CHAR_DECO_KEYS.size()):
 		var slot_key: String = CHAR_DECO_KEYS[idx]
 		var spec_v: Variant = _cur_loadout.get(slot_key, null)
@@ -1046,7 +1172,17 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 			vis_pair = catalog.get_avatar_deco_layer_visuals(deco_tpl, face_name, _cur_anim_tick)
 		if vis_pair.is_empty():
 			continue
-		var behind: bool = (not CosmeticRegistry.is_char_deco_front(deco_tpl, face_name)) if deco_tpl.replace("\\", "/").to_lower().begins_with("chardeco/") else default_behind
+		var norm_key: String = _normalize_char_deco_key(deco_tpl)
+		var low_tpl: String = deco_tpl.replace("\\", "/").strip_edges().to_lower()
+		if low_tpl.begins_with("charte/"):
+			low_tpl = low_tpl.substr("charte/".length())
+		var behind: bool = default_behind
+		if front_set_keys.has(norm_key):
+			behind = false
+		elif back_set_keys.has(norm_key):
+			behind = true
+		elif low_tpl.begins_with("chardeco/") or low_tpl.begins_with("chardecoadj/"):
+			behind = not CosmeticRegistry.is_char_deco_front(deco_tpl, face_name)
 		var target_s: Sprite2D = _back_deco_sprites[idx] if behind else _front_deco_sprites[idx]
 		var target_a: Sprite2D = _back_deco_adj_sprites[idx] if behind else _front_deco_adj_sprites[idx]
 
@@ -1055,7 +1191,7 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 		if target_s != null and tex_s != null:
 			target_s.texture = tex_s
 			target_s.offset = (vis_s.get("offset", Vector2.ZERO) as Vector2) + dir_off
-			target_s.modulate = Color.WHITE
+			target_s.modulate = deco_mod
 			target_s.material = null
 			target_s.visible = true
 
@@ -1064,7 +1200,7 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 		if target_a != null and tex_a != null:
 			target_a.texture = tex_a
 			target_a.offset = (vis_a.get("offset", Vector2.ZERO) as Vector2) + dir_off
-			target_a.modulate = Color.WHITE
+			target_a.modulate = deco_mod
 			target_a.material = team_mat
 			target_a.visible = true
 	_back_deco_sprite = _back_deco_sprites[0]
@@ -1136,9 +1272,10 @@ func _sync_bubble_sprite(bomber: GOBomber, rs: Dictionary) -> void:
 				help_idx = bound_bubble.help_fx.anim_index
 			var hvis: Dictionary = catalog.get_frame_visual("Bomb/Help", 0, help_idx)
 			if hvis.is_empty() or hvis.get("texture", null) == null:
-				var hfc: int = catalog.get_sprite_frame_count("Bomb/Help")
+				# Verified Drive folder name is fx/Bomb/HELP! (uppercase + '!')
+				var hfc: int = catalog.get_sprite_frame_count("Bomb/HELP!")
 				if hfc > 0:
-					hvis = catalog.get_sprite_frame_direct("Bomb/Help", posmod(int(_cur_anim_tick / 4), hfc))
+					hvis = catalog.get_sprite_frame_direct("Bomb/HELP!", posmod(int(_cur_anim_tick / 4), hfc))
 			var htex: Texture2D = hvis.get("texture", null) as Texture2D
 			if htex != null:
 				_bubble_help_sprite.texture = htex
@@ -1200,6 +1337,82 @@ func _sync_curse_sprite() -> void:
 		_curse_sprite.visible = false
 
 
+# @orig_method: 0x005A700B Layer 7 CGOGinsengEffect (this+3352) / 0x0051A530 CGinsengBodyEffect::Draw
+func _sync_ginseng_sprite(rs: Dictionary) -> void:
+	if _ginseng_sprite == null:
+		return
+	var gd_v: Variant = rs.get("ginseng_effect_draw", null)
+	if _cur_is_dead or catalog == null or not (gd_v is Dictionary):
+		_ginseng_sprite.visible = false
+		return
+	var gd: Dictionary = gd_v as Dictionary
+	if not bool(gd.get("visible", false)):
+		_ginseng_sprite.visible = false
+		return
+	var tpl: String = str(gd.get("template", ""))
+	var sprite_tpl: String = str(gd.get("sprite_template", "Item/GinsengEffectOn"))
+	var st_i: int = int(gd.get("state", 1))
+	var fr_i: int = int(gd.get("anim_index", 0))
+	var vis: Dictionary = catalog.get_frame_visual(tpl, st_i, fr_i) if not tpl.is_empty() else {}
+	if vis.is_empty() or vis.get("texture", null) == null:
+		var fc: int = catalog.get_sprite_frame_count(sprite_tpl)
+		var fi: int = posmod(int(_cur_anim_tick / 3), maxi(fc, 1))
+		vis = catalog.get_sprite_frame_direct(sprite_tpl, fi)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex != null:
+		_ginseng_sprite.texture = tex
+		_ginseng_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
+		_ginseng_sprite.position = Vector2(0.0, float(int(gd.get("offset_y", 0))))
+		_ginseng_sprite.visible = true
+	else:
+		_ginseng_sprite.visible = false
+
+
+# @orig_method: 0x0044F2A5 CGOElecDisplay::Draw (CGOBomber+6868, Layer 9 LobbySquare LED marquee)
+func _sync_elec_display(rs: Dictionary) -> void:
+	if _elec_display_sprite == null or _elec_display_label == null:
+		return
+	var ed_v: Variant = rs.get("elec_display_draw", null)
+	if _cur_is_dead or catalog == null or not (ed_v is Dictionary):
+		_elec_display_sprite.visible = false
+		_elec_display_label.visible = false
+		return
+	var ed: Dictionary = ed_v as Dictionary
+	if not bool(ed.get("visible", false)):
+		_elec_display_sprite.visible = false
+		_elec_display_label.visible = false
+		return
+	var tpl: String = str(ed.get("template", "LobbySquare/ElecDisplay001"))
+	var fi: int = int(ed.get("frame_index", 0))
+	var vis: Dictionary = catalog.get_frame_visual(tpl, 0, fi)
+	if vis.is_empty() or vis.get("texture", null) == null:
+		vis = catalog.get_sprite_frame_direct(tpl, fi)
+	var tex: Texture2D = vis.get("texture", null) as Texture2D
+	if tex != null:
+		_elec_display_sprite.texture = tex
+		_elec_display_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
+		_elec_display_sprite.position = Vector2(0.0, float(int(ed.get("frame_offset_y", GOElecDisplay.DRAW_FRAME_Y_OFFSET))))
+		_elec_display_sprite.visible = true
+	else:
+		_elec_display_sprite.visible = false
+	var msg: String = str(ed.get("message", ""))
+	if not msg.is_empty():
+		_elec_display_label.text = msg
+		_elec_display_label.position = Vector2(
+			float(int(ed.get("clip_x", -48))),
+			float(int(ed.get("text_offset_y", GOElecDisplay.DRAW_TEXT_Y_OFFSET)))
+		)
+		_elec_display_label.size = Vector2(
+			float(maxi(int(ed.get("clip_w", 96)), 16)),
+			float(int(ed.get("clip_h", GOElecDisplay.CLIP_HEIGHT)))
+		)
+		_elec_display_label.add_theme_color_override("font_color", ed.get("text_color", Color(1.0, 1.0, 0.2, 1.0)) as Color)
+		_elec_display_label.add_theme_color_override("font_outline_color", ed.get("outline_color", Color.BLACK) as Color)
+		_elec_display_label.visible = true
+	else:
+		_elec_display_label.visible = false
+
+
 func _sync_overhead_icon_sprite() -> void:
 	if _overhead_icon_sprite == null:
 		return
@@ -1233,14 +1446,14 @@ func _sync_overhead_indicator_sprite() -> void:
 	var fr_i: int = int(_cur_overhead_indicator.get("anim_index", 0))
 	var is_intro: bool = (sim_bomber is GOBomber and (sim_bomber as GOBomber).state == GOBomber.STATE_START)
 
-	# Build authentic C binary candidate chain (0x7E6D8A / ca_part1.c:338880-338912, 337123-337137, 344076):
-	# During match start intro (STATE_START), prefer Game/StartIndicator (pulsing red arrow) -> Game/SelfIndicator*.
+	# Build authentic C binary candidate chain (sub_597F30 0xC33FD8..0xC34070 & Drive fx/Game/):
+	# During match start intro (STATE_START), prefer Game/StartIndicator1P|2P_LayerStatic -> Game/StartIndicator -> Game/SelfIndicator*.
 	var cands: Array[String] = []
 	if is_intro:
-		if tpl == "Game/SelfIndicator01":
-			cands.append("Game/StartIndicator01")
-		elif tpl == "Game/SelfIndicator00":
-			cands.append("Game/StartIndicator00")
+		if tpl == "Game/SelfIndicator01" or st_i == 1:
+			cands.append("Game/StartIndicator2P_LayerStatic")
+		else:
+			cands.append("Game/StartIndicator1P_LayerStatic")
 		cands.append("Game/StartIndicator")
 	cands.append(tpl)
 	if tpl != "Game/SelfIndicator":
@@ -1435,12 +1648,14 @@ func _hide_aux_layers() -> void:
 		_bubble_sprite,
 		_bubble_help_sprite,
 		_shield_sprite,
+		_ginseng_sprite,
 		_curse_sprite,
 		_absorbed_item_front_sprite,
 		_overhead_icon_sprite,
 		_mode_overlay_sprite,
 		_boss_gauge_sprite,
 		_overhead_indicator_sprite,
+		_elec_display_sprite,
 		_chat_balloon_sprite,
 	]:
 		if sp != null:
@@ -1466,6 +1681,8 @@ func _hide_aux_layers() -> void:
 	for fx_sp: Sprite2D in _attached_fx_sprites:
 		if fx_sp != null:
 			fx_sp.visible = false
+	if _elec_display_label != null:
+		_elec_display_label.visible = false
 	if _id_tag_label != null:
 		_id_tag_label.visible = false
 	if _chat_label != null:

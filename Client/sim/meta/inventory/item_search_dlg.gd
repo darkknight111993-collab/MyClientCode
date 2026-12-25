@@ -8,7 +8,7 @@ var category_filter: int = -1
 var matched_items: Array[ShopItem] = []
 
 
-# @orig_method: 0x004EC95E CItemSearchDlg::CItemSearchDlg
+# @c_ref: code_0092.c sub_4EC95E is ~CItemSearchDlg (dtor); TODO_VERIFY ctor address
 func _init() -> void:
 	super._init()
 	query_text = ""

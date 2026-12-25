@@ -176,8 +176,40 @@ static func create_npc_object(type_id: int, entity_id: int = 0) -> GONpcObject:
 		TYPE_ZZOLMAN_AI_MONSTER:
 			npc = GOZzolmanAIMonster.new()
 			npc.npc_id = entity_id
-		TYPE_MONS2_KUO, TYPE_MONS2_MKUO, TYPE_MONS2_RKUO, TYPE_MONS2_RIGUNER, TYPE_MONS2_SFLOWER, TYPE_MONS2_SANCHO, TYPE_MONS2_MONKEY:
-			npc = GONpcMonSeason2BasicMon.new(entity_id)
+		TYPE_NPC_PUDADAK_MON:
+			npc = GONpcPudadakMon.new(entity_id)
+		TYPE_NPC_SEAL_MON:
+			npc = GONpcSealMon.new(entity_id)
+		TYPE_NPC_SMALL_ROBOT:
+			npc = GONpcSmallRobot.new(entity_id)
+		TYPE_WRIGGLE_MON, 17, 18:
+			npc = GOWriggleMon.new(entity_id)
+		TYPE_NPC_STARFISH_MON, 28, 34:
+			npc = GONpcStarFishMon.new(entity_id)
+		TYPE_NPC_LARGE_GOURD:
+			npc = GONpcLargeGourd.new(entity_id)
+		TYPE_NPC_LARGE_POOPOO:
+			npc = GONpcLargePooPoo.new(entity_id)
+		TYPE_NPC_ZZOLMAN_MON:
+			npc = GONpcZzolmanMon.new(entity_id)
+		TYPE_NPC_SNOW_BEAR_MON:
+			npc = GONpcSnowBearMon.new(entity_id)
+		TYPE_NPC_SNOW_MON, TYPE_NPC_SNOW_MON_50:
+			npc = GONpcSnowMon.new(entity_id)
+		TYPE_MONS2_KUO:
+			npc = GONpcMonSeason2Kuo.new(entity_id)
+		TYPE_MONS2_MKUO:
+			npc = GONpcMonSeason2MKuo.new(entity_id)
+		TYPE_MONS2_RKUO:
+			npc = GONpcMonSeason2RKuo.new(entity_id)
+		TYPE_MONS2_RIGUNER:
+			npc = GONpcMonSeason2Riguner.new(entity_id)
+		TYPE_MONS2_SFLOWER:
+			npc = GONpcMonSeason2SFlower.new(entity_id)
+		TYPE_MONS2_SANCHO:
+			npc = GONpcMonSeason2Sancho.new(entity_id)
+		TYPE_MONS2_MONKEY:
+			npc = GONpcMonSeason2Monkey.new(entity_id)
 		TYPE_MONS2_FIRE_MON:
 			npc = GONpcMonSeason2FireMon.new(entity_id)
 		TYPE_MONS2_SAND_KING:
@@ -190,7 +222,6 @@ static func create_npc_object(type_id: int, entity_id: int = 0) -> GONpcObject:
 			npc = GOGoldenBonusMon.new()
 			npc.npc_id = entity_id
 		_:
-			# Fallback for types without dedicated Godot subclasses yet (e.g. cases 7,8,12,14,19,31..33,47,49)
 			if type_id > 0:
 				npc = GONpcBasicMon.new(entity_id)
 	if npc != null:

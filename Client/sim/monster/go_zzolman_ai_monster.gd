@@ -1,13 +1,14 @@
 # @orig_class: CGOZzolmanAIMonster
-# @c_ref: game_screen_matrix.md (CGOZzolmanAIMonster)
-# @status: done
+# @c_ref: ca_part1.c:sub_7BC0A4 (L787483 ctor -> CGOAINpcBasicMon::sub_75A420)
+# @status: partial
 class_name GOZzolmanAIMonster
-extends GONpcObject
+extends GOAINpcBasicMon
 
 var ai_aggro_slot: int = -1
 
 
-func _init() -> void:
-	super._init()
+# @orig_method: 0x007BC0A4 CGOZzolmanAIMonster::CGOZzolmanAIMonster
+func _init(p_id: int = 0) -> void:
+	super._init(p_id)
 	monster_name = "ZzolmanAIMonster"
 	ai_aggro_slot = -1

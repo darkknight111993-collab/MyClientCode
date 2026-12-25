@@ -1,8 +1,8 @@
 # @orig_class: CGONpcTurtleMon
-# @c_ref: ca_part1.c:sub_768B1F (ctor, case 20 in sub_888B94), sub_768920 (dtor)
-# @status: done
+# @c_ref: ca_part1.c:sub_768B1F (L713375 ctor -> CGONpcAttackMon::sub_75AD93, case 20 in sub_888B94), sub_768920 (L713285 dtor -> sub_75BB54)
+# @status: partial
 class_name GONpcTurtleMon
-extends GONpcBasicMon
+extends GONpcAttackMon
 
 var shell_active: bool = false
 

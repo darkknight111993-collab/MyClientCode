@@ -22,7 +22,7 @@ func register_bomb_deco(deco_id: int) -> void:
 
 
 func register_bomb_explosion(deco_id: int) -> void:
-	registered_explosion_tables[format_bomb_deco_path(deco_id)] = true
+	registered_explosion_tables[format_bomb_explosion_path(deco_id)] = true
 
 
 # @orig_method: 0x00591EEF CBombDecoMan::FormatBombKey
@@ -33,6 +33,16 @@ static func format_bomb_key(deco_id: int) -> String:
 # @orig_method: 0x00591F35 CBombDecoMan::FormatBombDecoPath
 static func format_bomb_deco_path(deco_id: int) -> String:
 	return "BombDeco/%s" % format_bomb_key(deco_id)
+
+
+# @orig_method: 0x005921A9 CBombDecoMan::FormatBombExplosionKey
+static func format_bomb_explosion_key(deco_id: int) -> String:
+	return "BombExplosion%03d" % deco_id
+
+
+# @orig_method: 0x005921EF CBombDecoMan::FormatBombExplosionPath
+static func format_bomb_explosion_path(deco_id: int) -> String:
+	return "BombExplosion/%s" % format_bomb_explosion_key(deco_id)
 
 
 static func format_bomb_icon_path(deco_id: int) -> String:
@@ -55,14 +65,14 @@ func check_bomb_deco_table(deco_id: int, allow_report: bool = true) -> bool:
 
 # @orig_method: 0x005922C9 CBombDecoMan::CheckExplosionTable
 func check_explosion_table(deco_id: int, allow_report: bool = true) -> bool:
-	var path: String = format_bomb_deco_path(deco_id)
+	var path: String = format_bomb_explosion_path(deco_id)
 	if registered_explosion_tables.has(path):
 		return true
 	var exp_cache_key: String = "EXP:" + path
 	if missing_reported_keys.has(exp_cache_key):
 		return false
 	if allow_report:
-		var key: String = format_bomb_key(deco_id)
+		var key: String = format_bomb_explosion_key(deco_id)
 		missing_reported_keys[exp_cache_key] = true
 		missing_reports.append("CBombDecoMan::HasBombExplosionObjTbl:" + key)
 	return false

@@ -116,6 +116,7 @@ func _is_bounce_cell_blocked(cell_row: int, cell_col: int) -> bool:
 
 
 # @orig_method: 0x005B617B CGOItem::CanSpawnItem
+# @c_ref: code_0172.c sub_5B617B checks sub_414543(this+28)==1 (is_valid / sub_58D4DA) && item_code!=209
 func can_spawn_item(_p_item_code: int = -1) -> bool:
 	if is_valid:
 		return item_code != ITEM_CLOVER_CODE
@@ -338,15 +339,11 @@ func step_anim() -> int:
 		return 4
 	if state == -1:
 		anim_index = s32(anim_index + 1)
-		if anim_index >= arc_duration:
+		if anim_index == arc_duration:
 			set_state_and_reset(default_idle_state)
 			if is_animated_template:
-				var fcnt: int = 0
-				if default_idle_state >= 0 and default_idle_state < _template_states.size():
-					var st_d: Variant = _template_states[default_idle_state]
-					if st_d is Dictionary:
-						fcnt = ((st_d as Dictionary).get("frames", []) as Array).size()
-				anim_index = (_rng.randi() % fcnt) if fcnt > 0 else 0
+				# @c_ref: code_0172.c sub_5B6282:1333 -> sub_654153(3u) % (10 * this[48])
+				anim_index = (_rng.randi() % (10 * sprite_anim_count)) if sprite_anim_count > 0 else 0
 		return 4
 	if not is_animated_template:
 		if anim_counter < 0:
@@ -357,6 +354,8 @@ func step_anim() -> int:
 	if res == 2:
 		if state != default_idle_state:
 			set_state_and_reset(default_idle_state)
+		# Godot guard: keep Bronze Item/Lucci (default_idle_state==0) from flipping to Silver state 1.
+		# @c_ref: code_0172.c sub_5B6282:1356 has no template_name != "Item/Lucci" check.
 		elif default_idle_state == 0 and template_name != "Item/Lucci" and (_rng.randi() % 100) < 30:
 			set_state_and_reset(1)
 	return res

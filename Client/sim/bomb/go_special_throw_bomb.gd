@@ -6,7 +6,12 @@ extends GOGameBomb
 const LINEAR_STEP_PX: int = 15
 
 var spline_points: Array[Vector2] = []
+var spline_built: bool = false
+var spline_count: int = 15
 var spline_dir: int = -1
+var spline_span: int = 0
+var spline_ref_x: int = 0
+var spline_ref_y: int = 0
 var origin_x: int = 0
 var origin_y: int = 0
 var render_hide_ticks: int = 0
@@ -15,12 +20,21 @@ var target_px_y: int = 0
 var special_throw_dir: int = -1
 var throw_mode: int = 0
 
+# TODO_VERIFY: sub_57E51F / sub_57DDF1 reference unresolved .rdata doubles (dbl_C300B0, dbl_C14050, dbl_C121B0, dbl_C300A8) and IAT dword_C0F720.
+var spline_builder_cb: Callable = Callable()
+var spline_remap_cb: Callable = Callable()
+
 
 # @orig_method: 0x005BE66C CGOSpecialThrowBomb::CGOSpecialThrowBomb
 func _init() -> void:
 	super._init()
 	spline_points.clear()
+	spline_built = false
+	spline_count = 15
 	spline_dir = -1
+	spline_span = 0
+	spline_ref_x = 0
+	spline_ref_y = 0
 	origin_x = 0
 	origin_y = 0
 	render_hide_ticks = 0
@@ -31,17 +45,20 @@ func _init() -> void:
 
 
 # @orig_method: 0x005BE721 CGOSpecialThrowBomb::SpawnInit
-func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan = null) -> void:
-	super.spawn_init(desc, p_map, deco_man)
+func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan = null, is_rpg_mode: bool = false) -> void:
+	super.spawn_init(desc, p_map, deco_man, is_rpg_mode)
 	spline_points.clear()
+	spline_built = false
 	spline_dir = -1
+	spline_span = 0
+	spline_ref_x = 0
+	spline_ref_y = 0
 	special_throw_dir = -1
 	if bomb_type == 15:
 		throw_mode = 0
 		render_hide_ticks = 10
 	else:
 		throw_mode = 1
-		render_hide_ticks = 0
 
 
 # @orig_method: 0x005BE81A CGOSpecialThrowBomb::ComputeThrowDir
@@ -62,7 +79,7 @@ static func grid_to_pixel(col: int, row: int) -> Vector2i:
 func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, _slide_flag: int = 1) -> void:
 	var tc: int = dest_col if dest_col >= 0 else grid_col
 	var tr: int = dest_row if dest_row >= 0 else grid_row
-	start_throw(dir, false, tc, tr, dest_col >= 0 and dest_row >= 0)
+	start_throw(dir, false, tc, tr, false)
 
 
 # @orig_method: 0x005BE87E CGOSpecialThrowBomb::StartThrow
@@ -70,19 +87,25 @@ func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1, 
 	var dest_col: int = p_col if p_col >= 0 else grid_col
 	var dest_row: int = p_row if p_row >= 0 else grid_row
 	special_throw_dir = compute_throw_dir(grid_row, grid_col, dest_row, dest_col)
-	var dest_px: Vector2i = grid_to_pixel(dest_col, dest_row)
-	target_px_x = dest_px.x
-	target_px_y = dest_px.y
+	# @c_ref: ca_part1.c:370147..370158 (sub_5BE87E) — initialize marching cursor this[163..164] from ORIGIN cell (grid_col, grid_row) before super.start_throw updates grid_col/grid_row to dest.
+	var origin_cell_px: Vector2i = grid_to_pixel(grid_col, grid_row)
+	target_px_x = origin_cell_px.x
+	target_px_y = origin_cell_px.y
 	if special_throw_dir == -1:
 		target_px_y = s32(target_px_y - TILE_SIZE)
 		special_throw_dir = DIR_DOWN
 
+	# @c_ref: ca_part1.c:370159..370174 (sub_5BE87E -> sub_5BE775 / sub_5BE703 / sub_5BE545)
 	if throw_mode == 1:
-		origin_x = pos_x
-		origin_y = s32(pos_y - TILE_SIZE)
+		if bomb_type == 16:
+			origin_x = origin_cell_px.x
+			origin_y = s32(origin_cell_px.y - TILE_SIZE)
+		else:
+			origin_x = pos_x
+			origin_y = s32(pos_y - TILE_SIZE)
 	elif bomb_type == 15:
-		origin_x = dest_px.x
-		origin_y = dest_px.y
+		origin_x = origin_cell_px.x
+		origin_y = origin_cell_px.y
 	else:
 		origin_x = pos_x
 		origin_y = s32(pos_y - 5)
@@ -106,6 +129,8 @@ func step_target_15px() -> void:
 
 # @orig_method: 0x005BEA72 CGOSpecialThrowBomb::HasReachedTarget
 func has_reached_target() -> bool:
+	if not is_thrown():
+		return false
 	var dest_px: Vector2i = grid_to_pixel(grid_col, grid_row)
 	match special_throw_dir:
 		DIR_LEFT:
@@ -114,17 +139,85 @@ func has_reached_target() -> bool:
 			return target_px_y <= dest_px.y
 		DIR_RIGHT:
 			return target_px_x >= dest_px.x
-		_:
+		DIR_DOWN, -1:
 			return target_px_y >= dest_px.y
+		_:
+			return false
+
+
+# @orig_method: 0x0057D833 (piecewise polyline sample on spline_points)
+func _sample_spline_points(sample_pt: Vector2i) -> Vector2i:
+	if spline_dir == -1 or spline_points.is_empty():
+		return sample_pt
+	var n: int = spline_points.size()
+	var idx: int = -1
+	for i: int in range(n):
+		var v10: float = 0.0
+		var v11: float = 0.0
+		if spline_dir == DIR_RIGHT:
+			v10 = float(sample_pt.x)
+			v11 = spline_points[i].x
+		elif spline_dir == DIR_LEFT:
+			v10 = spline_points[i].x
+			v11 = float(sample_pt.x)
+		elif spline_dir == DIR_UP:
+			v10 = spline_points[i].y
+			v11 = float(sample_pt.y)
+		elif spline_dir == DIR_DOWN:
+			v10 = float(sample_pt.y)
+			v11 = spline_points[i].y
+		else:
+			continue
+		if v11 >= v10:
+			idx = i
+			break
+	if idx == 0:
+		return Vector2i(int(spline_points[0].x), int(spline_points[0].y))
+	if idx == -1 or idx == n - 1:
+		var last_idx: int = n - 1
+		return Vector2i(int(spline_points[last_idx].x), int(spline_points[last_idx].y))
+	var prev_pt: Vector2 = spline_points[idx - 1]
+	var cur_pt: Vector2 = spline_points[idx]
+	var denom: float = 0.0
+	var numer: float = 0.0
+	if spline_dir == DIR_LEFT or spline_dir == DIR_RIGHT:
+		denom = cur_pt.x - prev_pt.x
+		numer = float(sample_pt.x) - prev_pt.x
+	elif spline_dir == DIR_UP or spline_dir == DIR_DOWN:
+		denom = cur_pt.y - prev_pt.y
+		numer = float(sample_pt.y) - prev_pt.y
+	var t: float = (numer / denom) if denom != 0.0 else 0.0
+	return Vector2i(
+		int((cur_pt.x - prev_pt.x) * t + prev_pt.x),
+		int((cur_pt.y - prev_pt.y) * t + prev_pt.y)
+	)
 
 
 # @orig_method: 0x005BE96F CGOSpecialThrowBomb::EvalSplineOrOrigin
-func eval_spline_or_origin() -> Vector2i:
-	if throw_mode == 1 and not spline_points.is_empty():
-		var idx: int = clampi(throw_ticks, 0, spline_points.size() - 1)
-		var pt: Vector2 = spline_points[idx]
-		return Vector2i(int(pt.x), int(pt.y))
-	return Vector2i(target_px_x, origin_y)
+func eval_spline_or_origin() -> Dictionary:
+	if special_throw_dir < 0 or special_throw_dir > 3:
+		return {"ok": false, "x": -1, "y": -1}
+	var goal_px: Vector2i = grid_to_pixel(grid_col, grid_row)
+	if spline_built:
+		var sample_pt := Vector2i(target_px_x, target_px_y)
+		if spline_remap_cb.is_valid():
+			sample_pt = spline_remap_cb.call(sample_pt, spline_dir, spline_span, Vector2i(spline_ref_x, spline_ref_y))
+		var sampled: Vector2i = _sample_spline_points(sample_pt)
+		return {"ok": true, "x": sampled.x, "y": sampled.y}
+	# @c_ref: ca_part1.c:370216..370233 (sub_5BE96F -> sub_57E51F)
+	spline_dir = special_throw_dir
+	spline_span = absi(target_px_x - goal_px.x) if (special_throw_dir == DIR_LEFT or special_throw_dir == DIR_RIGHT) else absi(target_px_y - goal_px.y)
+	spline_ref_x = target_px_x
+	spline_ref_y = target_px_y
+	if spline_builder_cb.is_valid():
+		var built: Variant = spline_builder_cb.call(Vector2i(origin_x, origin_y), goal_px, special_throw_dir, spline_span, spline_count)
+		if built is Array:
+			spline_points.clear()
+			for pt: Variant in (built as Array):
+				if pt is Vector2:
+					spline_points.append(pt as Vector2)
+	spline_built = true
+	return {"ok": true, "x": origin_x, "y": origin_y}
 
 
 # @orig_method: 0x005BEB00 CGOSpecialThrowBomb::UpdateThrowArcFar
@@ -133,32 +226,37 @@ func update_throw_arc_far() -> void:
 	throw_phase = 1
 	if throw_ticks > 4:
 		step_target_15px()
-	var pt: Vector2i = eval_spline_or_origin()
-	set_pos(pt.x, pt.y)
+	var ok: bool = true
+	var next_x: int = target_px_x
+	var next_y: int = origin_y
+	if throw_mode == 1:
+		var eval_res: Dictionary = eval_spline_or_origin()
+		ok = bool(eval_res.get("ok", false))
+		next_x = int(eval_res.get("x", next_x))
+		next_y = int(eval_res.get("y", next_y))
+	if ok:
+		set_pos(next_x, next_y)
 	if has_reached_target():
 		snap_to_grid(grid_col, grid_row)
 
 
 # @orig_method: 0x005BE5CA CGOSpecialThrowBomb::Render
 func can_draw(tile_allows_bomb: bool = true) -> bool:
-	if not super.can_draw(tile_allows_bomb):
+	if not is_thrown() or render_hide_ticks > 0:
 		return false
-	if is_sliding_or_thrown() and render_hide_ticks > 0:
-		return false
-	return true
+	return super.can_draw(tile_allows_bomb)
 
 
 # @orig_method: 0x005BE5F1 CGOSpecialThrowBomb::RenderShadow
 func can_draw_shadow(tile_has_shadow_suppression: bool = false) -> bool:
-	if not super.can_draw_shadow(tile_has_shadow_suppression):
+	if not is_thrown() or render_hide_ticks > 0:
 		return false
-	if is_sliding_or_thrown() and render_hide_ticks > 0:
-		return false
-	return true
+	return super.can_draw_shadow(tile_has_shadow_suppression)
 
 
 # @orig_method: 0x005BE59C CGOSpecialThrowBomb::Tick
 func step_anim() -> int:
+	var res: int = super.step_anim()
 	if render_hide_ticks > 0:
 		render_hide_ticks = s32(render_hide_ticks - 1)
-	return super.step_anim()
+	return res

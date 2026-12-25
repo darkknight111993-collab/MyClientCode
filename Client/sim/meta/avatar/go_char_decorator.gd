@@ -12,7 +12,7 @@ var deco_item_id: int = -1
 var offset_x: int = 0
 var offset_y: int = -24
 var owner_slot: int = -1
-var back_flag: int = 0
+var back_flag: int = 0 # state_entry+20: 0 = back pass (no 'U', sub_5A9601), 1 = front pass ('U', sub_5A96B1)
 var dir_state: int = 0
 var item_char_id: int = -1
 var slot_cat: int = 0
@@ -73,14 +73,14 @@ func set_dir_state(p_dir: int, p_force: bool = false) -> void:
 		set_state_and_reset(dir_state)
 
 
-# @orig_method: 0x005A96B1 CGOCharDecorator::DrawBack
+# @orig_method: 0x005A9601 CGOCharDecorator::DrawBack (sub_5A9BE6 -> vtable+39, state_entry+20 == 0, no 'U')
 func should_draw_back() -> bool:
-	return is_valid and not template_name.is_empty() and back_flag == 1
-
-
-# @orig_method: 0x005A9601 CGOCharDecorator::DrawFront
-func should_draw_front() -> bool:
 	return is_valid and not template_name.is_empty() and back_flag == 0
+
+
+# @orig_method: 0x005A96B1 CGOCharDecorator::DrawFront (sub_5A9CCC -> vtable+41, state_entry+20 == 1, 'U')
+func should_draw_front() -> bool:
+	return is_valid and not template_name.is_empty() and back_flag == 1
 
 
 func attach_to_bomber(bomber: GOBomber) -> void:

@@ -20,17 +20,18 @@ const SHAKE_AMP_DIVISOR: int = 8           # rand % (timer / 8) - (timer / 8) / 
 const ICON_POS: Vector2i = Vector2i(208, 50)
 const BAR_POS: Vector2i = Vector2i(291, 81)
 const BAR_WIDTH_PX: int = 280
-const SANDKING_TYPE_ID: int = 43           # aMonsterseason2_16 if type == 43 else aMonsterseason2_17
+const SANDKING_TYPE_ID: int = 43           # UI_BossHP_Back_SandKing if type == 43 else UI_BossHP_Back (sub_7DD83C L818610)
 
-# Exact sprite keys referenced in ca_part1.c:sub_7DD537 / sub_7DD83C:
+# Exact Drive fx/ sprite keys referenced in ca_part1.c:sub_7DD537 / sub_7DD5FD / sub_7DD83C (strings.txt 0xC6A98C..0xC6AA58).
+# Ordered low-HP -> high-HP to match bar_thresholds [anger_pct, 50, 75, 100] in sub_7DD5FD L818459-818468.
 const SPRITE_BAR_KEYS: Array[String] = [
-	"aMonsterseason2_12",
-	"aMonsterseason2_13",
-	"aMonsterseason2_14",
-	"aMonsterseason2_15",
+	"MonsterSeason2/UI_BossHP_Gage_Red",    # 0xC6AA00 (aMonsterseason2_12, this[4])
+	"MonsterSeason2/UI_BossHP_Gage_Orange", # 0xC6A9D8 (aMonsterseason2_13, this[5])
+	"MonsterSeason2/UI_BossHP_Gage_Yellow", # 0xC6A9B0 (aMonsterseason2_14, this[6])
+	"MonsterSeason2/UI_BossHP_Gage_Green",  # 0xC6A98C (aMonsterseason2_15, this[7])
 ]
-const SPRITE_ICON_SANDKING: String = "aMonsterseason2_16"
-const SPRITE_ICON_DEFAULT: String = "aMonsterseason2_17"
+const SPRITE_ICON_SANDKING: String = "MonsterSeason2/UI_BossHP_Back_SandKing" # 0xC6AA58 (aMonsterseason2_16)
+const SPRITE_ICON_DEFAULT: String = "MonsterSeason2/UI_BossHP_Back"           # 0xC6AA38 (aMonsterseason2_17)
 
 # Reference audit table of <InitInfo life="Max=...,Anger=..."/> ratios observed in fx/MapScriptTemplate/MonInfo_* XMLs
 # (game_unknown_14). Runtime HP & Anger always come from the bound GONpcObject initialized via StageClearScriptParser.

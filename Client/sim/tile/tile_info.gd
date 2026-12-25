@@ -1,6 +1,5 @@
-# @orig_class: CTileInfo
-# @c_ref: game_screen_matrix.md (CTileInfo)
-# @status: done
+# @note: Godot lightweight stub; real 52-byte CTileInfo (CGOTTile+56) is decoded as Dictionary in MapObjToTileInfo.decode_tile_info_hex.
+# @status: stub
 class_name TileInfo
 extends RefCounted
 

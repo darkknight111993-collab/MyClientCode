@@ -28,8 +28,6 @@ func bind_bomb(bomb: GOBomb, db: CatalogDB) -> void:
 		var shadow_vis: Dictionary = catalog.get_frame_visual("Shadow/Shadow", 0, 0)
 		if shadow_vis.is_empty() or shadow_vis.get("texture", null) == null:
 			shadow_vis = catalog.get_default_visual("Shadow/Shadow", "Default")
-		if shadow_vis.is_empty() or shadow_vis.get("texture", null) == null:
-			shadow_vis = catalog.get_default_visual("ExtensionShadow/Shadow", "Default")
 		if not shadow_vis.is_empty() and shadow_vis.get("texture", null) != null:
 			_shadow_sprite.texture = shadow_vis.get("texture", null) as Texture2D
 			_shadow_sprite.offset = shadow_vis.get("offset", Vector2.ZERO) as Vector2

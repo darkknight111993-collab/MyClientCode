@@ -293,23 +293,36 @@ func is_owner_visible() -> bool:
 	return (bomb_flags & FLAG_OWNER_VISIBLE) != 0
 
 
-# @orig_method: 0x00591BD0 CGOBomb::IsSlidingOrThrown
+# @orig_method: 0x00591125 CGOBomb::IsKickSliding
+func is_kick_sliding() -> bool:
+	return slide_state == SLIDE_KICK
+
+
+# @orig_method: 0x00591133 / 0x00591141 / 0x00591BD0 CGOBomb::IsThrown
+func is_thrown() -> bool:
+	return slide_state == SLIDE_THROW_NORMAL or slide_state == SLIDE_THROW_FAR
+
+
+# Helper for physical movement/blast queries (includes kick slide and sprinkler arc in addition to sub_591BD0).
 func is_sliding_or_thrown() -> bool:
-	return (slide_state != SLIDE_IDLE and slide_state != SLIDE_LANDED) or is_thrown_arc != 0
+	return is_thrown() or is_kick_sliding() or is_thrown_arc != 0
 
 
 # @orig_method: 0x00591BEE CGOBomb::GetRenderLayerType
 func get_render_layer_type() -> int:
-	return RENDER_LAYER_MOVING if is_sliding_or_thrown() else RENDER_LAYER_NORMAL
+	return RENDER_LAYER_MOVING if is_thrown() else RENDER_LAYER_NORMAL
 
 
 # @orig_method: 0x00591C41 CGOBomb::CanDraw
 func can_draw(tile_allows_bomb: bool = true) -> bool:
 	if not is_valid:
 		return false
-	if is_sliding_or_thrown():
-		return slide_state == SLIDE_KICK or throw_phase != 0 or is_thrown_arc != 0
-	return tile_allows_bomb
+	if is_thrown() and throw_phase == 0:
+		return false
+	if not is_thrown() and not is_kick_sliding():
+		if not tile_allows_bomb:
+			return false
+	return true
 
 
 # @orig_method: 0x00591CE3 CGOBomb::Render
@@ -329,7 +342,11 @@ func get_draw_alpha(is_local_or_ally: bool = false) -> int:
 
 # @orig_method: 0x00591DB0 CGOBomb::RenderShadow
 func can_draw_shadow(tile_has_shadow_suppression: bool = false) -> bool:
-	return is_valid and can_draw() and not tile_has_shadow_suppression
+	if not is_valid:
+		return false
+	if is_thrown():
+		return false
+	return not tile_has_shadow_suppression
 
 
 # @orig_method: 0x0059028D CGOBomb::ResetBomb
@@ -355,12 +372,19 @@ func reset_bomb(p_mode: int = 0) -> void:
 	set_valid(false)
 
 
-# @orig_method: 0x00592463 CGOBomb::ResolveBombTemplate
-func resolve_bomb_template(deco_man: BombDecoMan = null) -> String:
-	if bomb_type == 9:
+# @orig_method: 0x0058FA7E CGOBomb::IsRpgMonsterBomb (ca_part1.c:331646-331649)
+func is_rpg_monster_bomb(is_rpg_mode: bool = false) -> bool:
+	return is_rpg_mode and u32(aux_67) > 11 and state == 0
+
+
+# @orig_method: 0x00592463 CGOBomb::ResolveBombTemplate (ca_part1.c:333686-333777)
+func resolve_bomb_template(deco_man: BombDecoMan = null, is_rpg_mode: bool = false) -> String:
+	if is_rpg_monster_bomb(is_rpg_mode):
 		return "Bomb/RPGMonBomb01"
-	if bomb_type == 16:
+	# @c_ref: ca_part1.c:333726..333737 (sub_5911BE reads this+248 / this[62] = is_thrown_arc)
+	if is_thrown_arc != 0:
 		return "Bomb/SprinklerBomb"
+	# @c_ref: ca_part1.c:333738..333743 (sub_591BB8 checks FLAG_REMOTE 0x04)
 	if (bomb_flags & FLAG_REMOTE) != 0:
 		return "Bomb/RemoteBomb"
 	if deco_id > 0:
@@ -370,7 +394,7 @@ func resolve_bomb_template(deco_man: BombDecoMan = null) -> String:
 
 
 # @orig_method: 0x00592609 CGOBomb::SpawnInit
-func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan = null) -> void:
+func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan = null, is_rpg_mode: bool = false) -> void:
 	if p_map != null:
 		map_grid = p_map
 	owner_slot = s32(int(desc.get("owner_slot", owner_slot)))
@@ -386,17 +410,20 @@ func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan 
 	kick_dir = s32(int(desc.get("dir", kick_dir)))
 	spawn_time_lo = u32(int(desc.get("time_lo", spawn_time_lo)))
 	spawn_time_hi = u32(int(desc.get("time_hi", spawn_time_hi)))
+	aux_67 = s32(int(desc.get("aux_67", desc.get("owner_uid", aux_67))))
 	param_82 = s32(int(desc.get("param_82", param_82)))
 	param_85 = s32(int(desc.get("param_85", param_85)))
 	param_88 = s32(int(desc.get("param_88", param_88)))
 	param_91 = s32(int(desc.get("param_91", param_91)))
 
 	set_pos(s32(TILE_SIZE * grid_col), s32(TILE_SIZE * grid_row + TILE_BOTTOM_OFFSET))
+	if desc.has("state"):
+		set_state(s32(int(desc.get("state", 0))))
 	set_valid(true)
 	sync_last_update_pos()
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_ACTIVE
 	sensor_registered = owner_slot != -17
-	var tpl: String = resolve_bomb_template(deco_man)
+	var tpl: String = resolve_bomb_template(deco_man, is_rpg_mode)
 	bind_template(tpl, -1, _template_states)
 
 

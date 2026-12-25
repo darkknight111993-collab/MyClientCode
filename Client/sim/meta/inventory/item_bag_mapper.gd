@@ -23,7 +23,7 @@ func _init() -> void:
 	}
 
 
-# @orig_method: 0x0147E2D6 CItemBagMapper::MapCategoryToBag
+# TODO_VERIFY: 0x0147E2D6 (code_0716.c) is rebased ctor (CRegisterMagicBookDlg/CItemBagMapper), not MapCategoryToBag
 func map_category_to_bag(category: int) -> int:
 	match category:
 		UserItem.CATEGORY_EQUIP:

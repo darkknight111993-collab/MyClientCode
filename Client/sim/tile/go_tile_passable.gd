@@ -235,7 +235,7 @@ func can_bomb_land_dir(dir: int) -> bool:
 
 
 # @orig_method: 0x005C10E1 CGOTilePassable::CanBlastExitDir
-# @c_ref: 0x005C116C (CTileInfo+12..15 blast_pass_mask gated by dw6; exit raw dir)
+# @c_ref: 0x005C116C (CTileInfo+12..15 blast_pass_mask); blast_gate (dw6/+24) verified at callers ca_part1.c:659712,660072,660187,660313
 func can_blast_exit_dir(dir: int) -> bool:
 	if dir < 0 or dir >= 4:
 		return false
@@ -245,7 +245,7 @@ func can_blast_exit_dir(dir: int) -> bool:
 
 
 # @orig_method: 0x005C1136 CGOTilePassable::CanBlastEnterDir
-# @c_ref: ca_part1.c:372427 (CTileInfo+12..15 blast_pass_mask[opposite(dir)] gated by dw6)
+# @c_ref: ca_part1.c:372427 (CTileInfo+12..15 blast_pass_mask[opposite(dir)]); blast_gate (dw6/+24) verified at callers ca_part1.c:659712,660072,660187,660313
 func can_blast_enter_dir(dir: int) -> bool:
 	var opp: int = _remap_dir(dir)
 	if opp < 0 or opp >= 4:
@@ -284,16 +284,14 @@ func set_pass_state(new_state: int, play_sfx: bool = true) -> bool:
 		return false
 	set_state_and_reset(new_state)
 	if play_sfx and new_state != 0:
-		if tile_name.contains("Tent") or tile_name.contains("BombProof") or tile_name.contains("Building"):
+		if tile_name.contains("Tent"):
 			emitted_sounds.append(SFX_PASS_TENT)
 		elif (
 			tile_name.contains("Herb")
 			or tile_name.contains("BasicBlock_pass")
 			or tile_name.contains("Plant")
 			or tile_name.contains("Z_PassA")
-			or tile_name.contains("Z_PassB")
 			or tile_name.contains("MonS2_Pass")
-			or tile_name.contains("Shower")
 		):
 			emitted_sounds.append(SFX_PASS_HERB)
 	return true
@@ -307,9 +305,9 @@ func step_anim() -> int:
 		if ret == 2:
 			set_state_and_reset(0)
 	elif (st == 1 or st == 2) and ret == 2 and not is_single_state:
-		var keep_hidden: bool = tile_attr_32 == 100 and _is_bomber_overlapping()
-		if not keep_hidden:
-			set_state_and_reset(0)
+		if tile_attr_32 == 100 and _is_bomber_overlapping():
+			return 2
+		set_state_and_reset(0)
 	if counter_active:
 		counter_ticks = s32(counter_ticks + 1)
 		if counter_ticks >= counter_target:

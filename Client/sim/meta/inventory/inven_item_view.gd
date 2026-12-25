@@ -16,7 +16,7 @@ func _init() -> void:
 	badge_text = ""
 
 
-# @orig_method: 0x014CE1AC CInvenItemView::BindItem
+# TODO_VERIFY: 0x014CE1AC (code_0736.c) is rebased CInvenItemView ctor, not BindItem
 func bind_item(item: UserItem) -> void:
 	bound_item = item
 	if item == null:

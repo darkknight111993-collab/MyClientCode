@@ -1,4 +1,6 @@
 # @orig_class: CItemEquipHelpMan
+# @c_ref: code_0479.c sub_893F0D (TSingleton<CItemEquipHelpMan> dword_E61020; 3 arrays of size 2 at this+2/10/18)
+# TODO_VERIFY: stub keeps Dictionary help_entries pending full struct port
 # @status: done
 class_name ItemEquipHelpMan
 extends RefCounted

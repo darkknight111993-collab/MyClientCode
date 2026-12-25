@@ -4,7 +4,7 @@ class_name RPGSkillBigSnowBall
 extends RpgSkill
 
 var snow_damage: int = 3
-var last_missile: MonSeason2PlayerMissile = null
+var last_missile: GOMonSeason2PlayerMissile = null
 
 
 # @orig_method: 0x007ED93B CRPGSkillBigSnowBall::CRPGSkillBigSnowBall
