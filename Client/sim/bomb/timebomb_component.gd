@@ -1,5 +1,5 @@
 # @orig_class: CTimebombComponent
-# @status: done
+# @status: partial
 class_name TimebombComponent
 extends GameComponent
 
@@ -20,7 +20,9 @@ var stopped_sounds: Array[int] = []
 
 
 # @orig_method: 0x0074D842 CTimebombComponent::CTimebombComponent
+# @c_ref: ca_part1.c:sub_74D842 -> CGameComponent::sub_73D1FF(13)
 func _init() -> void:
+	super._init(COMPONENT_ID, "CTimebombComponent")
 	component_id = COMPONENT_ID
 	holder_slot = -1
 	roulette = TimebombRoulette.new(self)
@@ -131,18 +133,36 @@ func find_first_overlap(p_holder_slot: int) -> int:
 	return -1
 
 
+# @orig_method: 0x0074D428 CTimebombComponent::InitComponent (vtable+16)
+# @c_ref: ca_part1.c:sub_74D428 -> sub_74D384(this, 0)
+func init_component(_context: Variant = null) -> void:
+	reset(0)
+
+
 func dispatch_packet(sub_op: int, payload: Variant = null) -> bool:
 	if cur_state != null:
 		return cur_state.on_packet(sub_op, payload)
 	return false
 
 
-# @orig_method: 0x0074D24F CTimebombComponent::Update
+func on_packet(opcode: int, payload: Variant = null) -> bool:
+	if dispatch_packet(opcode, payload):
+		return true
+	return super.on_packet(opcode, payload)
+
+
+# @orig_method: 0x0074D24F CTimebombComponent::Update (vtable+20)
+# @c_ref: ca_part1.c:sub_74D24F: roulette->step_slot_anim (sub_74DA4A) + cur_state->vtable+24
 func update(remaining_ms: int = 0) -> void:
 	if roulette != null:
 		roulette.step_slot_anim()
 	if cur_state != null:
 		cur_state.update(remaining_ms)
+
+
+func step(delta_ms: int) -> void:
+	update(delta_ms)
+	super.step(delta_ms)
 
 
 # @orig_method: 0x0074D270 CTimebombComponent::Render

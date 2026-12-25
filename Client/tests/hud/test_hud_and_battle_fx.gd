@@ -94,16 +94,23 @@ func run() -> Array[String]:
 	s0.record_rescue()
 	_check(s0.score == 150 and gctx.get_slot(0) == s0, "GameSessionSlot records kills/rescues/score", failures)
 	_check(gctx.step_clock(6000), "GameContext triggers hurry-up under 30s remaining", failures)
-	gctx.push_event(GameEvent.new(GameEvent.EV_HURRY_UP, -1, -1, {"rem": 29000}, 1))
-	_check(gctx.drain_events().size() == 1, "GameContext drains GameEvent queue", failures)
+	gctx.push_event({"type": "hurry_up", "actor_slot": -1, "target_slot": -1, "payload": {"rem": 29000}, "tick": 1})
+	_check(gctx.drain_events().size() == 1, "GameContext drains local-server event queue", failures)
+	var gev: GameEvent = GameEvent.new()
+	_check(gev.event_type == -1 and gev.get_event_type() == -1 and gev.target_name == "", "GameEvent matches sub_9B9C97/sub_9B9C93 defaults", failures)
+	gev.dispose()
 
 	var pmap: GamePlayMap = GamePlayMap.new()
 	pmap.bind_tile_grid("Village10", grid, "BGM/Village")
 	_check(pmap.total_boxes_initial == 1 and pmap.get_pixel_size() == Vector2i(360, 360), "GamePlayMap snapshots grid bounds & boxes", failures)
 
-	var strat: GameStrategy = GameStrategy.new(GameplayEnums.EGameMode.MODE_NORMAL)
-	_check(strat.evaluate_outcome(true, 0, 50000) == GameplayEnums.EGameResult.RESULT_WIN, "GameStrategy returns WIN when no enemies left", failures)
-	_check(strat.evaluate_outcome(false, 1, 50000) == GameplayEnums.EGameResult.RESULT_LOSE, "GameStrategy returns LOSE when local dead", failures)
+	var strat: GameStrategy = GameStrategy.new()
+	strat.dispose()
+	var nstrat: NormalGameStrategy = NormalGameStrategy.new(0, 1)
+	_check(nstrat.super_fighter_variant == 0 and nstrat.portrait_slots.size() == 12, "NormalGameStrategy initializes variant and 12 portrait slots (sub_7E9613)", failures)
+	var cf_strat: ConfusedFightGameStrategy = ConfusedFightGameStrategy.new(1)
+	_check(cf_strat is NormalGameStrategy and cf_strat.portrait_coords.size() == 12 and cf_strat.portrait_coords[0] == Vector2i(661, 41), "ConfusedFightGameStrategy inherits NormalGameStrategy with 12-slot coords (sub_7E68DF)", failures)
+	_check(cf_strat.get_exit_alert_key() == "ConfusedFight_ExitAlert", "ConfusedFightGameStrategy returns exit alert key (sub_7E6C02)", failures)
 
 	var tlib: GameObjectTemplateLib = GameObjectTemplateLib.new()
 	tlib.register_template("Character/C00_A", 10, [])
@@ -154,9 +161,15 @@ func run() -> Array[String]:
 	opt_dlg.apply_to_audio(sm)
 	_check(opt_dlg.is_open and absf(sm.bgm_volume - 0.5) < 0.01, "GameOptionDlg applies volume to SoundManRenew", failures)
 
-	var rew_dlg: GameResultRewardDlg = GameResultRewardDlg.new()
-	var totals: Dictionary = rew_dlg.show_rewards(GameplayEnums.EGameResult.RESULT_WIN, 2, 1, 1.0)
-	_check(int(totals["total_exp"]) == 165 and int(totals["total_lucci"]) == 200, "GameResultRewardDlg calculates EXP and Lucci", failures)
+	var rew_dlg: GameResultRewardDlg = GameResultRewardDlg.new(0, {
+		"result_code": 0,
+		"result_sub_code": 0,
+		"player_count": 2,
+		"server_rewards": [{"exp": 165, "lucci": 200}, {"exp": 50, "lucci": 60}],
+	})
+	_check(rew_dlg.open_reward_dialog() and rew_dlg.display_timer_ms == 9000 and rew_dlg.is_open, "GameResultRewardDlg opens with 9000ms timer (sub_6FC976)", failures)
+	_check(rew_dlg.slot_display_modes == [1, 1] and rew_dlg.slot_offsets == [0, 4], "GameResultRewardDlg maps result_code=0 and 2-player offsets (sub_6FEB99)", failures)
+	_check(int(rew_dlg.server_rewards[0].get("lucci", 0)) == 200, "GameResultRewardDlg copies server reward entry verbatim", failures)
 
 	# 4. Combat objects: GOBubble, GOIceBubble, GOBubbleObject, GODart, GOFlame.
 	var bub: GOBubble = GOBubble.new(0, 3)
@@ -247,9 +260,8 @@ func run() -> Array[String]:
 	_check(dust.step_dust() and fp.step_footprint() and fp.get_alpha() < 1.0, "GODust and GOFootprint step & fade", failures)
 	_check(kick.step_effect() and sfx.step_effect(), "GOKickedObjectEffect and GOSimpleShowEffect animate", failures)
 
-	var rew_mult: GameResultRewardDlg = GameResultRewardDlg.new()
-	var m_totals: Dictionary = rew_mult.show_rewards(GameplayEnums.EGameResult.RESULT_WIN, 2, 1, 2.0, 2.0)
-	_check(int(m_totals["total_exp"]) == 330 and int(m_totals["total_lucci"]) == 400, "GameResultRewardDlg applies 2x multipliers to both base and bonus rewards", failures)
+	var rew_mult_totals: Dictionary = MatchController._compute_local_server_rewards(GameplayEnums.EGameResult.RESULT_WIN, 2, 1, 2.0, 2.0)
+	_check(int(rew_mult_totals["total_exp"]) == 330 and int(rew_mult_totals["total_lucci"]) == 400, "MatchController local-server reward helper applies 2x multipliers", failures)
 
 	p1.buff_timers["shield"] = 10
 	p1.attach_overhead_icon("Item/ItemClover")

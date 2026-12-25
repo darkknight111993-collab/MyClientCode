@@ -1,9 +1,12 @@
 # @orig_class: CPlayMap
 # @c_ref: game_screen_matrix.md (game_unknown_01, 03, 06, 09: LoadMap 0x7354FD, sub_72BD92 @ 0x736B1D, PlayMapBGM 0x70EEF3, sub_5CA183 -> 0x94E3C4)
-# @status: done
+# @status: partial
 class_name PlayMap
-extends StageMap
+extends RefCounted
 
+const DEFAULT_TILE_SIZE: int = 40
+const BOARD_ORIGIN_X: int = 20
+const BOARD_ORIGIN_Y: int = 40
 const MAX_GRID_DIM: int = 101
 const GRID_LAYER_COUNT: int = 13
 const VIEWPORT_WIDTH: int = 600
@@ -34,23 +37,55 @@ const LAYER_TRIGGER_ZONE: int = 10
 const LAYER_EVENT_MARK: int = 11
 const LAYER_SCRIPT_TAG: int = 12
 
+var map_id: int = 0
+var map_name: String = ""
+var cols: int = 15
+var rows: int = 13
+var tile_size: int = DEFAULT_TILE_SIZE
+
 # 13 logical 101x101 tile/entity grid layers (sparse keyed by y*101+x for memory efficiency)
 var grids: Array[Dictionary] = []
 var starting_points: Array[Vector2i] = []
 var camera_pos: Vector2i = Vector2i.ZERO
 # CPlayMap+1219 (this+4876): vector of CMapScript* created by sub_72BD92
 var map_scripts: Array[MapScript] = []
+# CPlayMap+0xA51400 (sub_720169/sub_72018F): 101x101 tile whitelist table
+var tile_whitelist: Dictionary = {}
+# ItemSensor state (sub_7264DE / sub_7265B7 / sub_733DEC):
+var item_sensor_enabled: bool = false # this+0xA83240
+var item_sensor_force_flag: bool = false # this+0xA83234
+var item_sensor_ticks: int = -1 # this+1223 (4892)
+var item_sensor_default_ticks: int = 0 # this+0xA83104
+var c_field_31868: int = 0 # reset in sub_7266FF
+var c_field_1212: int = 0
+var c_field_1213: int = 0
+var c_field_1214: int = 0
 
 
-# @c_ref: CPlayMap::CPlayMap
+# @c_ref: CPlayMap::CPlayMap (sub_734272)
 func _init(p_cols: int = 15, p_rows: int = 13) -> void:
-	super._init(p_cols, p_rows)
+	cols = clampi(p_cols, 1, MAX_GRID_DIM)
+	rows = clampi(p_rows, 1, MAX_GRID_DIM)
+	tile_size = DEFAULT_TILE_SIZE
 	grids = []
 	for _i in range(GRID_LAYER_COUNT):
 		grids.append({})
 	starting_points = []
 	camera_pos = Vector2i.ZERO
 	map_scripts = []
+	tile_whitelist = {}
+	item_sensor_enabled = false
+	item_sensor_force_flag = false
+	item_sensor_ticks = -1
+	item_sensor_default_ticks = 0
+
+
+func get_pixel_width() -> int:
+	return cols * tile_size
+
+
+func get_pixel_height() -> int:
+	return rows * tile_size
 
 
 # @orig_method: 0x0072BD92 CPlayMap::LoadMapScripts
@@ -172,3 +207,72 @@ func update_camera_for_players(p1_pos: Vector2i, p2_pos: Vector2i = Vector2i(-1,
 # @c_ref: CPlayMap::ComputeOccludedAlpha (Y-sorted tall tile translucency alpha/2)
 static func compute_occluded_alpha(base_alpha: int, is_occluding_player: bool) -> int:
 	return int(base_alpha / 2) if is_occluding_player else base_alpha
+
+
+# @orig_method: 0x007266FF CPlayMap::ResetMap
+# @c_ref: ca_part1.c:655405-655473 (sub_7266FF)
+func reset_map_c() -> void:
+	for layer: Dictionary in grids:
+		layer.clear()
+	tile_whitelist.clear()
+	c_field_31868 = 0
+	c_field_1212 = 0
+	c_field_1213 = 0
+	c_field_1214 = 0
+
+
+# @orig_method: 0x0072946F CPlayMap::GetGroundTileGBB
+# @c_ref: ca_part1.c:658418-658432 (sub_72946F)
+func get_ground_tile_gbb(row: int, col: int) -> Variant:
+	if row < 0 or row >= rows or col < 0 or col >= cols:
+		return null
+	return get_grid_cell(LAYER_GROUND, col, row, null)
+
+
+# @orig_method: 0x00720169 CPlayMap::SetTileWhitelist
+# @c_ref: ca_part1.c:649518-649529 (sub_720169)
+func mark_tile_whitelist(row: int, col: int) -> void:
+	if row < 0 or row > 100 or col < 0 or col > 100:
+		return
+	tile_whitelist[row * MAX_GRID_DIM + col] = 1
+
+
+# Alias invoked by CGameStage::on_packet_311 (sub_719A3C -> sub_720169)
+func on_tile_trigger_c(row: int, col: int) -> void:
+	mark_tile_whitelist(row, col)
+
+
+# @orig_method: 0x0072018F CPlayMap::IsTileWhitelisted
+# @c_ref: ca_part1.c:649532-649538 (sub_72018F)
+func is_tile_whitelisted(row: int, col: int) -> bool:
+	if row < 0 or row > 100 or col < 0 or col > 100:
+		return false
+	return int(tile_whitelist.get(row * MAX_GRID_DIM + col, 0)) != 0
+
+
+# @orig_method: 0x007264DE CPlayMap::ActivateItemSensor
+# @c_ref: ca_part1.c:655311-655357 (sub_7264DE)
+func activate_item_sensor(p_force_flag: bool, p_ticks: int = -1) -> bool:
+	item_sensor_enabled = true
+	if p_force_flag:
+		item_sensor_force_flag = true
+	item_sensor_ticks = item_sensor_default_ticks if p_ticks == -1 else p_ticks
+	return true
+
+
+# @orig_method: 0x007265B7 CPlayMap::IsItemSensorActive
+# @c_ref: ca_part1.c:655360-655402 (sub_7265B7)
+func is_item_sensor_active() -> bool:
+	if not item_sensor_enabled:
+		return false
+	return item_sensor_ticks >= 0 or item_sensor_force_flag
+
+
+# @orig_method: 0x00733DEC CPlayMap::StepTiles
+# @c_ref: ca_part1.c:667741-667959 (sub_733DEC)
+func step_tiles(delta_ms: int = 30) -> void:
+	for s: MapScript in map_scripts:
+		if s != null and s.has_method("step"):
+			s.call("step", delta_ms)
+	if item_sensor_ticks >= 0:
+		item_sensor_ticks -= 1

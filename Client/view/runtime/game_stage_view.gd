@@ -967,8 +967,13 @@ func _open_result_uidialog() -> void:
 	elif match_ctrl.result_reward_dlg != null:
 		_result_uidialog = match_ctrl.result_reward_dlg
 	else:
-		var fallback_dlg := GameResultRewardDlg.new()
-		fallback_dlg.show_rewards(match_ctrl.game_stage.game_result, 0, 0, 1.0)
+		var fallback_dlg := GameResultRewardDlg.new(0, {
+			"result_code": match_ctrl.game_stage.game_result,
+			"result_sub_code": 0,
+			"player_count": 1,
+			"server_rewards": [{}],
+		})
+		fallback_dlg.open_reward_dialog()
 		_result_uidialog = fallback_dlg
 	match_ctrl.ctx.window_man.push_dialog(_result_uidialog)
 
@@ -1476,7 +1481,9 @@ func _draw_boss_hp_hud() -> void:
 	var bar_idx: int = clampi(int(info.get("bar_index", 0)), 0, 3)
 
 	# Boss icon at (208, 50)
-	var icon_cands: Array[String] = ["MonsterSeason2/UI_BossHP_Icon_SandKing", "MonsterSeason2/UI_BossHP_Icon"] if str(info.get("icon_key", "")) == MonSeasonBossHP.SPRITE_ICON_SANDKING else ["MonsterSeason2/UI_BossHP_Icon"]
+	# @c_ref: ca_part1.c:818611-818613 (aMonsterseason2_16=UI_BossHP_Back_SandKing, aMonsterseason2_17=UI_BossHP_Back)
+	# assets_compact.txt: fx/MonsterSeason2/UI_BossHP_Back_SandKing/ [FIMST], fx/MonsterSeason2/UI_BossHP_Back/ [FIMST]
+	var icon_cands: Array[String] = [MonSeasonBossHP.SPRITE_ICON_SANDKING, MonSeasonBossHP.SPRITE_ICON_DEFAULT] if str(info.get("icon_key", "")) == MonSeasonBossHP.SPRITE_ICON_SANDKING else [MonSeasonBossHP.SPRITE_ICON_DEFAULT]
 	var icon_res: CAImageResource = _load_boss_hp_res(str(info.get("icon_key", "")), icon_cands)
 	if icon_res != null and icon_res.is_valid():
 		var itex: Texture2D = icon_res.get_frame_texture(0)
@@ -2421,10 +2428,9 @@ func _open_detailed_result_dlg() -> void:
 				mode_enum = GameResultDlgView.EResultMode.MODE_MONSTER2
 			_:
 				mode_enum = GameResultDlgView.EResultMode.MODE_SUPER_FIGHTER if ("superfighter" in match_ctrl.map_name.to_lower()) else GameResultDlgView.EResultMode.MODE_NORMAL
-	if match_ctrl.result_reward_dlg != null:
-		var rtot: Dictionary = match_ctrl.result_reward_dlg.get_totals()
-		exp_gain = maxi(exp_gain, int(rtot.get("total_exp", 0)))
-		lucci_gain = maxi(lucci_gain, int(rtot.get("total_lucci", 0)))
+	if not match_ctrl.last_reward_summary.is_empty():
+		exp_gain = maxi(exp_gain, int(match_ctrl.last_reward_summary.get("total_exp", 0)))
+		lucci_gain = maxi(lucci_gain, int(match_ctrl.last_reward_summary.get("total_lucci", 0)))
 	var rows: Array = []
 	for i in range(match_ctrl.bombers.size()):
 		var sl: GameSessionSlot = match_ctrl.game_context.get_slot(i)

@@ -1,3 +1,5 @@
+# @orig_class: CMainWnd (lifecycle/stage factory split into StageRouter)
+# @c_ref: ca_part2.c:sub_8F8C88 (L146805-146835), sub_8F8EEC (L146991-147015, JUMPOUT 0x138E546 # TODO_VERIFY), sub_8F939A (L147018-147048)
 class_name MainRuntime
 extends Node
 

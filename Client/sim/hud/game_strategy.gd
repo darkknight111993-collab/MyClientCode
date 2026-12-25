@@ -1,31 +1,21 @@
 # @orig_class: CGameStrategy
-# @status: done
+# @c_ref: ca_part1.c:826310-826323 (code_0406.c: sub_7E6CE1 ctor, sub_7E6CEA dtor)
+# @status: verified
 class_name GameStrategy
 extends RefCounted
 
-var game_mode: int = GameplayEnums.EGameMode.MODE_NORMAL
-var time_limit_ms: int = 180000
-var sudden_death_ms: int = 30000
-var allow_team_rescue: bool = true
-var strategy_name: String = "Base"
+# Minimal abstract strategy base matching CGameStrategy in ca.exe.
+# CGameStrategy holds only its vftable pointer in sub_7E6CE1 / sub_7E6CEA;
+# match outcome rules are server-authoritative (no client evaluate_outcome method).
 
 
 # @orig_method: 0x007E6CE1 CGameStrategy::CGameStrategy
-func _init(p_mode: int = GameplayEnums.EGameMode.MODE_NORMAL) -> void:
-	game_mode = p_mode
-	time_limit_ms = 180000
-	sudden_death_ms = 30000
-	allow_team_rescue = p_mode != GameplayEnums.EGameMode.MODE_SURVIVAL
+# @c_ref: ca_part1.c:826310-826317 (sub_7E6CE1)
+func _init() -> void:
+	pass
 
 
-# @orig_method: 0x007E6CEA CGameStrategy::EvaluateOutcome
-func evaluate_outcome(local_alive: bool, enemies_alive: int, remaining_ms: int) -> int:
-	if not local_alive and enemies_alive <= 0:
-		return GameplayEnums.EGameResult.RESULT_DRAW
-	if not local_alive:
-		return GameplayEnums.EGameResult.RESULT_LOSE
-	if enemies_alive <= 0:
-		return GameplayEnums.EGameResult.RESULT_WIN
-	if remaining_ms <= 0:
-		return GameplayEnums.EGameResult.RESULT_DRAW
-	return -1
+# @orig_method: 0x007E6CEA CGameStrategy::~CGameStrategy
+# @c_ref: ca_part1.c:826320-826323 (sub_7E6CEA)
+func dispose() -> void:
+	pass

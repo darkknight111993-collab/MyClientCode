@@ -1,7 +1,7 @@
 # @orig_class: CComponentAddOnSpecialTile
 # @status: done
 class_name ComponentAddOnSpecialTile
-extends RefCounted
+extends IComponentAddOn
 
 const COMPONENT_ID: int = 5
 const MAX_BOMBERS: int = 8
@@ -22,6 +22,7 @@ var emitted_packets: Array[Dictionary] = []
 
 # @orig_method: 0x00485A26 CComponentAddOnSpecialTile::CComponentAddOnSpecialTile
 func _init() -> void:
+	super._init("CComponentAddOnSpecialTile")
 	component_id = COMPONENT_ID
 	special_tiles = []
 	type1_triggered.resize(MAX_BOMBERS)

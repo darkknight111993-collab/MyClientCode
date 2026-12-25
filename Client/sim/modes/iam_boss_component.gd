@@ -1,7 +1,21 @@
 # @orig_class: CIamBossComponent
-# @status: done
+# @c_ref: ca_part1.c:137948-137985 (code_0064.c: sub_4A962B ctor), 138000-138020 (sub_4A979F dtor), 138023-138070 (sub_4A9860 pkt 173)
+# @status: partial
 class_name IamBossComponent
 extends GameComponent
+
+const TIMER_INTERVAL_MS: int = 4500 # sub_6D7113(4500) in sub_4A962B
+# Verified via Drive strings.txt / globals.txt (0xC1F224/210/1F8) & assets_compact.txt (fx/IamBoss/SealSkill1.._Bar/ [FIMST]):
+const SEAL_SKILL_KEY_SYMBOLS: Array[String] = [
+	"IamBoss/SealSkill1",    # this[96] (0xC1F224 aIambossSealski)
+	"IamBoss/SealSkill2",    # this[97] (0xC1F210 aIambossSealski_0)
+	"IamBoss/SealSkill_Bar", # this[98] (0xC1F1F8 aIambossSealski_1)
+]
+
+var c_field_112: int = -1 # this[112] = -1 in sub_4A962B
+var c_field_113: int = -1 # this[113] = -1 in sub_4A962B
+var c_slot_buf_39: Array[int] = [] # memset(this + 39, 0, 0x40u) -> 16 dwords
+var c_slot_buf_100: Array[int] = [] # memset(this + 100, 0, 0x30u) -> 12 dwords
 
 var enabled: bool = false
 var boss_slot: int = -1
@@ -11,13 +25,30 @@ var _boss_bomber_ref: WeakRef = null
 
 
 # @orig_method: 0x004A962B CIamBossComponent::CIamBossComponent
-# @c_ref: ca_part1.c:sub_4A962B (ctor, case 27 in sub_73D4B0); dtor is sub_4A979F.
+# @c_ref: ca_part1.c:137948-137985 (sub_4A962B, case 27 in sub_73D4B0)
 func _init() -> void:
 	super._init(27, "CIamBossComponent")
+	c_field_112 = -1
+	c_field_113 = -1
+	c_slot_buf_39 = []
+	c_slot_buf_39.resize(16)
+	c_slot_buf_39.fill(0)
+	c_slot_buf_100 = []
+	c_slot_buf_100.resize(12)
+	c_slot_buf_100.fill(0)
 	enabled = false
 	boss_slot = -1
 	states_by_slot = {}
 	display = GOIamBossDisplay.new()
+	_boss_bomber_ref = null
+
+
+# @orig_method: 0x004A979F CIamBossComponent::~CIamBossComponent
+# @c_ref: ca_part1.c:138000-138020 (sub_4A979F)
+func dispose() -> void:
+	states_by_slot.clear()
+	outbound_packets.clear()
+	send_count_by_slot.clear()
 	_boss_bomber_ref = null
 
 
@@ -134,6 +165,31 @@ func handle_packet_173(payload: Dictionary, bombers: Array[GOBomber] = []) -> bo
 	return sub_op == PACKET_173_SUB_TRIGGER
 
 
+var respawn_timers_ms: Dictionary = {} # slot -> remaining_ms (this + 220, TIMER_INTERVAL_MS = 4500)
+
+
+# @orig_method: 0x004A9860 CIamBossComponent::Step (vtable+20)
+# @c_ref: ca_part1.c:sub_4A9860: ticks 4500ms respawn timers (this+220); on expiry triggers anim 200, SFX 131, increments slot counter, emits pkt 173 sub_op=3
+func step(delta_ms: int) -> void:
+	var expired: Array[int] = []
+	for slot: int in respawn_timers_ms.keys():
+		var rem: int = int(respawn_timers_ms[slot]) - maxi(delta_ms, 0)
+		if rem <= 0:
+			expired.append(slot)
+		else:
+			respawn_timers_ms[slot] = rem
+	for s: int in expired:
+		respawn_timers_ms.erase(s)
+		build_packet_173_sub3(s)
+	super.step(delta_ms)
+
+
+func on_packet(opcode: int, payload: Variant = null) -> bool:
+	if opcode == PACKET_OP_IAM_BOSS_173 and payload is Dictionary:
+		return handle_packet_173(payload as Dictionary)
+	return super.on_packet(opcode, payload)
+
+
 func sync_hud() -> void:
 	var bst: SeedIamBossState = states_by_slot.get(boss_slot, null) as SeedIamBossState
 	var surv: int = 0
@@ -142,3 +198,4 @@ func sync_hud() -> void:
 		if st != null and st.kind == IamBossState.KIND_HUMAN and st.hp > 0:
 			surv += 1
 	display.update_boss_hud(bst.hp if bst != null else 0, bst.max_hp if bst != null else 1, surv)
+

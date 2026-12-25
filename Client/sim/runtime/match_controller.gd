@@ -1,3 +1,5 @@
+# @orig_class: MatchController (INVENTED_CLASS — Godot synthetic in-match orchestrator & local-server emulator; no RTTI in ca.exe)
+# @c_ref: Orchestrates verified C mechanics ported inline (sub_72C5BC, sub_72EE99, sub_58F9A6, sub_72D669, sub_731176, sub_89CAC8, sub_71ADEC, sub_709D5E); collision/interaction delegated to CollidingObjectMan (GameContext::sub_6E21DB) & CollisionDetect (sub_6DAF1E).
 class_name MatchController
 extends RefCounted
 
@@ -442,7 +444,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	local_avatar_decos = GOCharDecoratorSet.new()
 	avatar_decos_by_slot = {0: local_avatar_decos}
 	game_context.reset(ctx.selected_game_mode, map_name, 180000)
-	game_strategy = GameStrategy.new(ctx.selected_game_mode)
+	game_strategy = GameStrategy.new()
 	result_reward_dlg = null
 	ai_battle_result_dlg = null
 	mon_s2_result_dlg = null
@@ -659,7 +661,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	_init_special_mode()
 	play_map.bind_tile_grid(map_name, tile_grid, map_bgm_path)
 	game_wnd.init_for_match(bombers.size(), tile_grid.cols, tile_grid.rows, game_stage.time_limit_ms)
-	game_context.push_event(GameEvent.new(GameEvent.EV_MATCH_START, 0, -1, {"map": map_name}, 0))
+	game_context.push_event(_make_match_event("match_start", 0, -1, {"map": map_name}, 0))
 	game_stage.game_mode = ctx.selected_game_mode
 	game_stage.bind_match_controller(self)
 	game_stage.set_sub_tick_callback(Callable(self, "_on_stage_sub_tick"))
@@ -1385,7 +1387,7 @@ func step_tick() -> void:
 	_check_match_result()
 	if game_context.step_clock(GameObject.TICK_MS):
 		game_wnd.on_hurry_up()
-		game_context.push_event(GameEvent.new(GameEvent.EV_HURRY_UP, -1, -1, {}, sim_tick_index))
+		game_context.push_event(_make_match_event("hurry_up", -1, -1, {}, sim_tick_index))
 	if game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
 		if game_context.get_remaining_ms() <= 0 or (game_stage.match_clock.is_clock_active() and game_stage.get_remaining_match_ms() <= 0):
 			_on_stage_timeout()
@@ -1545,7 +1547,7 @@ func _handle_local_input() -> void:
 	if skill_down and not _prev_skill_pressed:
 		if not player.is_dead and local_skill_char.use_skill_with_sp(0, 30, player):
 			player.invuln_timer = maxi(player.invuln_timer, 45)
-			_spawn_simple_fx(player.pos_x, player.pos_y, "RPG/ContinueSkillEffect", 20)
+			_spawn_simple_fx(player.pos_x, player.pos_y, "RPG/ContinueSkillEffect", 20) # @c_ref: ca_part1.c:778160 (sub_7B1328, strings.txt 0xC63DDC); MISSING_ASSET in assets_compact.txt (manifest has fx/RPG/RPG_SkillContinueEffect/ [MS])
 			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
 	_prev_skill_pressed = skill_down
 
@@ -2719,7 +2721,9 @@ func spawn_monster_encounter(mon: GONpcObject, col: int, row: int) -> void:
 	if mon == null:
 		return
 	if mon.template_name.is_empty():
-		mon.bind_template(_resolve_monster_template_name(mon), -1, [])
+		var resolved_tpl: String = _resolve_monster_template_name(mon)
+		if not resolved_tpl.is_empty():
+			mon.bind_template(resolved_tpl, -1, [])
 	monster_component.enabled = true
 	mon.spawn_at_cell(col, row)
 	monster_component.spawn_monster(mon)
@@ -2729,14 +2733,21 @@ static func _resolve_monster_template_name(mon: GONpcObject) -> String:
 	if mon is GONpcMonSeason2SandKing:
 		return "Monster2nd/BossMon_SandKing"
 	if mon is GONpcGolemMon:
-		return "Game/MonGolem"
+		# TODO_VERIFY: MISSING_ASSET — no C literal in ca_part1/2.c; bind via StageClearScript XML image attr instead.
+		return ""
 	if mon is GONpcBlueMon:
-		return "Game/BlueMon"
+		return "Game/BlueMon" # Drive fx/ObjectTable (monster_boss_audit_matrix.jsonl:39)
 	if mon is GONpcAttackMon:
-		return "Game/BigMonster"
+		return "Game/BigMonster" # @c_ref: ca_part1.c:702171 (aGameBigmonster); Drive ObjectTable verified
 	if mon is GONpcMonSeason2BasicMon:
-		return "Game/BounceMon"
-	return "Game/AquaMon00"
+		return "Game/BounceMon" # Drive fx/ObjectTable (monster_boss_audit_matrix.jsonl:40)
+	# TODO_VERIFY: MISSING_ASSET — no C literal for fallback "Game/AquaMon00"; require explicit XML image attr.
+	return ""
+
+
+# @c_ref: ca_part1.c:sub_6E21DB (L595740-595743) — delegates to GameContext's standalone CollidingObjectMan
+func get_colliding_object_man() -> CollidingObjectMan:
+	return game_context.get_colliding_object_man() if game_context != null else null
 
 
 func _step_monsters() -> void:
@@ -2988,7 +2999,7 @@ func _trap_bomber_in_bubble(slot: int) -> void:
 	var bub: GOBubble = GOBubble.new(slot, trap_dur)
 	bub.attach_to_bomber(b, trap_dur)
 	bubbles[slot] = bub
-	game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_TRAPPED, -1, slot, {}, sim_tick_index))
+	game_context.push_event(_make_match_event("player_trapped", -1, slot, {}, sim_tick_index))
 	ctx.emit_sound(77) # Wave/Cha_LockedIn
 
 
@@ -3028,7 +3039,7 @@ func _check_trap_overlaps() -> void:
 				if saver_slot != null:
 					saver_slot.record_rescue()
 				_spawn_simple_fx(other.pos_x, other.pos_y, "Effect/BubbleEffect", 16)
-				game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_RESCUED, i, j, {}, sim_tick_index))
+				game_context.push_event(_make_match_event("player_rescued", i, j, {}, sim_tick_index))
 				ctx.emit_sound(128) # Wave/Cha_Release
 			elif res == 2:
 				other.action_state_ticks = 0
@@ -3049,7 +3060,7 @@ func _check_trap_overlaps() -> void:
 				if confused_fight_component.enabled:
 					confused_fight_component.add_points(i, 10, other.pos_x, other.pos_y)
 				game_wnd.on_kill(i, killer_slot.kills if killer_slot != null else 1)
-				game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_KILLED, i, j, {}, sim_tick_index))
+				game_context.push_event(_make_match_event("player_killed", i, j, {}, sim_tick_index))
 				ctx.emit_sound(42) # Wave/Cha_Die
 		a.emitted_events.clear()
 
@@ -3072,7 +3083,7 @@ func _kill_bomber(slot: int) -> void:
 	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 18)
 	if ai_battle_component != null:
 		ai_battle_component.on_bomber_killed(slot)
-	game_context.push_event(GameEvent.new(GameEvent.EV_PLAYER_KILLED, -1, slot, {}, sim_tick_index))
+	game_context.push_event(_make_match_event("player_killed", -1, slot, {}, sim_tick_index))
 	ctx.emit_sound(42) # Wave/Cha_Die
 
 
@@ -3282,7 +3293,7 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 			# sub_6E7C1A L601437-601443 -> sub_59C7F0: spawn CGOItemEffect when drop_param in 0..9
 			if drop_param >= 0 and drop_param <= 9:
 				_spawn_item_pickup_effect(b, item_tpl, drop_param)
-			game_context.push_event(GameEvent.new(GameEvent.EV_ITEM_PICKUP, slot, -1, {"item_code": code}, sim_tick_index))
+			game_context.push_event(_make_match_event("item_pickup", slot, -1, {"item_code": code}, sim_tick_index))
 
 
 func get_belt(slot: int) -> ActiveItemMan:
@@ -4855,10 +4866,74 @@ func _on_stage_timeout() -> void:
 			timeout_res = GameplayEnums.EGameResult.RESULT_DRAW
 	else:
 		var surv: Dictionary = _count_team_survivors()
-		timeout_res = game_strategy.evaluate_outcome(int(surv["allies"]) > 0, int(surv["enemies"]), 0)
+		timeout_res = _evaluate_match_outcome(int(surv["allies"]) > 0, int(surv["enemies"]), 0)
 		if timeout_res < 0:
 			timeout_res = GameplayEnums.EGameResult.RESULT_DRAW
 	_finalize_match(timeout_res, "timeout")
+
+
+# Local-server event record helper (distinct from CGameEvent Event Manager entry).
+static func _make_match_event(ev_type: String, actor_slot: int, target_slot: int, payload: Dictionary, tick_index: int) -> Dictionary:
+	return {
+		"type": ev_type,
+		"actor_slot": actor_slot,
+		"target_slot": target_slot,
+		"payload": payload.duplicate(true),
+		"tick": tick_index,
+	}
+
+
+# TODO_VERIFY: exact match win/lose/draw resolution is server-authoritative in ca.exe (no server binary).
+static func _evaluate_match_outcome(local_alive: bool, enemies_alive: int, remaining_ms: int) -> int:
+	if not local_alive and enemies_alive <= 0:
+		return GameplayEnums.EGameResult.RESULT_DRAW
+	if not local_alive:
+		return GameplayEnums.EGameResult.RESULT_LOSE
+	if enemies_alive <= 0:
+		return GameplayEnums.EGameResult.RESULT_WIN
+	if remaining_ms <= 0:
+		return GameplayEnums.EGameResult.RESULT_DRAW
+	return -1
+
+
+# TODO_VERIFY: exact EXP/Lucci reward calculation is server-authoritative in ca.exe (copied from a4 in sub_6FEB99).
+static func _compute_local_server_rewards(
+	p_result: int,
+	p_kills: int,
+	p_rescues: int,
+	bonus_multiplier: float,
+	exp_multiplier_override: float
+) -> Dictionary:
+	var kill_count: int = maxi(p_kills, 0)
+	var rescue_count: int = maxi(p_rescues, 0)
+	var mult_lucci: float = maxf(bonus_multiplier, 1.0)
+	var mult_exp: float = maxf(exp_multiplier_override if exp_multiplier_override > 0.0 else mult_lucci, 1.0)
+	var base_exp: int = 25
+	var base_lucci: int = 30
+	match p_result:
+		GameplayEnums.EGameResult.RESULT_WIN:
+			base_exp = 100
+			base_lucci = 120
+		GameplayEnums.EGameResult.RESULT_DRAW:
+			base_exp = 45
+			base_lucci = 50
+	var raw_kill_exp: int = kill_count * 25 + rescue_count * 15
+	var raw_kill_lucci: int = kill_count * 30 + rescue_count * 20
+	var bonus_exp: int = maxi(int(round(float(base_exp + raw_kill_exp) * mult_exp)) - base_exp, 0) if mult_exp > 1.0 else raw_kill_exp
+	var bonus_lucci: int = maxi(int(round(float(base_lucci + raw_kill_lucci) * mult_lucci)) - base_lucci, 0) if mult_lucci > 1.0 else raw_kill_lucci
+	return {
+		"result": p_result,
+		"base_exp": base_exp,
+		"bonus_exp": bonus_exp,
+		"base_lucci": base_lucci,
+		"bonus_lucci": bonus_lucci,
+		"total_exp": base_exp + bonus_exp,
+		"total_lucci": base_lucci + bonus_lucci,
+		"kills": kill_count,
+		"rescues": rescue_count,
+		"lucci_mult": mult_lucci,
+		"exp_mult": mult_exp,
+	}
 
 
 func _finalize_match(result: int, reason: String = "eliminate") -> void:
@@ -4895,8 +4970,8 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 
 	game_stage.finish_match(result)
 	game_wnd.on_match_result(result, flawless)
-	game_context.push_event(GameEvent.new(
-		GameEvent.EV_MATCH_END,
+	game_context.push_event(_make_match_event(
+		"match_end",
 		match_winner_slot,
 		-1,
 		{"result": result, "reason": reason, "kills": kills, "rescues": rescues, "winner_slot": match_winner_slot, "winner_label": match_winner_label},
@@ -4907,8 +4982,15 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 	var event_mult: float = ctx.event_mgr.get_total_lucci_multiplier() if ctx.event_mgr != null else 1.0
 	var lucci_mult: float = event_mult * float(priv_sum.get("lucci_mult", 1.0))
 	var exp_mult: float = float(priv_sum.get("exp_mult", 1.0))
-	result_reward_dlg = GameResultRewardDlg.new()
-	var reward_totals: Dictionary = result_reward_dlg.show_rewards(result, kills, rescues, lucci_mult, exp_mult)
+	var reward_totals: Dictionary = _compute_local_server_rewards(result, kills, rescues, lucci_mult, exp_mult)
+	var server_reward_doc: Dictionary = {
+		"result_code": result,
+		"result_sub_code": 0,
+		"player_count": 2 if is_two_player_match() else 1,
+		"server_rewards": [reward_totals],
+	}
+	result_reward_dlg = GameResultRewardDlg.new(0, server_reward_doc)
+	result_reward_dlg.open_reward_dialog()
 	var total_exp: int = int(reward_totals.get("total_exp", 0))
 	var total_lucci: int = int(reward_totals.get("total_lucci", 0))
 
@@ -4948,10 +5030,6 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		if result == GameplayEnums.EGameResult.RESULT_WIN:
 			antarctic_daily_record_dlg.record_local_clear(ctx.player_name, elapsed_ms)
 		last_reward_summary = reward_totals.duplicate()
-		last_reward_summary["base_exp"] = result_reward_dlg.base_exp
-		last_reward_summary["bonus_exp"] = result_reward_dlg.bonus_exp
-		last_reward_summary["base_lucci"] = result_reward_dlg.base_lucci
-		last_reward_summary["bonus_lucci"] = result_reward_dlg.bonus_lucci
 		last_reward_summary["clear_time_ms"] = elapsed_ms
 		last_reward_summary["time_text"] = antarctic_result_dlg.get_formatted_clear_time()
 		last_reward_summary["reason"] = reason
@@ -4964,10 +5042,6 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		antarctic_daily_record_dlg = null
 		mon_s2_result_dlg = MonSeason2ResultDlg.new()
 		last_reward_summary = reward_totals.duplicate()
-		last_reward_summary["base_exp"] = result_reward_dlg.base_exp
-		last_reward_summary["bonus_exp"] = result_reward_dlg.bonus_exp
-		last_reward_summary["base_lucci"] = result_reward_dlg.base_lucci
-		last_reward_summary["bonus_lucci"] = result_reward_dlg.bonus_lucci
 		last_reward_summary["reason"] = reason
 		last_reward_summary["dialog_class"] = "CMonSeason2ResultDlg"
 		mon_s2_result_dlg.apply_result(last_reward_summary)
@@ -4978,10 +5052,6 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		antarctic_result_dlg = null
 		antarctic_daily_record_dlg = null
 		last_reward_summary = reward_totals.duplicate()
-		last_reward_summary["base_exp"] = result_reward_dlg.base_exp
-		last_reward_summary["bonus_exp"] = result_reward_dlg.bonus_exp
-		last_reward_summary["base_lucci"] = result_reward_dlg.base_lucci
-		last_reward_summary["bonus_lucci"] = result_reward_dlg.bonus_lucci
 		last_reward_summary["reason"] = reason
 		last_reward_summary["dialog_class"] = "CGameResultRewardDlg"
 	last_reward_summary["lucci_mult"] = lucci_mult
@@ -5067,7 +5137,7 @@ func _check_match_result() -> void:
 	var allies_alive: int = int(surv["allies"])
 	var enemies_alive: int = int(surv["enemies"])
 	var rem_ms: int = maxi(game_context.get_remaining_ms(), 1)
-	var outcome: int = game_strategy.evaluate_outcome(allies_alive > 0, enemies_alive, rem_ms)
+	var outcome: int = _evaluate_match_outcome(allies_alive > 0, enemies_alive, rem_ms)
 	if outcome >= 0:
 		_finalize_match(outcome, "eliminate")
 

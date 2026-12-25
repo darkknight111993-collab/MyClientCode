@@ -1,5 +1,5 @@
 # @orig_class: CGameStage
-# @status: done
+# @status: partial
 class_name GameStage
 extends Stage
 
@@ -46,6 +46,20 @@ var shake_ticks: int = 0
 var shake_amplitude: int = 0
 var shake_offset: Vector2i = Vector2i.ZERO
 var emitted_sounds: Array[int] = []
+
+# Verified CGameStage fields from sub_709A38 / sub_7060B2 / sub_707F0F / sub_716B75 / sub_70B57D:
+var match_started_flag: bool = false # this+19700 (sub_709A38)
+var match_seed_a: int = 0 # this+19736 (sub_709A38)
+var match_seed_b: int = 0 # this+19740 (sub_709A38)
+var match_mode_byte: int = 0 # this+19652 (sub_709A38)
+var end_packet_sent: bool = false # this+22012 (sub_707F0F)
+var exit_button_enabled: bool = false # this+22284 (sub_7060B2)
+var long_exit_delay_mode: bool = false # sub_8DAD3E()==1 || sub_8DAB40()==1 -> 10000ms vs 1000ms (sub_7060B2)
+var trap_min_ticks: int = 0 # this+5549 (sub_716B75)
+var trap_max_ticks: int = 0 # this+5552 (sub_716B75)
+var slot_finish_timers: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0] # this+21512 (sub_70B57D)
+var shield_cooldown_ticks: Array[int] = [0, 0, 0, 0] # sub_7074E0 args (sub_709A38: ms / 30)
+var pending_stage_events: Array[Dictionary] = []
 
 var _sub_tick_callback: Callable = Callable()
 var _match_end_callback: Callable = Callable()
@@ -280,6 +294,7 @@ func create_rpg_wnds(cpp_game_type: int) -> Array:
 
 
 # @orig_method: 0x0070C5DC CGameStage::SwapBonusState
+# @c_ref: ca_part1.c:633340-633408 (sub_70C5DC)
 func swap_bonus_state(next_state: int, bonus_ctx_index: int = 1) -> int:
 	if bonus_swap_state == next_state:
 		return next_state
@@ -344,7 +359,25 @@ func update_game_wnds() -> void:
 			wnd.step_wnd()
 
 
+# @orig_method: 0x00709969 CGameStage::HandleBomberDeath
+# @c_ref: ca_part1.c:630684-630735 (sub_709969)
+func handle_bomber_death(bomber: Variant) -> bool:
+	if bomber == null:
+		return false
+	for c: GameComponent in active_components:
+		if c != null and c.can_handle_bomber_death(bomber) != 0:
+			return true
+	var obj := bomber as Object
+	if obj != null and obj.has_method("is_alive") and not bool(obj.call("is_alive")):
+		return false
+	if obj != null and obj.has_method("force_die"):
+		obj.call("force_die")
+	pending_stage_events.append({"opcode": 15, "kind": "bomber_death", "bomber": bomber})
+	return true
+
+
 # @orig_method: 0x0070B57D CGameStage::CheckAliveTeamsEnd
+# @c_ref: ca_part1.c:632235-632373 (sub_70B57D)
 func check_alive_teams_end(alive_team_ids: Array[int], suppress_auto_end: bool = false) -> bool:
 	if round_state == StageEnums.EGameRoundState.ROUND_RESULT or suppress_auto_end:
 		return false
@@ -353,6 +386,42 @@ func check_alive_teams_end(alive_team_ids: Array[int], suppress_auto_end: bool =
 		if tid >= 0:
 			distinct[tid] = true
 	return distinct.size() <= 1
+
+
+# @orig_method: 0x0070B57D CGameStage::StepTeamSurvivalCheck
+# @c_ref: ca_part1.c:632235-632373 (sub_70B57D -> sub_709969)
+func step_team_survival_check(suppress_auto_end: bool = false) -> bool:
+	var ctx_obj: GameContext = get_active_context()
+	if ctx_obj == null:
+		return false
+	if round_state == StageEnums.EGameRoundState.ROUND_RESULT:
+		var any_expired: bool = false
+		for i: int in range(mini(ctx_obj.bombers.size(), slot_finish_timers.size())):
+			var b: Variant = ctx_obj.bombers[i]
+			if b != null and slot_finish_timers[i] > 0:
+				var prev: int = slot_finish_timers[i]
+				slot_finish_timers[i] = prev - 1
+				if prev == 1:
+					any_expired = true
+					pending_stage_events.append({"kind": "finish_timer_expired", "slot": i, "bomber": b})
+		return any_expired
+	if suppress_auto_end or is_bonus_active():
+		return false
+	var alive_teams: Array[int] = []
+	for b in ctx_obj.bombers:
+		if b == null:
+			continue
+		var obj := b as Object
+		var alive: bool = bool(obj.call("is_alive")) if obj != null and obj.has_method("is_alive") else true
+		if alive:
+			var tid: int = int(b.get("team_id")) if "team_id" in b else 0
+			alive_teams.append(tid)
+	if check_alive_teams_end(alive_teams, suppress_auto_end):
+		for b in ctx_obj.bombers:
+			if b != null:
+				handle_bomber_death(b)
+		return true
+	return false
 
 
 # @orig_method: 0x00708FFE CGameStage::RequestExitStage
@@ -564,17 +633,53 @@ func step_screen_shake() -> void:
 		7: shake_offset = Vector2i(-a, 0)
 
 
+# @orig_method: 0x007060B2 CGameStage::CheckExitButtonEnable
+# @c_ref: ca_part1.c:627511-627553 (sub_7060B2)
+func check_exit_button_enable(has_blocking_local_bomber: bool = false) -> bool:
+	var threshold_ms: int = 10000 if long_exit_delay_mode else 1000
+	var elapsed_ms: int = match_clock.get_elapsed_ms() if match_clock != null else 0
+	if elapsed_ms < threshold_ms or has_blocking_local_bomber:
+		exit_button_enabled = false
+		return false
+	exit_button_enabled = true
+	return true
+
+
+# @orig_method: 0x00719C5D CGameStage::StepResultDialogs
+# @c_ref: ca_part1.c:644054-644101 (sub_719C5D)
+func step_result_dialogs() -> void:
+	if round_state != StageEnums.EGameRoundState.ROUND_RESULT:
+		return
+	if result_document != null and result_document.has_method("step_tick"):
+		result_document.call("step_tick")
+	if result_reward_dlg != null and result_reward_dlg.has_method("step_tick"):
+		result_reward_dlg.call("step_tick")
+	if lucky_card_dlg != null and lucky_card_dlg.has_method("step_tick"):
+		lucky_card_dlg.call("step_tick")
+	if mode_result_dlg != null and mode_result_dlg.has_method("step_tick"):
+		mode_result_dlg.call("step_tick")
+
+
 # @orig_method: 0x0071BF9A CGameStage::OnMatchTick
+# @c_ref: ca_part1.c:645798-645857 (sub_71BF9A -> sub_7060B2, sub_701646, sub_718CF3, sub_70B57D, sub_708BF6, sub_6FFE5A, sub_719C5D)
 func on_match_tick(ticks: int, start_tick: int) -> void:
 	match_tick_count += 1
+	check_exit_button_enable()
 	for i in range(ticks):
 		step_screen_shake()
 		if exit_flag or match_paused:
 			break
 		if _sub_tick_callback.is_valid():
 			_sub_tick_callback.call(start_tick + i)
+		if game_context != null:
+			var pm: PlayMap = game_context.get_play_map()
+			if pm != null and pm.has_method("step_tiles"):
+				pm.call("step_tiles", GameObject.TICK_MS)
 		update_components(GameObject.TICK_MS)
 		update_game_wnds()
+	if not exit_flag and not match_paused:
+		for _j in range(ticks):
+			step_result_dialogs()
 
 
 # @orig_method: 0x00704837 CGameStage::OnMatchEnd
@@ -624,6 +729,270 @@ func on_leave() -> void:
 	for c: GameComponent in active_components:
 		if c != null:
 			c.on_end()
+
+
+# @orig_method: 0x00704AFA CGameStage::CheckCollidingObject
+# @c_ref: ca_part1.c:626594-626626 (sub_704AFA -> sub_6E21DB -> sub_6DA1B6 -> bomber+492)
+func check_colliding_object(bomber: Variant, matcher: Callable = Callable()) -> Variant:
+	var ctx_obj: GameContext = get_active_context()
+	if ctx_obj == null or bomber == null:
+		return null
+	var mgr: CollidingObjectMan = ctx_obj.get_colliding_object_man()
+	if mgr == null:
+		return null
+	if matcher.is_valid():
+		return mgr.query_colliding(matcher)
+	var b_obj := bomber as Object
+	var rect: Rect2i = Rect2i()
+	if b_obj != null and b_obj.has_method("get_collision_rect"):
+		rect = b_obj.call("get_collision_rect")
+	elif "tile_pos" in bomber:
+		rect = Rect2i(bomber.get("tile_pos"), Vector2i.ONE)
+	var hit: Dictionary = mgr.query_colliding_rect(rect)
+	if not hit.is_empty():
+		if b_obj != null and b_obj.has_method("on_colliding_object_hit"):
+			b_obj.call("on_colliding_object_hit", hit)
+		return hit
+	return null
+
+
+# @orig_method: 0x00704B85 CGameStage::CheckEffectArea
+# @c_ref: ca_part1.c:626629-626645 (sub_704B85 -> sub_6E21DB -> sub_6DA2EA -> bomber+496)
+func check_effect_area(bomber: Variant, point: Vector2i = Vector2i.ZERO) -> Dictionary:
+	var ctx_obj: GameContext = get_active_context()
+	if ctx_obj == null or bomber == null:
+		return {}
+	var mgr: CollidingObjectMan = ctx_obj.get_colliding_object_man()
+	if mgr == null:
+		return {}
+	var query_pt: Vector2i = point
+	if query_pt == Vector2i.ZERO and bomber is Object and "tile_pos" in bomber:
+		query_pt = bomber.get("tile_pos")
+	var hit: Dictionary = mgr.query_effect_area(query_pt, query_pt)
+	if not hit.is_empty() and bomber is Object and (bomber as Object).has_method("on_effect_area"):
+		(bomber as Object).call("on_effect_area", hit)
+	return hit
+
+
+# @orig_method: 0x00702AA6 CGameStage::CheckInteraction
+# @c_ref: ca_part1.c:624928-624974 (sub_702AA6 -> sub_6E413C -> bomber+484)
+func check_interaction(bomber: Variant, a2: int = 0, a3: int = 0, a4: int = 0, a5: int = 0) -> int:
+	var ctx_obj: GameContext = get_active_context()
+	if ctx_obj == null or bomber == null:
+		return 0
+	var hit_id: int = ctx_obj.query_interaction(a2, a3, a4, a5)
+	if hit_id != 0 and bomber is Object and (bomber as Object).has_method("on_interaction_hit"):
+		var elapsed_ms: int = match_clock.get_elapsed_ms() if match_clock != null else 0
+		(bomber as Object).call("on_interaction_hit", hit_id, elapsed_ms)
+	return hit_id
+
+
+# @orig_method: 0x0070B993 CGameStage::OnBomberRescue (vtable+604)
+# @c_ref: ca_part1.c:632478-632500 (sub_70B993)
+func on_bomber_rescue(victim: Variant, victim_slot: int, rescuer_slot: int) -> void:
+	if victim is Object and (victim as Object).has_method("rescue_from_bubble"):
+		(victim as Object).call("rescue_from_bubble", rescuer_slot)
+	pending_stage_events.append({
+		"opcode": 12,
+		"kind": "rescue",
+		"score_event": 4,
+		"victim_slot": victim_slot,
+		"rescuer_slot": rescuer_slot,
+	})
+
+
+# @orig_method: 0x007172E7 CGameStage::OnBomberPop (vtable+600)
+# @c_ref: ca_part1.c:641925-641953 (sub_7172E7)
+func on_bomber_pop(victim: Variant, victim_slot: int, killer_slot: int) -> void:
+	if victim is Object and (victim as Object).has_method("pop_bubble"):
+		(victim as Object).call("pop_bubble", killer_slot)
+	pending_stage_events.append({
+		"opcode": 13,
+		"kind": "pop",
+		"score_event": 6 if killer_slot != -1 else 0,
+		"victim_slot": victim_slot,
+		"killer_slot": killer_slot,
+	})
+
+
+# @orig_method: 0x00716B75 CGameStage::CheckBomberRescueOrPop
+# @c_ref: ca_part1.c:641485-641684 (sub_716B75 -> +600 sub_7172E7 / +604 sub_70B993)
+func check_bomber_rescue_pop(bomber: Variant, bombers: Array = []) -> Dictionary:
+	if bomber == null or not (bomber is Object):
+		return {}
+	var b_obj := bomber as Object
+	var is_trapped: bool = bool(b_obj.call("is_trapped")) if b_obj.has_method("is_trapped") else false
+	if not is_trapped:
+		# TODO_VERIFY: non-trapped monster/object 40x40 overlap (area >= 400) -> opcode 136 / ride unmount.
+		return {}
+	var trap_ticks: int = int(b_obj.call("get_trap_ticks")) if b_obj.has_method("get_trap_ticks") else 0
+	var b_slot: int = int(bomber.get("slot_id")) if "slot_id" in bomber else 0
+	if trap_ticks < trap_min_ticks:
+		return {}
+	if trap_max_ticks > 0 and trap_ticks >= trap_max_ticks:
+		on_bomber_pop(bomber, b_slot, -1)
+		return {"action": "auto_pop", "victim_slot": b_slot, "actor_slot": -1}
+	var b_pos: Vector2i = bomber.get("pixel_pos") if "pixel_pos" in bomber else Vector2i.ZERO
+	var b_rect := Rect2i(b_pos.x, b_pos.y - 39, 40, 40)
+	var b_team: int = int(bomber.get("team_id")) if "team_id" in bomber else -1
+	for other in bombers:
+		if other == null or other == bomber or not (other is Object):
+			continue
+		var o_obj := other as Object
+		if o_obj.has_method("is_alive") and not bool(o_obj.call("is_alive")):
+			continue
+		var o_pos: Vector2i = other.get("pixel_pos") if "pixel_pos" in other else Vector2i.ZERO
+		var o_rect := Rect2i(o_pos.x, o_pos.y - 39, 40, 40)
+		var inter: Rect2i = b_rect.intersection(o_rect)
+		if inter.size.x * inter.size.y >= 400:
+			var o_slot: int = int(other.get("slot_id")) if "slot_id" in other else -1
+			var o_team: int = int(other.get("team_id")) if "team_id" in other else -2
+			if b_team >= 0 and b_team == o_team:
+				on_bomber_rescue(bomber, b_slot, o_slot)
+				return {"action": "rescue", "victim_slot": b_slot, "actor_slot": o_slot}
+			else:
+				on_bomber_pop(bomber, b_slot, o_slot)
+				return {"action": "pop", "victim_slot": b_slot, "actor_slot": o_slot}
+	return {}
+
+
+# @orig_method: 0x00718CF3 CGameStage::StepBomberInteractions
+# @c_ref: ca_part1.c:643105-643148 (sub_718CF3 -> sub_704AFA, sub_716B75, sub_702AA6, sub_704B85)
+func step_bomber_interactions(bombers: Array = [], matcher: Callable = Callable()) -> Array[Dictionary]:
+	var target_list: Array = bombers
+	if target_list.is_empty() and game_context != null:
+		target_list = game_context.bombers
+	var results: Array[Dictionary] = []
+	for b in target_list:
+		if b == null:
+			continue
+		var col_hit: Variant = check_colliding_object(b, matcher)
+		var rp_res: Dictionary = check_bomber_rescue_pop(b, target_list)
+		var inter_id: int = check_interaction(b)
+		var ea_hit: Dictionary = check_effect_area(b)
+		if col_hit != null or not rp_res.is_empty() or inter_id != 0 or not ea_hit.is_empty():
+			results.append({
+				"bomber": b,
+				"colliding": col_hit,
+				"rescue_pop": rp_res,
+				"interaction_id": inter_id,
+				"effect_area": ea_hit,
+			})
+	return results
+
+
+# @orig_method: 0x00709A38 CGameStage::OnPacketMatchStart (opcode 191)
+# @c_ref: ca_part1.c:630738-630892 (sub_709A38)
+@warning_ignore("integer_division")
+func on_packet_match_start(pkt: Dictionary) -> void:
+	match_started_flag = true
+	var p_time_ms: int = int(pkt.get("time_limit_ms", time_limit_ms))
+	match_seed_a = int(pkt.get("seed_a", 0))
+	match_seed_b = int(pkt.get("seed_b", 0))
+	match_mode_byte = int(pkt.get("mode_byte", 0)) & 0xFF
+	start_match(p_time_ms, 0)
+	if pkt.has("shield_ms") and pkt["shield_ms"] is Array and (pkt["shield_ms"] as Array).size() >= 4:
+		var sm: Array = pkt["shield_ms"] as Array
+		shield_cooldown_ticks = [int(sm[0]) / 30, int(sm[1]) / 30, int(sm[2]) / 30, int(sm[3]) / 30]
+	for c: GameComponent in active_components:
+		if c != null:
+			c.on_start()
+
+
+# @orig_method: 0x0070E9FC CGameStage::BuildItemSyncPacket (opcode 141)
+# @c_ref: ca_part1.c:635138-635179 (sub_70E9FC)
+func build_item_sync_packet(items: Array[Vector2i], ctx_id: int = 0, room_id: int = 0) -> Dictionary:
+	var count: int = clampi(items.size(), 0, 3)
+	if count <= 0:
+		return {}
+	var coords: Array[Vector2i] = []
+	for i: int in range(count):
+		coords.append(items[i])
+	return {
+		"opcode": 141,
+		"ctx_id": ctx_id,
+		"room_id": room_id,
+		"count": count,
+		"coords": coords,
+	}
+
+
+# @orig_method: 0x00707F0F CGameStage::BuildMatchEndPacket (opcode 192)
+# @c_ref: ca_part1.c:629138-629206 (sub_707F0F)
+func build_match_end_packet(local_player_count: int = 1, slot_stats: Array[Dictionary] = []) -> Dictionary:
+	if end_packet_sent:
+		return {}
+	end_packet_sent = true
+	var clamped_players: int = mini(maxi(local_player_count, 0), 2)
+	var entries: Array[Dictionary] = []
+	for i: int in range(clamped_players):
+		entries.append(slot_stats[i] if i < slot_stats.size() else {})
+	return {
+		"opcode": 192,
+		"local_players": clamped_players,
+		"entries": entries,
+	}
+
+
+# @orig_method: 0x00719A3C CGameStage::OnPacket311 (opcode 311, sub_cmd == 5)
+# @c_ref: ca_part1.c:643915-644029 (sub_719A3C)
+func on_packet_311(pkt: Dictionary) -> Array[Dictionary]:
+	if int(pkt.get("sub_cmd", -1)) != 5:
+		return []
+	var raw_items: Array = pkt.get("items", []) as Array
+	var parsed: Array[Dictionary] = []
+	var pm: PlayMap = game_context.get_play_map() if game_context != null else null
+	for rec in raw_items:
+		if not (rec is Dictionary):
+			continue
+		var d: Dictionary = rec as Dictionary
+		var item := {
+			"id": int(d.get("id", 0)),
+			"x": int(d.get("x", 0)),
+			"y": int(d.get("y", 0)),
+			"flag_v8": int(d.get("flag_v8", 0)) & 0xFF,
+			"flag_v23": int(d.get("flag_v23", 0)) & 0xFF,
+		}
+		parsed.append(item)
+		if int(item["flag_v8"]) == 0:
+			pending_stage_events.append({"opcode": 203, "x": item["x"], "y": item["y"]})
+			if pm != null and pm.has_method("on_tile_trigger_c"):
+				pm.call("on_tile_trigger_c", int(item["y"]), int(item["x"]))
+	for c: GameComponent in active_components:
+		if c != null and c.has_method("on_packet_311_items"):
+			c.call("on_packet_311_items", parsed)
+	return parsed
+
+
+# @orig_method: 0x0071B631 CGameStage::OnPacket
+# @c_ref: ca_part1.c:645323-645795 (sub_71B631)
+func on_packet(opcode: int, pkt: Dictionary = {}) -> bool:
+	match opcode:
+		20:
+			return true
+		173:
+			if bool(pkt.get("force_exit", false)):
+				request_exit_stage(false)
+			return true
+		191:
+			on_packet_match_start(pkt)
+			return true
+		192:
+			finish_match(int(pkt.get("result", GameplayEnums.EGameResult.RESULT_DRAW)))
+			return true
+		311:
+			on_packet_311(pkt)
+			return true
+	# LABEL_138 fallback: strategy (+48), then active components (+64).
+	if game_strategy != null and game_strategy.has_method("on_packet"):
+		if bool(game_strategy.call("on_packet", opcode, pkt)):
+			return true
+	var handled: bool = false
+	for c: GameComponent in active_components:
+		if c != null and c.has_method("on_packet"):
+			if bool(c.call("on_packet", opcode, pkt)):
+				handled = true
+	return handled
 
 
 # MISSING_SYMBOL — JUMPOUT(0x132171E) in code_0311.c:sub_705AF4 (ca_part1.c:627462)

@@ -1,6 +1,6 @@
 # @orig_class: CGameSlot
 # @c_ref: game_slot_matrix.md (CGameSlot 98x98, 4-Pass render pipeline, embedded actors, offsets)
-# @status: done
+# @status: partial
 class_name GameSlot
 extends RefCounted
 
@@ -52,8 +52,9 @@ var grade_deco_path: String = ""
 var pre_img_index: int = -1
 
 
-# @orig_method: 0x006500F4 CGameSlot::CGameSlot
-func _init(p_slot: int = -1) -> void:
+# @orig_method: 0x0065023B CGameSlot::CGameSlot
+# @c_ref: ca_part1.c:480944-480966 (sub_65023B)
+func _init(p_slot: int = -1, p_attach_helpers: bool = true) -> void:
 	slot_index = p_slot
 	display_name = "P%d" % (p_slot + 1) if p_slot >= 0 else ""
 	team_color = GameplayEnums.ETeamColor.TEAM_NONE
@@ -71,11 +72,19 @@ func _init(p_slot: int = -1) -> void:
 	fanfare_actor = GOFanfareActor.new()
 	level_icon_effector = LevelIconEffector.new(1)
 	grade_icon_tab = GradeIconTab.new()
-	auto_emotion = GameSlotAutoEmotion.new()
-	fanfare = GameSlotFanfare.new()
+	if p_attach_helpers:
+		auto_emotion = GameSlotAutoEmotion.new()
+		fanfare = GameSlotFanfare.new()
 
 
-# @orig_method: 0x0065023B CGameSlot::UpdateFromState
+# @orig_method: 0x006500F4 CGameSlot::~CGameSlot
+# @c_ref: ca_part1.c:480893-480906 (sub_6500F4)
+func dispose() -> void:
+	auto_emotion = null
+	fanfare = null
+
+
+# TODO_VERIFY: local-server HUD sync helper (not CGameSlot ctor 0x0065023B).
 func update_from_state(bomber: GOBomber, stats: Dictionary) -> void:
 	if bomber == null:
 		return

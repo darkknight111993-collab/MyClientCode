@@ -1,3 +1,5 @@
+# @orig_class: StageRouter (Godot extraction of CMainWnd stage factory/lifecycle; no RTTI in ca.exe)
+# @c_ref: ca_part2.c:sub_8F8C88 (L146805-146835: 0->CGameStage 22288B, 1->CHiddenCatchGameStage 24384B), sub_8F8EEC (L146991-147015, JUMPOUT 0x138E546 # TODO_VERIFY)
 class_name StageRouter
 extends RefCounted
 

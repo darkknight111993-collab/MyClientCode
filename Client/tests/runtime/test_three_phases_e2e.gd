@@ -323,7 +323,7 @@ func test_match_end_timeout_and_reward_dialogs() -> void:
 	gs_standalone.on_match_end()
 	_expect(gs_standalone.round_state == StageEnums.EGameRoundState.ROUND_RESULT and gs_standalone.game_result == GameplayEnums.EGameResult.RESULT_DRAW, "Standalone GameStage.on_match_end defaults game_result to RESULT_DRAW")
 
-	# 2. PvP timeout -> GameStrategy evaluates RESULT_DRAW + opens CGameResultRewardDlg + credits exact Lucci
+	# 2. PvP timeout -> MatchController evaluates RESULT_DRAW + opens CGameResultRewardDlg + credits exact Lucci
 	var ctx := AppContext.new()
 	var router := StageRouter.new(ctx)
 	ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_NORMAL
@@ -333,11 +333,11 @@ func test_match_end_timeout_and_reward_dialogs() -> void:
 	mc_pvp.game_context.elapsed_ms = mc_pvp.game_context.time_limit_ms - GameObject.TICK_MS
 	mc_pvp.step_tick()
 	_expect(mc_pvp.game_stage.round_state == StageEnums.EGameRoundState.ROUND_RESULT, "PvP timeout enters ROUND_RESULT")
-	_expect(mc_pvp.game_stage.game_result == GameplayEnums.EGameResult.RESULT_DRAW, "PvP timeout resolves to RESULT_DRAW via GameStrategy")
+	_expect(mc_pvp.game_stage.game_result == GameplayEnums.EGameResult.RESULT_DRAW, "PvP timeout resolves to RESULT_DRAW via MatchController")
 	_expect(mc_pvp.match_end_reason == "timeout", "PvP timeout records timeout end reason")
 	_expect(mc_pvp.result_reward_dlg != null and mc_pvp.result_reward_dlg.is_open, "PvP timeout opens GameResultRewardDlg")
-	var pvp_totals: Dictionary = mc_pvp.result_reward_dlg.get_totals()
-	_expect(ctx.item_inventory.lucci_balance == lucci_before + int(pvp_totals["total_lucci"]), "PvP timeout credits exact GameResultRewardDlg Lucci")
+	var pvp_totals: Dictionary = mc_pvp.last_reward_summary
+	_expect(ctx.item_inventory.lucci_balance == lucci_before + int(pvp_totals["total_lucci"]), "PvP timeout credits exact local-server reward Lucci")
 
 	# 3. PvE Boss timeout with Boss alive -> RESULT_LOSE
 	ctx.selected_game_mode = GameplayEnums.EGameMode.MODE_MONSTER
