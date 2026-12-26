@@ -55,11 +55,12 @@ func start_hedgehog_transform(duration_sec: int = HEDGEHOG_DEFAULT_DURATION_SEC)
 	transform_active = true
 	is_hedgehog_form = true
 	transform_ticks = int((1000 * maxi(duration_sec, 0)) / 30)
+	set_state(HEDGEHOG_TRANSFORM_STATE)
 	if char_decorator_set != null:
 		char_decorator_set.enabled = false
 	last_sfx_id = HEDGEHOG_TRANSFORM_SFX
-	if ext_ctx != null:
-		ext_ctx.play_sfx(HEDGEHOG_TRANSFORM_SFX, 1, 0)
+	if external_ctx != null and external_ctx.has_method("play_sfx"):
+		external_ctx.call("play_sfx", HEDGEHOG_TRANSFORM_SFX, 1, 0)
 
 
 # @orig_method: 0x00749E45 CGOHedgehogBomber::TryActivateHedgehog
@@ -81,15 +82,18 @@ func try_boost_hedgehog() -> bool:
 	stop_emotion()
 	boost_anim_ticks = HEDGEHOG_BOOST_TICKS
 	hedgehog_level += HEDGEHOG_BOOST_STEP
+	set_state(HEDGEHOG_BOOST_STATE)
 	last_sfx_id = HEDGEHOG_BOOST_SFX
-	if ext_ctx != null:
-		ext_ctx.play_sfx(HEDGEHOG_BOOST_SFX, 1, 0)
+	if external_ctx != null and external_ctx.has_method("play_sfx"):
+		external_ctx.call("play_sfx", HEDGEHOG_BOOST_SFX, 1, 0)
 	return true
 
 
 # @orig_method: 0x00749F3F CGOHedgehogBomber::EndTransform
 func end_hedgehog_transform() -> void:
 	stop_emotion()
+	if transform_active:
+		set_state(get_facing_dir() + HEDGEHOG_REVERT_STATE_BASE)
 	transform_active = false
 	is_hedgehog_form = false
 	transform_ticks = 0

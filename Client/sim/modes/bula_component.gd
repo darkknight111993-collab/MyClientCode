@@ -39,8 +39,8 @@ func dispose() -> void:
 
 # @orig_method: 0x0074317F CBulaComponent::CanHandleBomberDeath
 # @c_ref: ca_part1.c:sub_74317F: returns 1 (revival timer mode suppresses normal elimination)
-func can_handle_bomber_death(_bomber: Variant = null) -> bool:
-	return true
+func can_handle_bomber_death(_bomber: Variant = null) -> int:
+	return 1
 
 
 # @orig_method: 0x00743362 CBulaComponent::WorldToPaintCell

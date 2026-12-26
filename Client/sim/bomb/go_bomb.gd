@@ -341,10 +341,11 @@ func get_draw_alpha(is_local_or_ally: bool = false) -> int:
 
 
 # @orig_method: 0x00591DB0 CGOBomb::RenderShadow
+# @orig_method: 0x00591DB0 CGOBomb::CanDrawShadow
 func can_draw_shadow(tile_has_shadow_suppression: bool = false) -> bool:
-	if not is_valid:
-		return false
 	if is_thrown():
+		return true
+	if not is_valid:
 		return false
 	return not tile_has_shadow_suppression
 

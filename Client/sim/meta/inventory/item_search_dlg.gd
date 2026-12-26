@@ -8,7 +8,8 @@ var category_filter: int = -1
 var matched_items: Array[ShopItem] = []
 
 
-# @c_ref: code_0092.c sub_4EC95E is ~CItemSearchDlg (dtor); TODO_VERIFY ctor address
+# @orig_method: 0x004ECB3F CItemSearchDlg::CItemSearchDlg
+# @c_ref: code_0092.c sub_4EC95E is ~CItemSearchDlg (dtor); dialog "Shop/S_DlgSearch" ("Shop Present Dialog")
 func _init() -> void:
 	super._init()
 	query_text = ""

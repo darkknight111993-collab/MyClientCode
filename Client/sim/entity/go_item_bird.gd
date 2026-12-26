@@ -226,6 +226,11 @@ func get_draw_shadow_pos() -> Vector2i:
 func step_flight() -> Dictionary:
 	if not is_valid:
 		return {"dropped": false}
+	if not is_flying:
+		is_flying = true
+		if sound_channel_id == -1:
+			sound_channel_id = SFX_AIRPLANE_LOOP
+			last_played_sfx_ids.append(SFX_AIRPLANE_LOOP)
 	pos_x += direction_x * speed_px_per_tick
 	var dropped_now: bool = false
 	if not has_dropped:

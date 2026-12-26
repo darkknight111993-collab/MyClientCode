@@ -9,6 +9,7 @@ var tile_allows_bomb: bool = true
 var tile_has_shadow_suppression: bool = false
 
 var _shadow_sprite: Sprite2D = null
+var _overlay_sprite: Sprite2D = null
 
 
 func _ready() -> void:
@@ -19,6 +20,12 @@ func _ready() -> void:
 	_shadow_sprite.visible = false
 	_shadow_sprite.z_index = -1
 	add_child(_shadow_sprite)
+	_overlay_sprite = Sprite2D.new()
+	_overlay_sprite.centered = false
+	_overlay_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_overlay_sprite.visible = false
+	_overlay_sprite.z_index = 1
+	add_child(_overlay_sprite)
 
 
 func bind_bomb(bomb: GOBomb, db: CatalogDB) -> void:
@@ -68,3 +75,42 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	if _shadow_sprite != null:
 		_shadow_sprite.visible = (_shadow_sprite.texture != null) and sim_bomb.can_draw_shadow(tile_has_shadow_suppression)
 		_shadow_sprite.position = Vector2(0.0, float(ipos.y - render_y))
+
+	_sync_overlay(ipos, render_y)
+
+
+func _sync_overlay(ipos: Vector2i, render_y: int) -> void:
+	if _overlay_sprite == null:
+		return
+	_overlay_sprite.visible = false
+	if catalog == null or not visible:
+		return
+	var asset: String = ""
+	var local_pos := Vector2.ZERO
+	if sim_bomb is GOBombDomino:
+		var layout: Dictionary = (sim_bomb as GOBombDomino).get_tooltip_layout()
+		if not bool(layout.get("visible", false)):
+			return
+		asset = String(layout.get("asset", ""))
+		var off: Vector2i = layout.get("offset", Vector2i.ZERO)
+		local_pos = Vector2(float(off.x), float(off.y))
+	elif sim_bomb is GOSnowBomb:
+		var snow: GOSnowBomb = sim_bomb as GOSnowBomb
+		if snow.is_thrown():
+			return
+		asset = snow.get_active_snow_texture()
+		var snow_pos: Vector2i = snow.get_snow_overlay_offset()
+		local_pos = Vector2(float(snow_pos.x - ipos.x), float(snow_pos.y - render_y))
+	else:
+		return
+	if asset.is_empty():
+		return
+	var ov: Dictionary = catalog.get_frame_visual(asset, sim_bomb.state, sim_bomb.anim_index)
+	if ov.is_empty() or ov.get("texture", null) == null:
+		ov = catalog.get_default_visual(asset, "Default")
+	if ov.is_empty() or ov.get("texture", null) == null:
+		return
+	_overlay_sprite.texture = ov.get("texture", null) as Texture2D
+	_overlay_sprite.offset = ov.get("offset", Vector2.ZERO) as Vector2
+	_overlay_sprite.position = local_pos
+	_overlay_sprite.visible = true

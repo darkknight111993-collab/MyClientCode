@@ -12,7 +12,6 @@ var overhead_ttl_ticks: int = 0
 var game_state_flags: int = 0              # this+3144.. alias compat
 var last_bomb_drop_tick: int = 0           # this[3144] in sub_5B231F / sub_5B19B3
 var bomb_drop_reentrant_guard: bool = false  # *((_BYTE*)this + 12580) in sub_5B231F / sub_5B089D
-var render_ready: bool = false             # Legacy alias for external callers; C offset +12580 is bomb_drop_reentrant_guard
 var hide_bomber: bool = false              # *((_BYTE*)this + 12581) in sub_5B231F / sub_5AFA39 / sub_5B1472
 var pos_send_to_server: BomberPosSendToServer = null  # this[3146] -> CBomberPosSendToServer (sub_413A80)
 var guide_ctrl: RefCounted = null          # this[3148] in sub_5B231F / sub_5AED7E / sub_5B1472
@@ -30,7 +29,6 @@ func _init(p_stage: RefCounted = null, p_ctx: IBomberExternalContext = null) -> 
 	game_state_flags = 0
 	last_bomb_drop_tick = 0
 	bomb_drop_reentrant_guard = false
-	render_ready = false
 	hide_bomber = false
 	pos_send_to_server = BomberPosSendToServer.new()
 	guide_ctrl = null

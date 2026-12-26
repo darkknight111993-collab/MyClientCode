@@ -44,8 +44,8 @@ func dispose() -> void:
 
 
 # @orig_method: 0x007D0D09 CSnowBallFightComponent::CanHandleBomberDeath (inherited)
-func can_handle_bomber_death(_bomber: Variant = null) -> bool:
-	return true
+func can_handle_bomber_death(_bomber: Variant = null) -> int:
+	return 1
 
 
 # @orig_method: 0x007D0A3D CSnowBallBonusComponent::InitComponent (vtable+16)

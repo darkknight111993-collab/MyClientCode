@@ -66,8 +66,8 @@ func record_hit(team_color: int, hit_x: int = 0, hit_y: int = 0, points: int = 1
 
 
 # @orig_method: 0x007D0D09 CSnowBallFightComponent::CanHandleBomberDeath
-func can_handle_bomber_death(_bomber: Variant = null) -> bool:
-	return true
+func can_handle_bomber_death(_bomber: Variant = null) -> int:
+	return 1
 
 
 # @orig_method: 0x007D0A3D CSnowBallFightComponent::InitComponent

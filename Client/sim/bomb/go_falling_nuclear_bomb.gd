@@ -3,8 +3,8 @@
 class_name GOFallingNuclearBomb
 extends GameObject
 
-# TODO_VERIFY: sub_7B3DD6 (ca_part1.c:780425) passes off_E42A38[0] (unresolved .rdata pointer not in strings.txt); verify exact template string from IDA .i64.
-const TEMPLATE_NAME: String = ""
+# @c_ref: sub_7B3DD6 passes off_E42A38[0] (0xE42A38 -> 0xC5E198 = "Game/MonSealBomb")
+const TEMPLATE_NAME: String = "Game/MonSealBomb"
 const SHADOW_TEMPLATE: String = "Shadow/Shadow"
 const TILE_SIZE: int = 40
 const TARGET_Y_OFFSET: int = 25

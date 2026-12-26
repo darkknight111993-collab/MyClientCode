@@ -31,8 +31,8 @@ var handled_fol_packets: Array[int] = []
 
 
 # @orig_method: 0x007815EF CFighterOfLegendComponent::CanHandleBomberDeath (vtable+100)
-func can_handle_bomber_death(_bomber: Variant = null) -> bool:
-	return true
+func can_handle_bomber_death(_bomber: Variant = null) -> int:
+	return 1
 
 
 # @orig_method: 0x007856F3 CAIBattleComponent::OnPacket (inherited vtable+64)

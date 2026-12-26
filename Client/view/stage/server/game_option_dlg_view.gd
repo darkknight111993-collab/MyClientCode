@@ -1,5 +1,6 @@
 # @orig_class: CGameOptionDlg, CNMOptionDlg, CMacroEditDlg, CBbokkiMacroDlg, COneClickKeyMapPopup, CInputMacroDetector, CMapActionTriggerOption, CQuestConfigTable, IUIConfig, CDragHelper, CRPGShortcutLayer
 # @port_phase: P3_2_SERVER_COMMON
+# @status: verified
 class_name GameOptionDlgView
 extends CAUIPanel
 

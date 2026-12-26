@@ -20,7 +20,11 @@ var target_px_y: int = 0
 var special_throw_dir: int = -1
 var throw_mode: int = 0
 
-# TODO_VERIFY: sub_57E51F / sub_57DDF1 reference unresolved .rdata doubles (dbl_C300B0, dbl_C14050, dbl_C121B0, dbl_C300A8) and IAT dword_C0F720.
+# @c_ref: sub_57E51F / sub_57DDF1 .rdata doubles decoded from IDA (0xC300B0, 0xC14050, 0xC121B0, 0xC300A8)
+const SPLINE_SPAN_T: float = 0.125
+const SPLINE_SPAN_SCALE: float = 3.0
+const SPLINE_MIDPOINT_LIFT: float = 10.0
+const SPLINE_REMAP_BIAS: float = 20.0
 var spline_builder_cb: Callable = Callable()
 var spline_remap_cb: Callable = Callable()
 
@@ -202,6 +206,26 @@ func eval_spline_or_origin() -> Dictionary:
 		var sample_pt := Vector2i(target_px_x, target_px_y)
 		if spline_remap_cb.is_valid():
 			sample_pt = spline_remap_cb.call(sample_pt, spline_dir, spline_span, Vector2i(spline_ref_x, spline_ref_y))
+		elif spline_span != 0 and not spline_points.is_empty():
+			# @c_ref: sub_57DDF1 with dbl_C300A8 = 20.0
+			var p0: Vector2 = spline_points[0]
+			var p1: Vector2 = spline_points[spline_points.size() - 1]
+			if spline_dir == DIR_RIGHT:
+				var u: float = float(sample_pt.x - spline_ref_x) / float(spline_span)
+				var rx: int = int(round(u * ((p1.x - p0.x) + SPLINE_REMAP_BIAS) + p0.x))
+				sample_pt = Vector2i(mini(rx, int(round(p1.x))), 0)
+			elif spline_dir == DIR_LEFT:
+				var u: float = float(spline_ref_x - sample_pt.x) / float(spline_span)
+				var rx: int = int(round(p0.x - ((p0.x - p1.x) + SPLINE_REMAP_BIAS) * u))
+				sample_pt = Vector2i(maxi(rx, int(round(p1.x))), 0)
+			elif spline_dir == DIR_DOWN:
+				var u: float = float(sample_pt.y - spline_ref_y) / float(spline_span)
+				var ry: int = int(round(u * ((p1.y - p0.y) + SPLINE_REMAP_BIAS) + p0.y))
+				sample_pt = Vector2i(0, mini(ry, int(round(p1.y))))
+			elif spline_dir == DIR_UP:
+				var u: float = float(spline_ref_y - sample_pt.y) / float(spline_span)
+				var ry: int = int(round(p0.y - u * ((p0.y - p1.y) + SPLINE_REMAP_BIAS)))
+				sample_pt = Vector2i(0, maxi(ry, int(round(p1.y))))
 		var sampled: Vector2i = _sample_spline_points(sample_pt)
 		return {"ok": true, "x": sampled.x, "y": sampled.y}
 	# @c_ref: ca_part1.c:370216..370233 (sub_5BE96F -> sub_57E51F)
@@ -216,6 +240,25 @@ func eval_spline_or_origin() -> Dictionary:
 			for pt: Variant in (built as Array):
 				if pt is Vector2:
 					spline_points.append(pt as Vector2)
+	else:
+		# @c_ref: sub_57E51F + sub_A0929E (D3DXVec2CatmullRom)
+		var p_start := Vector2(origin_x, origin_y)
+		var p_end := Vector2(goal_px.x, goal_px.y)
+		var delta: Vector2 = p_end - p_start
+		var mid := Vector2(
+			p_start.x + (delta.x * SPLINE_SPAN_T) * SPLINE_SPAN_SCALE,
+			p_start.y + (delta.y * SPLINE_SPAN_T) * SPLINE_SPAN_SCALE - SPLINE_MIDPOINT_LIFT
+		)
+		spline_points.resize(spline_count)
+		var half: int = int(spline_count / 2)
+		if half > 0:
+			var inv_half: float = float(half)
+			for i in range(half):
+				var s: float = float(i) / inv_half
+				spline_points[i] = GOSnowBomb._catmull_rom_vec2(p_start, p_start, mid, p_end, s)
+				spline_points[half + i] = GOSnowBomb._catmull_rom_vec2(p_start, mid, p_end, p_end, s)
+		if spline_count > 0:
+			spline_points[spline_count - 1] = p_end
 	spline_built = true
 	return {"ok": true, "x": origin_x, "y": origin_y}
 

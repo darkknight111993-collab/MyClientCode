@@ -16,6 +16,7 @@ func _init(p_bomber: GOShopBomber = null, p_tile_pos: Vector2i = Vector2i.ZERO, 
 	bomb_length = maxi(p_bomb_length, 1)
 
 
+# @orig_method: 0x007EF4D8 CShopActionSetBomb::Execute (sub_7F20D8, returns 1)
 func execute(delta_ms: int) -> bool:
 	var _dt: int = delta_ms
 	if bomber != null:

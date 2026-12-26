@@ -18,6 +18,7 @@ func dispose() -> void:
 	remove_all_subgoals()
 
 
+# @orig_method: 0x0078DD65 CAIGoalGetItem::Activate
 func activate() -> void:
 	super.activate()
 	remove_all_subgoals()
@@ -43,7 +44,7 @@ func activate() -> void:
 	add_subgoal(AIGoalMove.new(owner_player, item_cell, true))
 
 
-# TODO_VERIFY: original CAIGoalGetItem::Process address not yet verified (0x0078DE14 is ctor)
+# @orig_method: 0x0078DCC5 CAIGoalGetItem::Process
 func process() -> int:
 	activate_if_inactive()
 	if status != STATUS_ACTIVE or owner_player == null:

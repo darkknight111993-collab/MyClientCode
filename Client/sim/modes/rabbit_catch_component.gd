@@ -87,8 +87,8 @@ var handled_rabbit_packets: Array[Dictionary] = []
 
 
 # @orig_method: 0x0077C66C CRabbitCatchComponent::CanHandleBomberDeath
-func can_handle_bomber_death(_bomber: Variant = null) -> bool:
-	return true
+func can_handle_bomber_death(_bomber: Variant = null) -> int:
+	return 1
 
 
 # @orig_method: 0x0077CA80 CRabbitCatchComponent::Step

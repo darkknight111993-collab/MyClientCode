@@ -1,7 +1,8 @@
 # @orig_class: CGORPGDamageEffectBomber
+# @c_ref: sub_9BF65D (ctor -> TCGONumericGlyphEffect::sub_9BE92E)
 # @status: done
 class_name GORPGDamageEffectBomber
-extends GameObject
+extends TCGONumericGlyphEffect
 
 const DEFAULT_DURATION_MS: int = 800
 
@@ -17,6 +18,7 @@ var is_finished: bool = false
 
 # @orig_method: 0x009BF65D CGORPGDamageEffectBomber::CGORPGDamageEffectBomber
 func _init(p_damage: int = 0, p_critical: bool = false) -> void:
+	super._init(p_damage)
 	set_damage(p_damage, p_critical)
 
 

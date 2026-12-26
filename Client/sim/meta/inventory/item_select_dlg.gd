@@ -7,7 +7,8 @@ var candidate_items: Array[UserItem] = []
 var chosen_index: int = -1
 
 
-# @c_ref: code_0077.c sub_4C7DF3 is ~CItemSelectDlg (dtor); TODO_VERIFY ctor address
+# @orig_method: 0x004C7EE3 CItemSelectDlg::CItemSelectDlg
+# @c_ref: code_0077.c sub_4C7DF3 is ~CItemSelectDlg (dtor); dialog "Quest/Dlg_ItemSelect" ("Quest Dialog")
 func _init() -> void:
 	super._init()
 	candidate_items = []

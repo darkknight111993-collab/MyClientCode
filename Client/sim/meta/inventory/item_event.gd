@@ -14,7 +14,8 @@ var item_id: int = 0
 var delta_qty: int = 1
 
 
-# @c_ref: code_0597.c sub_9BA80C is ~CItemEvent (dtor); TODO_VERIFY ctor address
+# @orig_method: 0x009BA8AE CItemEvent::CItemEvent
+# @c_ref: code_0597.c sub_9BA80C is ~CItemEvent (dtor)
 func _init(p_action: int = ACTION_ACQUIRED, p_sn: int = 0, p_item_id: int = 0, p_delta: int = 1) -> void:
 	action_type = p_action
 	item_sn = p_sn

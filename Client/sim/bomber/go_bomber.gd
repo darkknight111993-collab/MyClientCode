@@ -514,6 +514,7 @@ func get_base_speed(on_water_or_slow_tile: bool = false) -> int:
 	if speed_boost_active:
 		return mini(base_speed + 4, speed_cap)
 	if int(buff_timers.get("superstar", 0)) > 0:
+		# Item/SuperStarEffect (144 ticks, SFX 444/445; sub_5751B9)
 		return mini(base_speed + 2, speed_cap)
 	return base_speed
 

@@ -164,7 +164,7 @@ func advance_missile_state(anim_res: int) -> void:
 		set_valid(false)
 
 
-# @orig_method: 0x007B56C3 CGOSkillBombMissile::Tick
+# @orig_method: 0x007B5685 CGOSkillBombMissile::Tick
 func tick(now_ms: int) -> int:
 	if not is_valid:
 		return 0

@@ -116,7 +116,7 @@ func _is_bounce_cell_blocked(cell_row: int, cell_col: int) -> bool:
 
 
 # @orig_method: 0x005B617B CGOItem::CanSpawnItem
-# @c_ref: code_0172.c sub_5B617B checks sub_414543(this+28)==1 (is_valid / sub_58D4DA) && item_code!=209
+# @c_ref: code_0172.c sub_5B617B checks sub_414543(this+28)==1 ? sub_414543(this+164)!=209 : 1 (does not call sub_58D4DA)
 func can_spawn_item(_p_item_code: int = -1) -> bool:
 	if is_valid:
 		return item_code != ITEM_CLOVER_CODE

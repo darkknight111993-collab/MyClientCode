@@ -14,6 +14,7 @@ func _init(p_bomber: GOShopBomber = null, p_tile_pos: Vector2i = Vector2i.ZERO) 
 	tile_pos = p_tile_pos
 
 
+# @orig_method: 0x007EF531 CShopActionSetRemoteBomb::Execute (sub_7F210C, returns 1)
 func execute(delta_ms: int) -> bool:
 	var _dt: int = delta_ms
 	if bomber != null:

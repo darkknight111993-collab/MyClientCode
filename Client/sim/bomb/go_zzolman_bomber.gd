@@ -40,13 +40,13 @@ func activate_zzolman_skill(skill_type: int) -> bool:
 		active_skill_effects.append(skill_type)
 		last_skill_type = skill_type
 		last_sfx_id = SFX_ZZOLMAN_SKILL
-		if ext_ctx != null:
-			ext_ctx.play_sfx(SFX_ZZOLMAN_SKILL, 1, 0)
+		if external_ctx != null and external_ctx.has_method("play_sfx"):
+			external_ctx.call("play_sfx", SFX_ZZOLMAN_SKILL, 1, 0)
 		return true
 	if SKILL_SFX_ONLY_TYPES.has(skill_type):
 		last_skill_type = skill_type
 		last_sfx_id = SFX_ZZOLMAN_SKILL
-		if ext_ctx != null:
-			ext_ctx.play_sfx(SFX_ZZOLMAN_SKILL, 1, 0)
+		if external_ctx != null and external_ctx.has_method("play_sfx"):
+			external_ctx.call("play_sfx", SFX_ZZOLMAN_SKILL, 1, 0)
 		return true
 	return false

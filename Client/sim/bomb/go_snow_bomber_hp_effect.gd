@@ -31,3 +31,8 @@ func get_hp_ratio() -> float:
 func update(delta_ms: int) -> void:
 	if delta_ms > 0 and visible:
 		display_elapsed_ms += delta_ms
+
+
+func dispose() -> void:
+	visible = false
+	set_valid(false)

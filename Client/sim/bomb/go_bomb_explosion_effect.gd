@@ -42,7 +42,7 @@ func activate_at(x: int, y: int) -> bool:
 	return true
 
 
-# @orig_method: 0x00583A9D CGOBombExplosionEffect::StepAnim
+# @orig_method: virtual CGameObject::StepAnim (fallback duration 16 ticks)
 func step_anim() -> int:
 	if not is_valid:
 		return 0

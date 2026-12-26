@@ -3,7 +3,7 @@
 - **Nguồn C Pseudocode (Drive `pseudocode.txt`)**: `1bsSCrYaMaXddenFEDL5te-lGH8etnHpu` (`index.txt`, `strings.txt`, `code_0008.c`, `code_0030.c`, `code_0077.c`, `code_0092.c`, `code_0143.c`, `code_0150.c`, `code_0153.c`, `code_0154.c`, `code_0172.c`, `code_0186.c`, `code_0192.c`, `code_0222.c`, `code_0238.c`, `code_0267.c`, `code_0345.c`, `code_0357.c`, `code_0368.c`, `code_0369.c`, `code_0402.c`, `code_0410.c`, `code_0425.c`, `code_0475.c`, `code_0479.c`, `code_0480.c`, `code_0481.c`, `code_0482.c`, `code_0483.c`, `code_0484.c`, `code_0492.c`, `code_0493.c`, `code_0499.c`, `code_0501.c`, `code_0502.c`, `code_0507.c`, `code_0521.c`, `code_0567.c`, `code_0577.c`, `code_0597.c`, `code_0716.c`, `code_0723.c`, `code_0736.c`, `code_0745.c`) đối chiếu cùng `ca_part1.c` / `ca_part2.c`.
 - **Nguồn Assets & Registry (Drive `assetsref.txt`)**: `1c5JaZBb3dtOpDeSaGTJNq4Do98GTtX6o` (`fx/ObjectTable/ObjectTable/objecttable.json`, `fx/Attr/ItemAttr/item_attr.json`, `fx/Item/` [556 thư mục], `ca_class_registry_traced.json`) đối chiếu cùng `assets_compact.txt` và `Client/data/item_master_table.json`.
 - **Phạm vi Audit**: Toàn bộ **48 file GDScript** thuộc nhánh Item (7 entity/FX lõi, 8 field-item/runtime/AI/shop-action, 13 system/table/map-action/manager, 20 inventory/shop/UI), cộng **5 class RTTI lõi** chưa port (`MISSING_IN_GODOT`) → tổng **53 mục** (ghi chú thêm 8 dialog UI RTTI phụ ở mục 3.5).
-- **Trạng thái sửa code**: **Đã sửa toàn bộ P0 (1) và P1 (18), cùng chỉnh sửa P2 `CGOItem` / `go_effect.gd` (`godot` CLI không có sẵn trong sandbox để chạy test headless).**
+- **Trạng thái sửa code**: **Đã sửa toàn bộ P0 (1), P1 (18), P2 `CGOItem` / `go_effect.gd`, và đối chiếu IDA trực tiếp hoàn tất 6 anchor `TODO_VERIFY` (`CAIGoalGetItem`, `CItemEvent`, `CBuyItemListDlg`, `CItemSearchDlg`, `CItemSelectDlg`, `CSearchByItemSN`); bỏ qua `CGOUseGachaponItemEffect` (quay thưởng).**
 
 ---
 
@@ -11,14 +11,14 @@
 
 | Nhóm đánh giá | Số lượng | Mức độ | Ghi chú |
 |---|---:|---|---|
-| **VERIFIED** (chuẩn C + asset Drive xác thực) | **8** | OK | `CGOItemEffect`, `CGOEffectEatItem`, `CGOItemBird`, `GOAirplaneUnknownC3601C`, `CPresentBombBox`, `CItemAttr`, `CItemAttrTableBase`, `CItemResourceMan`. |
+| **VERIFIED** (chuẩn C + asset Drive xác thực) | **9** | OK | `CGOItemEffect`, `CGOEffectEatItem`, `CGOItemBird`, `GOAirplaneUnknownC3601C`, `CPresentBombBox`, `CItemAttr`, `CItemAttrTableBase`, `CItemResourceMan`, `CRPGFieldItem`. |
 | **INVENTED_CLASS** (alias/wrapper đã ghi nhận) | **1** | OK | `CGOFieldItem` (slot nhúng tại `CGOBomber+9896`, đối chiếu `bomber_audit_matrix.md`). |
 | **PARTIAL** (đã sửa P1/anchor/hook; còn stub phụ, legacy compat hoặc `TODO_VERIFY`) | **27** | P2 | `CGOItem`, `CGODisplayItem`, `CGOSetItemEffect`, `ActiveItemMan`, `CAIGoalGetItem`, `CAIGoalGetItemEvaluator`, `CShopActionBomberUseNormalItem`, `CShopActionBomberUseSpecialItem`, `CRPGBombDecoItem`, `CMapActionItem`, `CMapActionDropItem`, `CRPGUpgradeItemMan`, `CItemInfo`, `UserItem`, `ShopItem`, `CRPGItem`, `CRPGDecoItem`, `CItemEvent`, `CItemBagMapper`, `CItemInventoryNew`, `CInvenItemView`, `CItemBuyDlg`, `CBuyItemListDlg`, `CItemSearchDlg`, `CItemSelectDlg`, `CSearchByItemSN`, `CShopItemPurchase`. |
 | **BUG** (sai logic / đảo ctor–dtor / anchor giả `0x014XXXXX`) | **0** | OK | Toàn bộ 1 P0 và 15 P1 BUG đã được khắc phục. |
 | **FABRICATED_SHELL** (vỏ stub Dictionary P2 chưa cần động) | **12** | P2 | 12 manager/UI stub (`CItemMan`, `CGameItemMan`, `CUserItemMan`, `CItemBoxOwner`, `CItemEquipHelpMan`, `CItemLockQuestionMan`, `CSearchByItemAttr`, `CItemWnd`, `CShopItemMan`, `CShopPlayItemMan`, `CUIItemSlot`, `CFindItemPasswordDlg`). |
-| **MISSING_IN_GODOT** (RTTI lõi trong `ca.exe`, chưa port) | **5** | P2 | `CGOItemBox`, `CRPGFieldItem`, `CGOUseGachaponItemEffect`, `CGoLobbySquearFishingCatchItemEffect`, `IUseAbleSpecialItem` (+ 8 dialog UI phụ). |
+| **MISSING_IN_GODOT** (RTTI lõi trong `ca.exe`, chưa port) | **4** | P2 | `CGOItemBox`, `CGOUseGachaponItemEffect` *(bỏ qua quay thưởng)*, `CGoLobbySquearFishingCatchItemEffect`, `IUseAbleSpecialItem` (+ 8 dialog UI phụ). |
 
-**Tổng mức độ nghiêm trọng**: `P0 = 0` · `P1 = 0` · `P2 = 44` · `OK = 9` (**53 mục**).
+**Tổng mức độ nghiêm trọng**: `P0 = 0` · `P1 = 0` · `P2 = 43` · `OK = 10` (**53 mục**).
 
 ---
 
@@ -27,7 +27,7 @@
 ```text
 CGameObject (sub_58D298)
 ├── CGOItem (sub_5B6003, code_0172.c)
-├── CGOItemBird (sub_5B6C51, off_C3601C, code_0172.c)       [380 B; KHÔNG phải left->right đơn giản]
+├── CGOItemBird (sub_5B6C51, vftable off_C3601C, code_0172.c) [380 B; KHÔNG phải left->right đơn giản]
 ├── CGOItemEffect (sub_58BA7C, code_0154.c)
 ├── CGODisplayItem (sub_44EF44, code_0030.c)                [dtor: sub_44EF84; init: sub_44F044]
 ├── CGOSetItemEffect (sub_96C59D, code_0567.c)              [this+144 = owner*, this+148 = bool]
@@ -50,8 +50,8 @@ CShopAction (sub_7EEEE6)
 ├── CShopActionBomberUseNormalItem (sub_7EF31C, code_0410.c)[Execute -> sub_89CAC8]
 └── CShopActionBomberUseSpecialItem (sub_7EF3CB, code_0410.c)[Execute -> sub_89BDEA]
 
-CShopItemPurchase (sub_7EFDAA, code_0410.c)                 [dtor: sub_7EFD3E]
-└── CItemBuyDlg (sub_5E5CB0, code_0192.c)                   [Godot extends UIDialog sai base!]
+CObject (sub_A67870) + CShopItemPurchase (sub_7EFDAA, +8)
+└── CItemBuyDlg (sub_5E5CB0, code_0192.c)                   [đa kế thừa: CObject + CShopItemPurchase; Godot extends UIDialog]
 
 CShopSearchInfo -> CSearchByItemAttr (sub_8FA6E0, code_0521.c) / CSearchByItemSN (sub_8FA3A7, code_0521.c)
 CObject -> UserItem (copy ctor sub_69B94C) / ShopItem (copy ctor sub_415081)
@@ -69,11 +69,11 @@ TSingleton -> CUserItemMan (sub_8C07AC) / CItemEquipHelpMan (sub_893F0D) / CItem
 
 | C++ Class | C++ Parent (Proven) | C Anchor (`@c_ref` / Drive file) | Godot File (`extends`) | Lines / `@orig_method` | Trạng thái | Ghi chú kiểm chứng & sai lệch |
 |---|---|---|---|---:|---|---|
-| `CGOItem` | `CGameObject` | `sub_5B6003`, `sub_5B617B`, `sub_5B5C2A`, `sub_5B63DE`, `sub_5B6436`, `sub_5B6578`, `sub_5B61D3`, `sub_5B61F3`, `sub_5B5D09`, `sub_5B6282`, `sub_5B5940` (`code_0172.c`), `sub_89F9E0` (`code_0484.c`) | `Client/sim/entity/go_item.gd` (`GameObject`) | 393L / 13 | **PARTIAL (P2)** | Đã sửa `sub_5B6282` (`anim_index == arc_duration`, `rand % (10 * sprite_anim_count)`), làm rõ `sub_5B617B` kiểm `is_valid` (`sub_58D4DA`), và bổ sung ẩn theo `spawn_delay_ticks > 0` + arc scale (`anim_index / arc_duration`) trong `Client/view/game_object_view.gd` (file này đã nối sẵn `get_arc_draw_pos`/`get_bob_y_offset`/`get_outline_frame_index`). Giữ guard Godot `template_name != "Item/Lucci"` để đồng xu Bronze không nhảy sang Silver state 1. |
+| `CGOItem` | `CGameObject` | `sub_5B6003`, `sub_5B617B`, `sub_5B5C2A`, `sub_5B63DE`, `sub_5B6436`, `sub_5B6578`, `sub_5B61D3`, `sub_5B61F3`, `sub_5B5D09`, `sub_5B6282`, `sub_5B5940` (`code_0172.c`), `sub_89F9E0` (`code_0484.c`) | `Client/sim/entity/go_item.gd` (`GameObject`) | 393L / 13 | **PARTIAL (P2)** | Đã sửa `sub_5B6282` (`anim_index == arc_duration`, `rand % (10 * sprite_anim_count)`, gọi `sub_58D4DA`), làm rõ `sub_5B617B` kiểm `sub_414543(this+28) == 1` thì trả `sub_414543(this+164) != 209` (ngược lại trả `1`; không gọi `sub_58D4DA`), và bổ sung ẩn theo `spawn_delay_ticks > 0` + arc scale (`anim_index / arc_duration`) trong `Client/view/game_object_view.gd` (file này đã nối sẵn `get_arc_draw_pos`/`get_bob_y_offset`/`get_outline_frame_index`). Giữ guard Godot `template_name != "Item/Lucci"` để đồng xu Bronze không nhảy sang Silver state 1. |
 | `CGOItemEffect` | `CGameObject` | `sub_58BA7C` (`code_0154.c`), `sub_5898BB` (`code_0153.c`), `sub_580EA3` (`code_0150.c`), `sub_587F87` (`code_0153.c`) | `Client/sim/entity/go_item_effect.gd` (`GameObject`) | 125L / 4 | **VERIFIED** | Khớp cả 4 hàm C (thang rise, alpha blink `10*rise_step <= 0xFF`, scale `2/3` case 6). Đủ 6 template đã xác thực trên Drive `fx/ObjectTable/ObjectTable/objecttable.json` (`id: 511, 512, 516, 521, 530, 533`). |
 | `CGOEffectEatItem` | `CGOBomberEffect` | `sub_7DCE34` (`code_0402.c`), `0xC330D4` | `Client/sim/entity/go_effect_eat_item.gd` (`GOEffect`) | 14L / 1 | **VERIFIED** | `sub_7DCE34` gọi `sub_576189` (`CGOBomberEffect`) với `Item/DarkHeroRewardEffect` → Drive `ObjectTable id:521` sprite `Item/DarkEventRewardEffect`. Đã sửa `@orig_class` của file cha `go_effect.gd` thành `CGOBomberEffect` (`0x00576189`). |
-| `CGOItemBird` | `CGameObject` | `sub_5B6C51`, `sub_5B6D27`, `sub_5B6DD9`, `sub_5B69AA`, `sub_5B6714`, `sub_5B6683`, `sub_5B66BE` (`code_0172.c`), `off_C3601C` | `Client/sim/entity/go_item_bird.gd` (`GameObject`) | 240L / 7 | **VERIFIED** | Đã viết lại khớp `code_0172.c`: bay **phải→trái** (`pos_x - 8`), delay `30*stage_tick >= start_delay_ticks`, hàng đợi multi-drop, check `pos_x + speed + 2 < 40*col && active_flag == 1`, spawn `(40*col+20, 40*row-119)` expire `100000`, SFX `70` loop / `71` drop, template `"Game/AirPlane1"` & `"Game/AirplaneSanta"`, shadow `pos_y+80`. Giữ helper tương thích cho `air_plane_event.gd` & test. |
-| `GOAirplaneUnknownC3601C` | `CGOItemBird` | `off_C3601C` (`code_0172.c`) | `Client/sim/entity/go_airplane_unknown_c3601c.gd` (`GOItemBird`) | 11L / 0 | **VERIFIED** | Đã sửa default `p_dir_x = -1`; kế thừa `GOItemBird` đã sửa chuẩn C. |
+| `CGOItemBird` | `CGameObject` | `sub_5B6C51`, `sub_5B6D27`, `sub_5B6DD9`, `sub_5B69AA`, `sub_5B6714`, `sub_5B6683`, `sub_5B66BE` (`code_0172.c`), `off_C3601C` | `Client/sim/entity/go_item_bird.gd` (`GameObject`) | 245L / 7 | **VERIFIED** | Đã viết lại khớp `code_0172.c`: bay **phải→trái** (`pos_x - 8`), delay `30*stage_tick >= start_delay_ticks`, hàng đợi multi-drop, check `pos_x + speed + 2 < 40*col && active_flag == 1`, spawn `(40*col+20, 40*row-119)` expire `100000`, SFX `70` loop / `71` drop, template `"Game/AirPlane1"` & `"Game/AirplaneSanta"`, shadow `pos_y+80`. Đã sửa compat `step_flight()` phát SFX `70` khi bắt đầu bay (khớp `sub_5B69AA` / `B016.bird_init_sfx_70`). |
+| `GOAirplaneUnknownC3601C` | *(alias vftable `off_C3601C` của `CGOItemBird`)* | `off_C3601C` (`sub_5B6C51`, `code_0172.c`) | `Client/sim/entity/go_airplane_unknown_c3601c.gd` (`GOItemBird`) | 11L / 0 | **VERIFIED** | `off_C3601C` chính là vftable của `CGOItemBird` (`sub_5B6C51`), không phải class con riêng; file Godot chỉ là alias/compatibility subclass với default `p_dir_x = -1`. |
 | `CGODisplayItem` | `CGameObject` | `sub_44EF44`, `sub_44EF84`, `sub_44F044`, `sub_44F0B0`, `sub_44EFED` (`code_0030.c`) | `Client/sim/hud/go_display_item.gd` (`GameObject`) | 78L / 5 | **PARTIAL (P2)** | Đã sửa đủ 5 anchor (`0x0044EF44` ctor, `0x0044EF84` dtor `dispose()`, `0x0044F044` `init_display_item()`, `0x0044F0B0` `set_sort_order()`, `0x0044EFED` `get_draw_pos_with_bias()`). Giữ compat fields/helpers (`item_code`, `quantity`, `cooldown_ticks`, `set_slot_item()`, `trigger_cooldown()`, `step_cooldown()`) cho `game_wnd.gd` & test. |
 | `CGOSetItemEffect` | `CGameObject` | `sub_96C59D`, `sub_96C5E4`, `sub_96C5DD`, `sub_96C643`, `sub_96C6E5`, `sub_96C76E` (`code_0567.c`) | `Client/sim/meta/avatar/go_set_item_effect.gd` (`GameObject`) | 79L / 6 | **PARTIAL (P2)** | Đã bám sát `code_0567.c`; thêm 2 template Drive ObjectTable `"Game/SetItemEffect"` (`id:444`) & `"Game/SetItemEffect_GoldenGirl"` (`id:445`), `owner`, `is_golden_girl`. Giữ compat helpers (`set_id`, `aura_tick`, `active`, `activate_set()`, `step_aura()`) cho test. |
 
@@ -83,7 +83,7 @@ TSingleton -> CUserItemMan (sub_8C07AC) / CItemEquipHelpMan (sub_893F0D) / CItem
 |---|---|---|---|---:|---|---|
 | `CGOFieldItem` | *(embedded slot)* | `sub_595F46`, `sub_5B5828`, `sub_5A700B`, `sub_599099` (`code_0165.c`) | `Client/sim/bomber/go_field_item.gd` (`GameObject`) | 124L / 4 | **INVENTED_CLASS** | Đối chiếu `bomber_audit_matrix.md`: không có RTTI `.?AVCGOFieldItem@@` độc lập; đây là slot nhúng trong `CGOBomber+9896` với bảng `.rdata` đã giải chiếu (`E2E8E8/E2E8C4/E2E810/E2E910`). |
 | `ActiveItemMan` | *(Godot runtime)* | `sub_89CAC8`, `sub_89BDEA`, `sub_89EE86`, `sub_89F3DE`, `sub_8C20A1` | `Client/sim/runtime/active_item_man.gd` (`RefCounted`) | 1007L / 0 | **PARTIAL (P2)** | Lớp điều phối phía Godot (không có class tương đương trong C). Đã bổ sung header `@c_ref`; `DEFAULT_ITEM_ATTR_BASE_WEIGHTS` **khớp 100%** Drive `fx/Attr/ItemAttr/item_attr.json` (21 trọng số khác 0, tổng `12925 / 32768`). |
-| `CAIGoalGetItem` | `CAIGoalComposite` | `sub_78DE14` (ctor), `sub_78DD12` (dtor) (`code_0369.c`) | `Client/sim/ai/ai_goal_get_item.gd` (`AIGoalComposite`) | 68L / 2 | **PARTIAL (P2)** | Đã đảo lại `0x0078DE14` về `_init()` và thêm `dispose()` gắn `0x0078DD12`; bỏ anchor giả `Process` (đánh dấu `# TODO_VERIFY`). |
+| `CAIGoalGetItem` | `CAIGoalComposite` | `sub_78DE14` (ctor), `sub_78DD12` (dtor), `sub_78DD65` (`Activate`), `sub_78DCC5` (`Process`) (`code_0369.c`) | `Client/sim/ai/ai_goal_get_item.gd` (`AIGoalComposite`) | 69L / 4 | **PARTIAL (P2)** | Đã xác nhận qua IDA: ctor `0x0078DE14`, dtor `0x0078DD12`, `Activate` `0x0078DD65` (vftable[1]), `Process` `0x0078DCC5` (vftable[3]). |
 | `CAIGoalGetItemEvaluator` | `CAIGoalEvaluator` | `sub_78D45B`, `sub_78D1D8`, `sub_78BBB2` (`code_0368.c`), `sub_78D51A`, `sub_78D754` (`code_0369.c`) | `Client/sim/ai/ai_goal_get_item_evaluator.gd` (`AIGoalEvaluator`) | 124L / 5 | **PARTIAL (P2)** | Đã kiểm chứng blacklist `[7, 8, 11]`, comparator `sub_78BBB2`, bảng ưu tiên `sub_78D51A`, và hàm desirability `sub_78D754`. Còn 2 hàm shim cũ `# shortcut: legacy shim, remove after task 024`. |
 | `CShopActionBomberUseNormalItem` | `CShopAction` | `sub_7EF31C`, `sub_7EF378` (`code_0410.c`) | `Client/sim/bomb/shop_action_bomber_use_normal_item.gd` (`ShopAction`) | 31L / 2 | **PARTIAL (P2)** | Đã thêm hook `dispatch_normal_item_cb` trong `execute()` khớp `sub_7EF378 -> sub_89CAC8` (caller nối callback). |
 | `CShopActionBomberUseSpecialItem` | `CShopAction` | `sub_7EF3CB`, `sub_7EF427` (`code_0410.c`) | `Client/sim/bomb/shop_action_bomber_use_special_item.gd` (`ShopAction`) | 29L / 2 | **PARTIAL (P2)** | Đã thêm hook `dispatch_special_item_cb` trong `execute()` khớp `sub_7EF427 -> sub_89BDEA` (caller nối callback). |
@@ -117,16 +117,16 @@ TSingleton -> CUserItemMan (sub_8C07AC) / CItemEquipHelpMan (sub_893F0D) / CItem
 | `ShopItem` | `CObject` | `sub_415081` (`code_0008.c`) | `Client/sim/meta/inventory/shop_item.gd` (`RefCounted`) | 121L / 1 | **PARTIAL (P2)** | `0x00415081` là copy ctor `(this, const&)` kế thừa `CObject`; Godot thêm trường catalog JSON. |
 | `CRPGItem` | *(none)* | `ca_part1.c:538613` | `Client/sim/meta/inventory/rpg_item.gd` (`RefCounted`) | 27L / 0 | **PARTIAL (P2)** | Stub struct tối giản theo `account_schema.json`, thiếu `@orig_method`. |
 | `CRPGDecoItem` | `CRPGItem` | `sub_8C5BD2` (`code_0501.c`) | `Client/sim/meta/inventory/rpg_deco_item.gd` (`RPGItem`) | 20L / 0 | **PARTIAL (P2)** | Stub tối giản gắn `@c_ref: sub_8C5BD2`. |
-| `CItemEvent` | *(none)* | `sub_9BA80C` (dtor, `code_0597.c`) | `Client/sim/meta/inventory/item_event.gd` (`RefCounted`) | 22L / 0 | **PARTIAL (P2)** | Đã gỡ `@orig_method` sai `0x009BA80C` (đánh dấu `~CItemEvent` dtor + `TODO_VERIFY` ctor). |
+| `CItemEvent` | *(none)* | `sub_9BA8AE` (ctor), `sub_9BA80C` (dtor) (`code_0597.c`) | `Client/sim/meta/inventory/item_event.gd` (`RefCounted`) | 23L / 1 | **PARTIAL (P2)** | Đã xác nhận qua IDA: ctor thật `0x009BA8AE` (`sub_9BA8AE`), dtor `0x009BA80C` (`sub_9BA80C`). |
 | `CItemBagMapper` | *(none)* | `sub_6315CE` (`code_0222.c`) | `Client/sim/meta/inventory/item_bag_mapper.gd` (`RefCounted`) | 42L / 1 | **PARTIAL (P2)** | Đã gỡ anchor giả `0x0147E2D6` (`code_0716.c` rebased ctor, `TODO_VERIFY`); giữ ctor đúng `0x006315CE`. |
 | `CItemInventoryNew` | *(none)* | `sub_898ACD` (`code_0481.c`) | `Client/sim/meta/inventory/item_inventory_new.gd` (`RefCounted`) | 288L / 1 | **PARTIAL (P2)** | Đã gỡ anchor giả `0x01492F87` (`code_0723.c` `~CItemInventoryNew` dtor, `TODO_VERIFY`); giữ ctor đúng `0x00898ACD`. |
 | `CInvenItemView` | *(none)* | `sub_8D3DAC` (`code_0507.c`) | `Client/sim/meta/inventory/inven_item_view.gd` (`UIDialog`) | 27L / 1 | **PARTIAL (P2)** | Đã gỡ anchor giả `0x014CE1AC` (`code_0736.c` rebased ctor, `TODO_VERIFY`); giữ ctor đúng `0x008D3DAC`. |
 | `CItemWnd` | *(none)* | `sub_8113D6` (`code_0425.c`) | `Client/sim/meta/inventory/item_wnd.gd` (`UIDialog`) | 47L / 1 | **FABRICATED_SHELL (P2)** | Ctor đúng nhưng C nhúng `CGOAvatar` (`sub_58EC45`); Godot chỉ là stub sync UI. |
-| `CItemBuyDlg` | `CShopItemPurchase` | `sub_5E5CB0` (`code_0192.c`) | `Client/sim/meta/inventory/item_buy_dlg.gd` (`UIDialog`) | 41L / 1 | **PARTIAL (P2)** | Ctor đúng nhưng base C là `CShopItemPurchase` (`sub_7EFDAA`), không phải `UIDialog`. |
-| `CBuyItemListDlg` | *(none)* | `sub_415DD4` (dtor, `code_0008.c`) | `Client/sim/meta/inventory/buy_item_list_dlg.gd` (`UIDialog`) | 47L / 0 | **PARTIAL (P2)** | Đã gỡ `@orig_method` sai `0x00415DD4` (đánh dấu `~CBuyItemListDlg` dtor + `TODO_VERIFY` ctor). |
-| `CItemSearchDlg` | *(none)* | `sub_4EC95E` (dtor, `code_0092.c`) | `Client/sim/meta/inventory/item_search_dlg.gd` (`UIDialog`) | 30L / 0 | **PARTIAL (P2)** | Đã gỡ `@orig_method` sai `0x004EC95E` (đánh dấu `~CItemSearchDlg` dtor + `TODO_VERIFY` ctor). |
-| `CItemSelectDlg` | *(none)* | `sub_4C7DF3` (dtor, `code_0077.c`) | `Client/sim/meta/inventory/item_select_dlg.gd` (`UIDialog`) | 28L / 0 | **PARTIAL (P2)** | Đã gỡ `@orig_method` sai `0x004C7DF3` (đánh dấu `~CItemSelectDlg` dtor + `TODO_VERIFY` ctor). |
-| `CSearchByItemSN` | `CShopSearchInfo` | `sub_8FA3A7` (`code_0521.c`) | `Client/sim/meta/inventory/search_by_item_sn.gd` (`RefCounted`) | 24L / 1 | **PARTIAL (P2)** | Đã gỡ anchor giả `0x014F47A7` (`code_0745.c` rebased ctor, `TODO_VERIFY`); giữ ctor đúng `0x008FA3A7`. |
+| `CItemBuyDlg` | `CObject` (`+0`) + `CShopItemPurchase` (`+8`) | `sub_5E5CB0` (`code_0192.c`) | `Client/sim/meta/inventory/item_buy_dlg.gd` (`UIDialog`) | 42L / 1 | **PARTIAL (P2)** | Ctor đúng (`sub_5E5CB0`); C++ đa kế thừa `CObject` (`sub_A67870` tại `this+0`) và `CShopItemPurchase` (`sub_7EFDAA` tại `this+8`), không phải `UIDialog`. |
+| `CBuyItemListDlg` | *(none)* | `sub_4173F0` (ctor), `sub_415DD4` (dtor) (`code_0008.c`) | `Client/sim/meta/inventory/buy_item_list_dlg.gd` (`UIDialog`) | 48L / 1 | **PARTIAL (P2)** | Đã xác nhận qua IDA: ctor thật `0x004173F0` (`sub_4173F0`), dtor `0x00415DD4` (`sub_415DD4`). |
+| `CItemSearchDlg` | *(none)* | `sub_4ECB3F` (ctor), `sub_4EC95E` (dtor) (`code_0092.c`) | `Client/sim/meta/inventory/item_search_dlg.gd` (`UIDialog`) | 31L / 1 | **PARTIAL (P2)** | Đã xác nhận qua IDA: ctor thật `0x004ECB3F` (dialog `"Shop/S_DlgSearch"`, `"Shop Present Dialog"`), dtor `0x004EC95E`. |
+| `CItemSelectDlg` | *(none)* | `sub_4C7EE3` (ctor), `sub_4C7DF3` (dtor) (`code_0077.c`) | `Client/sim/meta/inventory/item_select_dlg.gd` (`UIDialog`) | 29L / 1 | **PARTIAL (P2)** | Đã xác nhận qua IDA: ctor thật `0x004C7EE3` (dialog `"Quest/Dlg_ItemSelect"`, `"Quest Dialog"`), dtor `0x004C7DF3`. |
+| `CSearchByItemSN` | `CShopSearchInfo` | `sub_8FA3A7` (ctor), `sub_8F9F76` (`Matches`) (`code_0521.c`) | `Client/sim/meta/inventory/search_by_item_sn.gd` (`RefCounted`) | 25L / 2 | **PARTIAL (P2)** | Đã xác nhận qua IDA vftable `0x00C7BF7C`: ctor `0x008FA3A7`, `Matches` `0x008F9F76`, `ToStrings` `0x008FA979` (`"SN%d"`), `GetPriority` `0x008F9A68`. |
 | `CShopItemMan` | `TSingleton` | `sub_8B1D42` (`code_0492.c`), `sub_8B2AD6` (`code_0493.c`) | `Client/sim/ui/shop_item_man.gd` (`RefCounted`) | 36L / 2 | **FABRICATED_SHELL (P2)** | Ctor/dtor đúng; thiếu `TSingleton` và logic bảng thật. |
 | `CShopItemPurchase` | *(none)* | `sub_7EFDAA` (ctor), `sub_7EFD3E` (dtor) (`code_0410.c`) | `Client/sim/ui/shop_item_purchase.gd` (`RefCounted`) | 28L / 2 | **PARTIAL (P2)** | Đã đảo lại ctor `0x007EFDAA` / dtor `0x007EFD3E` (`code_0410.c`). |
 | `CShopPlayItemMan` | `CItemMan` | `sub_8B2C45`, `sub_8B2C7D` (`code_0493.c`) | `Client/sim/ui/shop_play_item_man.gd` (`ItemMan`) | 24L / 2 | **FABRICATED_SHELL (P2)** | Ctor/dtor đúng; stub tối giản. |
@@ -135,13 +135,24 @@ TSingleton -> CUserItemMan (sub_8C07AC) / CItemEquipHelpMan (sub_893F0D) / CItem
 
 ### 3.5. RTTI Item Classes chưa có trong Godot (`MISSING_IN_GODOT`)
 
-- **5 class lõi (có dòng trong `item_audit_matrix.jsonl`)**:
-  - `CGOItemBox` (`0xE30044`)
-  - `CRPGFieldItem` (`0xE488E4`)
-  - `CGOUseGachaponItemEffect` (`0xE2DD6C`, `sub_580DE5` dùng `Item/GachaponItemEffect` — `MISSING_ASSET` trên Drive `objecttable.json` & `assets_compact.txt`)
-  - `CGoLobbySquearFishingCatchItemEffect` (`0xE2D594`)
-  - `IUseAbleSpecialItem` (`0xE22664`)
-- **8 dialog/UI RTTI phụ**: `CWinningItemSelectDlg` (`0xE2902C`), `CChangeItemPasswordDlg` (`0xE306A8`), `CItemLockPassCheckDlg` (`0xE30D2C`), `CUserItemLockDlg` (`0xE31D44`), `CItemPeriodChangerDlg` (`0xE339E4`), `CRPGItemStrengthenDlg` (`0xE457E8`), `CRegisterItemDlg` (`0xE47928`), `CInventoryWndStrategyItemPeriodChange` (`0xE481B4`).
+- **5 mục RTTI lõi (có dòng trong `item_audit_matrix.jsonl`)**:
+  - `CGOItemBox` (TD `0xE3003C`, string `0xE30044`, COL `0xCBA5BC`/`0xCBA5E8`/`0xCBA610` — **0 xref tới vftable/ctor trong IDA**, không bịa code)
+  - `CRPGFieldItem` (**ĐÃ PORT — VERIFIED**: [rpg_field_item.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/meta/inventory/rpg_field_item.gd), ctor `0x008C8C55`, dtor `0x008C8C9D`, `GetName` `0x008C8F2B`, `GetIconName` `0x008C8F5D`, `GetRPGItemType` `0x008C76C6` = `4`, `SetStateValue` `0x008C7708`)
+  - `CGOUseGachaponItemEffect` *(bỏ qua theo yêu cầu — quay thưởng)* (`0xE2DD6C`, `Item/GachaponItemEffect` — `MISSING_ASSET`)
+  - `CGoLobbySquearFishingCatchItemEffect` (TD `0xE2D58C`, string `0xE2D594`, COL `0xCB7530`/`0xCB755C`/`0xCB7584` — **0 xref tới vftable/ctor trong IDA**, không bịa code)
+  - `IUseAbleSpecialItem` (TD `0xE2265C`, string `0xE22664`, interface **0 xref tới vftable/ctor riêng trong IDA**, không bịa code)
+- **8 dialog/UI RTTI phụ (đã port toàn bộ 8 class có C anchor qua IDA)**:
+  - **Đã port (`partial`)**:
+    - `CWinningItemSelectDlg` (`0xE2902C`, `sub_516D96`) → [winning_item_select_dlg.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/winning_item_select_dlg.gd)
+    - `CChangeItemPasswordDlg` (`0xE306A8`, `sub_5CC558`) → [change_item_password_dlg.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/change_item_password_dlg.gd)
+    - `CItemLockPassCheckDlg` (`0xE30D2C`, `sub_5E61C7`) → [item_lock_pass_check_dlg.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/item_lock_pass_check_dlg.gd)
+    - `CUserItemLockDlg` (`0xE31D44`, `sub_610A18`) → [user_item_lock_dlg.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/user_item_lock_dlg.gd)
+    - `CItemPeriodChangerDlg` (`0xE339E4`, `sub_633328`) → [item_period_changer_dlg.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/item_period_changer_dlg.gd)
+    - `CRPGItemStrengthenDlg` (`0xE457E8`, `sub_81B6CA`) → [rpg_item_strengthen_dlg.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/rpg_item_strengthen_dlg.gd)
+    - `CRegisterItemDlg` (`0xE47928`, `sub_85FF9C`) → [register_item_dlg.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/register_item_dlg.gd)
+    - `CInventoryWndStrategyItemPeriodChange` (`0xE481B4`, `sub_88F803`, `sub_88F830`) → [inventory_wnd_strategy_item_period_change.gd](file:///c:/Users/Martin/Documents/GitHub/MyClientCode/Client/sim/ui/inventory_wnd_strategy_item_period_change.gd)
+  - **Chưa port (0 ctor/vftable xref trong IDA / `ca.exe.c`)**: `CItemPeriodChangerView` (`0xE339BC`).
+- **Lưu ý RTTI mở rộng**: IDA có tổng cộng **134** chuỗi RTTI khớp `\.?AV.*Item.*@@` (bao gồm các class nhánh RPG/Fishing/Shop/ScrollView chưa liệt kê riêng như `CFishingItem`, `CSpecialObjectItem`, `CRPGEquipItem`, `CRPGSkillItem`, `CRPGPlayItem`, `CRPGItemInventory`, `CRPGItemBag`, `CRPGCharDecoItem`, `CRPGAvatarDecoItem`, `CRPGMaterialItem`, `CRPGRetryUpgradeItem`, `CRPGUpgradeProtectItem`, `CRPGItemBagMapper`).
 
 ---
 

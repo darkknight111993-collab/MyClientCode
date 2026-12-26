@@ -30,7 +30,7 @@ var item_box_size: Vector2i = Vector2i.ZERO # this[557], this[558]
 var portrait_coords: Array[Vector2i] = [] # this[559..582] (12 x Vector2i)
 var portrait_slots: Array[int] = [] # v18[12] in sub_7E94B8
 
-# TODO_VERIFY: sub_A7BFDD wait/HUD subobjects (this+48, this+226) and portrait subobject (this+1, sub_7E8AD3).
+# @c_ref: ida:sub_7E8AD3 (0x007E8AD3) = CNormalPortraitWnd ctor (vtable 0xC6BCF8); sub_A7BFDD wait/HUD subobjects (this+48, this+226) remain stubbed.
 var hud_subobject_reset_cb: Callable = Callable()
 
 

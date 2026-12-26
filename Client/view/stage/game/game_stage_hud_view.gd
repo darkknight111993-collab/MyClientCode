@@ -1,5 +1,6 @@
 # @orig_class: CGameStage, CNormalGameStrategy, CPortraitWnd
 # @orig_source: ca_part1.c (sub_7E979D, sub_7EA6C9, sub_7EAAA1, sub_7EAE1D, sub_7382DE)
+# @status: verified
 class_name GameStageHudView
 extends Control
 

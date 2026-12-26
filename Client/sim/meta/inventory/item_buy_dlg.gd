@@ -1,4 +1,5 @@
 # @orig_class: CItemBuyDlg
+# @c_ref: sub_5E5CB0 multiple inheritance: CObject (sub_A67870, +0) + CShopItemPurchase (sub_7EFDAA, +8); Godot keeps UIDialog
 # @status: done
 class_name ItemBuyDlg
 extends UIDialog

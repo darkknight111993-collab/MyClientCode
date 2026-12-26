@@ -38,8 +38,8 @@ func _init() -> void:
 
 
 # @orig_method: 0x007BCC64 CZzolmanComponent::CanHandleBomberDeath
-func can_handle_bomber_death(_bomber: Variant = null) -> bool:
-	return true
+func can_handle_bomber_death(_bomber: Variant = null) -> int:
+	return 1
 
 
 func on_packet(opcode: int, payload: Variant = null) -> bool:

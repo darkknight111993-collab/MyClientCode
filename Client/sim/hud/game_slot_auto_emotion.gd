@@ -39,9 +39,10 @@ func dispose() -> void:
 
 
 # TODO_VERIFY: local HUD helper (not CGameSlotAutoEmotion ctor 0x00651505).
-func trigger_emotion(emotion_id: int, duration_ticks: int = 40) -> void:
-	current_emotion = emotion_id
-	remaining_ticks = maxi(duration_ticks, 1)
+func trigger_emotion(p_cat: int, p_anim_id: int = 40, _p_loop: bool = false, _template_validator: Callable = Callable()) -> bool:
+	current_emotion = p_cat
+	remaining_ticks = maxi(p_anim_id, 1)
+	return true
 
 
 func step_tick() -> void:

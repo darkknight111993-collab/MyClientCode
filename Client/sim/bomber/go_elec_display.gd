@@ -125,7 +125,7 @@ func is_drawable() -> bool:
 # @orig_method: 0x0044F0FD CGOElecDisplay::StepAnim
 func step_anim() -> int:
 	if not is_drawable():
-		return ANIM_CONTINUE
+		return 0
 	anim_tick_counter += 1
 	if (anim_tick_counter % FRAME_STEP_TICKS) == 0:
 		if frame_count > 0:
@@ -142,7 +142,7 @@ func step_anim() -> int:
 	var wrap_limit: int = 6 * message_len + 20
 	if prev_scroll > wrap_limit:
 		scroll_offset_x = 2 * (-10 - half_clip_width)
-	return ANIM_CONTINUE
+	return 0
 
 
 # @orig_method: 0x0044F2A5 CGOElecDisplay::Draw (render-state snapshot for GOBomberView Layer 9)

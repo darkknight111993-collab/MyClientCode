@@ -11,7 +11,8 @@ func _init(p_sn: int = 0) -> void:
 	target_sn = p_sn
 
 
-# TODO_VERIFY: 0x014F47A7 (code_0745.c) is rebased CSearchByItemSN ctor, not Matches
+# @orig_method: 0x008F9F76 CSearchByItemSN::Matches
+# @c_ref: vftable 0x00C7BF7C: [1]=0x008F9F76 Matches, [2]=0x008FA979 ToStrings("SN%d"), [3]=0x008F9A68 GetPriority
 func matches(item: UserItem) -> bool:
 	return item != null and item.item_sn == target_sn
 

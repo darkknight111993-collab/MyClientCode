@@ -37,10 +37,11 @@ func dispose() -> void:
 
 
 # TODO_VERIFY: local HUD helper (not CGameSlotFanfare ctor 0x006519FD).
-func play_fanfare(p_type: int = 1, duration_ticks: int = 60) -> void:
+func play_fanfare(p_fanfare_id: int = 1, duration_ticks: int = 60, _with_couple_ring: bool = false) -> bool:
 	active = true
-	fanfare_type = p_type
+	fanfare_type = p_fanfare_id
 	remaining_ticks = maxi(duration_ticks, 1)
+	return true
 
 
 func step_tick() -> void:

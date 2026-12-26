@@ -65,8 +65,8 @@ func set_clover_buff_mode(mode: int, is_local_controlled: bool = false) -> void:
 		clover_buff_mode = mode
 	if is_local_controlled:
 		last_sfx_id = SFX_CLOVER_BUFF
-		if ext_ctx != null:
-			ext_ctx.play_sfx(SFX_CLOVER_BUFF, 0, 0)
+		if external_ctx != null and external_ctx.has_method("play_sfx"):
+			external_ctx.call("play_sfx", SFX_CLOVER_BUFF, 0, 0)
 
 
 # @orig_method: 0x007AF162 CGOCloverBomber::RespawnAtTile

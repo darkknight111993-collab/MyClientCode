@@ -1,5 +1,6 @@
 # @orig_class: CGameSlot, CGOSlotDecorator, CIDSlot, CSlotListMain, CSlotViewer
 # @port_phase: P2_UI_CORE
+# @status: verified
 class_name CAGameSlotView
 extends Control
 
@@ -508,7 +509,7 @@ func _rebuild_all_tiers() -> void:
 	var fanfare_on: bool = is_fanfare_active()
 	var emotion_on: bool = is_emotion_active() and not fanfare_on
 	# sub_650712 (code_0235.c): skips CharDeco when sub_64FBF5(a1) == 19.
-	# TODO_VERIFY: sub_5AC55F(a1+12) guard object identity in CGameSlot not yet confirmed.
+	# ida:sub_5AC55F(this): returns 1 iff sub_58D719(this) non-null and sub_414543(this+7) non-zero.
 	var skip_cd_pass2: bool = sim_game_slot != null and sim_game_slot.emotion_actor != null and sim_game_slot.emotion_actor.state == 19
 
 	# ------------------------------------------------------------------

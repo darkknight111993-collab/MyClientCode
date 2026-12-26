@@ -68,13 +68,19 @@ func run() -> Array[String]:
 	bomb.spawn_init({"col": 2, "row": 2, "aux_67": 12, "state": 0}, null, deco_man, true)
 	_check(bomb.template_name == "Bomb/RPGMonBomb01", "GOBomb resolves RPGMonBomb01 via sub_58FA7E", failures)
 	bomb.start_throw(GOBomb.DIR_RIGHT, false, 5, 2, true)
-	_check(bomb.is_thrown() and not bomb.can_draw_shadow(false) and bomb.get_render_layer_type() == GOBomb.RENDER_LAYER_MOVING, "GOBomb suppresses shadow and uses moving layer when thrown", failures)
+	_check(bomb.is_thrown() and bomb.can_draw_shadow(false) and bomb.get_render_layer_type() == GOBomb.RENDER_LAYER_MOVING, "GOBomb keeps shadow (sub_591DB0) and uses moving layer when thrown", failures)
 
 	var game_bomb: GOGameBomb = GOGameBomb.new()
 	var domino: GOBombDomino = GOBombDomino.new()
 	var sprinkler: GOBombSprinkler = GOBombSprinkler.new()
 	var seal_bomb: GOSealBomb = GOSealBomb.new()
 	var snow_bomb: GOSnowBomb = GOSnowBomb.new()
+	snow_bomb.build_snow_spline(Vector2(40, 80), Vector2(160, 80), GOBomb.DIR_RIGHT)
+	_check(snow_bomb.spline_points.size() == GOSnowBomb.SPLINE_POINT_COUNT and snow_bomb.spline_points[0] == Vector2(40, 80) and snow_bomb.spline_points[snow_bomb.spline_points.size() - 1] == Vector2(160, 80), "GOSnowBomb builds Catmull-Rom spline matching sub_57E51F", failures)
+	snow_bomb.snow_origin_x = 100
+	snow_bomb.snow_origin_y = 200
+	snow_bomb.spline_dir = 1
+	_check(snow_bomb.get_snow_overlay_offset() == Vector2i(95, 205), "GOSnowBomb overlay offset matches sub_5BDC1D dir=1", failures)
 	var throw_bomb: GOSpecialThrowBomb = GOSpecialThrowBomb.new()
 	throw_bomb.spawn_init({"col": 1, "row": 2, "bomb_type": 15}, null, deco_man)
 	throw_bomb.start_throw(GOBomb.DIR_RIGHT, true, 4, 2, true)
@@ -93,14 +99,14 @@ func run() -> Array[String]:
 	_check(finished_fx and not bomb_fx.is_valid, "GOBombExplosionEffect auto-invalidates on step_anim return 3", failures)
 	var shark_fx: GOShipEffectSharkEatBomb = GOShipEffectSharkEatBomb.new()
 	var nuclear: GOFallingNuclearBomb = GOFallingNuclearBomb.new()
-	_check(GOFallingNuclearBomb.TEMPLATE_NAME == "", "GOFallingNuclearBomb leaves unresolved off_E42A38[0] empty (TODO_VERIFY)", failures)
+	_check(GOFallingNuclearBomb.TEMPLATE_NAME == "Game/MonSealBomb", "GOFallingNuclearBomb uses Game/MonSealBomb (off_E42A38[0] -> 0xC5E198)", failures)
 	var npc_missile: GONpcBombMissile = GONpcBombMissile.new()
 	var skill_missile: GOSkillBombMissile = GOSkillBombMissile.new()
 	var cross_bomb: GORPGSkillCrossBomb = GORPGSkillCrossBomb.new()
 	var missile_fx: GORPGSkillBombMissile = GORPGSkillBombMissile.new()
 	var dir_fx: GORPGSkillDirBomb = GORPGSkillDirBomb.new()
 	_check(fx_exp != null and bomb_fx != null and shark_fx != null and nuclear != null, "M5 explosion effects instantiation", failures)
-	_check(npc_missile != null and skill_missile != null and cross_bomb != null and missile_fx.template_name == "RPG/SkillBombMissile" and dir_fx.template_name == "RPG/SkillDirBomb", "M5 missile and RPG skill bomb effects instantiation", failures)
+	_check(npc_missile != null and skill_missile != null and cross_bomb != null and missile_fx.effect_template == "RPG/SkillBombMissile" and dir_fx.effect_template == "RPG/SkillDirBomb", "M5 missile and RPG skill bomb effects instantiation", failures)
 
 	var dir_skill: RpgSkillDirBomb = RpgSkillDirBomb.new()
 	var cross_skill: RpgSkillCrossBomb = RpgSkillCrossBomb.new()

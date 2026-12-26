@@ -78,6 +78,22 @@ func can_handle_bomber_death(_bomber_arg: Variant = null) -> int:
 	return 0
 
 
+# @orig_method: 0x0073C6B2 CComponent::OnPacket (vtable+64)
+# @c_ref: ida:sub_73C6B2 (0x0073C6B2) — iterates addons (+20) and invokes addon vtable+20 (OnPacket)
+func on_packet(opcode: int, payload: Variant = null) -> bool:
+	var handled: bool = false
+	for a: IComponentAddOn in addons:
+		if a == null:
+			continue
+		if a.has_method("handle_addon_packet") and payload is Dictionary:
+			if bool(a.call("handle_addon_packet", opcode, payload)):
+				handled = true
+		elif a.has_method("on_packet"):
+			if bool(a.call("on_packet", opcode, payload)):
+				handled = true
+	return handled
+
+
 func on_end() -> void:
 	active = false
 
