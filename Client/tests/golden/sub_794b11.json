@@ -1,0 +1,80 @@
+{
+  "binary": "AnalizeVNClient/ca_unpacked.exe",
+  "function": "sub_794B11",
+  "address": "0x00794B11",
+  "role": "CGridMan::GetNeighborCell (called by bomb blast propagation sub_79739E / sub_797F6A)",
+  "calling_convention": "__thiscall (ECX=grid, [ESP+4]=cell*, [ESP+8]=dir, retn 8)",
+  "callees": [
+    "__EH_prolog3 (0x009DB4DF)",
+    "sub_7938C8 (read cell x, y)",
+    "sub_A20F40 (add dir vector from dword_EA573C[dir])",
+    "sub_793CC7 (bounds check against width=this[3], height=this[4])",
+    "sub_793CED (this[1] + 52 * (x + y * this[3]))",
+    "__EH_epilog3 (0x009DB5B7)"
+  ],
+  "dir_table": {
+    "0": [-1, 0],
+    "1": [0, -1],
+    "2": [1, 0],
+    "3": [0, 1]
+  },
+  "grid_init": {
+    "this_ptr": "0x20000000",
+    "cells_base": "0x20001000",
+    "width": 5,
+    "height": 4,
+    "cell_size": 52
+  },
+  "cases": [
+    {
+      "name": "center_dir2_right",
+      "input": { "cell_ptr": "0x20002000", "cell_xy": [2, 1], "dir": 2 },
+      "expected_xy": [3, 1],
+      "expected_eax": "0x200011a0",
+      "actual_eax": "0x200011a0",
+      "expected_esp": "0x2001020c",
+      "actual_esp": "0x2001020c",
+      "instructions": 138,
+      "note": "First call initializes dword_EA575C + direction table",
+      "pc_after": "0xdeadb000",
+      "match": true
+    },
+    {
+      "name": "center_dir1_up",
+      "input": { "cell_ptr": "0x20002000", "cell_xy": [2, 1], "dir": 1 },
+      "expected_xy": [2, 0],
+      "expected_eax": "0x20001068",
+      "actual_eax": "0x20001068",
+      "expected_esp": "0x2001020c",
+      "actual_esp": "0x2001020c",
+      "instructions": 126,
+      "pc_after": "0xdeadb000",
+      "match": true
+    },
+    {
+      "name": "edge_dir0_oob_left",
+      "input": { "cell_ptr": "0x20002040", "cell_xy": [0, 1], "dir": 0 },
+      "expected_xy": [-1, 1],
+      "expected_eax": "0x0",
+      "actual_eax": "0x0",
+      "expected_esp": "0x2001020c",
+      "actual_esp": "0x2001020c",
+      "instructions": 76,
+      "note": "Out of bounds; skips sub_793CED",
+      "pc_after": "0xdeadb000",
+      "match": true
+    },
+    {
+      "name": "edge_dir3_down_in_bounds",
+      "input": { "cell_ptr": "0x20002080", "cell_xy": [4, 2], "dir": 3 },
+      "expected_xy": [4, 3],
+      "expected_eax": "0x200013dc",
+      "actual_eax": "0x200013dc",
+      "expected_esp": "0x2001020c",
+      "actual_esp": "0x2001020c",
+      "instructions": 126,
+      "pc_after": "0xdeadb000",
+      "match": true
+    }
+  ]
+}

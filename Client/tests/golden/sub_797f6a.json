@@ -1,0 +1,515 @@
+{
+  "binary": "AnalizeVNClient/ca_unpacked.exe",
+  "function": "sub_797F6A",
+  "address": "0x797f6a",
+  "recursive_callee": "sub_79739E (0x79739e)",
+  "heap_stubs": {
+    "operator_new": "0x9dbe57",
+    "operator_delete": "0x9dadb6"
+  },
+  "all_match": true,
+  "cases": [
+    {
+      "name": "wall_blocked",
+      "input": {
+        "grid": [
+          5,
+          4
+        ],
+        "start_xy": [
+          1,
+          1
+        ],
+        "remain_steps": 3,
+        "dir": 2,
+        "blast_tag": 77,
+        "tiles_init": {
+          "2,1": {
+            "tile_type": 1
+          }
+        },
+        "bombs_init": [],
+        "special_set_xy": []
+      },
+      "expected": {
+        "blasted_cells": [
+          [
+            1,
+            1
+          ]
+        ],
+        "out_set_cells": [],
+        "remaining_bombs": []
+      },
+      "actual": {
+        "blasted_cells": [
+          [
+            1,
+            1
+          ]
+        ],
+        "out_set_cells": [],
+        "remaining_blocks": [
+          {
+            "xy": [
+              2,
+              1
+            ],
+            "tile_type": 1
+          }
+        ],
+        "remaining_bombs": [],
+        "instructions": 463,
+        "pc_after": "0xdeadb000",
+        "esp_after": "0x20010418",
+        "heap_bytes_used": 0,
+        "fault": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+      },
+      "match": true
+    },
+    {
+      "name": "block_broken",
+      "input": {
+        "grid": [
+          5,
+          4
+        ],
+        "start_xy": [
+          1,
+          1
+        ],
+        "remain_steps": 3,
+        "dir": 2,
+        "blast_tag": 88,
+        "tiles_init": {
+          "2,1": {
+            "tile_type": 2
+          }
+        },
+        "bombs_init": [],
+        "special_set_xy": []
+      },
+      "expected": {
+        "blasted_cells": [
+          [
+            1,
+            1
+          ]
+        ],
+        "out_set_cells": [
+          [
+            2,
+            1
+          ]
+        ],
+        "remaining_bombs": []
+      },
+      "actual": {
+        "blasted_cells": [
+          [
+            1,
+            1
+          ]
+        ],
+        "out_set_cells": [
+          [
+            2,
+            1
+          ]
+        ],
+        "remaining_blocks": [
+          {
+            "xy": [
+              2,
+              1
+            ],
+            "tile_type": 2
+          }
+        ],
+        "remaining_bombs": [],
+        "instructions": 595,
+        "pc_after": "0xdeadb000",
+        "esp_after": "0x20010418",
+        "heap_bytes_used": 32,
+        "fault": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+      },
+      "match": true
+    },
+    {
+      "name": "chain_explosion",
+      "input": {
+        "grid": [
+          5,
+          4
+        ],
+        "start_xy": [
+          0,
+          1
+        ],
+        "remain_steps": 2,
+        "dir": 2,
+        "blast_tag": 99,
+        "tiles_init": {
+          "1,2": {
+            "tile_type": 2
+          }
+        },
+        "bombs_init": [
+          {
+            "x": 1,
+            "y": 1,
+            "id": 101,
+            "power": 2
+          }
+        ],
+        "special_set_xy": []
+      },
+      "expected": {
+        "blasted_cells": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "out_set_cells": [
+          [
+            1,
+            2
+          ]
+        ],
+        "remaining_bombs": []
+      },
+      "actual": {
+        "blasted_cells": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "out_set_cells": [
+          [
+            1,
+            2
+          ]
+        ],
+        "remaining_blocks": [
+          {
+            "xy": [
+              1,
+              2
+            ],
+            "tile_type": 2
+          }
+        ],
+        "remaining_bombs": [],
+        "instructions": 3170,
+        "pc_after": "0xdeadb000",
+        "esp_after": "0x20010418",
+        "heap_bytes_used": 32,
+        "fault": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+      },
+      "match": true
+    },
+    {
+      "name": "map_edge",
+      "input": {
+        "grid": [
+          5,
+          4
+        ],
+        "start_xy": [
+          3,
+          1
+        ],
+        "remain_steps": 5,
+        "dir": 2,
+        "blast_tag": 55,
+        "tiles_init": {},
+        "bombs_init": [],
+        "special_set_xy": []
+      },
+      "expected": {
+        "blasted_cells": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "out_set_cells": [],
+        "remaining_bombs": []
+      },
+      "actual": {
+        "blasted_cells": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "out_set_cells": [],
+        "remaining_blocks": [],
+        "remaining_bombs": [],
+        "instructions": 597,
+        "pc_after": "0xdeadb000",
+        "esp_after": "0x20010418",
+        "heap_bytes_used": 0,
+        "fault": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+      },
+      "match": true
+    },
+    {
+      "name": "multi_hp_block_type3",
+      "input": {
+        "grid": [
+          5,
+          4
+        ],
+        "start_xy": [
+          1,
+          1
+        ],
+        "remain_steps": 3,
+        "dir": 2,
+        "blast_tag": 66,
+        "tiles_init": {
+          "2,1": {
+            "tile_type": 3,
+            "block_hp": 2
+          }
+        },
+        "bombs_init": [],
+        "special_set_xy": []
+      },
+      "expected": {
+        "blasted_cells": [
+          [
+            1,
+            1
+          ]
+        ],
+        "out_set_cells": [
+          [
+            2,
+            1
+          ]
+        ],
+        "remaining_bombs": []
+      },
+      "actual": {
+        "blasted_cells": [
+          [
+            1,
+            1
+          ]
+        ],
+        "out_set_cells": [
+          [
+            2,
+            1
+          ]
+        ],
+        "remaining_blocks": [
+          {
+            "xy": [
+              2,
+              1
+            ],
+            "tile_type": 3
+          }
+        ],
+        "remaining_bombs": [],
+        "instructions": 598,
+        "pc_after": "0xdeadb000",
+        "esp_after": "0x20010418",
+        "heap_bytes_used": 32,
+        "fault": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+      },
+      "match": true
+    },
+    {
+      "name": "special_set_non_empty",
+      "input": {
+        "grid": [
+          5,
+          4
+        ],
+        "start_xy": [
+          0,
+          1
+        ],
+        "remain_steps": 2,
+        "dir": 2,
+        "blast_tag": 44,
+        "tiles_init": {
+          "3,2": {
+            "tile_type": 2
+          }
+        },
+        "bombs_init": [
+          {
+            "x": 1,
+            "y": 1,
+            "id": 201,
+            "power": 1
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "id": 202,
+            "power": 1
+          }
+        ],
+        "special_set_xy": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "expected": {
+        "blasted_cells": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "out_set_cells": [
+          [
+            3,
+            2
+          ]
+        ],
+        "remaining_bombs": []
+      },
+      "actual": {
+        "blasted_cells": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "out_set_cells": [
+          [
+            3,
+            2
+          ]
+        ],
+        "remaining_blocks": [
+          {
+            "xy": [
+              3,
+              2
+            ],
+            "tile_type": 2
+          }
+        ],
+        "remaining_bombs": [],
+        "instructions": 5460,
+        "pc_after": "0xdeadb000",
+        "esp_after": "0x20010418",
+        "heap_bytes_used": 32,
+        "fault": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+      },
+      "match": true
+    }
+  ]
+}

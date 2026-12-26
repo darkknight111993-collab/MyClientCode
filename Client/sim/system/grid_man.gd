@@ -38,6 +38,7 @@ var last_blast_tick: Array[int] = []
 var danger_tick: Array[int] = []
 var bomb_at: Array[int] = []          # 0=none, else 1-based index into active_bombs
 var item_id: Array[int] = []          # -1=none
+var cell_pass_flags: Array[int] = []  # sub_793999: bit (0x100 << dir) allows blast crossing
 
 var active_bombs: Array[Dictionary] = [] # {x, y, owner_id, bomb_id, explode_tick, power}
 var linked_cells: Dictionary = {}        # Vector2i -> bool
@@ -62,6 +63,7 @@ func dispose() -> void:
 	danger_tick.clear()
 	bomb_at.clear()
 	item_id.clear()
+	cell_pass_flags.clear()
 	danger_revision = 0
 
 
@@ -80,6 +82,7 @@ func reset_grid(p_cols: int = cols, p_rows: int = rows) -> void:
 	danger_tick.resize(total)
 	bomb_at.resize(total)
 	item_id.resize(total)
+	cell_pass_flags.resize(total)
 	block_kind.fill(0)
 	tile_sub_flag.fill(0)
 	box_hp.fill(0)
@@ -87,6 +90,7 @@ func reset_grid(p_cols: int = cols, p_rows: int = rows) -> void:
 	danger_tick.fill(0)
 	bomb_at.fill(0)
 	item_id.fill(-1)
+	cell_pass_flags.fill(0x0F00)
 
 
 func cell_index(x: int, y: int) -> int:
@@ -231,6 +235,80 @@ func is_cell_blocked(x: int, y: int, block_on_bomb: bool, block_on_box: bool) ->
 			return true
 		return block_on_bomb and bomb_at[idx] != 0
 	return block_on_bomb and bomb_at[idx] != 0
+
+
+# @orig_method: 0x00793999 CGridMan::CanPassDir
+func can_pass_dir(pos: Vector2i, dir: int) -> bool:
+	if not in_bounds(pos):
+		return false
+	return (cell_pass_flags[cell_index(pos.x, pos.y)] & (256 << dir)) != 0
+
+
+# @orig_method: 0x0079739E CGridMan::ExplodeBombChain
+func explode_bomb_chain(cell_pos: Vector2i, blast_tag: int, out_set: Dictionary) -> void:
+	if not in_bounds(cell_pos):
+		return
+	var idx: int = cell_index(cell_pos.x, cell_pos.y)
+	var b_slot: int = bomb_at[idx]
+	if b_slot == 0:
+		return
+	var b_idx: int = b_slot - 1
+	var bomb_id: int = int(active_bombs[b_idx]["bomb_id"])
+	var power: int = int(active_bombs[b_idx]["power"])
+	var in_special: bool = linked_cells.has(cell_pos)
+	on_cell_blasted(cell_pos, blast_tag)
+	# sub_793677: remove matching bomb from active_bombs and re-index bomb_at
+	for i: int in range(active_bombs.size() - 1, -1, -1):
+		if int(active_bombs[i]["bomb_id"]) == bomb_id:
+			active_bombs.remove_at(i)
+	bomb_at.fill(0)
+	for i: int in range(active_bombs.size()):
+		var b: Dictionary = active_bombs[i]
+		var bp := Vector2i(int(b["x"]), int(b["y"]))
+		if in_bounds(bp):
+			bomb_at[cell_index(bp.x, bp.y)] = i + 1
+	for d: int in range(4):
+		var next_pos: Vector2i = cell_pos + DIR_DELTAS[d]
+		if in_bounds(next_pos) and can_pass_dir(cell_pos, d) and can_pass_dir(next_pos, opposite_dir(d)):
+			propagate_blast_ray(next_pos, power - 1, d, blast_tag, out_set)
+	if in_special:
+		for lc_v in linked_cells.keys():
+			var lc: Vector2i = lc_v as Vector2i
+			if in_bounds(lc) and block_kind[cell_index(lc.x, lc.y)] == 0:
+				on_cell_blasted(lc, blast_tag)
+				for i: int in range(4):
+					var np: Vector2i = lc + DIR_DELTAS[i]
+					if in_bounds(np) and can_pass_dir(lc, i) and can_pass_dir(np, opposite_dir(i)):
+						propagate_blast_ray(np, 0, i, blast_tag, out_set)
+
+
+# @orig_method: 0x00797F6A CGridMan::PropagateBlastRay
+func propagate_blast_ray(start_pos: Vector2i, remain_steps: int, dir: int, blast_tag: int, out_set: Dictionary) -> void:
+	if not in_bounds(start_pos):
+		return
+	var cur: Vector2i = start_pos
+	var remain: int = remain_steps
+	while true:
+		var idx: int = cell_index(cur.x, cur.y)
+		var bk: int = block_kind[idx]
+		if bk == 2 or bk == 3:
+			out_set[cur] = true
+			return
+		if is_cell_blocked(cur.x, cur.y, false, true):
+			return
+		if bomb_at[idx] != 0:
+			explode_bomb_chain(cur, blast_tag, out_set)
+		else:
+			on_cell_blasted(cur, blast_tag)
+		if remain == 0:
+			return
+		var next_pos: Vector2i = cur + DIR_DELTAS[dir]
+		if not in_bounds(next_pos):
+			return
+		if not (can_pass_dir(cur, dir) and can_pass_dir(next_pos, opposite_dir(dir))):
+			return
+		remain -= 1
+		cur = next_pos
 
 
 # @orig_method: 0x00793B89 CGridMan::OnCellBlasted

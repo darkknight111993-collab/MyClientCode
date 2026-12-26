@@ -1,0 +1,55 @@
+{
+  "binary": "AnalizeVNClient/ca_unpacked.exe",
+  "function": "sub_6D7250",
+  "address": "0x006D7250",
+  "calling_convention": "__thiscall (ECX=this, [ESP+4]=a2, retn 4)",
+  "source": "emu-mcp (session emu-1, Unicorn 2.1.4)",
+  "pseudocode": "if (a2 <= 0xF) return this[a2 + 1]; else return 0;",
+  "this_ptr": "0x20000000",
+  "this_memory_init": {
+    "0": "0x00000000",
+    "1": "0x12345678",
+    "2..15": "0x00000000",
+    "16": "0x0000002a",
+    "17": "0xdeadbeef"
+  },
+  "stack_init": {
+    "esp": "0x20010100",
+    "return_sentinel": "0xdeadb000"
+  },
+  "cases": [
+    {
+      "name": "in_bounds_0",
+      "input": { "ecx": "0x20000000", "a2": 0 },
+      "expected_eax": "0x12345678",
+      "actual_eax": "0x12345678",
+      "expected_esp": "0x20010108",
+      "actual_esp": "0x20010108",
+      "instructions": 8,
+      "pc_after": "0xdeadb000",
+      "match": true
+    },
+    {
+      "name": "boundary_15",
+      "input": { "ecx": "0x20000000", "a2": 15 },
+      "expected_eax": "0x2a",
+      "actual_eax": "0x2a",
+      "expected_esp": "0x20010108",
+      "actual_esp": "0x20010108",
+      "instructions": 8,
+      "pc_after": "0xdeadb000",
+      "match": true
+    },
+    {
+      "name": "out_of_bounds_16",
+      "input": { "ecx": "0x20000000", "a2": 16 },
+      "expected_eax": "0x0",
+      "actual_eax": "0x0",
+      "expected_esp": "0x20010108",
+      "actual_esp": "0x20010108",
+      "instructions": 9,
+      "pc_after": "0xdeadb000",
+      "match": true
+    }
+  ]
+}
