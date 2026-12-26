@@ -1119,6 +1119,19 @@ static func expand_sprite_candidates(tpl: String, facing: String = "Down") -> Ar
 			out.append("emote/Character/%s" % em_file)
 		return out
 
+	if low.begins_with("motionblur/"):
+		var bid: int = GOMotionBlur.get_blur_id_from_code(clean)
+		if bid != GOMotionBlur.BLUR_NONE:
+			out.append("Icon/CharDeco_I%04dIcon" % bid)
+			var real_tpl: String = GOMotionBlur.get_manifest_template(bid, 3, false, 6, 1)
+			if not real_tpl.is_empty():
+				out.append(real_tpl)
+		if not out.has(clean):
+			out.append(clean)
+		if not out.has("Item/AdvMotionBlur"):
+			out.append("Item/AdvMotionBlur")
+		return out
+
 	out.append(clean)
 	return out
 
@@ -1364,10 +1377,10 @@ static func is_char_deco_front(template: String, face_key: String) -> bool:
 						if not (st is Dictionary):
 							continue
 						var st_name: String = str((st as Dictionary).get("state", ""))
-						# 'U' (byte[2] == 85 -> +20 = 1 in sub_5C7F8E) = front pass after avatar (sub_5A9CCC -> +41 sub_5A96B1).
-						# Absent (+20 = 0) = back pass before avatar (sub_5A9BE6 -> +39 sub_5A9601).
-						# Confirmed by CharTEObjectTable (69 'U' states, e.g. CharDeco_A0039/55/56/79 only have '01U Up').
-						var is_front: bool = st_name.length() >= 3 and st_name[2] == "U"
+						# 'U' (byte[2] == 85 -> +20 = 1 in sub_5C7F8E) means UNDER = back pass before avatar
+						# (sub_5A9BE6 -> [vtable+0x9C] 0x00C11450 -> sub_5A96B1 checks == 1).
+						# Absent (+20 = 0) = front pass after avatar (sub_5A9CCC -> [vtable+0xA4] 0x00C11458 -> sub_5A9601 checks == 0).
+						var is_front: bool = not (st_name.length() >= 3 and st_name[2] == "U")
 						var low: String = st_name.to_lower()
 						var dk: String = "default"
 						if "left" in low:
@@ -1398,7 +1411,7 @@ static func is_char_deco_front(template: String, face_key: String) -> bool:
 	var k: String = "%s|%s" % [clean_tpl, fk]
 	if _char_deco_front_map.has(k):
 		return bool(_char_deco_front_map[k])
-	return bool(_char_deco_front_map.get("%s|default" % clean_tpl, false))
+	return bool(_char_deco_front_map.get("%s|default" % clean_tpl, true))
 
 
 static func count_active_cosmetics(loadout: Dictionary) -> int:

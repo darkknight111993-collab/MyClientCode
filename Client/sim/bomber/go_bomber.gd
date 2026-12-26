@@ -783,8 +783,8 @@ func _step_attached_effects() -> void:
 	var sh_ticks: int = int(buff_timers.get("shield", 0))
 	var tsh_ticks: int = int(buff_timers.get("team_shield", 0))
 	if shield_fx.size() >= 4:
-		var use_flash: bool = sh_ticks > 0 and sh_ticks <= 15
-		var use_team_flash: bool = tsh_ticks > 0 and tsh_ticks <= 15
+		var use_flash: bool = sh_ticks > 0 and sh_ticks <= shield_flash_ticks
+		var use_team_flash: bool = tsh_ticks > 0 and tsh_ticks <= team_shield_flash_ticks
 		var want_shields: Array[bool] = [
 			sh_ticks > 0 and not use_flash,
 			use_flash,
@@ -829,8 +829,8 @@ func get_motion_blur_trail_count(eff_speed: int) -> int:
 # @orig_method: 0x00595CB6 CGOBomber::GetEffectiveSpeed
 func get_effective_speed(on_water_or_slow_tile: bool = false) -> int:
 	var spd: int = get_base_speed(on_water_or_slow_tile)
-	var has_adv_blur_bonus: bool = adv_motion_blur and blur_type != GOMotionBlur.BLUR_NONE and blur_type != GOMotionBlur.BLUR_OFF
-	if char_id != 255 and (char_speed_bonus or has_adv_blur_bonus) and spd >= 6:
+	var has_adv_blur_bonus: bool = adv_motion_blur and blur_type != GOMotionBlur.BLUR_NONE
+	if ((char_id != 255 and char_speed_bonus) or has_adv_blur_bonus) and spd >= 6:
 		spd += 1 if (anim_tick % 3) != 0 else 0
 	return s32(spd)
 
@@ -1386,7 +1386,7 @@ func _step_motion_blur_trail(eff_speed: int, moved_this_tick: bool) -> void:
 	var fdir: int = get_facing_dir()
 	var floor_var: int = (_floor_blur_pool_cursor % 2) + 1
 	var tpl: String = GOMotionBlur.get_manifest_template(blur_type, fdir, adv_motion_blur, eff_speed, floor_var)
-	mb.fade_speed = 12 if adv_motion_blur else 18
+	mb.fade_speed = 15
 	mb.trigger(pos_x, pos_y, tpl, [], true)
 	mb.state = 0
 	_floor_blur_step_cd = 2 if eff_speed >= 8 else 3
@@ -1403,8 +1403,6 @@ func _tick_buff_timers() -> void:
 					slow_curse_active = false
 				elif k == "ghost_cloak":
 					ghost_flag = false
-					if not is_dead and not is_trapped:
-						play_action_state(STATE_GHOST_DISAPPEAR, 8)
 				elif k == "superstar":
 					emitted_events.append({"type": "superstar_power_down"})
 				elif k == "superman":

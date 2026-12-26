@@ -11,25 +11,32 @@ const BLUR_FLOOR_FOOTPRINT: int = 101
 const BLUR_FLOOR_SHINING_STAR: int = 102
 const BLUR_NONE: int = 255
 
+# Exact RGB tables from ca_unpacked.exe sub_5A2136 (dword_E62624 / dword_E6260C).
 const RAINBOW_COLORS: Array[Color] = [
-	Color(1.0, 0.22, 0.22, 0.72),
-	Color(1.0, 0.56, 0.14, 0.72),
-	Color(1.0, 0.92, 0.18, 0.72),
-	Color(0.24, 0.88, 0.34, 0.72),
-	Color(0.18, 0.82, 0.96, 0.72),
-	Color(0.26, 0.44, 1.0, 0.72),
-	Color(0.68, 0.30, 0.96, 0.72),
-	Color(1.0, 0.44, 0.80, 0.72),
+	Color8(255, 32, 32),
+	Color8(255, 210, 0),
+	Color8(255, 116, 0),
+	Color8(0, 210, 20),
+	Color8(0, 229, 255),
+	Color8(0, 145, 255),
+	Color8(185, 0, 255),
+	Color8(156, 154, 156),
 ]
 
 const STRIPE_COLORS: Array[Color] = [
-	Color(0.95, 0.97, 1.0, 0.65),
-	Color(0.75, 0.82, 0.92, 0.55),
-	Color(0.55, 0.64, 0.78, 0.45),
-	Color(0.38, 0.48, 0.64, 0.35),
-	Color(0.26, 0.36, 0.52, 0.26),
-	Color(0.18, 0.26, 0.40, 0.18),
+	Color8(0, 0, 0),
+	Color8(87, 87, 87),
+	Color8(126, 126, 126),
+	Color8(173, 173, 173),
+	Color8(203, 203, 203),
+	Color8(255, 255, 255),
 ]
+
+# Exact alpha tables from ca_unpacked.exe (0xE2E74C, 0xE2E768, 0xE2E7B0, 0xE2E7C8).
+const RAINBOW_ALPHA_NORMAL: Array[int] = [0, 128, 80, 60, 40, 20]
+const RAINBOW_ALPHA_ADV: Array[int] = [160, 128, 96, 64, 48, 32, 24, 16, 12, 8, 4, 1]
+const STRIPE_ALPHA_NORMAL: Array[int] = [255, 205, 170, 140, 30, 10]
+const STRIPE_ALPHA_ADV: Array[int] = [255, 255, 255, 245, 215, 180]
 
 const MOTION_BLUR_PATTERNS: Dictionary = {
 	4: "MotionBlur/ShinyBlur%02d",

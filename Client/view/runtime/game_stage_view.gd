@@ -163,6 +163,10 @@ var _chat_log_label: Label = null
 
 # Authentic in-game stage event banner (Game/Start, Game/HurryUp, Game/Win, Game/Lose, Game/Draw, Game/Perfect)
 var _event_banner_holder: Node2D = null
+var _stage_clear_holder: Node2D = null
+var _stage_clear_timer: float = 0.0
+var _stage_glyph_entries: Array[Dictionary] = []
+var _stage_glyph_accum: float = 0.0
 var _event_banner_glyphs: Array[Sprite2D] = []
 var _event_banner_base_pos: Array[Vector2] = []
 var _event_banner_res: CAImageResource = null
@@ -177,15 +181,21 @@ var _result_dlg_view: GameResultDlgView = null
 var _antarctic_result_view: AntarcticResultDlgView = null
 var _horde_challenge_popup: HordeChallengePopupView = null
 var _tracking_arrows_drawer: Node2D = null
+var _monster_gage_drawer: Node2D = null
 var _boss_hp_hud_drawer: Node2D = null
 var _arrow_res_cache: Dictionary = {}
+var _gage_res_cache: Dictionary = {}
 var _boss_hp_res_cache: Dictionary = {}
 var _result_uidialog: UIDialog = null
+
+const RESULT_AUTO_RETURN_SEC: float = 10.0  # Video WWe5SvG6-gI 03:31 -> 03:41 (~2s open + 8s countdown)
 
 var _fx_hurry_30_shown: bool = false
 var _fx_hurry_10_shown: bool = false
 var _fx_result_banner_shown: bool = false
 var _result_dlg_opened: bool = false
+var _result_auto_return_timer: float = -1.0
+var _deferred_bgm_track: String = ""
 
 var _object_sprites: Dictionary = {}            # Vector2i -> Node2D
 var _object_tile_names: Dictionary = {}         # Vector2i -> String
@@ -247,14 +257,22 @@ func _ensure_scene_built() -> void:
 	_board_root.add_child(_overlay_layer)
 
 	_foreground_fx_drawer = Node2D.new()
+	_foreground_fx_drawer.z_index = 2002 # Attached to _board_root so _clear_children(_overlay_layer) never frees it!
 	_foreground_fx_drawer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_foreground_fx_drawer.draw.connect(_draw_foreground_fx)
-	_overlay_layer.add_child(_foreground_fx_drawer)
+	_board_root.add_child(_foreground_fx_drawer)
 
 	_dynamic_overlay_drawer = Node2D.new()
 	_dynamic_overlay_drawer.z_index = -10 # Above ground (-100), behind entities (>= 0)
 	_dynamic_overlay_drawer.draw.connect(_draw_dynamic_overlays)
 	_board_root.add_child(_dynamic_overlay_drawer)
+
+	# Overhead monster/boss gagebar drawer (0x0075DD0D: Monster/BM00_gagebar, Monster/mon_gagebar)
+	_monster_gage_drawer = Node2D.new()
+	_monster_gage_drawer.z_index = 2004
+	_monster_gage_drawer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_monster_gage_drawer.draw.connect(_draw_monster_gage_bars)
+	_board_root.add_child(_monster_gage_drawer)
 
 	# Tracking arrows drawer (sub_7569A4 / sub_7DB8A1: RPG/RPG_ArrowMyTeam, RPG_ArrowSM01, RPG_ArrowBM01)
 	_tracking_arrows_drawer = Node2D.new()
@@ -270,6 +288,18 @@ func _ensure_scene_built() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	if _stage_clear_holder != null and _stage_clear_holder.visible:
+		if not _stage_glyph_entries.is_empty():
+			_step_active_stage_glyphs(delta)
+		elif _stage_clear_timer > 0.0:
+			_stage_clear_timer -= delta
+			if _stage_clear_timer <= 0.0:
+				_stage_clear_holder.visible = false
+	if _result_auto_return_timer > 0.0:
+		_result_auto_return_timer -= delta
+		if _result_auto_return_timer <= 0.0:
+			_result_auto_return_timer = -1.0
+			return_to_prepare_requested.emit()
 	if _event_banner_holder != null and _event_banner_holder.visible and _event_banner_res != null:
 		_event_banner_timer += delta
 		for gi in range(_event_banner_glyphs.size()):
@@ -293,6 +323,13 @@ func set_view_active(active: bool) -> void:
 	if not active:
 		_close_result_uidialog()
 		_result_dlg_opened = false
+		_result_auto_return_timer = -1.0
+		_deferred_bgm_track = ""
+		_stage_glyph_entries.clear()
+		if _stage_clear_holder != null:
+			_stage_clear_holder.visible = false
+		if match_ctrl != null and match_ctrl.game_stage != null:
+			match_ctrl.game_stage.match_paused = false
 		if _result_dlg_view != null:
 			_result_dlg_view.close_result()
 		if _event_banner_holder != null:
@@ -612,6 +649,10 @@ func _build_hud() -> void:
 	_event_banner_holder.visible = false
 	_hud_layer.add_child(_event_banner_holder)
 
+	_stage_clear_holder = Node2D.new()
+	_stage_clear_holder.visible = false
+	_hud_layer.add_child(_stage_clear_holder)
+
 	# --- RPG / Monster / SnowFight Skill Bar ---
 	_rpg_skill_bar = RpgSkillBarView.new()
 	_rpg_skill_bar.position = Vector2(24.0, 494.0)
@@ -733,7 +774,8 @@ func _load_stage_hud_skins() -> void:
 		_quick_key_res = _img_lib.load_sprite_candidates(["Game/GameStageItem"])     # 0x7E979D (0xC6BD98)
 		_coin_eff_res = _img_lib.load_sprite_candidates([GOMovingLucciEffect.NUMBER_SPRITE_TPL]) # 0x57F047 Game/CoinEffImg
 
-	# 4. Top-left map mode & theme icons (sub_6E3AFE @ L597483, CGameStage::DrawMapTitle sub_70D6BE @ 0x70D75A-0x70D78F)
+	# 4. Top-left map mode & theme icons (sub_6E3AFE @ L597483, CGameStage::DrawMapTitle sub_70D6BE @ 0x70D740-0x70D85E)
+	var is_monster_hdr: bool = (mode_id == GameplayEnums.EGameMode.MODE_MONSTER or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2)
 	if _map_icon_sprite != null:
 		var m_icon_res: CAImageResource = _img_lib.load_sprite_candidates(["Game/GameStage_Type_icon"])
 		if m_icon_res != null and m_icon_res.is_valid():
@@ -751,8 +793,7 @@ func _load_stage_hud_skins() -> void:
 		var map_str: String = match_ctrl.map_name if match_ctrl != null else ""
 		var theme_cands: Array[String] = _build_theme_icon_candidates(map_str)
 		var t_res: CAImageResource = _img_lib.load_sprite_candidates(theme_cands) if not theme_cands.is_empty() else null
-		if t_res != null and t_res.is_valid():
-			# IDA sub_70D6BE (0x70D75A-0x70D78F): frame 1 is 12x12 mini theme icon (frame 0 is 148x128 preview)
+		if not is_monster_hdr and t_res != null and t_res.is_valid():
 			var tf: int = 1 if t_res.get_frame_count() > 1 else 0
 			_map_theme_sprite.texture = t_res.get_frame_texture(tf)
 			_map_theme_sprite.offset = t_res.get_frame_offset(tf)
@@ -833,6 +874,223 @@ func _resolve_event_banner_positions(cands: Array[String], res: CAImageResource)
 		out_pos.append(Vector2(cur_x, 249.0))
 		cur_x += w + gap
 	return out_pos
+
+
+func _load_stage_glyph_sprite(sprite_key: String) -> CAImageResource:
+	if _img_lib == null or sprite_key.is_empty():
+		return null
+	var cands: Array[String] = [sprite_key]
+	if sprite_key == "Effect/StartGame":
+		cands.append("StageClear/Start")
+	var base_name: String = sprite_key.get_file()
+	if not base_name.is_empty():
+		cands.append("StageClear/%s" % base_name)
+	return _img_lib.load_sprite_candidates(cands)
+
+
+# Authentic C++ glyph renderer for CGOStageClearGlyph / CGOAllClearGlyph / CGOStageStartGlyph / CGOStageChangeGlyph / CStartReady*Image
+func play_stage_glyphs(objs: Array[GameObject]) -> void:
+	if _stage_clear_holder == null or _img_lib == null:
+		return
+	for ch: Node in _stage_clear_holder.get_children():
+		ch.queue_free()
+	_stage_glyph_entries.clear()
+	_stage_glyph_accum = 0.0
+	if _event_banner_holder != null:
+		_event_banner_holder.visible = false
+
+	for obj: GameObject in objs:
+		if obj == null:
+			continue
+		var sprites: Array[Sprite2D] = []
+		if obj is GOStageClearGlyph or obj is GOAllClearGlyph or obj is GOStageStartGlyph:
+			var slots: Array[Dictionary] = obj.child_slots
+			for slot: Dictionary in slots:
+				var spr := Sprite2D.new()
+				spr.centered = false
+				spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				var res: CAImageResource = _load_stage_glyph_sprite(str(slot.get("sprite", "")))
+				if res != null and res.is_valid():
+					var fi: int = clampi(int(slot.get("frame", 0)), 0, maxi(res.get_frame_count() - 1, 0))
+					spr.texture = res.get_frame_texture(fi)
+					spr.offset = res.get_frame_offset(fi)
+				spr.position = Vector2(float(slot.get("x", 0)) + 20.0, float(slot.get("y", 0)) + 41.0)
+				spr.visible = bool(slot.get("active", false))
+				_stage_clear_holder.add_child(spr)
+				sprites.append(spr)
+		elif obj is GOStageChangeGlyph:
+			var chg: GOStageChangeGlyph = obj as GOStageChangeGlyph
+			# Freeze clock/monsters and defer BGM until CHUẨN BỊ ends (video 01:03->01:05).
+			if match_ctrl != null and match_ctrl.game_stage != null:
+				match_ctrl.game_stage.match_paused = true
+			if match_ctrl != null and match_ctrl.ctx != null and match_ctrl.ctx.sound_man != null:
+				if not match_ctrl.ctx.sound_man.bgm_track.is_empty():
+					_deferred_bgm_track = match_ctrl.ctx.sound_man.bgm_track
+				match_ctrl.ctx.sound_man.stop_bgm()
+			var spr := Sprite2D.new()
+			spr.centered = false
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var res: CAImageResource = _load_stage_glyph_sprite(chg.sprite_key)
+			if res != null and res.is_valid():
+				spr.texture = res.get_frame_texture(0)
+				spr.offset = res.get_frame_offset(0)
+			spr.position = Vector2(float(chg.child_x) + 20.0, float(chg.child_y) + 41.0)
+			_stage_clear_holder.add_child(spr)
+			sprites.append(spr)
+		elif obj is StartReadyImage:
+			var rdy: StartReadyImage = obj as StartReadyImage
+			var spr := Sprite2D.new()
+			spr.centered = false
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var res: CAImageResource = _load_stage_glyph_sprite(rdy.sprite_key)
+			if res != null and res.is_valid():
+				spr.texture = res.get_frame_texture(0)
+				spr.offset = res.get_frame_offset(0)
+			spr.position = Vector2(float(rdy.draw_x), float(rdy.draw_y))
+			spr.modulate.a = rdy.compute_alpha()
+			_stage_clear_holder.add_child(spr)
+			sprites.append(spr)
+			if rdy.sound_id != -1:
+				_emit_stage_glyph_sfx(rdy.sound_id, false)
+			_release_stage_intro_pause()
+		_stage_glyph_entries.append({"obj": obj, "sprites": sprites, "sfx_played": (obj is StartReadyImage and (obj as StartReadyImage).sound_id != -1)})
+
+	_stage_clear_timer = 0.0
+	_stage_clear_holder.position = Vector2.ZERO
+	_center_stage_clear_holder_x()
+	_stage_clear_holder.visible = not _stage_glyph_entries.is_empty()
+
+
+func _center_stage_clear_holder_x() -> void:
+	if _stage_clear_holder == null or _stage_glyph_entries.is_empty():
+		return
+	var min_x: float = INF
+	var max_x: float = -INF
+	for entry: Dictionary in _stage_glyph_entries:
+		var sprites: Array[Sprite2D] = entry["sprites"] as Array[Sprite2D]
+		for spr: Sprite2D in sprites:
+			if spr == null or spr.texture == null:
+				continue
+			# Ignore off-screen sentinel slots (e.g. CGOStageStartGlyph x=3000)
+			if spr.position.x > 1000.0:
+				continue
+			var left: float = spr.position.x + spr.offset.x
+			var right: float = left + float(spr.texture.get_width())
+			if left < min_x:
+				min_x = left
+			if right > max_x:
+				max_x = right
+	if min_x < max_x:
+		# Center within the 600px playfield arena (BOARD_OFFSET.x + 300), not the 800px window with sidebar.
+		var arena_center_x: float = BOARD_OFFSET.x + 300.0
+		_stage_clear_holder.position.x = roundf(arena_center_x - (min_x + max_x) * 0.5)
+
+
+func _emit_stage_glyph_sfx(sound_id: int, stop_bgm_first: bool = false) -> void:
+	if match_ctrl == null or match_ctrl.ctx == null:
+		return
+	if stop_bgm_first and match_ctrl.ctx.sound_man != null:
+		match_ctrl.ctx.sound_man.stop_bgm()
+	if sound_id >= 0:
+		match_ctrl.ctx.emit_sound(sound_id)
+
+
+func _release_stage_intro_pause() -> void:
+	if match_ctrl == null or not visible:
+		return
+	if match_ctrl.game_stage != null and match_ctrl.game_stage.match_paused:
+		match_ctrl.game_stage.match_paused = false
+	if not _deferred_bgm_track.is_empty() and match_ctrl.ctx != null:
+		var bgm_to_play: String = _deferred_bgm_track
+		_deferred_bgm_track = ""
+		match_ctrl.ctx.request_stage_bgm(bgm_to_play)
+
+
+func _step_active_stage_glyphs(delta: float) -> void:
+	_stage_glyph_accum += delta
+	const TICK_SEC: float = 1.0 / 30.0
+	while _stage_glyph_accum >= TICK_SEC:
+		_stage_glyph_accum -= TICK_SEC
+		var any_alive: bool = false
+		for entry: Dictionary in _stage_glyph_entries:
+			var obj: GameObject = entry["obj"] as GameObject
+			var sprites: Array[Sprite2D] = entry["sprites"] as Array[Sprite2D]
+			if obj == null or not obj.is_valid:
+				for s: Sprite2D in sprites:
+					s.visible = false
+				continue
+			if obj is GOStageClearGlyph or obj is GOAllClearGlyph or obj is GOStageStartGlyph:
+				obj.step_glyph()
+				# Unpause immediately when "BẮT ĐẦU !!" appears (glyph_state == 5) instead of after it flies off.
+				if obj is GOStageStartGlyph and (obj as GOStageStartGlyph).glyph_state >= 5:
+					_release_stage_intro_pause()
+				if (obj is GOStageClearGlyph or obj is GOAllClearGlyph) and obj.sound_played and not bool(entry["sfx_played"]):
+					entry["sfx_played"] = true
+					_emit_stage_glyph_sfx(GOStageClearGlyph.SOUND_CLEAR_SFX, true)
+				var slots: Array[Dictionary] = obj.child_slots
+				for i: int in range(mini(sprites.size(), slots.size())):
+					sprites[i].position = Vector2(float(slots[i]["x"]) + 20.0, float(slots[i]["y"]) + 41.0)
+					sprites[i].visible = obj.is_valid and bool(slots[i]["active"])
+			elif obj is GOStageChangeGlyph:
+				var chg: GOStageChangeGlyph = obj as GOStageChangeGlyph
+				chg.step_glyph()
+				if chg.sound_played and not bool(entry["sfx_played"]):
+					entry["sfx_played"] = true
+					_emit_stage_glyph_sfx(GOStageChangeGlyph.SOUND_CHANGE_SFX, false)
+				if not sprites.is_empty():
+					sprites[0].position = Vector2(float(chg.child_x) + 20.0, float(chg.child_y) + 41.0)
+					sprites[0].visible = chg.is_valid
+			elif obj is StartReadyImage:
+				var rdy: StartReadyImage = obj as StartReadyImage
+				rdy.step_ready()
+				if not sprites.is_empty():
+					sprites[0].modulate.a = rdy.compute_alpha()
+					sprites[0].visible = rdy.is_valid
+			if obj.is_valid:
+				any_alive = true
+		if not any_alive:
+			var was_stage_change: bool = false
+			var was_stage_start: bool = false
+			for entry: Dictionary in _stage_glyph_entries:
+				if entry["obj"] is GOStageChangeGlyph:
+					was_stage_change = true
+				elif entry["obj"] is GOStageStartGlyph or entry["obj"] is StartReadyImage:
+					was_stage_start = true
+			_stage_glyph_entries.clear()
+			_stage_clear_holder.visible = false
+			if was_stage_change and visible and match_ctrl != null:
+				if match_ctrl.monster_component == match_ctrl.stage_clear_component and match_ctrl.stage_clear_component != null:
+					play_stage_glyphs(match_ctrl.stage_clear_component.spawn_stage_start_glyphs(match_ctrl.match_map_theme_id))
+					return
+				was_stage_start = true
+			if was_stage_start and visible and match_ctrl != null:
+				_release_stage_intro_pause()
+				return
+			break
+
+
+# Thin wrapper kept for callers; delegates to authentic C++ glyph objects (sub_58772A / sub_5872E6 / sub_586F9B)
+func show_stage_clear_banner(is_end: bool, stage_num: int, effect_sprite: String = "", _duration_sec: float = 1.6) -> void:
+	var objs: Array[GameObject] = []
+	if is_end:
+		if match_ctrl != null and match_ctrl.stage_clear_component != null and match_ctrl.stage_clear_component.is_final_stage:
+			var ac := GOAllClearGlyph.new()
+			ac.play_all_clear()
+			objs.append(ac)
+		else:
+			var cl := GOStageClearGlyph.new(maxi(stage_num - 1, 0))
+			cl.play_stage_clear(stage_num)
+			objs.append(cl)
+	else:
+		if not effect_sprite.is_empty():
+			var chg := GOStageChangeGlyph.new()
+			chg.init_for_map(match_ctrl.match_map_theme_id if match_ctrl != null else 0)
+			objs.append(chg)
+		else:
+			var st := GOStageStartGlyph.new(maxi(stage_num - 1, 0), 0, 0)
+			st.play_stage_start(stage_num)
+			objs.append(st)
+	play_stage_glyphs(objs)
 
 
 func _play_event_banner(cands: Array[String], duration_sec: float = 1.6) -> void:
@@ -944,12 +1202,21 @@ func _bind_match_internal(p_match: MatchController, p_catalog: CatalogDB) -> voi
 	if match_ctrl != null:
 		if not match_ctrl.horde_challenge_prompt_requested.is_connected(_on_horde_challenge_prompt_requested):
 			match_ctrl.horde_challenge_prompt_requested.connect(_on_horde_challenge_prompt_requested)
-		var start_banners: Array[String] = ["Game/Start"]
-		if match_ctrl.monster_component == match_ctrl.mon_s2_component and match_ctrl.mon_s2_component != null:
-			start_banners = match_ctrl.mon_s2_component.get_start_banner_candidates()
-		elif match_ctrl.monster_component == match_ctrl.stage_clear_component and match_ctrl.stage_clear_component != null:
-			start_banners = StageClearComponent.get_start_banner_candidates(match_ctrl.match_map_theme_id)
-		_play_event_banner(start_banners, 1.35)
+		if match_ctrl.monster_component == match_ctrl.stage_clear_component and match_ctrl.stage_clear_component != null:
+			# Play CHUẨN BỊ on every stage (including Stage 1), freezing clock/monsters & deferring BGM until BẮT ĐẦU !!
+			var chg_intro: GOStageChangeGlyph = match_ctrl.stage_clear_component.spawn_stage_change_glyph(
+				match_ctrl.match_map_theme_id,
+				match_ctrl.current_stage_idx,
+				match_ctrl.stage_clear_component.is_final_stage
+			)
+			play_stage_glyphs([chg_intro])
+		elif match_ctrl.game_stage != null and "game_component" in match_ctrl.game_stage and match_ctrl.game_stage.get("game_component") is SnowBearComponent:
+			play_stage_glyphs((match_ctrl.game_stage.get("game_component") as SnowBearComponent).spawn_stage_start_glyphs())
+		else:
+			var start_banners: Array[String] = ["Game/Start"]
+			if match_ctrl.monster_component == match_ctrl.mon_s2_component and match_ctrl.mon_s2_component != null:
+				start_banners = match_ctrl.mon_s2_component.get_start_banner_candidates()
+			_play_event_banner(start_banners, 1.35)
 
 	_rebuild_scene_nodes()
 	sync_from_sim(0)
@@ -1360,6 +1627,16 @@ func sync_from_sim(elapsed_ms: int) -> void:
 
 	if match_ctrl.monster_component.enabled:
 		_sync_object_view_pool(_monster_views, match_ctrl.monster_component.monsters, elapsed_ms)
+		for m: GONpcObject in match_ctrl.monster_component.monsters:
+			if m == null:
+				continue
+			var mv: GameObjectView = _monster_views.get(m.get_instance_id(), null) as GameObjectView
+			if mv != null:
+				var hf: int = (m as GONpcBasicMon).hit_flash_ticks if m is GONpcBasicMon else 0
+				if hf > 0:
+					mv.modulate = Color(1.0, 0.45, 0.45, 0.85) if (hf % 4) < 2 else Color(1.0, 1.0, 1.0, 1.0)
+				else:
+					mv.modulate = Color.WHITE
 	elif not _monster_views.is_empty():
 		_sync_object_view_pool(_monster_views, [], elapsed_ms)
 
@@ -1384,6 +1661,8 @@ func sync_from_sim(elapsed_ms: int) -> void:
 		_foreground_fx_drawer.queue_redraw()
 	if _tracking_arrows_drawer != null:
 		_tracking_arrows_drawer.queue_redraw()
+	if _monster_gage_drawer != null:
+		_monster_gage_drawer.queue_redraw()
 	if _boss_hp_hud_drawer != null:
 		_boss_hp_hud_drawer.queue_redraw()
 	_sync_fx_layers()
@@ -1413,8 +1692,56 @@ func _draw_foreground_fx() -> void:
 	_draw_item_pickup_effects()
 
 
+# @c_ref: CGONpcBasicMon::DrawGageBar (0x0075DD0D) / ShouldDrawGageBar (0x0075E08A)
+func _draw_monster_gage_bars() -> void:
+	if match_ctrl == null or _monster_gage_drawer == null or match_ctrl.monster_component == null:
+		return
+	if not match_ctrl.monster_component.enabled:
+		return
+	for m: GONpcObject in match_ctrl.monster_component.monsters:
+		if not (m is GONpcBasicMon) or m == null or not m.is_valid:
+			continue
+		var bm: GONpcBasicMon = m as GONpcBasicMon
+		var spec: Dictionary = bm.get_gage_bar_draw_spec()
+		if not spec.is_empty():
+			var spr_key: String = str(spec["sprite"])
+			var res: CAImageResource = null
+			if _gage_res_cache.has(spr_key):
+				res = _gage_res_cache[spr_key] as CAImageResource
+			elif _img_lib != null:
+				res = _img_lib.load_sprite_candidates([spr_key])
+				_gage_res_cache[spr_key] = res
+			if res != null and res.is_valid():
+				var bg_tex: Texture2D = res.get_frame_texture(0)
+				if bg_tex != null:
+					_monster_gage_drawer.draw_texture(bg_tex, Vector2(float(int(spec["bg_x"])), float(int(spec["bg_y"]))))
+				var fill_px: int = int(spec["fill_px"])
+				var fill_frame: int = int(spec["fill_frame"])
+				if fill_px > 0 and fill_frame < res.get_frame_count():
+					var fill_tex: Texture2D = res.get_frame_texture(fill_frame)
+					if fill_tex != null:
+						var fx0: float = float(int(spec["fill_x"]))
+						var fy0: float = float(int(spec["fill_y"]))
+						for i: int in range(fill_px):
+							_monster_gage_drawer.draw_texture(fill_tex, Vector2(fx0 + float(i), fy0))
+		if bm.chat_timer_ticks > 0 and not bm.chat_text.is_empty():
+			var font: Font = ThemeDB.fallback_font
+			if font != null:
+				var fs: int = 11
+				var tsz: Vector2 = font.get_string_size(bm.chat_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+				var bw: float = tsz.x + 12.0
+				var bh: float = 20.0
+				var anchor_y: float = float(int(spec["bg_y"])) - 26.0 if not spec.is_empty() else float(bm.pos_y) - 72.0
+				var bx: float = clampf(float(bm.pos_x) + 20.0 - bw * 0.5, 4.0, 596.0 - bw)
+				var by: float = maxf(4.0, anchor_y)
+				var brect := Rect2(Vector2(bx, by), Vector2(bw, bh))
+				_monster_gage_drawer.draw_rect(brect, Color(1.0, 1.0, 1.0, 0.94), true)
+				_monster_gage_drawer.draw_rect(brect, Color(0.15, 0.15, 0.2, 0.9), false, 1.0)
+				_monster_gage_drawer.draw_string(font, Vector2(bx + 6.0, by + 14.0), bm.chat_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.1, 0.1, 0.12, 1.0))
+
+
 # @c_ref: CStageClearComponent::sub_7569A4 / CMonSeason2Component::sub_7DB8A1
-# Draws RPG/RPG_ArrowMyTeam, RPG/RPG_ArrowSM01, RPG/RPG_ArrowBM01 tracking arrows above targets.
+# Draws RPG/RPG_ArrowMyTeam, RPG/RPG_ArrowSM01, RPG/RPG_ArrowBM01 only for OFF-SCREEN targets.
 func _draw_tracking_arrows() -> void:
 	if match_ctrl == null or _tracking_arrows_drawer == null or match_ctrl.monster_component == null:
 		return
@@ -1433,31 +1760,36 @@ func _draw_tracking_arrows() -> void:
 	)
 	if arrows.is_empty():
 		return
-	var anim_idx: int = int(match_ctrl.sim_tick_index / 4)
+	var board_w: float = float(match_ctrl.tile_grid.cols * 40) if match_ctrl.tile_grid != null else 600.0
+	var board_h: float = float(match_ctrl.tile_grid.rows * 40) if match_ctrl.tile_grid != null else 520.0
+	var center := Vector2(board_w * 0.5, board_h * 0.5)
 	for arr: Dictionary in arrows:
+		var tx: float = float(arr.get("x", 0))
+		var ty: float = float(arr.get("y", 0))
+		# Skip targets already visible inside the playfield (prevents giant sideways edge-arrows over heads).
+		if tx >= 0.0 and tx <= board_w and ty >= 0.0 and ty <= board_h:
+			continue
 		var spr_key: String = str(arr.get("sprite", ""))
-		var wx: float = float(arr.get("x", 0))
-		var wy: float = float(arr.get("y", 0)) - 58.0
 		var res: CAImageResource = null
 		if _arrow_res_cache.has(spr_key):
 			res = _arrow_res_cache[spr_key] as CAImageResource
 		elif _img_lib != null and not spr_key.is_empty():
 			res = _img_lib.load_sprite_candidates([spr_key])
 			_arrow_res_cache[spr_key] = res
-		if res != null and res.is_valid():
-			var tex: Texture2D = res.get_frame_texture_wrapped(anim_idx)
-			var off: Vector2 = res.get_frame_offset(posmod(anim_idx, maxi(1, res.get_frame_count())))
-			if tex != null:
-				_tracking_arrows_drawer.draw_texture(tex, Vector2(wx, wy) + off)
-				continue
-		# Clean pointer fallback if Assets/fx/RPG/RPG_Arrow* not mounted locally
-		var col: Color = Color(0.35, 0.85, 1.0, 0.95)
-		if str(arr.get("kind", "")) == "small_mon":
-			col = Color(1.0, 0.72, 0.25, 0.95)
-		elif str(arr.get("kind", "")) == "boss_mon":
-			col = Color(1.0, 0.22, 0.22, 0.98)
-		var pts := PackedVector2Array([Vector2(wx, wy + 12.0), Vector2(wx - 7.0, wy), Vector2(wx + 7.0, wy)])
-		_tracking_arrows_drawer.draw_colored_polygon(pts, col)
+		if res == null or not res.is_valid():
+			continue
+		var d: Vector2 = Vector2(tx, ty) - center
+		var frame_idx: int = 0 # 0=Right, 1=Down, 2=Left, 3=Up
+		if absf(d.x) >= absf(d.y):
+			frame_idx = 0 if d.x >= 0.0 else 2
+		else:
+			frame_idx = 1 if d.y >= 0.0 else 3
+		var tex: Texture2D = res.get_frame_texture_wrapped(frame_idx)
+		if tex == null:
+			continue
+		var clamped := Vector2(clampf(tx, 24.0, board_w - 24.0), clampf(ty, 24.0, board_h - 24.0))
+		var off: Vector2 = res.get_frame_offset(posmod(frame_idx, maxi(1, res.get_frame_count())))
+		_tracking_arrows_drawer.draw_texture(tex, clamped + off)
 
 
 # @c_ref: CMonSeasonBossHP::sub_7DD83C (ca_part1.c:818500): icon at (208, 50), bar at (291, 81), width 280 px.
@@ -1483,7 +1815,9 @@ func _draw_boss_hp_hud() -> void:
 	# Boss icon at (208, 50)
 	# @c_ref: ca_part1.c:818611-818613 (aMonsterseason2_16=UI_BossHP_Back_SandKing, aMonsterseason2_17=UI_BossHP_Back)
 	# assets_compact.txt: fx/MonsterSeason2/UI_BossHP_Back_SandKing/ [FIMST], fx/MonsterSeason2/UI_BossHP_Back/ [FIMST]
-	var icon_cands: Array[String] = [MonSeasonBossHP.SPRITE_ICON_SANDKING, MonSeasonBossHP.SPRITE_ICON_DEFAULT] if str(info.get("icon_key", "")) == MonSeasonBossHP.SPRITE_ICON_SANDKING else [MonSeasonBossHP.SPRITE_ICON_DEFAULT]
+	var icon_cands: Array[String] = [MonSeasonBossHP.SPRITE_ICON_DEFAULT]
+	if str(info.get("icon_key", "")) == MonSeasonBossHP.SPRITE_ICON_SANDKING:
+		icon_cands = [MonSeasonBossHP.SPRITE_ICON_SANDKING, MonSeasonBossHP.SPRITE_ICON_DEFAULT]
 	var icon_res: CAImageResource = _load_boss_hp_res(str(info.get("icon_key", "")), icon_cands)
 	if icon_res != null and icon_res.is_valid():
 		var itex: Texture2D = icon_res.get_frame_texture(0)
@@ -1664,36 +1998,88 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 		return
 
 	var fdir: int = b.get_facing_dir()
+	var ride_y_off: float = -25.0 if b.is_mounted_ship else 0.0
 	var part_tpl: String = GOMotionBlur.get_manifest_template(b.blur_type, fdir, b.adv_motion_blur, eff_spd)
-	for idx in range(trail_pts.size()):
-		var pt: Vector2i = trail_pts[idx]
-		var decay: float = 1.0 - float(idx) / float(maxi(trail_pts.size(), 1))
-		var alpha: float = clampf(0.18 + 0.62 * decay, 0.12, 0.82) * ghost_a
+	var char_frame: int = clampi(fdir + 4 * maxi(b.char_id, 0), 0, 63)
+	var color_step: int = 0
+	var is_particle_blur: bool = (b.blur_type >= 4 and b.blur_type <= 22)
 
+	# sub_5A2788 (0x5A2788) / sub_5A2839 (0x5A2839): draw trailing afterimages oldest -> newest.
+	for rev_i in range(trail_pts.size()):
+		var idx: int = trail_pts.size() - 1 - rev_i
+		# sub_5A2839 (0x5A293B): advanced motion blur draws only odd trail slots.
+		if b.adv_motion_blur and (idx % 2) == 0:
+			continue
+		var pt: Vector2i = trail_pts[idx]
 		if b.blur_type == GOMotionBlur.BLUR_RAINBOW:
-			for rb_tpl: String in ["MotionBlur/RainbowBlur", "MotionBlur/RainbowBlurAdjust", "MotionBlur/RainbowBlurStatic"]:
-				var rvis: Dictionary = _resolve_blur_visual(rb_tpl, 0, (idx + int(b.anim_tick / 2)) % 8)
+			var r_table: Array[int] = GOMotionBlur.RAINBOW_ALPHA_ADV if b.adv_motion_blur else GOMotionBlur.RAINBOW_ALPHA_NORMAL
+			var r_alpha_i: int = r_table[clampi(idx, 0, r_table.size() - 1)]
+			var r_alpha: float = (float(r_alpha_i) / 255.0) * ghost_a
+			var r_col: Color = GOMotionBlur.RAINBOW_COLORS[(color_step + int(b.anim_tick / 4)) % 8]
+			color_step += 1
+			if r_alpha <= 0.0:
+				continue
+			r_col.a = r_alpha
+			# sub_5A2136 (0x5A24F2..0x5A254A): Static + Adjust + RainbowBlur
+			var base_pos := Vector2(pt.x, pt.y + ride_y_off)
+			for layer_pair in [
+				["MotionBlur/RainbowBlurStatic", Color(1.0, 1.0, 1.0, r_alpha)],
+				["MotionBlur/RainbowBlurAdjust", Color(1.0, 1.0, 1.0, r_alpha)],
+				["MotionBlur/RainbowBlur", r_col],
+			]:
+				var rvis: Dictionary = _resolve_blur_visual(str(layer_pair[0]), 0, char_frame)
 				var rtex: Texture2D = rvis.get("texture", null) as Texture2D
 				if rtex != null:
 					var roff: Vector2 = rvis.get("offset", Vector2.ZERO) as Vector2
-					_dynamic_overlay_drawer.draw_texture(rtex, Vector2(pt.x, pt.y) + roff, Color(1.0, 1.0, 1.0, alpha))
-					break
+					_dynamic_overlay_drawer.draw_texture(rtex, base_pos + roff, layer_pair[1] as Color)
 			continue
 		if b.blur_type == GOMotionBlur.BLUR_STRIPE:
-			for st_tpl: String in ["MotionBlur/StripeBlur", "MotionBlur/StripeBlurAdjust", "MotionBlur/StripeBlurStatic"]:
-				var svis: Dictionary = _resolve_blur_visual(st_tpl, 0, idx % 6)
+			var s_table: Array[int] = GOMotionBlur.STRIPE_ALPHA_ADV if b.adv_motion_blur else GOMotionBlur.STRIPE_ALPHA_NORMAL
+			var s_alpha_i: int = s_table[clampi(idx, 0, s_table.size() - 1)]
+			var s_alpha: float = (float(s_alpha_i) / 255.0) * ghost_a
+			var s_col: Color = GOMotionBlur.STRIPE_COLORS[(color_step + int(b.anim_tick / 2)) % 6]
+			color_step += 1
+			if s_alpha <= 0.0:
+				continue
+			s_col.a = s_alpha
+			var s_base_pos := Vector2(pt.x, pt.y + ride_y_off)
+			for st_tpl: String in ["MotionBlur/StripeBlurStatic", "MotionBlur/StripeBlurAdjust"]:
+				var svis: Dictionary = _resolve_blur_visual(st_tpl, 0, char_frame)
 				var stex: Texture2D = svis.get("texture", null) as Texture2D
 				if stex != null:
 					var soff: Vector2 = svis.get("offset", Vector2.ZERO) as Vector2
-					_dynamic_overlay_drawer.draw_texture(stex, Vector2(pt.x, pt.y) + soff, Color(1.0, 1.0, 1.0, alpha))
-					break
+					_dynamic_overlay_drawer.draw_texture(stex, s_base_pos + soff, s_col)
 			continue
-		if not part_tpl.is_empty():
-			var pvis: Dictionary = _resolve_blur_visual(part_tpl, 0, idx % 4)
-			var ptex: Texture2D = pvis.get("texture", null) as Texture2D
-			if ptex != null:
-				var poff: Vector2 = pvis.get("offset", Vector2.ZERO) as Vector2
-				_dynamic_overlay_drawer.draw_texture(ptex, Vector2(pt.x, pt.y) + poff, Color(1.0, 1.0, 1.0, alpha))
+		if is_particle_blur:
+			# sub_5A2136 (0x5A2647): call sub_58DC1E to draw fading bomber afterimage at each trail point.
+			var p_table: Array[int] = GOMotionBlur.RAINBOW_ALPHA_ADV if b.adv_motion_blur else GOMotionBlur.RAINBOW_ALPHA_NORMAL
+			var p_alpha: float = (float(p_table[clampi(idx, 0, p_table.size() - 1)]) / 255.0) * ghost_a
+			if p_alpha <= 0.0:
+				continue
+			var bvis: Dictionary = _resolve_blur_visual(b.template_name, b.state, b.anim_index)
+			var btex: Texture2D = bvis.get("texture", null) as Texture2D
+			if btex != null:
+				var boff: Vector2 = bvis.get("offset", Vector2.ZERO) as Vector2
+				_dynamic_overlay_drawer.draw_texture(btex, Vector2(pt.x, pt.y + ride_y_off) + boff, Color(1.0, 1.0, 1.0, p_alpha))
+
+	# sub_5A2136 (0x5A2651..0x5A275D) + sub_5A0083 (0x5A00E5..0x5A0107: x+10, y-29):
+	# draw the directional particle sprite on top of the afterimages.
+	if is_particle_blur and not part_tpl.is_empty():
+		var off_x_tbl: Array[int] = [-14, -22, -106, -22]
+		var off_y_tbl: Array[int] = [-73, -60, -73, -155]
+		var pdir: int = clampi(fdir, 0, 3)
+		var pvis: Dictionary = {}
+		var f_try: int = int(b.anim_tick / 2) % 10
+		for _t in range(10):
+			pvis = _resolve_blur_visual(part_tpl, 0, f_try)
+			if pvis.get("texture", null) != null:
+				break
+			f_try = f_try % 2 if f_try > 1 else 0
+		var ptex: Texture2D = pvis.get("texture", null) as Texture2D
+		if ptex != null:
+			var poff: Vector2 = pvis.get("offset", Vector2.ZERO) as Vector2
+			var ppos := Vector2(b.pos_x + off_x_tbl[pdir], b.pos_y + off_y_tbl[pdir] + ride_y_off) + poff
+			_dynamic_overlay_drawer.draw_texture(ptex, ppos, Color(1.0, 1.0, 1.0, ghost_a))
 
 
 func _sync_timer_hud() -> void:
@@ -2319,10 +2705,24 @@ func _sync_hud() -> void:
 		return
 	var is_2p: bool = match_ctrl.is_two_player_match()
 
-	# 1. Top-left map title (sub_70D6BE @ (64, 8))
+	# 1. Top-left map title (sub_70D6BE @ 0x70D7BB..0x70D85E: Monster mode shows stage number only)
 	var minfo: Dictionary = CAOrigUI.get_map_vn_info(match_ctrl.map_name)
+	var is_mon_title: bool = (match_ctrl.ctx != null and (match_ctrl.ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER or match_ctrl.ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2))
 	if _map_title_label != null:
-		_map_title_label.text = "%s - %s" % [str(minfo["theme_vn"]), str(minfo["name_vn"])]
+		if is_mon_title:
+			var mname: String = match_ctrl.map_name
+			var stage_digits: String = ""
+			for i: int in range(mname.length() - 1, -1, -1):
+				var ch: String = mname[i]
+				if ch >= "0" and ch <= "9":
+					stage_digits = ch + stage_digits
+				else:
+					break
+			_map_title_label.position = Vector2(46.0, 7.0)
+			_map_title_label.text = stage_digits if not stage_digits.is_empty() else str(minfo["name_vn"])
+		else:
+			_map_title_label.position = Vector2(64.0, 8.0)
+			_map_title_label.text = "%s - %s" % [str(minfo["theme_vn"]), str(minfo["name_vn"])]
 
 	# 2. Top-right notice ticker (sub_700F05 @ (647, 38, 140, 12))
 	if _notice_ticker_label != null:
@@ -2345,24 +2745,28 @@ func _sync_hud() -> void:
 		if not _fx_result_banner_shown:
 			_fx_result_banner_shown = true
 			if res_code == GameplayEnums.EGameResult.RESULT_WIN:
-				var is_perf: bool = (match_ctrl.game_wnd.notice_banner == "PERFECT!")
-				var win_cands: Array[String] = ["Game/Win"]
 				if match_ctrl.monster_component == match_ctrl.stage_clear_component and match_ctrl.stage_clear_component != null:
-					win_cands = match_ctrl.stage_clear_component.get_win_banner_candidates()
-				elif is_perf:
-					win_cands = ["Game/Perfect", "Game/Win"]
-				_play_event_banner(win_cands, 2.2)
+					play_stage_glyphs([match_ctrl.stage_clear_component.spawn_stage_clear_glyph()])
+				elif match_ctrl.game_stage != null and "game_component" in match_ctrl.game_stage and match_ctrl.game_stage.get("game_component") is SnowBearComponent:
+					play_stage_glyphs([(match_ctrl.game_stage.get("game_component") as SnowBearComponent).spawn_stage_clear_glyph()])
+				else:
+					var is_perf: bool = (match_ctrl.game_wnd.notice_banner == "PERFECT!")
+					var win_cands: Array[String] = ["Game/Perfect", "Game/Win"] if is_perf else ["Game/Win"]
+					_play_event_banner(win_cands, 2.2)
 			elif res_code == GameplayEnums.EGameResult.RESULT_DRAW:
 				_play_event_banner(["Game/Draw", "Game/Tie"], 2.2)
 			else:
 				_play_event_banner(["Game/Lose"], 2.2)
 		if not _result_dlg_opened:
 			_result_dlg_opened = true
+			_result_auto_return_timer = RESULT_AUTO_RETURN_SEC
 			_open_detailed_result_dlg()
 	else:
 		_result_dlg_opened = false
+		_result_auto_return_timer = -1.0
 		_close_result_uidialog()
-		if _result_dlg_view != null and _result_dlg_view.visible:
+		var keep_summary: bool = (_stage_clear_holder != null and _stage_clear_holder.visible)
+		if not keep_summary and _result_dlg_view != null and _result_dlg_view.visible:
 			_result_dlg_view.close_result()
 		if _antarctic_result_view != null and _antarctic_result_view.visible:
 			_antarctic_result_view.close_dialog()
@@ -2395,7 +2799,18 @@ func _on_rpg_skill_cast(skill_id: String, _level: int) -> void:
 			(player as GORPGBomber).use_rpg_skill(skill_idx, 20, 3000)
 
 
-func _open_detailed_result_dlg() -> void:
+func show_stage_clear_result_board() -> void:
+	if _result_dlg_view == null:
+		return
+	_open_detailed_result_dlg("WIN")
+
+
+func close_result_dlg_if_open() -> void:
+	if _result_dlg_view != null and _result_dlg_view.visible:
+		_result_dlg_view.close_result()
+
+
+func _open_detailed_result_dlg(outcome_override: String = "") -> void:
 	if match_ctrl == null:
 		return
 	if match_ctrl.antarctic_result_dlg != null and _antarctic_result_view != null:
@@ -2406,11 +2821,12 @@ func _open_detailed_result_dlg() -> void:
 	if _result_dlg_view == null:
 		return
 	var res_code: int = match_ctrl.game_stage.game_result
-	var outcome: String = "DRAW"
-	if res_code == GameplayEnums.EGameResult.RESULT_WIN:
-		outcome = "WIN"
-	elif res_code == GameplayEnums.EGameResult.RESULT_LOSE:
-		outcome = "LOSE"
+	var outcome: String = outcome_override if not outcome_override.is_empty() else "DRAW"
+	if outcome_override.is_empty():
+		if res_code == GameplayEnums.EGameResult.RESULT_WIN:
+			outcome = "WIN"
+		elif res_code == GameplayEnums.EGameResult.RESULT_LOSE:
+			outcome = "LOSE"
 	var summary: Dictionary = match_ctrl.last_reward_summary
 	var exp_gain: int = int(summary.get("total_exp", 0))
 	var lucci_gain: int = int(summary.get("total_lucci", 0))
@@ -2446,18 +2862,94 @@ func _open_detailed_result_dlg() -> void:
 	var mode_title: String = CAOrigUI.get_mode_vn_name(match_ctrl.ctx.selected_game_mode) if match_ctrl.ctx != null else "Classic Battle"
 	if _event_banner_holder != null:
 		_event_banner_holder.visible = false
-	_result_dlg_view.open_result({
-		"mode": mode_enum,
-		"outcome": outcome,
-		"mode_title": mode_title,
-		"exp_gain": exp_gain,
-		"lucci_gain": lucci_gain,
-		"exp_ratio": clampf(float(exp_gain % 100) / 100.0, 0.15, 0.95),
-		"leveled_up": leveled_up,
-		"new_level": cur_lv,
-		"bonus_reward_tier": 1 if outcome == "WIN" else 0,
-		"rows": rows,
-	})
+	var cur_mode_id: int = match_ctrl.ctx.selected_game_mode if match_ctrl.ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
+	var is_pve_mode: bool = (
+		cur_mode_id == GameplayEnums.EGameMode.MODE_MONSTER
+		or cur_mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
+		or cur_mode_id == GameplayEnums.EGameMode.MODE_RPG
+	)
+	var win_team: int = 0 if outcome == "WIN" else (1 if outcome == "LOSE" else -1)
+	var doc_rows: Array[Dictionary] = []
+	for i in range(match_ctrl.bombers.size()):
+		var sl: GameSessionSlot = match_ctrl.game_context.get_slot(i)
+		var pname: String = match_ctrl.get_slot_display_name(i)
+		var is_win_row: bool = (outcome == "WIN") if is_pve_mode else ((outcome == "WIN" and i == 0) or (outcome == "LOSE" and i != 0))
+		var kills_i: int = sl.kills if sl != null else 0
+		var deaths_i: int = sl.deaths if (sl != null and "deaths" in sl) else 0
+		var exp_i: int = exp_gain if i == 0 else maxi(20, int(exp_gain / 2))
+		var lucci_i: int = lucci_gain if i == 0 else maxi(30, int(lucci_gain / 2))
+		var char_id_i: int = match_ctrl.ctx.selected_character_id if (i == 0 and match_ctrl.ctx != null) else 0
+		var loadout_i: Dictionary = match_ctrl.ctx.get_active_cosmetic_loadout() if (i == 0 and match_ctrl.ctx != null) else {}
+		doc_rows.append({
+			"slot_type": GameResultDocument.SLOT_TYPE_PLAYER,
+			"name": pname,
+			"is_self": (i == 0),
+			"char_id": char_id_i,
+			"cosmetic_loadout": loadout_i,
+			"team_or_rank": 0 if is_win_row else 1,
+			"rank": (i + 1),
+			"kills": kills_i,
+			"deaths": deaths_i,
+			"score_total": kills_i,
+			"score_bonus": 0,
+			"prev_exp": 850 if (i == 0 and leveled_up) else 320,
+			"new_exp": clampi((850 + exp_i) % 1000 if (i == 0 and leveled_up) else 320 + exp_i * 4, 0, 999),
+			"level": cur_lv if i == 0 else maxi(1, cur_lv - i),
+			"exp_gain": exp_i,
+			"bonus_exp": 0,
+			"lucci_reward": lucci_i,
+			"leveled_up": leveled_up if i == 0 else false,
+			"badge_mask": 0b101 if is_win_row else 0,
+		})
+	var doc := GameResultDocument.new(1, 0)
+	doc.populate_result(doc_rows, win_team)
+	var mode_id: int = match_ctrl.ctx.selected_game_mode if match_ctrl.ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
+	var mode_key: String = _resolve_result_mode_key(mode_id, match_ctrl.map_name)
+	if mode_enum == GameResultDlgView.EResultMode.MODE_NORMAL or mode_key == "stage_clear":
+		# Per IDA sub_7560FB, CGOAllClearGlyph/CGOStageClearGlyph replaces Game/Win (mutually exclusive).
+		var has_clear_glyph: bool = (_stage_clear_holder != null and _stage_clear_holder.visible and not _stage_glyph_entries.is_empty())
+		_result_dlg_view.open_from_document(doc, 1, 0, mode_key, mode_title, not has_clear_glyph)
+	else:
+		_result_dlg_view.open_result({
+			"mode": mode_enum,
+			"outcome": outcome,
+			"mode_title": mode_title,
+			"exp_gain": exp_gain,
+			"lucci_gain": lucci_gain,
+			"exp_ratio": clampf(float(exp_gain % 100) / 100.0, 0.15, 0.95),
+			"leveled_up": leveled_up,
+			"new_level": cur_lv,
+			"bonus_reward_tier": 1 if outcome == "WIN" else 0,
+			"rows": rows,
+		})
+
+
+static func _resolve_result_mode_key(mode_id: int, p_map_name: String) -> String:
+	if "superfighter" in p_map_name.to_lower():
+		return "super_fighter"
+	match mode_id:
+		GameplayEnums.EGameMode.MODE_SNOWBALL_FIGHT:
+			return "snowball_fight"
+		GameplayEnums.EGameMode.MODE_MONSTER:
+			return "stage_clear"
+		GameplayEnums.EGameMode.MODE_MONSTER_SEASON2:
+			return "mon_season2"
+		GameplayEnums.EGameMode.MODE_RPG:
+			return "rpg"
+		GameplayEnums.EGameMode.MODE_AI_BATTLE:
+			return "ai_battle"
+		GameplayEnums.EGameMode.MODE_ZOMBIE:
+			return "zombie"
+		GameplayEnums.EGameMode.MODE_CONFUSED_FIGHT:
+			return "confused_fight"
+		GameplayEnums.EGameMode.MODE_GOLD_FLAG:
+			return "gold_flag"
+		GameplayEnums.EGameMode.MODE_CAPTAIN:
+			return "captain"
+		GameplayEnums.EGameMode.MODE_SURVIVAL:
+			return "survival"
+		_:
+			return "normal"
 
 
 static func mode_name(mode_id: int) -> String:
