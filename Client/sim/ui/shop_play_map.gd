@@ -20,8 +20,8 @@ func dispose() -> void:
 	preview_tiles.clear()
 
 
-func insert_preview_tile(tile_pos: Vector2i, tile_id: int, layer: int = 0) -> void:
-	preview_tiles[tile_pos] = {"tile_id": tile_id, "layer": layer}
+func insert_preview_tile(tile_pos: Vector2i, tile_id: int, layer: int = 0, template: String = "") -> void:
+	preview_tiles[tile_pos] = {"tile_id": tile_id, "layer": layer, "template": template}
 
 
 func remove_preview_tile(tile_pos: Vector2i) -> void:

@@ -3,10 +3,8 @@
 class_name ShopBuyPresentDlgView
 extends CAUIPanel
 
-# Unified Crazy Arcade Shop Transaction Dialog mirroring:
-#   - CItemBuyDlg / CBuyItemListDlg / CShopItemPurchase / COneClickGameShopPopup
-#   - CShopPresentDlg / CPresentConfirmDlg / CPresentCPDlg / CPresentExpDlg
-#   - CShopRentDlg / CShopModifyDlg / CTimeLimitShopDlg / CTimeLimitShopBuyDlg
+# Unified native CShopBuyDlg (sub_6354E5, sub_639D20, sub_636FE2) using Shop/S_DlgBuy (393x349)
+# & Shop/S_DlgBuy_CP (393x401). Old PanelContainer fallback removed.
 
 signal purchase_completed(shop_item: ShopItem, user_item: UserItem)
 signal gift_sent(shop_item: ShopItem, recipient: String, message: String)
@@ -23,72 +21,74 @@ enum EShopDlgMode {
 
 const CMD_CONFIRM: int = 9101
 const CMD_CANCEL: int = 9102
+const ID_BTN_BUY: int = 8000     # sub_639D20: Shop/S_BtPBuy (15, 299)
+const ID_BTN_GIFT: int = 8001    # sub_639D20: Shop/S_BtPSendGift (127, 299)
+const ID_BTN_CANCEL: int = 2     # sub_639D20: Etc/BtCancel (271, 304)
+
+const DLG_BUY_SIZE := Vector2(393.0, 349.0)
+const DLG_BUY_CP_SIZE := Vector2(393.0, 401.0)
+const DLG_BUY_POS := Vector2(203.0, 125.0)
 
 var ctx: AppContext = null
 var img_lib: CAImageLib = null
 var active_mode: int = EShopDlgMode.MODE_BUY
 var current_item: ShopItem = null
 
-var _inner_box: PanelContainer = null
-var _title_lbl: CACtrlLabel = null
-var _item_icon_img: CACtrlImage = null
-var _preview_slot_view: CAGameSlotView = null
-var _item_summary_lbl: CACtrlLabel = null
-var _gift_box: VBoxContainer = null
-var _edit_recipient: CACtrlEdit = null
-var _edit_gift_msg: CACtrlEdit = null
-var _rent_combo: CACtrlListCombo = null
+var _buy_root: Control = null
+var _buy_bg: CACtrlImage = null
+var _buy_icon: CACtrlSlotLayout = null
+var _buy_icon_renderer: CAIconRenderer = null
+var _buy_level_draw: Control = null
+var _buy_lbl_name: CACtrlLabel = null
+var _buy_val_name: CACtrlLabel = null
+var _buy_lbl_level: CACtrlLabel = null
+var _buy_lbl_term: CACtrlLabel = null
+var _buy_val_term: CACtrlLabel = null
+var _buy_lbl_price: CACtrlLabel = null
+var _buy_val_price: CACtrlLabel = null
+var _buy_desc_lbl: CACtrlLabel = null
+var _buy_status_lbl: CACtrlLabel = null
+var _buy_edit_recipient: CACtrlEdit = null
+var _buy_btn_buy: CACtrlButton = null
+var _buy_btn_gift: CACtrlButton = null
+var _buy_btn_cancel: CACtrlButton = null
+var _buy_level_value: int = 0
 var _rent_days: int = 7
-var _status_lbl: CACtrlLabel = null
-var _btn_ok: CACtrlButton = null
-var _btn_cancel: CACtrlButton = null
 
 var time_limit_sim: TimeLimitShopDlg = TimeLimitShopDlg.new()
 
 
 func _init() -> void:
-	super._init(9100, Vector2(180.0, 120.0), Vector2(440.0, 356.0))
+	super._init(9100, DLG_BUY_POS, DLG_BUY_SIZE)
 	visible = false
 	draw_fallback_frame = false
-	_build_ui()
+	_build_buy_ui()
 	command_received.connect(_on_command)
 
 
 func bind_context(p_ctx: AppContext, p_img_lib: CAImageLib) -> void:
 	ctx = p_ctx
 	img_lib = p_img_lib
-	if img_lib != null:
-		var has_bg: bool = apply_dialog_bg_skin(img_lib, "shop_buy")
-		_sync_inner_transparency(has_bg)
-		CAUISkinRegistry.bind_tree_buttons(self, img_lib, {
-			CMD_CONFIRM: "shop_buy",
-			CMD_CANCEL: "common_cancel",
-		})
-
-
-func _sync_inner_transparency(has_orig_bg: bool) -> void:
-	if _inner_box == null:
-		return
-	if has_orig_bg:
-		_inner_box.add_theme_stylebox_override("panel", CAOrigUI.make_box(Color(0.94, 0.98, 1.0, 0.36), Color(0.32, 0.68, 0.98, 0.56), 8, 1, 8, 8, 0))
-	else:
-		CAOrigUI.style_inner_panel(_inner_box)
+	if img_lib != null and _buy_icon_renderer == null:
+		_buy_icon_renderer = CAIconRenderer.new(img_lib)
+	_refresh_buy_ui()
 
 
 func open_for_item(shop_item: ShopItem, mode: int = EShopDlgMode.MODE_BUY) -> void:
 	current_item = shop_item
 	active_mode = mode
-	_refresh_mode_ui()
+	_refresh_buy_ui()
 	visible = true
-	move_spring_to(Vector2(180.0, 120.0), Vector2(180.0, 92.0))
+	var is_cp: bool = (current_item != null and current_item.currency_type > ShopItem.CURRENCY_CASH)
+	position = Vector2(203.0, 99.0) if is_cp else DLG_BUY_POS
 
 
 func open_lucci_exchange() -> void:
 	current_item = null
 	active_mode = EShopDlgMode.MODE_CHANGE_LUCCI
-	_refresh_mode_ui()
+	_refresh_buy_ui()
 	visible = true
-	move_spring_to(Vector2(180.0, 120.0), Vector2(180.0, 92.0))
+	position = DLG_BUY_POS
 
 
 func close_dialog() -> void:
@@ -96,197 +96,226 @@ func close_dialog() -> void:
 	dialog_closed.emit()
 
 
-func _refresh_mode_ui() -> void:
-	var is_gift: bool = active_mode == EShopDlgMode.MODE_PRESENT
-	var is_rent: bool = active_mode == EShopDlgMode.MODE_RENT
-	var is_exch: bool = active_mode == EShopDlgMode.MODE_CHANGE_LUCCI
+func _refresh_buy_ui() -> void:
+	var is_gift: bool = (active_mode == EShopDlgMode.MODE_PRESENT)
+	var is_rent: bool = (active_mode == EShopDlgMode.MODE_RENT)
+	var is_exch: bool = (active_mode == EShopDlgMode.MODE_CHANGE_LUCCI)
+	var is_cp: bool = (not is_exch and current_item != null and current_item.currency_type > ShopItem.CURRENCY_CASH)
+	var dlg_sz: Vector2 = DLG_BUY_CP_SIZE if is_cp else DLG_BUY_SIZE
+	var y_off: float = 53.0 if is_cp else 0.0 # sub_639D20 (0x639d56)
 
-	if img_lib != null:
-		var bg_key: String = "shop_buy"
+	size = dlg_sz
+	custom_minimum_size = dlg_sz
+	if _buy_root != null:
+		_buy_root.size = dlg_sz
+
+	if _buy_bg != null:
+		var bg_spr: Array = ["Shop/S_DlgBuy_CP", "Shop/S_DlgBuy"] if is_cp else ["Shop/S_DlgBuy"]
+		_buy_bg.bind_sprite(img_lib, bg_spr, Vector2.ZERO, false, dlg_sz, false, false)
+
+	if _buy_btn_buy != null:
+		_buy_btn_buy.position = Vector2(15.0, 299.0 + y_off)
+		var buy_spr: Array = ["Shop/S_BtPSendGift"] if is_gift else ["Shop/S_BtPBuy"]
+		var buy_txt: String = "TẶNG" if is_gift else ("ĐỔI" if is_exch else "MUA")
+		_buy_btn_buy.bind_sprite(img_lib, buy_spr, Vector2(15.0, 299.0 + y_off), buy_txt, Vector2(110.0, 38.0), "gold", true)
+
+	var can_gift: bool = (not is_gift and not is_exch and current_item != null and current_item.currency_type <= ShopItem.CURRENCY_CASH)
+	if _buy_btn_gift != null:
+		_buy_btn_gift.visible = can_gift
+		_buy_btn_gift.position = Vector2(127.0, 299.0 + y_off)
+		_buy_btn_gift.bind_sprite(img_lib, ["Shop/S_BtPSendGift"], Vector2(127.0, 299.0 + y_off), "TẶNG QUÀ", Vector2(110.0, 38.0), "blue", true)
+
+	if _buy_btn_cancel != null:
+		_buy_btn_cancel.position = Vector2(271.0, 304.0 + y_off)
+		_buy_btn_cancel.bind_sprite(img_lib, ["Etc/BtCancel"], Vector2(271.0, 304.0 + y_off), "HỦY", Vector2(102.0, 30.0), "red", true)
+
+	if _buy_edit_recipient != null:
+		_buy_edit_recipient.visible = is_gift
 		if is_gift:
-			bg_key = "shop_gift_dlg"
-		elif is_rent:
-			bg_key = "shop_rent_dlg"
-		var has_bg: bool = apply_dialog_bg_skin(img_lib, bg_key)
-		_sync_inner_transparency(has_bg)
+			_buy_edit_recipient.text = ""
+	if _buy_status_lbl != null:
+		_buy_status_lbl.visible = not is_gift
 
-	if _gift_box != null:
-		_gift_box.visible = is_gift
-	if _rent_combo != null:
-		_rent_combo.visible = is_rent
-
-	if _title_lbl != null:
-		match active_mode:
-			EShopDlgMode.MODE_PRESENT:
-				_title_lbl.text = "TẶNG QUÀ BẠN BÈ (CShopPresentDlg)"
-			EShopDlgMode.MODE_RENT:
-				_title_lbl.text = "THUÊ VẬT PHẨM (CShopRentDlg)"
-			EShopDlgMode.MODE_TIME_LIMIT:
-				_title_lbl.text = "MUA GIỚI HẠN THỜI GIAN (CTimeLimitShopDlg)"
-			EShopDlgMode.MODE_CHANGE_LUCCI:
-				_title_lbl.text = "ĐỔI CASH SANG LUCCI (CChangeLucciDlg)"
-			_:
-				_title_lbl.text = "XÁC NHẬN MUA HÀNG (CItemBuyDlg)"
-
-	if _item_icon_img != null and img_lib != null:
-		_item_icon_img.keep_aspect = true
-		if is_exch:
-			_item_icon_img.bind_sprite(img_lib, ["Shop/S_BtLucci", "Shop/S_MoneyCount"], Vector2.ZERO, false, Vector2(48.0, 48.0), false)
-		elif current_item != null:
-			var icon_cands: Array = []
-			if not current_item.icon_png_path.is_empty():
-				icon_cands.append(current_item.icon_png_path)
-			icon_cands.append("Shop/S_ItemBack")
-			_item_icon_img.bind_sprite(img_lib, icon_cands, Vector2.ZERO, false, Vector2(48.0, 48.0), false)
-
-	if _item_summary_lbl != null:
-		if is_exch:
-			var cur_cash: int = ctx.item_inventory.cash_balance if ctx != null and ctx.item_inventory != null else 0
-			_item_summary_lbl.text = "Đổi 100 Cash -> 2.000 Lucci ngay lập tức.\nCash hiện có: %d Cash" % cur_cash
-		elif current_item != null:
-			var price: int = current_item.get_final_price()
-			if is_rent:
-				price = maxi(100, int(round(float(price) * 0.35)))
-			_item_summary_lbl.text = "Vật phẩm: %s (x%d)\nTổng giá: %d %s\nThời hạn: %s" % [
-				current_item.item_name,
-				maxi(1, current_item.stack_count),
-				price,
-				current_item.get_currency_label(),
-				("%d ngày (Thuê)" % _rent_days) if is_rent else ("Vĩnh viễn" if current_item.duration_days < 0 else ("%d ngày" % current_item.duration_days)),
-			]
-	if _status_lbl != null:
-		_status_lbl.text = "Nhấn XÁC NHẬN để thực hiện giao dịch."
-		_status_lbl.set_text_color(Color(0.14, 0.36, 0.68))
-
-	_sync_time_limit_preview()
-
-
-func _sync_time_limit_preview() -> void:
-	if _preview_slot_view == null:
+	if is_exch:
+		var cur_cash: int = ctx.item_inventory.cash_balance if (ctx != null and ctx.item_inventory != null) else 0
+		if _buy_icon != null:
+			_buy_icon.clear_slot()
+		_buy_level_value = 1
+		if _buy_level_draw != null:
+			_buy_level_draw.queue_redraw()
+		if _buy_val_name != null:
+			_buy_val_name.text = "Đổi 100 Xu → 2.000 Vàng"
+		if _buy_lbl_term != null:
+			_buy_lbl_term.text = "Hiện có"
+		if _buy_val_term != null:
+			_buy_val_term.text = "%d Xu" % cur_cash
+		if _buy_val_price != null:
+			_buy_val_price.text = "Tiền XU 100"
+			_buy_val_price.set_text_color(Color(1.0, 0.94, 0.48))
+		if _buy_desc_lbl != null:
+			_buy_desc_lbl.text = "Đổi 100 Xu sang 2.000 Vàng ngay lập tức."
+		if _buy_status_lbl != null:
+			_buy_status_lbl.text = "Bạn có muốn đổi Xu sang Vàng?"
+			_buy_status_lbl.set_text_color(Color.WHITE)
 		return
-	var is_exch: bool = active_mode == EShopDlgMode.MODE_CHANGE_LUCCI
-	var is_wearable: bool = current_item != null and (
-		current_item.category == UserItem.CATEGORY_AVATAR
-		or current_item.category == UserItem.CATEGORY_EQUIP
-		or current_item.category == UserItem.CATEGORY_DECO
-		or active_mode == EShopDlgMode.MODE_TIME_LIMIT
-	)
-	_preview_slot_view.visible = (not is_exch) and is_wearable
-	if not _preview_slot_view.visible or current_item == null:
-		_preview_slot_view.stop_fanfare()
+
+	if current_item == null:
 		return
-	var cid: int = ctx.selected_character_id if ctx != null else 0
-	var loadout: Dictionary = ctx.get_active_cosmetic_loadout().duplicate(true) if ctx != null else {}
-	loadout = CosmeticRegistry.apply_preview_item_to_loadout(loadout, current_item.item_id, cid)
-	var lv: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
-	_preview_slot_view.bind_slot(img_lib, null, cid, loadout, "", "shop", -1, lv)
-	if time_limit_sim != null:
-		var itype: int = 18 if current_item.equip_slot == CosmeticRegistry.SLOT_FLAG else (4 if current_item.item_code.begins_with("IDDeco") else 19)
-		if active_mode == EShopDlgMode.MODE_TIME_LIMIT:
-			time_limit_sim.set_offers([{"item_id": current_item.item_id, "name": current_item.item_name, "price": current_item.get_final_price()}], maxi(0, current_item.duration_days) * 86400)
-		time_limit_sim.preview_offer(itype, cid, current_item.equip_slot, current_item.item_id)
-	if current_item.equip_slot == CosmeticRegistry.SLOT_FLAG:
-		_preview_slot_view.play_fanfare(maxi(1, current_item.item_id), 60, false)
-	else:
-		_preview_slot_view.stop_fanfare()
+
+	if _buy_icon != null:
+		_buy_icon.icon_renderer = _buy_icon_renderer
+		_buy_icon.set_slot_item(current_item.item_id, maxi(1, current_item.stack_count), current_item.icon_png_path)
+
+	var req_lv_var: Variant = current_item.get("required_level")
+	_buy_level_value = maxi(1, int(req_lv_var)) if req_lv_var != null else 1
+	if _buy_level_draw != null:
+		_buy_level_draw.queue_redraw()
+
+	if _buy_val_name != null:
+		_buy_val_name.text = current_item.item_name
+
+	var is_qty: bool = (not is_rent and current_item.duration_days < 0 and current_item.stack_count > 1)
+	if _buy_lbl_term != null:
+		_buy_lbl_term.text = "Số lượng" if is_qty else "Thời hạn"
+	if _buy_val_term != null:
+		if is_rent:
+			_buy_val_term.text = "%d ngày (Thuê)" % _rent_days
+		elif is_qty:
+			_buy_val_term.text = "%d cái" % current_item.stack_count
+		elif current_item.duration_days < 0:
+			_buy_val_term.text = "Vĩnh viễn"
+		else:
+			_buy_val_term.text = "%d ngày" % current_item.duration_days
+
+	if _buy_val_price != null:
+		var price: int = current_item.get_final_price()
+		if is_rent:
+			price = maxi(100, int(round(float(price) * 0.35)))
+		var unit: String = "Tiền Vàng" if current_item.currency_type == ShopItem.CURRENCY_LUCCI else "Tiền XU"
+		_buy_val_price.text = "%s %d" % [unit, price]
+		_buy_val_price.set_text_color(Color8(138, 255, 122) if current_item.currency_type == ShopItem.CURRENCY_LUCCI else Color(1.0, 0.94, 0.48))
+
+	if _buy_desc_lbl != null:
+		var desc_var: Variant = current_item.get("description")
+		var desc: String = str(desc_var) if (desc_var != null and not str(desc_var).is_empty()) else current_item.item_name
+		_buy_desc_lbl.text = desc
+
+	if _buy_status_lbl != null:
+		_buy_status_lbl.text = "Bạn có muốn thuê vật phẩm này?" if is_rent else "Bạn có muốn mua vật phẩm này?"
+		_buy_status_lbl.set_text_color(Color.WHITE)
 
 
-func _build_ui() -> void:
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	CAOrigUI.style_dialog_panel(frame)
-	add_child(frame)
+func _draw_buy_level_icon() -> void:
+	if _buy_level_draw == null or img_lib == null:
+		return
+	var lv_res: CAImageResource = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
+	if lv_res != null and lv_res.is_valid():
+		for lv_idx: int in LevelIconDrawer.get_composite_frames(_buy_level_value):
+			if lv_idx >= 0 and lv_idx < lv_res.get_frame_count():
+				var ltex: Texture2D = lv_res.get_frame_texture(lv_idx)
+				if ltex != null:
+					_buy_level_draw.draw_texture(ltex, lv_res.get_frame_offset(lv_idx))
 
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	frame.add_child(vb)
 
-	var hdr := CAOrigUI.make_dialog_header("GIAO DỊCH CỬA HÀNG", Callable(self, "close_dialog"))
-	vb.add_child(hdr)
+func _build_buy_ui() -> void:
+	_buy_root = Control.new()
+	_buy_root.position = Vector2.ZERO
+	_buy_root.size = DLG_BUY_SIZE
+	add_child(_buy_root)
 
-	_title_lbl = CACtrlLabel.new(0, "")
-	_title_lbl.apply_title_style(13, Color(1.0, 0.94, 0.48), HORIZONTAL_ALIGNMENT_CENTER)
-	vb.add_child(_title_lbl)
+	_buy_bg = CACtrlImage.new(0, Vector2.ZERO, DLG_BUY_SIZE)
+	_buy_bg.fallback_fill = Color(0.0, 0.72, 1.0, 0.96)
+	_buy_bg.fallback_border = Color(0.0, 0.35, 0.72)
+	_buy_root.add_child(_buy_bg)
 
-	_inner_box = PanelContainer.new()
-	_inner_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	CAOrigUI.style_inner_panel(_inner_box)
-	vb.add_child(_inner_box)
+	# Icon inside carved well (24..99, 70..146) — sub_636FE2 (43, 141)
+	_buy_icon = CACtrlSlotLayout.new(0, Vector2(76.0, 77.0))
+	_buy_icon.position = Vector2(24.0, 70.0)
+	_buy_icon.no_fallback_draw = true
+	_buy_root.add_child(_buy_icon)
 
-	var ivb := VBoxContainer.new()
-	ivb.add_theme_constant_override("separation", 8)
-	_inner_box.add_child(ivb)
+	# 4 Label/Value rows matching sub_636FE2 & S_DlgBuy carved wells
+	_buy_lbl_name = _make_buy_label("Tên", Vector2(104.0, 70.0), Vector2(83.0, 23.0), HORIZONTAL_ALIGNMENT_CENTER, Color(0.84, 0.95, 1.0))
+	_buy_val_name = _make_buy_label("", Vector2(197.0, 70.0), Vector2(166.0, 23.0), HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE)
+	_buy_val_name.clip_text = true
 
-	var top_item_hb := HBoxContainer.new()
-	top_item_hb.add_theme_constant_override("separation", 10)
-	ivb.add_child(top_item_hb)
+	_buy_lbl_level = _make_buy_label("Cấp", Vector2(104.0, 97.0), Vector2(83.0, 23.0), HORIZONTAL_ALIGNMENT_CENTER, Color(0.84, 0.95, 1.0))
+	_buy_level_draw = Control.new()
+	_buy_level_draw.position = Vector2(199.0, 103.0)
+	_buy_level_draw.size = Vector2(20.0, 16.0)
+	_buy_level_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buy_level_draw.draw.connect(_draw_buy_level_icon)
+	_buy_root.add_child(_buy_level_draw)
 
-	_item_icon_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(48.0, 48.0))
-	_item_icon_img.fallback_fill = Color(0.84, 0.94, 1.0, 0.50)
-	_item_icon_img.fallback_border = Color(0.32, 0.66, 0.96, 0.85)
-	top_item_hb.add_child(_item_icon_img)
+	_buy_lbl_term = _make_buy_label("Thời hạn", Vector2(104.0, 124.0), Vector2(83.0, 23.0), HORIZONTAL_ALIGNMENT_CENTER, Color(0.84, 0.95, 1.0))
+	_buy_val_term = _make_buy_label("", Vector2(197.0, 124.0), Vector2(166.0, 23.0), HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE)
 
-	_preview_slot_view = CAGameSlotView.new("shop", false)
-	_preview_slot_view.visible = false
-	top_item_hb.add_child(_preview_slot_view)
+	_buy_lbl_price = _make_buy_label("Giá", Vector2(104.0, 151.0), Vector2(83.0, 23.0), HORIZONTAL_ALIGNMENT_CENTER, Color(0.84, 0.95, 1.0))
+	_buy_val_price = _make_buy_label("", Vector2(197.0, 151.0), Vector2(166.0, 23.0), HORIZONTAL_ALIGNMENT_LEFT, Color(1.0, 0.94, 0.48))
 
-	_item_summary_lbl = CACtrlLabel.new(0, "")
-	_item_summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_item_summary_lbl.apply_body_style(12, CAOrigUI.COL_TEXT_NAVY, true)
-	top_item_hb.add_child(_item_summary_lbl)
+	# Description dark navy box (27..364, 185..225)
+	_buy_desc_lbl = CACtrlLabel.new(0, "")
+	_buy_desc_lbl.position = Vector2(34.0, 188.0)
+	_buy_desc_lbl.size = Vector2(324.0, 35.0)
+	_buy_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_buy_desc_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_buy_desc_lbl.apply_body_style(11, Color(0.88, 0.96, 1.0), true)
+	_buy_root.add_child(_buy_desc_lbl)
 
-	_rent_combo = CACtrlListCombo.new(9110, CACtrlListCombo.EListMode.MODE_COMBOBOX, Vector2(360.0, 28.0))
-	_rent_combo.add_entry("Thuê 7 ngày (35% giá)")
-	_rent_combo.add_entry("Thuê 30 ngày (60% giá)")
-	_rent_combo.select_entry(0)
-	_rent_combo.item_selected.connect(func(idx: int, _t: String) -> void:
-		_rent_days = 7 if idx == 0 else 30
-		_refresh_mode_ui()
-	)
-	_rent_combo.visible = false
-	ivb.add_child(_rent_combo)
+	# Confirm / status notice box (24..367, 237..282)
+	_buy_status_lbl = CACtrlLabel.new(0, "Bạn có muốn mua vật phẩm này?")
+	_buy_status_lbl.position = Vector2(30.0, 239.0)
+	_buy_status_lbl.size = Vector2(332.0, 42.0)
+	_buy_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_buy_status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_buy_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_buy_status_lbl.apply_outline_style(12, Color.WHITE, Color8(0, 56, 115), 2, HORIZONTAL_ALIGNMENT_CENTER)
+	_buy_root.add_child(_buy_status_lbl)
 
-	_gift_box = VBoxContainer.new()
-	_gift_box.add_theme_constant_override("separation", 6)
-	_gift_box.visible = false
-	ivb.add_child(_gift_box)
+	# Inline recipient edit inside notice box when MODE_PRESENT is active
+	_buy_edit_recipient = CACtrlEdit.new(9111, 24, false)
+	_buy_edit_recipient.position = Vector2(38.0, 246.0)
+	_buy_edit_recipient.size = Vector2(316.0, 28.0)
+	_buy_edit_recipient.placeholder_text = "Nhập tên nhân vật nhận quà (vd: test02)..."
+	_buy_edit_recipient.apply_orig_style(false, 12)
+	_buy_edit_recipient.visible = false
+	_buy_root.add_child(_buy_edit_recipient)
 
-	_edit_recipient = CACtrlEdit.new(9111, 24, false)
-	_edit_recipient.placeholder_text = "Tên nhân vật nhận quà (vd: test02)..."
-	_edit_recipient.custom_minimum_size = Vector2(0.0, 28.0)
-	_edit_recipient.apply_orig_style(false, 12)
-	_gift_box.add_child(_edit_recipient)
+	# 3 authentic buttons from sub_639D20: 8000 Buy (15, 299), 8001 Gift (127, 299), 2 Cancel (271, 304)
+	_buy_btn_buy = CACtrlButton.new(ID_BTN_BUY, Vector2(15.0, 299.0))
+	_buy_btn_buy.click_sound_wave = "Bt_c_Ok"
+	_buy_btn_buy.command_triggered.connect(_on_command)
+	_buy_root.add_child(_buy_btn_buy)
 
-	_edit_gift_msg = CACtrlEdit.new(9112, 80, false)
-	_edit_gift_msg.placeholder_text = "Lời nhắn tặng quà..."
-	_edit_gift_msg.custom_minimum_size = Vector2(0.0, 28.0)
-	_edit_gift_msg.apply_orig_style(false, 12)
-	_gift_box.add_child(_edit_gift_msg)
+	_buy_btn_gift = CACtrlButton.new(ID_BTN_GIFT, Vector2(127.0, 299.0))
+	_buy_btn_gift.click_sound_wave = "Bt_c_Ok"
+	_buy_btn_gift.command_triggered.connect(_on_command)
+	_buy_root.add_child(_buy_btn_gift)
 
-	_status_lbl = CACtrlLabel.new(0, "")
-	_status_lbl.apply_body_style(11, Color(0.14, 0.36, 0.68), true)
-	ivb.add_child(_status_lbl)
+	_buy_btn_cancel = CACtrlButton.new(ID_BTN_CANCEL, Vector2(271.0, 304.0))
+	_buy_btn_cancel.click_sound_wave = "Bt_c_Cancle"
+	_buy_btn_cancel.command_triggered.connect(_on_command)
+	_buy_root.add_child(_buy_btn_cancel)
 
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 12)
-	vb.add_child(btn_row)
 
-	_btn_ok = CACtrlButton.new(CMD_CONFIRM, Vector2.ZERO)
-	_btn_ok.bind_sprite(null, [], Vector2.ZERO, "XÁC NHẬN", Vector2(140.0, 32.0), "gold", false)
-	_btn_ok.command_triggered.connect(_on_command)
-	btn_row.add_child(_btn_ok)
-
-	_btn_cancel = CACtrlButton.new(CMD_CANCEL, Vector2.ZERO)
-	_btn_cancel.bind_sprite(null, [], Vector2.ZERO, "HỦY BỎ", Vector2(110.0, 32.0), "red", false)
-	_btn_cancel.command_triggered.connect(_on_command)
-	btn_row.add_child(_btn_cancel)
+func _make_buy_label(txt: String, pos: Vector2, sz: Vector2, align: int, col: Color) -> CACtrlLabel:
+	var lbl := CACtrlLabel.new(0, txt)
+	lbl.position = pos
+	lbl.size = sz
+	lbl.horizontal_alignment = align
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.apply_outline_style(11, col, Color8(0, 56, 115), 2, align)
+	_buy_root.add_child(lbl)
+	return lbl
 
 
 func _on_command(cid: int) -> void:
-	if cid == CMD_CANCEL:
+	if cid == CMD_CANCEL or cid == ID_BTN_CANCEL:
 		close_dialog()
-	elif cid == CMD_CONFIRM:
+	elif cid == ID_BTN_GIFT:
+		if current_item != null:
+			open_for_item(current_item, EShopDlgMode.MODE_PRESENT)
+	elif cid == CMD_CONFIRM or cid == ID_BTN_BUY:
 		_execute_transaction()
 
 
@@ -297,7 +326,7 @@ func _execute_transaction() -> void:
 
 	if active_mode == EShopDlgMode.MODE_CHANGE_LUCCI:
 		if ctx.item_inventory.cash_balance < 100:
-			_set_status("Không đủ Cash (cần tối thiểu 100 Cash).", Color(0.82, 0.16, 0.14))
+			_set_status("Không đủ Xu (cần tối thiểu 100 Xu).", Color(1.0, 0.45, 0.45))
 			return
 		ctx.item_inventory.cash_balance -= 100
 		ctx.item_inventory.lucci_balance += 2000
@@ -311,30 +340,29 @@ func _execute_transaction() -> void:
 		return
 
 	if active_mode == EShopDlgMode.MODE_PRESENT:
-		var recip: String = _edit_recipient.text.strip_edges() if _edit_recipient != null else ""
-		var msg: String = _edit_gift_msg.text.strip_edges() if _edit_gift_msg != null else ""
+		var recip: String = _buy_edit_recipient.text.strip_edges() if _buy_edit_recipient != null else ""
 		if recip.is_empty():
-			_set_status("Vui lòng nhập tên người nhận quà.", Color(0.82, 0.16, 0.14))
+			_set_status("Vui lòng nhập tên người nhận quà.", Color(1.0, 0.45, 0.45))
 			return
 		var cost: int = current_item.get_final_price()
 		if current_item.currency_type == ShopItem.CURRENCY_LUCCI:
 			if ctx.item_inventory.lucci_balance < cost:
-				_set_status("Không đủ Lucci để tặng quà.", Color(0.82, 0.16, 0.14))
+				_set_status("Không đủ Vàng để tặng quà.", Color(1.0, 0.45, 0.45))
 				return
 			ctx.item_inventory.lucci_balance -= cost
 		else:
 			if ctx.item_inventory.cash_balance < cost:
-				_set_status("Không đủ Cash để tặng quà.", Color(0.82, 0.16, 0.14))
+				_set_status("Không đủ Xu để tặng quà.", Color(1.0, 0.45, 0.45))
 				return
 			ctx.item_inventory.cash_balance -= cost
 		ctx.sync_active_account_snapshot()
 		close_dialog()
-		gift_sent.emit(current_item, recip, msg)
+		gift_sent.emit(current_item, recip, "")
 		return
 
 	var ui: UserItem = ctx.item_inventory.purchase_shop_item(current_item)
 	if ui == null:
-		_set_status("Số dư không đủ để mua '%s'!" % current_item.item_name, Color(0.82, 0.16, 0.14))
+		_set_status("Số dư không đủ để mua '%s'!" % current_item.item_name, Color(1.0, 0.45, 0.45))
 		return
 	if active_mode == EShopDlgMode.MODE_RENT:
 		ui.remaining_days = _rent_days
@@ -347,6 +375,9 @@ func _execute_transaction() -> void:
 
 
 func _set_status(msg: String, col: Color) -> void:
-	if _status_lbl != null:
-		_status_lbl.text = msg
-		_status_lbl.set_text_color(col)
+	if _buy_edit_recipient != null:
+		_buy_edit_recipient.visible = false
+	if _buy_status_lbl != null:
+		_buy_status_lbl.visible = true
+		_buy_status_lbl.text = msg
+		_buy_status_lbl.set_text_color(col)

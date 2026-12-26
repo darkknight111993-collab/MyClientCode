@@ -925,18 +925,21 @@ func _build_shop_stage_screen() -> void:
 	_shop_stage_view.visible = false
 	_shop_stage_view.buy_item_requested.connect(func(si: ShopItem) -> void:
 		if _shop_buy_dlg != null:
+			_ensure_shop_buy_dlg_bound()
 			_close_hub_dialogs()
 			_shop_buy_dlg.open_for_item(si, ShopBuyPresentDlgView.EShopDlgMode.MODE_BUY)
 			_sync_scrim_visibility()
 	)
 	_shop_stage_view.gift_item_requested.connect(func(si: ShopItem) -> void:
 		if _shop_buy_dlg != null:
+			_ensure_shop_buy_dlg_bound()
 			_close_hub_dialogs()
 			_shop_buy_dlg.open_for_item(si, ShopBuyPresentDlgView.EShopDlgMode.MODE_PRESENT)
 			_sync_scrim_visibility()
 	)
 	_shop_stage_view.rent_item_requested.connect(func(si: ShopItem) -> void:
 		if _shop_buy_dlg != null:
+			_ensure_shop_buy_dlg_bound()
 			_close_hub_dialogs()
 			_shop_buy_dlg.open_for_item(si, ShopBuyPresentDlgView.EShopDlgMode.MODE_RENT)
 			_sync_scrim_visibility()
@@ -947,6 +950,7 @@ func _build_shop_stage_screen() -> void:
 	_shop_stage_view.lucky_box_requested.connect(func() -> void: open_feature_dialog("magic_box"))
 	_shop_stage_view.charge_cash_requested.connect(func() -> void:
 		if _shop_buy_dlg != null:
+			_ensure_shop_buy_dlg_bound()
 			_close_hub_dialogs()
 			_shop_buy_dlg.open_lucci_exchange()
 			_sync_scrim_visibility()
@@ -2545,17 +2549,34 @@ func _build_feature_modal_hub() -> void:
 	_register_hub_dialog(_rpg_mode_dlg)
 
 	_shop_buy_dlg = ShopBuyPresentDlgView.new()
-	_shop_buy_dlg.purchase_completed.connect(func(_si: ShopItem, _ui: UserItem) -> void:
+	_shop_buy_dlg.purchase_completed.connect(func(si: ShopItem, _ui: UserItem) -> void:
+		if ctx != null:
+			ctx.emit_ui_sound("Bt_c_Buy")
 		if _shop_stage_view != null:
 			_shop_stage_view.refresh_balances()
-		if _fx_overlay != null:
-			_fx_overlay.spawn_banner("Mua vật phẩm thành công!")
+		var msg: String = "Đã mua %s" % (si.item_name if si != null else "vật phẩm")
+		if window_man_view != null:
+			window_man_view.show_confirm_notice_dlg(msg, Callable(), Callable(), CANoticeDlg.ENoticeLayout.LAYOUT_SINGLE_CLOSE, img_lib)
+		elif _fx_overlay != null:
+			_fx_overlay.spawn_banner(msg)
 	)
-	_shop_buy_dlg.lucci_exchanged.connect(func(_spent: int, gained: int) -> void:
+	_shop_buy_dlg.gift_sent.connect(func(si: ShopItem, recip: String, _msg: String) -> void:
 		if _shop_stage_view != null:
 			_shop_stage_view.refresh_balances()
-		if _fx_overlay != null:
-			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 260.0), "+%d Lucci" % gained)
+		var gmsg: String = "Đã tặng %s cho %s" % [si.item_name if si != null else "vật phẩm", recip]
+		if window_man_view != null:
+			window_man_view.show_confirm_notice_dlg(gmsg, Callable(), Callable(), CANoticeDlg.ENoticeLayout.LAYOUT_SINGLE_CLOSE, img_lib)
+		elif _fx_overlay != null:
+			_fx_overlay.spawn_banner(gmsg)
+	)
+	_shop_buy_dlg.lucci_exchanged.connect(func(spent: int, gained: int) -> void:
+		if _shop_stage_view != null:
+			_shop_stage_view.refresh_balances()
+		var emsg: String = "Đã đổi %d Xu sang %d Vàng" % [spent, gained]
+		if window_man_view != null:
+			window_man_view.show_confirm_notice_dlg(emsg, Callable(), Callable(), CANoticeDlg.ENoticeLayout.LAYOUT_SINGLE_CLOSE, img_lib)
+		elif _fx_overlay != null:
+			_fx_overlay.spawn_lucci_or_exp(Vector2(400.0, 260.0), "+%d Vàng" % gained)
 	)
 	_shop_buy_dlg.dialog_closed.connect(_sync_scrim_visibility)
 	_register_hub_dialog(_shop_buy_dlg)
@@ -2738,6 +2759,14 @@ func _build_feature_modal_hub() -> void:
 			_refresh_lobby_screen(router.current_stage as LobbyStage)
 	)
 	add_child(_lobby_util_dlg)
+
+
+func _ensure_shop_buy_dlg_bound() -> void:
+	if _shop_buy_dlg == null:
+		return
+	var lib: CAImageLib = img_lib if img_lib != null else (_shop_stage_view.img_lib if _shop_stage_view != null else null)
+	if _shop_buy_dlg.img_lib == null or _shop_buy_dlg.ctx == null:
+		_shop_buy_dlg.bind_context(ctx, lib)
 
 
 func _register_hub_dialog(dlg: Control) -> void:

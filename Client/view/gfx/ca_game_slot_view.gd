@@ -236,6 +236,12 @@ func set_facing(p_facing: String) -> void:
 	_rebuild_all_tiers()
 
 
+func set_character_visible(vis: bool) -> void:
+	# Hides only the character avatar (e.g. moving into CShopPlayWnd), keeping slot bg, flag & border decorators
+	if _avatar_renderer != null:
+		_avatar_renderer.visible = vis
+
+
 func set_team_color(p_team_color: int) -> void:
 	if p_team_color >= 0:
 		team_color = p_team_color

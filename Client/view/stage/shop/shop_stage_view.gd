@@ -63,6 +63,26 @@ const PAGE_BLOCK_SIZE: int = 5
 
 # Verified Shop/S_SelCharaXX & Shop/S_CharaXX IDs in Client/Assets/fx/manifest.json
 const SHOP_CHAR_IDS: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 13, 14, 15]
+# Exact char_id -> Shop/S_CharaXX mapping from sub_652D7E (0x65374f..0x653a45)
+const CHAR_BANNER_SPRITES: Dictionary = {
+	0: "Shop/S_Chara00",
+	1: "Shop/S_Chara01",
+	2: "Shop/S_Chara03",
+	3: "Shop/S_Chara05",
+	4: "Shop/S_Chara04",
+	5: "Shop/S_Chara06",
+	6: "Shop/S_Chara02",
+	7: "Shop/S_Chara07",
+	8: "Shop/S_Chara14",
+	9: "Shop/S_Chara15",
+	10: "Shop/S_Chara10",
+	11: "Shop/S_Chara11",
+	12: "Shop/S_Chara02",
+	13: "Shop/S_Chara13",
+	14: "Shop/S_Chara06",
+	16: "Shop/S_Chara15",
+	17: "Shop/S_Chara15",
+}
 const PORTRAIT_FACINGS: Array[String] = ["Down", "Left", "Up", "Right"]
 
 # Built-in fallback mirroring Client/data/shop_group_item.json (used if ctx == null in unit tests)
@@ -116,12 +136,70 @@ const FALLBACK_SHOP_GROUPS: Array = [
 ]
 
 
+# Exact CSlotListNormal info-row renderer using Shop/S_IcoInfo (sub_7FB041 @ 0x7fb7ea..0x7fb8f8):
+#   frames 0..9   = cyan digits (quantity/days), step 8px
+#   frames 10..19 = pink digits (discount %), step 8px
+#   frame 20      = NGÀY, frame 21 = %↓, frame 22 = CÁI
+class ShopIcoInfoRow extends Control:
+	var spr: CAImageResource = null
+	var count_val: int = 0
+	var is_days: bool = false
+	var sale_pct: int = 0
+
+	func _init() -> void:
+		position = Vector2(78.0, 52.0)
+		size = Vector2(92.0, 18.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func configure(p_spr: CAImageResource, p_count: int, p_is_days: bool, p_sale_pct: int) -> void:
+		spr = p_spr
+		count_val = p_count
+		is_days = p_is_days
+		sale_pct = p_sale_pct
+		visible = (count_val > 0 or sale_pct > 0)
+		queue_redraw()
+
+	func _draw_digits(val: int, base_frame: int, right_x: float, y: float) -> void:
+		var s: String = str(maxi(0, val))
+		var total_w: float = 0.0
+		for i in range(s.length()):
+			var tex: Texture2D = spr.get_frame_texture(base_frame + int(s.substr(i, 1)))
+			if tex != null:
+				total_w += tex.get_size().x
+		var cur_x: float = right_x - total_w
+		for i in range(s.length()):
+			var tex: Texture2D = spr.get_frame_texture(base_frame + int(s.substr(i, 1)))
+			if tex != null:
+				draw_texture(tex, Vector2(cur_x, y))
+				cur_x += tex.get_size().x
+
+	func _draw() -> void:
+		if spr == null or not spr.is_valid() or spr.get_frame_count() < 23:
+			return
+		# Unit label at rel x=34 (slot+115, 0x7fb779); digits right-aligned to its left
+		if count_val > 0:
+			_draw_digits(count_val, 0, 34.0, 2.0)
+			var unit_tex: Texture2D = spr.get_frame_texture(20 if is_days else 22)
+			if unit_tex != null:
+				draw_texture(unit_tex, Vector2(34.0, 2.0))
+		# Discount % at rel x=52 (slot+133, 0x7fb8c7), %↓ at rel x=68 (slot+149, 0x7fb8f7)
+		if sale_pct > 0:
+			_draw_digits(sale_pct, 10, 68.0, 2.0)
+			var pct_tex: Texture2D = spr.get_frame_texture(21)
+			if pct_tex != null:
+				draw_texture(pct_tex, Vector2(68.0, 2.0))
+
+
 # Lightweight bitmap-digit renderer mirroring Shop/S_MoneyCount & Shop/S_ScrNum
 class ShopDigitStrip extends Control:
 	var digit_res: CAImageResource = null
 	var value_text: String = "0"
 	var right_align: bool = true
 	var digit_spacing: float = 0.0
+	var frame_offset: int = 0
+	var cell_width: float = 0.0
+	var comma_width: float = 0.0
+	var format_commas: bool = false
 	var fallback_color: Color = Color(1.0, 0.96, 0.64)
 	var fallback_font_size: int = 12
 
@@ -137,7 +215,16 @@ class ShopDigitStrip extends Control:
 		queue_redraw()
 
 	func set_number(val: int) -> void:
-		value_text = str(maxi(0, val))
+		var s: String = str(maxi(0, val))
+		if format_commas and s.length() > 3:
+			var out: String = ""
+			var n: int = s.length()
+			for i in range(n):
+				if i > 0 and (n - i) % 3 == 0:
+					out += ","
+				out += s.substr(i, 1)
+			s = out
+		value_text = s
 		queue_redraw()
 
 	func set_text_digits(s: String) -> void:
@@ -146,13 +233,40 @@ class ShopDigitStrip extends Control:
 
 	func _draw() -> void:
 		if digit_res != null and digit_res.is_valid() and digit_res.get_frame_count() >= 10:
+			if cell_width > 0.0:
+				var items: Array[Dictionary] = []
+				var total_cw: float = 0.0
+				for idx in range(value_text.length()):
+					var ch: String = value_text.substr(idx, 1)
+					var fidx: int = -1
+					var adv: float = 0.0
+					if ch >= "0" and ch <= "9":
+						fidx = frame_offset + int(ch)
+						adv = cell_width
+					elif ch == "," and comma_width > 0.0 and frame_offset + 10 < digit_res.get_frame_count():
+						fidx = frame_offset + 10
+						adv = comma_width
+					if fidx >= 0:
+						var ftex: Texture2D = digit_res.get_frame_texture(fidx)
+						if ftex != null:
+							items.append({"tex": ftex, "off": digit_res.get_frame_offset(fidx), "adv": adv})
+							total_cw += adv + digit_spacing
+				if not items.is_empty():
+					total_cw = maxf(0.0, total_cw - digit_spacing)
+					var cx: float = (size.x - total_cw) if right_align else maxf(0.0, (size.x - total_cw) * 0.5)
+					for it: Dictionary in items:
+						var ftex: Texture2D = it["tex"] as Texture2D
+						var off: Vector2 = it["off"] as Vector2
+						draw_texture(ftex, Vector2(cx + off.x, off.y), Color.WHITE)
+						cx += float(it["adv"]) + digit_spacing
+					return
 			var glyphs: Array[Texture2D] = []
 			var total_w: float = 0.0
 			for idx in range(value_text.length()):
 				var ch: String = value_text.substr(idx, 1)
 				if ch >= "0" and ch <= "9":
 					var d: int = int(ch)
-					var tex: Texture2D = digit_res.get_frame_texture(d)
+					var tex: Texture2D = digit_res.get_frame_texture(frame_offset + d)
 					if tex != null:
 						glyphs.append(tex)
 						total_w += tex.get_size().x + digit_spacing
@@ -220,7 +334,8 @@ var _main_bg_img: CACtrlImage = null
 var _main_slot_entries: Array[Dictionary] = [] # 10 slots: 0..5 small HOT, 6..9 large NEW
 
 var _normal_list_root: Control = null
-var _normal_slot_entries: Array[Dictionary] = [] # 10 slots: 2 cols x 5 rows
+var _empty_page_img: CACtrlImage = null
+var _normal_slot_entries: Array[Dictionary] = [] # 10 slots: 2 cols x 5 rows (dword_E44D60)
 
 # Authentic 5-button pagination bar (4000, 4005..4009, 4001)
 var _pagination_root: Control = null
@@ -238,16 +353,19 @@ var _char_icon_btns: Dictionary = {} # char_id -> CACtrlButton
 var _btn_char_toggle: CACtrlButton = null
 
 var _portrait_click_area: Control = null
+var _id_header_draw: Control = null
+var _id_name_lbl: CACtrlLabel = null
 var _preview_avatar: CAGameSlotView = null
 var _play_wnd_box: Control = null
 var _preview_bomber_view: GOBomberView = null
 var _preview_bomb_drawer: Node2D = null
 var _preview_sim_accum: float = 0.0
+var _bomber_preview_active: bool = false # sub_7F1FB6(CShopPlayWnd): mutual exclusion with CPortraitWnd
+var _bomber_pos: Vector2 = Vector2(3.0, 100.0) # sub_7F36AC shopmap01 spawn
 var _btn_undo: CACtrlButton = null
 var _btn_hide: CACtrlButton = null
 
 # Right pane: 3 VN balance digit rows + Charge Cash / Coupon / Lucky buttons
-var _coupon_back_img: CACtrlImage = null
 var _lucci_digits: ShopDigitStrip = null
 var _cash_digits: ShopDigitStrip = null
 var _point_digits: ShopDigitStrip = null
@@ -339,7 +457,7 @@ func sync_preview_from_context(force_char_sync: bool = true) -> void:
 
 
 func _bind_stage_sprites() -> void:
-	# Main tabs (5000..5004)
+	# Main tabs (5000..5004) — MODE_CA_RADIO_TAB using native frames (82x30 idle, 118x40 selected)
 	for i in range(shop_groups.size()):
 		var tab_d: Dictionary = shop_groups[i]
 		var tid: int = int(tab_d.get("main_tab_id", ID_MAIN_TAB_BASE + i))
@@ -348,9 +466,10 @@ func _bind_stage_sprites() -> void:
 			continue
 		var spr: String = str(tab_d.get("sprite", ""))
 		var label_vn: String = str(tab_d.get("name_vng_2015", tab_d.get("name_vng_2013", "Tab")))
-		var tab_pos := Vector2(36.0 + float(i) * 82.0, 42.0)
 		var cands: Array = [spr] if not spr.is_empty() else []
-		btn.bind_sprite(img_lib, cands, tab_pos, label_vn, Vector2(80.0, 34.0), "gold" if tid == active_main_tab_id else "blue", true)
+		btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+		btn.bind_sprite(img_lib, cands, btn.orig_pos, label_vn, Vector2(82.0, 30.0), "gold" if tid == active_main_tab_id else "blue", true)
+	_layout_main_tabs()
 
 	# Search button 6103 (470, 46)
 	if _btn_search != null:
@@ -358,11 +477,11 @@ func _bind_stage_sprites() -> void:
 	if _search_dlg_bg != null:
 		_search_dlg_bg.bind_sprite(img_lib, ["Shop/S_DlgSearch"], Vector2.ZERO, true, Vector2(286.0, 128.0), false, false)
 
-	# Currency filter buttons 4900 (408, 88) & 4901 (452, 88)
+	# Currency filter buttons 4900 (408, 82) & 4901 (449, 82) — dword_E44C6C..78
 	if _btn_filter_cash != null:
-		_btn_filter_cash.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_cash_filter", ["Shop/S_BtCash"]), Vector2(408.0, 88.0), "Cash", Vector2(40.0, 22.0), "gold" if currency_filter == ShopItem.CURRENCY_CASH else "blue", true)
+		_btn_filter_cash.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_cash_filter", ["Shop/S_BtCash"]), Vector2(408.0, 82.0), "XU", Vector2(40.0, 22.0), "gold" if currency_filter == ShopItem.CURRENCY_CASH else "blue", true)
 	if _btn_filter_lucci != null:
-		_btn_filter_lucci.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_lucci_filter", ["Shop/S_BtLucci"]), Vector2(452.0, 88.0), "Lucci", Vector2(42.0, 22.0), "gold" if currency_filter == ShopItem.CURRENCY_LUCCI else "blue", true)
+		_btn_filter_lucci.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_lucci_filter", ["Shop/S_BtLucci"]), Vector2(449.0, 82.0), "VÀNG", Vector2(42.0, 22.0), "gold" if currency_filter == ShopItem.CURRENCY_LUCCI else "blue", true)
 
 	# CSlotListMain backdrop Shop/S_Main at (2, 108)
 	if _main_bg_img != null:
@@ -379,31 +498,34 @@ func _bind_stage_sprites() -> void:
 		pbtn.bind_sprite(img_lib, ["Shop/S_ScrNumBack"], Vector2(172.0 + float(i) * 34.0, 530.0), "", Vector2(30.0, 20.0), "blue", true)
 		_page_digits[i].set_sprite(scr_num_res)
 
-	# Character selector panel & icons
+	# Character selector panel & icons — Shop/S_DlgSelecChar_1 (sub_8028A2): 4x3 grid, 65x43 icons
 	if _char_select_bg != null:
-		_char_select_bg.bind_sprite(img_lib, ["Shop/S_DlgSelecChar"], Vector2.ZERO, true, Vector2.ZERO, false, true)
+		_char_select_bg.bind_sprite(img_lib, ["Shop/S_DlgSelecChar_1", "Shop/S_DlgSelecChar"], Vector2.ZERO, true, Vector2.ZERO, false, true)
 	for idx in range(SHOP_CHAR_IDS.size()):
 		var cid: int = SHOP_CHAR_IDS[idx]
 		var cbtn: CACtrlButton = _char_icon_btns.get(cid, null) as CACtrlButton
 		if cbtn == null:
 			continue
 		var spr_sel: String = "Shop/S_SelChara%02d" % cid
-		var col: int = idx % 7
-		var row: int = int(idx / 7)
-		var cpos := Vector2(16.0 + float(col) * 37.0, 28.0 + float(row) * 56.0)
-		var cname: String = CharacterCatalog.get_char_name_vn(cid)
-		cbtn.bind_sprite(img_lib, [spr_sel], cpos, cname.left(4), Vector2(34.0, 48.0), "gold" if cid == preview_char_id else "blue", true)
+		var col: int = idx % 4
+		var row: int = int(idx / 4)
+		var cpos := Vector2(6.0 + float(col) * 68.0, 6.0 + float(row) * 46.0)
+		cbtn.visible = (idx < 12)
+		cbtn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
+		cbtn.bind_sprite(img_lib, [spr_sel], cpos, "", Vector2(65.0, 43.0), "gold" if cid == preview_char_id else "blue", true)
 
-	# Preview Undo 6102 (528, 287) & Hide 6101 (528, 311)
+	# Preview Undo 6102 (528, 287, Shop/S_BtUndo = HIỆN HẾT) & Hide 6101 (528, 311, Shop/S_BtHide = GIẤU HẾT)
 	if _btn_undo != null:
-		_btn_undo.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_reset", ["Shop/S_BtUndo"]), Vector2(528.0, 287.0), "Hoàn", Vector2(44.0, 22.0), "blue", true)
+		_btn_undo.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_undo", ["Shop/S_BtUndo"]), Vector2(528.0, 287.0), "", Vector2(44.0, 22.0), "blue", true)
 	if _btn_hide != null:
-		_btn_hide.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_hide", ["Shop/S_BtHide"]), Vector2(528.0, 311.0), "Ẩn", Vector2(44.0, 22.0), "blue", true)
+		_btn_hide.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_hide", ["Shop/S_BtHide"]), Vector2(528.0, 311.0), "", Vector2(44.0, 22.0), "blue", true)
 
-	# 3 VN Balance digit strips (Shop/S_MoneyCount)
+	# Empty page truck illustration (Shop/S_EmptyItem, dword_E44D44 — full 450x396 grid)
+	if _empty_page_img != null:
+		_empty_page_img.bind_sprite(img_lib, ["Shop/S_EmptyItem"], Vector2(0.0, 0.0), true, Vector2(450.0, 396.0), false, false)
+
+	# 3 VN Balance digit strips (Shop/S_MoneyCount) — S_CouponBack omitted (not in GameStage/Shop.png, covers VÀNG LCD)
 	var money_res: CAImageResource = img_lib.load_sprite("Shop/S_MoneyCount") if img_lib != null else null
-	if _coupon_back_img != null:
-		_coupon_back_img.bind_sprite(img_lib, ["Shop/S_CouponBack"], Vector2(621.0, 362.0), true, Vector2.ZERO, false, true)
 	for ds: ShopDigitStrip in [_lucci_digits, _cash_digits, _point_digits]:
 		if ds != null:
 			ds.set_sprite(money_res)
@@ -450,18 +572,26 @@ func _sync_lucky_button_skin() -> void:
 
 func _sync_char_selector_ui() -> void:
 	if _char_banner_img != null:
-		var banner_cands: Array = ["Shop/S_Chara%02d" % preview_char_id, "Shop/S_Chara00"]
+		var banner_key: String = str(CHAR_BANNER_SPRITES.get(preview_char_id, "Shop/S_Chara00"))
+		var banner_cands: Array = [banner_key, "Shop/S_Chara00"]
 		_char_banner_img.bind_sprite(img_lib, banner_cands, Vector2(512.0, 0.0), true, Vector2.ZERO, false, true)
 		_char_banner_img.visible = not char_selector_expanded
 	if _char_select_panel != null:
 		_char_select_panel.visible = char_selector_expanded
+	if _id_header_draw != null:
+		_id_header_draw.visible = not char_selector_expanded
+		_id_header_draw.queue_redraw()
+	if _id_name_lbl != null:
+		_id_name_lbl.visible = not char_selector_expanded
+		_id_name_lbl.text = ctx.player_name if (ctx != null and not ctx.player_name.is_empty()) else "Player1"
+	_char_icon_tab_list.select_tab(ID_CHAR_ICON_BASE + preview_char_id, true, false)
 	if _btn_char_toggle != null:
 		if char_selector_expanded:
 			_btn_char_toggle.bind_sprite(
 				img_lib,
 				CAUISkinRegistry.BUTTON_SKINS.get("shop_char_up", ["Shop/S_BtSelecCharUp"]),
 				Vector2(557.0, 149.0),
-				"▲ Chọn nhân vật",
+				"",
 				Vector2(190.0, 23.0),
 				"blue",
 				true
@@ -471,7 +601,7 @@ func _sync_char_selector_ui() -> void:
 				img_lib,
 				CAUISkinRegistry.BUTTON_SKINS.get("shop_char_down", ["Shop/S_BtSelecCharDown"]),
 				Vector2(557.0, 5.0),
-				"▼ %s" % CharacterCatalog.get_char_name_vn(preview_char_id),
+				"",
 				Vector2(190.0, 23.0),
 				"blue",
 				true
@@ -485,6 +615,10 @@ func _apply_preview_visuals() -> void:
 		var p_lv: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 		# Explicitly assign cosmetic_loadout via bind_slot so empty {} (Hide 6101) clears previous layers
 		_preview_avatar.bind_slot(img_lib, null, preview_char_id, preview_loadout, "", "shop", -1, p_lv)
+	if _id_header_draw != null:
+		_id_header_draw.queue_redraw()
+	if _id_name_lbl != null and ctx != null:
+		_id_name_lbl.text = ctx.player_name if not ctx.player_name.is_empty() else "Player1"
 	_bind_shop_preview_bomber(preview_char_id, preview_loadout)
 
 
@@ -515,14 +649,96 @@ func _bind_shop_preview_bomber(char_id: int, loadout: Dictionary) -> void:
 		_:
 			dir_val = GOBomberBase.DIR_DOWN
 	pb.set_preview_dir(dir_val)
+	pb.set_pos(int(_bomber_pos.x), int(_bomber_pos.y))
 	if _preview_bomber_view != null:
 		_preview_bomber_view.bind_bomber(pb, db)
 		_preview_bomber_view.sync_from_sim(0)
+		_preview_bomber_view.position = _bomber_pos
+		_preview_bomber_view.visible = _bomber_preview_active
+	if _preview_bomb_drawer != null:
+		_preview_bomb_drawer.visible = _bomber_preview_active
+
+
+func _sync_bomber_sim_pos() -> void:
+	if shop_stage_sim == null or shop_stage_sim.play_wnd == null:
+		return
+	var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+	if pb == null:
+		return
+	pb.set_pos(int(_bomber_pos.x), int(_bomber_pos.y))
+
+
+func _set_bomber_preview_active(active: bool) -> void:
+	# Mirrors sub_7F1EEF / sub_7F2A4E / sub_64FE06 mutual exclusion (ca.exe.c:847119-847135)
+	_bomber_preview_active = active
+	if not active:
+		_bomber_pos = Vector2(3.0, 100.0) # sub_7F36AC shopmap01 spawn
+		if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.play_map != null:
+			shop_stage_sim.play_wnd.play_map.preview_tiles.clear()
+	_sync_bomber_sim_pos()
+	if _preview_avatar != null:
+		_preview_avatar.set_character_visible(not active)
+	if _preview_bomber_view != null:
+		_preview_bomber_view.visible = active
+		_preview_bomber_view.position = _bomber_pos
+	if _preview_bomb_drawer != null:
+		_preview_bomb_drawer.visible = active
+
+
+func _input(event: InputEvent) -> void:
+	# Use _input (not _unhandled_input) so Godot UI focus navigation doesn't swallow arrow keys
+	if not is_visible_in_tree() or not (event is InputEventKey):
+		return
+	var ke: InputEventKey = event as InputEventKey
+	if not ke.pressed or ke.echo:
+		return
+	if _search_edit != null and _search_edit.has_focus():
+		return
+	if ke.keycode == KEY_RIGHT and not _bomber_preview_active:
+		# sub_7F2FDF: a3 == dword_E44C40[0] (2 = RIGHT) enters CShopPlayWnd
+		_set_bomber_preview_active(true)
+		get_viewport().set_input_as_handled()
+	elif ke.keycode == KEY_LEFT and _bomber_preview_active and _bomber_pos.x <= 2.0:
+		# sub_7F2FDF: a3 == dword_E44C30[0] (0 = LEFT) at x <= 2 exits back to CPortraitWnd
+		_set_bomber_preview_active(false)
+		get_viewport().set_input_as_handled()
+	elif ke.keycode == KEY_SPACE and _bomber_preview_active and shop_stage_sim != null and shop_stage_sim.play_wnd != null:
+		var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+		if pb != null:
+			var tile := Vector2i(int(_bomber_pos.x / 40.0), int(_bomber_pos.y / 40.0))
+			pb.place_preview_bomb(tile, 1)
+			if _preview_bomb_drawer != null:
+				_preview_bomb_drawer.queue_redraw()
+			get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
-	if not visible or shop_stage_sim == null or shop_stage_sim.play_wnd == null:
+	if not is_visible_in_tree() or shop_stage_sim == null or shop_stage_sim.play_wnd == null:
 		return
+	if _bomber_preview_active and _preview_bomber_view != null and not (_search_edit != null and _search_edit.has_focus()):
+		var move := Vector2.ZERO
+		if Input.is_key_pressed(KEY_LEFT):
+			move.x -= 1.0
+		if Input.is_key_pressed(KEY_RIGHT):
+			move.x += 1.0
+		if Input.is_key_pressed(KEY_UP):
+			move.y -= 1.0
+		if Input.is_key_pressed(KEY_DOWN):
+			move.y += 1.0
+		var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+		if move != Vector2.ZERO:
+			var np: Vector2 = _bomber_pos + move.normalized() * 180.0 * delta # sub_7EEBD6: speed 6 (6*30=180 px/s)
+			_bomber_pos = Vector2(clampf(np.x, 0.0, 108.0), clampf(np.y, 40.0, 124.0))
+			_sync_bomber_sim_pos()
+			_preview_bomber_view.position = _bomber_pos
+			if pb != null:
+				var target_dir: int = (GOBomberBase.DIR_LEFT if move.x < 0.0 else GOBomberBase.DIR_RIGHT) if absf(move.x) >= absf(move.y) else (GOBomberBase.DIR_UP if move.y < 0.0 else GOBomberBase.DIR_DOWN)
+				if pb.preview_state != GameplayEnums.EBomberState.BOMBER_WALK or pb.preview_dir != target_dir:
+					pb.preview_state = GameplayEnums.EBomberState.BOMBER_WALK
+					pb.set_preview_dir(target_dir)
+		elif pb != null and pb.preview_state == GameplayEnums.EBomberState.BOMBER_WALK:
+			pb.preview_state = GameplayEnums.EBomberState.BOMBER_IDLE
+			pb.set_preview_dir(pb.preview_dir)
 	_preview_sim_accum += delta * 1000.0
 	var stepped: bool = false
 	while _preview_sim_accum >= 30.0:
@@ -530,26 +746,55 @@ func _process(delta: float) -> void:
 		shop_stage_sim.play_wnd.update(30)
 		stepped = true
 	if stepped and _preview_bomber_view != null:
+		var pb_sync: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+		if pb_sync != null and (pb_sync.is_spring_jumping() or pb_sync.mount_hop_ticks > 0):
+			_bomber_pos = Vector2(float(pb_sync.pos_x), float(pb_sync.pos_y))
+		else:
+			_sync_bomber_sim_pos()
 		_preview_bomber_view.sync_from_sim(int(_preview_sim_accum))
+		_preview_bomber_view.position = _bomber_pos
+		_preview_bomber_view.visible = _bomber_preview_active
 		if _preview_bomb_drawer != null:
 			_preview_bomb_drawer.queue_redraw()
+		var pb_snd: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
+		if pb_snd != null and not pb_snd.emitted_sounds.is_empty():
+			if ctx != null:
+				for sid: int in pb_snd.emitted_sounds:
+					ctx.emit_sound(sid)
+			pb_snd.emitted_sounds.clear()
 
 
 func _draw_shop_preview_bombs() -> void:
 	if _preview_bomb_drawer == null or shop_stage_sim == null or shop_stage_sim.play_wnd == null:
 		return
 	var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
-	if pb == null or pb.placed_bombs.is_empty():
+	var pm: ShopPlayMap = shop_stage_sim.play_wnd.play_map
+	var has_tiles: bool = pm != null and not pm.preview_tiles.is_empty()
+	if pb == null or (pb.placed_bombs.is_empty() and pb.active_explosions.is_empty() and not has_tiles):
 		return
 	var db: CatalogDB = img_lib.catalog if img_lib != null else null
 	if db == null:
 		return
+	if has_tiles:
+		for tpos_k: Variant in pm.preview_tiles.keys():
+			var tpos: Vector2i = tpos_k as Vector2i
+			var td: Dictionary = pm.preview_tiles[tpos_k] as Dictionary
+			var tpl: String = str(td.get("template", ""))
+			if tpl.is_empty():
+				continue
+			var tvis: Dictionary = db.get_sprite_frame_direct(tpl, 0)
+			if tvis.is_empty() or tvis.get("texture", null) == null:
+				tvis = db.get_default_visual(tpl, "Default")
+			var ttex: Texture2D = tvis.get("texture", null) as Texture2D
+			if ttex != null:
+				var tp := Vector2(float(tpos.x) * 40.0 + 20.0, float(tpos.y) * 40.0 + 20.0)
+				_preview_bomb_drawer.draw_texture(ttex, tp - ttex.get_size() * 0.5, Color.WHITE)
 	var default_bomb_tpl: String = pb.get_bomb_deco_template()
 	if pb.bomb_deco_id > 0:
 		default_bomb_tpl = BombDecoMan.format_bomb_deco_path(pb.bomb_deco_id)
 	for bi: Dictionary in pb.placed_bombs:
 		var tpos: Vector2i = bi.get("tile", Vector2i.ZERO) as Vector2i
-		var draw_p := Vector2(float(tpos.x) * 32.0, float(tpos.y) * 16.0)
+		var draw_p := Vector2(float(tpos.x) * 40.0 + 20.0, float(tpos.y) * 40.0 + 20.0)
 		var bomb_tpl: String = str(bi.get("template", default_bomb_tpl))
 		if bomb_tpl.is_empty():
 			bomb_tpl = default_bomb_tpl
@@ -565,6 +810,26 @@ func _draw_shop_preview_bombs() -> void:
 		var tex: Texture2D = vis.get("texture", null) as Texture2D
 		if tex != null:
 			_preview_bomb_drawer.draw_texture(tex, draw_p - tex.get_size() * 0.5, Color.WHITE)
+	var fire_fc: int = db.get_sprite_frame_count("Bomb/Fire00")
+	if fire_fc > 0:
+		for ex: Dictionary in pb.active_explosions:
+			var etpos: Vector2i = ex.get("tile", Vector2i.ZERO) as Vector2i
+			var elen: int = maxi(1, int(ex.get("length", 1)))
+			var erem: float = float(ex.get("rem_ms", 0))
+			var progress: float = clampf(1.0 - erem / float(GOShopBomber.PREVIEW_EXPLOSION_MS), 0.0, 1.0)
+			var fidx: int = clampi(int(progress * 4.0), 0, mini(3, fire_fc - 1))
+			var fvis: Dictionary = db.get_sprite_frame_direct("Bomb/Fire00", fidx)
+			var ftex: Texture2D = fvis.get("texture", null) as Texture2D
+			if ftex == null:
+				continue
+			var alpha: float = clampf(erem / float(GOShopBomber.PREVIEW_EXPLOSION_MS), 0.0, 1.0)
+			var tint := Color(1.0, 1.0, 1.0, alpha)
+			var center := Vector2(float(etpos.x) * 40.0 + 20.0, float(etpos.y) * 40.0 + 20.0)
+			_preview_bomb_drawer.draw_texture(ftex, center - ftex.get_size() * 0.5, tint)
+			for step in range(1, elen + 1):
+				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var ap := center + Vector2(float(d.x * step) * 40.0, float(d.y * step) * 40.0)
+					_preview_bomb_drawer.draw_texture(ftex, ap - ftex.get_size() * 0.5, tint)
 
 
 func refresh_balances() -> void:
@@ -857,6 +1122,7 @@ func _render_main_featured_slots() -> void:
 		var is_large: bool = (i >= 6)
 		var slot_root: Control = entry["root"] as Control
 		var bg_img: CACtrlImage = entry["bg"] as CACtrlImage
+		var shadow_img: CACtrlImage = entry.get("shadow", null) as CACtrlImage
 		var icon_slot: CACtrlSlotLayout = entry["icon"] as CACtrlSlotLayout
 		var name_lbl: CACtrlLabel = entry.get("name", null) as CACtrlLabel
 		var price_lbl: CACtrlLabel = entry["price"] as CACtrlLabel
@@ -864,7 +1130,8 @@ func _render_main_featured_slots() -> void:
 		var rent_btn: CACtrlButton = entry.get("rent", null) as CACtrlButton
 
 		var is_sel: bool = (si != null and selected_item != null and selected_item.shop_id == si.shop_id)
-		var slot_sz: Vector2 = Vector2(108.0, 140.0) if is_large else Vector2(72.0, 96.0)
+		var slot_sz: Vector2 = Vector2(112.0, 133.0) if is_large else Vector2(63.0, 66.0)
+		var badge_img: CACtrlImage = entry.get("badge", null) as CACtrlImage
 
 		if si == null:
 			slot_root.visible = false
@@ -872,33 +1139,39 @@ func _render_main_featured_slots() -> void:
 		slot_root.visible = true
 
 		if bg_img != null:
-			var spr_cands: Array = ["Shop/S_BtItemSlot02", "Shop/S_BtItemSlot04"] if is_large else ["Shop/S_BtItemSlot01", "Shop/S_BtItemSlot03"]
+			var spr_cands: Array = ["Shop/S_BtItemSlot02"] if is_large else ["Shop/S_BtItemSlot01"]
 			bg_img.fallback_fill = Color(1.0, 0.96, 0.80, 0.92) if is_sel else Color(0.92, 0.97, 1.0, 0.88)
 			bg_img.fallback_border = Color(1.0, 0.72, 0.10) if is_sel else Color(0.36, 0.66, 0.96)
-			bg_img.bind_sprite(img_lib, spr_cands, Vector2.ZERO, false, slot_sz, false, false)
+			bg_img.bind_sprite(img_lib, spr_cands, Vector2.ZERO, false, Vector2.ZERO if img_lib != null else slot_sz, false, false)
+
+		if shadow_img != null:
+			var sh_pos: Vector2 = Vector2(40.0, 74.0) if is_large else Vector2(16.0, 40.0)
+			shadow_img.bind_sprite(img_lib, ["Shadow/Shadow"], sh_pos, false, Vector2.ZERO, false, false)
+			shadow_img.modulate = Color(1.0, 1.0, 1.0, 0.55)
+			shadow_img.visible = true
 
 		if icon_slot != null:
+			icon_slot.no_fallback_draw = true
 			icon_slot.icon_renderer = icon_renderer
 			icon_slot.set_slot_item(si.item_id, maxi(1, si.stack_count), si.icon_png_path)
 			icon_slot.selected = is_sel
 
-		if name_lbl != null:
-			name_lbl.text = si.item_name
-		if price_lbl != null:
-			var unit: String = "C" if si.currency_type == ShopItem.CURRENCY_CASH else "L"
-			price_lbl.text = "%d %s" % [si.get_final_price(), unit]
+		if badge_img != null:
+			var bspr: String = "Shop/S_IcoNew" if is_large else "Shop/S_IcoHot"
+			badge_img.bind_sprite(img_lib, [bspr], Vector2(-6.0, -6.0), false, Vector2.ZERO, false, false)
+			badge_img.visible = true
 
-		if buy_btn != null:
-			var buy_cands: Array = CAUISkinRegistry.BUTTON_SKINS.get("shop_get" if si.get_final_price() == 0 else "shop_buy", ["Shop/S_BtBuy"])
-			var buy_pos: Vector2 = Vector2(39.0, 112.0) if is_large else Vector2(14.0, 71.0)
-			if img_lib == null and is_large:
-				buy_pos = Vector2(56.0, 112.0)
-			buy_btn.bind_sprite(img_lib, buy_cands, buy_pos, "Mua", Vector2(44.0, 20.0), "gold", true)
+		if name_lbl != null:
+			name_lbl.visible = false
+		if price_lbl != null:
+			price_lbl.visible = false
 
 		if rent_btn != null:
-			var rent_cands: Array = CAUISkinRegistry.BUTTON_SKINS.get("shop_rent", ["Shop/S_BtRent"])
-			var rent_pos: Vector2 = Vector2(17.0, 112.0) if img_lib != null else Vector2(8.0, 112.0)
-			rent_btn.bind_sprite(img_lib, rent_cands, rent_pos, "Thuê", Vector2(42.0, 20.0), "green", true)
+			rent_btn.visible = false
+		if buy_btn != null:
+			var buy_cands: Array = CAUISkinRegistry.BUTTON_SKINS.get("shop_get" if si.get_final_price() == 0 else "shop_buy", ["Shop/S_BtBuy"])
+			var buy_pos: Vector2 = Vector2(35.0, 107.0) if is_large else Vector2(10.0, 71.0)
+			buy_btn.bind_sprite(img_lib, buy_cands, buy_pos, "Mua", Vector2(44.0, 20.0), "gold", true)
 
 
 func _render_normal_slots_page() -> void:
@@ -920,31 +1193,40 @@ func _render_normal_slots_page() -> void:
 			normal_slots.append(ShopItemPurchase.new())
 
 		var bg_img: CACtrlImage = entry["bg"] as CACtrlImage
-		var item_back_img: CACtrlImage = entry["item_back"] as CACtrlImage
+		var shadow_img: CACtrlImage = entry.get("shadow", null) as CACtrlImage
 		var icon_slot: CACtrlSlotLayout = entry["icon"] as CACtrlSlotLayout
 		var badge_img: CACtrlImage = entry["badge"] as CACtrlImage
+		var cp_badge_img: CACtrlImage = entry.get("cp_badge", null) as CACtrlImage
 		var name_lbl: CACtrlLabel = entry["name"] as CACtrlLabel
 		var price_lbl: CACtrlLabel = entry["price"] as CACtrlLabel
+		var arrow_img: CACtrlImage = entry.get("arrow", null) as CACtrlImage
+		var sale_price_lbl: CACtrlLabel = entry.get("sale_price", null) as CACtrlLabel
+		var ico_info: ShopIcoInfoRow = entry.get("ico_info", null) as ShopIcoInfoRow
 		var buy_btn: CACtrlButton = entry["buy"] as CACtrlButton
 		var rent_btn: CACtrlButton = entry["rent"] as CACtrlButton
 
-		var slot_sz := Vector2(222.0, 76.0)
 		if si == null:
 			if bg_img != null:
-				bg_img.fallback_fill = Color(0.86, 0.93, 0.99, 0.40)
-				bg_img.fallback_border = Color(0.54, 0.74, 0.94, 0.45)
-				bg_img.bind_sprite(img_lib, ["Shop/S_EmptyItem"], Vector2.ZERO, false, slot_sz, false, false)
-			if item_back_img != null:
-				item_back_img.visible = false
+				bg_img.visible = false
+			if shadow_img != null:
+				shadow_img.visible = false
 			if icon_slot != null:
 				icon_slot.visible = false
 				icon_slot.clear_slot()
 			if badge_img != null:
 				badge_img.visible = false
+			if cp_badge_img != null:
+				cp_badge_img.visible = false
 			if name_lbl != null:
 				name_lbl.visible = false
 			if price_lbl != null:
 				price_lbl.visible = false
+			if arrow_img != null:
+				arrow_img.visible = false
+			if sale_price_lbl != null:
+				sale_price_lbl.visible = false
+			if ico_info != null:
+				ico_info.visible = false
 			if buy_btn != null:
 				buy_btn.visible = false
 			if rent_btn != null:
@@ -952,47 +1234,103 @@ func _render_normal_slots_page() -> void:
 			continue
 
 		var is_sel: bool = (selected_item != null and selected_item.shop_id == si.shop_id)
+		# Authentic CSlotListNormal slot sprite: Shop/S_BtItemSlot03 (dword_E44DB0, sub_C0242C)
+		#   frame 0 (221x76, offset -4,-4) = normal, frame 1 (229x84, offset 0,0) = selected gold border
 		if bg_img != null:
-			var slot_cands: Array = ["Shop/S_ItemSlot_CP", "Shop/S_BtItemSlot01"] if coupon_mode_enabled else ["Shop/S_BtItemSlot01"]
-			bg_img.fallback_fill = Color(1.0, 0.96, 0.80, 0.94) if is_sel else Color(0.92, 0.97, 1.0, 0.90)
-			bg_img.fallback_border = Color(1.0, 0.72, 0.10) if is_sel else Color(0.36, 0.66, 0.96)
-			bg_img.bind_sprite(img_lib, slot_cands, Vector2.ZERO, false, slot_sz, false, false)
+			bg_img.visible = true
+			var slot_spr: CAImageResource = img_lib.load_sprite("Shop/S_BtItemSlot03") if img_lib != null else null
+			if slot_spr != null and slot_spr.is_valid():
+				bg_img.bind_sprite(img_lib, ["Shop/S_BtItemSlot03"], Vector2(-4.0, -4.0) if is_sel else Vector2.ZERO, false, Vector2.ZERO, false, true)
+				bg_img.set_frame(1 if is_sel else 0)
+			else:
+				bg_img.visible = is_sel
+				bg_img.fallback_fill = Color(0.0, 0.0, 0.0, 0.0)
+				bg_img.fallback_border = Color(1.0, 0.84, 0.22, 1.0)
+				bg_img.bind_sprite(img_lib, [], Vector2.ZERO, false, Vector2(222.0, 76.0), false, false)
 
-		if item_back_img != null:
-			item_back_img.visible = true
-			item_back_img.bind_sprite(img_lib, ["Shop/S_ItemBack"], Vector2(8.0, 12.0), true, Vector2(52.0, 52.0), false, false)
+		if shadow_img != null:
+			shadow_img.bind_sprite(img_lib, ["Shadow/Shadow"], Vector2(23.5, 50.0), false, Vector2.ZERO, false, false)
+			shadow_img.modulate = Color(1.0, 1.0, 1.0, 0.55)
+			shadow_img.visible = true
 
 		if icon_slot != null:
 			icon_slot.visible = true
+			icon_slot.no_fallback_draw = true
 			icon_slot.icon_renderer = icon_renderer
 			icon_slot.set_slot_item(si.item_id, maxi(1, si.stack_count), si.icon_png_path)
-			icon_slot.selected = is_sel
+			icon_slot.selected = false
 
 		if badge_img != null:
 			var b_spr: String = _get_badge_sprite(si)
 			if not b_spr.is_empty() and img_lib != null:
 				badge_img.visible = true
-				badge_img.keep_aspect = true
-				badge_img.bind_sprite(img_lib, [b_spr], Vector2(4.0, 4.0), true, Vector2(26.0, 14.0), false, false)
+				badge_img.keep_aspect = false
+				# Native sprite size (S_IcoNew 27x26, S_IcoHot 25x27, S_IcoFree 37x17, S_Icon_Event 47x14)
+				badge_img.bind_sprite(img_lib, [b_spr], Vector2(2.0, 2.0), true, Vector2.ZERO, false, true)
 			else:
 				badge_img.visible = false
 
+		# sub_7FB041 @ 0x7fbcc4: Shop/S_ItemSlot_CP (BẠC badge) on right side of title bar (x=74..212, y=6..22)
+		var show_cp_badge: bool = (si.currency_type == ShopItem.CURRENCY_LUCCI and img_lib != null)
+		if cp_badge_img != null:
+			cp_badge_img.visible = show_cp_badge
+			if show_cp_badge:
+				cp_badge_img.keep_aspect = true
+				cp_badge_img.bind_sprite(img_lib, ["Shop/S_ItemSlot_CP"], Vector2(186.0, 8.0), true, Vector2(24.0, 13.0), false, false)
+
+		# sub_7FB041 @ 0x7fb355..0x7fb3db: Lucci name = RGB(138,255,122), default = white/cyan, outline = RGB(0,92,164)
+		var name_col: Color = Color8(138, 255, 122) if si.currency_type == ShopItem.CURRENCY_LUCCI else Color(0.95, 0.99, 1.0)
+		var shadow_col: Color = Color8(0, 92, 164)
 		if name_lbl != null:
 			name_lbl.visible = true
+			name_lbl.size = Vector2(106.0 if show_cp_badge else 132.0, 16.0)
 			name_lbl.text = si.item_name
+			name_lbl.apply_outline_style(11, name_col, shadow_col, 2)
+		var unit_vn: String = "XU" if si.currency_type == ShopItem.CURRENCY_CASH else "Vàng"
+		var final_p: int = si.get_final_price()
+		var has_sale: bool = (si.sale_percent > 0 and final_p < si.price)
 		if price_lbl != null:
 			price_lbl.visible = true
-			var dur: String = "" if si.duration_days < 0 else (" (%dd)" % si.duration_days)
-			price_lbl.text = "%d %s%s" % [si.get_final_price(), si.get_currency_label(), dur]
-			price_lbl.apply_body_style(10, Color(0.10, 0.48, 0.18) if si.currency_type == ShopItem.CURRENCY_LUCCI else Color(0.68, 0.22, 0.74))
+			price_lbl.text = "Tiền %s %d" % [unit_vn, si.price if has_sale else final_p]
+			# sub_7FB041 @ 0x7fb5b9: original price when discounted = RGB(74, 160, 247)
+			price_lbl.apply_outline_style(10, Color8(74, 160, 247) if has_sale else Color(0.92, 0.96, 1.0), shadow_col, 2)
+		# sub_7FB041 @ 0x7fb608: Shop/S_Arrow sprite between original & discounted price
+		if has_sale and price_lbl != null:
+			var font: Font = ThemeDB.fallback_font
+			var text_w: float = font.get_string_size(price_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x if font != null else 64.0
+			if arrow_img != null:
+				arrow_img.visible = true
+				arrow_img.bind_sprite(img_lib, ["Shop/S_Arrow"], Vector2(80.0 + text_w, 32.0), true, Vector2(10.0, 10.0), false, false)
+			if sale_price_lbl != null:
+				sale_price_lbl.visible = true
+				sale_price_lbl.position = Vector2(92.0 + text_w, 30.0)
+				sale_price_lbl.text = str(final_p)
+				sale_price_lbl.apply_outline_style(10, Color(0.95, 0.99, 1.0), shadow_col, 2)
+		else:
+			if arrow_img != null:
+				arrow_img.visible = false
+			if sale_price_lbl != null:
+				sale_price_lbl.visible = false
 
+		# sub_7FEC22 hides rent buttons by default (sub_906E4A(this + 40, 0)); show only for duration items
+		var show_rent: bool = (si.duration_days > 0)
 		if rent_btn != null:
-			rent_btn.visible = true
-			rent_btn.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_rent", ["Shop/S_BtRent"]), Vector2(82.0, 52.0), "Thuê", Vector2(44.0, 20.0), "green", true)
+			rent_btn.visible = show_rent
+			if rent_btn.visible:
+				rent_btn.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get("shop_rent", ["Shop/S_BtRent"]), Vector2(82.0, 52.0), "Thuê", Vector2(44.0, 20.0), "green", true)
+		if ico_info != null:
+			if show_rent:
+				ico_info.visible = false
+			else:
+				var info_spr: CAImageResource = img_lib.load_sprite("Shop/S_IcoInfo") if img_lib != null else null
+				var cnt_val: int = si.stack_count if si.stack_count > 1 else 0
+				ico_info.configure(info_spr, cnt_val, false, si.sale_percent if has_sale else 0)
 		if buy_btn != null:
 			buy_btn.visible = true
-			var bkey: String = "shop_get" if si.get_final_price() == 0 else "shop_buy"
-			buy_btn.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get(bkey, ["Shop/S_BtBuy"]), Vector2(172.0, 52.0), "Mua", Vector2(44.0, 20.0), "gold", true)
+			var bkey: String = "shop_get" if final_p == 0 else "shop_buy"
+			buy_btn.bind_sprite(img_lib, CAUISkinRegistry.BUTTON_SKINS.get(bkey, ["Shop/S_BtBuy"]), Vector2(170.0, 50.0), "Mua", Vector2(41.0, 19.0), "gold", true)
+	if _empty_page_img != null:
+		_empty_page_img.visible = filtered_items.is_empty()
 	if shop_stage_sim != null and shop_stage_sim.slot_wnd != null:
 		shop_stage_sim.slot_wnd.set_slot_items(normal_slots)
 		shop_stage_sim.slot_wnd.current_page = current_page
@@ -1030,6 +1368,7 @@ func _refresh_pagination_bar() -> void:
 		pbtn.visible = in_range
 		pdig.visible = in_range
 		if in_range:
+			pdig.frame_offset = 11 if (page_idx == current_page and pdig.digit_res != null and pdig.digit_res.get_frame_count() >= 22) else 0
 			pdig.set_number(page_idx + 1)
 			pdig.fallback_color = Color(1.0, 0.94, 0.25) if page_idx == current_page else Color(0.90, 0.96, 1.0)
 			if not pbtn.has_orig_sprite:
@@ -1114,27 +1453,122 @@ func _select_shop_item(si: ShopItem) -> void:
 			_preview_avatar.stop_emotion_actor()
 
 
-	# Automatic CShopPlayWnd action preview on item click (sub_80537D)
+	# Automatic CShopPlayWnd action preview on item click (sub_80537D -> sub_800A8D / sub_658E3B)
 	if shop_stage_sim != null and shop_stage_sim.play_wnd != null and shop_stage_sim.play_wnd.preview_bomber != null:
-		var pb: GOShopBomber = shop_stage_sim.play_wnd.preview_bomber
-		var code_low: String = si.item_code.to_lower()
-		if si.equip_slot == CosmeticRegistry.SLOT_BOMB:
-			pb.enqueue_action(ShopActionSetBomb.new(pb, Vector2i(-1, 0), 2))
-		elif si.equip_slot == CosmeticRegistry.SLOT_MOTION_BLUR:
-			pb.preview_state = GameplayEnums.EBomberState.BOMBER_WALK
-		elif "shield" in code_low:
-			pb.enqueue_action(ShopActionBomberUseShield.new(pb))
-		elif "needle" in code_low:
-			pb.enqueue_action(ShopActionBomberLocked.new(pb))
-			pb.enqueue_action(ShopActionBomberRelease.new(pb))
-		elif "spring" in code_low:
-			pb.enqueue_action(ShopActionBomberUseSpring.new(pb, Vector2i(1, 0), GameplayEnums.EDirection.DIR_DOWN))
-		elif "scanner" in code_low:
-			pb.enqueue_action(ShopActionBomberUseScanner.new(pb))
+		var pw: ShopPlayWnd = shop_stage_sim.play_wnd
+		var pb: GOShopBomber = pw.preview_bomber
+		var pm: ShopPlayMap = pw.play_map
+		var p_case: int = _resolve_shop_preview_case(si)
+		if p_case >= 0 or si.equip_slot == CosmeticRegistry.SLOT_BOMB or si.equip_slot == CosmeticRegistry.SLOT_MOTION_BLUR:
+			pb.reset_preview()
+			if pm != null:
+				pm.preview_tiles.clear()
+			match p_case:
+				0: # sub_7F2AE7: Kim tự cứu (Needle/Niddle)
+					_bomber_pos = Vector2(20.0, 80.0)
+					pb.enqueue_action(ShopActionSetBomb.new(pb, Vector2i(1, 1), 1, 1000))
+					pb.enqueue_action(ShopActionWait.new(990)) # 33 ticks
+					pb.enqueue_action(ShopActionBomberLocked.new(pb))
+					pb.enqueue_action(ShopActionWait.new(990)) # 33 ticks
+					pb.enqueue_action(ShopActionBomberRelease.new(pb))
+				1: # sub_7F2C4D: Khiên (Shield)
+					_bomber_pos = Vector2(20.0, 80.0)
+					pb.enqueue_action(ShopActionBomberUseShield.new(pb))
+					pb.enqueue_action(ShopActionSetBomb.new(pb, Vector2i(1, 1), 1, 500))
+				2: # sub_7F2D0B: Cảm biến / Radar (Sensor)
+					_bomber_pos = Vector2(52.0, 96.0)
+					pb.enqueue_action(ShopActionSetBomb.new(pb, Vector2i(1, 1), 1, 2000))
+				3: # sub_7F317D: Lò xo (Spring)
+					_bomber_pos = Vector2(0.0, 79.0)
+					if pm != null:
+						pb.enqueue_action(ShopActionMapInsert.new(pm, Vector2i(1, 1), 0, 1, "Tile00_Static/HouseRed"))
+					pb.enqueue_action(ShopActionWait.new(480)) # 16 ticks
+					pb.enqueue_action(ShopActionBomberUseSpring.new(pb, Vector2i(2, 1), GameplayEnums.EDirection.DIR_DOWN))
+					pb.enqueue_action(ShopActionWait.new(1980)) # 66 ticks
+					if pm != null:
+						pb.enqueue_action(ShopActionMapRemove.new(pm, Vector2i(1, 1)))
+				4: # sub_7F2804 -> sub_59F515: Nhân sâm (WildGinseng); body after JUMPOUT is [UNKNOWN]
+					_bomber_pos = Vector2(20.0, 80.0)
+					pb.emitted_sounds.append(224)
+				5: # sub_7F2830 -> sub_7EEE36: Bom điều khiển (RadioBomb)
+					_bomber_pos = Vector2(20.0, 80.0)
+					pb.enqueue_action(ShopActionSetRemoteBomb.new(pb, Vector2i(1, 1)))
+				6: # sub_7F2D83: Lon xăng (Can)
+					_bomber_pos = Vector2(20.0, 80.0)
+					pb.enqueue_action(ShopActionBomberUseNormalItem.new(pb, null, 36))
+					pb.enqueue_action(ShopActionWait.new(990)) # 33 ticks
+					pb.enqueue_action(ShopActionBomberUseSpecialItem.new(pb, null, 200))
+				7: # sub_7F2E77: Cờ-lê (Spanner)
+					_bomber_pos = Vector2(20.0, 80.0)
+					pb.enqueue_action(ShopActionBomberUseNormalItem.new(pb, null, 38))
+					pb.enqueue_action(ShopActionWait.new(990)) # 33 ticks
+					pb.enqueue_action(ShopActionBomberUseSpecialItem.new(pb, null, 198))
+				8: # sub_7F3353: Máy quét (Scanner)
+					_bomber_pos = Vector2(0.0, 79.0)
+					if pm != null:
+						pb.enqueue_action(ShopActionMapInsert.new(pm, Vector2i(1, 1), 0, 0, "Tile00_Box/BoxOrange"))
+					pb.enqueue_action(ShopActionBomberUseScanner.new(pb))
+					pb.enqueue_action(ShopActionWait.new(9990)) # 333 ticks
+					if pm != null:
+						pb.enqueue_action(ShopActionMapRemove.new(pm, Vector2i(1, 1)))
+				_:
+					_bomber_pos = Vector2(52.0, 96.0)
+					if si.equip_slot == CosmeticRegistry.SLOT_BOMB:
+						pb.place_preview_bomb(Vector2i(2, 2), 1)
+					elif si.equip_slot == CosmeticRegistry.SLOT_MOTION_BLUR:
+						pb.preview_state = GameplayEnums.EBomberState.BOMBER_WALK
+			_set_bomber_preview_active(true)
+			if _preview_bomb_drawer != null:
+				_preview_bomb_drawer.queue_redraw()
 	if ctx != null and si.equip_slot == CosmeticRegistry.SLOT_FLAG:
 		ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(si.item_id), preview_char_id, true)
 
 	_render_active_slot_list()
+
+
+static func _resolve_shop_preview_case(si: ShopItem) -> int:
+	# Exact sub_658E3B mapping (ca_unpacked.exe.i64); returns -1 for items without preview (e.g. Dart, Trap)
+	if si == null:
+		return -1
+	var code_low: String = si.item_code.to_lower()
+	match si.item_id:
+		117, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 145, 157, 169, 225, 226, 251:
+			return 0
+		123, 158, 170, 252:
+			return 1
+		124, 146, 160, 172:
+			return 2
+		120, 147, 161, 173:
+			return 3
+		149, 162, 174:
+			return 4
+		122, 148:
+			return 5
+		200, 202, 203:
+			return 6
+		198:
+			return 7
+		118:
+			return 8
+	if "niddle" in code_low or "needle" in code_low:
+		return 0
+	if "shield" in code_low:
+		return 1
+	if "sensor" in code_low:
+		return 2
+	if "spring" in code_low:
+		return 3
+	if "ginseng" in code_low:
+		return 4
+	if "radiobomb" in code_low:
+		return 5
+	if "itemcan" in code_low or code_low.ends_with("/can"):
+		return 6
+	if "spanner" in code_low:
+		return 7
+	if "scanner" in code_low:
+		return 8
+	return -1
 
 
 static func _resolve_fanfare_id(item_id: int) -> int:
@@ -1166,6 +1600,7 @@ func _undo_preview() -> void:
 	if _preview_avatar != null:
 		_preview_avatar.stop_fanfare()
 		_preview_avatar.stop_emotion_actor()
+	_set_bomber_preview_active(false)
 	_apply_preview_visuals()
 	if _marquee_lbl != null:
 		_marquee_lbl.text = "Đã khôi phục trang phục đang mặc."
@@ -1182,10 +1617,32 @@ func _hide_preview() -> void:
 	if _preview_avatar != null:
 		_preview_avatar.stop_fanfare()
 		_preview_avatar.stop_emotion_actor()
+	_set_bomber_preview_active(false)
 	_apply_preview_visuals()
 	if _marquee_lbl != null:
 		_marquee_lbl.text = "Đã ẩn toàn bộ đồ mặc thử."
 	_render_active_slot_list()
+
+
+func _draw_id_header() -> void:
+	if _id_header_draw == null or img_lib == null:
+		return
+	var id_spec: Dictionary = preview_loadout.get("id_deco", {}) as Dictionary
+	if not id_spec.is_empty():
+		var id_tpl: String = str(id_spec.get("resolved_template", id_spec.get("template", "")))
+		var id_res: CAImageResource = img_lib.load_sprite_candidates(CosmeticRegistry.expand_sprite_candidates(id_tpl, "Down"))
+		if id_res != null and id_res.is_valid():
+			var id_tex: Texture2D = id_res.get_frame_texture(0)
+			if id_tex != null:
+				_id_header_draw.draw_texture_rect(id_tex, Rect2(0.0, 0.0, 121.0, 22.0), false)
+	var lv_val: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
+	var lv_res: CAImageResource = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
+	if lv_res != null and lv_res.is_valid():
+		for lv_idx: int in LevelIconDrawer.get_composite_frames(lv_val):
+			if lv_idx >= 0 and lv_idx < lv_res.get_frame_count():
+				var ltex: Texture2D = lv_res.get_frame_texture(lv_idx)
+				if ltex != null:
+					_id_header_draw.draw_texture(ltex, Vector2(5.0, 3.0) + lv_res.get_frame_offset(lv_idx))
 
 
 func _on_portrait_gui_input(event: InputEvent) -> void:
@@ -1229,22 +1686,23 @@ func _build_ui() -> void:
 	_btn_search.command_triggered.connect(_on_command)
 	add_child(_btn_search)
 
-	# 4. Single-row Sub-Tab bar + Currency filters 4900 (408, 88) & 4901 (452, 88)
+	# 4. Single-row Sub-Tab bar (18, 83) + Currency filters 4900 (408, 82) & 4901 (449, 82) — dword_E44C64..78
 	_sub_tab_row = Control.new()
-	_sub_tab_row.position = Vector2(30.0, 86.0)
-	_sub_tab_row.size = Vector2(374.0, 26.0)
+	_sub_tab_row.position = Vector2(18.0, 83.0)
+	_sub_tab_row.size = Vector2(386.0, 26.0)
+	_sub_tab_row.draw.connect(_draw_sub_tab_frames)
 	add_child(_sub_tab_row)
 	_rebuild_sub_tab_bar()
 
-	_btn_filter_cash = CACtrlButton.new(ID_FILTER_CASH, Vector2(408.0, 88.0))
+	_btn_filter_cash = CACtrlButton.new(ID_FILTER_CASH, Vector2(408.0, 82.0))
 	_btn_filter_cash.click_sound_wave = "Bt_c_Pop"
-	_btn_filter_cash.bind_sprite(null, [], Vector2(408.0, 88.0), "Cash", Vector2(40.0, 22.0), "blue", true)
+	_btn_filter_cash.bind_sprite(null, [], Vector2(408.0, 82.0), "XU", Vector2(40.0, 22.0), "blue", true)
 	_btn_filter_cash.command_triggered.connect(_on_command)
 	add_child(_btn_filter_cash)
 
-	_btn_filter_lucci = CACtrlButton.new(ID_FILTER_LUCCI, Vector2(452.0, 88.0))
+	_btn_filter_lucci = CACtrlButton.new(ID_FILTER_LUCCI, Vector2(449.0, 82.0))
 	_btn_filter_lucci.click_sound_wave = "Bt_c_Pop"
-	_btn_filter_lucci.bind_sprite(null, [], Vector2(452.0, 88.0), "Lucci", Vector2(42.0, 22.0), "blue", true)
+	_btn_filter_lucci.bind_sprite(null, [], Vector2(449.0, 82.0), "VÀNG", Vector2(42.0, 22.0), "blue", true)
 	_btn_filter_lucci.command_triggered.connect(_on_command)
 	add_child(_btn_filter_lucci)
 
@@ -1283,18 +1741,21 @@ func _rebuild_main_tab_buttons() -> void:
 		var tab_d: Dictionary = shop_groups[i]
 		var tid: int = int(tab_d.get("main_tab_id", ID_MAIN_TAB_BASE + i))
 		var label_vn: String = str(tab_d.get("name_vng_2015", tab_d.get("name_vng_2013", "Tab")))
-		var pos := Vector2(36.0 + float(i) * 82.0, 42.0)
-		var btn := CACtrlButton.new(tid, pos)
+		var btn := CACtrlButton.new(tid, Vector2(2.0 + float(i) * 82.0, 46.0))
+		btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		btn.click_sound_wave = "Bt_c_Pop"
-		btn.bind_sprite(null, [], pos, label_vn, Vector2(80.0, 34.0), "gold" if tid == active_main_tab_id else "blue", true)
+		btn.bind_sprite(null, [], Vector2(2.0 + float(i) * 82.0, 46.0), label_vn, Vector2(82.0, 30.0), "gold" if tid == active_main_tab_id else "blue", true)
 		btn.command_triggered.connect(_on_command)
 		_main_tab_list.register_button(tid, btn)
 		_main_tab_btns[tid] = btn
 	_main_tab_list.select_tab(active_main_tab_id, true, false)
+	_layout_main_tabs()
 
 
-func _update_main_tab_visual_states() -> void:
-	_main_tab_list.select_tab(active_main_tab_id, true, false)
+func _layout_main_tabs() -> void:
+	# Exact sub_7F59A0 CTabList bar: rect (2, 36, 446, 40) => 118x40 active + 4x 82x30 inactive = 446px
+	var cur_x: float = 2.0
+	var active_btn: CACtrlButton = null
 	for i in range(shop_groups.size()):
 		var tab_d: Dictionary = shop_groups[i]
 		var tid: int = int(tab_d.get("main_tab_id", ID_MAIN_TAB_BASE + i))
@@ -1302,10 +1763,35 @@ func _update_main_tab_visual_states() -> void:
 		if btn == null:
 			continue
 		var is_active: bool = (tid == active_main_tab_id)
-		if btn.has_orig_sprite:
-			btn.modulate = Color(1.0, 1.0, 1.0, 1.0) if is_active else Color(0.86, 0.90, 0.96, 0.92)
-		else:
+		var tw: float = 118.0 if is_active else 82.0
+		var th: float = 40.0 if is_active else 30.0
+		# sprite.json already has offset [0, -6] for unselected frames (drawn at y+6=42..72) and [0, 0] for selected (y=36..76)
+		var ty: float = 36.0
+		btn.fixed_hitbox_size = Vector2(tw, th)
+		btn.size = Vector2(tw, th)
+		btn.custom_minimum_size = Vector2(tw, th)
+		btn.set_orig_pos(cur_x, ty)
+		btn.modulate = Color.WHITE
+		if not btn.has_orig_sprite:
 			CAOrigUI.style_button(btn, "gold" if is_active else "blue")
+		if is_active:
+			active_btn = btn
+		cur_x += tw
+	if active_btn != null and active_btn.get_parent() != null:
+		active_btn.get_parent().move_child(active_btn, active_btn.get_parent().get_child_count() - 1)
+
+
+func _update_main_tab_visual_states() -> void:
+	_main_tab_list.select_tab(active_main_tab_id, true, false)
+	_layout_main_tabs()
+
+
+func _draw_sub_tab_frames() -> void:
+	if _sub_tab_row == null or img_lib == null:
+		return
+	var spr: CAImageResource = img_lib.load_sprite("Shop/S_Bar")
+	if spr != null:
+		_sub_tab_list.draw_bar_frames(_sub_tab_row, spr)
 
 
 func _rebuild_sub_tab_bar() -> void:
@@ -1333,17 +1819,15 @@ func _rebuild_sub_tab_bar() -> void:
 		var is_active: bool = (sid == active_sub_tab_id)
 
 		if idx > 0:
-			var sep := CACtrlImage.new(0, Vector2(cur_x, 6.0), Vector2(2.0, 12.0))
-			sep.fallback_fill = Color(0.18, 0.45, 0.72, 0.55)
-			sep.bind_sprite(img_lib, ["Shop/S_Bar"], Vector2(cur_x, 6.0), true, Vector2(2.0, 12.0), false, false)
-			_sub_tab_row.add_child(sep)
 			cur_x += 6.0
 
-		var btn := CACtrlButton.new(sid, Vector2(cur_x, 1.0))
+		# Exact dword_E44C68 = 83 (matches _sub_tab_row.position.y = 83; aligns with XU/VÀNG at y=82)
+		var btn := CACtrlButton.new(sid, Vector2(cur_x, 0.0))
+		btn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		btn.flat = true
 		btn.text = sname
-		var est_w: float = clampf(float(sname.length()) * 6.4 + 10.0, 42.0, 92.0)
-		btn.size = Vector2(est_w, 22.0)
+		var est_w: float = clampf(float(sname.length()) * 5.8 + 10.0, 38.0, 84.0)
+		btn.size = Vector2(est_w, 18.0)
 		btn.custom_minimum_size = btn.size
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.add_theme_font_size_override("font_size", 11)
@@ -1352,16 +1836,17 @@ func _rebuild_sub_tab_bar() -> void:
 		btn.pressed.connect(func() -> void: select_sub_tab(sid))
 		_sub_tab_list.register_button(sid, btn, sname)
 		_sub_tab_btns[sid] = btn
-		cur_x += est_w + 2.0
+		cur_x += est_w
 	_sub_tab_list.select_tab(active_sub_tab_id, false)
+	_sub_tab_row.queue_redraw()
 
 
 func _style_sub_tab_button(btn: Button, is_active: bool) -> void:
-	# Authentic sub-tab text color Color8(0, 100, 157) normal, gold/navy highlight active
-	var col: Color = Color(0.86, 0.28, 0.06) if is_active else Color8(0, 100, 157)
+	# Authentic CButtonWithTextList (sub_7F59A0): selected pill = white text, normal = Color8(0, 100, 157)
+	var col: Color = Color.WHITE if is_active else Color8(0, 100, 157)
 	btn.add_theme_color_override("font_color", col)
-	btn.add_theme_color_override("font_hover_color", Color(0.95, 0.36, 0.08))
-	btn.add_theme_color_override("font_pressed_color", Color(0.86, 0.28, 0.06))
+	btn.add_theme_color_override("font_hover_color", Color.WHITE if is_active else Color(0.0, 0.25, 0.55))
+	btn.add_theme_color_override("font_pressed_color", Color.WHITE)
 
 
 func _update_sub_tab_visual_states() -> void:
@@ -1371,6 +1856,8 @@ func _update_sub_tab_visual_states() -> void:
 		var btn: Button = _sub_tab_btns[sid] as Button
 		if btn != null:
 			_style_sub_tab_button(btn, sid == active_sub_tab_id)
+	if _sub_tab_row != null:
+		_sub_tab_row.queue_redraw()
 
 
 func _sync_currency_filter_visuals() -> void:
@@ -1401,63 +1888,65 @@ func _build_main_slot_list() -> void:
 	_main_slot_entries.clear()
 	for i in range(10):
 		var is_large: bool = (i >= 6)
-		var slot_pos: Vector2 = Vector2(31.0 + float(i - 6) * 114.0, 368.0) if is_large else Vector2(31.0 + float(i) * 75.0, 232.0)
-		var slot_sz: Vector2 = Vector2(108.0, 140.0) if is_large else Vector2(72.0, 96.0)
+		# Exact IDA positions from dword_E44F18 (sub_7FF4A7) + frame_0000 offset (+3,+3 small / +4,+4 large)
+		var slot_pos: Vector2 = Vector2(29.0 + float(i - 6) * 114.0, 411.0) if is_large else Vector2(36.0 + float(i) * 75.0, 298.0)
+		var slot_sz: Vector2 = Vector2(112.0, 133.0) if is_large else Vector2(63.0, 66.0)
 
 		var slot_root := Control.new()
 		slot_root.position = slot_pos
-		slot_root.size = slot_sz
+		slot_root.size = Vector2(slot_sz.x, 96.0 if not is_large else slot_sz.y)
 		slot_root.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var slot_idx: int = i
 		slot_root.gui_input.connect(func(ev: InputEvent) -> void: _on_main_slot_gui_input(slot_idx, ev))
 		_main_list_root.add_child(slot_root)
 
 		var bg_img := CACtrlImage.new(ID_MAIN_SLOT_BASE + i, Vector2.ZERO, slot_sz)
+		bg_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot_root.add_child(bg_img)
 
-		var icon_sz: Vector2 = Vector2(48.0, 48.0) if is_large else Vector2(44.0, 44.0)
-		var icon_pos: Vector2 = Vector2(30.0, 12.0) if is_large else Vector2(14.0, 8.0)
+		# Shadow/Shadow frame 0 (32x15) under icon matching Shop2.png
+		var shadow_img := CACtrlImage.new(0, Vector2(40.0, 74.0) if is_large else Vector2(16.0, 40.0), Vector2(32.0, 15.0))
+		shadow_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_root.add_child(shadow_img)
+
+		var icon_sz: Vector2 = Vector2(64.0, 64.0) if is_large else Vector2(44.0, 44.0)
+		var icon_pos: Vector2 = Vector2(24.0, 20.0) if is_large else Vector2(9.0, 7.0)
 		var icon_slot := CACtrlSlotLayout.new(ID_MAIN_SLOT_BASE + i, icon_sz)
 		icon_slot.position = icon_pos
+		icon_slot.no_fallback_draw = true
 		icon_slot.slot_clicked.connect(func(_s: int, _iid: int) -> void: _on_main_slot_selected(slot_idx))
 		slot_root.add_child(icon_slot)
 
+		# Top-left HOT (small) / NEW (large) badge matching Shop2.png
+		var badge_img := CACtrlImage.new(0, Vector2(-6.0, -6.0), Vector2.ZERO)
+		badge_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_root.add_child(badge_img)
+
 		var name_lbl: CACtrlLabel = null
-		if is_large:
-			name_lbl = CACtrlLabel.new(0, "")
-			name_lbl.position = Vector2(6.0, 64.0)
-			name_lbl.size = Vector2(96.0, 24.0)
-			name_lbl.clip_text = true
-			name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			name_lbl.apply_body_style(10, CAOrigUI.COL_TEXT_NAVY)
-			slot_root.add_child(name_lbl)
+		var price_lbl: CACtrlLabel = null
 
-		var price_lbl := CACtrlLabel.new(0, "")
-		price_lbl.position = Vector2(6.0, 90.0) if is_large else Vector2(4.0, 53.0)
-		price_lbl.size = Vector2(96.0, 16.0) if is_large else Vector2(64.0, 15.0)
-		price_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		price_lbl.apply_body_style(10, Color(0.10, 0.46, 0.18))
-		slot_root.add_child(price_lbl)
-
-		var buy_pos: Vector2 = Vector2(39.0, 112.0) if is_large else Vector2(14.0, 71.0)
+		var buy_pos: Vector2 = Vector2(35.0, 107.0) if is_large else Vector2(10.0, 71.0)
 		var buy_btn := CACtrlButton.new(ID_MAIN_BUY_BASE + i, buy_pos)
-		buy_btn.click_sound_wave = "Bt_c_Buy"
+		buy_btn.click_sound_wave = "Bt_c_Pop"
 		buy_btn.bind_sprite(null, [], buy_pos, "Mua", Vector2(44.0, 20.0), "gold", true)
 		buy_btn.command_triggered.connect(_on_command)
 		slot_root.add_child(buy_btn)
 
 		var rent_btn: CACtrlButton = null
 		if is_large:
-			rent_btn = CACtrlButton.new(ID_MAIN_RENT_BASE + i, Vector2(17.0, 112.0))
-			rent_btn.click_sound_wave = "Bt_c_Buy"
-			rent_btn.bind_sprite(null, [], Vector2(17.0, 112.0), "Thuê", Vector2(42.0, 20.0), "green", true)
+			rent_btn = CACtrlButton.new(ID_MAIN_RENT_BASE + i, Vector2(17.0, 107.0))
+			rent_btn.click_sound_wave = "Bt_c_Pop"
+			rent_btn.visible = false
+			rent_btn.bind_sprite(null, [], Vector2(17.0, 107.0), "Thuê", Vector2(42.0, 20.0), "green", true)
 			rent_btn.command_triggered.connect(_on_command)
 			slot_root.add_child(rent_btn)
 
 		_main_slot_entries.append({
 			"root": slot_root,
 			"bg": bg_img,
+			"shadow": shadow_img,
 			"icon": icon_slot,
+			"badge": badge_img,
 			"name": name_lbl,
 			"price": price_lbl,
 			"buy": buy_btn,
@@ -1467,17 +1956,23 @@ func _build_main_slot_list() -> void:
 
 
 func _build_normal_slot_list() -> void:
+	# Exact IDA positions from dword_E44D60 (sub_7FEC22): col 0 x=27, col 1 x=256 (dx=229), rows y=124..444 (dy=80)
 	_normal_list_root = Control.new()
+	# dword_E44D60 (27,124) + S_BtItemSlot03 frame_0000 offset (4,4) -> exact 8px L/M/R symmetry in tray (23..488)
 	_normal_list_root.position = Vector2(31.0, 128.0)
-	_normal_list_root.size = Vector2(450.0, 396.0)
+	_normal_list_root.size = Vector2(452.0, 396.0)
 	_normal_list_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_normal_list_root)
+
+	_empty_page_img = CACtrlImage.new(0, Vector2.ZERO, Vector2(450.0, 396.0))
+	_empty_page_img.visible = false
+	_normal_list_root.add_child(_empty_page_img)
 
 	_normal_slot_entries.clear()
 	for i in range(ITEMS_PER_PAGE):
 		var col: int = i % 2
 		var row: int = int(i / 2)
-		var slot_pos := Vector2(float(col) * 228.0, float(row) * 80.0)
+		var slot_pos := Vector2(float(col) * 229.0, float(row) * 80.0)
 		var slot_sz := Vector2(222.0, 76.0)
 
 		var slot_root := Control.new()
@@ -1489,40 +1984,66 @@ func _build_normal_slot_list() -> void:
 		_normal_list_root.add_child(slot_root)
 
 		var bg_img := CACtrlImage.new(ID_NORMAL_SLOT_BASE + i, Vector2.ZERO, slot_sz)
+		bg_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot_root.add_child(bg_img)
 
-		var item_back_img := CACtrlImage.new(0, Vector2(8.0, 12.0), Vector2(52.0, 52.0))
-		slot_root.add_child(item_back_img)
+		# Shadow/Shadow frame 0 (32x15) under icon box (9, 6, 61x64)
+		var icon_shadow := CACtrlImage.new(0, Vector2(23.5, 50.0), Vector2(32.0, 15.0))
+		icon_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_root.add_child(icon_shadow)
 
-		var icon_slot := CACtrlSlotLayout.new(ID_NORMAL_SLOT_BASE + i, Vector2(48.0, 48.0))
-		icon_slot.position = Vector2(10.0, 14.0)
+		var icon_slot := CACtrlSlotLayout.new(ID_NORMAL_SLOT_BASE + i, Vector2(61.0, 64.0))
+		icon_slot.position = Vector2(9.0, 6.0)
+		icon_slot.no_fallback_draw = true
 		icon_slot.slot_clicked.connect(func(_s: int, _iid: int) -> void: _on_normal_slot_selected(slot_idx))
 		slot_root.add_child(icon_slot)
 
-		var badge_img := CACtrlImage.new(0, Vector2(4.0, 4.0), Vector2(26.0, 14.0))
+		var badge_img := CACtrlImage.new(0, Vector2(2.0, 2.0), Vector2(27.0, 26.0))
 		slot_root.add_child(badge_img)
 
+		var cp_badge_img := CACtrlImage.new(0, Vector2(186.0, 8.0), Vector2(24.0, 13.0))
+		cp_badge_img.visible = false
+		slot_root.add_child(cp_badge_img)
+
+		# Exact inner title strip of Shop/S_BtItemSlot03/frame_0000: (74, 6, 139x17)
 		var name_lbl := CACtrlLabel.new(0, "")
-		name_lbl.position = Vector2(68.0, 8.0)
-		name_lbl.size = Vector2(148.0, 18.0)
+		name_lbl.position = Vector2(78.0, 5.0)
+		name_lbl.size = Vector2(132.0, 16.0)
 		name_lbl.clip_text = true
-		name_lbl.apply_body_style(11, CAOrigUI.COL_TEXT_NAVY)
+		name_lbl.apply_body_style(11, Color(0.95, 0.98, 1.0))
 		slot_root.add_child(name_lbl)
 
+		# Exact inner price box of Shop/S_BtItemSlot03/frame_0000: (74, 26, 139x45)
 		var price_lbl := CACtrlLabel.new(0, "")
-		price_lbl.position = Vector2(68.0, 28.0)
-		price_lbl.size = Vector2(148.0, 16.0)
-		price_lbl.apply_body_style(10, Color(0.10, 0.48, 0.18))
+		price_lbl.position = Vector2(78.0, 30.0)
+		price_lbl.size = Vector2(132.0, 16.0)
+		price_lbl.apply_body_style(10, Color(0.92, 0.96, 1.0))
 		slot_root.add_child(price_lbl)
 
+		var arrow_img := CACtrlImage.new(0, Vector2(136.0, 32.0), Vector2(10.0, 10.0))
+		arrow_img.visible = false
+		slot_root.add_child(arrow_img)
+
+		var sale_price_lbl := CACtrlLabel.new(0, "")
+		sale_price_lbl.position = Vector2(148.0, 30.0)
+		sale_price_lbl.size = Vector2(60.0, 16.0)
+		sale_price_lbl.visible = false
+		sale_price_lbl.apply_body_style(10, Color(0.92, 0.96, 1.0))
+		slot_root.add_child(sale_price_lbl)
+
+		var ico_info := ShopIcoInfoRow.new()
+		ico_info.visible = false
+		slot_root.add_child(ico_info)
+
 		var rent_btn := CACtrlButton.new(ID_NORMAL_RENT_BASE + i, Vector2(82.0, 52.0))
-		rent_btn.click_sound_wave = "Bt_c_Buy"
+		rent_btn.click_sound_wave = "Bt_c_Pop"
+		rent_btn.visible = false
 		rent_btn.bind_sprite(null, [], Vector2(82.0, 52.0), "Thuê", Vector2(44.0, 20.0), "green", true)
 		rent_btn.command_triggered.connect(_on_command)
 		slot_root.add_child(rent_btn)
 
 		var buy_btn := CACtrlButton.new(ID_NORMAL_BUY_BASE + i, Vector2(172.0, 52.0))
-		buy_btn.click_sound_wave = "Bt_c_Buy"
+		buy_btn.click_sound_wave = "Bt_c_Pop"
 		buy_btn.bind_sprite(null, [], Vector2(172.0, 52.0), "Mua", Vector2(44.0, 20.0), "gold", true)
 		buy_btn.command_triggered.connect(_on_command)
 		slot_root.add_child(buy_btn)
@@ -1530,11 +2051,15 @@ func _build_normal_slot_list() -> void:
 		_normal_slot_entries.append({
 			"root": slot_root,
 			"bg": bg_img,
-			"item_back": item_back_img,
+			"shadow": icon_shadow,
 			"icon": icon_slot,
 			"badge": badge_img,
+			"cp_badge": cp_badge_img,
 			"name": name_lbl,
 			"price": price_lbl,
+			"arrow": arrow_img,
+			"sale_price": sale_price_lbl,
+			"ico_info": ico_info,
 			"rent": rent_btn,
 			"buy": buy_btn,
 			"item": null,
@@ -1583,14 +2108,14 @@ func _build_right_pane() -> void:
 	_char_banner_img = CACtrlImage.new(0, Vector2(512.0, 0.0), Vector2(288.0, 174.0))
 	add_child(_char_banner_img)
 
-	# Expanded character selector panel (Shop/S_DlgSelecChar at (512, 0))
+	# Expanded character selector panel (Shop/S_DlgSelecChar_1 at (512, 0), 282x178)
 	_char_select_panel = Control.new()
 	_char_select_panel.position = Vector2(512.0, 0.0)
-	_char_select_panel.size = Vector2(288.0, 174.0)
+	_char_select_panel.size = Vector2(282.0, 178.0)
 	_char_select_panel.visible = false
 	add_child(_char_select_panel)
 
-	_char_select_bg = CACtrlImage.new(0, Vector2.ZERO, Vector2(288.0, 174.0))
+	_char_select_bg = CACtrlImage.new(0, Vector2.ZERO, Vector2(282.0, 178.0))
 	_char_select_bg.fallback_fill = Color(0.88, 0.95, 1.0, 0.95)
 	_char_select_bg.fallback_border = Color(0.24, 0.56, 0.90, 0.90)
 	_char_select_panel.add_child(_char_select_bg)
@@ -1600,12 +2125,14 @@ func _build_right_pane() -> void:
 	_char_icon_tab_list.init_list(_char_select_panel)
 	for idx in range(SHOP_CHAR_IDS.size()):
 		var cid: int = SHOP_CHAR_IDS[idx]
-		var col: int = idx % 7
-		var row: int = int(idx / 7)
-		var cpos := Vector2(16.0 + float(col) * 37.0, 28.0 + float(row) * 56.0)
+		var col: int = idx % 4
+		var row: int = int(idx / 4)
+		var cpos := Vector2(6.0 + float(col) * 68.0, 6.0 + float(row) * 46.0)
 		var cbtn := CACtrlButton.new(ID_CHAR_ICON_BASE + cid, cpos)
+		cbtn.visible = (idx < 12)
+		cbtn.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		cbtn.click_sound_wave = "Bt_c_Pop"
-		cbtn.bind_sprite(null, [], cpos, CharacterCatalog.get_char_name_vn(cid).left(4), Vector2(34.0, 48.0), "blue", true)
+		cbtn.bind_sprite(null, [], cpos, "", Vector2(65.0, 43.0), "blue", true)
 		cbtn.command_triggered.connect(_on_command)
 		_char_icon_tab_list.register_button(ID_CHAR_ICON_BASE + cid, cbtn)
 		_char_icon_btns[cid] = cbtn
@@ -1618,6 +2145,23 @@ func _build_right_pane() -> void:
 	_btn_char_toggle.command_triggered.connect(_on_command)
 	add_child(_btn_char_toggle)
 
+	# Avatar header strip (IDDeco 121x22 native + LevelIcons + nickname) @ (523, 151, 121x22)
+	_id_header_draw = Control.new()
+	_id_header_draw.position = Vector2(523.0, 151.0)
+	_id_header_draw.size = Vector2(121.0, 22.0)
+	_id_header_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_id_header_draw.draw.connect(_draw_id_header)
+	add_child(_id_header_draw)
+
+	_id_name_lbl = CACtrlLabel.new(0, "")
+	_id_name_lbl.position = Vector2(26.0, 0.0)
+	_id_name_lbl.size = Vector2(92.0, 22.0)
+	_id_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_id_name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_id_name_lbl.clip_text = true
+	_id_name_lbl.apply_outline_style(10, Color.WHITE, Color8(0, 56, 115), 2, HORIZONTAL_ALIGNMENT_CENTER)
+	_id_header_draw.add_child(_id_name_lbl)
+
 	# CPortraitWnd at (529, 186, 108x148) — right-click rotates facing (sub_80555C -> sub_801E23)
 	_portrait_click_area = Control.new()
 	_portrait_click_area.position = Vector2(529.0, 186.0)
@@ -1627,24 +2171,26 @@ func _build_right_pane() -> void:
 	add_child(_portrait_click_area)
 
 	_preview_avatar = CAGameSlotView.new("shop", false)
-	_preview_avatar.position = Vector2(5.0, 0.0)
+	_preview_avatar.position = Vector2.ZERO
 	_portrait_click_area.add_child(_preview_avatar)
 
-	# CShopPlayWnd at (643, 199, 128x135) — auto-plays item preview actions (sub_80537D)
+	# CShopPlayWnd inner opening measured from StageMagicBox/image.jpg: x=631..775, y=186..331
 	_play_wnd_box = Control.new()
-	_play_wnd_box.position = Vector2(643.0, 199.0)
-	_play_wnd_box.size = Vector2(128.0, 135.0)
+	_play_wnd_box.position = Vector2(631.0, 186.0)
+	_play_wnd_box.size = Vector2(145.0, 146.0)
 	_play_wnd_box.clip_contents = true
 	add_child(_play_wnd_box)
 
 	_preview_bomb_drawer = Node2D.new()
-	_preview_bomb_drawer.position = Vector2(64.0, 92.0)
+	_preview_bomb_drawer.position = Vector2.ZERO
 	_preview_bomb_drawer.draw.connect(_draw_shop_preview_bombs)
 	_play_wnd_box.add_child(_preview_bomb_drawer)
 
 	_preview_bomber_view = GOBomberView.new()
-	_preview_bomber_view.position = Vector2(44.0, 108.0)
+	_preview_bomber_view.position = Vector2(3.0, 100.0) # sub_7F36AC shopmap01 spawn
+	_preview_bomber_view.visible = false
 	_play_wnd_box.add_child(_preview_bomber_view)
+	_preview_bomb_drawer.visible = false
 
 	# ONLY 2 original preview buttons: 6102 Undo (528, 287) & 6101 Hide (528, 311)
 	_btn_undo = CACtrlButton.new(ID_UNDO, Vector2(528.0, 287.0))
@@ -1659,20 +2205,33 @@ func _build_right_pane() -> void:
 	_btn_hide.command_triggered.connect(_on_command)
 	add_child(_btn_hide)
 
-	# 3 VN Balance Digit Rows (Shop/S_MoneyCount, sub_8011C5 / sub_806B85)
-	_coupon_back_img = CACtrlImage.new(0, Vector2(621.0, 362.0))
-	add_child(_coupon_back_img)
-
-	_lucci_digits = ShopDigitStrip.new(Vector2(594.0, 365.0), Vector2(160.0, 18.0), true)
-	_lucci_digits.fallback_color = Color(1.0, 0.92, 0.36)
+	# 3 VN Balance Digit Rows (Shop/S_MoneyCount: bank 1 green=VANG, bank 0 yellow=XU, bank 2 cyan=BAC)
+	# Pitch/edges measured directly from StageMagicBox/image.jpg faint 8-segment cells
+	_lucci_digits = ShopDigitStrip.new(Vector2(620.0, 365.0), Vector2(130.0, 15.0), true)
+	_lucci_digits.frame_offset = 11
+	_lucci_digits.cell_width = 9.0
+	_lucci_digits.digit_spacing = 1.0
+	_lucci_digits.comma_width = 3.0
+	_lucci_digits.format_commas = true
+	_lucci_digits.fallback_color = Color(0.0, 1.0, 0.0)
 	add_child(_lucci_digits)
 
-	_cash_digits = ShopDigitStrip.new(Vector2(596.0, 399.0), Vector2(160.0, 18.0), true)
-	_cash_digits.fallback_color = Color(0.74, 0.96, 1.0)
+	_cash_digits = ShopDigitStrip.new(Vector2(620.0, 399.0), Vector2(129.0, 20.0), true)
+	_cash_digits.frame_offset = 0
+	_cash_digits.cell_width = 13.0
+	_cash_digits.digit_spacing = 3.0
+	_cash_digits.comma_width = 3.0
+	_cash_digits.format_commas = true
+	_cash_digits.fallback_color = Color(1.0, 1.0, 0.0)
 	add_child(_cash_digits)
 
-	_point_digits = ShopDigitStrip.new(Vector2(596.0, 440.0), Vector2(160.0, 18.0), true)
-	_point_digits.fallback_color = Color(0.84, 1.0, 0.72)
+	_point_digits = ShopDigitStrip.new(Vector2(620.0, 440.0), Vector2(129.0, 20.0), true)
+	_point_digits.frame_offset = 22
+	_point_digits.cell_width = 13.0
+	_point_digits.digit_spacing = 3.0
+	_point_digits.comma_width = 3.0
+	_point_digits.format_commas = true
+	_point_digits.fallback_color = Color(0.06, 1.0, 0.97)
 	add_child(_point_digits)
 
 	# Action Buttons: 6104 Charge Cash (542, 482), 4002 Coupon (662, 485), 6107 Lucky (558, 526)

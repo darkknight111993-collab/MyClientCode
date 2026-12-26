@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Phân nhóm Shop (Siêu Thị) tối ưu 1 hàng tab con cho viewport 800x600 (từ Boom Online VNG 2013-2017 & IDA ca_unpacked.exe.i64)",
-    "max_sub_tabs_per_row": 6,
+    "max_sub_tabs_per_row": 8,
     "search_moved_to_toolbar": true,
     "sources": [
       "docs/He_Thong_Shop_Boom_Online_VNG_2013_2017.docx",
@@ -478,18 +478,23 @@
           "filter_mode": "tab_all",
           "source_sub_tabs": [
             "slot_bg",
+            "slot_flag",
+            "slot_deco",
+            "slot_border",
+            "slot_fanfare",
             "slot_id",
             "slot_grade",
-            "slot_fanfare"
+            "slot_ladder"
           ],
           "slot_types": [
             "slot_bg",
             "slot_flag",
             "slot_deco",
             "slot_border",
+            "fanfare",
             "id_deco",
             "slot_frame",
-            "fanfare"
+            "ladder_deco"
           ],
           "ItemTypeIDs": [
             4,
@@ -506,18 +511,84 @@
           "shop_group_id": "slot_bg",
           "sub_tab_id": 5200,
           "sub_tab_idx": 1,
-          "name_vng_2015": "Nền/Viền",
+          "name_vng_2015": "Nền",
           "filter_mode": "sub_tabs",
           "source_sub_tabs": [
             "slot_bg"
           ],
           "slot_types": [
-            "slot_bg",
-            "slot_flag",
-            "slot_deco",
+            "slot_bg"
+          ],
+          "ItemTypeIDs": [
+            10
+          ],
+          "GroupSlots": [
+            4
+          ],
+          "InventoryGroupIDs": [
+            9
+          ]
+        },
+        {
+          "shop_group_id": "slot_flag",
+          "sub_tab_id": 5201,
+          "sub_tab_idx": 2,
+          "name_vng_2015": "Cờ",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": [
+            "slot_flag"
+          ],
+          "slot_types": [
+            "slot_flag"
+          ],
+          "ItemTypeIDs": [
+            10
+          ],
+          "GroupSlots": [
+            7
+          ],
+          "InventoryGroupIDs": [
+            9
+          ]
+        },
+        {
+          "shop_group_id": "slot_deco",
+          "sub_tab_id": 5202,
+          "sub_tab_idx": 3,
+          "name_vng_2015": "T.Trí",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": [
+            "slot_deco"
+          ],
+          "slot_types": [
+            "slot_deco"
+          ],
+          "ItemTypeIDs": [
+            10
+          ],
+          "GroupSlots": [
+            9
+          ],
+          "InventoryGroupIDs": [
+            9
+          ]
+        },
+        {
+          "shop_group_id": "slot_border",
+          "sub_tab_id": 5203,
+          "sub_tab_idx": 4,
+          "name_vng_2015": "Viền",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": [
+            "slot_border"
+          ],
+          "slot_types": [
             "slot_border"
           ],
           "ItemTypeIDs": [
+            10
+          ],
+          "GroupSlots": [
             10
           ],
           "InventoryGroupIDs": [
@@ -526,9 +597,9 @@
         },
         {
           "shop_group_id": "slot_id",
-          "sub_tab_id": 5201,
-          "sub_tab_idx": 2,
-          "name_vng_2015": "Nhãn Tên",
+          "sub_tab_id": 5205,
+          "sub_tab_idx": 5,
+          "name_vng_2015": "Nhãn",
           "filter_mode": "sub_tabs",
           "source_sub_tabs": [
             "slot_id"
@@ -539,26 +610,8 @@
           "ItemTypeIDs": [
             18
           ],
-          "InventoryGroupIDs": [
-            9
-          ]
-        },
-        {
-          "shop_group_id": "slot_grade",
-          "sub_tab_id": 5202,
-          "sub_tab_idx": 3,
-          "name_vng_2015": "Cấp/Cờ",
-          "filter_mode": "sub_tabs",
-          "source_sub_tabs": [
-            "slot_grade"
-          ],
-          "slot_types": [
-            "slot_frame",
-            "slot_flag"
-          ],
-          "ItemTypeIDs": [
-            28,
-            29
+          "GroupSlots": [
+            15
           ],
           "InventoryGroupIDs": [
             9
@@ -566,9 +619,9 @@
         },
         {
           "shop_group_id": "slot_fanfare",
-          "sub_tab_id": 5203,
-          "sub_tab_idx": 4,
-          "name_vng_2015": "Kèn Hiệu",
+          "sub_tab_id": 5204,
+          "sub_tab_idx": 6,
+          "name_vng_2015": "Kèn",
           "filter_mode": "sub_tabs",
           "source_sub_tabs": [
             "slot_fanfare"
@@ -578,6 +631,35 @@
           ],
           "ItemTypeIDs": [
             4
+          ],
+          "GroupSlots": [
+            0
+          ],
+          "InventoryGroupIDs": [
+            9
+          ]
+        },
+        {
+          "shop_group_id": "slot_grade",
+          "sub_tab_id": 5206,
+          "sub_tab_idx": 7,
+          "name_vng_2015": "Cấp",
+          "filter_mode": "sub_tabs",
+          "source_sub_tabs": [
+            "slot_grade",
+            "slot_ladder"
+          ],
+          "slot_types": [
+            "slot_frame",
+            "ladder_deco"
+          ],
+          "ItemTypeIDs": [
+            28,
+            29
+          ],
+          "GroupSlots": [
+            16,
+            17
           ],
           "InventoryGroupIDs": [
             9

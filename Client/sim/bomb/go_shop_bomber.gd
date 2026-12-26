@@ -15,6 +15,12 @@ var is_trapped_in_bubble: bool = false
 var last_used_normal_item_id: int = AssetEnums.EItemCode.ITEM_BOMB
 var last_used_special_item_id: int = AssetEnums.EItemCode.ITEM_SHIELD
 var placed_bombs: Array[Dictionary] = []
+var active_explosions: Array[Dictionary] = []
+var _spring_active: bool = false
+var _spring_start: Vector2 = Vector2.ZERO
+var _spring_target: Vector2 = Vector2.ZERO
+var _spring_elapsed_ticks: int = 0
+var _spring_total_ticks: int = 14
 
 
 # @orig_method: 0x007EECF2 CGOShopBomber::CGOShopBomber
@@ -27,6 +33,7 @@ func _init() -> void:
 	preview_dir = DIR_DOWN
 	action_queue = []
 	placed_bombs = []
+	active_explosions = []
 
 
 # @orig_method: 0x007EEA58 CGOShopBomber::~CGOShopBomber
@@ -36,6 +43,7 @@ func dispose() -> void:
 			act.dispose()
 	action_queue.clear()
 	placed_bombs.clear()
+	active_explosions.clear()
 	preview_item_id = -1
 	preview_effect_id = -1
 
@@ -82,19 +90,39 @@ func reset_preview() -> void:
 	action_queue.clear()
 	preview_action_index = 0
 	placed_bombs.clear()
+	active_explosions.clear()
 	is_shield_active = false
 	is_scanner_active = false
 	is_trapped_in_bubble = false
+	is_trapped = false
 	custom_state_name = ""
 	preview_state = GameplayEnums.EBomberState.BOMBER_IDLE
 	trap_bubble_state = -1
 	buff_timers["shield"] = 0
 	bomber_effects.clear()
+	emitted_sounds.clear()
+	_spring_active = false
 	set_state_and_reset(STATE_STOP_BASE + preview_dir)
+
+
+func is_spring_jumping() -> bool:
+	return _spring_active
+
+
+func start_preview_spring_jump(target_tile: Vector2i, duration_ticks: int = 14) -> void:
+	_spring_active = true
+	_spring_start = Vector2(float(pos_x), float(pos_y))
+	_spring_target = Vector2(float(target_tile.x * 40), float(target_tile.y * 40 + 39))
+	_spring_elapsed_ticks = 0
+	_spring_total_ticks = maxi(1, duration_ticks)
+	start_mount_hop(_spring_total_ticks)
+	play_action_state(STATE_JUMP_BASE + DIR_DOWN, _spring_total_ticks)
+	emitted_sounds.append(AssetEnums.ESoundId.SOUND_SPRING)
 
 
 func lock_in_bubble() -> void:
 	is_trapped_in_bubble = true
+	is_trapped = true
 	trap_bubble_state = 0
 	custom_state_name = ""
 	action_state_ticks = 0
@@ -106,6 +134,7 @@ func lock_in_bubble() -> void:
 
 func release_from_bubble() -> void:
 	is_trapped_in_bubble = false
+	is_trapped = false
 	trap_bubble_state = -1
 	custom_state_name = ""
 	preview_state = GameplayEnums.EBomberState.BOMBER_IDLE
@@ -124,16 +153,25 @@ func activate_scanner() -> void:
 	attach_bomber_effect("Item/Scanner", false)
 
 
-func place_preview_bomb(tile_pos: Vector2i, bomb_length: int, is_remote: bool = false) -> void:
+const MAX_PREVIEW_BOMBS: int = 3 # sub_7EEB0A (0x7eeb74): < 3
+const PREVIEW_BOMB_FUSE_MS: int = 2000 # sub_7EEB0A (0x7eeba2): GetTickCount() + 2000
+const PREVIEW_EXPLOSION_MS: int = 450
+
+
+func place_preview_bomb(tile_pos: Vector2i, bomb_length: int, is_remote: bool = false, p_fuse_ms: int = PREVIEW_BOMB_FUSE_MS) -> void:
+	if placed_bombs.size() >= MAX_PREVIEW_BOMBS:
+		return
+	for existing: Dictionary in placed_bombs:
+		if existing.get("tile", Vector2i(-1, -1)) == tile_pos:
+			return
 	placed_bombs.append({
 		"tile": tile_pos,
 		"length": bomb_length,
 		"remote": is_remote,
-		"fuse_ms": 2100,
+		"fuse_ms": maxi(p_fuse_ms, 1),
 		"template": get_bomb_deco_template(),
 	})
 	custom_state_name = ""
-	play_action_state(STATE_THROW_BASE + get_facing_dir(), 10)
 	emitted_sounds.append(AssetEnums.ESoundId.SOUND_BOMB_IGNITE)
 
 
@@ -145,12 +183,33 @@ func update_actions(delta_ms: int) -> void:
 		else:
 			break
 	if delta_ms > 0:
+		if _spring_active:
+			_spring_elapsed_ticks += 1
+			var t: float = clampf(float(_spring_elapsed_ticks) / float(_spring_total_ticks), 0.0, 1.0)
+			var p: Vector2 = _spring_start.lerp(_spring_target, t)
+			set_pos(int(roundf(p.x)), int(roundf(p.y)))
+			if t >= 1.0:
+				_spring_active = false
+		var kept_exps: Array[Dictionary] = []
+		for ex: Dictionary in active_explosions:
+			var erem: int = int(ex.get("rem_ms", 0)) - delta_ms
+			if erem > 0:
+				ex["rem_ms"] = erem
+				kept_exps.append(ex)
+		active_explosions = kept_exps
 		var kept_bombs: Array[Dictionary] = []
 		for b: Dictionary in placed_bombs:
-			var rem: int = int(b.get("fuse_ms", 2100)) - delta_ms
+			var rem: int = int(b.get("fuse_ms", PREVIEW_BOMB_FUSE_MS)) - delta_ms
 			if rem > 0:
 				b["fuse_ms"] = rem
 				kept_bombs.append(b)
+			else:
+				active_explosions.append({
+					"tile": b.get("tile", Vector2i.ZERO),
+					"length": maxi(1, int(b.get("length", 1))),
+					"rem_ms": PREVIEW_EXPLOSION_MS,
+				})
+				emitted_sounds.append(AssetEnums.ESoundId.SOUND_BOMB_EXPLODE)
 		placed_bombs = kept_bombs
 	if int(buff_timers.get("shield", 0)) <= 0:
 		is_shield_active = false
