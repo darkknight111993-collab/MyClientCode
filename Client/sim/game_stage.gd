@@ -143,6 +143,7 @@ func get_active_remaining_ms() -> int:
 
 
 # @orig_method: 0x00988CCC IsMonSeason2Theme
+# @c_ref: IsMonSeason2Theme @ 0x00988CCC
 static func is_mon_season2_theme(map_theme_id: int) -> bool:
 	return map_theme_id == 113 or map_theme_id == 115
 
@@ -153,6 +154,7 @@ static func is_stage_clear_theme(map_theme_id: int) -> bool:
 
 
 func _apply_default_hud_layout() -> void:
+	# @c_ref: CGameStage::CreateStrategy @ 0x007011C0 (sub_683272 / sub_67BE81 default layout when !v9)
 	chat_rect = Rect2i(25, 463, 442, 66)
 	chat_input_rect = Rect2i(25, 539, 438, 12)
 	notice_rect = Rect2i(647, 38, 140, 12)
@@ -160,12 +162,14 @@ func _apply_default_hud_layout() -> void:
 
 
 # @orig_method: 0x00700F05 CGameStage::CreateStrategy
+# @c_ref: CGameStage::CreateStrategy @ 0x00700F05
 func create_strategy_c(
 	cpp_game_type: int,
 	map_theme_id: int = -1,
 	is_bonus_stage: bool = false,
 	local_player_count: int = 1
 ) -> GameStrategy:
+	# @c_ref: CGameStage::CreateStrategy @ 0x00700F34 (sub_8E78DB == 17 -> sub_7E6E28)
 	if cpp_game_type == 17:
 		game_strategy = RPGGameStrategy.new()
 		chat_rect = Rect2i(25, 413, 442, 66)
@@ -173,18 +177,22 @@ func create_strategy_c(
 		notice_rect = Rect2i(145, 7, 565, 12)
 		chat_bg_asset = "RPG/RPG_ChatBg"
 		return game_strategy
+	# @c_ref: CGameStage::CreateStrategy @ 0x0070103E (sub_8E7E3F != 0 -> sub_7E6DBD)
 	if is_bonus_stage:
 		game_strategy = NormalGameStrategy.new(0)
 		_apply_default_hud_layout()
 		return game_strategy
+	# @c_ref: CGameStage::CreateStrategy @ 0x0070108A (game_type 18/21/25 -> sub_7E6DF2)
 	if cpp_game_type == 18 or cpp_game_type == 21 or cpp_game_type == 25:
 		game_strategy = NormalGameStrategy.new(1)
 		_apply_default_hud_layout()
 		return game_strategy
+	# @c_ref: CGameStage::CreateStrategy @ 0x00701093 (sub_988CCC -> sub_7E6E5C)
 	if is_mon_season2_theme(map_theme_id):
 		game_strategy = MonSeason2GameStrategy.new()
 		notice_rect = Rect2i(145, 7, 462, 12)
 		chat_bg_asset = ""
+		# @c_ref: CGameStage::CreateStrategy @ 0x0070110F (sub_99AEE3 <= 1)
 		if local_player_count <= 1:
 			chat_rect = Rect2i(25, 457, 442, 66)
 			chat_input_rect = Rect2i(27, 525, 570, 12)
@@ -192,10 +200,12 @@ func create_strategy_c(
 			chat_rect = Rect2i(25, 442, 442, 66)
 			chat_input_rect = Rect2i(27, 500, 570, 12)
 		return game_strategy
+	# @c_ref: CGameStage::CreateStrategy @ 0x00701196 (theme == 114 -> sub_7E6E90)
 	if map_theme_id == 114:
 		game_strategy = ConfusedFightGameStrategy.new()
 		_apply_default_hud_layout()
 		return game_strategy
+	# @c_ref: CGameStage::CreateStrategy @ 0x0070104A (default -> sub_7E6DBD)
 	game_strategy = NormalGameStrategy.new(0)
 	_apply_default_hud_layout()
 	return game_strategy

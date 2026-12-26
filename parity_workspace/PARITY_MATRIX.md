@@ -4,7 +4,7 @@ Track C-to-Godot porting parity against IDA Pro / Frida evidence.
 
 | ID | Godot File & Method | C Symbol / Address | Evidence File | Parity Test | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| CORE-001 | `Client/sim/game_stage.gd` (strategy factory) | `CGameStage::CreateStrategy` / `sub_700F05` | `parity_workspace/evidence/CORE-001.md` | `tests/parity/test_core_001.gd` | TODO | Branching for RPG / Normal(1\|0) / MonSeason2 / ConfusedFight |
+| CORE-001 | `Client/sim/game_stage.gd` (strategy factory) | `CGameStage::CreateStrategy` / `sub_700F05` | `parity_workspace/evidence/CORE-001.md` | `tests/parity/test_core_001.gd` | VERIFIED | Branch order & HUD rects match `sub_700F05` (`0x00700F05`); vtable `+4` init owned by `MODE-001`..`004` |
 | CORE-002 | `Client/sim/mode/game_component.gd` (component factory) | `sub_73D4B0` (27-case `CComponent` factory) | `parity_workspace/evidence/CORE-002.md` | `tests/parity/test_core_002.gd` | TODO | Verify full case 0..33 mapping returned to `sub_70C275` |
 | CORE-003 | `Client/sim/game_stage.gd` (`OnEnter`) | `CGameStage::OnEnter` / `sub_71B519` | `parity_workspace/evidence/CORE-003.md` | `tests/parity/test_core_003.gd` | TODO | Initializes stage, `CreateStrategy` (`+584`), `AddComponent` (`+648`) |
 | CORE-004 | `Client/sim/game_stage.gd` (`OnMatchTick`) | `CGameStage::OnMatchTick` / `sub_71BF9A` | `parity_workspace/evidence/CORE-004.md` | `tests/parity/test_core_004.gd` | TODO | Tick order: Strategy -> Component -> PlayMap -> Context -> Bomber |
