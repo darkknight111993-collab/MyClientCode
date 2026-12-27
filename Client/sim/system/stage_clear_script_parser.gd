@@ -84,6 +84,10 @@ func parse_stage_clear_xml(
 	_custom_trigger_map.clear()
 	var custom_triggers: Array[Dictionary] = []
 	var object_infos: Array[StageClearScriptObjectInfo] = []
+	var game_end_wait_ms: int = 0
+	var clear_bonuses: Array[Dictionary] = []
+	var bgm_name: String = ""
+	var bgm_schedule: Array[Dictionary] = []
 
 	var root_nodes: Array[Dictionary] = parse_xml_nodes(xml_text)
 	var stage_clear_nodes: Array[Dictionary] = []
@@ -93,8 +97,35 @@ func parse_stage_clear_xml(
 			stage_clear_nodes.append(node)
 		elif tag_low == "mapscript":
 			for child: Dictionary in node.get("children", []):
-				if str(child.get("tag", "")).to_lower() == "stageclearscript":
+				var ctag: String = str(child.get("tag", "")).to_lower()
+				if ctag == "stageclearscript":
 					stage_clear_nodes.append(child)
+				elif ctag == "mapscriptoption":
+					var opts: Dictionary = child.get("attrs", {})
+					game_end_wait_ms = int(_attr_ci(opts, "gameendwaittime", "0"))
+					bgm_name = _attr_ci(opts, "bgm", "").strip_edges()
+					# sub_49C851 (0x0049C851): parse bgmext01..bgmext98 as "name,delay_ms" (stop at first empty)
+					for ei: int in range(1, 99):
+						var raw_ext: String = _attr_ci(opts, "bgmext%02d" % ei, "").strip_edges()
+						if raw_ext.is_empty():
+							break
+						var comma: int = raw_ext.find(",")
+						if comma < 0:
+							bgm_schedule.append({"name": raw_ext, "delay_ms": 0})
+						else:
+							bgm_schedule.append({
+								"name": raw_ext.substr(0, comma).strip_edges(),
+								"delay_ms": int(raw_ext.substr(comma + 1).strip_edges()),
+							})
+					for bi: int in range(1, 5):
+						var raw_b: String = _attr_ci(opts, "clearbonus0%d" % bi, "").strip_edges().to_lower()
+						if "x" in raw_b:
+							var parts: PackedStringArray = raw_b.split("x", false, 1)
+							if parts.size() == 2:
+								var bval: int = int(parts[0])
+								var bcnt: int = int(parts[1])
+								if bval > 0 and bcnt > 0:
+									clear_bonuses.append({"value": bval, "count": bcnt})
 
 	for sc_node: Dictionary in stage_clear_nodes:
 		var matched_template_block: bool = false
@@ -114,6 +145,10 @@ func parse_stage_clear_xml(
 	return {
 		"custom_triggers": custom_triggers,
 		"object_infos": object_infos,
+		"game_end_wait_ms": game_end_wait_ms,
+		"clear_bonuses": clear_bonuses,
+		"bgm_name": bgm_name,
+		"bgm_schedule": bgm_schedule,
 	}
 
 
@@ -406,6 +441,9 @@ func _parse_init_info(node: Dictionary, info: StageClearScriptObjectInfo, is_ove
 		info.die_reward_lucci = int(_attr_ci(attrs, "dierewardlucciprob", "0"))
 	elif _has_attr_ci(attrs, "dierewardlucci"):
 		info.die_reward_lucci = int(_attr_ci(attrs, "dierewardlucci", "0"))
+	elif _has_attr_ci(attrs, "lucci"):
+		var lucci_val: String = _attr_ci(attrs, "lucci", "").strip_edges().to_lower()
+		info.die_reward_lucci = 0 if (lucci_val.is_empty() or lucci_val == "none") else 1
 	if _has_attr_ci(attrs, "damageinterval"):
 		info.damage_interval_ms = int(_attr_ci(attrs, "damageinterval", "0"))
 	if _has_attr_ci(attrs, "defaultspeed"):

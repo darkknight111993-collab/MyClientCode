@@ -377,6 +377,7 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 		si.badge = str(entry.get("badge", "")).to_lower()
 		si.is_new = (si.badge == "new")
 		si.is_hot = (si.badge == "hot")
+		si.sale_percent = clampi(int(entry.get("sale_percent", 0)), 0, 90)
 		si.sprite_path = str(entry.get("sprite", ""))
 		si.icon_png_path = str(entry.get("icon_png_path", ""))
 
@@ -1485,6 +1486,7 @@ func register_default_sound_table() -> int:
 		49: "Wave/Obj_FlowStart",
 		60: "Wave/Itm_GreenDevil",
 		62: "Wave/Cha_HedgehogStruggle",
+		64: "Wave/Ntc_HurryUp",
 		68: "Wave/Itm_ItemEaten",
 		69: "Wave/Itm_ItemPop",
 		70: "Wave/Obj_ItemShip00",
@@ -1523,6 +1525,9 @@ func register_default_sound_table() -> int:
 		170: "Wave/Itm_UseSpanner",
 		172: "Wave/Itm_UseTrap",
 		173: "Wave/Ntc_Win",
+		223: "Wave/Itm_Ginseng_End",
+		224: "Wave/Itm_Ginseng_Start",
+		225: "Wave/Itm_Ginseng_End",
 		247: "Wave/Itm_EatMedicine",
 		248: "Wave/Itm_UseMedicine",
 		267: "Wave/Itm_EatClover",

@@ -76,6 +76,7 @@ var _move_last_progress_tick: int = 0
 var _move_visited_cells: Dictionary = {}
 var _move_remaining_px: float = 0.0
 var _anim_wait_ticks: int = 0
+var pending_attacks: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -439,6 +440,10 @@ func _execute_action(
 			return _exec_move(attrs, current_tick, grid, bomb_cells, passable_tiles)
 		"playanim":
 			return _exec_play_anim(attrs, current_tick)
+		"attack":
+			return _exec_attack(attrs)
+		"say":
+			return _exec_say(attrs)
 		"teleport":
 			return _exec_teleport(attrs)
 		"orderscript":
@@ -446,6 +451,62 @@ func _execute_action(
 		_:
 			# Unimplemented visual/network actions (say, showEffect, changeBGM, etc.) advance immediately.
 			return true
+
+
+static var _client_strings: Dictionary = {}
+static var _client_strings_loaded: bool = false
+
+static func _get_client_string(key: String) -> String:
+	if not _client_strings_loaded:
+		_client_strings_loaded = true
+		var path: String = "res://Assets/fx/ClientData/ClientString/data.xml"
+		if FileAccess.file_exists(path):
+			var raw: String = FileAccess.get_file_as_string(path)
+			var re := RegEx.new()
+			re.compile("<key>([^<]+)</key>\\s*<string>([^<]*)</string>")
+			for m: RegExMatch in re.search_all(raw):
+				var k: String = m.get_string(1).strip_edges()
+				if not _client_strings.has(k):
+					_client_strings[k] = m.get_string(2).strip_edges()
+	return str(_client_strings.get(key, key))
+
+
+func _exec_say(attrs: Dictionary) -> bool:
+	if not (owner is GONpcBasicMon):
+		return true
+	var cands: Array[String] = []
+	for i: int in range(9):
+		var v: String = _attr_ci(attrs, "say%02d" % i, "").strip_edges()
+		if not v.is_empty():
+			cands.append(v)
+	if cands.is_empty():
+		var direct: String = _attr_ci(attrs, "text", "").strip_edges()
+		if not direct.is_empty():
+			cands.append(direct)
+	if not cands.is_empty():
+		var chosen: String = cands[_rng.randi() % cands.size()]
+		(owner as GONpcBasicMon).set_chat(_get_client_string(chosen), 90)
+	return true
+
+
+func _exec_attack(attrs: Dictionary) -> bool:
+	if not (owner is GONpcObject):
+		return true
+	var npc: GONpcObject = owner as GONpcObject
+	var atk_func: String = _attr_ci(attrs, "func", "rectangle").strip_edges().to_lower()
+	var dir_raw: String = _attr_ci(attrs, "direction", "")
+	var atk_dir: int = _parse_direction(dir_raw) if not dir_raw.is_empty() else npc.get_facing_dir()
+	var pos_raw: String = _attr_ci(attrs, "pos", "")
+	var atk_pos: Vector2i = _parse_vec2i(pos_raw) if not pos_raw.is_empty() else npc.get_grid_cell()
+	pending_attacks.append({
+		"cell": npc.get_grid_cell(),
+		"pos": atk_pos,
+		"dist": maxi(int(_attr_ci(attrs, "dist", "3")), 1),
+		"power": maxi(int(_attr_ci(attrs, "power", "1")), 0 if atk_func == "directiondest" else 1),
+		"func": atk_func,
+		"dir": clampi(atk_dir, 0, 3),
+	})
+	return true
 
 
 # @orig_class: CMapActionObjState
@@ -642,11 +703,11 @@ func _exec_move(attrs: Dictionary, current_tick: int, grid: TileGrid, bomb_cells
 	# CMapActionMove modes 1..5 (ca_part1.c:sub_7720B5 L720218-720290)
 	if _move_func_mode >= 1 and _move_func_mode <= 5:
 		# sub_772026 L720172-720188: timeout fires failAction (trigger 11) if no new cell visited
-		if _move_timeout_ticks > 0:
-			if not _move_visited_cells.has(cur_cell):
-				_move_visited_cells[cur_cell] = true
-				_move_last_progress_tick = current_tick
-			elif (current_tick - _move_last_progress_tick) >= _move_timeout_ticks:
+		if not _move_visited_cells.has(cur_cell):
+			_move_visited_cells[cur_cell] = true
+			_move_last_progress_tick = current_tick
+		elif _move_timeout_ticks > 0:
+			if (current_tick - _move_last_progress_tick) >= _move_timeout_ticks:
 				var stop_st_to: int = 6 + npc.get_facing_dir()
 				npc.set_state_and_reset(stop_st_to)
 				dispatch_trigger(11)
@@ -1213,11 +1274,14 @@ func _line_of_sight_dir(
 		var dir: int = 1 if from_cell.y > to_cell.y else 3
 		var step: int = -1 if dir == 1 else 1
 		var y: int = from_cell.y
-		while y != to_cell.y:
-			var ny: int = y + step
-			if _is_tile_blocked_for_npc(npc, grid, Vector2i(from_cell.x, y), Vector2i(from_cell.x, ny), dir, bomb_cells, passable_tiles):
+		while true:
+			var cur := Vector2i(from_cell.x, y)
+			var prev := Vector2i(from_cell.x, y - step)
+			if _is_tile_blocked_for_npc(npc, grid, prev, cur, dir, bomb_cells, passable_tiles):
 				return -1
-			y = ny
+			if y == to_cell.y:
+				break
+			y += step
 		return dir
 	if from_cell.y == to_cell.y:
 		var dist: int = absi(from_cell.x - to_cell.x)
@@ -1226,11 +1290,14 @@ func _line_of_sight_dir(
 		var dir: int = 0 if from_cell.x > to_cell.x else 2
 		var step: int = -1 if dir == 0 else 1
 		var x: int = from_cell.x
-		while x != to_cell.x:
-			var nx: int = x + step
-			if _is_tile_blocked_for_npc(npc, grid, Vector2i(x, from_cell.y), Vector2i(nx, from_cell.y), dir, bomb_cells, passable_tiles):
+		while true:
+			var cur := Vector2i(x, from_cell.y)
+			var prev := Vector2i(x - step, from_cell.y)
+			if _is_tile_blocked_for_npc(npc, grid, prev, cur, dir, bomb_cells, passable_tiles):
 				return -1
-			x = nx
+			if x == to_cell.x:
+				break
+			x += step
 		return dir
 	return -1
 

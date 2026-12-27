@@ -11,8 +11,7 @@ const SUB_STRIDE_107: int = 144
 const SUB_COUNT_252: int = 3
 const SUB_STRIDE_252: int = 36
 
-# Note: revival_addon is inherited from MonsterComponent (do NOT re-declare).
-var skill_addon: ComponentAddOnSkill = null
+# Note: revival_addon and skill_addon are inherited from MonsterComponent (do NOT re-declare).
 var dungeon_level: int = 1 # TODO_VERIFY: sim field not present in ctor sub_7B3248
 
 # @c_ref: ca_part1.c:sub_7B3248 (0x007B3248) — raw ctor scalar initializations
@@ -30,8 +29,6 @@ func _init() -> void:
 		addons.erase(revival_addon)
 	revival_addon = ComponentAddOnRevival.configure_for_mode("rpg")
 	add_addon(revival_addon)
-	skill_addon = ComponentAddOnSkill.new()
-	add_addon(skill_addon)
 	dungeon_level = 1
 	c_field_47 = 0
 	c_field_100 = -1

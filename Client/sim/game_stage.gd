@@ -6,6 +6,7 @@ extends Stage
 const COUNTDOWN_SFX_ID: int = 165
 const COUNTDOWN_MIN_MS: int = 1001
 const COUNTDOWN_MAX_OFFSET: int = 0x2326 # 9999 - 1001 = 8998
+const MockMatchRewardServer := preload("res://sim/hud/mock_match_reward_server.gd")
 
 var match_clock: GameClock = null
 var round_state: int = StageEnums.EGameRoundState.ROUND_INTRO
@@ -604,6 +605,12 @@ func finish_match(p_result: int) -> void:
 	match_clock.clock_running = false
 
 
+# [SERVER-MOCK] Tự định nghĩa: populates result_document using MockMatchRewardServer when no live server exists.
+func apply_mock_match_rewards(accounts: Array[Dictionary], stats_list: Array[Dictionary], winning_team: int = 0) -> GameResultDocument:
+	result_document = MockMatchRewardServer.build_match_result_doc(accounts, stats_list, winning_team) as GameResultDocument
+	return result_document
+
+
 # @orig_method: 0x006E1F27 GetRemainingMatchTimeMs
 func get_remaining_match_ms() -> int:
 	if not match_clock.is_clock_active():
@@ -989,6 +996,14 @@ func on_packet(opcode: int, pkt: Dictionary = {}) -> bool:
 			return true
 		192:
 			finish_match(int(pkt.get("result", GameplayEnums.EGameResult.RESULT_DRAW)))
+			if pkt.has("result_rows") and pkt["result_rows"] is Array:
+				if result_document == null:
+					result_document = GameResultDocument.new()
+				var rows_typed: Array[Dictionary] = []
+				for r in (pkt["result_rows"] as Array):
+					if r is Dictionary:
+						rows_typed.append(r as Dictionary)
+				result_document.populate_result(rows_typed, int(pkt.get("winning_team", -1)))
 			return true
 		311:
 			on_packet_311(pkt)

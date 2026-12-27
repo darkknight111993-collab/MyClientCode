@@ -959,6 +959,13 @@ func _build_shop_stage_screen() -> void:
 		if _fx_overlay != null:
 			_fx_overlay.spawn_banner("Chế độ Coupon: %s" % ("BẬT" if enabled else "TẮT"))
 	)
+	_shop_stage_view.notice_requested.connect(func(msg: String) -> void:
+		_ensure_shop_buy_dlg_bound()
+		if window_man_view != null:
+			window_man_view.show_confirm_notice_dlg(msg, Callable(), Callable(), CANoticeDlg.ENoticeLayout.LAYOUT_SINGLE_CLOSE, img_lib)
+		elif _fx_overlay != null:
+			_fx_overlay.spawn_banner(msg)
+	)
 	_shop_stage_view.feature_dialog_requested.connect(open_feature_dialog)
 	_shop_stage_view.back_to_lobby_requested.connect(func() -> void:
 		if router != null:
@@ -1034,7 +1041,10 @@ func _build_prepare_screen() -> void:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
 	_prepare_view.open_meta_tab_requested.connect(func(tab_idx: int) -> void:
-		open_meta_tab_requested.emit(tab_idx)
+		if tab_idx == 0 and router != null:
+			router.enter_shop_stage()
+		else:
+			open_meta_tab_requested.emit(tab_idx)
 	)
 	_prepare_view.prepare_chat_sent.connect(_on_prepare_view_chat_sent)
 	_prepare_view.feature_dialog_requested.connect(open_feature_dialog)

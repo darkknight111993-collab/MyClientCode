@@ -658,47 +658,11 @@ func refresh_assets() -> void:
 			_spr_tab_res.append(img_lib.load_sprite_candidates([str(td["tab_sprite"])]))
 			_spr_tab_balloons.append(img_lib.load_sprite_candidates(td["balloon_cands"] as Array))
 
-	_log_asset_diagnostics()
-
 	# Determine recommended channel matching CSelectServerStage::sub_8580CB
 	_apply_recommended_channel()
 
 	_bind_static_buttons()
 	_sync_all_visuals()
-
-
-func _log_asset_diagnostics() -> void:
-	var dir_path: String = "res://Assets/fx/SelectServerStage"
-	if DirAccess.dir_exists_absolute(dir_path):
-		var entries: PackedStringArray = PackedStringArray()
-		var d: DirAccess = DirAccess.open(dir_path)
-		if d != null:
-			d.list_dir_begin()
-			var fn: String = d.get_next()
-			while not fn.is_empty():
-				if not fn.begins_with("."):
-					entries.append(fn)
-				fn = d.get_next()
-			d.list_dir_end()
-		entries.sort()
-		print("[SelectServerStageView] Assets/fx/SelectServerStage entries (%d): %s" % [entries.size(), ", ".join(entries)])
-	var tab_summary: PackedStringArray = PackedStringArray()
-	for ti: int in range(TAB_DEFS.size()):
-		var spr: CAImageResource = _spr_tab_res[ti] if ti < _spr_tab_res.size() else null
-		if spr != null and spr.is_valid():
-			var f3_sz: Vector2 = spr.get_frame_size(mini(3, spr.get_frame_count() - 1))
-			var f3_off: Vector2 = spr.get_frame_offset(mini(3, spr.get_frame_count() - 1))
-			tab_summary.append("%s(cnt=%d f0=%s@%s f3=%s@%s)" % [
-				str(TAB_DEFS[ti]["key"]),
-				spr.get_frame_count(),
-				str(spr.get_frame_size(0)),
-				str(spr.get_frame_offset(0)),
-				str(f3_sz),
-				str(f3_off),
-			])
-		else:
-			tab_summary.append("%s(MISSING)" % str(TAB_DEFS[ti]["key"]))
-	print("[SelectServerStageView] Layout=%s Tabs=[%s]" % ["Renew" if _is_renew else "Classic", ", ".join(tab_summary)])
 
 
 func _apply_recommended_channel() -> void:

@@ -9,7 +9,23 @@ var c_addon_type_id: int = -1 # a7 passed to IComponentAddOn::sub_7BD32F(this, a
 var c_field_28_ref: Variant = null # this + 28 (released via sub_401BFB in sub_7C8271)
 var c_field_36_ref: Variant = null # this + 36 (released via sub_401BFB in sub_7C8271)
 
-# TODO_VERIFY: local skill-slot & aura helpers (native skill containers at this+40/+56/+72 destroyed by sub_7C78C3/sub_7C7822/sub_7C8219).
+# Native skill registry map (this + 10 in sub_7C83DB): type 0..12 -> CRpgSkill* instance.
+const SKILL_TYPE_DIR_BOMB: int = 0
+const SKILL_TYPE_CROSS_BOMB: int = 1
+const SKILL_TYPE_NUCLEAR_BOMB: int = 2
+const SKILL_TYPE_FALLING_NUCLEAR_BOMB: int = 3
+const SKILL_TYPE_CHARGE_DASH: int = 4
+const SKILL_TYPE_BOMB_MISSILE: int = 5
+const SKILL_TYPE_DODGE: int = 6
+const SKILL_TYPE_DEFENSE_UP: int = 7
+const SKILL_TYPE_POWER_UP: int = 8
+const SKILL_TYPE_CONFUSE: int = 9
+const SKILL_TYPE_BIG_SNOWBALL: int = 10
+const SKILL_TYPE_THROW_NUCLEAR_BOMB: int = 11
+const SKILL_TYPE_RECT_NUCLEAR_BOMB_BOSS: int = 12
+const SKILL_RANDOM_BANDS: int = 20 # sub_654153(0) % 20 in sub_7BCE47/sub_4A8995/sub_44940A/sub_7D17BD
+
+var skill_registry: Dictionary = {}
 var equipped_skills: Array[RpgSkill] = []
 var active_aura: GOSkillContinueEffect = null
 
@@ -22,13 +38,52 @@ func _init(p_slot: int = 0, p_addon_type_id: int = -1) -> void:
 	c_addon_type_id = p_addon_type_id
 	c_field_28_ref = null
 	c_field_36_ref = null
+	_register_default_skills()
 	equipped_skills = []
 	active_aura = GOSkillContinueEffect.new()
+
+
+# @orig_method: 0x007C83DB CComponentAddOnSkill::_register_default_skills (slots 0..12)
+func _register_default_skills() -> void:
+	skill_registry = {
+		SKILL_TYPE_DIR_BOMB: RpgSkillDirBomb.new(),
+		SKILL_TYPE_CROSS_BOMB: RpgSkillCrossBomb.new(),
+		SKILL_TYPE_NUCLEAR_BOMB: RPGSkillNuclearBomb.new(),
+		SKILL_TYPE_FALLING_NUCLEAR_BOMB: RPGSkillFallingNuclearBomb.new(),
+		SKILL_TYPE_CHARGE_DASH: RPGSkillChargeDash.new(),
+		SKILL_TYPE_BOMB_MISSILE: RPGSkillBombMissile.new(),
+		SKILL_TYPE_DODGE: RPGSkillDodge.new(),
+		SKILL_TYPE_DEFENSE_UP: RPGSkillDefenseUp.new(),
+		SKILL_TYPE_POWER_UP: RPGSkillPowerUp.new(),
+		SKILL_TYPE_CONFUSE: RPGSkillConfuse.new(),
+		SKILL_TYPE_BIG_SNOWBALL: RPGSkillBigSnowBall.new(),
+		SKILL_TYPE_THROW_NUCLEAR_BOMB: RPGSkillThrowNuclearBomb.new(),
+		SKILL_TYPE_RECT_NUCLEAR_BOMB_BOSS: RPGSkillRectNuclearBombBoss.new(),
+	}
+
+
+func get_skill_by_type(skill_type: int) -> Variant:
+	return skill_registry.get(skill_type, null)
+
+
+# @c_ref: sub_7BCE47 (4 slots), sub_4A8995 / sub_44940A / sub_7D17BD (12 slots): slot[i] = i + count * (rand() % 20)
+func init_skill_slots(slot_count: int, p_rng_seed: int = -1) -> Array[int]:
+	var slots: Array[int] = []
+	var count: int = maxi(slot_count, 0)
+	var rng := RandomNumberGenerator.new()
+	if p_rng_seed >= 0:
+		rng.seed = p_rng_seed
+	else:
+		rng.randomize()
+	for i: int in range(count):
+		slots.append(i + count * (rng.randi() % SKILL_RANDOM_BANDS))
+	return slots
 
 
 # @orig_method: 0x007C8271 CComponentAddOnSkill::~CComponentAddOnSkill
 # @c_ref: ca_part1.c:799284-799297 (sub_7C8271)
 func dispose() -> void:
+	skill_registry.clear()
 	equipped_skills.clear()
 	active_aura = null
 	c_field_28_ref = null
@@ -46,18 +101,45 @@ var pending_delayed_skills: Array[Dictionary] = []
 var executed_skill_events: Array[Dictionary] = []
 var handled_skill_packets: Array[Dictionary] = []
 var execute_delayed_skill_cb: Callable = Callable() # TODO_VERIFY: sub_7C3043 full skill target execution
+var packet_541_cb: Callable = Callable()
+var packet_542_cb: Callable = Callable()
+var packet_543_cb: Callable = Callable()
 
 
 # @orig_method: 0x007C73E7 CComponentAddOnSkill::OnPacket (vtable+20) -> sub_7C6E46
 # @c_ref: ca_part1.c:sub_7C73E7 / sub_7C6E46 (opcodes 541/542/543)
 func handle_skill_packet(opcode: int, payload: Dictionary = {}) -> bool:
-	if opcode != PKT_SKILL_541 and opcode != PKT_SKILL_542 and opcode != PKT_SKILL_543:
-		return false
-	handled_skill_packets.append({
+	var record: Dictionary = {
 		"opcode": opcode,
 		"payload": payload.duplicate(),
-	})
-	return true
+	}
+	match opcode:
+		PKT_SKILL_541:
+			record["handler"] = "sub_7C2091"
+			handled_skill_packets.append(record)
+			if packet_541_cb.is_valid():
+				packet_541_cb.call(payload)
+			return true
+		PKT_SKILL_542:
+			var skill_type: int = int(payload.get("skill_type", payload.get("sub_op", -1)))
+			var skill_obj: Variant = skill_registry.get(skill_type, null) if (skill_type >= 3 and skill_type <= 12) else null
+			record["handler"] = "sub_7C66BD"
+			record["skill_type"] = skill_type
+			record["skill"] = skill_obj
+			handled_skill_packets.append(record)
+			if skill_obj != null and packet_542_cb.is_valid():
+				packet_542_cb.call(skill_type, skill_obj, payload)
+			return true
+		PKT_SKILL_543:
+			var sub_op: int = int(payload.get("sub_op", -1))
+			record["handler"] = "sub_7C44B2"
+			record["sub_op"] = sub_op
+			handled_skill_packets.append(record)
+			if sub_op == 5 and packet_543_cb.is_valid():
+				packet_543_cb.call(payload)
+			return true
+		_:
+			return false
 
 
 func enqueue_delayed_skill(target_id: int, delay_ticks: int, skill_ref: Variant = null, arg_x: int = 0, arg_y: int = 0) -> void:

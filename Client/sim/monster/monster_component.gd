@@ -15,6 +15,8 @@ var enabled: bool = false
 var current_stage: int = 1
 var revival_addon: ComponentAddOnRevival = null   # AddOn ID 6 (sub_7C0C5D)
 var monster_addon: ComponentAddOnMonster = null   # AddOn ID 3 (sub_7BF16D)
+var skill_addon: ComponentAddOnSkill = null       # AddOn ID 4 (sub_7C83DB, slots 0..12)
+var skill_slots: Array[int] = []                  # sub_7BCE47: 4 random-band skill slots
 var map_script: MapScriptStageClear = null
 var monsters: Array[GONpcObject] = []
 var triggers: Array[NpcTrigger] = []
@@ -36,8 +38,11 @@ func _init(p_mode_id: int = 0, p_name: String = "CMonsterComponent") -> void:
 	current_stage = 1
 	revival_addon = ComponentAddOnRevival.new(false, true, true, false)
 	monster_addon = ComponentAddOnMonster.new()
+	skill_addon = ComponentAddOnSkill.new(0, 4)
+	skill_slots = []
 	add_addon(revival_addon)
 	add_addon(monster_addon)
+	add_addon(skill_addon)
 	map_script = null
 	monsters = []
 	triggers = []
@@ -78,6 +83,8 @@ func bind_map_script_stage_clear(p_script: MapScriptStageClear) -> void:
 	for npc: GONpcObject in p_script.script_objects:
 		if npc != null:
 			spawn_monster(npc)
+	# Season 1 bosses draw overhead Monster/BM00_gagebar (0x0075DD0D); MonSeasonBossHP HUD is Season 2 only.
+	boss_hp_bar = null
 
 
 func spawn_monster(mon: GONpcObject) -> void:
@@ -123,6 +130,8 @@ func handle_monster_packet(opcode: int, payload: Dictionary = {}) -> bool:
 			)
 		return true
 	if monster_addon != null and monster_addon.handle_addon_packet(opcode, payload):
+		return true
+	if skill_addon != null and skill_addon.handle_skill_packet(opcode, payload):
 		return true
 	return false
 
@@ -195,13 +204,24 @@ func get_alive_monster_count() -> int:
 	return count
 
 
-func apply_blast_at_cell(col: int, row: int, damage: int = 1) -> int:
+var last_damaged_monsters: Array[GONpcObject] = []
+var last_killed_monsters: Array[GONpcObject] = []
+
+func apply_blast_at_cell(col: int, row: int, damage: int = 1, skip_boss: bool = false) -> int:
+	last_damaged_monsters.clear()
+	last_killed_monsters.clear()
 	var kills: int = 0
+	var blast_rect := Rect2i(col * 40, row * 40, 40, 40)
 	for m: GONpcObject in monsters:
-		if m == null or not m.is_valid or m.hp <= 0:
+		if m == null or not m.is_valid or m.hp <= 0 or (skip_boss and m.is_boss):
 			continue
-		if m.get_grid_cell() == Vector2i(col, row):
-			if m.take_damage(damage):
+		if m.get_collision_rect().intersects(blast_rect) or m.get_grid_cell() == Vector2i(col, row):
+			var prev_hp: int = m.hp
+			var died: bool = m.take_damage(damage)
+			if m.hp < prev_hp:
+				last_damaged_monsters.append(m)
+			if died:
+				last_killed_monsters.append(m)
 				defeated_count += 1
 				kills += 1
 	if boss_hp_bar != null:
@@ -225,9 +245,13 @@ func step_all(grid: TileGrid, bombers: Array[GOBomber], bomb_cells: Dictionary =
 				contacts.append({"kind": "trigger", "trigger_id": trig.trigger_id, "wave_id": trig.spawn_wave_id})
 
 	for m: GONpcObject in monsters:
-		if m == null or not m.is_valid or (m.max_hp > 0 and m.hp <= 0):
+		if m == null or not m.is_valid or (m.max_hp > 0 and m.hp <= 0 and m.state != 1 and m.state != GONpcObject.BOSS_STATE_LOCK_IN):
 			continue
+		var prev_st: int = m.state
 		var mon_events: Array[Dictionary] = m.step_monster(grid, bombers, bomb_cells, passable_tiles)
+		if prev_st == GONpcObject.BOSS_STATE_LOCK_IN and m.state == 1:
+			defeated_count += 1
+			contacts.append({"kind": "boss_bubble_popped", "monster": m})
 		for ev: Dictionary in mon_events:
 			contacts.append(ev)
 

@@ -630,6 +630,7 @@ func snap_to_grid(col: int, row: int) -> void:
 	grid_row = s32(row)
 	set_pos(s32(TILE_SIZE * grid_col), s32(TILE_SIZE * grid_row + TILE_BOTTOM_OFFSET))
 	slide_state = SLIDE_LANDED
+	is_thrown_arc = 0
 	throw_phase = 0
 	throw_ticks = 0
 	throw_bounce_count = 0

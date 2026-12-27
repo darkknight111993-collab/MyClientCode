@@ -51,8 +51,9 @@ const SLOT_POS_PVP_8: Array[Vector2] = [
 	Vector2(27.0, 94.0), Vector2(133.0, 94.0), Vector2(239.0, 94.0), Vector2(345.0, 94.0),
 	Vector2(27.0, 239.0), Vector2(133.0, 239.0), Vector2(239.0, 239.0), Vector2(345.0, 239.0),
 ]
+# Row 0 kept at y=94 (same as PvP) so the (y=122..140) status strip never overlaps row 1 (y=239).
 const SLOT_POS_AI_BATTLE_8: Array[Vector2] = [
-	Vector2(27.0, 113.0), Vector2(133.0, 113.0), Vector2(239.0, 113.0), Vector2(345.0, 113.0),
+	Vector2(27.0, 94.0), Vector2(133.0, 94.0), Vector2(239.0, 94.0), Vector2(345.0, 94.0),
 	Vector2(27.0, 239.0), Vector2(133.0, 239.0), Vector2(239.0, 239.0), Vector2(345.0, 239.0),
 ]
 const SLOT_POS_MONSTER_4: Array[Vector2] = [

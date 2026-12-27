@@ -372,6 +372,7 @@ func apply_account_to_context(ctx: AppContext, acc: Dictionary, is_p2: bool = fa
 		var lucci_mult: int = maxi(int(acc.get("lucci_limit_multiplier", 1)), 1)
 		ctx.item_inventory.lucci_balance = mini(raw_lucci, 3000000 * lucci_mult)
 		ctx.item_inventory.cash_balance = maxi(int(acc.get("cash", cur.get("cash", 0))), 0)
+		ctx.item_inventory.point_balance = maxi(int(acc.get("point", cur.get("point", 0))), 0)
 
 		var equipped_pet_item_id: int = -1
 		var raw_inv: Variant = acc.get("inventory", [])
@@ -566,6 +567,7 @@ func sync_context_back_to_account(ctx: AppContext) -> bool:
 	if ctx.item_inventory != null:
 		acc["lucci"] = ctx.item_inventory.lucci_balance
 		acc["cash"] = ctx.item_inventory.cash_balance
+		acc["point"] = ctx.item_inventory.point_balance
 		var inv_out: Array = []
 		for ui: UserItem in ctx.item_inventory.items:
 			var slot_idx_wire: int = ui.equip_slot if (ui.equipped and ui.equip_slot >= 0) else 255

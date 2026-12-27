@@ -15,10 +15,12 @@ const STATE_SPRITE_PATHS: Array[String] = [
 const STATE_START: int = 0
 const STATE_ON: int = 1
 const STATE_OFF: int = 2
-const DEFAULT_START_DURATION_MS: int = 400
-const DEFAULT_OFF_DURATION_MS: int = 400
+const DEFAULT_START_DURATION_MS: int = 600 # sub_574B6B: 20 ticks * 30ms
+const DEFAULT_OFF_DURATION_MS: int = 1980  # sub_574B6B: 66 ticks * 30ms
+const DEFAULT_STATE_FRAME_COUNTS: Array[int] = [8, 8, 8] # meta.json: Start/On/Off each have 8 frames
 
-var state_durations_ms: Array[int] = [DEFAULT_START_DURATION_MS, 0, DEFAULT_OFF_DURATION_MS] # this[36..38] (sub_5745C3)
+var state_durations_ms: Array[int] = [DEFAULT_START_DURATION_MS, 0, DEFAULT_OFF_DURATION_MS]
+var state_frame_counts: Array[int] = DEFAULT_STATE_FRAME_COUNTS.duplicate() # this[36..38] (sub_5745C3)
 var remaining_ms: int = 0               # this[39]
 var total_duration_ms: int = 0          # this[40]
 var owner_bomber: RefCounted = null     # this[41]
@@ -87,7 +89,12 @@ func update(delta_ms: int) -> bool:
 	else:
 		if state != STATE_ON:
 			set_state_and_reset(STATE_ON)
-	step_anim()
+	# sub_574B6B (0x00574C2D..0x00574C5B): advance frame every 2 ticks mod state frame count.
+	anim_counter += 1
+	if anim_counter >= 2:
+		anim_counter = 0
+		var fc: int = maxi(state_frame_counts[clampi(state, STATE_START, STATE_OFF)], 1)
+		anim_index = (anim_index + 1) % fc
 	return true
 
 

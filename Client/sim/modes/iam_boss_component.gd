@@ -21,6 +21,7 @@ var enabled: bool = false
 var boss_slot: int = -1
 var states_by_slot: Dictionary = {}
 var display: GOIamBossDisplay = null
+var skill_addon: ComponentAddOnSkill = null # sub_4A8995 -> sub_7C83DB (AddOn ID 4, 12 slots in c_slot_buf_100)
 var _boss_bomber_ref: WeakRef = null
 
 
@@ -40,12 +41,18 @@ func _init() -> void:
 	boss_slot = -1
 	states_by_slot = {}
 	display = GOIamBossDisplay.new()
+	skill_addon = ComponentAddOnSkill.new(0, 4)
+	add_addon(skill_addon)
 	_boss_bomber_ref = null
 
 
 # @orig_method: 0x004A979F CIamBossComponent::~CIamBossComponent
 # @c_ref: ca_part1.c:138000-138020 (sub_4A979F)
 func dispose() -> void:
+	if skill_addon != null:
+		addons.erase(skill_addon)
+		skill_addon.dispose()
+		skill_addon = null
 	states_by_slot.clear()
 	outbound_packets.clear()
 	send_count_by_slot.clear()
@@ -56,6 +63,8 @@ func dispose() -> void:
 func init_mode(bombers: Array[GOBomber], p_boss_slot: int = 1, p_boss_hp: int = 10) -> void:
 	enabled = true
 	boss_slot = p_boss_slot
+	if skill_addon != null:
+		c_slot_buf_100 = skill_addon.init_skill_slots(12) # sub_4A8995
 	states_by_slot.clear()
 	_boss_bomber_ref = null
 	for b: GOBomber in bombers:
@@ -187,6 +196,8 @@ func step(delta_ms: int) -> void:
 func on_packet(opcode: int, payload: Variant = null) -> bool:
 	if opcode == PACKET_OP_IAM_BOSS_173 and payload is Dictionary:
 		return handle_packet_173(payload as Dictionary)
+	if skill_addon != null and payload is Dictionary and skill_addon.handle_skill_packet(opcode, payload as Dictionary):
+		return true
 	return super.on_packet(opcode, payload)
 
 

@@ -17,12 +17,18 @@ const LONG_TIME_MAP_TYPE: int = 244
 const PACKET_OP_STAGE_OBJ_340: int = 340
 const PACKET_OP_STAGE_EVENT_580: int = 580
 
+# Exact map-theme sets from ca_unpacked.exe:sub_988B51 / sub_988B7D / sub_988DB8
+const SNOWY_CHAMP_MAP_TYPES: Array[int] = [116, 117, 118, 119, 121, 122]
+const SEA_CHAMP_MAP_TYPES: Array[int] = [124, 125, 126, 127, 128, 129]
+const BNB_OLYMPIC_MAP_TYPES: Array[int] = [131, 132, 133, 134, 136]
+
 var stage_no: int = 1
 var stage_idx: int = 0                         # 0-based stage index (sub_7B5B56; Horde checks stage_idx + 1 == 3 || 6)
 var is_final_stage: bool = false               # this[15] in sub_7560FB
 var time_limit_ms: int = TIME_LIMIT_DEFAULT_MS # this[19]
 var clear_condition_flag: int = 1              # this[20]: 3 if sub_71CA34(script) else 1
 var stage_packet_events: Array[Dictionary] = []
+var active_stage_glyphs: Array[GameObject] = []
 
 
 # @orig_method: 0x00755F54 CStageClearComponent::CStageClearComponent
@@ -64,6 +70,8 @@ func init_stage_clear(
 	init_stage(stage_no)
 	time_limit_ms = compute_time_limit_ms(map_type)
 	clear_condition_flag = 3 if has_special_script_flag else 1
+	if skill_addon != null:
+		skill_slots = skill_addon.init_skill_slots(4) # sub_7BCE47
 	stage_packet_events.clear()
 
 
@@ -104,13 +112,80 @@ static func is_olympic_shooting_theme(map_type: int) -> bool:
 
 
 # @orig_method: 0x00756621 CStageClearComponent::SpawnStartBanner
-# @c_ref: ca_part1.c:696403-696566 / code_0346.c (theme 247 -> Game/GolemRun_ready, theme 244 -> Antarctic/Antarctic_Ready)
-static func get_start_banner_candidates(map_type: int) -> Array[String]:
-	if map_type == 247:
-		return ["Game/GolemRun_ready", "Game/Start"]
-	if map_type == LONG_TIME_MAP_TYPE:
-		return ["Antarctic/Antarctic_Ready", "Game/Start"]
+# @c_ref: ca_unpacked.exe:sub_756621 (249 -> StageChangeMonBig, 247 -> GolemRun_ready, 244 -> Antarctic_Ready, SnowyChamp, SeaChamp, BnbOlympic, else StageStart + 108 GolemGuide)
+static func get_start_banner_candidates(map_type: int, p_stage_idx: int = 0) -> Array[String]:
+	if p_stage_idx == 0:
+		if map_type == 249:
+			return [GOStageChangeGlyph.resolve_sprite_for_map(249), "Game/Start"]
+		if map_type == 247:
+			return ["Game/GolemRun_ready", "Game/Start"]
+		if map_type == LONG_TIME_MAP_TYPE:
+			return ["Antarctic/Antarctic_Ready", "Game/Start"]
+		if SNOWY_CHAMP_MAP_TYPES.has(map_type):
+			return [StartReadySnowyChampImage.SPRITE_KEY, "Game/Start"]
+		if SEA_CHAMP_MAP_TYPES.has(map_type):
+			return [StartReadySeaChampImage.SPRITE_KEY, "Game/Start"]
+		if BNB_OLYMPIC_MAP_TYPES.has(map_type):
+			return [StartReadyBnbOlympicImage.SPRITE_KEY, "Game/Start"]
 	return ["Game/Start"]
+
+
+# @orig_method: 0x00756621 CStageClearComponent::OnStageStart
+func spawn_stage_start_glyphs(map_type: int) -> Array[GameObject]:
+	var spawned: Array[GameObject] = []
+	if stage_idx == 0:
+		if map_type == 249:
+			var chg := GOStageChangeGlyph.new()
+			chg.init_for_map(249)
+			spawned.append(chg)
+		elif map_type == 247:
+			var r247 := StartReadyImage.new("Game/GolemRun_ready")
+			r247.init_ready(129, 134, 311)
+			spawned.append(r247)
+		elif map_type == LONG_TIME_MAP_TYPE:
+			var r244 := StartReadyImage.new("Antarctic/Antarctic_Ready")
+			r244.init_ready(92, 96, 378)
+			spawned.append(r244)
+		elif SNOWY_CHAMP_MAP_TYPES.has(map_type):
+			spawned.append(StartReadySnowyChampImage.new())
+		elif SEA_CHAMP_MAP_TYPES.has(map_type):
+			spawned.append(StartReadySeaChampImage.new())
+		elif BNB_OLYMPIC_MAP_TYPES.has(map_type):
+			spawned.append(StartReadyBnbOlympicImage.new())
+	if spawned.is_empty():
+		var start_glyph := GOStageStartGlyph.new(stage_idx, 0, 0)
+		start_glyph.play_stage_start(stage_idx + 1)
+		spawned.append(start_glyph)
+		if stage_idx == 0 and map_type == 108:
+			spawned.append(StageClearGolemGuide.new())
+	active_stage_glyphs.append_array(spawned)
+	return spawned
+
+
+# @orig_method: 0x00755898 CStageClearComponent::OnStageChange
+func spawn_stage_change_glyph(map_type: int, next_stage_idx: int, next_is_final: bool = false) -> GOStageChangeGlyph:
+	stage_idx = maxi(0, next_stage_idx)
+	stage_no = stage_idx + 1
+	is_final_stage = next_is_final
+	var chg := GOStageChangeGlyph.new()
+	chg.init_for_map(map_type)
+	active_stage_glyphs.append(chg)
+	return chg
+
+
+# @orig_method: 0x007560FB CStageClearComponent::OnStageClear
+func spawn_stage_clear_glyph() -> GameObject:
+	var glyph: GameObject = null
+	if is_final_stage:
+		var all_clear := GOAllClearGlyph.new()
+		all_clear.play_all_clear()
+		glyph = all_clear
+	else:
+		var clear_glyph := GOStageClearGlyph.new(stage_idx)
+		clear_glyph.play_stage_clear(stage_idx + 1)
+		glyph = clear_glyph
+	active_stage_glyphs.append(glyph)
+	return glyph
 
 
 # @orig_method: 0x00588D19 / 0x00756621

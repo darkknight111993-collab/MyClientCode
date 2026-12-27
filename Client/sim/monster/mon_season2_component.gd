@@ -23,6 +23,7 @@ var boss_in_banner: GOMonS2BossIn = null
 var ready_banner: GOMonS2ReadyImage = null
 var final_ready_banner: GOMonS2FinalReadyImage = null
 var hp_ui: MonSeason2HpUI = null
+var skill_provider: MonSeason2SkillProvider = null # sub_7DB601 -> sub_57017F (4 slots)
 
 
 # @orig_method: 0x007DB11E CMonSeason2Component::CMonSeason2Component
@@ -37,6 +38,8 @@ func _init(p_stage_type: int = STAGE_TYPE_113) -> void:
 	ready_banner = null
 	final_ready_banner = null
 	hp_ui = MonSeason2HpUI.new()
+	skill_provider = MonSeason2SkillProvider.new(self, 4)
+	skill_slots = skill_provider.get_skill_slots().duplicate()
 	# sub_7DB601 configures AddOn 6 revival with (0, 1, 1, 0)
 	if revival_addon != null:
 		revival_addon.allow_auto_revive = false

@@ -9,6 +9,7 @@ const AUTO_CLOSE_TIMER_MS: int = 9000 # this[58] = 9000 in sub_6FC976
 const DLG_PARAM_Z_OR_ID: int = 600 # v11[10] = 600 in sub_6FC976
 const DLG_SIZE: Vector2i = Vector2i(560, 250) # v11[11]=560, v11[12]=250 in sub_6FC976
 const MAX_PLAYERS: int = 2 # this[55] = (v5 == 2) + 1 in sub_6FEB99
+const REWARD_BOX_COUNT: int = 5 # sub_9DC18E(this + 117, 784, 5, sub_6FC015, sub_6FC083) in sub_6FEB99
 
 var context_id: int = 0 # this[52] = a2
 var result_code: int = -1 # this[53] = *(sub_6F5EB4(a4) + 6)
@@ -27,6 +28,8 @@ var is_showing: int = 0 # this[116]
 var server_rewards: Array[Dictionary] = []
 var slot_display_modes: Array[int] = [0, 0] # this[93..94]
 var slot_offsets: Array[int] = [0, 0] # this[95..96]
+# 5 RewardBoxSlot entries at this+117 (stride 784 bytes, sub_6FC015/sub_6FC083)
+var reward_boxes: Array[Dictionary] = []
 
 
 # @orig_method: 0x006FEB99 CGameResultRewardDlg::CGameResultRewardDlg
@@ -64,12 +67,23 @@ func _init(p_context_id: int = 0, p_result_doc: Dictionary = {}) -> void:
 			slot_offsets[0] = 0
 		elif m == 1:
 			slot_offsets[1] = 4
+	reward_boxes = []
+	for _bi: int in range(REWARD_BOX_COUNT):
+		reward_boxes.append({
+			"item_id": -1,      # this[0] = -1 (sub_6FC015 0x6FC026)
+			"state": 0,         # this[179] = 0 (0x6FC038)
+			"flags": 0,         # this[180] = 0 (0x6FC03E)
+			"label_a": "",      # this[181..187]
+			"label_b": "",      # this[188..194]
+			"selected_flag": 0, # this[195] = 0 (0x6FC071)
+		})
 
 
 # @orig_method: 0x006FC884 CGameResultRewardDlg::~CGameResultRewardDlg
 # @c_ref: ca_part1.c:619844-619856 (sub_6FC884)
 func dispose() -> void:
 	server_rewards.clear()
+	reward_boxes.clear()
 	slot_display_modes = [0, 0]
 	slot_offsets = [0, 0]
 	is_showing = 0
@@ -123,6 +137,16 @@ func select_by_player_count(s_one: String, s_two: String) -> String:
 	if player_count == 2:
 		return s_two
 	return ""
+
+
+# @c_ref: sub_6FD60B (0x6FDDDA..0x6FDE40) -> sub_6FCA4C (result_code 0..3 -> LuckyReward01/02/03/03)
+func get_lucky_reward_sprite() -> String:
+	return select_by_result_code(
+		"Item/LuckyReward01",
+		"Item/LuckyReward02",
+		"Item/LuckyReward03",
+		"Item/LuckyReward03"
+	)
 
 
 # @orig_method: 0x006FCB22 CGameResultRewardDlg::SelectByPlayerSlot

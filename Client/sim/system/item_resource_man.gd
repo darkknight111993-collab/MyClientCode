@@ -300,7 +300,7 @@ func _try_load_file(path: String) -> bool:
 	# Distinguish JSON stored without extension vs raw binary CItemResourceMan payload
 	var first_b: int = int(bytes[0])
 	if first_b == 0x7B or first_b == 0x5B: # '{' or '['
-		var txt: String = bytes.get_string_from_utf8()
+		var txt: String = StageClearScriptParser._strip_nul_bytes(bytes).get_string_from_utf8()
 		var parsed_txt: Variant = JSON.parse_string(txt)
 		if parsed_txt is Dictionary:
 			var jres: Dictionary = load_json_dict(parsed_txt as Dictionary, path)

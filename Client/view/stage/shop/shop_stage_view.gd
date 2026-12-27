@@ -34,6 +34,7 @@ signal search_dialog_requested
 signal charge_cash_requested
 signal coupon_toggled(enabled: bool)
 signal lucky_box_requested
+signal notice_requested(message: String)
 
 # Exact CShopStageNew / CShopSlotWnd Control IDs (ca_part1.c)
 const ID_SCR_LEFT: int = 4000
@@ -1270,8 +1271,8 @@ func _render_normal_slots_page() -> void:
 			else:
 				badge_img.visible = false
 
-		# sub_7FB041 @ 0x7fbcc4: Shop/S_ItemSlot_CP (BẠC badge) on right side of title bar (x=74..212, y=6..22)
-		var show_cp_badge: bool = (si.currency_type == ShopItem.CURRENCY_LUCCI and img_lib != null)
+		# sub_7FB041 @ 0x7fbcc4: Shop/S_ItemSlot_CP (BẠC badge) only for CP/Silver items, NOT Lucci (Vàng)
+		var show_cp_badge: bool = (si.currency_type > ShopItem.CURRENCY_CASH and img_lib != null)
 		if cp_badge_img != null:
 			cp_badge_img.visible = show_cp_badge
 			if show_cp_badge:
@@ -1286,7 +1287,7 @@ func _render_normal_slots_page() -> void:
 			name_lbl.size = Vector2(106.0 if show_cp_badge else 132.0, 16.0)
 			name_lbl.text = si.item_name
 			name_lbl.apply_outline_style(11, name_col, shadow_col, 2)
-		var unit_vn: String = "XU" if si.currency_type == ShopItem.CURRENCY_CASH else "Vàng"
+		var unit_vn: String = "Bạc" if si.currency_type > ShopItem.CURRENCY_CASH else ("XU" if si.currency_type == ShopItem.CURRENCY_CASH else "Vàng")
 		var final_p: int = si.get_final_price()
 		var has_sale: bool = (si.sale_percent > 0 and final_p < si.price)
 		if price_lbl != null:
@@ -2495,10 +2496,12 @@ func _can_purchase_with_upgrade_gate(si: ShopItem) -> bool:
 	)
 	if not bool(gate.get("ok", true)):
 		var skin: String = str(gate.get("notice_skin", ""))
+		var msg: String = "Cần nâng cấp nhân vật trước khi mua (%s)." % skin if not skin.is_empty() else "Cần nâng cấp nhân vật trước khi mua vật phẩm này."
 		if _marquee_lbl != null:
-			_marquee_lbl.text = "Cần nâng cấp nhân vật trước khi mua (%s)." % skin
+			_marquee_lbl.text = msg
 		if ctx != null:
 			ctx.emit_ui_sound("Bt_c_Cancle")
+		notice_requested.emit(msg)
 		return false
 	return true
 

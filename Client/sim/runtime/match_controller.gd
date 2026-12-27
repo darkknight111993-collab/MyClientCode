@@ -5,6 +5,9 @@ extends RefCounted
 
 signal stage_advance_requested(next_map_code: String, next_map_id: int, effect_sprite: String)
 signal horde_challenge_prompt_requested(stage_no: int, next_map_code: String)
+signal boss_stage_clear_received(stage_idx: int, is_final: bool)
+signal boss_stage_change_received(map_theme_id: int, next_stage_idx: int, next_is_final: bool)
+signal boss_stage_load_ready(next_map_code: String, next_map_id: int)
 
 const DEFAULT_FUSE_TICKS: int = 90
 const BLAST_DURATION_TICKS: int = 20
@@ -178,6 +181,8 @@ var ai_battle_component: AIBattleComponent = AIBattleComponent.new()
 var monster_component: MonsterComponent = MonsterComponent.new()
 var stage_clear_component: StageClearComponent = StageClearComponent.new()
 var mon_s2_component: MonSeason2Component = MonSeason2Component.new()
+var mock_boss_server: MockBossServer = MockBossServer.new()
+var use_mock_boss_server: bool = true
 var stage_play_map: PlayMap = PlayMap.new()
 var zombie_component: ZombieComponent = ZombieComponent.new()
 var iam_boss_component: IamBossComponent = IamBossComponent.new()
@@ -457,6 +462,8 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	pending_next_stage_map_code = ""
 	pending_stage_change_effect = ""
 	outbound_boss_packets.clear()
+	if mock_boss_server != null:
+		mock_boss_server.reset()
 	match_end_reason = ""
 	last_reward_summary = {}
 	bombs.clear()
@@ -523,7 +530,7 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 			match_map_theme_id = StageClearComponent.LONG_TIME_MAP_TYPE
 		elif "golemrun" in lower_mname:
 			match_map_theme_id = 247
-		elif int(current_stage_info.get("group_id", -1)) > 0:
+		elif int(current_stage_info.get("group_id", -1)) > 0 and str(current_stage_info.get("theme_name", "")) != "Monster":
 			match_map_theme_id = int(current_stage_info.get("group_id", -1))
 	var match_time_limit_ms: int = _resolve_match_time_limit_ms(ctx.selected_game_mode, match_map_theme_id, match_is_bonus)
 	game_context.time_limit_ms = match_time_limit_ms
@@ -650,11 +657,23 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 				var ci_raw_name: String = str(ci.get("name", "")).strip_edges()
 				var code: int = _item_name_to_code(ci_raw_name)
 				if cx >= 0 and cy >= 0 and code >= 0:
-					cell_item_map[Vector2i(cx, cy)] = {
-						"code": code,
-						"name": _resolve_item_template_name(code, ci_raw_name),
-						"chance": clampi(int(ci.get("chance", 100)), 0, 100),
-					}
+					var ci_name: String = _resolve_item_template_name(code, ci_raw_name)
+					var ci_chance: int = clampi(int(ci.get("chance", 100)), 0, 100)
+					if not tile_grid.is_box_blocked(cx, cy) and not tile_grid.is_static_blocked(cx, cy):
+						if ci_chance >= 100 or _next_rand(100) < ci_chance:
+							field_items.append({
+								"col": cx,
+								"row": cy,
+								"item_code": code,
+								"name": ci_name,
+								"obj": _create_field_item_obj(cx, cy, code, ci_name),
+							})
+					else:
+						cell_item_map[Vector2i(cx, cy)] = {
+							"code": code,
+							"name": ci_name,
+							"chance": ci_chance,
+						}
 
 	_spawn_bombers(clampi(bot_count, 0, 7))
 	_init_local_pet_and_cosmetics()
@@ -1210,6 +1229,10 @@ func get_alive_count() -> int:
 
 func step_tick() -> void:
 	sim_tick_index += 1
+	if use_mock_boss_server and mock_boss_server != null:
+		mock_boss_server.step(self)
+	if game_stage == null:
+		return
 	# Sync interpolation baseline BEFORE advancing sim positions.
 	for b: GOBomber in bombers:
 		b.sync_last_update_pos()
@@ -1387,6 +1410,13 @@ func step_tick() -> void:
 	_check_match_result()
 	if game_context.step_clock(GameObject.TICK_MS):
 		game_wnd.on_hurry_up()
+		ctx.emit_sound(64) # Wave/Ntc_HurryUp (sub_BF8CAF 0x40)
+		if stage_play_map != null and not stage_play_map.map_scripts.is_empty():
+			var h_sc: MapScriptStageClear = stage_play_map.map_scripts[0] as MapScriptStageClear
+			if h_sc != null and h_sc.bgm_schedule.size() >= 2:
+				var warn_bgm: String = str(h_sc.bgm_schedule[1].get("name", ""))
+				if not warn_bgm.is_empty():
+					ctx.request_stage_bgm(warn_bgm)
 		game_context.push_event(_make_match_event("hurry_up", -1, -1, {}, sim_tick_index))
 	if game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
 		if game_context.get_remaining_ms() <= 0 or (game_stage.match_clock.is_clock_active() and game_stage.get_remaining_match_ms() <= 0):
@@ -1401,7 +1431,7 @@ func step_tick() -> void:
 
 
 func _on_stage_sub_tick(_tick_id: int) -> void:
-	if game_stage == null or game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
+	if game_stage != null and game_stage.round_state != StageEnums.EGameRoundState.ROUND_RESULT:
 		step_tick()
 
 
@@ -1733,15 +1763,7 @@ func _update_bomber_visual_state(b: GOBomber) -> void:
 	elif b.action_state_ticks > 0:
 		return
 
-	# 2b. Ghost Cloak (states 44..47 Ghost Walk, 48..51 Ghost Stop) — allies see authentic C00-Ghost sprite.
-	if b.ghost_flag:
-		b.idle_ticks = 0
-		var gstate: int = (GOBomber.STATE_GHOST_WALK_BASE + facing) if b.move_input_dir >= 0 else (GOBomber.STATE_GHOST_STOP_BASE + facing)
-		if b.state != gstate:
-			b.set_state_and_reset(gstate)
-		return
-
-	# 2c. Passive Ice Floor sliding pose.
+	# 2b. Passive Ice Floor sliding pose. (sub_597134: ghost_cloak only fades alpha 128 in sub_5A700B, never changes sprite state.)
 	if b.is_ice_sliding:
 		b.idle_ticks = 0
 		var slide_state: int = (GOBomber.STATE_SLIDE_RIDE_BASE + facing) if b.is_mounted_ship else (GOBomber.STATE_SLIDE_BASE + facing)
@@ -2272,7 +2294,6 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 						"to": dest,
 						"obj_id": oid,
 					})
-					ctx.emit_sound(AssetEnums.ESoundId.SOUND_BLOCK_DOWN)
 				_reset_push_state(st)
 			return
 
@@ -2312,6 +2333,14 @@ func _step_bombs() -> void:
 			# @c_ref: ca_part1.c:333011..333015 (sub_59164B) — snap sliding/flying bomb to flame impact cell before detonate.
 			bm.snap_to_grid(cur_cell.x, cur_cell.y)
 			bm.detonation_pending = true
+		elif (bm.slide_state == GOBomb.SLIDE_KICK or prev_slide == GOBomb.SLIDE_KICK) and monster_component.enabled:
+			var kick_rect := Rect2i(bm.pos_x, bm.pos_y - 39, 40, 40)
+			for bm_boss: GONpcObject in monster_component.monsters:
+				if bm_boss != null and bm_boss.is_valid and bm_boss.is_boss and bm_boss.hp > 0:
+					if kick_rect.intersects(bm_boss.get_collision_rect()):
+						bm.snap_to_grid(cur_cell.x, cur_cell.y)
+						bm.detonation_pending = true
+						break
 		if not is_airborne_throw:
 			_trigger_bomb_if_on_center_pin(bm)
 		# Proximity Sensor Mine (FLAG_EXTRA_32): arms after 25 ticks and detonates when an enemy approaches within 1 tile.
@@ -2354,6 +2383,7 @@ func _step_bombs() -> void:
 		bombs = next_bombs
 		bomb_fuses = next_fuses
 		_check_flames_against_bombers()
+		_check_flames_against_monsters()
 
 
 func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -> void:
@@ -2495,6 +2525,7 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 		_trigger_hole_chain_explosion(col, row, chain_queue, is_snow, b_deco, owner_slot, owner_team, reach, b_time64)
 
 	_check_flames_against_bombers()
+	_check_flames_against_monsters()
 
 
 # @c_ref: 0x0072D669 / ca_part1.c:662057..662144, 666560..666609
@@ -2565,15 +2596,15 @@ func _trigger_hole_chain_explosion(
 
 func _emit_bomb_explosion_sound(bomb: GOBomb, is_snow: bool, exp_deco_id: int, is_chain: bool) -> void:
 	if bomb.bomb_type == 9:
-		ctx.emit_ui_sound("IamBossNuclearBomb")
+		ctx.emit_ui_sound("Wave/IamBossNuclearBomb")
 	elif is_snow:
-		ctx.emit_ui_sound("Cha_BombExplode_SnowBall")
-	elif exp_deco_id > 0:
-		ctx.emit_ui_sound("BombExplosion%03d" % exp_deco_id)
+		ctx.emit_ui_sound("Wave/Cha_BombExplode_SnowBall")
 	elif is_chain:
 		ctx.emit_sound(8) # Wave/Cha_BombExplodeMulti
 	else:
 		ctx.emit_sound(7) # Wave/Cha_BombExplode (SoundManRenew Case 7 -> 7 single or 8 multi within 200ms)
+	if bomb.bomb_type != 9 and not is_snow and exp_deco_id > 1 and ctx.sound_man != null and ctx.sound_man.find_wave_id_by_name("Wave/BombExplosion%03d" % exp_deco_id) > 0:
+		ctx.emit_ui_sound("Wave/BombExplosion%03d" % exp_deco_id)
 
 
 func _get_or_create_flame_at_cell(col: int, row: int, is_snow: bool, bomb_deco_id: int) -> GOFlame:
@@ -2609,7 +2640,8 @@ func _spawn_blast_cell(
 	owner_slot: int = -1,
 	team_color: int = -1,
 	power: int = 1,
-	time64: int = 0
+	time64: int = 0,
+	from_boss: bool = false
 ) -> void:
 	var fl: GOFlame = _get_or_create_flame_at_cell(col, row, is_snow, bomb_deco_id)
 	var eff_power: int = maxi(power, 1)
@@ -2635,6 +2667,7 @@ func _spawn_blast_cell(
 		"remaining_ticks": state_dur,
 		"bomb_deco_id": bomb_deco_id,
 		"flame_state": eff_state,
+		"from_boss": from_boss,
 	})
 	# Chain-react any bomb sitting in the blast path.
 	var hit_bomb: int = find_bomb_at_cell(col, row)
@@ -2645,18 +2678,20 @@ func _spawn_blast_cell(
 	_clear_item_at_cell(col, row)
 	if delay_ticks == 0:
 		_destroy_traps_at_cell(col, row, true)
-	# Damage any active PvE monsters caught in the water stream.
+	# Damage any active PvE monsters caught in the water stream (boss blasts spare the boss itself).
 	if monster_component.enabled:
-		var mon_kills: int = monster_component.apply_blast_at_cell(col, row, 1)
+		var mon_kills: int = monster_component.apply_blast_at_cell(col, row, 1, from_boss)
+		for dm: GONpcObject in monster_component.last_damaged_monsters:
+			if dm != null and dm.hp > 0 and dm.is_boss:
+				ctx.emit_ui_sound("Wave/Npc_Oct_MonsterDamage")
+				if dm.anger_hp > 0 and dm.hp < dm.anger_hp and (dm.hp + 1) >= dm.anger_hp:
+					ctx.emit_ui_sound("Wave/Npc_Oct_MonsterAnger")
+			elif dm != null and dm.hp <= 0 and dm.is_boss and dm.state == GONpcObject.BOSS_STATE_LOCK_IN:
+				ctx.emit_sound(77) # Wave/Cha_LockedIn (fallback until boss-specific lock SFX is confirmed)
+				if use_mock_boss_server and mock_boss_server != null:
+					mock_boss_server.register_boss_locked(self, dm, TRAP_DURATION_TICKS)
 		if mon_kills > 0:
-			var pslot: GameSessionSlot = game_context.get_slot(0)
-			if pslot != null:
-				for _mk in range(mon_kills):
-					pslot.record_kill()
-			var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
-			_spawn_simple_fx(anchor.x, anchor.y, "Monster2nd/Effect_MonExplosion00", 18)
-			if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG and not entrance_tiles.is_empty() and monster_component.get_alive_monster_count() == 0:
-				activate_all_entrances()
+			_on_monster_kills(col, row, mon_kills, monster_component.last_killed_monsters.duplicate())
 	var blast_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
 	if blast_pt != null:
 		if delay_ticks == 0 and not blast_pt.blast_gate:
@@ -2691,6 +2726,81 @@ func _step_blasts() -> void:
 			next_flames.append(fl)
 	flames = next_flames
 	_check_flames_against_bombers()
+	_check_flames_against_monsters()
+
+
+func _check_flames_against_monsters() -> void:
+	if not monster_component.enabled:
+		return
+	var active_cells: Dictionary = {}
+	for bl: Dictionary in blasts:
+		if int(bl.get("delay_ticks", 0)) <= 0:
+			var cell := Vector2i(int(bl["col"]), int(bl["row"]))
+			active_cells[cell] = bool(active_cells.get(cell, true)) and bool(bl.get("from_boss", false))
+	if active_cells.is_empty():
+		return
+	for cell_v: Variant in active_cells.keys():
+		var c: Vector2i = cell_v as Vector2i
+		var mon_kills: int = monster_component.apply_blast_at_cell(c.x, c.y, 1, bool(active_cells[cell_v]))
+		for dm: GONpcObject in monster_component.last_damaged_monsters:
+			if dm != null and dm.hp > 0 and dm.is_boss:
+				ctx.emit_ui_sound("Wave/Npc_Oct_MonsterDamage")
+				if dm.anger_hp > 0 and dm.hp < dm.anger_hp and (dm.hp + 1) >= dm.anger_hp:
+					ctx.emit_ui_sound("Wave/Npc_Oct_MonsterAnger")
+			elif dm != null and dm.hp <= 0 and dm.is_boss and dm.state == GONpcObject.BOSS_STATE_LOCK_IN:
+				ctx.emit_sound(77) # Wave/Cha_LockedIn (fallback until boss-specific lock SFX is confirmed)
+				if use_mock_boss_server and mock_boss_server != null:
+					mock_boss_server.register_boss_locked(self, dm, TRAP_DURATION_TICKS)
+		if mon_kills > 0:
+			_on_monster_kills(c.x, c.y, mon_kills, monster_component.last_killed_monsters.duplicate())
+
+
+func _on_monster_kills(col: int, row: int, mon_kills: int, killed_mons: Array = []) -> void:
+	var pslot: GameSessionSlot = game_context.get_slot(0)
+	if pslot != null:
+		for _mk in range(mon_kills):
+			pslot.record_kill()
+	if killed_mons.is_empty():
+		var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
+		_spawn_simple_fx(anchor.x, anchor.y, "Monster/SM00_Die", 18)
+		ctx.emit_ui_sound("Wave/Npc_Oct_NpcDie")
+	else:
+		for km_v: Variant in killed_mons:
+			var km: GONpcObject = km_v as GONpcObject
+			if km == null:
+				continue
+			if km.is_boss:
+				ctx.emit_ui_sound("Wave/Npc_Oct_MonsterDie")
+				var boss_fx := GOMovingLucciEffect.new()
+				boss_fx.launch(km.pos_x + 40, km.pos_y, km.pos_x + 40, maxi(km.pos_y - 67, 24), 0, GOMovingLucciEffect.SINGLE_COIN_DURATION_TICKS, GOMovingLucciEffect.COIN_TIER_GOLD, 7)
+				moving_lucci_effects.append(boss_fx)
+			else:
+				var kc: Vector2i = km.get_grid_cell()
+				var anchor: Vector2i = TileGrid.grid_to_pixel_anchor(kc.x, kc.y)
+				_spawn_simple_fx(anchor.x, anchor.y, "Monster/SM00_Die", 18)
+				ctx.emit_ui_sound("Wave/Npc_Oct_NpcDie")
+			if km.die_reward_lucci > 0:
+				var kc: Vector2i = km.get_grid_cell()
+				var pop_fx := GOMovingLucciEffect.new()
+				pop_fx.launch(km.pos_x, km.pos_y, km.pos_x, maxi(km.pos_y - 67, 24), 0, GOMovingLucciEffect.SINGLE_COIN_DURATION_TICKS, GOMovingLucciEffect.COIN_TIER_SILVER, 1)
+				moving_lucci_effects.append(pop_fx)
+				var has_item: bool = false
+				for fi: Dictionary in field_items:
+					if int(fi.get("col", -1)) == kc.x and int(fi.get("row", -1)) == kc.y:
+						has_item = true
+						break
+				if not has_item:
+					var coin_code: int = AssetEnums.EItemCode.ITEM_COIN_SILVER
+					var coin_tpl: String = "Item/Lucci"
+					field_items.append({
+						"col": kc.x,
+						"row": kc.y,
+						"item_code": coin_code,
+						"name": coin_tpl,
+						"obj": _create_field_item_obj(kc.x, kc.y, coin_code, coin_tpl),
+					})
+	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG and not entrance_tiles.is_empty() and monster_component.get_alive_monster_count() == 0:
+		activate_all_entrances()
 
 
 # @c_ref: CPlayMap::sub_72BD92 -> CMapScriptStageClear::sub_7546A5/sub_7546DF -> CStageClearComponent::sub_756F14 / CMonSeason2Component::sub_7DB4ED
@@ -2706,6 +2816,8 @@ func load_stage_clear_script_xml(
 	if file_reader.is_valid():
 		sc_script.parser.file_reader = file_reader
 	sc_script.load_from_xml(xml_text, game_context, mon_level, eff_diff, assets_root, sim_tick_index)
+	if not sc_script.bgm_name.is_empty():
+		ctx.request_stage_bgm(sc_script.bgm_name)
 	stage_play_map.map_scripts.clear()
 	stage_play_map.map_scripts.append(sc_script)
 	if monster_component == mon_s2_component or GameStage.is_mon_season2_theme(match_map_theme_id):
@@ -2750,14 +2862,141 @@ func get_colliding_object_man() -> CollidingObjectMan:
 	return game_context.get_colliding_object_man() if game_context != null else null
 
 
+func _spawn_boss_blast_arm(start_cell: Vector2i, dir: int, length: int, include_start: bool, chain_queue: Array[int]) -> void:
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[dir]
+	var first_step: int = 0 if include_start else 1
+	var last_step: int = (length - 1) if include_start else length
+	for step: int in range(first_step, last_step + 1):
+		var tc: int = start_cell.x + delta.x * step
+		var tr: int = start_cell.y + delta.y * step
+		if not tile_grid.is_in_bounds(tc, tr) or tile_grid.is_static_blocked(tc, tr):
+			break
+		if tile_grid.is_box_blocked(tc, tr):
+			_hit_box_at_cell(tc, tr)
+			break
+		_spawn_blast_cell(tc, tr, dir, step == last_step, false, chain_queue, false, 0, -1, 0, -1, -1, length, 0, true)
+
+
 func _step_monsters() -> void:
 	if not monster_component.enabled or monster_stop_ticks > 0:
 		return
 	var bomb_cells: Dictionary = {}
 	for bomb: GOBomb in bombs:
 		if bomb.is_valid:
-			bomb_cells[Vector2i(bomb.grid_col, bomb.grid_row)] = true
+			bomb_cells[bomb.get_current_grid_cell()] = true
 	var events: Array[Dictionary] = monster_component.step_all(tile_grid, bombers, bomb_cells, passable_tiles, sim_tick_index)
+	# Allow living players to pop a locked-in boss bubble on contact (BM00_Locking -> BM00_Die).
+	for m_lock: GONpcObject in monster_component.monsters:
+		if m_lock == null or not m_lock.is_valid or not m_lock.is_boss or m_lock.state != GONpcObject.BOSS_STATE_LOCK_IN:
+			continue
+		var lock_rect: Rect2i = m_lock.get_collision_rect()
+		for b_pop: GOBomber in bombers:
+			if b_pop != null and not b_pop.is_dead and not b_pop.is_trapped:
+				var br: Rect2i = Rect2i(b_pop.pos_x, b_pop.pos_y - 39, 40, 40)
+				if lock_rect.intersects(br):
+					if use_mock_boss_server and mock_boss_server != null:
+						mock_boss_server.request_pop_locked_boss(self, m_lock, "touch")
+					break
+	# Drain Boss/NPC XML <Action name="attack"> events emitted by ScriptObject.
+	# @c_ref: CMapActionAttack::sub_76D342 -> opcode 126 (0x7E) via sub_70330E (type=1 directiondest) / sub_70344F (type=2 rectangle).
+	# Box break/block behavior is emulated in MockBossServer [TỰ ĐỊNH NGHĨA].
+	for m: GONpcObject in monster_component.monsters:
+		if m == null or not m.is_valid or m.hp <= 0 or m.script_obj == null or m.script_obj.pending_attacks.is_empty():
+			continue
+		var atk_list: Array[Dictionary] = m.script_obj.pending_attacks.duplicate()
+		m.script_obj.pending_attacks.clear()
+		for atk: Dictionary in atk_list:
+			var atk_func: String = str(atk.get("func", "rectangle"))
+			var ac: Vector2i = atk.get("cell", m.get_grid_cell()) as Vector2i
+			var adir: int = clampi(int(atk.get("dir", m.get_facing_dir())), 0, 3)
+			var apower: int = maxi(int(atk.get("power", 1)), 0)
+			ctx.emit_ui_sound("Wave/Npc_Oct_MonsterAttack")
+			if m.has_method("on_script_anim_event"):
+				m.call("on_script_anim_event", 16, 1) # Attack (dir + 15); matches WaitOnly in sub_772D0D & video WWe5SvG6-gI
+			var dummy_chain: Array[int] = []
+			if atk_func == "directiondest":
+				var start_cell: Vector2i = atk.get("pos", ac) as Vector2i
+				var max_len: int = clampi(apower, 1, maxi(tile_grid.cols, tile_grid.rows))
+				if use_mock_boss_server and mock_boss_server != null:
+					mock_boss_server.dispatched_packets.append({
+						"opcode": 126,
+						"npc_id": m.npc_id,
+						"type": 1,
+						"power": apower,
+						"damage": m.damage,
+						"dir": adir,
+						"pos": start_cell,
+					})
+				_spawn_boss_blast_arm(start_cell, adir, max_len, true, dummy_chain)
+			elif atk_func == "direction" or atk_func == "autokick":
+				var kicked_any: bool = false
+				if atk_func == "autokick":
+					var kdelta: Vector2i = GOBomb.BOMB_DIR_DELTAS[adir]
+					for kstep: int in range(1, maxi(apower, 1) + 1):
+						var kc: int = ac.x + kdelta.x * kstep
+						var kr: int = ac.y + kdelta.y * kstep
+						if not tile_grid.is_in_bounds(kc, kr):
+							break
+						var bidx: int = find_bomb_at_cell(kc, kr)
+						if bidx >= 0 and bidx < bombs.size() and bombs[bidx].is_valid:
+							bombs[bidx].start_kick_slide(adir)
+							kicked_any = true
+							break
+				if not kicked_any:
+					if atk_func == "autokick":
+						# [TỰ ĐỊNH NGHĨA]: no existing bomb in line -> boss spawns a real bomb and kicks it along adir.
+						var kdelta2: Vector2i = GOBomb.BOMB_DIR_DELTAS[adir]
+						var spawn_cell: Vector2i = ac + kdelta2
+						if not tile_grid.is_in_bounds(spawn_cell.x, spawn_cell.y) or tile_grid.is_static_blocked(spawn_cell.x, spawn_cell.y):
+							spawn_cell = ac
+						if tile_grid.is_in_bounds(spawn_cell.x, spawn_cell.y) and find_bomb_at_cell(spawn_cell.x, spawn_cell.y) < 0:
+							var boss_bomb: GOBomb = GOBomb.new()
+							boss_bomb.set_stage(game_stage)
+							boss_bomb.set_cell_callbacks(Callable(self, "_is_cell_blocked_for_sliding_bomb"))
+							boss_bomb.spawn_init({
+								"owner_slot": -1,
+								"power": maxi(apower, 1),
+								"col": spawn_cell.x,
+								"row": spawn_cell.y,
+								"bomb_type": 0,
+							}, tile_grid, ctx.bomb_deco_man)
+							boss_bomb.sync_last_update_pos()
+							boss_bomb.start_kick_slide(adir)
+							bombs.append(boss_bomb)
+							bomb_fuses.append(DEFAULT_FUSE_TICKS)
+					else:
+						var blen: int = clampi(apower, 1, maxi(tile_grid.cols, tile_grid.rows))
+						_spawn_boss_blast_arm(ac, adir, blen, false, dummy_chain)
+			else:
+				var adist: int = clampi(int(atk.get("dist", 3)), 1, maxi(tile_grid.cols, tile_grid.rows))
+				if use_mock_boss_server and mock_boss_server != null:
+					mock_boss_server.dispatched_packets.append({
+						"opcode": 126,
+						"npc_id": m.npc_id,
+						"type": 2,
+						"damage": m.damage,
+						"dist": adist,
+						"pos": ac,
+					})
+				# Verified visually on WWe5SvG6-gI @ 02:34.342 & 02:40.85:
+				# func="rectangle" blasts ONLY the hollow outer border of [cx-dist..cx+dist] x [cy-dist..cy+dist] instantaneously (delay_ticks = 0).
+				for tr: int in range(ac.y - adist, ac.y + adist + 1):
+					for tc: int in range(ac.x - adist, ac.x + adist + 1):
+						if tc != ac.x - adist and tc != ac.x + adist and tr != ac.y - adist and tr != ac.y + adist:
+							continue
+						if not tile_grid.is_in_bounds(tc, tr) or tile_grid.is_static_blocked(tc, tr):
+							continue
+						if tile_grid.is_box_blocked(tc, tr):
+							_hit_box_at_cell(tc, tr)
+							continue
+						var bdir: int = 3
+						var bdx: int = tc - ac.x
+						var bdy: int = tr - ac.y
+						if absi(bdx) >= absi(bdy):
+							bdir = 2 if bdx >= 0 else 0
+						else:
+							bdir = 3 if bdy >= 0 else 1
+						_spawn_blast_cell(tc, tr, bdir, false, true, dummy_chain, false, 0, -1, 0, -1, -1, adist, 0, true)
 	for ev: Dictionary in events:
 		var kind: String = str(ev.get("kind", ""))
 		if kind == "bomber_collide_npc" or kind == "attack_mon_hit":
@@ -2792,9 +3031,22 @@ func _step_monsters() -> void:
 			var mslot: int = int(ev.get("slot", -1))
 			if mslot >= 0 and mslot < bombers.size() and not bombers[mslot].is_trapped:
 				_kill_bomber(mslot)
+		elif kind == "boss_bubble_popped":
+			var popped_mon: GONpcObject = ev.get("monster", null) as GONpcObject
+			if popped_mon != null:
+				var pc: Vector2i = popped_mon.get_grid_cell()
+				_on_monster_kills(pc.x, pc.y, 1, [popped_mon])
 	if ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_RPG and not entrance_tiles.is_empty() and not monster_component.monsters.is_empty() and monster_component.get_alive_monster_count() == 0:
 		activate_all_entrances()
 	mon_s2_component.step_banners()
+
+
+func _on_boss_bubble_popped(boss: GONpcObject) -> void:
+	if boss == null:
+		return
+	monster_component.defeated_count += 1
+	var lc: Vector2i = boss.get_grid_cell()
+	_on_monster_kills(lc.x, lc.y, 1, [boss])
 
 
 func _step_battle_effects() -> void:
@@ -3266,8 +3518,10 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 		)
 		if pickup_rect.intersects(it_rect):
 			var obj_v: Variant = it.get("obj", null)
-			if obj_v is GOItem and (obj_v as GOItem).state == -1:
-				continue
+			if obj_v is GOItem:
+				var go_check: GOItem = obj_v as GOItem
+				if go_check.state == -1 or go_check.is_bouncing or go_check.spawn_delay_ticks != 0:
+					continue
 			var item_col: int = int(it["col"])
 			var item_row: int = int(it["row"])
 			var code: int = int(it["item_code"])
@@ -3637,11 +3891,10 @@ func _apply_passive_ability(slot: int, ability_code: int, item_code: int, item_c
 				st["ginseng_saved_power"] = power_cap
 			else:
 				st["bomb_power"] = power_cap
-		7: # Hollow / Ghost Cloak (sub_597134: 244 ticks, clears mask)
+		7: # Hollow / Ghost Cloak (sub_597134: 244 ticks, clears mask; alpha 128 only, no ghost state change)
 			b.buff_timers["ghost_cloak"] = 244
 			b.buff_timers["mask"] = 0
 			b.ghost_flag = true
-			b.play_action_state(GOBomber.STATE_GHOST_APPEAR, 10)
 		8: # Skeleton0 slow curse (sub_597233: 1000 * 12 / 30 = 400 ticks)
 			b.buff_timers["slow_curse"] = 400
 			b.slow_curse_active = true
@@ -4086,6 +4339,14 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			return true
 
 		ActiveItemMan.GRP_SPRING:
+			var adj: Vector2i = cell + delta
+			var has_obstacle: bool = tile_grid.is_in_bounds(adj.x, adj.y) and (
+				tile_grid.is_solid_blocked(adj.x, adj.y)
+				or tile_grid.is_box_blocked(adj.x, adj.y)
+				or find_bomb_at_cell(adj.x, adj.y) >= 0
+			)
+			if not has_obstacle:
+				return false
 			var land_cell: Vector2i = Vector2i(-1, -1)
 			var hops: int = 2
 			for try_hops in [2, 3, 1]:
@@ -4224,7 +4485,7 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/GinsengEffectStart", 24)
-			ctx.emit_sound(150) # Wave/Itm_SuperMan_Start
+			ctx.emit_sound(224) # Wave/Itm_Ginseng_Start (sub_51A779)
 			return true
 
 		ActiveItemMan.GRP_RPG_STRENGTH:
@@ -4303,6 +4564,9 @@ func _step_active_items() -> void:
 		if g_rem > 0:
 			g_rem -= 1
 			st["ginseng_ticks"] = g_rem
+			# sub_574B6B (0x00574BBC..0x00574C17): play SFX 223 when entering State 2 (remaining <= 66 ticks).
+			if g_rem == 66 and not b.is_dead and not b.is_trapped:
+				ctx.emit_sound(223) # Wave/Itm_Ginseng_End
 			if g_rem <= 0:
 				var b_init: int = int(st.get("init_bombs", DEFAULT_MAX_BOMBS))
 				var b_cap: int = int(st.get("max_bombs_cap", MAX_BOMB_LIMIT))
@@ -5083,12 +5347,12 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 
 	ctx.on_match_completed(result, total_exp, total_lucci)
 	if result == GameplayEnums.EGameResult.RESULT_WIN or (is_two_player_match() and match_winner_slot == 1):
-		var win_waves: Array[int] = [173, 438, 439, 440, 441, 442]
-		ctx.emit_sound(win_waves[_next_rand(win_waves.size())]) # Wave/Ntc_Win + Ntc_Win1..5
-		ctx.emit_flag_fanfare()
+		# StageClear plays only 173 (after stopping BGM) via GOAllClearGlyph/GOStageClearGlyph (IDA sub_587BE4).
+		if monster_component != stage_clear_component or stage_clear_component == null:
+			ctx.emit_sound(173) # Wave/Ntc_Win (sub_BF8CAF 0xAD)
+			ctx.emit_flag_fanfare()
 	elif result == GameplayEnums.EGameResult.RESULT_LOSE:
-		var lose_waves: Array[int] = [78, 432, 433, 434, 435, 436, 437]
-		ctx.emit_sound(lose_waves[_next_rand(lose_waves.size())]) # Wave/Ntc_Lose + Ntc_Lose1..6
+		ctx.emit_sound(78) # Wave/Ntc_Lose (sub_BF8CAF 0x4E)
 	else:
 		ctx.emit_sound(413 + (_next_rand(2) % 2)) # Wave/Ntc_Draw1..2
 
@@ -5100,11 +5364,22 @@ func _check_match_result() -> void:
 		return
 	var player: GOBomber = bombers[0]
 	if monster_component.enabled:
+		if use_mock_boss_server and mock_boss_server != null and mock_boss_server.is_busy():
+			return
 		var all_humans_dead: bool = player.is_dead and (not is_two_player_match() or bombers[1].is_dead)
 		if all_humans_dead:
-			_finalize_match(GameplayEnums.EGameResult.RESULT_LOSE, "boss_fail")
+			if use_mock_boss_server and mock_boss_server != null:
+				mock_boss_server.on_all_humans_dead(self)
+			else:
+				_finalize_match(GameplayEnums.EGameResult.RESULT_LOSE, "boss_fail")
 		elif monster_component.get_alive_monster_count() == 0 and (not monster_component.monsters.is_empty() or monster_component.defeated_count > 0):
+			for bm_wait: GONpcObject in monster_component.monsters:
+				if bm_wait != null and bm_wait.is_valid and bm_wait.is_boss and (bm_wait.state == 1 or bm_wait.state == GONpcObject.BOSS_STATE_LOCK_IN):
+					return
 			if horde_challenge_pending:
+				return
+			if use_mock_boss_server and mock_boss_server != null:
+				mock_boss_server.on_stage_monsters_cleared(self)
 				return
 			var next_info: Dictionary = dyn_map_db.get_next_stage_map(map_name) if dyn_map_db != null else {}
 			var next_code: String = str(next_info.get("map_code", ""))
@@ -5209,8 +5484,13 @@ func submit_horde_challenge_choice(choice: int) -> Dictionary:
 		var next_info: Dictionary = dyn_map_db.get_next_stage_map(map_name) if dyn_map_db != null else {}
 		var next_code: String = str(next_info.get("map_code", pending_next_stage_map_code))
 		var next_id: int = int(next_info.get("map_id", 0))
-		handle_stage_clear_advance_packet(2, next_id, next_code)
+		if use_mock_boss_server and mock_boss_server != null and mock_boss_server.phase == MockBossServer.EServerPhase.WAIT_HORDE_CHOICE:
+			mock_boss_server.on_horde_choice_accepted(self)
+		else:
+			handle_stage_clear_advance_packet(2, next_id, next_code)
 	else:
+		if mock_boss_server != null:
+			mock_boss_server.phase = MockBossServer.EServerPhase.DONE
 		_finalize_match(GameplayEnums.EGameResult.RESULT_WIN, "horde_challenge_declined")
 	return {"sent": true, "choice": choice, "accepted": accepted, "packet": pkt}
 
@@ -5293,13 +5573,13 @@ static func _make_delay_frames(count: int, delay: int) -> Array:
 
 static func _fallback_pin_pillar_mask(tile_name: String) -> PackedByteArray:
 	var lower: String = tile_name.to_lower()
-	if "pinpillar02" in lower:
+	if "pinpillar02" in lower or "pinblock02" in lower:
 		return PackedByteArray([0, 1, 0, 0])
-	if "pinpillar03" in lower:
+	if "pinpillar03" in lower or "pinblock03" in lower:
 		return PackedByteArray([0, 0, 1, 0])
-	if "pinpillar04" in lower:
+	if "pinpillar04" in lower or "pinblock04" in lower:
 		return PackedByteArray([1, 0, 0, 0])
-	if "pinpillar05" in lower:
+	if "pinpillar05" in lower or "pinblock05" in lower:
 		return PackedByteArray([0, 0, 0, 1])
 	return PackedByteArray([1, 1, 1, 1])
 
@@ -5445,11 +5725,10 @@ func _init_special_tiles_from_grid(map_data: Dictionary) -> void:
 					fb.init_box_fixed(ctx, oname, r, c, 0, 0, b_states, oinfo, tile_grid)
 					fb.sync_last_update_pos()
 					fixed_boxes[cp] = fb
-				var raw_box_mask: Variant = oinfo.get("pin_dir_mask", null)
-				if raw_box_mask is PackedByteArray and (raw_box_mask as PackedByteArray).size() >= 4:
-					var bm_arr: PackedByteArray = raw_box_mask as PackedByteArray
-					if bm_arr[0] != 0 or bm_arr[1] != 0 or bm_arr[2] != 0 or bm_arr[3] != 0:
-						tile_grid.set_cell_pin_faces_mask(c, r, bm_arr)
+				# @c_ref: 0x007366CD..0x00736738 (sub_7354FD) — TILE_BOX pin mask lives in raw[12] (template_flag_68), bits 0x01..0x10.
+				var box_pin_bits: int = int(oinfo.get("template_flag_68", 0)) & 0x1F
+				if box_pin_bits != 0:
+					tile_grid.set_cell_pin_box_mask(c, r, box_pin_bits)
 			elif ttype == MapEnums.ETileType.TILE_DECORATOR:
 				var raw_deco_states: Variant = oinfo.get("states", null)
 				var d_states: Array = raw_deco_states as Array if raw_deco_states is Array else []
@@ -6091,7 +6370,7 @@ func get_spike_hazard_cells(hz: Dictionary) -> Array[Vector2i]:
 		for d in range(4):
 			if d < mask.size() and mask[d] != 0:
 				var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-				var tc := Vector2i(col + delta.x, row + delta.y)
+				var tc := Vector2i(col - delta.x, row - delta.y)
 				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_solid_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
 					cells.append(tc)
 	return cells

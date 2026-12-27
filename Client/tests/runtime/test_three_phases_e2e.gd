@@ -792,18 +792,18 @@ func test_field_items_devils_and_glove_throw() -> void:
 	p0.clear_all_curses()
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_HOLLOW)
 	_expect(p0.ghost_flag and int(p0.buff_timers["ghost_cloak"]) > 0, "ITEM_HOLLOW enables ghost cloak")
-	_expect(p0.state == GOBomber.STATE_GHOST_APPEAR, "ITEM_HOLLOW plays STATE_GHOST_APPEAR (43) on activation")
+	_expect(p0.state != GOBomber.STATE_GHOST_APPEAR, "ITEM_HOLLOW does not switch to STATE_GHOST_APPEAR (sub_597134)")
 	p0.action_state_ticks = 0
 	p0.move_dir = GOBomberBase.DIR_RIGHT
 	p0.move_input_dir = GOBomberBase.DIR_RIGHT
 	mc._update_bomber_visual_state(p0)
-	_expect(p0.state == GOBomber.STATE_GHOST_WALK_BASE + GOBomberBase.DIR_RIGHT, "Active ghost_flag moving switches state to STATE_GHOST_WALK (44..47)")
+	_expect(p0.state == GOBomber.STATE_WALK_BASE + GOBomberBase.DIR_RIGHT, "Active ghost_flag moving keeps normal WALK state (alpha 128 only)")
 	p0.move_input_dir = -1
 	mc._update_bomber_visual_state(p0)
-	_expect(p0.state == GOBomber.STATE_GHOST_STOP_BASE + GOBomberBase.DIR_RIGHT, "Active ghost_flag idle switches state to STATE_GHOST_STOP (48..51)")
+	_expect(p0.state == GOBomber.STATE_STOP_BASE + GOBomberBase.DIR_RIGHT, "Active ghost_flag idle keeps normal STOP state (alpha 128 only)")
 	p0.buff_timers["ghost_cloak"] = 1
 	mc.step_tick()
-	_expect(not p0.ghost_flag and p0.state == GOBomber.STATE_GHOST_DISAPPEAR, "ghost_cloak expiry clears ghost_flag and plays STATE_GHOST_DISAPPEAR (57)")
+	_expect(not p0.ghost_flag and p0.state != GOBomber.STATE_GHOST_DISAPPEAR, "ghost_cloak expiry clears ghost_flag without STATE_GHOST_DISAPPEAR (sub_597134)")
 	p0.action_state_ticks = 0
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_MOON_WALK)
 	p0.action_state_ticks = 0

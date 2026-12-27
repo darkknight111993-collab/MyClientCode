@@ -5,6 +5,7 @@ class_name GONpcObject
 extends GOMonster
 
 const DEFAULT_NPC_SPEED: float = 5.0 # sub_5B9646 L365721: this[73] = 5
+const BOSS_STATE_LOCK_IN: int = 32   # Game/BigMonster objecttable.json: 32 LockIn -> Monster/BM00_Locking
 
 var npc_id: int = 0
 var npc_type_id: int = 0
@@ -147,6 +148,7 @@ func init_from_script_info(game_context: Variant, info: StageClearScriptObjectIn
 	# L704989: sub_5B8FF3(this, a2, 10) initializes monster to Ready/Idle (10) so state >= 2 is controllable
 	set_state_and_reset(10)
 	set_valid(not info.hide)
+	sync_last_update_pos()
 	# Dispatch CScriptObject::InitFromScriptInfo (sub_7E0C26) AFTER position & base attrs are copied
 	if script_obj != null:
 		script_obj.init_from_script_info(game_context, info, current_tick)
@@ -260,6 +262,7 @@ func take_damage(amount: int = 1) -> bool:
 	if damage_cooldown_ticks > 0:
 		return false
 	var dmg: int = maxi(amount, 1)
+	var prev_hp: int = hp
 	hp = maxi(hp - dmg, 0)
 	if damage_interval_ticks > 0:
 		damage_cooldown_ticks = damage_interval_ticks
@@ -267,16 +270,37 @@ func take_damage(amount: int = 1) -> bool:
 		script_obj.dispatch_trigger(15) # selfDamaged
 		if is_boss:
 			script_obj.dispatch_trigger(8) # bossDamaged
-			# Strict '<' matching CMonSeasonBossHP::sub_7DD5FD (L818455)
-			if anger_hp > 0 and hp > 0 and hp < anger_hp:
+			# Strict '<' matching CMonSeasonBossHP::sub_7DD5FD (L818455); fire once when crossing below anger_hp
+			if anger_hp > 0 and hp > 0 and prev_hp >= anger_hp and hp < anger_hp:
 				script_obj.dispatch_trigger(9) # bossAnger
 	if hp <= 0:
+		if is_boss:
+			if state != BOSS_STATE_LOCK_IN and state != 1:
+				if script_obj != null:
+					script_obj.dispatch_trigger(1) # selfLocked
+				set_state_and_reset(BOSS_STATE_LOCK_IN)
+			return false
 		if script_obj != null:
 			script_obj.dispatch_trigger(4) # selfDie
-		set_valid(false)
 		set_state_and_reset(1) # 01 Die / Out
+		if not is_boss:
+			set_valid(false)
 		return true
+	if self is GONpcBasicMon:
+		(self as GONpcBasicMon).hit_flash_ticks = GONpcBasicMon.HIT_FLASH_TICKS
+	if self is GONpcAttackMon:
+		set_state_and_reset(27 + clampi(get_facing_dir(), 0, 3)) # 27..30 Damage Left/Up/Right/Down (BM00_hit_*)
 	return false
+
+
+# [TỰ ĐỊNH NGHĨA — server-driven BM00_Locking pop transition]
+func pop_boss_bubble() -> bool:
+	if not is_boss or state != BOSS_STATE_LOCK_IN:
+		return false
+	if script_obj != null:
+		script_obj.dispatch_trigger(4) # selfDie
+	set_state_and_reset(1) # 01 Die / Out (BM00_Die)
+	return true
 
 
 # @orig_method: 0x0075C441 CGONpcBasicMon::CanMoveInMovableArea
@@ -566,7 +590,15 @@ func step_monster(
 	passable_tiles: Dictionary = {}
 ) -> Array[Dictionary]:
 	var collision_events: Array[Dictionary] = []
-	if not is_valid or (max_hp > 0 and hp <= 0):
+	if not is_valid:
+		return collision_events
+	if max_hp > 0 and hp <= 0:
+		if state == BOSS_STATE_LOCK_IN:
+			step_anim()
+		elif state == 1:
+			var die_res: int = step_anim()
+			if die_res == 2 or die_res == 3:
+				set_valid(false)
 		return collision_events
 	if damage_cooldown_ticks > 0:
 		damage_cooldown_ticks -= 1
@@ -580,7 +612,7 @@ func step_monster(
 	# 2. L704521: step sprite animation (sub_58DF45)
 	var anim_res: int = step_anim()
 
-	# 3. L703869 (sub_75DA28): handle Appear (0), Die (1), and Walk (2..5)
+	# 3. L703869 (sub_75DA28): handle Appear (0), Die (1), Damage (27..30), and Walk (2..5)
 	if state == 0:
 		if anim_res == 2 or anim_res <= 0:
 			set_state_and_reset(10)
@@ -589,6 +621,11 @@ func step_monster(
 	if state == 1:
 		if anim_res == 2 or anim_res == 3:
 			set_valid(false)
+		return collision_events
+	if state >= 27 and state <= 30:
+		if anim_res == 2 or anim_res == 3:
+			set_state_and_reset(6 + clampi(get_facing_dir(), 0, 3))
+		update_cell_history()
 		return collision_events
 
 	# Script-driven movement: CScriptObject actions set walk state (2..5) via CMapActionPattern/Move

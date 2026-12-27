@@ -176,32 +176,42 @@ func _refresh_buy_ui() -> void:
 
 	var is_qty: bool = (not is_rent and current_item.duration_days < 0 and current_item.stack_count > 1)
 	if _buy_lbl_term != null:
-		_buy_lbl_term.text = "Số lượng" if is_qty else "Thời hạn"
+		_buy_lbl_term.text = "Số cái" if is_qty else "Thời hạn"
 	if _buy_val_term != null:
 		if is_rent:
 			_buy_val_term.text = "%d ngày (Thuê)" % _rent_days
 		elif is_qty:
-			_buy_val_term.text = "%d cái" % current_item.stack_count
+			_buy_val_term.text = "%d Cái" % current_item.stack_count
 		elif current_item.duration_days < 0:
 			_buy_val_term.text = "Vĩnh viễn"
 		else:
 			_buy_val_term.text = "%d ngày" % current_item.duration_days
 
+	var price: int = current_item.get_final_price()
+	if is_rent:
+		price = maxi(100, int(round(float(price) * 0.35)))
+	var unit: String = "Tiền Bạc" if current_item.currency_type > ShopItem.CURRENCY_CASH else ("Tiền Vàng" if current_item.currency_type == ShopItem.CURRENCY_LUCCI else "Tiền XU")
+	var pcol: Color = Color(0.45, 0.92, 1.0) if current_item.currency_type > ShopItem.CURRENCY_CASH else (Color8(138, 255, 122) if current_item.currency_type == ShopItem.CURRENCY_LUCCI else Color(1.0, 0.94, 0.48))
 	if _buy_val_price != null:
-		var price: int = current_item.get_final_price()
-		if is_rent:
-			price = maxi(100, int(round(float(price) * 0.35)))
-		var unit: String = "Tiền Vàng" if current_item.currency_type == ShopItem.CURRENCY_LUCCI else "Tiền XU"
 		_buy_val_price.text = "%s %d" % [unit, price]
-		_buy_val_price.set_text_color(Color8(138, 255, 122) if current_item.currency_type == ShopItem.CURRENCY_LUCCI else Color(1.0, 0.94, 0.48))
+		_buy_val_price.set_text_color(pcol)
+
+	var cur_bal: int = 0
+	if ctx != null and ctx.item_inventory != null:
+		if current_item.currency_type > ShopItem.CURRENCY_CASH:
+			cur_bal = ctx.item_inventory.point_balance
+		elif current_item.currency_type == ShopItem.CURRENCY_LUCCI:
+			cur_bal = ctx.item_inventory.lucci_balance
+		else:
+			cur_bal = ctx.item_inventory.cash_balance
+	var rem_bal: int = cur_bal - price
 
 	if _buy_desc_lbl != null:
-		var desc_var: Variant = current_item.get("description")
-		var desc: String = str(desc_var) if (desc_var != null and not str(desc_var).is_empty()) else current_item.item_name
-		_buy_desc_lbl.text = desc
+		_buy_desc_lbl.text = "Giá toàn bộ:%s %d\nSố tiền còn lại sau khi mua:%s %d" % [unit, price, unit, rem_bal]
 
 	if _buy_status_lbl != null:
-		_buy_status_lbl.text = "Bạn có muốn thuê vật phẩm này?" if is_rent else "Bạn có muốn mua vật phẩm này?"
+		var verb: String = "thuê" if is_rent else "mua"
+		_buy_status_lbl.text = "Bạn có muốn %s %s?\nSau khi thanh toán bạn không thể hủy bỏ việc %s" % [verb, current_item.item_name, verb]
 		_buy_status_lbl.set_text_color(Color.WHITE)
 
 
@@ -250,7 +260,7 @@ func _build_buy_ui() -> void:
 	_buy_lbl_term = _make_buy_label("Thời hạn", Vector2(104.0, 124.0), Vector2(83.0, 23.0), HORIZONTAL_ALIGNMENT_CENTER, Color(0.84, 0.95, 1.0))
 	_buy_val_term = _make_buy_label("", Vector2(197.0, 124.0), Vector2(166.0, 23.0), HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE)
 
-	_buy_lbl_price = _make_buy_label("Giá", Vector2(104.0, 151.0), Vector2(83.0, 23.0), HORIZONTAL_ALIGNMENT_CENTER, Color(0.84, 0.95, 1.0))
+	_buy_lbl_price = _make_buy_label("Giá cả", Vector2(104.0, 151.0), Vector2(83.0, 23.0), HORIZONTAL_ALIGNMENT_CENTER, Color(0.84, 0.95, 1.0))
 	_buy_val_price = _make_buy_label("", Vector2(197.0, 151.0), Vector2(166.0, 23.0), HORIZONTAL_ALIGNMENT_LEFT, Color(1.0, 0.94, 0.48))
 
 	# Description dark navy box (27..364, 185..225)
@@ -263,13 +273,13 @@ func _build_buy_ui() -> void:
 	_buy_root.add_child(_buy_desc_lbl)
 
 	# Confirm / status notice box (24..367, 237..282)
-	_buy_status_lbl = CACtrlLabel.new(0, "Bạn có muốn mua vật phẩm này?")
-	_buy_status_lbl.position = Vector2(30.0, 239.0)
-	_buy_status_lbl.size = Vector2(332.0, 42.0)
-	_buy_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_buy_status_lbl = CACtrlLabel.new(0, "")
+	_buy_status_lbl.position = Vector2(34.0, 239.0)
+	_buy_status_lbl.size = Vector2(326.0, 42.0)
+	_buy_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_buy_status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_buy_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_buy_status_lbl.apply_outline_style(12, Color.WHITE, Color8(0, 56, 115), 2, HORIZONTAL_ALIGNMENT_CENTER)
+	_buy_status_lbl.apply_outline_style(11, Color.WHITE, Color8(0, 56, 115), 2, HORIZONTAL_ALIGNMENT_LEFT)
 	_buy_root.add_child(_buy_status_lbl)
 
 	# Inline recipient edit inside notice box when MODE_PRESENT is active

@@ -143,6 +143,52 @@ func run() -> Array[String]:
 	st_chg.play_transition(1, 2, 2)
 	_check(st_start.step_glyph() and st_clear.step_glyph() and st_chg.step_glyph(), "Stage start/clear/change glyphs animate", failures)
 
+	# Boss / StageClear transition & start-ready parity (sub_586F9B, sub_5870B0, sub_587987, sub_756621, sub_7560FB, sub_44891D, sub_4494D0)
+	_check(GOStageChangeGlyph.resolve_sprite_for_map(248) == "Effect/StageChangeMonSeal" and GOStageChangeGlyph.resolve_sprite_for_map(249) == "Effect/StageChangeMonBig" and GOStageChangeGlyph.resolve_sprite_for_map(999) == "Effect/StageChangeMonster", "CGOStageChangeGlyph map sprite table (sub_586F9B)", failures)
+	var chg_249 := GOStageChangeGlyph.new()
+	chg_249.init_for_map(249)
+	_check(chg_249.draw_x == 146 and chg_249.draw_y == 99 and chg_249.glyph_state == 2, "CGOStageChangeGlyph map 249 starts at (146,99) state 2", failures)
+	chg_249.step_glyph() # state 2 -> 3, SFX 126
+	_check(chg_249.sound_played and chg_249.glyph_state == 3, "CGOStageChangeGlyph state 2 triggers SFX 126 -> state 3", failures)
+	for _t: int in range(61):
+		chg_249.step_glyph()
+	_check(chg_249.child_x == 96, "CGOStageChangeGlyph slides child_x -= 50 at tick 61", failures)
+	for _t: int in range(30):
+		chg_249.step_glyph()
+	_check(not chg_249.is_valid, "CGOStageChangeGlyph invalid after tick 90", failures)
+
+	var all_clear := GOAllClearGlyph.new()
+	all_clear.play_all_clear()
+	_check(all_clear.child_slots.size() == 13 and all_clear.child_slots[0]["sprite"] == "Effect/All" and all_clear.child_slots[5]["sprite"] == "Effect/ClearAll", "CGOAllClearGlyph 13-slot layout (sub_587987/sub_587AF8)", failures)
+	all_clear.step_glyph()
+	_check(all_clear.sound_played, "CGOAllClearGlyph plays SFX 173 on first tick", failures)
+
+	var sc_boss := StageClearComponent.new()
+	sc_boss.init_stage_clear(108, false, 0, false)
+	var g108: Array[GameObject] = sc_boss.spawn_stage_start_glyphs(108)
+	_check(g108.size() == 2 and g108[0] is GOStageStartGlyph and g108[1] is StageClearGolemGuide, "CStageClearComponent map 108 stage 0 spawns StageStart + GolemGuide", failures)
+	_check(sc_boss.spawn_stage_clear_glyph() is GOStageClearGlyph, "CStageClearComponent non-final spawns GOStageClearGlyph", failures)
+	var sc_chg: GOStageChangeGlyph = sc_boss.spawn_stage_change_glyph(108, 1, true)
+	_check(sc_chg.sprite_key == "Effect/StageChangeMonGolem" and sc_boss.is_final_stage, "CStageClearComponent::sub_755898 spawns GOStageChangeGlyph", failures)
+	_check(sc_boss.spawn_stage_clear_glyph() is GOAllClearGlyph, "CStageClearComponent final spawns GOAllClearGlyph", failures)
+
+	var sc_s0 := StageClearComponent.new()
+	sc_s0.init_stage_clear(116, false, 0, false)
+	_check(sc_s0.spawn_stage_start_glyphs(116)[0] is StartReadySnowyChampImage, "SnowyChamp map spawns StartReadySnowyChampImage", failures)
+	_check(sc_s0.spawn_stage_start_glyphs(124)[0] is StartReadySeaChampImage, "SeaChamp map spawns StartReadySeaChampImage", failures)
+	_check(sc_s0.spawn_stage_start_glyphs(133)[0] is StartReadyBnbOlympicImage, "BnbOlympic map spawns StartReadyBnbOlympicImage", failures)
+	var r247: StartReadyImage = sc_s0.spawn_stage_start_glyphs(247)[0] as StartReadyImage
+	_check(r247 != null and r247.draw_x == 129 and r247.draw_y == 134 and r247.sound_id == 311, "Map 247 spawns StartReadyImage (129,134,sfx=311)", failures)
+	for _t: int in range(134):
+		r247.step_ready()
+	_check(not r247.is_valid, "StartReadyImage invalid after >133 ticks", failures)
+
+	var sb := SnowBearComponent.new()
+	var sb_start: Array[GameObject] = sb.spawn_stage_start_glyphs(2)
+	_check(sb_start.size() == 2 and sb_start[0] is GOStageStartGlyph and sb_start[1] is StartReadySnowBearImage and (sb_start[1] as StartReadySnowBearImage).sprite_key == "StageClear/StageChangeMonSnow_02", "CSnowBearComponent::sub_44891D spawns StageStart + SnowBearImage", failures)
+	sb.is_final_stage = true
+	_check(sb.spawn_stage_clear_glyph() is GOAllClearGlyph, "CSnowBearComponent::sub_4494D0 final spawns GOAllClearGlyph", failures)
+
 	var gid: GOGameId = GOGameId.new(0, "P1")
 	var idtag: GOIdTag = GOIdTag.new("Hero", 1)
 	var gtag: GOGuildTag = GOGuildTag.new("CAPro", 3)

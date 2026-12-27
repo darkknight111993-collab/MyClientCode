@@ -48,6 +48,9 @@ func _init() -> void:
 var init_310_executed: bool = false
 var step_310_ticks: int = 0
 var step_311_ticks: int = 0
+var stage_idx: int = 0         # this[312] in sub_44891D / sub_4494D0
+var is_final_stage: bool = false # this[313] in sub_44891D / sub_4494D0
+var active_stage_glyphs: Array[GameObject] = []
 
 
 # @orig_method: 0x00448058 CSnowBearComponent::InitComponent (vtable+16)
@@ -75,6 +78,33 @@ func on_packet(opcode: int, payload: Variant = null) -> bool:
 		if monster_addon != null and monster_addon.handle_addon_packet(opcode, data):
 			return true
 	return super.on_packet(opcode, payload)
+
+
+# @orig_method: 0x0044891D CSnowBearComponent::SpawnStageStartGlyphs
+func spawn_stage_start_glyphs(snow_variant: int = 0) -> Array[GameObject]:
+	var spawned: Array[GameObject] = []
+	var start_glyph := GOStageStartGlyph.new(stage_idx, 0, 0)
+	start_glyph.play_stage_start(stage_idx + 1)
+	spawned.append(start_glyph)
+	if not is_final_stage:
+		spawned.append(StartReadySnowBearImage.new(snow_variant))
+	active_stage_glyphs.append_array(spawned)
+	return spawned
+
+
+# @orig_method: 0x004494D0 CSnowBearComponent::SpawnStageClearGlyph
+func spawn_stage_clear_glyph() -> GameObject:
+	var glyph: GameObject = null
+	if is_final_stage:
+		var all_clear := GOAllClearGlyph.new()
+		all_clear.play_all_clear()
+		glyph = all_clear
+	else:
+		var clear_glyph := GOStageClearGlyph.new(stage_idx)
+		clear_glyph.play_stage_clear(stage_idx + 1)
+		glyph = clear_glyph
+	active_stage_glyphs.append(glyph)
+	return glyph
 
 
 # @orig_method: 0x00448C29 CSnowBearComponent::~CSnowBearComponent

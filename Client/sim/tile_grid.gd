@@ -215,15 +215,12 @@ func is_rail_or_race_ground_tile(col: int, row: int) -> bool:
 
 
 # Real slippery ice tiles are matched by ground name (s32_8 in data.xml is rail/race ground, NOT ice).
+# IDA .rdata has no "/ice" or "Ice0" ground check (only Bomb/IceBubble, Mp3/Ice);
+# Tile02_Ground/Ice00|Ice01 share identical TileInfoList/data.xml bytes with Grass00/Road00.
 func is_ice_ground_tile(col: int, row: int) -> bool:
 	if not is_in_bounds(col, row):
 		return false
-	var anc: Vector2i = get_ground_anchor(col, row)
-	var gname: String = ground_names[_idx(anc.x, anc.y)] if is_in_bounds(anc.x, anc.y) else ""
-	if gname.is_empty():
-		return false
-	var lower: String = gname.to_lower()
-	return "/ice" in lower and not "icehouse" in lower
+	return false
 
 
 # @c_ref: sub_5BFE05 (CGOTileGround offset +208 / CTileInfo offset +36 marks water ground)
@@ -315,16 +312,23 @@ func set_cell_pin_dir(col: int, row: int, dir: int, enabled: bool) -> void:
 		cell_pin_masks[i] = cell_pin_masks[i] & (~bit & 0xFF)
 
 
-# @c_ref: 0x0071F938 / 0x0072964B — CTileInfo b20[0..3] ([LEFT, UP, RIGHT, DOWN] faces) map directly to bits 0x01..0x08.
+# @c_ref: 0x0073673A..0x007367E4 (sub_7354FD) — TILE_STATIC b20[0..3] pass dir 0..3 directly to sub_72964B(row, col, dir, 1).
 func set_cell_pin_faces_mask(col: int, row: int, face_mask: PackedByteArray) -> void:
 	if not is_in_bounds(col, row):
 		return
 	var i: int = _idx(col, row)
-	var bits: int = cell_pin_masks[i] & 0x10
-	for face in range(mini(face_mask.size(), 4)):
-		if face_mask[face] != 0:
-			bits |= (1 << face)
-	cell_pin_masks[i] = bits
+	cell_pin_masks[i] = cell_pin_masks[i] & 0x10
+	for dir in range(mini(face_mask.size(), 4)):
+		if face_mask[dir] != 0:
+			set_cell_pin_dir(col, row, dir, true)
+
+
+# @c_ref: 0x007366CD..0x00736738 (sub_7354FD) — TILE_BOX raw[12] bitmask maps 1:1 to cell pin bits 0x01..0x10.
+func set_cell_pin_box_mask(col: int, row: int, raw_mask: int) -> void:
+	if not is_in_bounds(col, row):
+		return
+	var i: int = _idx(col, row)
+	cell_pin_masks[i] = (cell_pin_masks[i] & 0xE0) | (raw_mask & 0x1F)
 
 
 # @orig_method: 0x007299A8 CMap::HasCellPin

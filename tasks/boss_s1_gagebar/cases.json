@@ -1,0 +1,41 @@
+{
+  "source": "asm (IDA 0x0075E08A, 0x0075DD0D, 0x0075DE4F..0x0075DF36; sub_9DC010 = trunc)",
+  "note": "sub_75DD0D calls UI sprite draw helpers (sub_A26F80), so arithmetic cases are derived directly from verified x87/integer asm.",
+  "cases": [
+    {
+      "name": "boss_full_hp",
+      "input": { "is_boss": true, "state": 0, "gage_bar": true, "hp": 20, "max_hp": 20, "anger_hp": 6, "pos_x": 80, "pos_y": 479, "gage_bar_pos_x": 19, "gage_bar_pos_y": 181 },
+      "expected": { "show": true, "sprite": "Monster/BM00_gagebar", "bg_x": 61, "bg_y": 298, "fill_x": 63, "fill_y": 300, "fill_px": 82, "fill_frame": 2 }
+    },
+    {
+      "name": "boss_damaged_normal",
+      "input": { "is_boss": true, "state": 30, "gage_bar": true, "hp": 19, "max_hp": 20, "anger_hp": 6, "pos_x": 80, "pos_y": 479, "gage_bar_pos_x": 19, "gage_bar_pos_y": 181 },
+      "expected": { "show": true, "sprite": "Monster/BM00_gagebar", "bg_x": 61, "bg_y": 298, "fill_x": 63, "fill_y": 300, "fill_px": 77, "fill_frame": 2 }
+    },
+    {
+      "name": "boss_at_anger_threshold",
+      "input": { "is_boss": true, "state": 5, "gage_bar": true, "hp": 6, "max_hp": 20, "anger_hp": 6, "pos_x": 80, "pos_y": 479, "gage_bar_pos_x": 19, "gage_bar_pos_y": 181 },
+      "expected": { "show": true, "sprite": "Monster/BM00_gagebar", "bg_x": 61, "bg_y": 298, "fill_x": 63, "fill_y": 300, "fill_px": 24, "fill_frame": 1 }
+    },
+    {
+      "name": "boss_hp_one",
+      "input": { "is_boss": true, "state": 5, "gage_bar": true, "hp": 1, "max_hp": 20, "anger_hp": 6, "pos_x": 80, "pos_y": 479, "gage_bar_pos_x": 19, "gage_bar_pos_y": 181 },
+      "expected": { "show": true, "sprite": "Monster/BM00_gagebar", "bg_x": 61, "bg_y": 298, "fill_x": 63, "fill_y": 300, "fill_px": 4, "fill_frame": 1 }
+    },
+    {
+      "name": "boss_dead_hidden",
+      "input": { "is_boss": true, "state": 1, "gage_bar": true, "hp": 0, "max_hp": 20, "anger_hp": 6, "pos_x": 80, "pos_y": 479, "gage_bar_pos_x": 19, "gage_bar_pos_y": 181 },
+      "expected": { "show": false }
+    },
+    {
+      "name": "boss_state_die_with_hp_hidden",
+      "input": { "is_boss": true, "state": 1, "gage_bar": true, "hp": 5, "max_hp": 20, "anger_hp": 6, "pos_x": 80, "pos_y": 479, "gage_bar_pos_x": 19, "gage_bar_pos_y": 181 },
+      "expected": { "show": false }
+    },
+    {
+      "name": "basic_mon_half_hp",
+      "input": { "is_boss": false, "state": 2, "gage_bar": true, "hp": 5, "max_hp": 10, "anger_hp": 0, "pos_x": 200, "pos_y": 200, "gage_bar_pos_x": 0, "gage_bar_pos_y": 50 },
+      "expected": { "show": true, "sprite": "Monster/mon_gagebar", "bg_x": 200, "bg_y": 150, "fill_x": 202, "fill_y": 152, "fill_px": 19, "fill_frame": 2 }
+    }
+  ]
+}

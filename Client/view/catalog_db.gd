@@ -1007,6 +1007,41 @@ func get_character_layer_visuals(template_name: String, state_idx: int, anim_ind
 	}
 
 
+# @c_ref: 0x005C9741 (dword_C37AF8 / dword_C37C60) — sheet (0=_0, 2=_1, -1=none) and base frame index per character state (0..89).
+const AVATAR_DECO_SHEET_MAP: Array[int] = [
+	2, -1, -1, 2,
+	0, 0, 0, 0,
+	0, 0, 0, 0,
+	0, 0, 0, 0,
+	2, 2, 2, 2,
+	0, 0, 0, 0,
+	2, -1, 2,
+	0, 0, 0, 0,
+	0, 0, 0, 0,
+	2, 2, 2, 2,
+	0, 0, 0, 0,
+	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+	0, 0, 0, 0,
+	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+]
+const AVATAR_DECO_FRAME_MAP: Array[int] = [
+	0, -1, -1, 3,
+	40, 36, 32, 28,
+	40, 36, 32, 28,
+	15, 10, 5, 0,
+	25, 25, 25, 25,
+	15, 10, 5, 0,
+	15, -1, 3,
+	20, 20, 20, 20,
+	20, 20, 20, 20,
+	7, 7, 7, 7,
+	24, 24, 24, 24,
+	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+	15, 10, 5, 0,
+	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+]
+
+
 func has_avatar_deco_object_state(tpl: String, state_idx: int) -> bool:
 	if tpl.is_empty() or state_idx < 0:
 		return false
@@ -1015,9 +1050,15 @@ func has_avatar_deco_object_state(tpl: String, state_idx: int) -> bool:
 		return false
 	var entry: Dictionary = _by_name[clean] as Dictionary
 	var states: Array = entry.get("states", []) as Array
-	# CharTEObjectTable Display-only AvatarDeco entries have only 2 states (00 -> _0, 01 -> _1)
-	if states.size() <= 2 and state_idx != 0:
-		return false
+	# CharTEObjectTable 2-state AvatarDeco entries (_0 / _1) map via AVATAR_DECO_SHEET_MAP (sub_5C9741).
+	if states.size() <= 2:
+		if state_idx >= AVATAR_DECO_SHEET_MAP.size() or AVATAR_DECO_SHEET_MAP[state_idx] < 0:
+			return false
+		var sh_idx: int = 0 if AVATAR_DECO_SHEET_MAP[state_idx] == 0 else 1
+		if sh_idx >= states.size():
+			return false
+		var srel_2: String = str((states[sh_idx] as Dictionary).get("sprite", ""))
+		return not srel_2.is_empty() and (has_sprite(srel_2) or has_sprite(srel_2 + "LayerStatic") or has_sprite(srel_2 + "LayerAdjust"))
 	if state_idx >= states.size():
 		return false
 	var st: Dictionary = states[state_idx] as Dictionary
@@ -1028,16 +1069,57 @@ func has_avatar_deco_object_state(tpl: String, state_idx: int) -> bool:
 	return has_sprite(srel) or has_sprite(srel + "LayerStatic") or has_sprite(srel + "LayerAdjust")
 
 
-func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_tick: int = 0, state_idx: int = -1, anim_index: int = -1) -> Dictionary:
+func get_avatar_deco_layer_visuals(tpl: String, facing: String = "Down", anim_tick: int = 0, state_idx: int = -1, anim_index: int = -1, base_char_tpl: String = "") -> Dictionary:
 	if tpl.is_empty():
 		return {}
 	var clean: String = _strip_archive_prefix(tpl)
-	# 1. Try ObjectTable entry (e.g. CharTEObjectTable AvatarDeco/A02_10_0001) with exact state_idx/anim_index.
+	# 1. Try ObjectTable entry (e.g. CharTEObjectTable AvatarDeco/A06_21_0003) with exact state_idx/anim_index.
 	if state_idx >= 0 and _by_name.has(clean):
 		var entry: Dictionary = _by_name[clean]
 		var states: Array = entry.get("states", [])
-		var is_display_only_two_state: bool = (states.size() <= 2 and state_idx != 0)
-		if not is_display_only_two_state and state_idx < states.size():
+		if states.size() <= 2:
+			if state_idx >= AVATAR_DECO_SHEET_MAP.size() or AVATAR_DECO_SHEET_MAP[state_idx] < 0:
+				return {}
+			var sh_i: int = 0 if AVATAR_DECO_SHEET_MAP[state_idx] == 0 else 1
+			var base_fi: int = AVATAR_DECO_FRAME_MAP[state_idx]
+			if sh_i >= states.size() or base_fi < 0:
+				return {}
+			var srel_2: String = str((states[sh_i] as Dictionary).get("sprite", ""))
+			if not srel_2.is_empty():
+				var static_2: String = srel_2
+				if not has_sprite(static_2) and has_sprite(srel_2 + "LayerStatic"):
+					static_2 = srel_2 + "LayerStatic"
+				var arel_2: String = derive_adjust_sprite_rel(static_2)
+				if (arel_2.is_empty() or not has_sprite(arel_2)) and has_sprite(srel_2 + "LayerAdjust"):
+					arel_2 = srel_2 + "LayerAdjust"
+				var char_fi: int = maxi(anim_index, 0)
+				if not base_char_tpl.is_empty() and _by_name.has(base_char_tpl):
+					var bstates: Array = (_by_name[base_char_tpl] as Dictionary).get("states", []) as Array
+					if state_idx < bstates.size() and bstates[state_idx] is Dictionary:
+						var bframes: Array = (bstates[state_idx] as Dictionary).get("frames", []) as Array
+						if not bframes.is_empty():
+							var bai: int = posmod(maxi(anim_index, 0), bframes.size())
+							var bf_v: Variant = bframes[bai]
+							if bf_v is Dictionary:
+								char_fi = int((bf_v as Dictionary).get("index", bai))
+							elif bf_v is Array and not (bf_v as Array).is_empty():
+								char_fi = int((bf_v as Array)[0])
+				var fi_2: int = base_fi + char_fi
+				var scnt_2: int = get_sprite_frame_count(static_2)
+				var vs_2: Dictionary = _load_sprite_frame(static_2, clampi(fi_2, 0, maxi(scnt_2 - 1, 0))) if scnt_2 > 0 else {}
+				var va_2: Dictionary = {}
+				if not arel_2.is_empty():
+					var acnt_2: int = get_sprite_frame_count(arel_2)
+					if acnt_2 > 0:
+						va_2 = _load_sprite_frame(arel_2, clampi(fi_2, 0, acnt_2 - 1))
+				return {
+					"static": vs_2,
+					"adjust": va_2,
+					"sprite_static": static_2,
+					"sprite_adjust": arel_2,
+					"matched_object_state": true,
+				}
+		elif state_idx < states.size():
 			var st: Dictionary = states[state_idx]
 			var frames: Array = st.get("frames", [])
 			var srel: String = str(st.get("sprite", ""))

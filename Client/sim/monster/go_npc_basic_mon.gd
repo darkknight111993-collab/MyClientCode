@@ -30,6 +30,8 @@ const ATTACK_ANIM_VTABLE_OFFSETS: Dictionary = {
 var is_frozen: bool = false
 var freeze_remaining_ms: int = 0
 var hit_flash_ticks: int = 0
+var chat_text: String = ""
+var chat_timer_ticks: int = 0
 var hidden_flag: bool = false
 var pass_box: int = 1
 var pass_static: int = 1
@@ -227,6 +229,10 @@ func step_monster(
 ) -> Array[Dictionary]:
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
+	if chat_timer_ticks > 0:
+		chat_timer_ticks -= 1
+		if chat_timer_ticks <= 0:
+			chat_text = ""
 	if is_frozen:
 		step_freeze_timer(GameObject.TICK_MS)
 		return []
@@ -235,3 +241,52 @@ func step_monster(
 
 func step_basic(grid: TileGrid, bombers: Array[GOBomber]) -> Array[Dictionary]:
 	return step_monster(grid, bombers)
+
+
+func set_chat(msg: String, duration_ticks: int = 90) -> void:
+	chat_text = msg
+	chat_timer_ticks = maxi(duration_ticks, 1) if not msg.is_empty() else 0
+
+
+# @orig_method: 0x0075B1F3..0x0075B332 CGONpcAttackMon vtable+480..+500 (CMapActionObjAnim)
+func on_script_anim_event(event_id: int, _count: int = 1) -> void:
+	var dir: int = clampi(get_facing_dir(), 0, 3)
+	match event_id:
+		15:
+			set_state_and_reset(dir + 11) # BeforeAttack
+		16:
+			set_state_and_reset(dir + 15) # Attack
+		17:
+			set_state_and_reset(dir + 19) # BeforeAttack2
+		19:
+			set_state_and_reset(dir + 23) # Attack2
+		18:
+			set_state_and_reset(dir + 27) # Damage
+		20:
+			set_state_and_reset(31)       # Anger
+
+
+# @orig_method: 0x0075E08A CGONpcBasicMon::ShouldDrawGageBar (vtable+380)
+func should_draw_gage_bar() -> bool:
+	return state != 1 and gage_bar and not gage_bar_sprite.is_empty() and hp > 0
+
+
+# @orig_method: 0x0075DD0D CGONpcBasicMon::DrawGageBar (non-RPG branch 0x75DE4F..0x75DF36)
+func get_gage_bar_draw_spec() -> Dictionary:
+	if not should_draw_gage_bar() or max_hp <= 0 or gage_bar_width <= 0:
+		return {}
+	var bg_x: int = pos_x - gage_bar_pos.x
+	var bg_y: int = pos_y - gage_bar_pos.y
+	var fill_px: int = int((float(hp) / float(max_hp)) * float(gage_bar_width))
+	if fill_px > gage_bar_width or hp == max_hp:
+		fill_px = gage_bar_width
+	var fill_frame: int = 2 if hp > anger_hp else 1 # 0x75DEFF..0x75DF09: setnle cl; inc ecx
+	return {
+		"sprite": gage_bar_sprite,
+		"bg_x": bg_x,
+		"bg_y": bg_y,
+		"fill_x": bg_x + 2, # 0x75DEE4
+		"fill_y": bg_y + 2, # 0x75DEE7
+		"fill_px": maxi(fill_px, 0),
+		"fill_frame": fill_frame,
+	}

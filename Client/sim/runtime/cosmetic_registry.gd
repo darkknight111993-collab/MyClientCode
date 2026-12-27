@@ -1298,6 +1298,7 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 		out["bag"] = spec
 		return
 	if tpl_str.begins_with("AvatarDeco/"):
+		out.erase("slot_deco_0") # sub_64FFE7 -> sub_64FADA: AvatarDeco resets Slot00
 		var av_slot: int = GOAvatar.slot_from_avatar_deco_template(tpl_str, -1)
 		if av_slot >= 0:
 			if not (out.get("avatar_slots", null) is Dictionary):
@@ -1318,14 +1319,14 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["slot_bg"] = spec
 			var bg_slot_idx: int = _extract_slot_deco_index(tpl_str, 1)
 			if bg_slot_idx >= 0 and bg_slot_idx <= 8:
-				out["slot_deco_%d" % bg_slot_idx] = spec
+				_set_slot_deco_exclusive(out, bg_slot_idx, spec)
 		KIND_FRAME:
 			out["frame"] = spec
 			var fr_low: String = tpl_str.replace("\\", "/").strip_edges().to_lower()
 			if fr_low.begins_with("slot/") or fr_low.begins_with("emote/slot/"):
 				var fr_slot_idx: int = _extract_slot_deco_index(tpl_str, 6)
 				if fr_slot_idx >= 0 and fr_slot_idx <= 8:
-					out["slot_deco_%d" % fr_slot_idx] = spec
+					_set_slot_deco_exclusive(out, fr_slot_idx, spec)
 			else:
 				out["grade_deco"] = spec
 		KIND_ID_DECO:
@@ -1350,6 +1351,15 @@ static func _apply_spec_to_loadout(out: Dictionary, item_id: int, char_id: int) 
 			out["emote"] = spec
 		KIND_SHIP:
 			out["ship"] = spec
+
+
+static func _set_slot_deco_exclusive(out: Dictionary, slot_idx: int, spec: Dictionary) -> void:
+	if slot_idx == 0:
+		for i: int in range(1, 9):
+			out.erase("slot_deco_%d" % i)
+	else:
+		out.erase("slot_deco_0")
+	out["slot_deco_%d" % slot_idx] = spec
 
 
 static var _char_deco_front_loaded: bool = false

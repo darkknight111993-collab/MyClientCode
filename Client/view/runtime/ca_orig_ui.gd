@@ -917,6 +917,8 @@ static func get_maps_for_mode(mode_id: int, disk_maps: Array[String] = [], only_
 
 static func get_default_map_for_mode(mode_id: int, disk_maps: Array[String] = []) -> String:
 	var mode_maps: Array[String] = get_maps_for_mode(mode_id, disk_maps, true)
+	if mode_id == GameplayEnums.EGameMode.MODE_MONSTER and (mode_maps.has("Monster01") or disk_maps.has("Monster01")):
+		return "Monster01"
 	if not mode_maps.is_empty():
 		return mode_maps[0]
 	if not disk_maps.is_empty():

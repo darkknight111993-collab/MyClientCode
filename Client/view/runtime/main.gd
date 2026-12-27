@@ -188,7 +188,7 @@ func _load_map_dict(map_name: String) -> Dictionary:
 	if not map_dir.is_empty():
 		var path: String = "%s/map.json" % map_dir
 		if FileAccess.file_exists(path):
-			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path).replace("\\u0000", ""))
 			if parsed is Dictionary:
 				return parsed as Dictionary
 	if map_name != "FallbackArena":
@@ -312,11 +312,25 @@ func _on_quick_play_requested() -> void:
 	_start_selected_match()
 
 
-func _start_selected_match() -> void:
+func _start_selected_match(is_stage_advance: bool = false) -> void:
 	var mname: String = ctx.selected_map_name
 	if mname.is_empty() and not _available_maps.is_empty():
 		mname = _available_maps[0]
 		ctx.selected_map_name = mname
+	# Boss/monster matches always start from stage 1 of the selected map's sequence.
+	if not is_stage_advance and ctx != null and (
+		ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER
+		or ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
+	):
+		var dyn_db: DynMapInfoDB = DynMapInfoDB.get_shared()
+		if dyn_db != null:
+			var sinfo: Dictionary = dyn_db.get_stage_info(mname)
+			var seq: Array = sinfo.get("sequence", []) as Array
+			if not seq.is_empty() and int(sinfo.get("stage_idx", 0)) > 0:
+				var first_map: String = str(seq[0])
+				if not first_map.is_empty() and not _resolve_map_dir(first_map).is_empty():
+					mname = first_map
+					ctx.selected_map_name = mname
 	var found_idx: int = _available_maps.find(mname)
 	if found_idx >= 0:
 		_current_map_idx = found_idx
@@ -334,20 +348,49 @@ func _start_selected_match() -> void:
 		match_seed
 	)
 	_load_stage_clear_script_if_needed(mc, mname)
-	if mc != null and not mc.stage_advance_requested.is_connected(_on_stage_advance_requested):
-		mc.stage_advance_requested.connect(_on_stage_advance_requested)
+	if mc != null:
+		if not mc.boss_stage_clear_received.is_connected(_on_boss_stage_clear_received):
+			mc.boss_stage_clear_received.connect(_on_boss_stage_clear_received)
+		if not mc.boss_stage_change_received.is_connected(_on_boss_stage_change_received):
+			mc.boss_stage_change_received.connect(_on_boss_stage_change_received)
+		if not mc.boss_stage_load_ready.is_connected(_on_boss_stage_load_ready):
+			mc.boss_stage_load_ready.connect(_on_boss_stage_load_ready)
 	if game_view != null:
 		game_view.bind_game_stage(router.current_stage as GameStage, catalog)
 		game_view.set_view_active(true)
 	_accum_ms = 0.0
 
 
-# @c_ref: CGameStage::sub_71ADEC (Packet 571 -> Packet 140(1)) multi-stage progression via fxdynmapinfo.json
-func _on_stage_advance_requested(next_map_code: String, _next_map_id: int, _effect_sprite: String) -> void:
+# Driven by MockBossServer (or real server packets):
+#   1. boss_stage_clear_received -> CStageClearComponent::sub_7560FB (GOStageClearGlyph / GOAllClearGlyph)
+#   2. boss_stage_change_received (after Packet 571 + Client Ack 140(1)) -> CStageClearComponent::sub_755898 (GOStageChangeGlyph)
+#   3. boss_stage_load_ready -> _start_selected_match() -> CStageClearComponent::sub_756621 (GOStageStartGlyph / StartReady*)
+func _on_boss_stage_clear_received(stage_idx: int, is_final: bool) -> void:
+	if game_view == null:
+		return
+	var mc: MatchController = router.active_match if router != null else null
+	if mc != null and mc.stage_clear_component != null:
+		mc.stage_clear_component.stage_idx = maxi(stage_idx, 0)
+		mc.stage_clear_component.is_final_stage = is_final
+		game_view.play_stage_glyphs([mc.stage_clear_component.spawn_stage_clear_glyph()])
+	else:
+		game_view.show_stage_clear_banner(true, stage_idx + 1)
+	if not is_final:
+		game_view.show_stage_clear_result_board()
+
+
+func _on_boss_stage_change_received(_map_theme_id: int, _next_stage_idx: int, _next_is_final: bool) -> void:
+	if game_view != null:
+		game_view.close_result_dlg_if_open()
+
+
+func _on_boss_stage_load_ready(next_map_code: String, _next_map_id: int) -> void:
 	if next_map_code.is_empty() or ctx == null:
 		return
+	if game_view != null:
+		game_view.close_result_dlg_if_open()
 	ctx.selected_map_name = next_map_code
-	call_deferred("_start_selected_match")
+	_start_selected_match(true)
 
 
 func _load_stage_clear_script_if_needed(mc: MatchController, map_name: String) -> void:

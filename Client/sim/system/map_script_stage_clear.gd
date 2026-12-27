@@ -20,7 +20,10 @@ var trigger_id_to_name: Dictionary = {}
 var bgm_delay_ms: int = 0
 var bgm_start_tick: int = 0
 var bgm_track_index: int = -1
+var bgm_name: String = ""
 var bgm_schedule: Array[Dictionary] = []
+var game_end_wait_ms: int = 0
+var clear_bonuses: Array[Dictionary] = []
 
 
 # @orig_method: 0x007DFB75 CMapScriptStageClear::CMapScriptStageClear
@@ -35,7 +38,10 @@ func _init() -> void:
 	bgm_delay_ms = 0
 	bgm_start_tick = 0
 	bgm_track_index = -1
+	bgm_name = ""
 	bgm_schedule = []
+	game_end_wait_ms = 0
+	clear_bonuses = []
 
 
 # @orig_method: 0x007546A5 CMapScriptStageClear::LoadFromXml
@@ -77,6 +83,16 @@ func _load_and_spawn(
 	current_tick: int
 ) -> int:
 	var parsed: Dictionary = parser.parse_stage_clear_xml(xml_text, mon_level, difficulty, assets_root)
+	bgm_name = str(parsed.get("bgm_name", ""))
+	bgm_schedule.clear()
+	for be: Variant in parsed.get("bgm_schedule", []):
+		if be is Dictionary:
+			bgm_schedule.append(be as Dictionary)
+	game_end_wait_ms = int(parsed.get("game_end_wait_ms", 0))
+	clear_bonuses.clear()
+	for cb: Variant in parsed.get("clear_bonuses", []):
+		if cb is Dictionary:
+			clear_bonuses.append(cb as Dictionary)
 	var ct_list: Array = parsed.get("custom_triggers", [])
 	for ct: Variant in ct_list:
 		if ct is Dictionary:
@@ -169,6 +185,8 @@ func step_stage_clear(
 	step_bgm_timer(current_tick)
 	for npc: GONpcObject in script_objects:
 		if npc != null and npc.is_valid and npc.script_obj != null:
+			if npc.max_hp > 0 and npc.hp <= 0:
+				continue
 			npc.script_obj.step_script(current_tick, grid, bombers, bomb_cells, passable_tiles)
 
 

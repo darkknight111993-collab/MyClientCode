@@ -15,7 +15,8 @@ var _shadow_sprite: Sprite2D = null
 var _held_item_sprite: Sprite2D = null
 var _absorbed_item_back_sprite: Sprite2D = null
 var _ship_back_sprite: Sprite2D = null
-const CHAR_DECO_KEYS: Array[String] = ["accessory", "bag", "effect", "char_deco_head"]
+# Exact C CGOCharDecoratorSet slot order (0x005A9BE6/0x005A9CCC): A/B (head) -> accessory -> D (bag) -> E (effect).
+const CHAR_DECO_KEYS: Array[String] = ["char_deco_head", "accessory", "bag", "effect"]
 var _back_deco_sprite: Sprite2D = null
 var _back_deco_adj_sprite: Sprite2D = null
 var _back_deco_sprites: Array[Sprite2D] = []
@@ -769,9 +770,9 @@ func _resolve_slot_visual_pair(
 			return {}
 		if base_fb.begins_with("Character/"):
 			return catalog.get_character_layer_visuals(base_fb, bomber.state, bomber.anim_index, custom_st, _cur_anim_tick)
-		return catalog.get_avatar_deco_layer_visuals(base_fb, face_name, _cur_anim_tick, bomber.state, bomber.anim_index)
+		return catalog.get_avatar_deco_layer_visuals(base_fb, face_name, _cur_anim_tick, bomber.state, bomber.anim_index, fallback_base_tpl)
 
-	var deco_vis: Dictionary = catalog.get_avatar_deco_layer_visuals(slot_tpl, face_name, _cur_anim_tick, bomber.state, bomber.anim_index)
+	var deco_vis: Dictionary = catalog.get_avatar_deco_layer_visuals(slot_tpl, face_name, _cur_anim_tick, bomber.state, bomber.anim_index, base_fb if base_fb.begins_with("Character/") else fallback_base_tpl)
 	if is_deco and not allow_display_deco and not bool(deco_vis.get("matched_object_state", false)):
 		if base_fb.is_empty():
 			return {}
@@ -1177,12 +1178,15 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 		if low_tpl.begins_with("charte/"):
 			low_tpl = low_tpl.substr("charte/".length())
 		var behind: bool = default_behind
-		if front_set_keys.has(norm_key):
+		# C CGOCharDecorator::DrawBack/DrawFront (0x005A9601/0x005A96B1) checks state_entry+20 ('U' flag from 0x005C7F8E).
+		if low_tpl.begins_with("chardeco/") or low_tpl.begins_with("chardecoadj/"):
+			behind = not CosmeticRegistry.is_char_deco_front(deco_tpl, face_name)
+			if front_set_keys.has(norm_key):
+				behind = false
+		elif front_set_keys.has(norm_key):
 			behind = false
 		elif back_set_keys.has(norm_key):
 			behind = true
-		elif low_tpl.begins_with("chardeco/") or low_tpl.begins_with("chardecoadj/"):
-			behind = not CosmeticRegistry.is_char_deco_front(deco_tpl, face_name)
 		var target_s: Sprite2D = _back_deco_sprites[idx] if behind else _front_deco_sprites[idx]
 		var target_a: Sprite2D = _back_deco_adj_sprites[idx] if behind else _front_deco_adj_sprites[idx]
 
@@ -1310,6 +1314,7 @@ func _sync_shield_sprite() -> void:
 	if tex != null:
 		_shield_sprite.texture = tex
 		_shield_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
+		_shield_sprite.modulate = Color(1.0, 1.0, 1.0, 191.0 / 255.0) # sub_5A700B (ca.exe.c:350168..350197)
 		_shield_sprite.visible = true
 	else:
 		_shield_sprite.texture = null
@@ -1450,9 +1455,9 @@ func _sync_overhead_indicator_sprite() -> void:
 	# During match start intro (STATE_START), prefer Game/StartIndicator1P|2P_LayerStatic -> Game/StartIndicator -> Game/SelfIndicator*.
 	var cands: Array[String] = []
 	if is_intro:
-		if tpl == "Game/SelfIndicator01" or st_i == 1:
+		if tpl == "Game/SelfIndicator01":
 			cands.append("Game/StartIndicator2P_LayerStatic")
-		else:
+		elif tpl == "Game/SelfIndicator00":
 			cands.append("Game/StartIndicator1P_LayerStatic")
 		cands.append("Game/StartIndicator")
 	cands.append(tpl)
