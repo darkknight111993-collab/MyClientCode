@@ -13,7 +13,7 @@ const BOMB_CORE_INSET: int = 15                # 0x0059DA6F: 10x10 inner bomb co
 const FLAME_OVERLAP_PERCENT: int = 66          # 0x005951F6: 66% of 32x15 feet hitbox (= 316 px^2)
 const AI_FLAME_OVERLAP_NUM: int = 2            # 0x00798E02: 2/3 of 32x15 feet hitbox (= 320 px^2)
 const AI_FLAME_OVERLAP_DEN: int = 3
-const DEFAULT_SHIP_FUEL: int = 168
+const DEFAULT_SHIP_FUEL: int = 680
 const LOW_FUEL_THRESHOLD: int = 240
 const SFX_SLOW_TILE_EXIT: int = 48
 const SFX_SLOW_TILE_ENTER: int = 49
@@ -526,7 +526,7 @@ func apply_ship_abilities(abilities: Array, enable: bool) -> void:
 		if code >= 1 and code <= 6:
 			ship_ability_flags[code] = enable
 			if code == 4:
-				# sub_599C0F (ca.exe.c:340263): Kart ability initializes fuel gauge to 168 and resets warning flags.
+				# sub_599C0F (ca_unpacked.exe 0x599C23): push 0x2A8 (680); ca.exe.c truncated char arg to 168.
 				ship_fuel = DEFAULT_SHIP_FUEL
 				fuel_warn_low_sent = false
 				fuel_warn_empty_sent = false

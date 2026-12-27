@@ -169,7 +169,7 @@ static func _sync_from_resource_man(res_man: ItemResourceMan) -> Dictionary:
 	for sh: ShipAttr in res_man.ships:
 		if sh == null or sh.ship_id <= 0:
 			continue
-		var def_vn: String = str(_get_default_ship_spec(sh.ship_id).get("name_vn", "Thú cưỡi"))
+		var def_vn: String = _get_ship_vn_name(sh.ship_id)
 		var sdict: Dictionary = sh.to_dict(def_vn)
 		sdict["type"] = sh.move_type
 		_ship_specs[sh.ship_id] = sdict
@@ -270,78 +270,48 @@ static func ensure_item_attr_loaded() -> void:
 		_sync_from_resource_man(res_man)
 
 
-static func _make_ship_spec(
-	ship_id: int,
-	move_type: int,
-	speed0: int,
-	speed1: int,
-	abilities: Array[int],
-	tpl: String,
-	vn: String
-) -> Dictionary:
-	var ab: Array[int] = [0, 0, 0, 0, 0]
-	for i in range(mini(abilities.size(), 5)):
-		ab[i] = abilities[i]
-	return {
-		"ship_id": ship_id,
-		"move_type": move_type,
-		"double_flag": move_type,
-		"can_fly": move_type == 2,
-		"fly_over_boxes": move_type == 2,
-		"speed": speed0,
-		"alt_speed": speed1,
-		"speeds": [speed0, speed1],
-		"attr_speed": [speed0, speed1],
-		"special_type": ab[0],
-		"abilities": ab,
-		"attr_stats": ab.duplicate(),
-		"template": tpl,
-		"name_vn": vn,
-	}
-
-
-# Exact CShipAttr values[0..7] from fx/Attr/ItemAttr (AssetEnums.EShipId)
-static func _get_default_ship_spec(ship_id: int) -> Dictionary:
+static func _get_ship_vn_name(ship_id: int) -> String:
 	match ship_id:
 		AssetEnums.EShipId.SHIP_AIRSHIP:
-			return _make_ship_spec(ship_id, 2, 10, 0, [1, 2, 0, 0, 0], "Ship/Airship", "Đĩa bay")
+			return "Đĩa bay"
 		AssetEnums.EShipId.SHIP_OWL:
-			return _make_ship_spec(ship_id, 1, 5, 0, [0, 0, 0, 0, 0], "Ship/Owl", "Cú mèo")
+			return "Cú mèo"
 		AssetEnums.EShipId.SHIP_TURTLE0:
-			return _make_ship_spec(ship_id, 1, 2, 0, [0, 0, 0, 0, 0], "Ship/Turtle0", "Rùa chậm")
+			return "Rùa chậm"
 		AssetEnums.EShipId.SHIP_TURTLE1:
-			return _make_ship_spec(ship_id, 1, 9, 0, [0, 0, 0, 0, 0], "Ship/Turtle1", "Rùa siêu tốc")
+			return "Rùa siêu tốc"
 		AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN:
-			return _make_ship_spec(ship_id, 2, 2, 0, [1, 2, 0, 0, 0], "Ship/AirshipBroken", "Đĩa bay hỏng")
+			return "Đĩa bay hỏng"
 		AssetEnums.EShipId.SHIP_OCTOPUS0:
-			return _make_ship_spec(ship_id, 1, 2, 0, [0, 0, 0, 0, 0], "Ship/Octopus0", "Bạch tuộc chậm")
+			return "Bạch tuộc chậm"
 		AssetEnums.EShipId.SHIP_OCTOPUS1:
-			return _make_ship_spec(ship_id, 1, 9, 0, [0, 0, 0, 0, 0], "Ship/Octopus1", "Bạch tuộc nhanh")
+			return "Bạch tuộc nhanh"
 		AssetEnums.EShipId.SHIP_RAIL_CAR:
-			return _make_ship_spec(ship_id, 1, 2, 10, [0, 0, 0, 0, 0], "Ship/RailCar", "Xe ray")
+			return "Xe ray"
 		AssetEnums.EShipId.SHIP_CHICKEN:
-			return _make_ship_spec(ship_id, 2, 10, 0, [1, 2, 0, 0, 0], "Ship/Chicken", "Gà bay")
+			return "Gà bay"
 		AssetEnums.EShipId.SHIP_KART, AssetEnums.EShipId.SHIP_KART_11:
-			return _make_ship_spec(ship_id, 1, 5, 10, [4, 0, 0, 0, 0], "Ship/Kart", "Xe Kart")
+			return "Xe Kart"
 		AssetEnums.EShipId.SHIP_TANK:
-			return _make_ship_spec(ship_id, 1, 5, 0, [5, 0, 0, 0, 0], "Ship/Tank", "Xe tăng")
+			return "Xe tăng"
 		AssetEnums.EShipId.SHIP_LARVA:
-			return _make_ship_spec(ship_id, 1, 5, 0, [0, 0, 0, 0, 0], "Ship/Larva", "Sâu Larva")
+			return "Sâu Larva"
 		AssetEnums.EShipId.SHIP_MON_S2_TANK:
-			return _make_ship_spec(ship_id, 1, 2, 0, [5, 0, 0, 0, 0], "Ship/MonS2Tank", "Xe tăng S2")
+			return "Xe tăng S2"
 		AssetEnums.EShipId.SHIP_MON_S2_UPGRADE_TANK:
-			return _make_ship_spec(ship_id, 1, 7, 0, [5, 0, 0, 0, 0], "Ship/MonS2UpgradeTank", "Xe tăng nâng cấp")
+			return "Xe tăng nâng cấp"
 		AssetEnums.EShipId.SHIP_SHARK:
-			return _make_ship_spec(ship_id, 1, 7, 0, [6, 0, 0, 0, 0], "Ship/Shark", "Cá mập")
+			return "Cá mập"
 		_:
-			return _make_ship_spec(ship_id, 1, 5, 0, [0, 0, 0, 0, 0], "Ship/Owl", "Thú cưỡi")
+			return "Thú cưỡi"
 
 
 static func get_ship_spec(ship_id: int) -> Dictionary:
 	ensure_item_attr_loaded()
 	if _ship_specs.has(ship_id):
 		return (_ship_specs[ship_id] as Dictionary).duplicate(true)
-	return _get_default_ship_spec(ship_id)
+	push_error("ActiveItemMan.get_ship_spec: missing ship_id=%d in fx/Attr/ItemAttr/item_attr.json" % ship_id)
+	return {}
 
 
 static func _make_spec(code: int, grp: int, charges: int, p3: int, p4: int, p5: int, p6: int, tpl: String, vn: String, p7: int = 0) -> Dictionary:

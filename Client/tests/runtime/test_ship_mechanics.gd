@@ -202,6 +202,15 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	_check(mc.use_belt_slot(0, spanner_slot), "ITEM_SPANNER upgrades AirshipBroken via p4=5 -> p3=1", failures)
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP and p0.ship.template_name == "Ship/Airship" and p0.get_base_speed() == 10, "AirshipBroken upgrades to Ship/Airship (id=1, speed=10)", failures)
 	_check(p0.is_flying_mount(), "Upgraded Ship/Airship reports is_flying_mount() == true", failures)
+	_check(p0.has_ship_ability(1), "Upgraded Ship/Airship enables ability 1 (m_fAbNotEatItem)", failures)
+	_check(GOBomber.DEFAULT_SHIP_FUEL == 680, "DEFAULT_SHIP_FUEL matches ca_unpacked.exe 0x2A8 (680)", failures)
+	_check(ActiveItemMan.get_ship_spec(9999).is_empty(), "ActiveItemMan.get_ship_spec has no fallback for unknown ship_id", failures)
+	var pre_items: int = mc.field_items.size()
+	var acell: Vector2i = p0.get_grid_cell()
+	_place_field_item(mc, acell.x, acell.y, AssetEnums.EItemCode.ITEM_BOMB, "Item/Bomb")
+	mc._check_item_pickup_for_bomber(0)
+	_check(mc.field_items.size() == pre_items + 1, "Mounted Ship/Airship cannot pick up field items (m_fAbNotEatItem)", failures)
+	mc.field_items.pop_back()
 
 	# Verify flying Airship passes over Box01 (5,3) and bomb at (6,3), and is still blocked by Rock01 (7,3).
 	var bomb_cell := Vector2i(6, 3)

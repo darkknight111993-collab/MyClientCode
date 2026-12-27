@@ -3504,7 +3504,7 @@ func _destroy_traps_at_cell(col: int, row: int, _with_fx: bool = true) -> bool:
 
 func _check_item_pickup_for_bomber(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
-	if b.is_dead or b.is_trapped or b.is_ship_transitioning():
+	if b.is_dead or b.is_trapped or b.is_ship_transitioning() or b.has_ship_ability(1):
 		return
 	# sub_704AFA (ca_part1.c:626615): item pickup uses sub_5A02DF(bomber, rect, 4) -> get_core_hitbox(true)
 	var pickup_rect: Rect2i = b.get_core_hitbox(true)
