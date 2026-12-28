@@ -611,6 +611,17 @@ func _exit_tree() -> void:
 		catalog.clear_caches()
 		catalog = null
 	GOBomberView.clear_shared_materials()
+	_clear_static_singletons()
 	if AppContext.active_instance == ctx:
 		AppContext.active_instance = null
+
+
+func _clear_static_singletons() -> void:
+	ItemResourceMan._singleton = null
+	DynMapInfoDB._shared_instance = null
+	ElecDisplayColorMgr._instance = null
+	RPGGameResultDlg.active_instance = null
+	StageMap.instance = null
+	UserItemLockDlg._instance = null
+	CAMainWnd.active_instance = null
 	ctx = null

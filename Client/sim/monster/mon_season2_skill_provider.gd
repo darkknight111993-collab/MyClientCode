@@ -13,7 +13,8 @@ var skill_slots: Array[int] = []  # this[1..3] vector of a3 ints
 
 # @orig_method: 0x0057017F CMonSeason2SkillProvider::CMonSeason2SkillProvider
 func _init(p_game_stage: Variant = null, p_slot_count: int = DEFAULT_SLOT_COUNT, p_rng_seed: int = -1) -> void:
-	game_stage = p_game_stage
+	# WeakRef avoids a strong cycle when MonSeason2Component passes self as owner.
+	game_stage = weakref(p_game_stage) if p_game_stage is Object else p_game_stage
 	skill_slots.clear()
 	var count: int = maxi(p_slot_count, 0)
 	var rng := RandomNumberGenerator.new()
