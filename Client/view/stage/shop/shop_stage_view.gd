@@ -2411,19 +2411,18 @@ func _on_command(cid: int) -> void:
 		return
 
 	# 3. CSlotListNormal Buy 5450..5459 & Rent 5650..5659
+	# shortcut: upgrade gate bypassed in UI per user request; ShopStageNew.can_purchase_item kept for parity
 	if cid >= ID_NORMAL_BUY_BASE and cid < ID_NORMAL_BUY_BASE + ITEMS_PER_PAGE:
 		var si_b: ShopItem = _normal_slot_entries[cid - ID_NORMAL_BUY_BASE].get("item", null) as ShopItem
 		if si_b != null:
 			_select_shop_item(si_b)
-			if _can_purchase_with_upgrade_gate(si_b):
-				buy_item_requested.emit(si_b)
+			buy_item_requested.emit(si_b)
 		return
 	if cid >= ID_NORMAL_RENT_BASE and cid < ID_NORMAL_RENT_BASE + ITEMS_PER_PAGE:
 		var si_r: ShopItem = _normal_slot_entries[cid - ID_NORMAL_RENT_BASE].get("item", null) as ShopItem
 		if si_r != null:
 			_select_shop_item(si_r)
-			if _can_purchase_with_upgrade_gate(si_r):
-				rent_item_requested.emit(si_r)
+			rent_item_requested.emit(si_r)
 		return
 
 	# 4. CSlotListMain Buy 5750..5759 & Rent 5806..5809
@@ -2431,15 +2430,13 @@ func _on_command(cid: int) -> void:
 		var si_mb: ShopItem = _main_slot_entries[cid - ID_MAIN_BUY_BASE].get("item", null) as ShopItem
 		if si_mb != null:
 			_select_shop_item(si_mb)
-			if _can_purchase_with_upgrade_gate(si_mb):
-				buy_item_requested.emit(si_mb)
+			buy_item_requested.emit(si_mb)
 		return
 	if cid >= ID_MAIN_RENT_BASE + 6 and cid < ID_MAIN_RENT_BASE + 10:
 		var si_mr: ShopItem = _main_slot_entries[cid - ID_MAIN_RENT_BASE].get("item", null) as ShopItem
 		if si_mr != null:
 			_select_shop_item(si_mr)
-			if _can_purchase_with_upgrade_gate(si_mr):
-				rent_item_requested.emit(si_mr)
+			rent_item_requested.emit(si_mr)
 		return
 
 	# 5. Character icon buttons 6000 + char_id (sub_8028A2)
