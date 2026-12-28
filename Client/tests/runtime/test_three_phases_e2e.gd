@@ -551,7 +551,21 @@ func test_active_item_groups_and_mounts() -> void:
 	var sc_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_SCANNER, 1)
 	var fc_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_ITEM_FAST_CAST, 1)
 	_expect(mc.use_belt_slot(0, ms_slot) and mc.monster_stop_ticks > 0, "MonsterStop freezes monsters")
+	var p0_cell: Vector2i = p0.get_grid_cell()
+	var near_cell := Vector2i(mini(mc.tile_grid.cols - 1, p0_cell.x + 1), p0_cell.y)
+	var far_cell := Vector2i(mini(mc.tile_grid.cols - 1, p0_cell.x + 4), p0_cell.y)
+	var near_box := GOTileBoxFixed.new()
+	near_box.init_box_fixed(mc.ctx, "Tile/Box", near_cell.y, near_cell.x, 0, 0, [], {"hp": 1}, mc.tile_grid)
+	mc._assign_hidden_item_to_box(near_box, 999, AssetEnums.EItemCode.ITEM_BOMB, "Item/Bomb")
+	mc.fixed_boxes[near_cell] = near_box
+	var far_box := GOTileBoxFixed.new()
+	far_box.init_box_fixed(mc.ctx, "Tile/Box", far_cell.y, far_cell.x, 0, 0, [], {"hp": 1}, mc.tile_grid)
+	mc._assign_hidden_item_to_box(far_box, 1000, AssetEnums.EItemCode.ITEM_FIRE, "Item/Fire")
+	mc.fixed_boxes[far_cell] = far_box
 	_expect(mc.use_belt_slot(0, sc_slot) and mc.scanner_ticks > 0, "Scanner activates radar reveal")
+	mc._step_box_and_tile_objects()
+	_expect(near_box.peek_phase == 1 and near_box.peek_alpha_step > 0, "Scanner reveals hidden ITEM_BOMB inside 5x5 box")
+	_expect(far_box.peek_phase == 0 and far_box.peek_alpha_step == 0, "Scanner does not reveal box outside 5x5 range")
 	_expect(mc.use_belt_slot(0, fc_slot) and int(mc.bomber_stats[0]["fast_cast_ticks"]) > 0, "FastCast activates quick fuse buff")
 
 

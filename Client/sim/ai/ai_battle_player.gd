@@ -31,6 +31,7 @@ func set_difficulty_tier(p_tier: int) -> void:
 	_apply_event_npc_abilities()
 	if brain != null:
 		brain._rebuild_evaluators()
+		brain.move_aside_wait_limit = AIGoalThink.calc_move_aside_wait_limit(ability.ai_level)
 
 
 func set_ai_level_c(cpp_level: int) -> void:
@@ -40,6 +41,7 @@ func set_ai_level_c(cpp_level: int) -> void:
 	_apply_event_npc_abilities()
 	if brain != null:
 		brain._rebuild_evaluators()
+		brain.move_aside_wait_limit = AIGoalThink.calc_move_aside_wait_limit(ability.ai_level)
 
 
 func bind_npc_profile(p_npc_id: int, p_season: int = 2) -> void:

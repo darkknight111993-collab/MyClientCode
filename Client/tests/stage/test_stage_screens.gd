@@ -385,8 +385,8 @@ func run() -> Array[String]:
 		_check(sv_ai.ai_level == 1 and sv_ai.get_ai_badge_composite_frames() == LevelIconDrawer.get_composite_frames(3), "Clicking AIBattle_Lev_Flag wraps AI level 5 -> 1 in mode %d" % ai_m, failures)
 
 	# 5) Classic AI NPC Vietnamese names (N01..N04) & PrepareStage default closed slots + toggle
-	_check(CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N01) == "Tê Tê" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N03) == "Hồn Ma" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N04) == "Yêu Quái", "CharacterCatalog N01..N04 use authentic Vietnamese NPC names", failures)
-	_check(CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N01) == "Tê Tê" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N03) == "Hồn Ma" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N04) == "Yêu Quái", "CAOrigUI resolves N01..N04 to authentic Vietnamese NPC names", failures)
+	_check(CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N01) == "Tê Tê" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N03) == "Yêu Quái" and CharacterCatalog.get_char_name_vn(CharacterCatalog.CHAR_N04) == "Hồn Ma", "CharacterCatalog N01..N04 use authentic Vietnamese NPC names", failures)
+	_check(CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N01) == "Tê Tê" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N02) == "Khỉ Đột" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N03) == "Yêu Quái" and CAOrigUI.get_char_vn_name(CharacterCatalog.CHAR_N04) == "Hồn Ma", "CAOrigUI resolves N01..N04 to authentic Vietnamese NPC names", failures)
 
 	var prep_st2 := PrepareStage.new()
 	var all_def_closed: bool = true

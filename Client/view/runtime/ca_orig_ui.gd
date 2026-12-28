@@ -49,8 +49,8 @@ const DEFAULT_PREPARE_CHAR_SLOTS: Array[Dictionary] = [
 const CLASSIC_AI_NPC_VN_NAMES: Dictionary = {
 	CharacterCatalog.CHAR_N01: "Tê Tê",
 	CharacterCatalog.CHAR_N02: "Khỉ Đột",
-	CharacterCatalog.CHAR_N03: "Hồn Ma",
-	CharacterCatalog.CHAR_N04: "Yêu Quái",
+	CharacterCatalog.CHAR_N03: "Yêu Quái",
+	CharacterCatalog.CHAR_N04: "Hồn Ma",
 }
 
 static var _locale_loaded: bool = false

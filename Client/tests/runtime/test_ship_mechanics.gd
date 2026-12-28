@@ -151,7 +151,7 @@ func _test_scenario_a_walk_onto_field_mount_and_hop_lock(failures: Array[String]
 	_check(p0.get_base_speed() == 2, "Ship/Turtle0 sets bomber base speed to 2", failures)
 	_check(p0.ship_ride_counter == GOBomber.SHIP_RIDE_MOUNT_TICKS and p0.mount_hop_ticks == GOBomber.SHIP_RIDE_MOUNT_TICKS, "Mounting Ship/Turtle0 initializes 15-tick mount counter", failures)
 	_check(p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Mounting Ship/Turtle0 uses StopRide pose instead of Jump", failures)
-	_check(sounds.has(70), "Mounting Ship/Turtle0 emits authentic Wave/Obj_ItemShip00 (70)", failures)
+	_check(not sounds.has(70), "Mounting Ship/Turtle0 does NOT emit AirDrop SFX 70 (sub_89CAC8 only plays 154 for Tank)", failures)
 
 	# Airborne lock: cannot move or place bomb while mounting (ship_ride_counter > 0), unlocked at tick 15.
 	var mount_start_x: int = p0.pos_x
@@ -177,10 +177,12 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 		mc.step_tick()
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE0 and p0.get_base_speed() == 2, "Pre-upgrade Turtle0 has id=3, speed=2", failures)
 	mc.active_effects.clear()
+	ctx.drain_sounds()
 	var can_slot_1: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_CAN, 1)
 	_check(mc.use_belt_slot(0, can_slot_1), "ITEM_CAN upgrades Turtle0 via GRP_SHIP_UPGRADE", failures)
+	var upg_sounds: Array[int] = ctx.drain_sounds()
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE1 and p0.ship.template_name == "Ship/Turtle1" and p0.get_base_speed() == 9, "Turtle0 upgrades to Ship/Turtle1 (id=4, speed=9)", failures)
-	_check(_has_active_fx(mc, "Item/RedSpark"), "Ship/Turtle0 -> Ship/Turtle1 upgrade emits Item/RedSpark FX", failures)
+	_check(upg_sounds.has(168), "Ship/Turtle0 -> Ship/Turtle1 upgrade emits authentic Wave/Itm_UseCan (168, sub_59ADD8)", failures)
 
 	# 2. Ship/Octopus0 (id=6, spd 2) + ITEM_CAN (p6=6 -> p5=7) -> Ship/Octopus1 (id=7, spd 9).
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
@@ -269,7 +271,7 @@ func _test_scenario_c_bomb_blast_dismount_and_fall_lock(failures: Array[String])
 	_check(int(mc.bomber_stats[0]["ship_id"]) == 0, "Dismount clears bomber_stats ship_id to 0", failures)
 	_check(p0.invuln_timer >= 45, "Dismount grants invuln_timer >= 45", failures)
 	_check(p0.ship_ride_counter < 0 and p0.state >= GOBomber.STATE_STOP_RIDE_BASE and p0.state <= GOBomber.STATE_STOP_RIDE_BASE + 3, "Dismount holds StopRide pose during -50 tick transition", failures)
-	_check(blast_sounds.has(71), "Dismount emits authentic Wave/Obj_ItemShip01 (71)", failures)
+	_check(not blast_sounds.has(71), "Dismount does NOT emit AirDrop SFX 71 (sub_59F248 / sub_59937D)", failures)
 
 	# Locked while dismounting: cannot move or place bomb until ship_ride_counter reaches 0.
 	var dm_start_x: int = p0.pos_x

@@ -155,7 +155,7 @@ func activate_scanner() -> void:
 
 const MAX_PREVIEW_BOMBS: int = 3 # sub_7EEB0A (0x7eeb74): < 3
 const PREVIEW_BOMB_FUSE_MS: int = 2000 # sub_7EEB0A (0x7eeba2): GetTickCount() + 2000
-const PREVIEW_EXPLOSION_MS: int = 450
+const PREVIEW_EXPLOSION_MS: int = 660 # covers max 19 arm frames + stagger delay at 30ms/tick
 
 
 func place_preview_bomb(tile_pos: Vector2i, bomb_length: int, is_remote: bool = false, p_fuse_ms: int = PREVIEW_BOMB_FUSE_MS) -> void:

@@ -264,6 +264,7 @@ var hole_cells: Array[Vector2i] = []
 var hole_group_cells: Dictionary = {} # ground_name -> Array[Vector2i]
 var teleport_links: Dictionary = {} # Vector2i -> Vector2i
 var _active_blast_hole_visited: Dictionary = {}
+var _active_blast_wave_state: Dictionary = {} # Vector2i -> 1 (flame lit) | 2 (blocked by box), @c_ref: 0x0072AB7A
 
 const RANDOM_ITEM_TABLE_SIZE: int = 32768 # 0x8000 slots (sub_8C287F / sub_89B521)
 const ZOMBIE_ROLLER_PLAYER_SCALE: Array[int] = [13, 25, 38, 50, 63, 75, 88, 100] # sub_8C23C1
@@ -278,6 +279,7 @@ var item_drop_rate: int = 100
 var weighted_drops: Array[Dictionary] = []
 var weighted_drops_total: int = 0
 var cell_item_map: Dictionary = {}
+var _broken_preassigned_cells: Dictionary = {}
 var rng_state: int = 1337
 var sim_tick_index: int = 0
 var _prev_bomb_pressed: bool = false
@@ -503,9 +505,11 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 	hole_group_cells.clear()
 	teleport_links.clear()
 	_active_blast_hole_visited.clear()
+	_active_blast_wave_state.clear()
 	weighted_drops.clear()
 	weighted_drops_total = 0
 	cell_item_map.clear()
+	_broken_preassigned_cells.clear()
 
 	var tile_info_by_id: Dictionary = ctx.build_tile_info_by_id(id_to_name)
 	tile_grid.load_from_map_dict(map_data, tile_info_by_id)
@@ -659,21 +663,26 @@ func load_map(map_data: Dictionary, id_to_name: Dictionary = {}, p_map_name: Str
 				if cx >= 0 and cy >= 0 and code >= 0:
 					var ci_name: String = _resolve_item_template_name(code, ci_raw_name)
 					var ci_chance: int = clampi(int(ci.get("chance", 100)), 0, 100)
+					var ci_pt: GOTilePassable = passable_tiles.get(Vector2i(cx, cy), null) as GOTilePassable
+					var ci_pass_blocked: bool = ci_pt != null and not ci_pt.can_entity_rest_on_tile()
 					if not tile_grid.is_box_blocked(cx, cy) and not tile_grid.is_static_blocked(cx, cy):
-						if ci_chance >= 100 or _next_rand(100) < ci_chance:
-							field_items.append({
-								"col": cx,
-								"row": cy,
-								"item_code": code,
-								"name": ci_name,
-								"obj": _create_field_item_obj(cx, cy, code, ci_name),
-							})
+						if not tile_grid.is_ground_blocked(cx, cy) and not ci_pass_blocked:
+							if ci_chance >= 100 or _next_rand(100) < ci_chance:
+								field_items.append({
+									"col": cx,
+									"row": cy,
+									"item_code": code,
+									"name": ci_name,
+									"obj": _create_field_item_obj(cx, cy, code, ci_name),
+								})
 					else:
 						cell_item_map[Vector2i(cx, cy)] = {
 							"code": code,
 							"name": ci_name,
 							"chance": ci_chance,
 						}
+
+	_preassign_hidden_box_items()
 
 	_spawn_bombers(clampi(bot_count, 0, 7))
 	_init_local_pet_and_cosmetics()
@@ -900,7 +909,6 @@ func _spawn_bombers(bot_count: int) -> void:
 			"ginseng_saved_power": init_power,
 			"ginseng_saved_speed": init_speed,
 			"fast_cast_ticks": 0,
-			"oxygen_ticks": 0,
 			"push_dir": -1,
 			"push_target": Vector2i(-1, -1),
 			"push_ticks": 0,
@@ -1498,10 +1506,14 @@ func _trigger_selected_belt_or_remote(slot: int) -> void:
 		return
 	if not _has_active_remote_bombs(slot) or not detonate_remote_bombs(slot):
 		if slot < item_belts.size():
-			var sel: int = item_belts[slot].selected_slot
-			if item_belts[slot].get_slot(sel).is_empty():
+			var belt_t: ActiveItemMan = item_belts[slot]
+			if not belt_t.display_suggested and not belt_t.picked_item.is_empty() and int(belt_t.picked_item.get("charges", 0)) > 0:
+				use_belt_slot(slot, ActiveItemMan.PICKED_SLOT_IDX)
+				return
+			var sel: int = belt_t.selected_slot
+			if belt_t.get_slot(sel).is_empty():
 				for bi in range(ActiveItemMan.MAX_BELT_SLOTS):
-					if not item_belts[slot].get_slot(bi).is_empty():
+					if not belt_t.get_slot(bi).is_empty():
 						sel = bi
 						break
 			use_belt_slot(slot, sel)
@@ -1549,7 +1561,13 @@ func _handle_local_input() -> void:
 		_prev_bomb_pressed = bomb_down
 	else:
 		player.move_input_dir = dir
-		if bomb_down and not _prev_bomb_pressed:
+		var on_tank: bool = (
+			player.is_mounted_ship
+			and player.ship != null
+			and player.ship.is_valid
+			and int(ActiveItemMan.get_ship_spec(player.ship.ship_id).get("special_type", 0)) == 5
+		)
+		if (bomb_down and not _prev_bomb_pressed) or (on_tank and bomb_down):
 			if not player.is_dead and player.is_normal_alive():
 				player.trigger_bomb_or_action()
 		_prev_bomb_pressed = bomb_down
@@ -1686,6 +1704,20 @@ func _step_ai_bombers() -> void:
 		ai_p.trapped_remaining_ticks = int(st["trap_timer"]) if b.is_trapped else -1
 		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop, sim_tick_index, bomb_fuses, gtick)
 		ai_p.update_ai()
+
+		# @c_ref: sub_790CB5 (Item/Shield) — reuse AIPlayer.want_use_shield computed under ability 4
+		if ai_p.want_use_shield and not b.is_trapped and int(b.buff_timers.get("shield", 0)) <= 0 and slot < item_belts.size():
+			var sh_slot: int = item_belts[slot].find_auto_shield_slot()
+			if sh_slot >= 0:
+				var sh_entry: Dictionary = item_belts[slot].get_slot(sh_slot)
+				var dur_ticks: int = maxi(int(int(sh_entry.get("p3", 2000)) / 30), 1)
+				var flash_ticks: int = maxi(int(int(sh_entry.get("p4", 1000)) / 30), 0)
+				item_belts[slot].consume_slot(sh_slot, 1)
+				_sync_belt_to_bomber(slot)
+				b.buff_timers["shield"] = dur_ticks
+				b.shield_flash_ticks = flash_ticks
+				_spawn_simple_fx(b.pos_x, b.pos_y, "Item/ShieldOn", 18)
+				ctx.emit_sound(134)
 
 		if b.is_trapped:
 			if ai_p.want_use_item and int(st["needles"]) > 0:
@@ -1951,7 +1983,11 @@ func _spawn_bomb_object_at(
 
 	var bomb: GOBomb = GOBomb.new()
 	bomb.set_stage(game_stage)
-	bomb.set_cell_callbacks(Callable(self, "_is_cell_blocked_for_sliding_bomb"))
+	bomb.set_cell_callbacks(
+		Callable(self, "_is_cell_blocked_for_sliding_bomb"),
+		Callable(),
+		Callable(tile_grid, "is_box_blocked")
+	)
 	bomb.spawn_init({
 		"owner_slot": slot,
 		"power": eff_power,
@@ -1985,8 +2021,8 @@ func _try_fire_ship_slide_bomb(
 ) -> bool:
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
-	# C++ sub_5B19B3 (0x5b19d5): 26-tick cooldown applies only to Shark, NOT Tank (sub_5B1D7B).
-	if is_shark_single and int(st.get("ship_fire_cd", 0)) > 0:
+	# C++ sub_5B19B3 (0x5b19d5): 26-tick cooldown applies to Shark; user-requested 3-tick (0.1s @30Hz) cooldown for Tank.
+	if int(st.get("ship_fire_cd", 0)) > 0:
 		return false
 	if int(b.buff_timers.get("no_bomb_curse", 0)) > 0:
 		return false
@@ -2005,8 +2041,7 @@ func _try_fire_ship_slide_bomb(
 		var slide_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, slide_fuse)
 		slide_bomb.start_kick_slide(facing, dest.x, dest.y, 1)
 		b.ship.set_state_and_reset(8 + facing)
-		if is_shark_single:
-			st["ship_fire_cd"] = 26
+		st["ship_fire_cd"] = 26 if is_shark_single else 3
 		ctx.emit_sound(152) # Wave/Itm_TankFire (sub_5B0053 0x5b0290)
 		if is_shark_single:
 			ctx.emit_sound(155) # Wave/Itm_SharkFire (sub_5B19B3 0x5b1d6d)
@@ -2021,8 +2056,7 @@ func _try_fire_ship_slide_bomb(
 		var pin_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, slide_fuse)
 		pin_bomb.detonation_pending = true
 		b.ship.set_state_and_reset(8 + facing)
-		if is_shark_single:
-			st["ship_fire_cd"] = 26
+		st["ship_fire_cd"] = 26 if is_shark_single else 3
 		ctx.emit_sound(152)
 		if is_shark_single:
 			ctx.emit_sound(155)
@@ -2035,8 +2069,7 @@ func _try_fire_ship_slide_bomb(
 	):
 		_spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, fuse_override)
 		b.ship.set_state_and_reset(8 + facing)
-		if is_shark_single:
-			st["ship_fire_cd"] = 26
+		st["ship_fire_cd"] = 26 if is_shark_single else 3
 		ctx.emit_sound(152)
 		if is_shark_single:
 			ctx.emit_sound(155)
@@ -2282,13 +2315,11 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 					if passable_tiles.has(dest):
 						var dest_pt: GOTilePassable = passable_tiles[dest] as GOTilePassable
 						if dest_pt != null:
-							if not dest_pt.blast_gate:
-								_destroy_passable_if_breakable(dest.x, dest.y)
-							else:
-								dest_pt.set_pass_state(2 if (eff_dir == GOBomberBase.DIR_LEFT or eff_dir == GOBomberBase.DIR_RIGHT) else 1, true)
-								for sid: int in dest_pt.emitted_sounds:
-									ctx.emit_sound(sid)
-								dest_pt.emitted_sounds.clear()
+							# @c_ref: 0x005C0C2E / ca.exe.c:665773 — dw6==0 passables break on blast, not box push.
+							dest_pt.set_pass_state(2 if (eff_dir == GOBomberBase.DIR_LEFT or eff_dir == GOBomberBase.DIR_RIGHT) else 1, true)
+							for sid: int in dest_pt.emitted_sounds:
+								ctx.emit_sound(sid)
+							dest_pt.emitted_sounds.clear()
 					_box_move_events.append({
 						"from": adj,
 						"to": dest,
@@ -2329,8 +2360,8 @@ func _step_bombs() -> void:
 			or bm.slide_state == GOBomb.SLIDE_THROW_FAR
 			or bm.is_thrown_arc != 0
 		)
-		if bm.is_sliding_or_thrown() and _has_blast_at_cell(cur_cell.x, cur_cell.y):
-			# @c_ref: ca_part1.c:333011..333015 (sub_59164B) — snap sliding/flying bomb to flame impact cell before detonate.
+		if not is_airborne_throw and bm.slide_state == GOBomb.SLIDE_KICK and _has_blast_at_cell(cur_cell.x, cur_cell.y):
+			# @c_ref: ca_part1.c:333011..333015 (sub_59164B) — only ground-sliding bombs snap & detonate on flame, not airborne thrown bombs.
 			bm.snap_to_grid(cur_cell.x, cur_cell.y)
 			bm.detonation_pending = true
 		elif (bm.slide_state == GOBomb.SLIDE_KICK or prev_slide == GOBomb.SLIDE_KICK) and monster_component.enabled:
@@ -2361,6 +2392,7 @@ func _step_bombs() -> void:
 
 	if not to_detonate.is_empty():
 		_active_blast_hole_visited.clear()
+		_active_blast_wave_state.clear()
 		var queue: Array[int] = to_detonate.duplicate()
 		var initial_count: int = to_detonate.size()
 		var exploded: Dictionary = {}
@@ -2386,6 +2418,108 @@ func _step_bombs() -> void:
 		_check_flames_against_monsters()
 
 
+# @c_ref: 0x0072AB7A — per-wave cell state check/mark (0=empty, 1=lit, 2=box-blocked).
+func _mark_blast_wave_cell(col: int, row: int) -> Dictionary:
+	var key := Vector2i(col, row)
+	var cur: int = int(_active_blast_wave_state.get(key, 0))
+	if cur == 2:
+		return {"ok": false, "spawn": false}
+	if tile_grid.is_box_blocked(col, row):
+		_active_blast_wave_state[key] = 2
+		if _hit_box_at_cell(col, row):
+			_maybe_spawn_item_at(col, row)
+		return {"ok": false, "spawn": false}
+	if cur == 1:
+		return {"ok": true, "spawn": false}
+	_active_blast_wave_state[key] = 1
+	return {"ok": true, "spawn": true}
+
+
+func _trigger_solid_blast_reaction(col: int, row: int) -> void:
+	var st_anc: Vector2i = tile_grid.get_static_anchor(col, row)
+	var st_obj: GOTileStatic = static_tiles.get(st_anc, null) as GOTileStatic
+	if st_obj != null:
+		var attr16: int = st_obj.get_attr_16()
+		if attr16 >= 10101 and attr16 <= 10199:
+			st_obj.template_name = "Tile15_Static/Aft%02d" % (attr16 - 10100)
+			st_obj.set_state_and_reset(0)
+	var reactive_st: Variant = static_tiles.get(st_anc, null)
+	if reactive_st is GOTileStaticReactive:
+		(reactive_st as GOTileStaticReactive).set_state_and_reset(3)
+
+
+# @c_ref: 0x0072DB49 — area flame cell (state 75, start_frame = -dist).
+func _spawn_area_blast_cell(
+	nc: int,
+	nr: int,
+	origin_col: int,
+	origin_row: int,
+	reach: int,
+	chain_queue: Array[int],
+	is_snow: bool,
+	b_deco: int,
+	owner_slot: int,
+	owner_team: int,
+	b_time64: int
+) -> void:
+	if not tile_grid.is_in_bounds(nc, nr):
+		return
+	if tile_grid.is_solid_blocked(nc, nr):
+		_trigger_solid_blast_reaction(nc, nr)
+		return
+	var mark: Dictionary = _mark_blast_wave_cell(nc, nr)
+	if not bool(mark["ok"]) or not bool(mark["spawn"]):
+		return
+	var dx: int = absi(nc - origin_col)
+	var dy: int = absi(nr - origin_row)
+	var dist: int = maxi(dx, dy)
+	if dist == reach and dx == dy:
+		dist += 1
+	_spawn_blast_cell(nc, nr, -1, false, false, chain_queue, is_snow, b_deco, 75, -dist, owner_slot, owner_team, reach, b_time64)
+
+
+# @c_ref: 0x0072D9B1 — single-direction ray expansion (step0 = 0..reach-1).
+func _expand_blast_ray(
+	col: int,
+	row: int,
+	d: int,
+	reach: int,
+	chain_queue: Array[int],
+	is_snow: bool,
+	b_deco: int,
+	owner_slot: int,
+	owner_team: int,
+	b_time64: int
+) -> void:
+	if d < 0 or d > 3 or reach <= 0:
+		return
+	var center_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
+	if center_pt != null and not center_pt.can_blast_exit_dir(d):
+		return
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
+	for step0 in range(reach):
+		var nc: int = col + delta.x * (step0 + 1)
+		var nr: int = row + delta.y * (step0 + 1)
+		if not tile_grid.is_in_bounds(nc, nr):
+			break
+		if tile_grid.is_solid_blocked(nc, nr):
+			_trigger_solid_blast_reaction(nc, nr)
+			break
+		var next_pt: GOTilePassable = passable_tiles.get(Vector2i(nc, nr), null) as GOTilePassable
+		if next_pt != null and not next_pt.can_blast_enter_dir(d):
+			break
+		var mark: Dictionary = _mark_blast_wave_cell(nc, nr)
+		if not bool(mark["ok"]):
+			break
+		if bool(mark["spawn"]):
+			var arm_state: int = 15 * (d + 1) + clampi(reach - 1 - step0, 0, 14)
+			var arm_start_frame: int = -step0
+			var is_arm_end: bool = (step0 == reach - 1)
+			_spawn_blast_cell(nc, nr, d, is_arm_end, false, chain_queue, is_snow, b_deco, arm_state, arm_start_frame, owner_slot, owner_team, reach, b_time64)
+		if next_pt != null and not next_pt.can_blast_exit_dir(d):
+			break
+
+
 func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -> void:
 	var bomb: GOBomb = bombs[idx]
 	bomb.set_valid(false)
@@ -2404,13 +2538,10 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 	var is_snow: bool = snowball_component.enabled or bomb.snow_flag != 0
 	var b_deco: int = bomb.deco_id
 	var b_exp_deco: int = bomb.get_exp_deco_id()
-	if b_exp_deco <= 0 and b_deco > 0:
-		b_exp_deco = CosmeticRegistry.resolve_exp_deco_id_for_bomb_deco(b_deco)
 	var exp_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(col, row)
 
 	# CGameStage::DetonateBomb (0x00731176):
-	# Normal bombs (exp_deco_id <= 0) spawn ONLY GOFlame water streams (no BombExplosion001).
-	# Only bombs with cosmetic exp_deco_id > 0 spawn CGOBombExplosionEffect (or nuclear/snow specials).
+	# Only bomb_type 1 or 6 with explicit exp_deco_id > 0 (sub_5910B4) spawn CGOBombExplosionEffect.
 	var spawned_exp_deco: int = 0
 	if is_snow:
 		_spawn_simple_fx(exp_anchor.x, exp_anchor.y, "Bomb/SnowBallEx1", BLAST_DURATION_TICKS, 0)
@@ -2419,7 +2550,7 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 		var nbex := GOBombExplosionEffect.new(spawned_exp_deco)
 		nbex.activate_at(exp_anchor.x, exp_anchor.y)
 		bomb_explosion_effects.append(nbex)
-	elif b_exp_deco > 0:
+	elif (bomb.bomb_type == 1 or bomb.bomb_type == 6) and b_exp_deco > 0:
 		spawned_exp_deco = b_exp_deco
 		var bex := GOBombExplosionEffect.new(spawned_exp_deco)
 		bex.activate_at(exp_anchor.x, exp_anchor.y)
@@ -2427,96 +2558,120 @@ func _detonate_bomb(idx: int, chain_queue: Array[int], is_chain: bool = false) -
 
 	_emit_bomb_explosion_sound(bomb, is_snow, spawned_exp_deco, is_chain)
 
-	# Center cell (0x00730E9A..0x00730EB6): state = clampi(power - 1, 0, 14), start_frame = 0.
-	var center_pt: GOTilePassable = passable_tiles.get(Vector2i(col, row), null) as GOTilePassable
-	var center_state: int = clampi(reach - 1, 0, 14)
-	_spawn_blast_cell(col, row, -1, false, true, chain_queue, is_snow, b_deco, center_state, 0, owner_slot, owner_team, reach, b_time64)
+	var max_col: int = maxi(tile_grid.cols - 1, 0)
+	var max_row: int = maxi(tile_grid.rows - 1, 0)
+	var center_key := Vector2i(col, row)
 
-	# Nuclear Skill Bomb (bomb_type == 9, 0x0072DC13): 3x3 area flame cells use state = 75, start_frame = -dist.
-	if bomb.bomb_type == 9:
-		for dr in range(-1, 2):
-			for dc in range(-1, 2):
-				if dc == 0 and dr == 0:
-					continue
-				var nc0: int = col + dc
-				var nr0: int = row + dr
-				if not tile_grid.is_in_bounds(nc0, nr0):
-					continue
-				var dir_out: int = -1
-				if dc == 0 and dr == -1:
-					dir_out = GOBomberBase.DIR_UP
-				elif dc == 0 and dr == 1:
-					dir_out = GOBomberBase.DIR_DOWN
-				elif dc == -1 and dr == 0:
-					dir_out = GOBomberBase.DIR_LEFT
-				elif dc == 1 and dr == 0:
-					dir_out = GOBomberBase.DIR_RIGHT
-				if dir_out >= 0:
-					if center_pt != null and not center_pt.can_blast_exit_dir(dir_out):
+	# @c_ref: 0x0073057B — dispatch bomb blast shape (param_82: 4=shaped, 2=ring, 1=single-dir, else=normal 4-ray).
+	if bomb.param_82 == 4:
+		var shape: int = bomb.param_85
+		match shape:
+			1: # Square
+				for c1 in range(maxi(0, col - reach), mini(max_col, col + reach) + 1):
+					for r1 in range(maxi(0, row - reach), mini(max_row, row + reach) + 1):
+						_spawn_area_blast_cell(c1, r1, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+			2: # Diamond (manhattan <= reach)
+				for c2 in range(maxi(0, col - reach), mini(max_col, col + reach) + 1):
+					for r2 in range(maxi(0, row - reach), mini(max_row, row + reach) + 1):
+						if absi(col - c2) + absi(row - r2) <= reach:
+							_spawn_area_blast_cell(c2, r2, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+			3: # Diamond (manhattan <= reach + 1)
+				for c3 in range(maxi(0, col - reach), mini(max_col, col + reach) + 1):
+					for r3 in range(maxi(0, row - reach), mini(max_row, row + reach) + 1):
+						if absi(col - c3) + absi(row - r3) <= reach + 1:
+							_spawn_area_blast_cell(c3, r3, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+			4: # Single-direction line (excluding center)
+				var sdir: int = bomb.param_88
+				if sdir == 0:
+					for c4l in range(maxi(0, col - reach), col):
+						_spawn_area_blast_cell(c4l, row, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+				elif sdir == 2:
+					for c4r in range(col + 1, mini(max_col, col + reach) + 1):
+						_spawn_area_blast_cell(c4r, row, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+				elif sdir == 1:
+					for r4u in range(maxi(0, row - reach), row):
+						_spawn_area_blast_cell(col, r4u, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+				elif sdir == 3:
+					for r4d in range(row + 1, mini(max_row, row + reach) + 1):
+						_spawn_area_blast_cell(col, r4d, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+			5: # Cross (excluding center)
+				for c5 in range(maxi(0, col - reach), mini(max_col, col + reach) + 1):
+					if c5 != col:
+						_spawn_area_blast_cell(c5, row, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+				for r5 in range(maxi(0, row - reach), mini(max_row, row + reach) + 1):
+					if r5 != row:
+						_spawn_area_blast_cell(col, r5, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+	elif bomb.param_82 == 2:
+		if bomb.param_91 > 0 and reach > 0:
+			for k in range(reach):
+				var rad: int = k + bomb.param_91
+				var x0: int = col - rad if col - rad >= 0 else -1
+				var y0: int = row - rad if row - rad >= 0 else -1
+				var x1: int = col + rad if col + rad <= max_col else -1
+				var y1: int = row + rad if row + rad <= max_row else -1
+				var edges: Array[int] = [x0, y0, x1, y1]
+				for ei in range(4):
+					var edge: int = edges[ei]
+					if edge == -1:
 						continue
-					var next_pt0: GOTilePassable = passable_tiles.get(Vector2i(nc0, nr0), null) as GOTilePassable
-					if next_pt0 != null and not next_pt0.can_blast_enter_dir(dir_out):
-						continue
-				elif center_pt != null and not center_pt.can_blast_exit_dir(0) and not center_pt.can_blast_exit_dir(1) and not center_pt.can_blast_exit_dir(2) and not center_pt.can_blast_exit_dir(3):
-					continue
-				if tile_grid.is_solid_blocked(nc0, nr0):
-					var st_anc0: Vector2i = tile_grid.get_static_anchor(nc0, nr0)
-					var st_obj0: GOTileStatic = static_tiles.get(st_anc0, null) as GOTileStatic
-					if st_obj0 != null:
-						var attr16_0: int = st_obj0.get_attr_16()
-						if attr16_0 >= 10101 and attr16_0 <= 10199:
-							st_obj0.template_name = "Tile15_Static/Aft%02d" % (attr16_0 - 10100)
-							st_obj0.set_state_and_reset(0)
-					var reactive_st0: Variant = static_tiles.get(st_anc0, null)
-					if reactive_st0 is GOTileStaticReactive:
-						(reactive_st0 as GOTileStaticReactive).set_state_and_reset(3)
-					continue
-				if tile_grid.is_box_blocked(nc0, nr0):
-					if _hit_box_at_cell(nc0, nr0):
-						_maybe_spawn_item_at(nc0, nr0)
-					continue
-				var dist: int = maxi(absi(dc), absi(dr))
-				if dist == reach and absi(dc) == absi(dr):
-					dist += 1
-				_spawn_blast_cell(nc0, nr0, -1, false, false, chain_queue, is_snow, b_deco, 75, -dist, owner_slot, owner_team, reach, b_time64)
+					if ei % 2 == 1:
+						var start_c: int = x0 if x0 != -1 else 0
+						var end_c: int = x1 if x1 != -1 else max_col
+						for rc in range(start_c, end_c + 1):
+							_spawn_area_blast_cell(rc, edge, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+					else:
+						var start_r: int = y0 if y0 != -1 else 0
+						var end_r: int = y1 if y1 != -1 else max_row
+						for rr in range(start_r, end_r + 1):
+							_spawn_area_blast_cell(edge, rr, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+	elif bomb.param_82 == 1:
+		if int(_active_blast_wave_state.get(center_key, 0)) == 0:
+			if bomb.power > 0:
+				_active_blast_wave_state[center_key] = 1
+				_spawn_blast_cell(col, row, -1, false, true, chain_queue, is_snow, b_deco, clampi(reach - 1, 0, 14), 0, owner_slot, owner_team, reach, b_time64)
+			else:
+				_spawn_area_blast_cell(col, row, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+		_expand_blast_ray(col, row, bomb.param_88, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+	else:
+		# Center cell (0x00730E9A..0x00730EB6): state = clampi(power - 1, 0, 14), start_frame = 0.
+		if int(_active_blast_wave_state.get(center_key, 0)) == 0:
+			_active_blast_wave_state[center_key] = 1
+			var center_state: int = clampi(reach - 1, 0, 14)
+			_spawn_blast_cell(col, row, -1, false, true, chain_queue, is_snow, b_deco, center_state, 0, owner_slot, owner_team, reach, b_time64)
 
-	# 4 rays (0x0072DAA2..0x0072DAED + 0x0072AB7A):
-	# step0 = 0..reach-1 -> state = 15*(dir+1) + clampi(power - 1 - step0, 0, 14), start_frame = -step0.
-	# On breakable box hit: destroy box and stop WITHOUT spawning GOFlame on the box cell.
-	for d in range(4):
-		if center_pt != null and not center_pt.can_blast_exit_dir(d):
-			continue
-		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d]
-		for step0 in range(reach):
-			var nc: int = col + delta.x * (step0 + 1)
-			var nr: int = row + delta.y * (step0 + 1)
-			if not tile_grid.is_in_bounds(nc, nr):
-				break
-			if tile_grid.is_solid_blocked(nc, nr):
-				var st_anc: Vector2i = tile_grid.get_static_anchor(nc, nr)
-				var st_obj: GOTileStatic = static_tiles.get(st_anc, null) as GOTileStatic
-				if st_obj != null:
-					var attr16: int = st_obj.get_attr_16()
-					if attr16 >= 10101 and attr16 <= 10199:
-						st_obj.template_name = "Tile15_Static/Aft%02d" % (attr16 - 10100)
-						st_obj.set_state_and_reset(0)
-				var reactive_st: Variant = static_tiles.get(st_anc, null)
-				if reactive_st is GOTileStaticReactive:
-					(reactive_st as GOTileStaticReactive).set_state_and_reset(3)
-				break
-			var next_pt: GOTilePassable = passable_tiles.get(Vector2i(nc, nr), null) as GOTilePassable
-			if next_pt != null and not next_pt.can_blast_enter_dir(d):
-				break
-			if tile_grid.is_box_blocked(nc, nr):
-				if _hit_box_at_cell(nc, nr):
-					_maybe_spawn_item_at(nc, nr)
-				break
-			var arm_state: int = 15 * (d + 1) + clampi(reach - 1 - step0, 0, 14)
-			var arm_start_frame: int = -step0
-			var is_arm_end: bool = (step0 == reach - 1)
-			_spawn_blast_cell(nc, nr, d, is_arm_end, false, chain_queue, is_snow, b_deco, arm_state, arm_start_frame, owner_slot, owner_team, reach, b_time64)
-			if next_pt != null and not next_pt.can_blast_exit_dir(d):
-				break
+		# Nuclear Skill Bomb (bomb_type == 9, 0x0072DC13): 3x3 area flame cells use state = 75, start_frame = -dist.
+		var center_pt: GOTilePassable = passable_tiles.get(center_key, null) as GOTilePassable
+		if bomb.bomb_type == 9:
+			for dr in range(-1, 2):
+				for dc in range(-1, 2):
+					if dc == 0 and dr == 0:
+						continue
+					var nc0: int = col + dc
+					var nr0: int = row + dr
+					if not tile_grid.is_in_bounds(nc0, nr0):
+						continue
+					var dir_out: int = -1
+					if dc == 0 and dr == -1:
+						dir_out = GOBomberBase.DIR_UP
+					elif dc == 0 and dr == 1:
+						dir_out = GOBomberBase.DIR_DOWN
+					elif dc == -1 and dr == 0:
+						dir_out = GOBomberBase.DIR_LEFT
+					elif dc == 1 and dr == 0:
+						dir_out = GOBomberBase.DIR_RIGHT
+					if dir_out >= 0:
+						if center_pt != null and not center_pt.can_blast_exit_dir(dir_out):
+							continue
+						var next_pt0: GOTilePassable = passable_tiles.get(Vector2i(nc0, nr0), null) as GOTilePassable
+						if next_pt0 != null and not next_pt0.can_blast_enter_dir(dir_out):
+							continue
+					elif center_pt != null and not center_pt.can_blast_exit_dir(0) and not center_pt.can_blast_exit_dir(1) and not center_pt.can_blast_exit_dir(2) and not center_pt.can_blast_exit_dir(3):
+						continue
+					_spawn_area_blast_cell(nc0, nr0, col, row, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
+
+		# 4 rays (0x0072DAA2..0x0072DAED + 0x0072AB7A).
+		for d in range(4):
+			_expand_blast_ray(col, row, d, reach, chain_queue, is_snow, b_deco, owner_slot, owner_team, b_time64)
 
 	# @c_ref: 0x005BFDF7 / 0x0072D669 (ca_part1.c:664674, 666560..666609)
 	# Triggered ONLY when a bomb detonates on a Hole ground tile:
@@ -2560,8 +2715,6 @@ func _trigger_hole_chain_explosion(
 		_active_blast_hole_visited[linked] = true
 		if tile_grid.is_solid_blocked(linked.x, linked.y) or tile_grid.is_box_blocked(linked.x, linked.y):
 			continue
-		var l_anchor: Vector2i = TileGrid.grid_to_pixel_anchor(linked.x, linked.y)
-		_spawn_simple_fx(l_anchor.x, l_anchor.y, "Effect/BubbleEffect", 14)
 		_spawn_blast_cell(linked.x, linked.y, -1, false, true, chain_queue, is_snow, bomb_deco_id, 0, 0, owner_slot, owner_team, reach, time64)
 		var hole_center_pt: GOTilePassable = passable_tiles.get(linked, null) as GOTilePassable
 		for ld in range(4):
@@ -3194,7 +3347,8 @@ func _check_flames_against_bombers(extra_cells: Dictionary = {}) -> void:
 			if iam_boss_component.enabled and i == iam_boss_component.boss_slot:
 				b.invuln_timer = 20
 				var boss_dead: bool = iam_boss_component.damage_boss(1)
-				_spawn_simple_fx(b.pos_x, b.pos_y, "IamBoss/B01-Effect-Transform" if not boss_dead else "Effect/BubbleEffect", 18)
+				if not boss_dead:
+					_spawn_simple_fx(b.pos_x, b.pos_y, "IamBoss/B01-Effect-Transform", 18)
 				if boss_dead:
 					_kill_bomber(i)
 				continue
@@ -3216,7 +3370,6 @@ func _check_flames_against_bombers(extra_cells: Dictionary = {}) -> void:
 		if cb != null and cb.is_valid:
 			if _is_flame_hitbox_hit(cb.get_flame_hitbox(), cb.get_flame_overlap_percent(), active_cells):
 				cb.set_valid(false)
-				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/BubbleEffect", 14, 0)
 				_spawn_simple_fx(cb.pos_x, cb.pos_y, "Effect/SnowDust", 14, 0)
 
 
@@ -3236,9 +3389,6 @@ func _trap_bomber_in_bubble(slot: int) -> void:
 	var trap_dur: int = TRAP_DURATION_TICKS
 	if bool(st.get("trap_oxygen_bonus", false)):
 		trap_dur += 60
-	if int(st.get("oxygen_ticks", 0)) > 0:
-		trap_dur += 120
-		st["oxygen_ticks"] = 0
 	b.trap_bubble_state = 0
 	st["trap_timer"] = trap_dur
 	b.action_state_ticks = 0
@@ -3251,6 +3401,8 @@ func _trap_bomber_in_bubble(slot: int) -> void:
 	var bub: GOBubble = GOBubble.new(slot, trap_dur)
 	bub.attach_to_bomber(b, trap_dur)
 	bubbles[slot] = bub
+	if slot < item_belts.size() and item_belts[slot] != null:
+		item_belts[slot].suggest_needle_or_oxygen() # @c_ref: 0x0059E53F / 0x0059B51B
 	game_context.push_event(_make_match_event("player_trapped", -1, slot, {}, sim_tick_index))
 	ctx.emit_sound(77) # Wave/Cha_LockedIn
 
@@ -3264,7 +3416,6 @@ func _escape_bubble_for_bomber(slot: int, sfx_id: int = 128) -> void:
 	b.invuln_timer = 20
 	b.move_dir = GOBomberBase.DIR_DOWN # C sub_5A0F75 case 26: forces facing Down -> StopDown -> Blink
 	b.play_action_state(GOBomber.STATE_RELEASE, 16) # 26 = Release
-	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 14)
 	if bubbles.has(slot):
 		(bubbles[slot] as GOBubble).begin_rescue_anim(b.pos_x, b.pos_y)
 	ctx.emit_sound(sfx_id) # Wave/Cha_Release (128) or SJNeedle (137..144)
@@ -3290,7 +3441,6 @@ func _check_trap_overlaps() -> void:
 				var saver_slot: GameSessionSlot = game_context.get_slot(i)
 				if saver_slot != null:
 					saver_slot.record_rescue()
-				_spawn_simple_fx(other.pos_x, other.pos_y, "Effect/BubbleEffect", 16)
 				game_context.push_event(_make_match_event("player_rescued", i, j, {}, sim_tick_index))
 				ctx.emit_sound(128) # Wave/Cha_Release
 			elif res == 2:
@@ -3306,7 +3456,6 @@ func _check_trap_overlaps() -> void:
 				var victim_slot: GameSessionSlot = game_context.get_slot(j)
 				if victim_slot != null:
 					victim_slot.record_death()
-				_spawn_simple_fx(other.pos_x, other.pos_y, "Effect/BubbleEffect", 18)
 				if hedgehog_component.enabled:
 					hedgehog_component.record_pop(a.team_color)
 				if confused_fight_component.enabled:
@@ -3332,7 +3481,6 @@ func _kill_bomber(slot: int) -> void:
 	var victim_slot: GameSessionSlot = game_context.get_slot(slot)
 	if victim_slot != null:
 		victim_slot.record_death()
-	_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 18)
 	if ai_battle_component != null:
 		ai_battle_component.on_bomber_killed(slot)
 	game_context.push_event(_make_match_event("player_killed", -1, slot, {}, sim_tick_index))
@@ -3430,6 +3578,8 @@ static func _resolve_item_template_name(item_code: int, raw_name: String) -> Str
 
 func _maybe_spawn_item_at(col: int, row: int, allow_random_drop: bool = true) -> void:
 	var key: Vector2i = Vector2i(col, row)
+	if _broken_preassigned_cells.erase(key):
+		return
 	if cell_item_map.has(key):
 		var ci: Dictionary = cell_item_map[key]
 		cell_item_map.erase(key)
@@ -3556,8 +3706,13 @@ func get_belt(slot: int) -> ActiveItemMan:
 	return item_belts[slot]
 
 
-func give_active_item(slot: int, item_code: int, charges: int = -1) -> int:
+func give_active_item(slot: int, item_code: int, charges: int = -1, is_match_pickup: bool = false) -> int:
 	if slot < 0 or slot >= item_belts.size():
+		return -1
+	if is_match_pickup:
+		if item_belts[slot].set_picked_item(item_code, charges):
+			_sync_belt_to_bomber(slot)
+			return 0
 		return -1
 	var b_idx: int = item_belts[slot].add_item(item_code, charges)
 	if b_idx >= 0:
@@ -3573,7 +3728,7 @@ func _sync_belt_to_bomber(slot: int) -> void:
 	var st: Dictionary = bomber_stats[slot]
 	var needle_groups: Array[int] = [ActiveItemMan.GRP_NEEDLE, ActiveItemMan.GRP_CP_NEEDLE, ActiveItemMan.GRP_SJ_NEEDLE]
 	st["needles"] = belt.count_charges_in_groups(needle_groups)
-	var cur: Dictionary = belt.get_slot(belt.selected_slot)
+	var cur: Dictionary = belt.get_display_item()
 	if cur.is_empty():
 		for i in range(ActiveItemMan.MAX_BELT_SLOTS):
 			var cand: Dictionary = belt.get_slot(i)
@@ -3598,6 +3753,10 @@ func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false, target_col: i
 	var was_mounted: bool = b.is_mounted_ship
 	if was_mounted and b.ship != null:
 		b.apply_ship_abilities(b.ship.attr_stats, false)
+	var st_mount: Dictionary = bomber_stats[slot]
+	if st_mount.has("tank_saved_max_bombs"):
+		st_mount["max_bombs"] = int(st_mount["tank_saved_max_bombs"])
+		st_mount.erase("tank_saved_max_bombs")
 	var sspec: Dictionary = ActiveItemMan.get_ship_spec(ship_id)
 	var spd: int = int(sspec.get("speed", 5))
 	var raw_speeds: Variant = sspec.get("speeds", [spd, 0])
@@ -3640,11 +3799,35 @@ func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false, target_col: i
 	bomber_stats[slot]["ship_id"] = ship_id
 	bomber_stats[slot]["ship_fire_cd"] = 0
 	bomber_stats[slot]["shark_eaten_bombs"] = 0
+	if slot < item_belts.size() and item_belts[slot] != null:
+		item_belts[slot].suggest_for_ship_id(ship_id) # @c_ref: 0x0059B81C
+	# User-requested override (client sub_599C68 only sets ability flag): Tank temporarily grants character max_bombs_cap.
+	if int(sspec.get("special_type", 0)) == 5:
+		var st_tank: Dictionary = bomber_stats[slot]
+		if not st_tank.has("tank_saved_max_bombs"):
+			st_tank["tank_saved_max_bombs"] = int(st_tank["max_bombs"])
+		st_tank["max_bombs"] = maxi(int(st_tank["max_bombs"]), int(st_tank.get("max_bombs_cap", st_tank["max_bombs"])))
 	var facing: int = clampi(b.get_mount_dir(), 0, 3)
 	if b.ship.state != facing:
 		b.ship.set_state_and_reset(facing)
 	if not (is_upgrade and was_mounted):
-		b.set_state_and_reset(GOBomber.STATE_STOP_RIDE_BASE + facing)
+		# sub_5992A0 + sub_593CE9 (vtable[81]): select mount state from current bomber state and snap via SetPos (vtable[26]).
+		var cur_st: int = b.state
+		var mount_state: int = GOBomber.STATE_STOP_RIDE_BASE + facing
+		if cur_st >= 12 and cur_st <= 15:
+			mount_state = cur_st - 8
+		elif cur_st >= 16 and cur_st <= 19:
+			mount_state = cur_st - 8
+		elif cur_st >= 20 and cur_st <= 23:
+			mount_state = cur_st - 12
+		elif cur_st >= 27 and cur_st <= 30:
+			mount_state = cur_st - 19
+		elif cur_st >= 4 and cur_st <= 7:
+			mount_state = cur_st
+		elif cur_st == 0 or cur_st == 24:
+			mount_state = 11
+		b.set_state_and_reset(mount_state)
+		b.set_pos(target_x, target_y)
 		b.action_state_ticks = 0
 		b.idle_ticks = 0
 		b.start_ship_mount(target_x, target_y, GOBomber.SHIP_RIDE_MOUNT_TICKS)
@@ -3671,6 +3854,10 @@ func dismount_ship(slot: int) -> bool:
 	bomber_stats[slot]["ship_id"] = 0
 	bomber_stats[slot]["ship_fire_cd"] = 0
 	bomber_stats[slot]["shark_eaten_bombs"] = 0
+	var st_dismount: Dictionary = bomber_stats[slot]
+	if st_dismount.has("tank_saved_max_bombs"):
+		st_dismount["max_bombs"] = int(st_dismount["tank_saved_max_bombs"])
+		st_dismount.erase("tank_saved_max_bombs")
 	b.invuln_timer = maxi(b.invuln_timer, 45)
 	b.idle_ticks = 0
 	b.action_state_ticks = 0
@@ -3814,9 +4001,9 @@ func _apply_item_effect(slot: int, item_code: int, item_col: int = -1, item_row:
 		_award_coin_lucci(slot, amount, vis[0], vis[1], coin_x, coin_y)
 		return
 
-	# Active Usable Item Groups -> place into bomber's 6-slot active item belt.
+	# Active Usable Item Groups -> match pickup slot (replaces previous picked-up item, keeps belt intact).
 	if ActiveItemMan.is_active_group(grp):
-		give_active_item(slot, item_code)
+		give_active_item(slot, item_code, -1, true)
 		return
 
 	# Group 1: Passive abilities from values[3..6] via sub_89C202 (ca_part2.c:68468-68475)
@@ -3898,9 +4085,13 @@ func _apply_passive_ability(slot: int, ability_code: int, item_code: int, item_c
 		8: # Skeleton0 slow curse (sub_597233: 1000 * 12 / 30 = 400 ticks)
 			b.buff_timers["slow_curse"] = 400
 			b.slow_curse_active = true
+			if slot < item_belts.size() and item_belts[slot] != null:
+				item_belts[slot].suggest_slot_for_item_names(["Item/ItemPotion"]) # @c_ref: 0x0059B81C
 		9: # Skeleton1 min-power / no-bomb curse (sub_597233: 1000 * 12 / 30 = 400 ticks)
 			b.buff_timers["min_power_curse"] = 400
 			b.buff_timers["no_bomb_curse"] = 400
+			if slot < item_belts.size() and item_belts[slot] != null:
+				item_belts[slot].suggest_slot_for_item_names(["Item/ItemPotion"]) # @c_ref: 0x0059B81C
 		10: # MoonWalk (sub_59716A: clears mask)
 			b.buff_timers["moonwalk"] = 244
 			b.buff_timers["mask"] = 0
@@ -4118,10 +4309,13 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 	if slot < 0 or slot >= bombers.size() or slot >= item_belts.size():
 		return false
 	var belt: ActiveItemMan = item_belts[slot]
-	var entry: Dictionary = belt.get_slot(belt_idx)
+	var is_picked: bool = (belt_idx == ActiveItemMan.PICKED_SLOT_IDX)
+	var entry: Dictionary = belt.picked_item if is_picked else belt.get_slot(belt_idx)
 	if entry.is_empty():
 		return false
-	belt.selected_slot = belt_idx
+	if not is_picked:
+		belt.selected_slot = belt_idx
+		belt.display_suggested = false
 
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
@@ -4164,18 +4358,15 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 		_escape_bubble_for_bomber(slot, needle_sfx)
 		return true
 
-	# Oxygen (Group 22): extends trap bubble timer if trapped, or buffers +120s bubble time.
+	# Oxygen (Group 22, @c_ref: 0x0089BDEA case 22 -> 0x00597391): usable only when trapped; no BubbleEffect/SFX.
 	if grp == ActiveItemMan.GRP_OXYGEN:
-		if b.is_trapped:
-			st["trap_timer"] = int(st["trap_timer"]) + 120
-			if bubbles.has(slot):
-				(bubbles[slot] as GOBubble).remaining_ticks += 120
-		else:
-			st["oxygen_ticks"] = 300
+		if not b.is_trapped:
+			return false
+		st["trap_timer"] = int(st["trap_timer"]) + 120
+		if bubbles.has(slot):
+			(bubbles[slot] as GOBubble).remaining_ticks += 120
 		belt.consume_slot(belt_idx, 1)
 		_sync_belt_to_bomber(slot)
-		_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/BubbleEffect", 14)
-		ctx.emit_sound(128) # Wave/Cha_Release
 		return true
 
 	# Rescue Coin (Group 47): rescues all trapped teammates (or self).
@@ -4326,6 +4517,8 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 
 		ActiveItemMan.GRP_SCANNER, ActiveItemMan.GRP_HC_HINT:
 			scanner_ticks = maxi(scanner_ticks, 300)
+			_apply_scanner_peek()
+			_spawn_simple_fx(b.pos_x, b.pos_y, "Item/Scanner", 24)
 			belt.consume_slot(belt_idx, 1)
 			_sync_belt_to_bomber(slot)
 			ctx.emit_sound(133) # Wave/Itm_ShieldFlash
@@ -4339,24 +4532,11 @@ func use_belt_slot(slot: int, belt_idx: int) -> bool:
 			return true
 
 		ActiveItemMan.GRP_SPRING:
-			var adj: Vector2i = cell + delta
-			var has_obstacle: bool = tile_grid.is_in_bounds(adj.x, adj.y) and (
-				tile_grid.is_solid_blocked(adj.x, adj.y)
-				or tile_grid.is_box_blocked(adj.x, adj.y)
-				or find_bomb_at_cell(adj.x, adj.y) >= 0
-			)
-			if not has_obstacle:
+			var jump_tgt: Dictionary = find_spring_jump_target(cell, facing, 3)
+			if jump_tgt.is_empty():
 				return false
-			var land_cell: Vector2i = Vector2i(-1, -1)
-			var hops: int = 2
-			for try_hops in [2, 3, 1]:
-				var tc: Vector2i = cell + delta * try_hops
-				if tile_grid.is_in_bounds(tc.x, tc.y) and not tile_grid.is_solid_blocked(tc.x, tc.y) and not tile_grid.is_box_blocked(tc.x, tc.y):
-					land_cell = tc
-					hops = try_hops
-					break
-			if land_cell.x < 0:
-				return false
+			var land_cell: Vector2i = jump_tgt["cell"] as Vector2i
+			var hops: int = int(jump_tgt["hops"])
 			_spawn_simple_fx(b.pos_x, b.pos_y, "Effect/SnowDust", 14)
 			b.start_spring_jump(land_cell.x, land_cell.y, hops, facing)
 			belt.consume_slot(belt_idx, 1)
@@ -4532,6 +4712,7 @@ func _step_active_items() -> void:
 		monster_stop_ticks -= 1
 	if scanner_ticks > 0:
 		scanner_ticks -= 1
+		_apply_scanner_peek()
 
 	for i in range(bombers.size()):
 		var b: GOBomber = bombers[i]
@@ -4541,8 +4722,6 @@ func _step_active_items() -> void:
 		b.speed_boost_active = int(b.buff_timers.get("speed_boost", 0)) > 0
 		if int(st.get("fast_cast_ticks", 0)) > 0:
 			st["fast_cast_ticks"] = int(st["fast_cast_ticks"]) - 1
-		if int(st.get("oxygen_ticks", 0)) > 0:
-			st["oxygen_ticks"] = int(st["oxygen_ticks"]) - 1
 		if int(st.get("rpg_strength_ticks", 0)) > 0:
 			st["rpg_strength_ticks"] = int(st["rpg_strength_ticks"]) - 1
 			if int(st["rpg_strength_ticks"]) <= 0:
@@ -5350,7 +5529,6 @@ func _finalize_match(result: int, reason: String = "eliminate") -> void:
 		# StageClear plays only 173 (after stopping BGM) via GOAllClearGlyph/GOStageClearGlyph (IDA sub_587BE4).
 		if monster_component != stage_clear_component or stage_clear_component == null:
 			ctx.emit_sound(173) # Wave/Ntc_Win (sub_BF8CAF 0xAD)
-			ctx.emit_flag_fanfare()
 	elif result == GameplayEnums.EGameResult.RESULT_LOSE:
 		ctx.emit_sound(78) # Wave/Ntc_Lose (sub_BF8CAF 0x4E)
 	else:
@@ -5624,6 +5802,74 @@ func _remove_box_for_spawn(col: int, row: int) -> void:
 		movable_boxes.erase(cp)
 
 
+func _assign_hidden_item_to_box(box: GOTileBox, slot_id: int, code: int, tpl_name: String) -> void:
+	# preview_icon_id must be non-zero for SetItemPeek (sub_5BF104 / sub_5C0634); ITEM_BOMB == 0.
+	box.set_hidden_item(slot_id, code, code + 1)
+	box.set_meta("hidden_item_name", tpl_name)
+
+
+func _preassign_hidden_box_items() -> void:
+	var next_slot_id: int = 0
+	var all_boxes: Array[Dictionary] = []
+	for cp in fixed_boxes.keys():
+		all_boxes.append({"cp": cp, "box": fixed_boxes[cp]})
+	for cp in movable_boxes.keys():
+		all_boxes.append({"cp": cp, "box": movable_boxes[cp]})
+
+	for entry: Dictionary in all_boxes:
+		var cp: Vector2i = entry["cp"] as Vector2i
+		var box: GOTileBox = entry["box"] as GOTileBox
+		if box == null or box.has_meta("hidden_item_assigned"):
+			continue
+		box.set_meta("hidden_item_assigned", true)
+
+		if cell_item_map.has(cp):
+			var ci: Dictionary = cell_item_map[cp]
+			cell_item_map.erase(cp)
+			var ci_chance: int = int(ci.get("chance", 100))
+			if ci_chance >= 100 or _next_rand(100) < ci_chance:
+				_assign_hidden_item_to_box(box, next_slot_id, int(ci["code"]), str(ci["name"]))
+				next_slot_id += 1
+			continue
+
+		if weighted_drops.is_empty() or weighted_drops_total <= 0:
+			continue
+		var roll: int = _next_rand(RANDOM_ITEM_TABLE_SIZE)
+		if roll >= weighted_drops_total:
+			continue
+		var acc: int = 0
+		for wd: Dictionary in weighted_drops:
+			acc += int(wd["weight"])
+			if roll < acc:
+				_assign_hidden_item_to_box(box, next_slot_id, int(wd["code"]), str(wd["name"]))
+				next_slot_id += 1
+				break
+
+
+# @orig_method: 0x005A700B CGOBomber::Render fluoroscope 5x5 peek scan (sub_5BF104 / sub_5C0634)
+func _apply_scanner_peek() -> void:
+	if tile_grid == null or bombers.is_empty():
+		return
+	var b: GOBomber = bombers[0]
+	if b == null or not b.is_valid or b.is_dead:
+		return
+	var cell: Vector2i = b.get_grid_cell()
+	var c0: int = maxi(0, cell.x - 2)
+	var c1: int = mini(tile_grid.cols - 1, cell.x + 2)
+	var r0: int = maxi(0, cell.y - 2)
+	var r1: int = mini(tile_grid.rows - 1, cell.y + 2)
+	for r in range(r0, r1 + 1):
+		for c in range(c0, c1 + 1):
+			var cp := Vector2i(c, r)
+			var fb: GOTileBoxFixed = fixed_boxes.get(cp, null) as GOTileBoxFixed
+			if fb != null:
+				fb.set_item_peek(true)
+			else:
+				var mb: GOTileMoveAbleBox = movable_boxes.get(cp, null) as GOTileMoveAbleBox
+				if mb != null:
+					mb.set_item_peek(true)
+
+
 func _hit_box_at_cell(col: int, row: int, immediate_break: bool = false) -> bool:
 	if not tile_grid.is_in_bounds(col, row) or not tile_grid.is_box_blocked(col, row):
 		return false
@@ -5643,6 +5889,25 @@ func _hit_box_at_cell(col: int, row: int, immediate_break: bool = false) -> bool
 		movable_boxes.erase(cp)
 	if box.is_valid and not breaking_boxes.has(box):
 		breaking_boxes.append(box)
+	if box.has_meta("hidden_item_assigned"):
+		if not box.spawned_items.is_empty():
+			for si: Dictionary in box.spawned_items:
+				var si_code: int = int(si.get("item_type_id", -1))
+				if si_code < 0:
+					continue
+				var si_name: String = str(box.get_meta("hidden_item_name", ""))
+				if si_name.is_empty():
+					si_name = _resolve_item_template_name(si_code, "")
+				var si_obj: GOItem = _create_field_item_obj(col, row, si_code, si_name)
+				field_items.append({
+					"col": col,
+					"row": row,
+					"item_code": si_code,
+					"name": si_name,
+					"obj": si_obj,
+				})
+			box.spawned_items.clear()
+		_broken_preassigned_cells[cp] = true
 	return true
 
 
@@ -5874,6 +6139,42 @@ func _has_any_bomber_in_cell_rc(row: int, col: int) -> bool:
 		if c.x == col and c.y == row:
 			return true
 	return false
+
+
+# @orig_method: 0x0059A458 CGOBomber::TrySpringJump
+func find_spring_jump_target(cell: Vector2i, facing: int, max_hops: int = 3) -> Dictionary:
+	if tile_grid == null or facing < 0 or facing >= 4:
+		return {}
+	var src_pt: GOTilePassable = passable_tiles.get(cell, null) as GOTilePassable
+	if src_pt != null and not src_pt.can_walk_exit_dir(facing):
+		return {}
+	var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[facing]
+	var cur: Vector2i = cell
+	var hops: int = 0
+	while true:
+		cur += delta
+		if not tile_grid.is_in_bounds(cur.x, cur.y):
+			return {}
+		var dst_pt: GOTilePassable = passable_tiles.get(cur, null) as GOTilePassable
+		var fb: GOTileBoxFixed = fixed_boxes.get(cur, null) as GOTileBoxFixed
+		var mb: GOTileMoveAbleBox = movable_boxes.get(cur, null) as GOTileMoveAbleBox
+		var blocked: bool = (
+			tile_grid.is_solid_blocked(cur.x, cur.y)
+			or tile_grid.is_box_blocked(cur.x, cur.y)
+			or (fb != null and fb.is_valid)
+			or (mb != null and mb.is_valid)
+			or find_bomb_at_cell(cur.x, cur.y) >= 0
+			or (dst_pt != null and not dst_pt.can_walk_enter_dir(facing))
+		)
+		if blocked:
+			hops += 1
+			if hops <= 3:
+				continue
+			return {}
+		if hops == 0 or hops > 3 or hops > max_hops:
+			return {}
+		return {"cell": cur, "hops": hops}
+	return {}
 
 
 # @c_ref: 0x005C1027 (bomber exit bytes 4..7) + 0x005C0EE2 (bomber enter bytes 4..7)

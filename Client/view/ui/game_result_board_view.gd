@@ -229,7 +229,16 @@ func _draw() -> void:
 			badge_frame = FRAME_BADGE_WIN if team == winning_team else FRAME_BADGE_LOSE
 		if is_self:
 			_draw_frame_raw(result_img_res, FRAME_TAG_1P, Vector2(COL_X_BADGE, ry + 3.0))
-		_draw_frame_raw(result_img_res, badge_frame, Vector2(COL_X_BADGE + 30.0, ry + 1.0))
+		var badge_pos := Vector2(COL_X_BADGE + 30.0, ry + 1.0)
+		if result_img_res != null and result_img_res.is_valid():
+			var btex: Texture2D = result_img_res.get_frame_texture(badge_frame)
+			if btex != null:
+				var bs: Vector2 = btex.get_size()
+				badge_pos = Vector2(
+					COL_X_BADGE + 30.0 + floorf((64.0 - bs.x) * 0.5),
+					ry + floorf((21.0 - bs.y) * 0.5)
+				)
+		_draw_frame_raw(result_img_res, badge_frame, badge_pos)
 
 		# Name (yellow for self, white for others)
 		if font != null:
@@ -249,17 +258,18 @@ func _draw() -> void:
 			else:
 				_draw_number(Vector2(COL_X_RANK, ry + 5.0), int(row.get("rank", i + 1)), style, 1)
 
-		# EXP bar / bonus alternation (sub_6F7532 / sub_5B370C; disabled when mode profile sets show_bonus_alt = false)
-		var badges: Array[int] = GameResultDocument.compute_slot_badges(row, i, mvp_slot, true)
-		var exp_tick: int = elapsed_ticks if show_bonus_alt else 0
-		var exp_cell: Dictionary = GOGameResultNew.build_exp_cell(row, exp_tick, badges.has(3))
-		if exp_cell["mode"] == "bonus":
-			_draw_number(Vector2(COL_X_EXP + 6.0, ry + 5.0), int(exp_cell["value"]), style)
-		else:
-			_draw_exp_bar(Vector2(COL_X_EXP, ry + 3.0), exp_cell, style)
+		# @c_ref: sub_5B370C (0x005B3764..0x005B380C) — EXP (col 5) and Lucci (col 6) only draw for SLOT_TYPE_PLAYER (1)
+		if stype == GameResultDocument.SLOT_TYPE_PLAYER:
+			var badges: Array[int] = GameResultDocument.compute_slot_badges(row, i, mvp_slot, true)
+			var exp_tick: int = elapsed_ticks if show_bonus_alt else 0
+			var exp_cell: Dictionary = GOGameResultNew.build_exp_cell(row, exp_tick, badges.has(3))
+			if exp_cell["mode"] == "bonus":
+				_draw_number(Vector2(COL_X_EXP + 6.0, ry + 5.0), int(exp_cell["value"]), style)
+			else:
+				_draw_exp_bar(Vector2(COL_X_EXP, ry + 3.0), exp_cell, style)
 
-		# VÀNG (Lucci box, sub_6F63DB)
-		_draw_lucci(Vector2(COL_X_LUCCI, ry + 2.0), int(row.get("lucci_reward", 0)), style)
+			# VÀNG (Lucci box, sub_6F63DB)
+			_draw_lucci(Vector2(COL_X_LUCCI, ry + 2.0), int(row.get("lucci_reward", 0)), style)
 
 	# 4. Bottom 1P/2P self summary panel (matching reference screenshot)
 	var self_bg_res: CAImageResource = pat_1p_res if local_player_count == 1 else pat_2p_res

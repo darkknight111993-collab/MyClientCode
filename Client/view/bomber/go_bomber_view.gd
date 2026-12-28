@@ -15,6 +15,7 @@ var _shadow_sprite: Sprite2D = null
 var _held_item_sprite: Sprite2D = null
 var _absorbed_item_back_sprite: Sprite2D = null
 var _ship_back_sprite: Sprite2D = null
+var _ship_front_sprite: Sprite2D = null
 # Exact C CGOCharDecoratorSet slot order (0x005A9BE6/0x005A9CCC): A/B (head) -> accessory -> D (bag) -> E (effect).
 const CHAR_DECO_KEYS: Array[String] = ["char_deco_head", "accessory", "bag", "effect"]
 var _back_deco_sprite: Sprite2D = null
@@ -346,6 +347,9 @@ func _ensure_layer_nodes() -> void:
 	_front_deco_sprite = _front_deco_sprites[0]
 	_front_deco_adj_sprite = _front_deco_adj_sprites[0]
 
+	# 7b. Mounted Ship drawn in front of rider body when is_double_mode (sub_4C6FD5 / sub_59923A @ ca.exe.c:349992)
+	_ship_front_sprite = _make_layer_sprite()
+
 	# 8. Water bubble (m_goBubble = Bomb/Bubble, 0x005A0F21) + Bomb/Help (0x00574370)
 	_bubble_sprite = _make_layer_sprite()
 	_bubble_help_sprite = _make_layer_sprite()
@@ -622,11 +626,12 @@ func _sync_shadow_sprite(rs: Dictionary, jump_z: int) -> void:
 func _sync_ship_sprite(bomber: GOBomber, jump_z: int) -> void:
 	if _ship_back_sprite == null:
 		return
+	_ship_back_sprite.visible = false
+	if _ship_front_sprite != null:
+		_ship_front_sprite.visible = false
 	if _cur_is_dead or not bomber.is_mounted_ship or bomber.ship == null or not bomber.ship.is_valid or catalog == null:
-		_ship_back_sprite.visible = false
 		return
 	if not bomber.is_ship_blink_visible():
-		_ship_back_sprite.visible = false
 		return
 	var ship: GOShip = bomber.ship
 	if ship._template_states.is_empty() and not ship.template_name.is_empty():
@@ -636,12 +641,12 @@ func _sync_ship_sprite(bomber: GOBomber, jump_z: int) -> void:
 		vis = catalog.get_default_visual(ship.template_name, "Default")
 	var tex: Texture2D = vis.get("texture", null) as Texture2D
 	if tex == null:
-		_ship_back_sprite.visible = false
 		return
-	_ship_back_sprite.texture = tex
-	_ship_back_sprite.offset = vis.get("offset", Vector2.ZERO) as Vector2
-	_ship_back_sprite.position = Vector2(0.0, float(jump_z))
-	_ship_back_sprite.visible = true
+	var target_sp: Sprite2D = _ship_front_sprite if (ship.is_double_mode and _ship_front_sprite != null) else _ship_back_sprite
+	target_sp.texture = tex
+	target_sp.offset = vis.get("offset", Vector2.ZERO) as Vector2
+	target_sp.position = Vector2(float(ship.pos_x - bomber.pos_x), float(ship.pos_y - bomber.pos_y + jump_z))
+	target_sp.visible = true
 
 
 const SINGLE_BODY_AVATAR_STATES: Array[int] = [
@@ -1119,6 +1124,7 @@ func _hide_char_deco_sprites() -> void:
 	for sp_arr in [_back_deco_sprites, _back_deco_adj_sprites, _front_deco_sprites, _front_deco_adj_sprites]:
 		for sp: Sprite2D in sp_arr:
 			if sp != null:
+				sp.position = Vector2.ZERO
 				sp.visible = false
 
 
@@ -1147,6 +1153,8 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 	var default_behind: bool = bool(rs.get("char_deco_behind", true))
 	var dir_off_v: Variant = rs.get("char_deco_dir_offset", Vector2i.ZERO)
 	var dir_off := Vector2(float((dir_off_v as Vector2i).x), float((dir_off_v as Vector2i).y)) if dir_off_v is Vector2i else Vector2.ZERO
+	# @c_ref: 0x0059EA9D (0x0059EAF0..0x0059EB04) CGOCharDecoratorSet::SetAllPos(x, y - 25) when mounted on ship
+	var mount_pos := Vector2(0.0, -25.0) if _cur_is_mounted else Vector2.ZERO
 	var back_set_keys: Dictionary = {}
 	for bd_v: Variant in (rs.get("char_deco_back_slots", []) as Array):
 		if bd_v is GOCharDecorator:
@@ -1195,6 +1203,7 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 		if target_s != null and tex_s != null:
 			target_s.texture = tex_s
 			target_s.offset = (vis_s.get("offset", Vector2.ZERO) as Vector2) + dir_off
+			target_s.position = mount_pos
 			target_s.modulate = deco_mod
 			target_s.material = null
 			target_s.visible = true
@@ -1204,6 +1213,7 @@ func _sync_char_deco_sprites(rs: Dictionary, team_mat: ShaderMaterial) -> void:
 		if target_a != null and tex_a != null:
 			target_a.texture = tex_a
 			target_a.offset = (vis_a.get("offset", Vector2.ZERO) as Vector2) + dir_off
+			target_a.position = mount_pos
 			target_a.modulate = deco_mod
 			target_a.material = team_mat
 			target_a.visible = true
@@ -1650,6 +1660,7 @@ func _hide_aux_layers() -> void:
 		_held_item_sprite,
 		_absorbed_item_back_sprite,
 		_ship_back_sprite,
+		_ship_front_sprite,
 		_bubble_sprite,
 		_bubble_help_sprite,
 		_shield_sprite,

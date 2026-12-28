@@ -32,6 +32,7 @@ const POPUP_2P_CANNOT_ENTER_GOLEM_RUN: String = "2PCannotEnterGolemRun"
 var room_ticket_active: bool = false
 var super_chief_active: bool = false
 var ban_reflex_protected: bool = false
+var user_title_active: bool = false
 var outbound_prepare_packets: Array[Dictionary] = []
 var last_gate_popup_key: String = ""
 
@@ -201,12 +202,24 @@ func apply_context_privileges(priv_summary: Dictionary) -> void:
 	room_ticket_active = bool(priv_summary.get("room_ticket", false))
 	super_chief_active = bool(priv_summary.get("super_chief", false))
 	ban_reflex_protected = bool(priv_summary.get("ban_reflex", false))
+	user_title_active = bool(priv_summary.get("user_title", false))
 
 
 func can_kick_slot(slot_idx: int) -> bool:
 	if slot_idx == 0 and ban_reflex_protected:
 		return false
 	return slot_idx >= 0 and slot_idx < slots.size() and slot_idx != host_slot_index
+
+
+# [TU DINH NGHIA]: Item/UserTitle reverses kick back onto host_slot_index.
+func resolve_kick_target(slot_idx: int) -> int:
+	if slot_idx < 0 or slot_idx >= slots.size() or slot_idx == host_slot_index:
+		return -1
+	if slot_idx == 0 and user_title_active:
+		return host_slot_index
+	if slot_idx == 0 and ban_reflex_protected:
+		return -1
+	return slot_idx
 
 
 func start_room_match() -> bool:

@@ -265,6 +265,49 @@ func run() -> Array[String]:
 	for _l in range(20):
 		fl_wave.add_flame(30, 0, 0, 0, 1, 1, _l)
 	_check(fl_wave.layer_count == GOFlame.MAX_LAYERS, "GOFlame caps stack at 15 layers cleanly", failures)
+	_check(fl_wave.get_state_frame_count(75) == 20, "GOFlame state 75 FireTimebomb fallback is 20 frames", failures)
+
+	# 4b. Sub_73057B blast shapes (param_82 = 1 single-dir, 2 ring, 4 shaped 1..5) + wave dedup (sub_72AB7A).
+	var shape_mc := MatchController.new(AppContext.new())
+	shape_mc.tile_grid = TileGrid.new(11, 11)
+	var _run_shape := func(p82: int, p85: int, p88: int, p91: int, pwr: int) -> Dictionary:
+		shape_mc.flames.clear()
+		shape_mc.blasts.clear()
+		shape_mc.bombs.clear()
+		shape_mc.bomb_fuses.clear()
+		shape_mc._active_blast_wave_state.clear()
+		shape_mc._active_blast_hole_visited.clear()
+		var b := GOBomb.new()
+		b.grid_col = 5
+		b.grid_row = 5
+		b.power = pwr
+		b.param_82 = p82
+		b.param_85 = p85
+		b.param_88 = p88
+		b.param_91 = p91
+		b.set_valid(true)
+		shape_mc.bombs.append(b)
+		shape_mc.bomb_fuses.append(0)
+		var q: Array[int] = []
+		shape_mc._detonate_bomb(0, q, false)
+		var cells: Dictionary = {}
+		for fl_s: GOFlame in shape_mc.flames:
+			cells[Vector2i(fl_s.grid_col, fl_s.grid_row)] = fl_s.layer_count
+		return cells
+	var sq: Dictionary = _run_shape.call(4, 1, -1, 0, 1)
+	_check(sq.size() == 9 and int(sq.get(Vector2i(4, 4), 0)) == 1, "sub_73057B case 1 square power=1 produces 9 cells without dup", failures)
+	var dm: Dictionary = _run_shape.call(4, 2, -1, 0, 1)
+	_check(dm.size() == 5 and not dm.has(Vector2i(4, 4)), "sub_73057B case 2 diamond<=reach power=1 produces 5 cells", failures)
+	var dm2: Dictionary = _run_shape.call(4, 3, -1, 0, 1)
+	_check(dm2.size() == 9 and dm2.has(Vector2i(4, 4)), "sub_73057B case 3 diamond<=reach+1 power=1 produces 9 cells", failures)
+	var sline: Dictionary = _run_shape.call(4, 4, 2, 0, 2)
+	_check(sline.size() == 2 and sline.has(Vector2i(6, 5)) and sline.has(Vector2i(7, 5)) and not sline.has(Vector2i(5, 5)), "sub_73057B case 4 single-dir line right power=2 produces (6,5),(7,5)", failures)
+	var crs: Dictionary = _run_shape.call(4, 5, -1, 0, 1)
+	_check(crs.size() == 4 and not crs.has(Vector2i(5, 5)), "sub_73057B case 5 cross power=1 produces 4 arms without center", failures)
+	var ring: Dictionary = _run_shape.call(2, 0, -1, 1, 1)
+	_check(ring.size() == 8 and not ring.has(Vector2i(5, 5)), "sub_73057B param_82=2 ring rad=1 power=1 produces 8 perimeter cells", failures)
+	var sray: Dictionary = _run_shape.call(1, 0, 2, 0, 2)
+	_check(sray.size() == 3 and sray.has(Vector2i(5, 5)) and sray.has(Vector2i(6, 5)) and sray.has(Vector2i(7, 5)), "sub_73057B param_82=1 single-dir ray right power=2 produces center + 2 cells", failures)
 
 	# 5. Map obstacles: Gum, Trap, TrapV, Laser, Laser1, Laser2.
 	p1.trap_bubble_state = -1

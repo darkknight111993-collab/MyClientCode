@@ -254,9 +254,37 @@ var _inv_page_btns: Array[CACtrlButton] = []
 var _chara_slots_root: Control = null
 var _chara_slot_nodes: Array[CACtrlSlotLayout] = []
 var _chara_slot_lbls: Array[CACtrlLabel] = []
-# SUBTAB_ITEM (subtab 10) equipped starter belt slots (1..6 cross boxes)
+# SUBTAB_PRESENT (subtab 9 - The): simulated server packet for CShopItemMan::OnPacketPremiumItemList (sub_8B141B, 0x8B141B)
+# Exact 12-slot rects from dword_E464C0 (0x8285FC); sprites Item/Premiun_item_000..011 (sub_82AF39 / sub_82B064)
+const CARD_SLOT_ORIGIN: Vector2 = Vector2(263.0, 134.0)
+const CARD_SLOT_STEP: Vector2 = Vector2(72.0, 75.0)
+const CARD_SLOT_SIZE: Vector2 = Vector2(65.0, 58.0)
+const CARD_SLOT_COUNT: int = 12
+const DEFAULT_PREMIUM_CARD_PACKET: Array[Dictionary] = [
+	{"slot_idx": 0, "sprite": "Item/Premiun_item_000", "item_code": "Item/Premium"},
+	{"slot_idx": 1, "sprite": "Item/Premiun_item_001", "item_code": "Item/SuperChief"},
+	{"slot_idx": 2, "sprite": "Item/Premiun_item_002", "item_code": "Item/BanReflex"},
+	{"slot_idx": 3, "sprite": "Item/Premiun_item_003", "item_code": "Item/DoubleLucci"},
+	{"slot_idx": 4, "sprite": "Item/Premiun_item_004", "item_code": "Item/DoubleExp"},
+	{"slot_idx": 5, "sprite": "Item/Premiun_item_005", "item_code": "Item/Couple"},
+	{"slot_idx": 6, "sprite": "Item/Premiun_item_006", "item_code": "Item/NiddlePlus"},
+	{"slot_idx": 7, "sprite": "Item/Premiun_item_007", "item_code": "Item/AdvMotionBlur"},
+	{"slot_idx": 8, "sprite": "Item/Premiun_item_008", "item_code": "Item/RoomTicket"},
+	{"slot_idx": 9, "sprite": "Item/Premiun_item_009", "item_code": "Item/ResurrectionTicket"},
+	{"slot_idx": 10, "sprite": "Item/Premiun_item_010", "item_code": "Item/UserTitle"},
+	{"slot_idx": 11, "sprite": "Item/Premiun_item_011", "item_code": "Item/RescueCoinPlus"},
+]
+var _card_slots_root: Control = null
+var _card_slot_bg_draw: Control = null
+var _card_slot_sprites: Array[CAImageResource] = []
+var _card_slot_nodes: Array[CACtrlSlotLayout] = []
+var _card_slot_items: Array[UserItem] = []
+var _card_slot_owned: Array[UserItem] = []
+var _card_selected_slot_idx: int = -1
+# SUBTAB_ITEM (subtab 10) equipped starter belt slots (1..6 cross boxes) + center avatar (CItemWnd CGOAvatar)
 var _item_belt_slots_root: Control = null
 var _item_belt_slot_nodes: Array[CACtrlSlotLayout] = []
+var _item_center_avatar_view: CAAvatarRenderer = null
 
 # CEmotionWnd & CEmotionPopupDlg (subtab 12)
 var _emote_slots_root: Control = null
@@ -727,6 +755,7 @@ func _build_item_pane() -> void:
 
 	_build_chara_slots_ui()
 	_build_item_belt_slots_ui()
+	_build_card_slots_ui()
 	_build_emote_slots_ui()
 	_build_deco_slots_ui()
 
@@ -756,7 +785,7 @@ func _build_item_pane() -> void:
 			slot.no_fallback_draw = true
 			slot.slot_mode = 0
 			slot.position = INV_GRID_ORIGIN + Vector2(float(c) * INV_STEP.x, float(r) * INV_STEP.y)
-			slot.accept_drop_tags = ["mypage_equipped"]
+			slot.accept_drop_tags = ["mypage_equipped", "mypage_belt"]
 			slot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
 				_on_inv_slot_clicked(s_idx)
 			)
@@ -842,6 +871,160 @@ func _build_chara_slots_ui() -> void:
 		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_chara_slots_root.add_child(lbl)
 		_chara_slot_lbls.append(lbl)
+
+
+func _build_card_slots_ui() -> void:
+	_card_slots_root = Control.new()
+	_card_slots_root.position = Vector2.ZERO
+	_card_slots_root.size = _mypage_size
+	_card_slots_root.visible = false
+	_card_slots_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pane_item.add_child(_card_slots_root)
+	_card_slot_bg_draw = Control.new()
+	_card_slot_bg_draw.position = Vector2.ZERO
+	_card_slot_bg_draw.size = _mypage_size
+	_card_slot_bg_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_slot_bg_draw.draw.connect(_draw_card_slot_bgs)
+	_card_slots_root.add_child(_card_slot_bg_draw)
+	_card_slot_nodes.clear()
+	for i: int in range(CARD_SLOT_COUNT):
+		var cslot := CACtrlSlotLayout.new(i, CARD_SLOT_SIZE)
+		cslot.inner_padding = Vector2(2.0, 2.0)
+		cslot.no_fallback_draw = true
+		cslot.compact_frame_mode = true
+		cslot.compact_highlight_frame = 10
+		cslot.position = CARD_SLOT_ORIGIN + Vector2(CARD_SLOT_STEP.x * float(i % 4), CARD_SLOT_STEP.y * float(i / 4))
+		cslot.slot_index = i
+		cslot.accept_drop_tags = ["mypage_inv"]
+		cslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_card_selected_slot_idx = s_idx
+			if s_idx >= 0 and s_idx < _card_slot_items.size() and _card_slot_items[s_idx] != null:
+				selected_item = _card_slot_items[s_idx]
+			elif s_idx >= 0 and s_idx < _card_slot_owned.size() and _card_slot_owned[s_idx] != null:
+				selected_item = _card_slot_owned[s_idx]
+			_refresh_item_pane()
+		)
+		cslot.slot_double_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_card_slot_idx(s_idx)
+		)
+		cslot.slot_right_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_unequip_card_slot_idx(s_idx)
+		)
+		cslot.slot_item_dropped.connect(func(_s_idx: int, payload: Dictionary) -> void:
+			_on_equip_payload_dropped(payload)
+		)
+		_card_slots_root.add_child(cslot)
+		_card_slot_nodes.append(cslot)
+
+
+func _ensure_card_slot_sprites() -> void:
+	if not _card_slot_sprites.is_empty() or img_lib == null:
+		return
+	for entry: Dictionary in DEFAULT_PREMIUM_CARD_PACKET:
+		var spr: CAImageResource = img_lib.load_sprite_candidates([str(entry["sprite"])])
+		_card_slot_sprites.append(spr)
+
+
+func _match_premium_slot_index(it: UserItem) -> int:
+	if it == null or ctx == null:
+		return -1
+	var master: Dictionary = ctx.get_master_item_for_user_item(it)
+	var code: String = str(master.get("item_code", "")).to_lower()
+	var nm: String = it.item_name.to_lower()
+	if code.is_empty():
+		var si: ShopItem = ctx.get_shop_item_for_inventory_id(it.item_id)
+		if si != null:
+			code = si.item_code.to_lower()
+	for entry: Dictionary in DEFAULT_PREMIUM_CARD_PACKET:
+		var target_code: String = str(entry["item_code"]).to_lower()
+		if not code.is_empty() and code.begins_with(target_code):
+			return int(entry["slot_idx"])
+	if "bóng mờ cao cấp" in nm or "advmotionblur" in nm:
+		return 7
+	return -1
+
+
+func _draw_card_slot_bgs() -> void:
+	if _card_slot_bg_draw == null:
+		return
+	_ensure_card_slot_sprites()
+	for i: int in range(mini(CARD_SLOT_COUNT, _card_slot_sprites.size())):
+		var pos: Vector2 = CARD_SLOT_ORIGIN + Vector2(CARD_SLOT_STEP.x * float(i % 4), CARD_SLOT_STEP.y * float(i / 4))
+		var spr: CAImageResource = _card_slot_sprites[i]
+		var is_active: bool = (i < _card_slot_items.size() and _card_slot_items[i] != null)
+		if spr != null and spr.is_valid():
+			# CSlotViewerStrategyPremium::Draw (0x82B064): frame 1 = dim bg (0x82B0E9), frame 0 = active (0x82B161)
+			var f_idx: int = 0 if is_active else (1 if spr.get_frame_count() > 1 else 0)
+			var tex: Texture2D = spr.get_frame_texture(f_idx)
+			if tex != null:
+				_card_slot_bg_draw.draw_texture(tex, pos + spr.get_frame_offset(f_idx))
+		# Selected highlight: MyInfo/MP_Img frame 10 (0x82B18E: push 0Ah)
+		if i == _card_selected_slot_idx and _spr_mp_img != null and _spr_mp_img.is_valid() and _spr_mp_img.get_frame_count() > 10:
+			var htex: Texture2D = _spr_mp_img.get_frame_texture(10)
+			if htex != null:
+				_card_slot_bg_draw.draw_texture(htex, pos + _spr_mp_img.get_frame_offset(10))
+
+
+func _refresh_card_slots_ui() -> void:
+	_ensure_card_slot_sprites()
+	_card_slot_items.resize(CARD_SLOT_COUNT)
+	_card_slot_owned.resize(CARD_SLOT_COUNT)
+	for i: int in range(CARD_SLOT_COUNT):
+		_card_slot_items[i] = null
+		_card_slot_owned[i] = null
+	if ctx != null and ctx.item_inventory != null:
+		for it: UserItem in ctx.item_inventory.items:
+			if it == null or it.category != UserItem.CATEGORY_CARD or it.is_expired():
+				continue
+			var s_idx: int = _match_premium_slot_index(it)
+			if s_idx < 0 or s_idx >= CARD_SLOT_COUNT:
+				continue
+			_card_slot_owned[s_idx] = it
+			if it.equipped:
+				_card_slot_items[s_idx] = it
+	for i: int in range(_card_slot_nodes.size()):
+		var slot: CACtrlSlotLayout = _card_slot_nodes[i]
+		slot.icon_renderer = icon_renderer
+		var active_it: UserItem = _card_slot_items[i]
+		var owned_it: UserItem = _card_slot_owned[i]
+		if active_it != null:
+			var disp_n: String = ctx.resolve_item_display_name(active_it)
+			slot.clear_slot()
+			slot.selected = (i == _card_selected_slot_idx)
+			slot.is_timed = (not active_it.is_permanent())
+			slot.drag_enabled = active_it.equipped
+			slot.drag_tag = "mypage_equipped"
+			slot.drag_payload = {"tag": "mypage_equipped", "item_sn": active_it.item_sn, "item_id": active_it.item_id}
+			slot.tooltip_text = "%s (Đang kích hoạt)%s" % [disp_n, "\n(Nhấp đúp hoặc chuột phải để tháo)" if active_it.equipped else ""]
+		elif owned_it != null:
+			var disp_o: String = ctx.resolve_item_display_name(owned_it)
+			slot.clear_slot()
+			slot.selected = (i == _card_selected_slot_idx)
+			slot.drag_enabled = false
+			slot.drag_payload = {}
+			slot.tooltip_text = "%s (Chưa kích hoạt — nhấp đúp thẻ bên dưới để gắn)" % disp_o
+		else:
+			slot.clear_slot()
+			slot.selected = (i == _card_selected_slot_idx)
+			slot.drag_enabled = false
+			slot.drag_payload = {}
+			slot.tooltip_text = "Ô thẻ #%d (Chưa sở hữu)" % (i + 1)
+	if _card_slot_bg_draw != null:
+		_card_slot_bg_draw.queue_redraw()
+
+
+func _unequip_card_slot_idx(slot_idx: int) -> void:
+	if ctx == null or ctx.item_inventory == null or slot_idx < 0 or slot_idx >= _card_slot_items.size():
+		return
+	var bound: UserItem = _card_slot_items[slot_idx]
+	if bound == null or not bound.equipped:
+		return
+	if ctx.item_inventory.unequip_by_sn(bound.item_sn):
+		ctx.sync_privileges_from_inventory()
+		ctx.sync_active_account_snapshot()
+		ctx.emit_ui_sound("Bt_c_Cancle")
+		item_equipped_changed.emit(bound.item_sn, false)
+		_refresh_all()
 
 
 func _build_emote_slots_ui() -> void:
@@ -1596,6 +1779,8 @@ func _refresh_active_pane() -> void:
 		_chara_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_CHARA)
 	if _item_belt_slots_root != null:
 		_item_belt_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_ITEM)
+	if _card_slots_root != null:
+		_card_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_PRESENT)
 	if _emote_slots_root != null:
 		_emote_slots_root.visible = (active_main_tab == 1 and active_sub_tab == MyPageWnd.SUBTAB_EMOTE)
 	if _deco_slots_root != null:
@@ -1744,7 +1929,7 @@ func _refresh_item_pane() -> void:
 			slot.drag_enabled = bool(ent.get("compatible", true))
 			slot.drag_tag = "mypage_inv"
 			slot.drag_payload = {"tag": "mypage_inv", "item_sn": ui.item_sn, "item_id": ui.item_id, "equip_slot": ui.equip_slot}
-			var status_tag: String = "Đang mặc" if ui.equipped else ("Không tương thích NV" if alpha_val < 255 else "Trong kho")
+			var status_tag: String = "Đang mặc" if ui.equipped else (("Cần trang bị 1 vệt bóng mờ trước" if (active_sub_tab == MyPageWnd.SUBTAB_PRESENT and ui.equip_slot == CosmeticRegistry.SLOT_ADV_MOTION_BLUR) else "Không tương thích NV") if alpha_val < 255 else "Trong kho")
 			var lock_tag: String = " • Đã khóa" if slot.locked else ""
 			var dur_tag: String = "Vĩnh viễn" if ui.is_permanent() else ("%d ngày" % ui.remaining_days)
 			slot.tooltip_text = "%s (x%d)\n%s%s • %s" % [disp_name, ui.quantity, status_tag, lock_tag, dur_tag]
@@ -1761,6 +1946,8 @@ func _refresh_item_pane() -> void:
 		_refresh_chara_slots_ui()
 	elif active_sub_tab == MyPageWnd.SUBTAB_ITEM:
 		_refresh_item_belt_slots_ui()
+	elif active_sub_tab == MyPageWnd.SUBTAB_PRESENT:
+		_refresh_card_slots_ui()
 	elif active_sub_tab == MyPageWnd.SUBTAB_EMOTE:
 		_refresh_emote_slots_ui()
 	elif active_sub_tab == MyPageWnd.SUBTAB_SLOT:
@@ -1899,7 +2086,7 @@ func _activate_selected_item_by_subtab() -> void:
 	var sel_idx: int = visible_items.find(selected_item)
 	if sel_idx >= 0 and sel_idx < _visible_item_entries.size():
 		var ent: Dictionary = _visible_item_entries[sel_idx]
-		if active_sub_tab == MyPageWnd.SUBTAB_CHARA and not bool(ent.get("compatible", true)):
+		if (active_sub_tab == MyPageWnd.SUBTAB_CHARA or (active_sub_tab == MyPageWnd.SUBTAB_PRESENT and selected_item.equip_slot == CosmeticRegistry.SLOT_ADV_MOTION_BLUR)) and not bool(ent.get("compatible", true)):
 			if ctx != null:
 				ctx.emit_ui_sound("Bt_c_Cancle")
 			return
@@ -1923,34 +2110,64 @@ func _build_item_belt_slots_ui() -> void:
 	_item_belt_slots_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pane_item.add_child(_item_belt_slots_root)
 	_item_belt_slot_nodes.clear()
-	# Numbered cross boxes 1..6 measured on personal_08_item_item.png relative to mypage_pos (187, 31)
+	# Numbered cross boxes 1..6 measured on MP_Back_ItemDeco (drawn at 239, 114)
 	var belt_rects: Array[Rect2] = [
-		Rect2(385.0, 158.0, 29.0, 27.0), # 1: up inner
-		Rect2(305.0, 218.0, 29.0, 27.0), # 2: left inner
-		Rect2(385.0, 278.0, 29.0, 27.0), # 3: down inner
-		Rect2(465.0, 218.0, 29.0, 27.0), # 4: right inner
-		Rect2(385.0, 123.0, 29.0, 27.0), # 5: up outer
-		Rect2(266.0, 218.0, 29.0, 27.0), # 6: left outer
+		Rect2(386.0, 161.0, 31.0, 29.0), # 1: up inner
+		Rect2(306.0, 221.0, 31.0, 29.0), # 2: left inner
+		Rect2(386.0, 281.0, 31.0, 29.0), # 3: down inner
+		Rect2(466.0, 221.0, 31.0, 29.0), # 4: right inner
+		Rect2(386.0, 126.0, 31.0, 29.0), # 5: up outer
+		Rect2(267.0, 221.0, 31.0, 29.0), # 6: left outer
 	]
 	for i: int in range(belt_rects.size()):
 		var r: Rect2 = belt_rects[i]
 		var bslot := CACtrlSlotLayout.new(i, r.size)
+		bslot.inner_padding = Vector2(2.0, 2.0)
 		bslot.no_fallback_draw = true
 		bslot.compact_frame_mode = true
 		bslot.position = r.position
 		bslot.slot_index = i
-		bslot.tooltip_text = "Ô vật dụng %d (double-click để gỡ)" % (i + 1)
+		bslot.accept_drop_tags = ["mypage_inv", "mypage_belt"]
+		bslot.tooltip_text = "Ô vật dụng %d (trống)" % (i + 1)
+		bslot.slot_clicked.connect(func(s_idx: int, _iid: int) -> void:
+			_on_belt_slot_clicked(s_idx)
+		)
 		bslot.slot_double_clicked.connect(func(s_idx: int, _iid: int) -> void:
 			_unequip_belt_slot_idx(s_idx)
 		)
 		bslot.slot_right_clicked.connect(func(s_idx: int, _iid: int) -> void:
 			_unequip_belt_slot_idx(s_idx)
 		)
+		bslot.slot_item_dropped.connect(func(s_idx: int, payload: Dictionary) -> void:
+			_on_belt_payload_dropped(s_idx, payload)
+		)
 		_item_belt_slots_root.add_child(bslot)
 		_item_belt_slot_nodes.append(bslot)
 
+	# CItemWnd center avatar preview (IDA sub_8118F6: CGOAvatar @ (382, 268)) clipped to inner dark box
+	var center_clip := Control.new()
+	center_clip.position = Vector2(346.0, 189.0)
+	center_clip.size = Vector2(111.0, 95.0)
+	center_clip.clip_contents = true
+	center_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_item_belt_slots_root.add_child(center_clip)
+
+	_item_center_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_MY_INFO, Vector2(98.0, 98.0))
+	_item_center_avatar_view.skip_slot_decorators = true
+	_item_center_avatar_view.skip_ground_shadow = true
+	_item_center_avatar_view.position = Vector2(22.0, -3.0)
+	_item_center_avatar_view.size = Vector2(98.0, 98.0)
+	_item_center_avatar_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center_clip.add_child(_item_center_avatar_view)
+
 
 func _refresh_item_belt_slots_ui() -> void:
+	if _item_center_avatar_view != null and ctx != null:
+		var cid_i: int = ctx.selected_character_id
+		var ld_i: Dictionary = ctx.get_active_cosmetic_loadout()
+		_item_center_avatar_view.facing_state = _avatar_view.facing_state if _avatar_view != null else "Down"
+		_item_center_avatar_view.cosmetic_loadout = ld_i.duplicate(true)
+		_item_center_avatar_view.bind_context(img_lib, null, cid_i, ld_i)
 	if _item_belt_slot_nodes.is_empty():
 		return
 	var belt: Array[Dictionary] = ctx.active_starter_belt if ctx != null else []
@@ -1968,13 +2185,94 @@ func _refresh_item_belt_slots_ui() -> void:
 						ui_match = it
 						break
 			var icon_p: String = ctx.resolve_item_icon_path(ui_match) if ui_match != null else ""
+			var disp_name: String = ctx.resolve_item_display_name(ui_match) if ui_match != null else ""
+			if icon_p.is_empty() or disp_name.is_empty():
+				var spec: Dictionary = ActiveItemMan.get_item_spec(ec)
+				if icon_p.is_empty():
+					icon_p = ActiveItemMan.get_item_pickup_template(ec)
+				if disp_name.is_empty():
+					disp_name = str(spec.get("name_vn", "Vật dụng #%d" % ec))
 			slot.set_slot_item(ui_match.item_id if ui_match != null else ec, cnt, icon_p)
 			slot.equipped = true
-			slot.tooltip_text = "Ô vật dụng %d (x%d) — double-click để gỡ" % [i + 1, cnt]
+			slot.drag_enabled = true
+			slot.drag_tag = "mypage_belt"
+			slot.drag_payload = {"tag": "mypage_belt", "belt_idx": i, "item_code": ec}
+			slot.tooltip_text = "Ô vật dụng %d: %s (x%d) — kéo để sắp xếp, nhấp đúp/chuột phải để gỡ" % [i + 1, disp_name, cnt]
 		else:
 			slot.clear_slot()
 			slot.equipped = false
-			slot.tooltip_text = "Ô vật dụng %d (trống)" % (i + 1)
+			slot.drag_enabled = false
+			slot.drag_payload = {}
+			slot.tooltip_text = "Ô vật dụng %d (trống — kéo hoặc nhấp đúp vật dụng để trang bị)" % (i + 1)
+
+
+func _on_belt_slot_clicked(slot_idx: int) -> void:
+	if ctx == null or slot_idx < 0 or slot_idx >= ctx.active_starter_belt.size():
+		return
+	var ec: int = int(ctx.active_starter_belt[slot_idx].get("item_code", 0))
+	if ec <= 0:
+		return
+	for it: UserItem in visible_items:
+		if it != null and ctx.resolve_inventory_consumable_code(it) == ec:
+			selected_item = it
+			_refresh_item_pane()
+			return
+
+
+func _on_belt_payload_dropped(target_idx: int, payload: Dictionary) -> void:
+	if ctx == null or target_idx < 0 or target_idx >= ActiveItemMan.MAX_BELT_SLOTS:
+		return
+	var tag: String = str(payload.get("tag", ""))
+	if tag == "mypage_belt":
+		var src_idx: int = int(payload.get("belt_idx", -1))
+		if src_idx < 0 or src_idx >= ctx.active_starter_belt.size() or src_idx == target_idx:
+			return
+		var src_ent: Dictionary = ctx.active_starter_belt[src_idx]
+		if target_idx < ctx.active_starter_belt.size():
+			ctx.active_starter_belt[src_idx] = ctx.active_starter_belt[target_idx]
+			ctx.active_starter_belt[target_idx] = src_ent
+		else:
+			ctx.active_starter_belt.remove_at(src_idx)
+			ctx.active_starter_belt.append(src_ent)
+		ctx.sync_active_account_snapshot()
+		ctx.emit_ui_sound("Bt_c_Success")
+		_refresh_all()
+		item_equipped_changed.emit(-1, true)
+		return
+	if tag == "mypage_inv" and ctx.item_inventory != null:
+		var sn: int = int(payload.get("item_sn", -1))
+		var it: UserItem = ctx.item_inventory.find_by_sn(sn)
+		if it == null:
+			return
+		var ec: int = ctx.resolve_inventory_consumable_code(it)
+		if ec <= 0:
+			ctx.emit_ui_sound("Bt_c_Cancle")
+			return
+		var existing_idx: int = -1
+		for i: int in range(ctx.active_starter_belt.size()):
+			if int(ctx.active_starter_belt[i].get("item_code", 0)) == ec:
+				existing_idx = i
+				break
+		if existing_idx >= 0:
+			if existing_idx != target_idx:
+				var mov_ent: Dictionary = ctx.active_starter_belt[existing_idx]
+				if target_idx < ctx.active_starter_belt.size():
+					ctx.active_starter_belt[existing_idx] = ctx.active_starter_belt[target_idx]
+					ctx.active_starter_belt[target_idx] = mov_ent
+				else:
+					ctx.active_starter_belt.remove_at(existing_idx)
+					ctx.active_starter_belt.append(mov_ent)
+		elif target_idx < ctx.active_starter_belt.size():
+			ctx.active_starter_belt[target_idx] = {"item_code": ec, "count": maxi(it.quantity, 1)}
+		elif ctx.active_starter_belt.size() < ActiveItemMan.MAX_BELT_SLOTS:
+			ctx.active_starter_belt.append({"item_code": ec, "count": maxi(it.quantity, 1)})
+		else:
+			ctx.emit_ui_sound("Bt_c_Cancle")
+			return
+		ctx.sync_active_account_snapshot()
+		ctx.emit_ui_sound("Bt_c_Success")
+		_refresh_all()
+		item_equipped_changed.emit(it.item_sn, true)
 
 
 func _toggle_consumable_belt_item(it: UserItem) -> void:
@@ -2099,6 +2397,9 @@ func _on_emote_payload_dropped(slot_idx: int, payload: Dictionary) -> void:
 
 func _on_inv_slot_unequip_dropped(payload: Dictionary) -> void:
 	if ctx == null or ctx.item_inventory == null:
+		return
+	if str(payload.get("tag", "")) == "mypage_belt":
+		_unequip_belt_slot_idx(int(payload.get("belt_idx", -1)))
 		return
 	var sn: int = int(payload.get("item_sn", -1))
 	var it: UserItem = ctx.item_inventory.find_by_sn(sn)

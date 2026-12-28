@@ -4,6 +4,7 @@ class_name ActiveItemMan
 extends RefCounted
 
 const MAX_BELT_SLOTS: int = 6
+const PICKED_SLOT_IDX: int = -2
 
 # Exact values[2] effect group codes from fx/Attr/ItemAttr (sub_89CAC8 / sub_89BDEA)
 const GRP_STAT_PASSIVE: int = 1
@@ -57,6 +58,10 @@ const TRAP_PUSHPIN_POP: int = 4   # Đinh bẫy chọc nổ / phá bóng
 # Per-bomber belt: Array of 6 Dictionaries {code, group, charges, p3, p4, p5, p6, p7, name_vn, template} or {}
 var slots: Array[Dictionary] = []
 var selected_slot: int = 0
+# @c_ref: CGOBomber this[1776]/[1779]/[1782] (0x5975E8, 0x59AF45, 0x59C8C1, 0x5A3976)
+# Separate 1-slot buffer for active items picked up on the map (replaces previous pickup).
+var picked_item: Dictionary = {}
+var display_suggested: bool = false
 
 # Authentic ItemAttr values[0] base drop weights out of 32768 (0x8000) slots
 # from fx/Attr/ItemAttr (sub_89F3DE / sub_8C20A1, sum = 12925 = 39.44% at item_drop_rate=100).
@@ -102,6 +107,8 @@ func clear() -> void:
 	for _i in range(MAX_BELT_SLOTS):
 		slots.append({})
 	selected_slot = 0
+	picked_item = {}
+	display_suggested = false
 
 
 static func register_from_item_attr_dict(raw_items: Dictionary) -> int:
@@ -918,10 +925,113 @@ func find_slot_by_group(grp: int) -> int:
 	return -1
 
 
+# @c_ref: 0x007EB567 (sub_7EB567) + 0x007E8F98 (sub_7E8F98)
+const BLINK_ITEM_IDS: Array[int] = [
+	116, 117, 119, 126, 131,
+	132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+	145, 157, 169, 198, 200, 202, 203, 225, 226, 251,
+]
+
+# @c_ref: 0x0059B51B (sub_59B51B) exact 18-needle priority list
+const SUGGEST_NEEDLE_NAMES: Array[String] = [
+	"Item/ItemNiddle", "Item/ItemSJNeedle1", "Item/ItemSJNeedle2", "Item/ItemSJNeedle3",
+	"Item/ItemSJNeedle4", "Item/ItemSJNeedle5", "Item/ItemSJNeedle6", "Item/ItemSJNeedle7",
+	"Item/ItemCokeNeedle", "Item/ItemNeedleG", "Item/ItemNeedleC", "Item/ItemNeedleSP",
+	"Item/ItemNeedleE", "Item/ItemNeedleL", "Item/ItemNeedleF", "Item/ItemNiddleplus",
+	"Item/WinningNeedle", "Item/WinningNeedleC",
+]
+
+
+# @c_ref: 0x007EB567 / 0x007E8F98 — items that trigger the 100-tick blink (sub_7EB1CB)
+static func should_blink_item(item_code: int, game_mode: int = 0) -> bool:
+	if BLINK_ITEM_IDS.has(item_code):
+		return true
+	return game_mode == 20 and item_code == 237
+
+
 func find_needle_slot() -> int:
 	for i in range(MAX_BELT_SLOTS):
 		if not slots[i].is_empty() and is_needle_group(int(slots[i]["group"])) and int(slots[i]["charges"]) > 0:
 			return i
+	return -1
+
+
+func set_picked_item(item_code: int, charges_override: int = -1) -> bool:
+	var spec: Dictionary = get_item_spec(item_code)
+	if spec.is_empty() or not is_active_usable_item(item_code):
+		return false
+	var add_charges: int = charges_override if charges_override > 0 else maxi(int(spec.get("charges", 1)), 1)
+	if not picked_item.is_empty() and int(picked_item.get("code", -1)) == item_code:
+		picked_item["charges"] = mini(int(picked_item.get("charges", 0)) + add_charges, 99)
+	else:
+		picked_item = spec.duplicate()
+		picked_item["charges"] = mini(add_charges, 99)
+	display_suggested = false
+	return true
+
+
+func consume_picked_item(amount: int = 1) -> bool:
+	if picked_item.is_empty():
+		return false
+	var rem: int = int(picked_item.get("charges", 0)) - amount
+	if rem <= 0:
+		picked_item = {} # @c_ref: 0x005975E8 (sub_5975E8)
+	else:
+		picked_item["charges"] = rem
+	return true
+
+
+# @c_ref: 0x0059C8C1 (sub_59C8C1) — v5==2 returns suggested CItemBox slot, v5==1 returns picked_item (this[1782])
+func get_display_item() -> Dictionary:
+	if display_suggested:
+		var sug: Dictionary = get_slot(selected_slot)
+		if not sug.is_empty() and int(sug.get("charges", 0)) > 0:
+			return sug
+		display_suggested = false
+	if not picked_item.is_empty() and int(picked_item.get("charges", 0)) > 0:
+		return picked_item
+	return get_slot(selected_slot)
+
+
+func suggest_slot_for_item_names(names: Array[String]) -> int:
+	for raw_name: String in names:
+		var cid: int = lookup_item_code_by_attr_name(raw_name)
+		if cid < 0:
+			continue
+		for i in range(MAX_BELT_SLOTS):
+			if not slots[i].is_empty() and int(slots[i]["code"]) == cid and int(slots[i]["charges"]) > 0:
+				selected_slot = i
+				display_suggested = true
+				return i
+	return -1
+
+
+# @c_ref: 0x0059B51B + 0x0059E53F (0x59E59F fallback to Item/ItemOxygen)
+func suggest_needle_or_oxygen() -> int:
+	var n_idx: int = suggest_slot_for_item_names(SUGGEST_NEEDLE_NAMES)
+	if n_idx >= 0:
+		return n_idx
+	var grp_idx: int = find_needle_slot()
+	if grp_idx >= 0:
+		selected_slot = grp_idx
+		display_suggested = true
+		return grp_idx
+	return suggest_slot_for_item_names(["Item/ItemOxygen"])
+
+
+# @c_ref: 0x0059B81C (sub_59B81C) — auto-suggest upgrade/consumable when riding a mount
+func suggest_for_ship_id(ship_id: int) -> int:
+	match ship_id:
+		AssetEnums.EShipId.SHIP_TURTLE0, AssetEnums.EShipId.SHIP_OCTOPUS0:
+			return suggest_slot_for_item_names(["Item/ItemCanC", "Item/ItemCan", "Item/ItemCanG"])
+		AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN:
+			return suggest_slot_for_item_names(["Item/ItemSpanner"])
+		AssetEnums.EShipId.SHIP_RAIL_CAR:
+			return suggest_slot_for_item_names(["Item/ItemMotor"])
+		AssetEnums.EShipId.SHIP_TANK:
+			return suggest_slot_for_item_names(["Item/ItemMonS2Spanner"])
+		AssetEnums.EShipId.SHIP_KART, AssetEnums.EShipId.SHIP_KART_11:
+			return suggest_slot_for_item_names(["Item/Nitro"])
 	return -1
 
 
@@ -941,6 +1051,8 @@ func count_charges_in_groups(groups: Array[int]) -> int:
 
 
 func consume_slot(slot_idx: int, amount: int = 1) -> bool:
+	if slot_idx == PICKED_SLOT_IDX:
+		return consume_picked_item(amount)
 	if slot_idx < 0 or slot_idx >= MAX_BELT_SLOTS or slots[slot_idx].is_empty():
 		return false
 	var cur: int = int(slots[slot_idx]["charges"])

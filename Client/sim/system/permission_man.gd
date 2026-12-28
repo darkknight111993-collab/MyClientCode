@@ -14,6 +14,8 @@ const PERM_NIDDLE_PLUS: int = 1 << 7
 const PERM_RESURRECTION_TICKET: int = 1 << 8
 const PERM_RESCUE_COIN_PLUS: int = 1 << 9
 const PERM_USER_TITLE: int = 1 << 10
+const PERM_AVATAR_COUPON: int = 1 << 11
+const PERM_PINK_TICKET: int = 1 << 12
 
 var permission_mask: int = 0
 var role_level: int = 0
@@ -52,11 +54,11 @@ func get_active_labels() -> Array[String]:
 	if has_flag(PERM_SUPER_CHIEF):
 		out.append("Siêu chủ phòng")
 	if has_flag(PERM_ROOM_TICKET):
-		out.append("Vé tạo phòng")
+		out.append("Ưu tiên phòng")
 	if has_flag(PERM_BAN_REFLEX):
 		out.append("Chống đá")
 	if has_flag(PERM_PREMIUM):
-		out.append("VIP +50%")
+		out.append("VIP x2 Vàng & EXP")
 	if has_flag(PERM_DOUBLE_LUCCI):
 		out.append("x2 Lucci")
 	if has_flag(PERM_DOUBLE_EXP):
@@ -70,5 +72,9 @@ func get_active_labels() -> Array[String]:
 	if has_flag(PERM_RESCUE_COIN_PLUS):
 		out.append("Xu cứu trợ")
 	if has_flag(PERM_USER_TITLE):
-		out.append("Danh hiệu")
+		out.append("Đuổi ngược chủ phòng")
+	if has_flag(PERM_AVATAR_COUPON):
+		out.append("Thẻ thuê đồ")
+	if has_flag(PERM_PINK_TICKET):
+		out.append("Thẻ mua đồ tím")
 	return out

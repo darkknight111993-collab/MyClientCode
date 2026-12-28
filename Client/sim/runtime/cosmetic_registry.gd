@@ -21,6 +21,8 @@ const SLOT_WIG: int = 16       # Toc gia (CMyPageCharaWnd slot 1)
 const SLOT_BAG: int = 17       # Tui xach (CMyPageCharaWnd slot 5)
 const SLOT_POWERUP_1: int = 18 # PowerUP 1 (CMyPageCharaWnd slot 10)
 const SLOT_POWERUP_2: int = 19 # PowerUP 2 (CMyPageCharaWnd slot 11)
+const SLOT_ADV_MOTION_BLUR: int = 20 # The Bong Mo Cao Cap (Item/AdvMotionBlur) - trang bi tai tab The
+const SLOT_CARD_PRIVILEGE: int = 21 # Cac the dac quyen khac (Group 7) - trang bi song song tai tab The
 
 # Authentic AvatarDeco prefixes on disk (character_costume_matrix.md §3 & §6.1)
 const GROUP_SHARED: String = ""
@@ -808,6 +810,8 @@ static func get_slot_vn_label(equip_slot: int) -> String:
 			return "PowerUP 1"
 		SLOT_POWERUP_2:
 			return "PowerUP 2"
+		SLOT_ADV_MOTION_BLUR:
+			return "Bóng mờ cao cấp"
 		_:
 			return "Tiêu hao"
 
@@ -1183,7 +1187,7 @@ static func build_bomber_loadout(inventory: ItemInventoryNew, char_id: int) -> D
 	if inventory == null:
 		return out
 	for it_all: UserItem in inventory.items:
-		if it_all != null and not it_all.is_expired() and it_all.quantity > 0:
+		if it_all != null and not it_all.is_expired() and it_all.quantity > 0 and it_all.equipped:
 			var nm_low: String = it_all.item_name.to_lower()
 			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
 				out["adv_motion_blur"] = true
@@ -1258,12 +1262,12 @@ static func build_loadout_from_account_dict(acc: Dictionary, char_id: int) -> Di
 			var iid: int = int(d.get("item_id", 0))
 			var spec: Dictionary = get_spec(iid)
 			var nm_low: String = str(d.get("item_name", spec.get("name_vn", ""))).to_lower()
-			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
-				out["adv_motion_blur"] = true
 			var slot_wire: int = int(d.get("slot_index", 255))
 			var is_equipped: bool = bool(d.get("equipped", slot_wire != 255 and slot_wire >= 0))
 			if not is_equipped:
 				continue
+			if "bóng mờ cao cấp" in nm_low or "advmotionblur" in nm_low:
+				out["adv_motion_blur"] = true
 			var compat: Dictionary = can_char_equip_item(iid, char_id)
 			if not bool(compat.get("ok", true)):
 				continue

@@ -604,6 +604,7 @@ func sync_context_back_to_account(ctx: AppContext) -> bool:
 	acc["ladder_show"] = ctx.ladder_show_enabled
 	ctx.ensure_emote_slots_size()
 	acc["emote_slots"] = ctx.emote_slots.duplicate(true)
+	acc["starter_belt"] = ctx.active_starter_belt.duplicate(true)
 	accounts[idx] = acc
 	if auto_save_enabled and not save_file_path.is_empty():
 		save_to_disk(save_file_path)

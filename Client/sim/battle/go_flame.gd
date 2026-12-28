@@ -7,6 +7,7 @@ const MAX_LAYERS: int = 15
 const RPG_CHAR_POWER_MAX: int = 11
 const DEFAULT_CENTER_BASE_FRAMES: int = 9
 const DEFAULT_ARM_FRAMES: int = 19
+const DEFAULT_TIMEBOMB_FRAMES: int = 20
 
 var grid_col: int = 0
 var grid_row: int = 0
@@ -40,7 +41,8 @@ func _init() -> void:
 	layers_time64.resize(MAX_LAYERS)
 	reset_layers()
 	do_not_repeat_flag = 1
-	set_draw_z_bias(25)
+	# @c_ref: 0x005ACBD7 CGOFlame::CGOFlame / 0x0058D298 CGameObject: draw_z_bias stays 0.
+	set_draw_z_bias(0)
 	bind_template("Flame/Flame", -1, [])
 
 
@@ -77,9 +79,11 @@ func get_state_frame_count(state_idx: int) -> int:
 				if not frames.is_empty():
 					return frames.size()
 	# Exact ObjectTable/objecttable.json Flame/Flame fallback:
-	# states 0..14 (FireC01..10) = 9 + mini(state, 9) ticks; states 15..74 (FireL/U/R/D) & 75 = 19 ticks.
+	# states 0..14 (FireC01..10) = 9 + mini(state, 9) ticks; states 15..74 (FireL/U/R/D) = 19 ticks; state 75 (FireTimebomb) = 20 ticks.
 	if state_idx >= 0 and state_idx <= 14:
 		return DEFAULT_CENTER_BASE_FRAMES + mini(state_idx, 9)
+	if state_idx == 75:
+		return DEFAULT_TIMEBOMB_FRAMES
 	return DEFAULT_ARM_FRAMES
 
 
@@ -126,7 +130,7 @@ func add_flame(
 		anim_index = int(active["frame"])
 	else:
 		set_state(stored_state)
-		anim_index = 0
+		anim_index = -1
 	return last_dir
 
 

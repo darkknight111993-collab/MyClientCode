@@ -91,10 +91,10 @@ const CHAR_ROSTER_IDS: Array[int] = [0, 1, 3, 5, 4, 6, 2, 7, 8, 9]
 var _roster_char_ids: Array[int] = [0, 1, 3, 5, 4, 6, 2, 7, 8, 9]
 
 # Team select strip below char grid (sub_6CA170 L576993-577060, sub_6C1063 L570355-570438)
-const TEAM8_ORIGIN: Vector2 = Vector2(487.0, 294.0)
+const TEAM8_ORIGIN: Vector2 = Vector2(487.0, 280.0)
 const TEAM8_STEP_X: float = 36.0
 const TEAM8_SIZE: Vector2 = Vector2(36.0, 32.0)
-const TEAM4_ORIGIN: Vector2 = Vector2(487.0, 294.0)
+const TEAM4_ORIGIN: Vector2 = Vector2(487.0, 280.0)
 const TEAM4_STEP_X: float = 72.0
 const TEAM4_SIZE: Vector2 = Vector2(72.0, 32.0)
 
@@ -1101,12 +1101,12 @@ func apply_mode_state(state: Dictionary) -> void:
 	# In Normal / PvP modes, w1_teams <= 1 or > 4 keeps the full 8-team bar enabled;
 	# only explicit 2..4 team maps switch to the 4-team bar with w1_teams enabled teams.
 	var is_ca_hero: bool = (mode_id == GameplayEnums.EGameMode.MODE_CA_HERO)
-	var show_teams: bool = (not is_ladder and not is_rpg and not is_monster and not is_practice and not is_bonus and not is_square)
+	var show_teams: bool = (not is_ladder and not is_rpg and not is_practice and not is_bonus and not is_square)
 	var map_uses_4_team: bool = (not mname.is_empty() and w1_teams >= 2 and w1_teams <= 4)
-	_use_4_team_bar = is_hc or is_ai or is_ca_hero or bool(state.get("use_4_team", false)) or map_uses_4_team
+	_use_4_team_bar = is_hc or is_ai or is_monster or is_ca_hero or bool(state.get("use_4_team", false)) or map_uses_4_team
 	_use_2_team_map = is_hc or (map_uses_4_team and w1_teams == 2)
 	var enabled_teams4: int = 4
-	if is_ai or is_ca_hero:
+	if is_ai or is_monster or is_ca_hero:
 		enabled_teams4 = 1
 		_p1_team_id = GameplayEnums.ETeamColor.TEAM_RED
 	elif map_uses_4_team:

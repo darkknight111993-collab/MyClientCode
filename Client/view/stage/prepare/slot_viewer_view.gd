@@ -23,6 +23,9 @@ const BTN_SIZE_RPG: Vector2 = Vector2(131.0, 110.0)
 const AI_FLAG_DEFAULT_POS: Vector2 = Vector2(55.0, 20.0)
 const AI_FLAG_DEFAULT_SIZE: Vector2 = Vector2(39.0, 68.0)
 const AI_LEVEL_ICON_POS: Vector2 = Vector2(72.0, 60.0) # sub_64FFFE L480838 / sub_64FB6D L27693
+# C++ sub_6D3C11: dword_E3DDA8 - dword_E3DD68 = (89, 261) - (27, 239) = (62, 22); Down = y + 56 = (62, 78)
+const AI_LV_UP_ORIG_POS: Vector2 = Vector2(62.0, 22.0)
+const AI_LV_DOWN_ORIG_POS: Vector2 = Vector2(62.0, 78.0)
 
 var slot_index: int = 0
 var slot_skin_mode: String = "normal" # normal | rpg | ai_battle | hc | practice
@@ -111,8 +114,8 @@ func _init(p_slot_index: int = 0) -> void:
 	add_child(_rpg_lv_lbl)
 
 	# 4. Player nickname (sub_6CE9B8 L579485, L579577: centered in 86px at (slot_x + 6, slot_y + 107))
-	_name_lbl = CACtrlLabel.new(3330 + slot_index, "", Vector2(6.0, 107.0))
-	_name_lbl.set_orig_rect(6.0, 107.0, 86.0, 15.0)
+	_name_lbl = CACtrlLabel.new(3330 + slot_index, "", Vector2(6.0, 101.0))
+	_name_lbl.set_orig_rect(6.0, 101.0, 86.0, 15.0)
 	_name_lbl.apply_outline_style(10, Color.WHITE, Color.BLACK, 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 	_name_lbl.visible = false
 	add_child(_name_lbl)
@@ -206,7 +209,7 @@ func set_skin_mode(p_mode: String) -> void:
 		if _game_slot != null:
 			_game_slot.position = Vector2.ZERO
 			_game_slot.set_id_deco_override(true, Rect2(0.0, 106.0, 98.0, 18.0))
-		_name_lbl.set_orig_rect(6.0, 107.0, 86.0, 15.0)
+		_name_lbl.set_orig_rect(6.0, 101.0, 86.0, 15.0)
 		_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_status_img.set_orig_pos(2.0, 122.0)
 	queue_redraw()
@@ -301,24 +304,21 @@ func _sync_ai_flag_geometry() -> Rect2:
 
 
 func _sync_lv_button_positions(flag_rect: Rect2) -> void:
-	# Center level up/down buttons horizontally directly over the LevelIcons badge / flag column
-	# and restrict _ai_flag_hit vertically to the gap between them so hitboxes never overlap.
+	# AI Battle uses exact C++ sub_6D3C11 origins (62, 22) / (62, 78); MODE_CA_PUSH applies frame_offset in _draw().
+	var is_ai_battle: bool = (slot_skin_mode == "ai_battle")
 	var col_center_x: float = AI_LEVEL_ICON_POS.x
 	if absf(flag_rect.position.x - AI_FLAG_DEFAULT_POS.x) > 1.0:
 		col_center_x = flag_rect.position.x + 17.0
-	var is_ai_battle: bool = (slot_skin_mode == "ai_battle")
-	var base_up_y: float = (flag_rect.position.y + 2.0) if is_ai_battle else 26.0
-	var base_down_y: float = (base_up_y + 56.0) if is_ai_battle else (base_up_y + 44.0)
-	var up_bottom: float = base_up_y + 18.0
-	var down_top: float = base_down_y
-	var btn_pairs: Array = [
-		[_btn_lv_up, base_up_y],
-		[_btn_lv_down, base_down_y],
+	var up_bottom: float = 43.0 if is_ai_battle else 44.0
+	var down_top: float = 78.0 if is_ai_battle else 70.0
+	var btn_entries: Array = [
+		[_btn_lv_up, AI_LV_UP_ORIG_POS if is_ai_battle else Vector2(col_center_x, 26.0)],
+		[_btn_lv_down, AI_LV_DOWN_ORIG_POS if is_ai_battle else Vector2(col_center_x, 70.0)],
 	]
-	for pair_v: Variant in btn_pairs:
-		var pair: Array = pair_v as Array
-		var btn: CACtrlButton = pair[0] as CACtrlButton
-		var target_y: float = float(pair[1])
+	for entry_v: Variant in btn_entries:
+		var entry: Array = entry_v as Array
+		var btn: CACtrlButton = entry[0] as CACtrlButton
+		var base_pos: Vector2 = entry[1] as Vector2
 		if btn == null:
 			continue
 		var vis_sz := Vector2(19.0, 18.0)
@@ -328,14 +328,17 @@ func _sync_lv_button_positions(flag_rect: Rect2) -> void:
 			if tex != null:
 				vis_sz = tex.get_size()
 			f_off = btn.sprite_res.get_frame_offset(0)
-		var target_x: float = roundf(col_center_x - vis_sz.x * 0.5) - f_off.x
-		var adj_y: float = roundf(target_y) - f_off.y
 		btn.fixed_hitbox_size = Vector2(maxf(vis_sz.x, 19.0), maxf(vis_sz.y, 18.0))
-		btn.set_orig_pos(target_x, adj_y)
-		if btn == _btn_lv_up:
-			up_bottom = adj_y + btn.fixed_hitbox_size.y
+		if is_ai_battle:
+			btn.set_orig_pos(base_pos.x, base_pos.y)
 		else:
-			down_top = adj_y
+			var target_x: float = roundf(base_pos.x - vis_sz.x * 0.5) - f_off.x
+			btn.set_orig_pos(target_x, roundf(base_pos.y) - f_off.y)
+		var vis_top: float = btn.position.y + f_off.y
+		if btn == _btn_lv_up:
+			up_bottom = vis_top + vis_sz.y
+		else:
+			down_top = vis_top
 	if _ai_flag_hit != null:
 		var mid_y0: float = maxf(flag_rect.position.y, up_bottom)
 		var mid_y1: float = minf(flag_rect.end.y, down_top)

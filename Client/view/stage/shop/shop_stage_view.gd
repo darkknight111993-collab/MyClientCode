@@ -654,6 +654,7 @@ func _bind_shop_preview_bomber(char_id: int, loadout: Dictionary) -> void:
 	if _preview_bomber_view != null:
 		_preview_bomber_view.bind_bomber(pb, db)
 		_preview_bomber_view.sync_from_sim(0)
+		_preview_bomber_view.z_index = 0
 		_preview_bomber_view.position = _bomber_pos
 		_preview_bomber_view.visible = _bomber_preview_active
 	if _preview_bomb_drawer != null:
@@ -753,6 +754,7 @@ func _process(delta: float) -> void:
 		else:
 			_sync_bomber_sim_pos()
 		_preview_bomber_view.sync_from_sim(int(_preview_sim_accum))
+		_preview_bomber_view.z_index = 0
 		_preview_bomber_view.position = _bomber_pos
 		_preview_bomber_view.visible = _bomber_preview_active
 		if _preview_bomb_drawer != null:
@@ -811,26 +813,34 @@ func _draw_shop_preview_bombs() -> void:
 		var tex: Texture2D = vis.get("texture", null) as Texture2D
 		if tex != null:
 			_preview_bomb_drawer.draw_texture(tex, draw_p - tex.get_size() * 0.5, Color.WHITE)
-	var fire_fc: int = db.get_sprite_frame_count("Bomb/Fire00")
-	if fire_fc > 0:
-		for ex: Dictionary in pb.active_explosions:
-			var etpos: Vector2i = ex.get("tile", Vector2i.ZERO) as Vector2i
-			var elen: int = maxi(1, int(ex.get("length", 1)))
-			var erem: float = float(ex.get("rem_ms", 0))
-			var progress: float = clampf(1.0 - erem / float(GOShopBomber.PREVIEW_EXPLOSION_MS), 0.0, 1.0)
-			var fidx: int = clampi(int(progress * 4.0), 0, mini(3, fire_fc - 1))
-			var fvis: Dictionary = db.get_sprite_frame_direct("Bomb/Fire00", fidx)
-			var ftex: Texture2D = fvis.get("texture", null) as Texture2D
-			if ftex == null:
-				continue
-			var alpha: float = clampf(erem / float(GOShopBomber.PREVIEW_EXPLOSION_MS), 0.0, 1.0)
-			var tint := Color(1.0, 1.0, 1.0, alpha)
-			var center := Vector2(float(etpos.x) * 40.0 + 20.0, float(etpos.y) * 40.0 + 20.0)
-			_preview_bomb_drawer.draw_texture(ftex, center - ftex.get_size() * 0.5, tint)
-			for step in range(1, elen + 1):
-				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-					var ap := center + Vector2(float(d.x * step) * 40.0, float(d.y * step) * 40.0)
-					_preview_bomb_drawer.draw_texture(ftex, ap - ftex.get_size() * 0.5, tint)
+	var dir_offsets: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)] # LEFT, UP, RIGHT, DOWN (sub_72D9B1)
+	for ex: Dictionary in pb.active_explosions:
+		var etpos: Vector2i = ex.get("tile", Vector2i.ZERO) as Vector2i
+		var elen: int = maxi(1, int(ex.get("length", 1)))
+		var elapsed_ms: int = maxi(0, GOShopBomber.PREVIEW_EXPLOSION_MS - int(ex.get("rem_ms", 0)))
+		var tick: int = int(elapsed_ms / 30)
+		var c_state: int = clampi(elen - 1, 0, 14)
+		var c_dur: int = 9 + mini(c_state, 9)
+		if tick < c_dur:
+			var c_vis: Dictionary = db.get_frame_visual("Flame/Flame", c_state, tick)
+			var c_tex: Texture2D = c_vis.get("texture", null) as Texture2D
+			if c_tex != null:
+				var c_off: Vector2 = c_vis.get("offset", Vector2.ZERO) as Vector2
+				_preview_bomb_drawer.draw_texture(c_tex, Vector2(float(etpos.x) * 40.0, float(etpos.y) * 40.0 + 39.0) + c_off, Color.WHITE)
+		for d_idx in range(4):
+			var d_vec: Vector2i = dir_offsets[d_idx]
+			for step0 in range(elen):
+				var f_idx_arm: int = tick - step0
+				if f_idx_arm < 0 or f_idx_arm >= 19:
+					continue
+				var arm_state: int = 15 * (d_idx + 1) + clampi(elen - 1 - step0, 0, 14)
+				var a_vis: Dictionary = db.get_frame_visual("Flame/Flame", arm_state, f_idx_arm)
+				var a_tex: Texture2D = a_vis.get("texture", null) as Texture2D
+				if a_tex != null:
+					var a_off: Vector2 = a_vis.get("offset", Vector2.ZERO) as Vector2
+					var tile_x: float = float(etpos.x + d_vec.x * (step0 + 1)) * 40.0
+					var tile_y: float = float(etpos.y + d_vec.y * (step0 + 1)) * 40.0 + 39.0
+					_preview_bomb_drawer.draw_texture(a_tex, Vector2(tile_x, tile_y) + a_off, Color.WHITE)
 
 
 func refresh_balances() -> void:

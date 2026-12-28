@@ -236,7 +236,7 @@ func get_visible_items_for_active_subtab(ctx: AppContext) -> Array[UserItem]:
 	match active_sub_tab:
 		SUBTAB_PRESENT:
 			for it: UserItem in ctx.item_inventory.get_items_in_bag(ItemBagMapper.BAG_MISC):
-				if it != null and not seen_sn.has(it.item_sn):
+				if it != null and not it.equipped and not seen_sn.has(it.item_sn):
 					seen_sn[it.item_sn] = true
 					out.append(it)
 		SUBTAB_ITEM:
@@ -375,8 +375,18 @@ func get_paged_visible_entries(ctx: AppContext) -> Dictionary:
 	if active_sub_tab == SUBTAB_CHARA or active_sub_tab == SUBTAB_EMOTE:
 		all_entries = get_visible_item_entries_with_alpha(ctx)
 	else:
+		var has_motion_blur_equipped: bool = false
+		if active_sub_tab == SUBTAB_PRESENT and ctx != null and ctx.item_inventory != null:
+			var blur_sn: int = int(ctx.item_inventory.equipped_sn_by_slot.get(CosmeticRegistry.SLOT_MOTION_BLUR, -1))
+			var blur_it: UserItem = ctx.item_inventory.find_by_sn(blur_sn) if blur_sn >= 0 else null
+			has_motion_blur_equipped = (blur_it != null and not blur_it.is_expired())
 		for ui: UserItem in get_visible_items_for_active_subtab(ctx):
-			all_entries.append({"item": ui, "alpha": 255, "compatible": true, "locked": ui.locked})
+			var is_compat: bool = true
+			var alpha_val: int = 255
+			if active_sub_tab == SUBTAB_PRESENT and ui.equip_slot == CosmeticRegistry.SLOT_ADV_MOTION_BLUR and not has_motion_blur_equipped:
+				is_compat = false
+				alpha_val = SlotViewerStrategyAvatar.ALPHA_INCOMPATIBLE
+			all_entries.append({"item": ui, "alpha": alpha_val, "compatible": is_compat, "locked": ui.locked})
 	if prioritized_equip_slot >= 0:
 		var front: Array[Dictionary] = []
 		var rest: Array[Dictionary] = []

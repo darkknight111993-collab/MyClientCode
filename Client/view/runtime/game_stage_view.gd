@@ -101,6 +101,7 @@ var _ground_layer: Node2D = null
 var _entity_layer: Node2D = null
 var _overlay_layer: Node2D = null
 var _dynamic_overlay_drawer: Node2D = null
+var _bomber_trail_drawers: Array[Node2D] = []
 var _foreground_fx_drawer: Node2D = null
 var _hud_layer: CanvasLayer = null
 
@@ -215,6 +216,7 @@ var _dart_views: Dictionary = {}                # instance_id -> GameObjectView
 var _trap_views: Dictionary = {}                # instance_id -> GameObjectView
 var _clone_views: Dictionary = {}               # instance_id -> GameObjectView
 var _box_views: Dictionary = {}                 # instance_id -> GameObjectView
+var _box_peek_sprites: Dictionary = {}          # instance_id -> Sprite2D (scanner preview icon)
 var _decorator_views: Dictionary = {}           # instance_id -> GameObjectView
 var _ground_anim_keys: Dictionary = {}          # Vector2i -> Vector2i(state, anim_index)
 var _static_anim_keys: Dictionary = {}          # Vector2i -> Vector2i(state, anim_index)
@@ -1282,6 +1284,11 @@ func _rebuild_scene_nodes() -> void:
 	_trap_views.clear()
 	_clone_views.clear()
 	_box_views.clear()
+	for old_pk in _box_peek_sprites.values():
+		var pk_spr: Sprite2D = old_pk as Sprite2D
+		if pk_spr != null:
+			pk_spr.queue_free()
+	_box_peek_sprites.clear()
 	_decorator_views.clear()
 	_ground_anim_keys.clear()
 	_static_anim_keys.clear()
@@ -1453,12 +1460,53 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	# 1. Boxes (GOTileBoxFixed / GOTileMoveAbleBox) + Decorators + Static/Passable tiles
 	var box_objs: Array[GOTileBox] = match_ctrl.get_all_box_objects()
 	_sync_object_view_pool(_box_views, box_objs, elapsed_ms)
+	var active_peek_ids: Dictionary = {}
 	for box_obj: GOTileBox in box_objs:
+		var bid: int = box_obj.get_instance_id()
+		var bv: GameObjectView = _box_views.get(bid, null) as GameObjectView
+		var occluded: bool = false
 		if box_obj is GOTileMoveAbleBox:
 			var mb: GOTileMoveAbleBox = box_obj as GOTileMoveAbleBox
-			var bv: GameObjectView = _box_views.get(mb.get_instance_id(), null) as GameObjectView
-			if bv != null and mb.is_valid and mb.is_occluded_by_passable():
+			occluded = mb.is_valid and mb.is_occluded_by_passable()
+			if bv != null and occluded:
 				bv.visible = false
+		# @c_ref: 0x005BF314 / 0x005C0C2E — Draw hidden item preview over box when peek_phase is 1 or 2.
+		var show_peek: bool = (
+			catalog != null
+			and not occluded
+			and box_obj.is_valid
+			and not box_obj.broken
+			and (box_obj.peek_phase == 1 or box_obj.peek_phase == 2)
+			and box_obj.item_drop_slot_id != -1
+			and box_obj.item_type_id != -1
+			and box_obj.item_preview_icon_id != 0
+		)
+		if show_peek:
+			var pk_tpl: String = str(box_obj.get_meta("hidden_item_name", ""))
+			if pk_tpl.is_empty():
+				pk_tpl = match_ctrl._resolve_item_template_name(box_obj.item_type_id, "")
+			var pk_vis: Dictionary = catalog.get_frame_visual(pk_tpl, 0, 0)
+			if not pk_vis.is_empty() and pk_vis.get("texture", null) != null:
+				active_peek_ids[bid] = true
+				var pk_spr: Sprite2D = _box_peek_sprites.get(bid, null) as Sprite2D
+				if pk_spr == null:
+					pk_spr = Sprite2D.new()
+					pk_spr.centered = false
+					pk_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					_entity_layer.add_child(pk_spr)
+					_box_peek_sprites[bid] = pk_spr
+				pk_spr.texture = pk_vis.get("texture", null) as Texture2D
+				pk_spr.offset = pk_vis.get("offset", Vector2.ZERO) as Vector2
+				pk_spr.position = Vector2(box_obj.pos_x, box_obj.pos_y)
+				pk_spr.z_index = (bv.z_index + 1) if bv != null else 1
+				pk_spr.modulate.a = clampf(float(8 * mini(box_obj.peek_alpha_step, GOTileBox.PEEK_MAX_ALPHA_STEP)) / 255.0, 0.0, 1.0)
+				pk_spr.visible = true
+	for pk_id in _box_peek_sprites.keys():
+		if not active_peek_ids.has(pk_id):
+			var old_pk_spr: Sprite2D = _box_peek_sprites[pk_id] as Sprite2D
+			if old_pk_spr != null:
+				old_pk_spr.queue_free()
+			_box_peek_sprites.erase(pk_id)
 	_sync_object_view_pool(_decorator_views, match_ctrl.decorator_tiles, elapsed_ms)
 
 	var grid: TileGrid = match_ctrl.tile_grid
@@ -1657,6 +1705,7 @@ func sync_from_sim(elapsed_ms: int) -> void:
 
 	if _dynamic_overlay_drawer != null:
 		_dynamic_overlay_drawer.queue_redraw()
+	_sync_bomber_trail_drawers()
 	if _foreground_fx_drawer != null:
 		_foreground_fx_drawer.queue_redraw()
 	if _tracking_arrows_drawer != null:
@@ -1669,8 +1718,34 @@ func sync_from_sim(elapsed_ms: int) -> void:
 	_sync_hud()
 
 
+func _sync_bomber_trail_drawers() -> void:
+	if match_ctrl == null or _board_root == null:
+		return
+	var count: int = match_ctrl.bombers.size()
+	while _bomber_trail_drawers.size() < count:
+		var idx: int = _bomber_trail_drawers.size()
+		var d := Node2D.new()
+		d.z_index = -10
+		d.draw.connect(func() -> void: _draw_bomber_trail_layer(idx, d))
+		_board_root.add_child(d)
+		_bomber_trail_drawers.append(d)
+	for i in range(_bomber_trail_drawers.size()):
+		var d: Node2D = _bomber_trail_drawers[i]
+		if i < count:
+			var b: GOBomber = match_ctrl.bombers[i]
+			if b != null and not b.is_dead and b.is_valid and not match_ctrl.is_bomber_hidden_from_local_viewer(i):
+				d.visible = true
+				# Draw right behind the bomber so tiles above do not clip the trail, while rows below still occlude it.
+				d.z_index = b.pos_y + b.draw_z_bias - 1
+				d.queue_redraw()
+			else:
+				d.visible = false
+		else:
+			d.visible = false
+
+
 func _draw_dynamic_overlays() -> void:
-	# Authentic sprite-only MotionBlur/* overlays (no synthetic draw_rect/draw_circle fallback shapes per AGENTS.md).
+	# Floor MotionBlur/* effects only (footprints/stars stay above ground, behind entities).
 	if match_ctrl == null or _dynamic_overlay_drawer == null or catalog == null:
 		return
 	for i in range(match_ctrl.bombers.size()):
@@ -1679,7 +1754,16 @@ func _draw_dynamic_overlays() -> void:
 			continue
 		if match_ctrl.is_bomber_hidden_from_local_viewer(i):
 			continue
-		_draw_motion_blur_for_bomber(b)
+		_draw_floor_blur_for_bomber(b)
+
+
+func _draw_bomber_trail_layer(bomber_idx: int, drawer: Node2D) -> void:
+	if match_ctrl == null or catalog == null or bomber_idx < 0 or bomber_idx >= match_ctrl.bombers.size():
+		return
+	var b: GOBomber = match_ctrl.bombers[bomber_idx]
+	if b == null or b.is_dead or not b.is_valid or match_ctrl.is_bomber_hidden_from_local_viewer(bomber_idx):
+		return
+	_draw_motion_blur_for_bomber(b, drawer)
 
 
 func _draw_foreground_fx() -> void:
@@ -1973,7 +2057,7 @@ func _resolve_blur_visual(tpl: String, st_idx: int, frame_idx: int) -> Dictionar
 	return {}
 
 
-func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
+func _draw_floor_blur_for_bomber(b: GOBomber) -> void:
 	if b == null or _dynamic_overlay_drawer == null or catalog == null:
 		return
 	var ghost_a: float = 0.5 if b.ghost_flag else 1.0
@@ -1988,6 +2072,13 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 		if tex != null:
 			var off: Vector2 = vis.get("offset", Vector2.ZERO) as Vector2
 			_dynamic_overlay_drawer.draw_texture(tex, Vector2(mb.pos_x, mb.pos_y) + off, Color(1.0, 1.0, 1.0, a_norm))
+
+
+func _draw_motion_blur_for_bomber(b: GOBomber, drawer: Node2D = null) -> void:
+	var target: Node2D = drawer if drawer != null else _dynamic_overlay_drawer
+	if b == null or target == null or catalog == null:
+		return
+	var ghost_a: float = 0.5 if b.ghost_flag else 1.0
 
 	var eff_spd: int = b.last_eff_speed
 	var trail_count: int = b.get_motion_blur_trail_count(eff_spd)
@@ -2031,7 +2122,7 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 				var rtex: Texture2D = rvis.get("texture", null) as Texture2D
 				if rtex != null:
 					var roff: Vector2 = rvis.get("offset", Vector2.ZERO) as Vector2
-					_dynamic_overlay_drawer.draw_texture(rtex, base_pos + roff, layer_pair[1] as Color)
+					target.draw_texture(rtex, base_pos + roff, layer_pair[1] as Color)
 			continue
 		if b.blur_type == GOMotionBlur.BLUR_STRIPE:
 			var s_table: Array[int] = GOMotionBlur.STRIPE_ALPHA_ADV if b.adv_motion_blur else GOMotionBlur.STRIPE_ALPHA_NORMAL
@@ -2048,7 +2139,7 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 				var stex: Texture2D = svis.get("texture", null) as Texture2D
 				if stex != null:
 					var soff: Vector2 = svis.get("offset", Vector2.ZERO) as Vector2
-					_dynamic_overlay_drawer.draw_texture(stex, s_base_pos + soff, s_col)
+					target.draw_texture(stex, s_base_pos + soff, s_col)
 			continue
 		if is_particle_blur:
 			# sub_5A2136 (0x5A2647): call sub_58DC1E to draw fading bomber afterimage at each trail point.
@@ -2060,7 +2151,7 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 			var btex: Texture2D = bvis.get("texture", null) as Texture2D
 			if btex != null:
 				var boff: Vector2 = bvis.get("offset", Vector2.ZERO) as Vector2
-				_dynamic_overlay_drawer.draw_texture(btex, Vector2(pt.x, pt.y + ride_y_off) + boff, Color(1.0, 1.0, 1.0, p_alpha))
+				target.draw_texture(btex, Vector2(pt.x, pt.y + ride_y_off) + boff, Color(1.0, 1.0, 1.0, p_alpha))
 
 	# sub_5A2136 (0x5A2651..0x5A275D) + sub_5A0083 (0x5A00E5..0x5A0107: x+10, y-29):
 	# draw the directional particle sprite on top of the afterimages.
@@ -2079,7 +2170,7 @@ func _draw_motion_blur_for_bomber(b: GOBomber) -> void:
 		if ptex != null:
 			var poff: Vector2 = pvis.get("offset", Vector2.ZERO) as Vector2
 			var ppos := Vector2(b.pos_x + off_x_tbl[pdir], b.pos_y + off_y_tbl[pdir] + ride_y_off) + poff
-			_dynamic_overlay_drawer.draw_texture(ptex, ppos, Color(1.0, 1.0, 1.0, ghost_a))
+			target.draw_texture(ptex, ppos, Color(1.0, 1.0, 1.0, ghost_a))
 
 
 func _sync_timer_hud() -> void:
@@ -2423,19 +2514,20 @@ func _sync_active_item_box(is_2p: bool) -> void:
 			continue
 
 		var belt: ActiveItemMan = match_ctrl.get_belt(pidx)
-		var sel_slot: Dictionary = belt.get_slot(belt.selected_slot) if belt != null else {}
+		var sel_slot: Dictionary = belt.get_display_item() if belt != null else {}
 		var count_val: int = mini(int(sel_slot.get("charges", 0)), 99) if not sel_slot.is_empty() else 0
 		var item_code: int = int(sel_slot.get("code", 0)) if not sel_slot.is_empty() else 0
 		var slot_tpl: String = str(sel_slot.get("template", "")) if not sel_slot.is_empty() else ""
 		var has_active: bool = (count_val > 0)
 
-		# Trigger sub_7EB1CB blink (100 ticks) when active item changes / is picked up (not on initial empty state)
+		# Trigger sub_7EB1CB blink (100 ticks) only for sub_7EB567 / sub_7E8F98 items (sub_7EB953)
+		var cur_mode_id: int = match_ctrl.ctx.selected_game_mode if (match_ctrl != null and match_ctrl.ctx != null) else 0
 		var sig: String = "%d:%d:%d" % [belt.selected_slot if belt != null else -1, item_code, count_val]
 		if _last_active_item_sig[pidx].is_empty():
 			_last_active_item_sig[pidx] = sig
 		elif sig != _last_active_item_sig[pidx]:
 			_last_active_item_sig[pidx] = sig
-			if has_active:
+			if has_active and ActiveItemMan.should_blink_item(item_code, cur_mode_id):
 				_active_blink_ticks[pidx] = 100
 			else:
 				_active_blink_ticks[pidx] = 0
@@ -2751,7 +2843,9 @@ func _sync_hud() -> void:
 					play_stage_glyphs([(match_ctrl.game_stage.get("game_component") as SnowBearComponent).spawn_stage_clear_glyph()])
 				else:
 					var is_perf: bool = (match_ctrl.game_wnd.notice_banner == "PERFECT!")
-					var win_cands: Array[String] = ["Game/Perfect", "Game/Win"] if is_perf else ["Game/Win"]
+					var win_cands: Array[String] = ["Game/Win"]
+					if is_perf:
+						win_cands = ["Game/Perfect", "Game/Win"]
 					_play_event_banner(win_cands, 2.2)
 			elif res_code == GameplayEnums.EGameResult.RESULT_DRAW:
 				_play_event_banner(["Game/Draw", "Game/Tie"], 2.2)
@@ -2850,6 +2944,8 @@ func _open_detailed_result_dlg(outcome_override: String = "") -> void:
 	var rows: Array = []
 	for i in range(match_ctrl.bombers.size()):
 		var sl: GameSessionSlot = match_ctrl.game_context.get_slot(i)
+		if sl != null and sl.is_ai:
+			continue
 		var pname: String = match_ctrl.get_slot_display_name(i)
 		rows.append({
 			"name": pname,
@@ -2868,10 +2964,12 @@ func _open_detailed_result_dlg(outcome_override: String = "") -> void:
 		or cur_mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2
 		or cur_mode_id == GameplayEnums.EGameMode.MODE_RPG
 	)
-	var win_team: int = 0 if outcome == "WIN" else (1 if outcome == "LOSE" else -1)
+	var win_team: int = 0 if (outcome == "WIN" or outcome == "LOSE") else -1
 	var doc_rows: Array[Dictionary] = []
 	for i in range(match_ctrl.bombers.size()):
 		var sl: GameSessionSlot = match_ctrl.game_context.get_slot(i)
+		if sl != null and sl.is_ai:
+			continue
 		var pname: String = match_ctrl.get_slot_display_name(i)
 		var is_win_row: bool = (outcome == "WIN") if is_pve_mode else ((outcome == "WIN" and i == 0) or (outcome == "LOSE" and i != 0))
 		var kills_i: int = sl.kills if sl != null else 0
@@ -2905,7 +3003,7 @@ func _open_detailed_result_dlg(outcome_override: String = "") -> void:
 	doc.populate_result(doc_rows, win_team)
 	var mode_id: int = match_ctrl.ctx.selected_game_mode if match_ctrl.ctx != null else GameplayEnums.EGameMode.MODE_NORMAL
 	var mode_key: String = _resolve_result_mode_key(mode_id, match_ctrl.map_name)
-	if mode_enum == GameResultDlgView.EResultMode.MODE_NORMAL or mode_key == "stage_clear":
+	if mode_enum == GameResultDlgView.EResultMode.MODE_NORMAL or mode_enum == GameResultDlgView.EResultMode.MODE_AI_BATTLE or mode_key == "stage_clear" or mode_key == "ai_battle":
 		# Per IDA sub_7560FB, CGOAllClearGlyph/CGOStageClearGlyph replaces Game/Win (mutually exclusive).
 		var has_clear_glyph: bool = (_stage_clear_holder != null and _stage_clear_holder.visible and not _stage_glyph_entries.is_empty())
 		_result_dlg_view.open_from_document(doc, 1, 0, mode_key, mode_title, not has_clear_glyph)

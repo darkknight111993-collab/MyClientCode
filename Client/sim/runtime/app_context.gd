@@ -397,7 +397,8 @@ func load_shop_data_dicts(group_data: Dictionary, master_data: Dictionary) -> in
 				for ch_code in (raw_cc as Array):
 					si.compatible_chars.append(str(ch_code))
 
-		if eq_slot >= 0:
+		# Card (The) items are passive privileges, not avatar cosmetics: registering a spec would draw them as a grade badge.
+		if eq_slot >= 0 and eq_slot != CosmeticRegistry.SLOT_ADV_MOTION_BLUR and eq_slot != CosmeticRegistry.SLOT_CARD_PRIVILEGE:
 			var bomb_deco_id: int = _parse_bomb_deco_id(item_code_str) if eq_slot == CosmeticRegistry.SLOT_BOMB else 0
 			var blur_id: int = int(entry.get("blur_type", GOMotionBlur.get_blur_id_from_code(item_code_str))) if eq_slot == CosmeticRegistry.SLOT_MOTION_BLUR else GOMotionBlur.BLUR_NONE
 			CosmeticRegistry.register_dynamic_spec(
@@ -563,6 +564,8 @@ static func _parse_bomb_deco_id(item_code_str: String) -> int:
 
 
 static func _map_master_slot_type(slot_type_str: String, item_code_str: String, master_entry: Dictionary = {}) -> Array[int]:
+	if item_code_str.to_lower() == "item/advmotionblur":
+		return [UserItem.CATEGORY_CARD, CosmeticRegistry.SLOT_ADV_MOTION_BLUR]
 	# Prefer canonical IDA GroupID + GroupSlot from item_master_table.json (0xE46040 / 0xE46340 / sub_8C0D40)
 	if not master_entry.is_empty():
 		var gid_v: Variant = master_entry.get("GroupID", null)
@@ -601,7 +604,7 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String, 
 			if gid_only == 3:
 				return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
 			elif gid_only == 7:
-				return [UserItem.CATEGORY_CARD, UserItem.SLOT_NONE]
+				return [UserItem.CATEGORY_CARD, CosmeticRegistry.SLOT_CARD_PRIVILEGE]
 			elif gid_only == 8:
 				return [UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE]
 	if item_code_str.contains("ItemPet") or item_code_str.begins_with("Pet/"):
@@ -639,7 +642,9 @@ static func _map_master_slot_type(slot_type_str: String, item_code_str: String, 
 			return [UserItem.CATEGORY_DECO, CosmeticRegistry.SLOT_EMOTE]
 		"pet":
 			return [UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET]
-		"privilege", "misc", "gacha_box", "event_box", "couple_ring":
+		"privilege":
+			return [UserItem.CATEGORY_CARD, CosmeticRegistry.SLOT_CARD_PRIVILEGE]
+		"misc", "gacha_box", "event_box", "couple_ring":
 			return [UserItem.CATEGORY_CARD, UserItem.SLOT_NONE]
 		_:
 			return [UserItem.CATEGORY_CONSUME, UserItem.SLOT_NONE]
@@ -945,12 +950,14 @@ func get_item_code_for_inventory_id(item_id: int) -> String:
 	return si.item_code if si != null else ""
 
 
-func has_inventory_item_prefix(code_or_master_prefix: String) -> bool:
+func has_inventory_item_prefix(code_or_master_prefix: String, require_equipped: bool = false) -> bool:
 	if item_inventory == null or code_or_master_prefix.is_empty():
 		return false
 	var low_pref: String = code_or_master_prefix.to_lower()
 	for it: UserItem in item_inventory.items:
 		if it == null or it.is_expired() or it.quantity <= 0:
+			continue
+		if require_equipped and not it.equipped:
 			continue
 		var master: Dictionary = get_master_item_for_user_item(it)
 		if not master.is_empty():
@@ -969,6 +976,15 @@ func has_privilege(item_code_or_prefix: String) -> bool:
 	return has_inventory_item_prefix(item_code_or_prefix)
 
 
+func can_buy_purple_item(si: ShopItem) -> bool:
+	if si == null:
+		return false
+	if not (si.badge == "purple" or si.badge == "pink"):
+		return true
+	sync_privileges_from_inventory()
+	return permission_man != null and permission_man.has_flag(PermissionMan.PERM_PINK_TICKET)
+
+
 func sync_privileges_from_inventory() -> int:
 	if permission_man == null:
 		return 0
@@ -985,7 +1001,7 @@ func sync_privileges_from_inventory() -> int:
 		permission_man.grant_flag(PermissionMan.PERM_DOUBLE_EXP)
 	if has_privilege("Item/Premium") or has_privilege("Item/Premiun_item"):
 		permission_man.grant_flag(PermissionMan.PERM_PREMIUM)
-	if has_privilege("Item/AdvMotionBlur"):
+	if has_inventory_item_prefix("Item/AdvMotionBlur", true):
 		permission_man.grant_flag(PermissionMan.PERM_ADV_MOTION_BLUR)
 	if has_privilege("Item/NiddlePlus") or has_privilege("Item/ItemNiddleplus"):
 		permission_man.grant_flag(PermissionMan.PERM_NIDDLE_PLUS)
@@ -995,6 +1011,10 @@ func sync_privileges_from_inventory() -> int:
 		permission_man.grant_flag(PermissionMan.PERM_RESCUE_COIN_PLUS)
 	if has_privilege("Item/UserTitle"):
 		permission_man.grant_flag(PermissionMan.PERM_USER_TITLE)
+	if has_privilege("Item/ItemAvatarCoupon"):
+		permission_man.grant_flag(PermissionMan.PERM_AVATAR_COUPON)
+	if has_privilege("Item/ItemPinkTicket"):
+		permission_man.grant_flag(PermissionMan.PERM_PINK_TICKET)
 	return permission_man.permission_mask
 
 
@@ -1012,12 +1032,14 @@ func get_privilege_summary() -> Dictionary:
 	var sup_chief: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_SUPER_CHIEF)
 	var ban_ref: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_BAN_REFLEX)
 	var u_title: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_USER_TITLE)
+	var av_coupon: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_AVATAR_COUPON)
+	var pink_tkt: bool = permission_man != null and permission_man.has_flag(PermissionMan.PERM_PINK_TICKET)
 
 	var lucci_mult: float = 1.0
 	if dbl_lucci:
 		lucci_mult *= 2.0
 	if prem:
-		lucci_mult *= 1.5
+		lucci_mult *= 2.0
 	if clover_lucci:
 		lucci_mult *= 1.2
 
@@ -1025,7 +1047,7 @@ func get_privilege_summary() -> Dictionary:
 	if dbl_exp:
 		exp_mult *= 2.0
 	if prem:
-		exp_mult *= 1.5
+		exp_mult *= 2.0
 
 	var tags: Array[String] = []
 	if permission_man != null:
@@ -1046,6 +1068,8 @@ func get_privilege_summary() -> Dictionary:
 		"super_chief": sup_chief,
 		"ban_reflex": ban_ref,
 		"user_title": u_title,
+		"avatar_coupon": av_coupon,
+		"pink_ticket": pink_tkt,
 		"lucci_mult": lucci_mult,
 		"exp_mult": exp_mult,
 		"tags": tags,
@@ -1146,7 +1170,7 @@ func get_active_cosmetic_loadout(char_id_override: int = -1) -> Dictionary:
 		out = avatar_context.active_loadout
 	else:
 		out = CosmeticRegistry.build_bomber_loadout(item_inventory, cid)
-	if has_privilege("Item/AdvMotionBlur"):
+	if has_inventory_item_prefix("Item/AdvMotionBlur", true):
 		out["adv_motion_blur"] = true
 	out["ladder_show"] = ladder_show_enabled
 	ensure_emote_slots_size()

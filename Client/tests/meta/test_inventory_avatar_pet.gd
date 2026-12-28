@@ -262,7 +262,34 @@ func _test_shop_master_catalog_loading(failures: Array[String]) -> void:
 	var adv_search: Array[ShopItem] = ctx.filter_shop_items("item", ctx.shop_groups[1]["sub_tabs"][0], "AdvMotionBlur", -1, false)
 	_check(adv_search.size() >= 1, "AdvMotionBlur should appear in item shop", failures)
 	if not adv_search.is_empty():
-		ctx.item_inventory.purchase_shop_item(adv_search[0])
+		var ui_adv: UserItem = ctx.item_inventory.purchase_shop_item(adv_search[0])
+		_check(ui_adv != null and ui_adv.category == UserItem.CATEGORY_CARD and ui_adv.equip_slot == CosmeticRegistry.SLOT_ADV_MOTION_BLUR, "AdvMotionBlur should live in Card tab and be equippable", failures)
+		var lo_unequipped: Dictionary = ctx.get_active_cosmetic_loadout(0)
+		_check(not bool(lo_unequipped.get("adv_motion_blur", false)), "AdvMotionBlur should be inactive before equipping", failures)
+		if ui_adv != null:
+			var mp_chk := MyPageWnd.new()
+			mp_chk.active_sub_tab = MyPageWnd.SUBTAB_PRESENT
+			var paged_on: Dictionary = mp_chk.get_paged_visible_entries(ctx)
+			var adv_alpha_on: int = -1
+			for e_chk in (paged_on.get("all_entries", []) as Array):
+				var eu: UserItem = (e_chk as Dictionary).get("item", null) as UserItem
+				if eu != null and eu.item_sn == ui_adv.item_sn:
+					adv_alpha_on = int((e_chk as Dictionary).get("alpha", -1))
+			_check(adv_alpha_on == 255, "AdvMotionBlur should be bright when a motion blur is equipped", failures)
+			ctx.item_inventory.unequip_slot(CosmeticRegistry.SLOT_MOTION_BLUR)
+			var paged_off: Dictionary = mp_chk.get_paged_visible_entries(ctx)
+			var adv_alpha_off: int = -1
+			for e_chk2 in (paged_off.get("all_entries", []) as Array):
+				var eu2: UserItem = (e_chk2 as Dictionary).get("item", null) as UserItem
+				if eu2 != null and eu2.item_sn == ui_adv.item_sn:
+					adv_alpha_off = int((e_chk2 as Dictionary).get("alpha", -1))
+			_check(adv_alpha_off == SlotViewerStrategyAvatar.ALPHA_INCOMPATIBLE, "AdvMotionBlur should dim when no motion blur is equipped", failures)
+			if not blur_search.is_empty():
+				for bi: UserItem in ctx.item_inventory.items:
+					if bi.equip_slot == CosmeticRegistry.SLOT_MOTION_BLUR:
+						ctx.item_inventory.equip_by_sn(bi.item_sn)
+						break
+			_check(ctx.item_inventory.equip_by_sn(ui_adv.item_sn), "AdvMotionBlur should equip successfully from Card tab", failures)
 	var lo_mb: Dictionary = ctx.get_active_cosmetic_loadout(0)
 	_check(int(lo_mb.get("blur_type", 255)) == GOMotionBlur.BLUR_RAINBOW and bool(lo_mb.get("adv_motion_blur", false)), "Loadout should carry blur_type=2 and adv_motion_blur=true", failures)
 

@@ -103,6 +103,10 @@ func equip_by_sn(sn: int) -> bool:
 		equipped_sn_by_slot[CosmeticRegistry.SLOT_SLOT_BG] = sn
 		return true
 
+	if target.equip_slot == CosmeticRegistry.SLOT_CARD_PRIVILEGE:
+		# Multiple privilege cards can be equipped concurrently in the 12 Card slots.
+		target.equipped = true
+		return true
 	var prev_sn: int = int(equipped_sn_by_slot.get(target.equip_slot, -1))
 	if prev_sn >= 0 and prev_sn != sn:
 		var prev_item: UserItem = find_by_sn(prev_sn)
@@ -144,6 +148,9 @@ func unequip_by_sn(sn: int) -> bool:
 	var target: UserItem = find_by_sn(sn)
 	if target == null or not target.equipped:
 		return false
+	if target.equip_slot == CosmeticRegistry.SLOT_CARD_PRIVILEGE:
+		target.equipped = false
+		return true
 	if target.equip_slot == CosmeticRegistry.SLOT_SLOT_BG:
 		var erased_any: bool = false
 		for layer_k in equipped_slot_deco_sn_by_layer.keys():

@@ -78,7 +78,11 @@ func sync_from_sim(elapsed_ms: int) -> void:
 			var elapsed_fx: int = maxi(fx_obj.initial_ticks - fx_obj.remaining_ticks, 0)
 			visual_anim_index = mini(int(elapsed_fx / 2), fx_cnt - 1)
 	position = Vector2(ipos.x, ipos.y)
-	z_index = ipos.y + sim_obj.draw_z_bias
+	# @c_ref: 0x0072C756 — within row r ([40*r, 40*r+39]), CGOFlame renders before CGOBomber.
+	if sim_obj is GOFlame:
+		z_index = (sim_obj as GOFlame).grid_row * TileGrid.TILE_SIZE - 1 + sim_obj.draw_z_bias
+	else:
+		z_index = ipos.y + sim_obj.draw_z_bias
 
 	if catalog == null or not sim_obj.has_template():
 		if _item_shadow_sprite != null:

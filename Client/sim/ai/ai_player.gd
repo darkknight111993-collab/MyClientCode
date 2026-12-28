@@ -120,6 +120,12 @@ func handle_event(event_id: int, param: Variant = null) -> bool:
 	return brain.handle_message(event_id, param)
 
 
+func handle_event_c(event_id: int, param: Variant = null) -> bool:
+	if brain == null:
+		return false
+	return brain.handle_message_c(event_id, param)
+
+
 func get_cell() -> Vector2i:
 	if bomber == null:
 		return Vector2i(-1, -1)

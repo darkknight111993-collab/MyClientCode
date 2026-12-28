@@ -29,13 +29,14 @@ func on_leave() -> void:
 	super.on_leave()
 
 
-func upsert_room(room_id: int, title: String, room_state: int = StageEnums.ERoomState.ROOM_WAITING, players: int = 1, max_players: int = 8) -> void:
+func upsert_room(room_id: int, title: String, room_state: int = StageEnums.ERoomState.ROOM_WAITING, players: int = 1, max_players: int = 8, priority: bool = false) -> void:
 	for room: Dictionary in room_list:
 		if int(room.get("id", -1)) == room_id:
 			room["title"] = title
 			room["state"] = room_state
 			room["players"] = players
 			room["max_players"] = max_players
+			room["priority"] = priority
 			return
 	room_list.append({
 		"id": room_id,
@@ -43,6 +44,7 @@ func upsert_room(room_id: int, title: String, room_state: int = StageEnums.ERoom
 		"state": room_state,
 		"players": players,
 		"max_players": max_players,
+		"priority": priority,
 	})
 
 
@@ -55,10 +57,16 @@ func remove_room(room_id: int) -> void:
 
 
 func get_visible_rooms() -> Array[Dictionary]:
-	if not filter_waiting_only:
-		return room_list.duplicate(true)
-	var filtered: Array[Dictionary] = []
+	var out: Array[Dictionary] = []
 	for room: Dictionary in room_list:
-		if int(room.get("state", 0)) == StageEnums.ERoomState.ROOM_WAITING:
-			filtered.append(room)
-	return filtered
+		if not filter_waiting_only or int(room.get("state", 0)) == StageEnums.ERoomState.ROOM_WAITING:
+			out.append(room)
+	# [TU DINH NGHIA]: Item/RoomTicket rooms float to the top of the lobby list.
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa: bool = bool(a.get("priority", false))
+		var pb: bool = bool(b.get("priority", false))
+		if pa != pb:
+			return pa
+		return int(a.get("id", 0)) < int(b.get("id", 0))
+	)
+	return out

@@ -172,7 +172,7 @@ func on_bomb_placed_event(owner_slot: int, pos: Vector2i, power: int, p_cur_tick
 		grid_man.add_bomb(owner_slot, next_id, pos, maxi(power, 1), placed_tick)
 	for ai_p: AIBattlePlayer in ai_players:
 		if ai_p != null and ai_p.bomber != null and not ai_p.bomber.is_dead:
-			ai_p.handle_event(AIGoalThink.EVENT_BOMB_PLACED, {"owner_slot": owner_slot, "pos": pos, "power": power})
+			ai_p.handle_event_c(AIGoalThink.CPP_EVENT_DANGER, {"owner_slot": owner_slot, "pos": pos, "power": power})
 
 
 # @orig_method: 0x00784954 -> 0x00790829 CAIBattleComponent::CheckAllHumansDead (Event 6)
@@ -193,7 +193,7 @@ func check_all_humans_dead(p_bombers: Array[GOBomber], p_bomber_stats: Array[Dic
 		all_humans_dead_triggered = true
 		for ai_p: AIBattlePlayer in ai_players:
 			if ai_p != null and ai_p.bomber != null and not ai_p.bomber.is_dead:
-				ai_p.handle_event(AIGoalThink.EVENT_ALL_HUMANS_DEAD, null)
+				ai_p.handle_event_c(AIGoalThink.CPP_EVENT_ALL_HUMANS_DEAD, null)
 		return true
 	return false
 

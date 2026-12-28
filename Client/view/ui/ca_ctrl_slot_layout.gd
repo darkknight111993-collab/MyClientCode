@@ -229,8 +229,13 @@ func _draw() -> void:
 			var font: Font = ThemeDB.fallback_font
 			if font != null:
 				var cnt_str: String = "x%d" % stack_count
-				draw_string_outline(font, Vector2(4.0, size.y - 4.0), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0, 11, 2, Color(0.05, 0.08, 0.16))
-				draw_string(font, Vector2(4.0, size.y - 4.0), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 8.0, 11, Color(1.0, 0.96, 0.74))
+				var is_tiny: bool = compact_frame_mode and size.x <= 36.0
+				var fsize: int = 9 if is_tiny else 11
+				var pad_x: float = 2.0 if is_tiny else 4.0
+				var pos_y: float = size.y - (2.0 if is_tiny else 4.0)
+				var draw_w: float = size.x - (pad_x * 2.0)
+				draw_string_outline(font, Vector2(pad_x, pos_y), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, draw_w, fsize, 2, Color(0.05, 0.08, 0.16))
+				draw_string(font, Vector2(pad_x, pos_y), cnt_str, HORIZONTAL_ALIGNMENT_RIGHT, draw_w, fsize, Color(1.0, 0.96, 0.74))
 
 	if locked:
 		if lock_badge_sprite != null and lock_badge_sprite.is_valid():

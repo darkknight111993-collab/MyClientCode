@@ -1,9 +1,10 @@
 # @orig_class: CAIGoalThink
-# @c_ref: sub_7901E4, sub_790C15, sub_791166, sub_78F322, sub_78F3D1, sub_790829, sub_790A19
-# @status: done
+# @c_ref: sub_791166, sub_7901E4, sub_790E77, sub_790C15, sub_7903CB, sub_790A19, sub_78F322, sub_78F3D1, sub_790829
+# @status: in_progress
 class_name AIGoalThink
 extends AIGoalComposite
 
+# Legacy GDScript event IDs (kept for ai_battle_component.gd / existing tests).
 const EVENT_BOMB_PLACED: int = 0
 const EVENT_PLAYER_TRAPPED: int = 1
 const EVENT_ITEM_SPAWNED: int = 2
@@ -14,15 +15,38 @@ const EVENT_ALL_HUMANS_DEAD: int = 6
 const EVENT_FORCE_ESCAPE: int = 7
 const EVENT_PROVOCATION: int = 8
 
+# Authentic C++ sub_790C15 (0x00790C15) event IDs (switch 1..8).
+const CPP_EVENT_DANGER: int = 1             # sub_78F854 OnEventDanger
+const CPP_EVENT_SAVE_ALLY: int = 2          # sub_78F322 (ability 10)
+const CPP_EVENT_BOMBER_DEAD_END: int = 3    # sub_790733 OnEventBomberDeadEnd
+const CPP_EVENT_MANY_BOMBS: int = 4         # sub_7907AF (ability 5)
+const CPP_EVENT_PROVOCATION: int = 5        # sub_78F3D1 (ability 12)
+const CPP_EVENT_ALL_HUMANS_DEAD: int = 6    # sub_790829 (reset + 7 handicap tuples)
+const CPP_EVENT_AVOID_STALKER: int = 7      # sub_790932
+const CPP_EVENT_MOVE_ASIDE: int = 8         # sub_7909AC
+
+# dword_E54644 @ 0x00E54644 used by sub_96EF69 / sub_96EFBA
+const RANK_TABLE_E54644: Array[int] = [3, 10, 52, 109, 163, 226, 43]
+
 var evaluators: Array[AIGoalEvaluator] = []
 var arbitrate_cooldown: int = 0
 var last_chosen_goal_type: int = GOAL_NONE
 var last_eval_score: int = 0
 var disable_get_item: bool = false
 var _save_roll_cooldown: int = 0
+var move_aside_count: int = 0         # this[27] (+0x6C)
+var move_aside_wait_limit: int = 6    # this[28] (+0x70)
+var think_count: int = 0              # this[21] (+0x54)
 
 
-# @orig_method: 0x007901E4 CAIGoalThink::CAIGoalThink
+# @orig_method: 0x0096EF69 / 0x0096EFBA (this[28] = !sub_96EFBA(v29, 1) ? 3 : 6)
+static func calc_move_aside_wait_limit(rank_id: int) -> int:
+	var r0: int = RANK_TABLE_E54644[rank_id] if rank_id >= 0 and rank_id <= 6 else -1
+	var r1: int = RANK_TABLE_E54644[1]
+	return 6 if r0 <= r1 else 3
+
+
+# @orig_method: 0x00791166 CAIGoalThink::CAIGoalThink (dtor is 0x007901E4)
 func _init(p_owner: AIPlayer = null, p_disable_get_item: bool = false) -> void:
 	super._init(p_owner, GOAL_THINK)
 	evaluators = []
@@ -31,6 +55,9 @@ func _init(p_owner: AIPlayer = null, p_disable_get_item: bool = false) -> void:
 	last_eval_score = 0
 	disable_get_item = p_disable_get_item
 	_save_roll_cooldown = 0
+	move_aside_count = 0
+	move_aside_wait_limit = 6
+	think_count = 0
 	_rebuild_evaluators()
 
 
@@ -39,26 +66,27 @@ func set_disable_get_item(p_disabled: bool) -> void:
 	_rebuild_evaluators()
 
 
+# C++ sub_791166 evaluator order: MoveAside, [!v13] Fight, BlockBreak, [a6 != 15] GetItem, PushBlock
 func _rebuild_evaluators() -> void:
 	evaluators.clear()
 	var ab: AIBattleAbility = owner_player.ability if owner_player != null and owner_player.ability != null else AIBattleAbility.new(2)
 	var gm: GridMan = owner_player.grid_man if owner_player != null else null
+	var aside_ev := AIGoalMoveAsideEvaluator.new(ab.move_aside_bias)
+	aside_ev.init_c(gm, ab, GOAL_MOVE_ASIDE)
+	evaluators.append(aside_ev)
 	var fight_ev := AIGoalFightEvaluator.new(ab.fight_bias)
 	fight_ev.init_c(gm, ab, GOAL_FIGHT)
 	evaluators.append(fight_ev)
+	var break_ev := AIGoalBlockBreakEvaluator.new(ab.block_break_bias)
+	break_ev.init_c(gm, ab, GOAL_BLOCK_BREAK)
+	evaluators.append(break_ev)
 	if not disable_get_item:
 		var item_ev := AIGoalGetItemEvaluator.new(ab.item_bias)
 		item_ev.init_c(gm, ab, GOAL_GET_ITEM)
 		evaluators.append(item_ev)
-	var break_ev := AIGoalBlockBreakEvaluator.new(ab.block_break_bias)
-	break_ev.init_c(gm, ab, GOAL_BLOCK_BREAK)
-	evaluators.append(break_ev)
 	var push_ev := AIGoalPushBlockEvaluator.new(ab.push_block_bias)
 	push_ev.init_c(gm, ab, GOAL_PUSH_BLOCK)
 	evaluators.append(push_ev)
-	var aside_ev := AIGoalMoveAsideEvaluator.new(ab.move_aside_bias)
-	aside_ev.init_c(gm, ab, GOAL_MOVE_ASIDE)
-	evaluators.append(aside_ev)
 
 
 func activate() -> void:
@@ -66,7 +94,74 @@ func activate() -> void:
 	arbitrate()
 
 
-# @orig_method: 0x00790C15 CAIGoalThink::HandleMessage
+# @orig_method: 0x00790C15 CAIGoalThink::HandleMessage (exact C++ event IDs 1..8, no fabricated cooldowns)
+func handle_message_c(event_id: int, param: Variant = null) -> bool:
+	if owner_player == null:
+		return false
+	match event_id:
+		CPP_EVENT_DANGER:
+			# sub_78F854: remove GOAL_ESCAPE (5), push_front new escape
+			remove_subgoal_by_type(GOAL_ESCAPE)
+			add_subgoal(AIGoalEscape.new(owner_player))
+			last_chosen_goal_type = GOAL_ESCAPE
+			return true
+		CPP_EVENT_SAVE_ALLY:
+			# sub_78F322: check ability 10, rand % 100 < ab10.x (no cooldown)
+			var ab: AIBattleAbility = owner_player.ability
+			if ab != null and ab.has_ability(10):
+				var save_pct: int = ab.get_ability(10).x
+				if owner_player.next_rand(100) < save_pct:
+					add_subgoal(AIGoalSave.new(owner_player))
+					last_chosen_goal_type = GOAL_SAVE
+			return true
+		CPP_EVENT_BOMBER_DEAD_END:
+			# sub_790733: push_front AIGoalMoveAside
+			add_subgoal(AIGoalMoveAside.new(owner_player))
+			last_chosen_goal_type = GOAL_MOVE_ASIDE
+			return true
+		CPP_EVENT_MANY_BOMBS:
+			# sub_7907AF: ability 5 && !HasGoal(GOAL_STUPID)
+			var ab: AIBattleAbility = owner_player.ability
+			if ab != null and ab.has_ability(5) and not is_front_goal_type(GOAL_STUPID):
+				remove_all_subgoals()
+				add_subgoal(AIGoalStupid.new(owner_player))
+				last_chosen_goal_type = GOAL_STUPID
+			return true
+		CPP_EVENT_PROVOCATION:
+			# sub_78F3D1: ability 12, !HasGoal(GOAL_PROVOCATION), not in danger, duration = ab12.z / 30
+			var ab: AIBattleAbility = owner_player.ability
+			if ab != null and ab.has_ability(12) and not is_front_goal_type(GOAL_PROVOCATION) and not owner_player.is_bomber_in_danger():
+				var ab12: Vector3i = ab.get_ability(12)
+				if owner_player.next_rand(100) < ab12.x:
+					var dur_ticks: int = int(ab12.z / 30)
+					add_subgoal(AIGoalProvocation.new(owner_player, maxi(dur_ticks, 1)))
+					last_chosen_goal_type = GOAL_PROVOCATION
+			return true
+		CPP_EVENT_ALL_HUMANS_DEAD:
+			# sub_790829: reset + 7 handicap tuples + add AIGoalStupid
+			if owner_player.ability != null:
+				owner_player.ability.apply_all_humans_dead_handicap()
+				_rebuild_evaluators()
+			add_subgoal(AIGoalStupid.new(owner_player))
+			last_chosen_goal_type = GOAL_STUPID
+			return true
+		CPP_EVENT_AVOID_STALKER:
+			# sub_790932: RemoveAllSubgoals + add AIGoalAvoidStalker
+			remove_all_subgoals()
+			add_subgoal(AIGoalAvoidStalker.new(owner_player))
+			last_chosen_goal_type = GOAL_AVOID_STALKER
+			return true
+		CPP_EVENT_MOVE_ASIDE:
+			# sub_7909AC: RemoveAllSubgoals + add AIGoalMoveAside
+			remove_all_subgoals()
+			add_subgoal(AIGoalMoveAside.new(owner_player))
+			last_chosen_goal_type = GOAL_MOVE_ASIDE
+			return true
+		_:
+			return false
+
+
+# shortcut: legacy event shim kept for ai_battle_component.gd and existing tests
 func handle_message(event_id: int, param: Variant = null) -> bool:
 	if owner_player == null:
 		return false
@@ -128,7 +223,59 @@ func handle_message(event_id: int, param: Variant = null) -> bool:
 			return false
 
 
-# Note: 0x00791166 in IDA is CAIGoalThink::CAIGoalThink (ctor), not Process.
+# @orig_method: 0x00790E77 CAIGoalThink::Process (C++ action_state flow)
+func process_c(action_state: Dictionary, cur_tick: int = 0) -> int:
+	if owner_player == null:
+		status = STATUS_FAILED
+		return status
+	if subgoals.is_empty():
+		arbitrate()
+		think_count += 1
+	var prev_front: AIGoal = get_front_subgoal()
+	var sub_status: int = process_subgoals_c(action_state, cur_tick)
+	var flags: int = int(action_state.get("flags", 0))
+	if (flags & 0x2000) != 0:
+		# sub_78F64A: map nibble 1..4 -> 0..3 else -1
+		var d_nib: int = flags & 0xF
+		action_state["push_dir"] = (d_nib - 1) if (d_nib >= 1 and d_nib <= 4) else -1
+		return STATUS_ACTIVE
+
+	# sub_78FC94: clear low nibble if moving from safe cell into imminent danger
+	var ab: AIBattleAbility = owner_player.ability
+	var d_low: int = flags & 0xF
+	if d_low >= 1 and d_low <= 4 and owner_player.grid_man != null:
+		var cur: Vector2i = owner_player.get_cell()
+		var delta: Vector2i = GOBomb.BOMB_DIR_DELTAS[d_low - 1]
+		var nxt: Vector2i = cur + delta
+		var cur_safe: bool = owner_player.grid_man.is_cell_safe_in_window(cur, cur_tick, cur_tick).get("safe", true)
+		var nxt_safe: bool = owner_player.grid_man.is_cell_safe_in_window(nxt, cur_tick + 1, cur_tick + 1).get("safe", true)
+		if cur_safe and not nxt_safe:
+			flags &= ~0xF
+			action_state["flags"] = flags
+
+	# sub_790CB5 / sub_790D50: ability 4 auto Shield / ItemNiddle hooks
+	if ab != null and ab.has_ability(4):
+		if owner_player.is_bomber_in_danger():
+			action_state["try_use_shield"] = true
+		if owner_player.bomber != null and owner_player.bomber.is_trapped:
+			action_state["try_use_needle"] = true
+
+	# sub_78F3A5: front goal == GOAL_PUSH_BLOCK (8)
+	var front: AIGoal = get_front_subgoal()
+	if front != null and front.get_goal_type() == GOAL_PUSH_BLOCK:
+		action_state["push_block_hook"] = true
+
+	# sub_790A19: Escape (5) FAILED (2) -> queue 6 AIGoalStupid if ability 3 present
+	var esc_front: AIGoal = front if front != null else prev_front
+	if esc_front != null and esc_front.get_goal_type() == GOAL_ESCAPE and sub_status == STATUS_FAILED and ab != null and ab.has_ability(3):
+		remove_all_subgoals()
+		for _i: int in range(6):
+			add_subgoal(AIGoalStupid.new(owner_player))
+		last_chosen_goal_type = GOAL_STUPID
+	return STATUS_ACTIVE
+
+
+# @orig_method: 0x00790E77 CAIGoalThink::Process (legacy shim loop; sub_790A19 queues 6 AIGoalStupid)
 func process() -> int:
 	activate_if_inactive()
 	if owner_player == null:
@@ -171,9 +318,10 @@ func process() -> int:
 
 	var sub_status: int = process_subgoals()
 	if sub_status == STATUS_FAILED and last_chosen_goal_type == GOAL_ESCAPE and ab != null and ab.has_ability(3):
-		# @c_ref: sub_790A19 — ability 3 queues AIGoalStupid when escape fails on low-level bots.
+		# @c_ref: sub_790A19 — ability 3 queues 6 AIGoalStupid when escape fails.
 		remove_all_subgoals()
-		add_subgoal(AIGoalStupid.new(owner_player))
+		for _i: int in range(6):
+			add_subgoal(AIGoalStupid.new(owner_player))
 		last_chosen_goal_type = GOAL_STUPID
 		arbitrate_cooldown = 4
 		status = STATUS_ACTIVE
@@ -183,7 +331,7 @@ func process() -> int:
 	return status
 
 
-# @orig_method: 0x00790B1A CAIGoalThink::Arbitrate
+# @orig_method: 0x007903CB CAIGoalThink::AddNextSubgoal
 func arbitrate() -> void:
 	if owner_player == null:
 		return
@@ -218,6 +366,25 @@ func arbitrate() -> void:
 
 	last_eval_score = best_score
 	if best_eval != null and best_score > 0:
+		if best_eval.get_goal_id() == GOAL_MOVE_ASIDE:
+			# @c_ref: sub_7903CB case 7 — counter vs this[28] + sub_799565 (has_enough_safe_space > 5)
+			if move_aside_count >= move_aside_wait_limit:
+				var has_space: bool = (
+					owner_player.grid_man != null
+					and owner_player.grid_man.has_enough_safe_space(cur, owner_player.grid_tick, 5)
+				)
+				if has_space:
+					move_aside_count = 0
+					var wait_ticks: int = maxi(int((owner_player.next_rand(800) + 100) / 30), 1)
+					remove_all_subgoals()
+					add_subgoal(AIGoalWait.new(owner_player, wait_ticks))
+					last_chosen_goal_type = GOAL_WAIT
+					return
+				move_aside_count += 1
+				return
+			move_aside_count += 1
+		else:
+			move_aside_count = 0
 		_apply_evaluator_goal(best_eval)
 		var front: AIGoal = get_front_subgoal()
 		last_chosen_goal_type = front.goal_type if front != null else GOAL_NONE

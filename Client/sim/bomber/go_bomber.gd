@@ -943,7 +943,11 @@ func play_action_state(p_state: int, p_ticks: int) -> void:
 
 
 func is_ship_transitioning() -> bool:
-	return ship_ride_counter != 0 or mount_hop_ticks > 0
+	if ship_ride_counter != 0 or mount_hop_ticks > 0:
+		return true
+	if is_mounted_ship and ship != null and ship.is_valid and not ship._template_states.is_empty():
+		return ship.is_special_mount_anim() or ship.is_mount_anim()
+	return false
 
 
 # @c_ref: sub_5992A0 (ca_part1.c:339718-339744)
@@ -1428,6 +1432,7 @@ func step_anim() -> int:
 		invuln_timer = s32(invuln_timer - 1)
 	if action_state_ticks > 0:
 		action_state_ticks = s32(action_state_ticks - 1)
+	var was_ship_transitioning: bool = is_ship_transitioning()
 	if mount_hop_ticks > 0:
 		mount_hop_ticks = s32(mount_hop_ticks - 1)
 	var before_pos := Vector2i(pos_x, pos_y)
@@ -1469,7 +1474,8 @@ func step_anim() -> int:
 		use_alt_speed = bool(_rail_tile_cb.call(rcell.x, rcell.y))
 	var spd: int = apply_ship_speed_modifiers(get_effective_speed(use_alt_speed))
 	last_eff_speed = spd
-	if is_snapping and not is_ship_transitioning():
+	var ship_locked: bool = was_ship_transitioning or is_ship_transitioning()
+	if is_snapping and not ship_locked:
 		spd = maxi(0, spd - snap_to_tile_center(spd))
 
 	if jump_timer > 0:
@@ -1485,7 +1491,7 @@ func step_anim() -> int:
 			jump_duration = 0
 		else:
 			_step_toward_jump_target_4px()
-	elif not is_ship_transitioning() and move_input_dir >= 0 and move_input_dir <= 3 and not is_dead and is_normal_alive():
+	elif not ship_locked and move_input_dir >= 0 and move_input_dir <= 3 and not is_dead and is_normal_alive():
 		move_in_direction(move_input_dir, spd)
 
 	var moved_now: bool = (pos_x != before_pos.x or pos_y != before_pos.y)
@@ -1553,6 +1559,8 @@ func step_anim() -> int:
 
 
 func get_facing_dir() -> int:
+	if state == STATE_HURRAH:
+		return DIR_DOWN
 	if move_dir >= 0 and move_dir <= 3:
 		return move_dir
 	for base_s in [STATE_WALK_BASE, STATE_STOP_BASE, STATE_RIDE_BASE, STATE_STOP_RIDE_BASE, STATE_THROW_BASE, STATE_SLIDE_BASE, STATE_JUMP_BASE, STATE_DRILL_BASE, STATE_SLIDE_RIDE_BASE, STATE_GHOST_WALK_BASE, STATE_GHOST_STOP_BASE]:
