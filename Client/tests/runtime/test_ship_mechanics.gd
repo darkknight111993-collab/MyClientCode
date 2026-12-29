@@ -184,7 +184,14 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE1 and p0.ship.template_name == "Ship/Turtle1" and p0.get_base_speed() == 9, "Turtle0 upgrades to Ship/Turtle1 (id=4, speed=9)", failures)
 	_check(upg_sounds.has(168), "Ship/Turtle0 -> Ship/Turtle1 upgrade emits authentic Wave/Itm_UseCan (168, sub_59ADD8)", failures)
 
+	# 1b. Already mounted on a ship: picking up / mounting another ship (non-upgrade) must NOT switch ships.
+	_check(not mc.mount_ship(0, AssetEnums.EShipId.SHIP_OCTOPUS0), "mount_ship returns false when already mounted (non-upgrade)", failures)
+	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE1, "Non-upgrade mount_ship keeps current Ship/Turtle1", failures)
+
 	# 2. Ship/Octopus0 (id=6, spd 2) + ITEM_CAN (p6=6 -> p5=7) -> Ship/Octopus1 (id=7, spd 9).
+	mc.dismount_ship(0)
+	for _do in range(GOBomber.SHIP_RIDE_DISMOUNT_TICKS):
+		mc.step_tick()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_OCTOPUS0 - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_OCTOPUS0, 20), "Walks onto ITEM_OCTOPUS0 before Can upgrade", failures)
 	for _mo in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
@@ -195,6 +202,9 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	_check(p0.ship.ship_id == AssetEnums.EShipId.SHIP_OCTOPUS1 and p0.ship.template_name == "Ship/Octopus1" and p0.get_base_speed() == 9, "Octopus0 upgrades to Ship/Octopus1 (id=7, speed=9)", failures)
 
 	# 3. Ship/AirshipBroken (id=5, spd 2) + ITEM_SPANNER -> Ship/Airship (id=1, spd 10, flying over Box01 & bombs, blocked by Rock01).
+	mc.dismount_ship(0)
+	for _da in range(GOBomber.SHIP_RIDE_DISMOUNT_TICKS):
+		mc.step_tick()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_AIRSHIP_BROKEN - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_AIRSHIP_BROKEN - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_AIRSHIP_BROKEN, 20), "Walks onto ITEM_AIRSHIP_BROKEN before Spanner upgrade", failures)
 	for _ma in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
@@ -228,6 +238,9 @@ func _test_scenario_b_upgrade_weak_ships_and_flying_collision(failures: Array[St
 	_check(landed_cell.x == 6 and landed_cell.y == 3, "Flying Airship flies right across Box01 (5,3) and bomb (6,3) and stops at Rock01 (7,3)", failures)
 
 	# 4. Ship/RailCar (id=8, spd 2) + ITEM_MOTOR (GRP_SHIP_MOTOR, sub_59AEA1) -> attr_speed = [9, 0], speed == 9, SFX 169.
+	mc.dismount_ship(0)
+	for _dmr in range(GOBomber.SHIP_RIDE_DISMOUNT_TICKS):
+		mc.step_tick()
 	mc.mount_ship(0, AssetEnums.EShipId.SHIP_RAIL_CAR, false)
 	for _mr in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):
 		mc.step_tick()
@@ -321,11 +334,14 @@ func _test_scenario_d_tank_firing_and_shark_eat_throw(failures: Array[String]) -
 	_check(mc.try_place_bomb(0) and mc.bombs.size() == 1 and mc.bombs[0].slide_state == GOBomb.SLIDE_IDLE and mc.bombs[0].grid_col == 2 and mc.bombs[0].grid_row == 7, "Blocked Tank drops stationary bomb under itself instead of sliding into wall", failures)
 	mc.tile_grid.set_cell(3, 7, MapEnums.ETileType.TILE_GROUND, -1, 0, false)
 
-	# 2. Shark (id=16): walk onto field ITEM_SHARK.
+	# 2. Shark (id=16): dismount Tank first, then walk onto field ITEM_SHARK.
 	mc.bombs.clear()
 	mc.bomb_fuses.clear()
 	mc.bomber_stats[0]["ship_fire_cd"] = 0
 	mc.bomber_stats[0]["max_bombs"] = 6
+	mc.dismount_ship(0)
+	for _ds in range(GOBomber.SHIP_RIDE_DISMOUNT_TICKS):
+		mc.step_tick()
 	p0.clamp_pos_and_set_bound(TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).x, TileGrid.grid_to_pixel_anchor(COL_SHARK - 1, ROW_MOUNTS).y, mc.tile_grid.rows)
 	_check(_walk_right_until_mounted(ctx, mc, AssetEnums.EShipId.SHIP_SHARK, 20), "Walks onto field ITEM_SHARK to mount Ship/Shark (id=16)", failures)
 	for _ls in range(GOBomber.SHIP_RIDE_MOUNT_TICKS):

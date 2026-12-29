@@ -1773,13 +1773,7 @@ func _handle_local_input() -> void:
 		_prev_bomb_pressed = bomb_down
 	else:
 		player.move_input_dir = dir
-		var on_tank: bool = (
-			player.is_mounted_ship
-			and player.ship != null
-			and player.ship.is_valid
-			and int(ActiveItemMan.get_ship_spec(player.ship.ship_id).get("special_type", 0)) == 5
-		)
-		if (bomb_down and not _prev_bomb_pressed) or (on_tank and bomb_down):
+		if bomb_down and not _prev_bomb_pressed:
 			if not player.is_dead and player.is_normal_alive():
 				player.trigger_bomb_or_action()
 		_prev_bomb_pressed = bomb_down
@@ -1831,13 +1825,7 @@ func _handle_local_input() -> void:
 		_prev_p2_bomb_pressed = p2_bomb_down
 	else:
 		p2.move_input_dir = dir2
-		var p2_on_tank: bool = (
-			p2.is_mounted_ship
-			and p2.ship != null
-			and p2.ship.is_valid
-			and int(ActiveItemMan.get_ship_spec(p2.ship.ship_id).get("special_type", 0)) == 5
-		)
-		if (p2_bomb_down and not _prev_p2_bomb_pressed) or (p2_on_tank and p2_bomb_down):
+		if p2_bomb_down and not _prev_p2_bomb_pressed:
 			if not p2.is_dead and p2.is_normal_alive():
 				p2.trigger_bomb_or_action()
 		_prev_p2_bomb_pressed = p2_bomb_down
@@ -3903,15 +3891,15 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
 	if b.is_dead or b.is_trapped or b.is_ship_transitioning() or b.has_ship_ability(1):
 		return
-	# Core hitbox (sub_5A0083: 20x20 centered) vs item 10x10 center so bomber must reach middle of item.
-	var pickup_rect: Rect2i = b.get_core_hitbox(false)
+	# sub_704AFA (ca.exe.c:626615): item pickup uses sub_5A02DF(bomber, rect, 4) -> get_core_hitbox(true)
+	var pickup_rect: Rect2i = b.get_core_hitbox(true)
 	for i in range(field_items.size() - 1, -1, -1):
 		var it: Dictionary = field_items[i]
 		var it_rect := Rect2i(
-			int(it["col"]) * TileGrid.TILE_SIZE + 15,
-			int(it["row"]) * TileGrid.TILE_SIZE + 15,
-			10,
-			10
+			int(it["col"]) * TileGrid.TILE_SIZE,
+			int(it["row"]) * TileGrid.TILE_SIZE,
+			TileGrid.TILE_SIZE,
+			TileGrid.TILE_SIZE
 		)
 		if pickup_rect.intersects(it_rect):
 			var obj_v: Variant = it.get("obj", null)
@@ -3998,6 +3986,8 @@ func mount_ship(slot: int, ship_id: int, is_upgrade: bool = false, target_col: i
 	if b.is_dead or b.is_trapped:
 		return false
 	var was_mounted: bool = b.is_mounted_ship
+	if was_mounted and not is_upgrade:
+		return false
 	if was_mounted and b.ship != null:
 		b.apply_ship_abilities(b.ship.attr_stats, false)
 	var st_mount: Dictionary = bomber_stats[slot]

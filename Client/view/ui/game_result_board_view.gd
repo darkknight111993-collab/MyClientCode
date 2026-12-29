@@ -81,6 +81,7 @@ func _init(p_image_lib: CAImageLib = null) -> void:
 	# Mirrors CGameResultDocument::sub_6F9D9B (CGOAvatar + CGOCharDecoratorSet; pet drawn AFTER in front per sub_6F7A68)
 	_avatar_view = CAAvatarRenderer.new(CAAvatarRenderer.EContextMode.MODE_GAME, Vector2(96.0, 94.0))
 	_avatar_view.skip_slot_decorators = true
+	_avatar_view.skip_ground_shadow = true
 	_avatar_view.visible = false
 	add_child(_avatar_view)
 	_pet_sprite = Sprite2D.new()

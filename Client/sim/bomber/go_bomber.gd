@@ -1170,8 +1170,6 @@ func _should_suppress_corner_slide_for_push(eff_dir: int) -> bool:
 		var lane_offset_y: int = (pos_y - TILE_BOTTOM_OFFSET) - lane_row * TILE_SIZE
 		if absi(lane_offset_y) > 10:
 			return false
-		if can_kick_bombs and not is_flying_mount() and _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(box_col, lane_row)):
-			return true
 		if not map_grid.is_box_movable(box_col, lane_row):
 			return false
 		var dest_col: int = box_col + dx
@@ -1198,8 +1196,6 @@ func _should_suppress_corner_slide_for_push(eff_dir: int) -> bool:
 		var lane_offset_x: int = pos_x - lane_col * TILE_SIZE
 		if absi(lane_offset_x) > 10:
 			return false
-		if can_kick_bombs and not is_flying_mount() and _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(lane_col, box_row)):
-			return true
 		if not map_grid.is_box_movable(lane_col, box_row):
 			return false
 		var dest_row: int = box_row + dy

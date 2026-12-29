@@ -507,8 +507,16 @@ func test_active_item_groups_and_mounts() -> void:
 	var span_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_SPANNER, 1)
 	_expect(mc.use_belt_slot(0, span_slot) and p0.ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP and p0.get_base_speed(false) == 10, "Spanner repairs AirshipBroken into full-speed Airship")
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_TURTLE0)
+	_expect(p0.ship.ship_id == AssetEnums.EShipId.SHIP_AIRSHIP, "Picking up Turtle0 while mounted on Airship does not switch ships")
+	mc.dismount_ship(0)
+	for _dt0 in range(GOBomber.SHIP_RIDE_DISMOUNT_TICKS):
+		mc.step_tick()
+	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_TURTLE0)
 	var can_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_CAN, 1)
 	_expect(mc.use_belt_slot(0, can_slot) and p0.ship.ship_id == AssetEnums.EShipId.SHIP_TURTLE1 and p0.get_base_speed(false) == 9, "Can upgrades Turtle0 into fast Turtle1")
+	mc.dismount_ship(0)
+	for _dr0 in range(GOBomber.SHIP_RIDE_DISMOUNT_TICKS):
+		mc.step_tick()
 	mc._apply_item_effect(0, AssetEnums.EItemCode.ITEM_RAIL_CAR)
 	var mot_slot: int = mc.give_active_item(0, AssetEnums.EItemCode.ITEM_MOTOR, 1)
 	_expect(mc.use_belt_slot(0, mot_slot) and p0.get_base_speed(false) == 9 and p0.ship.attr_speed[0] == 9, "Motor upgrades RailCar attr_speed to 9 (sub_59AEA1)")

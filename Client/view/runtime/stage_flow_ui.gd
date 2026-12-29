@@ -2922,6 +2922,9 @@ func _open_for_selected_user(prompt: String, on_selected: Callable) -> void:
 		return
 	var u0: String = ctx.player_name if not ctx.player_name.is_empty() else "1P"
 	var u1: String = ctx.player2_name if not ctx.player2_name.is_empty() else "2P"
+	_ensure_feature_hub_bound()
+	if not _select_user_dlg.has_valid_bg_sprite() and img_lib != null:
+		_select_user_dlg.bind_assets(img_lib)
 	_close_hub_dialogs()
 	_pending_select_user_cb = on_selected
 	_select_user_dlg.open_for_users(prompt, u0, u1)
