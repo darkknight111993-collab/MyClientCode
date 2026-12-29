@@ -78,6 +78,7 @@ var spawn_time_lo: int = 0
 var spawn_time_hi: int = 0
 var mode_flag_100: int = 1
 var snow_flag: int = 0
+var settled_on_grid: bool = true # this + 51 (offset +204): sub_5910CA / sub_591209
 
 var stage: RefCounted = null
 var map_grid: TileGrid = null
@@ -152,6 +153,7 @@ func _init() -> void:
 	spawn_time_hi = 0
 	mode_flag_100 = 1
 	snow_flag = 0
+	settled_on_grid = true
 	stage = null
 	map_grid = null
 	grid_row = 0
@@ -293,6 +295,21 @@ func is_owner_visible() -> bool:
 	return (bomb_flags & FLAG_OWNER_VISIBLE) != 0
 
 
+# @orig_method: 0x005910CA CGOBomb::IsSettledOnGrid (this + 51)
+func is_settled_on_grid() -> bool:
+	return settled_on_grid
+
+
+# @orig_method: 0x00591209 CGOBomb::SetSettledOnGrid (this + 51 = 1)
+func set_settled_on_grid(val: bool = true) -> void:
+	settled_on_grid = val
+
+
+# @orig_method: 0x00591187 CGOBomb::CanChainDetonate (default 1, 0 on CGOBombDomino)
+func can_chain_detonate() -> bool:
+	return is_valid and settled_on_grid and mode_flag_100 != 0
+
+
 # @orig_method: 0x00591125 CGOBomb::IsKickSliding
 func is_kick_sliding() -> bool:
 	return slide_state == SLIDE_KICK
@@ -370,6 +387,7 @@ func reset_bomb(p_mode: int = 0) -> void:
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_ACTIVE
 	sensor_registered = false
 	detonation_pending = false
+	settled_on_grid = false
 	set_valid(false)
 
 
@@ -421,6 +439,7 @@ func spawn_init(desc: Dictionary, p_map: TileGrid = null, deco_man: BombDecoMan 
 	if desc.has("state"):
 		set_state(s32(int(desc.get("state", 0))))
 	set_valid(true)
+	settled_on_grid = bool(desc.get("settled", int(desc.get("this_51", 1)) != 0))
 	sync_last_update_pos()
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_ACTIVE
 	sensor_registered = owner_slot != -17
@@ -553,10 +572,11 @@ func calc_shark_spit_target(
 
 
 # @orig_method: 0x005903C2 CGOBomb::StartKickSlide (ca_part1.c:332061..332076)
-func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, slide_flag: int = 1) -> void:
+func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, slide_flag: int = 1, chain_eligible: bool = false) -> void:
 	kick_flag = s32(slide_flag)
 	kick_dir = clampi(dir, 0, 3)
 	slide_state = SLIDE_KICK
+	settled_on_grid = chain_eligible # sub_6E9AF9 & packet handler pass a5 = 0
 	slide_blocked = false
 	sensor_trigger.suppress_flag = GameplayEnums.ESensorSuppressFlag.SENSOR_SUPPRESSED_2
 	if dest_col >= 0 and dest_row >= 0:
@@ -598,6 +618,7 @@ func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, slide_fl
 func start_throw(dir: int, far: bool = false, p_col: int = -1, p_row: int = -1, has_dest: bool = false) -> void:
 	throw_dir = clampi(dir, 0, 3)
 	slide_state = SLIDE_THROW_FAR if far else SLIDE_THROW_NORMAL
+	settled_on_grid = false # sub_590450 resets this + 51 = 0
 	throw_phase = 0
 	throw_ticks = 0
 	throw_bounce_count = 0
@@ -630,6 +651,7 @@ func snap_to_grid(col: int, row: int) -> void:
 	grid_row = s32(row)
 	set_pos(s32(TILE_SIZE * grid_col), s32(TILE_SIZE * grid_row + TILE_BOTTOM_OFFSET))
 	slide_state = SLIDE_LANDED
+	settled_on_grid = true # sub_6E9994 (a3 == 1) -> sub_591209
 	is_thrown_arc = 0
 	throw_phase = 0
 	throw_ticks = 0

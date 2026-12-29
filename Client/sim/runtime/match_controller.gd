@@ -1959,6 +1959,14 @@ func try_punch_throw_bomb(slot: int, far: bool = false) -> bool:
 	return true
 
 
+func _get_default_bomb_fuse(bm: GOBomb) -> int:
+	if bm != null and (bm.bomb_flags & GOBomb.FLAG_REMOTE) != 0:
+		return REMOTE_BOMB_FUSE_TICKS
+	if confused_fight_component.enabled:
+		return int(DEFAULT_FUSE_TICKS / 2)
+	return DEFAULT_FUSE_TICKS
+
+
 func _spawn_bomb_object_at(
 	slot: int,
 	cell: Vector2i,
@@ -2251,6 +2259,8 @@ func _try_kick_or_push_for_bomber(slot: int) -> void:
 				if slide_dest != cand_cell:
 					_spawn_kicked_object_effect(bomb.pos_x, bomb.pos_y, eff_dir)
 					bomb.start_kick_slide(eff_dir, slide_dest.x, slide_dest.y, 1)
+					if b_idx < bomb_fuses.size():
+						bomb_fuses[b_idx] = _get_default_bomb_fuse(bomb)
 					ctx.emit_sound(76) # Wave/Cha_KickBomb
 					_reset_push_state(st)
 					return
@@ -2360,11 +2370,14 @@ func _step_bombs() -> void:
 			or bm.slide_state == GOBomb.SLIDE_THROW_FAR
 			or bm.is_thrown_arc != 0
 		)
-		if not is_airborne_throw and bm.slide_state == GOBomb.SLIDE_KICK and _has_blast_at_cell(cur_cell.x, cur_cell.y):
-			# @c_ref: ca_part1.c:333011..333015 (sub_59164B) — only ground-sliding bombs snap & detonate on flame, not airborne thrown bombs.
-			bm.snap_to_grid(cur_cell.x, cur_cell.y)
-			bm.detonation_pending = true
-		elif (bm.slide_state == GOBomb.SLIDE_KICK or prev_slide == GOBomb.SLIDE_KICK) and monster_component.enabled:
+		var was_airborne_throw: bool = (
+			prev_slide == GOBomb.SLIDE_THROW_NORMAL
+			or prev_slide == GOBomb.SLIDE_THROW_FAR
+		)
+		if was_airborne_throw and bm.slide_state == GOBomb.SLIDE_LANDED and i < bomb_fuses.size():
+			bomb_fuses[i] = _get_default_bomb_fuse(bm)
+		# Note: sub_59164B -> sub_58F806 does NOT check CGOFlame stream for sliding bombs (only pins/hazards).
+		if (bm.slide_state == GOBomb.SLIDE_KICK or prev_slide == GOBomb.SLIDE_KICK) and monster_component.enabled:
 			var kick_rect := Rect2i(bm.pos_x, bm.pos_y - 39, 40, 40)
 			for bm_boss: GONpcObject in monster_component.monsters:
 				if bm_boss != null and bm_boss.is_valid and bm_boss.is_boss and bm_boss.hp > 0:
@@ -2702,7 +2715,7 @@ func _trigger_hole_chain_explosion(
 	# 1. Immediately queue every other active unexploded bomb sitting on ANY Hole ground cell (ca_part1.c:666577).
 	for bi in range(bombs.size()):
 		var ob: GOBomb = bombs[bi]
-		if ob == null or not ob.is_valid:
+		if ob == null or not ob.can_chain_detonate():
 			continue
 		if tile_grid.is_hole_ground_tile(ob.grid_col, ob.grid_row):
 			ob.detonation_pending = true
@@ -2822,11 +2835,13 @@ func _spawn_blast_cell(
 		"flame_state": eff_state,
 		"from_boss": from_boss,
 	})
-	# Chain-react any bomb sitting in the blast path.
-	var hit_bomb: int = find_bomb_at_cell(col, row)
-	if hit_bomb >= 0:
-		bombs[hit_bomb].detonation_pending = true
-		chain_queue.append(hit_bomb)
+	# Chain-react only settled, active, chain-eligible bombs (sub_72D090 / sub_72D134 / sub_72D21B).
+	for bi_c in range(bombs.size()):
+		var cb: GOBomb = bombs[bi_c]
+		if cb.grid_col == col and cb.grid_row == row and cb.can_chain_detonate():
+			cb.detonation_pending = true
+			if not chain_queue.has(bi_c):
+				chain_queue.append(bi_c)
 	# Clear exposed field items and deployed ground traps hit by water stream.
 	_clear_item_at_cell(col, row)
 	if delay_ticks == 0:
@@ -3093,6 +3108,8 @@ func _step_monsters() -> void:
 						var bidx: int = find_bomb_at_cell(kc, kr)
 						if bidx >= 0 and bidx < bombs.size() and bombs[bidx].is_valid:
 							bombs[bidx].start_kick_slide(adir)
+							if bidx < bomb_fuses.size():
+								bomb_fuses[bidx] = _get_default_bomb_fuse(bombs[bidx])
 							kicked_any = true
 							break
 				if not kicked_any:
