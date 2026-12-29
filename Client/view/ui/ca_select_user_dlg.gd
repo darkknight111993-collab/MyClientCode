@@ -46,6 +46,9 @@ var is_closed: bool = false
 var btn_cancel: CACtrlButton = null
 var btn_select_0: CACtrlButton = null
 var btn_select_1: CACtrlButton = null
+var _lbl_prompt: CACtrlLabel = null
+var _lbl_user_0: CACtrlLabel = null
+var _lbl_user_1: CACtrlLabel = null
 
 
 # @c_ref: sub_606320, sub_6065A1 (ca_part1.c:426595-426881)
@@ -69,6 +72,25 @@ func _build_controls() -> void:
 	btn_select_1.no_fallback_draw = true
 	register_ctrl(CTRL_ID_SELECT_1, btn_select_1)
 
+	_lbl_prompt = CACtrlLabel.new(0, "Chọn tài khoản", POS_LABEL_PROMPT)
+	_lbl_prompt.size = Vector2(286.0, 20.0)
+	_lbl_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lbl_prompt.add_theme_font_size_override("font_size", 12)
+	_lbl_prompt.add_theme_color_override("font_color", COLOR_PROMPT)
+	add_child(_lbl_prompt)
+
+	_lbl_user_0 = CACtrlLabel.new(0, "", POS_LABEL_USER_0)
+	_lbl_user_0.size = Vector2(96.0, 18.0)
+	_lbl_user_0.add_theme_font_size_override("font_size", 12)
+	_lbl_user_0.add_theme_color_override("font_color", COLOR_USER_NORMAL)
+	add_child(_lbl_user_0)
+
+	_lbl_user_1 = CACtrlLabel.new(0, "", POS_LABEL_USER_1)
+	_lbl_user_1.size = Vector2(96.0, 18.0)
+	_lbl_user_1.add_theme_font_size_override("font_size", 12)
+	_lbl_user_1.add_theme_color_override("font_color", COLOR_USER_NORMAL)
+	add_child(_lbl_user_1)
+
 
 func bind_assets(img_lib: CAImageLib) -> bool:
 	if img_lib == null:
@@ -90,10 +112,28 @@ func bind_assets(img_lib: CAImageLib) -> bool:
 func set_users(p_user0: String, p_user1: String) -> void:
 	user_names[0] = p_user0
 	user_names[1] = p_user1
+	if _lbl_user_0 != null:
+		_lbl_user_0.text = p_user0.left(USER_NAME_MAX_CHARS)
+	if _lbl_user_1 != null:
+		_lbl_user_1.text = p_user1.left(USER_NAME_MAX_CHARS)
 	if btn_select_0 != null:
 		btn_select_0.enable_btn(not p_user0.is_empty())
 	if btn_select_1 != null:
 		btn_select_1.enable_btn(not p_user1.is_empty())
+
+
+func set_prompt(p_text: String) -> void:
+	if _lbl_prompt != null:
+		_lbl_prompt.text = p_text
+
+
+func open_for_users(p_prompt: String, p_user0: String, p_user1: String) -> void:
+	selected_slot = -1
+	is_closed = false
+	set_prompt(p_prompt)
+	set_users(p_user0, p_user1)
+	position = Vector2(225.0, 189.0) # Centered for 350x221 Dlg_SelectUser on 800x600
+	show_wnd(true)
 
 
 func _on_child_command(cid: int) -> void:

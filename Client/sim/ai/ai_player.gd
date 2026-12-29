@@ -41,6 +41,8 @@ var pickup_disabled: bool = false
 var rng_state: int = 7919
 var reaction_cooldown: int = 0
 var _last_reaction_goal_type: int = 0
+var smart_mode: bool = false
+var smart_tier: int = 2
 
 
 # @orig_method: 0x007923CA CAIPlayer::CAIPlayer
@@ -147,7 +149,8 @@ func update_perception(
 	p_can_place_bomb: bool = true,
 	p_cur_tick: int = -1,
 	p_bomb_fuses: Array = [],
-	p_grid_tick: int = -1
+	p_grid_tick: int = -1,
+	p_cached_danger_map: Dictionary = {}
 ) -> void:
 	if p_cur_tick >= 0:
 		current_tick = p_cur_tick
@@ -156,7 +159,11 @@ func update_perception(
 	grid_tick = p_grid_tick if p_grid_tick >= 0 else (maxi(current_tick, 0) + GRID_TICK_OFFSET)
 	collider.tile_grid = p_grid
 	collider.update_bombs(bombs)
-	var dmap: Dictionary = AIBattleUtil.build_danger_map(bombs, blasts, p_grid, current_tick, p_bomb_fuses)
+	var dmap: Dictionary = (
+		p_cached_danger_map
+		if not p_cached_danger_map.is_empty()
+		else AIBattleUtil.build_danger_map(bombs, blasts, p_grid, current_tick, p_bomb_fuses)
+	)
 	threat_cells = dmap.get("threatened", {}) as Dictionary
 	fire_end_ticks = dmap.get("fire_end_tick", {}) as Dictionary
 	explode_ticks = dmap.get("explode_tick", {}) as Dictionary
@@ -208,7 +215,11 @@ func update_ai() -> void:
 		_last_reaction_goal_type = cur_goal
 		if cur_goal != AIGoal.GOAL_ESCAPE and cur_goal != AIGoal.GOAL_MOVE_ASIDE and ability != null:
 			var delay_ticks: int = ability.reaction_delay_ticks
-			if grid_man != null:
+			if smart_mode:
+				const SMART_REACTION_DELAY: Array[int] = [3, 2, 1, 0, 0]
+				delay_ticks = SMART_REACTION_DELAY[clampi(smart_tier - 1, 0, 4)]
+			var apply_penalty_abilities: bool = (not smart_mode) or smart_tier < 3
+			if apply_penalty_abilities and grid_man != null:
 				var cur_cell: Vector2i = get_cell()
 				var surr: Dictionary = grid_man.count_surrounding_danger(cur_cell, grid_tick)
 				var danger_cnt: int = int(surr.get("danger_count", 0))
@@ -286,7 +297,8 @@ func would_move_enter_danger(dir: int) -> bool:
 	if bomber == null or dir < 0 or dir > 3:
 		return false
 	# C++ sub_78FC94 early exits (0x78FCAD..0x78FD4E): ability 6 (sub_79AABD: enemy within ab6.x/ab6.y + timeout) & IsManyBombs (ability 5).
-	if ability != null and grid_man != null:
+	var skip_suicide_bypass: bool = smart_mode and smart_tier >= 3
+	if not skip_suicide_bypass and ability != null and grid_man != null:
 		if ability.has_ability(6):
 			var ab6: Vector3i = ability.get_ability(6)
 			if ab6.z >= 0 and (1000 * ab6.z) <= (30 * maxi(current_tick, 0)):

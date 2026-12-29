@@ -2628,11 +2628,13 @@ func _ensure_popup_item_boxes_built() -> void:
 		var bg := Sprite2D.new()
 		bg.centered = true
 		bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		# sub_5B7FBF (0x5b80ce): Etc/ItemBox drawn with alpha = 128/255
+		bg.modulate = Color(1.0, 1.0, 1.0, 128.0 / 255.0)
 		root_n.add_child(bg)
 		_popup_item_box_bgs.append(bg)
 
 		var icons: Array[Sprite2D] = []
-		for _si: int in range(ActiveItemMan.MAX_BELT_SLOTS):
+		for _si: int in range(ActiveItemMan.MAX_ITEM_BOX_SLOTS):
 			var sp := Sprite2D.new()
 			sp.centered = true
 			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -2661,22 +2663,26 @@ func _sync_popup_item_boxes(is_2p: bool) -> void:
 			continue
 		if pidx < match_ctrl.bombers.size() and match_ctrl.bombers[pidx] != null:
 			var b: GOBomber = match_ctrl.bombers[pidx]
-			var bx: float = clampf(float(b.pos_x) + 20.0, 55.0, 620.0 - 55.0)
-			var by: float = clampf(float(b.pos_y) - 18.0, 55.0, 520.0 - 55.0)
+			# Center on bomber in screen space, clamping to viewport (matching sub_5B7FBF >= 0) so row-0 players stay centered
+			var bx: float = clampf(BOARD_OFFSET.x + float(b.pos_x) + 20.0, 55.0, 800.0 - 55.0)
+			var by: float = clampf(BOARD_OFFSET.y + float(b.pos_y) - 20.0, 55.0, 600.0 - 55.0)
 			root_n.position = Vector2(bx, by)
+		var belt: ActiveItemMan = match_ctrl.get_belt(pidx)
+		var unlocked_blk: int = belt.unlocked_blocks if belt != null else 0
+		var max_slots: int = belt.get_max_slots() if belt != null else 8
 		var bg: Sprite2D = _popup_item_box_bgs[pidx]
 		if _popup_item_box_res != null and _popup_item_box_res.is_valid():
-			bg.texture = _popup_item_box_res.get_frame_texture(0)
+			var bg_frame: int = clampi(unlocked_blk, 0, maxi(_popup_item_box_res.get_frame_count() - 1, 0))
+			bg.texture = _popup_item_box_res.get_frame_texture(bg_frame)
 			bg.visible = (bg.texture != null)
 		else:
 			bg.visible = false
-		var belt: ActiveItemMan = match_ctrl.get_belt(pidx)
 		var icons: Array = _popup_item_box_icons[pidx]
 		for si: int in range(mini(icons.size(), MatchController.ITEM_BOX_BELT_CELLS.size())):
 			var cell: Vector2i = MatchController.ITEM_BOX_BELT_CELLS[si]
 			var cell_pos := Vector2((float(cell.x) - 2.0) * 20.0, (float(cell.y) - 2.0) * 20.0)
 			var sp: Sprite2D = icons[si] as Sprite2D
-			var sl: Dictionary = belt.get_slot(si) if belt != null else {}
+			var sl: Dictionary = belt.get_slot(si) if (belt != null and si < max_slots) else {}
 			if not sl.is_empty() and int(sl.get("charges", 0)) > 0:
 				var ivis: Dictionary = _resolve_belt_item_visual(int(sl.get("code", 0)), str(sl.get("template", "")))
 				var itex: Texture2D = ivis.get("texture", null) as Texture2D

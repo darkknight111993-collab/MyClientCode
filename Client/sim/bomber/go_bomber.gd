@@ -161,6 +161,7 @@ var pos_history: Array[Vector2i] = []
 var pos_history_idx: int = 0
 
 var char_id: int = 255
+var can_kick_bombs: bool = false
 var custom_state_name: String = ""
 var cosmetic_loadout: Dictionary = {}
 var bomb_deco_id: int = 0
@@ -946,7 +947,13 @@ func is_ship_transitioning() -> bool:
 	if ship_ride_counter != 0 or mount_hop_ticks > 0:
 		return true
 	if is_mounted_ship and ship != null and ship.is_valid and not ship._template_states.is_empty():
-		return ship.is_special_mount_anim() or ship.is_mount_anim()
+		# Tank states 8..11 are its firing recoil anim, not a mount/dismount transition — do not block continuous fire/move.
+		var is_tank: bool = (
+			ship.ship_id == AssetEnums.EShipId.SHIP_TANK
+			or ship.ship_id == AssetEnums.EShipId.SHIP_MON_S2_TANK
+			or ship.ship_id == AssetEnums.EShipId.SHIP_MON_S2_UPGRADE_TANK
+		)
+		return ship.is_special_mount_anim() or (not is_tank and ship.is_mount_anim())
 	return false
 
 
@@ -1163,6 +1170,8 @@ func _should_suppress_corner_slide_for_push(eff_dir: int) -> bool:
 		var lane_offset_y: int = (pos_y - TILE_BOTTOM_OFFSET) - lane_row * TILE_SIZE
 		if absi(lane_offset_y) > 10:
 			return false
+		if can_kick_bombs and not is_flying_mount() and _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(box_col, lane_row)):
+			return true
 		if not map_grid.is_box_movable(box_col, lane_row):
 			return false
 		var dest_col: int = box_col + dx
@@ -1189,6 +1198,8 @@ func _should_suppress_corner_slide_for_push(eff_dir: int) -> bool:
 		var lane_offset_x: int = pos_x - lane_col * TILE_SIZE
 		if absi(lane_offset_x) > 10:
 			return false
+		if can_kick_bombs and not is_flying_mount() and _bomb_blocked_cb.is_valid() and bool(_bomb_blocked_cb.call(lane_col, box_row)):
+			return true
 		if not map_grid.is_box_movable(lane_col, box_row):
 			return false
 		var dest_row: int = box_row + dy

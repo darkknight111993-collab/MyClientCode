@@ -285,6 +285,7 @@ var _card_selected_slot_idx: int = -1
 var _item_belt_slots_root: Control = null
 var _item_belt_slot_nodes: Array[CACtrlSlotLayout] = []
 var _item_center_avatar_view: CAAvatarRenderer = null
+var _btn_unlock_item_block: Button = null
 
 # CEmotionWnd & CEmotionPopupDlg (subtab 12)
 var _emote_slots_root: Control = null
@@ -1483,7 +1484,8 @@ func _wire_slot_sprites(slots: Array[CACtrlSlotLayout]) -> void:
 		s.queue_redraw()
 
 
-func open_profile(tab_idx: int = 0) -> void:
+func open_profile(tab_idx: int = 0, p_player_slot: int = 0) -> void:
+	target_player_slot = 1 if p_player_slot == 1 else 0
 	if ctx != null:
 		ctx.ensure_shop_catalog_loaded()
 	_ensure_sim_windows()
@@ -2160,6 +2162,18 @@ func _build_item_belt_slots_ui() -> void:
 	_item_center_avatar_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center_clip.add_child(_item_center_avatar_view)
 
+	# Gold-purchased 2x2 corner expansion blocks (0..4 => 8..24 slots in Etc/ItemBox)
+	_btn_unlock_item_block = Button.new()
+	_btn_unlock_item_block.position = Vector2(276.0, 318.0)
+	_btn_unlock_item_block.size = Vector2(250.0, 26.0)
+	_btn_unlock_item_block.add_theme_font_size_override("font_size", 11)
+	_btn_unlock_item_block.pressed.connect(func() -> void:
+		if ctx != null and ctx.buy_item_box_block(target_player_slot):
+			_refresh_item_belt_slots_ui()
+			_refresh_left_column()
+	)
+	_item_belt_slots_root.add_child(_btn_unlock_item_block)
+
 
 func _refresh_item_belt_slots_ui() -> void:
 	if _item_center_avatar_view != null and ctx != null:
@@ -2170,7 +2184,17 @@ func _refresh_item_belt_slots_ui() -> void:
 		_item_center_avatar_view.bind_context(img_lib, null, cid_i, ld_i)
 	if _item_belt_slot_nodes.is_empty():
 		return
-	var belt: Array[Dictionary] = ctx.active_starter_belt if ctx != null else []
+	if _btn_unlock_item_block != null and ctx != null:
+		var blk: int = ctx.get_item_box_unlocked_blocks(target_player_slot)
+		var max_sl: int = ctx.get_item_box_max_slots(target_player_slot)
+		if blk >= AppContext.ITEM_BOX_MAX_BLOCKS:
+			_btn_unlock_item_block.text = "Đã mở đủ %d/24 ô [%d/4 khối]" % [max_sl, blk]
+			_btn_unlock_item_block.disabled = true
+		else:
+			var can_buy: bool = ctx.item_inventory != null and ctx.item_inventory.lucci_balance >= AppContext.ITEM_BOX_BLOCK_COST_LUCCI
+			_btn_unlock_item_block.text = "Mở khối 2×2 (+4 ô): %d vàng [%d/4 | %d ô]" % [AppContext.ITEM_BOX_BLOCK_COST_LUCCI, blk, max_sl]
+			_btn_unlock_item_block.disabled = not can_buy
+	var belt: Array[Dictionary] = _active_belt()
 	for i: int in range(_item_belt_slot_nodes.size()):
 		var slot: CACtrlSlotLayout = _item_belt_slot_nodes[i]
 		slot.icon_renderer = icon_renderer
@@ -2206,10 +2230,20 @@ func _refresh_item_belt_slots_ui() -> void:
 			slot.tooltip_text = "Ô vật dụng %d (trống — kéo hoặc nhấp đúp vật dụng để trang bị)" % (i + 1)
 
 
+var target_player_slot: int = 0
+
+
+func _active_belt() -> Array[Dictionary]:
+	if ctx == null:
+		return []
+	return ctx.active_starter_belt_p2 if target_player_slot == 1 else ctx.active_starter_belt
+
+
 func _on_belt_slot_clicked(slot_idx: int) -> void:
-	if ctx == null or slot_idx < 0 or slot_idx >= ctx.active_starter_belt.size():
+	var belt: Array[Dictionary] = _active_belt()
+	if ctx == null or slot_idx < 0 or slot_idx >= belt.size():
 		return
-	var ec: int = int(ctx.active_starter_belt[slot_idx].get("item_code", 0))
+	var ec: int = int(belt[slot_idx].get("item_code", 0))
 	if ec <= 0:
 		return
 	for it: UserItem in visible_items:
@@ -2224,16 +2258,17 @@ func _on_belt_payload_dropped(target_idx: int, payload: Dictionary) -> void:
 		return
 	var tag: String = str(payload.get("tag", ""))
 	if tag == "mypage_belt":
+		var belt: Array[Dictionary] = _active_belt()
 		var src_idx: int = int(payload.get("belt_idx", -1))
-		if src_idx < 0 or src_idx >= ctx.active_starter_belt.size() or src_idx == target_idx:
+		if src_idx < 0 or src_idx >= belt.size() or src_idx == target_idx:
 			return
-		var src_ent: Dictionary = ctx.active_starter_belt[src_idx]
-		if target_idx < ctx.active_starter_belt.size():
-			ctx.active_starter_belt[src_idx] = ctx.active_starter_belt[target_idx]
-			ctx.active_starter_belt[target_idx] = src_ent
+		var src_ent: Dictionary = belt[src_idx]
+		if target_idx < belt.size():
+			belt[src_idx] = belt[target_idx]
+			belt[target_idx] = src_ent
 		else:
-			ctx.active_starter_belt.remove_at(src_idx)
-			ctx.active_starter_belt.append(src_ent)
+			belt.remove_at(src_idx)
+			belt.append(src_ent)
 		ctx.sync_active_account_snapshot()
 		ctx.emit_ui_sound("Bt_c_Success")
 		_refresh_all()
@@ -2248,24 +2283,25 @@ func _on_belt_payload_dropped(target_idx: int, payload: Dictionary) -> void:
 		if ec <= 0:
 			ctx.emit_ui_sound("Bt_c_Cancle")
 			return
+		var belt: Array[Dictionary] = _active_belt()
 		var existing_idx: int = -1
-		for i: int in range(ctx.active_starter_belt.size()):
-			if int(ctx.active_starter_belt[i].get("item_code", 0)) == ec:
+		for i: int in range(belt.size()):
+			if int(belt[i].get("item_code", 0)) == ec:
 				existing_idx = i
 				break
 		if existing_idx >= 0:
 			if existing_idx != target_idx:
-				var mov_ent: Dictionary = ctx.active_starter_belt[existing_idx]
-				if target_idx < ctx.active_starter_belt.size():
-					ctx.active_starter_belt[existing_idx] = ctx.active_starter_belt[target_idx]
-					ctx.active_starter_belt[target_idx] = mov_ent
+				var mov_ent: Dictionary = belt[existing_idx]
+				if target_idx < belt.size():
+					belt[existing_idx] = belt[target_idx]
+					belt[target_idx] = mov_ent
 				else:
-					ctx.active_starter_belt.remove_at(existing_idx)
-					ctx.active_starter_belt.append(mov_ent)
-		elif target_idx < ctx.active_starter_belt.size():
-			ctx.active_starter_belt[target_idx] = {"item_code": ec, "count": maxi(it.quantity, 1)}
-		elif ctx.active_starter_belt.size() < ActiveItemMan.MAX_BELT_SLOTS:
-			ctx.active_starter_belt.append({"item_code": ec, "count": maxi(it.quantity, 1)})
+					belt.remove_at(existing_idx)
+					belt.append(mov_ent)
+		elif target_idx < belt.size():
+			belt[target_idx] = {"item_code": ec, "count": maxi(it.quantity, 1)}
+		elif belt.size() < ActiveItemMan.MAX_BELT_SLOTS:
+			belt.append({"item_code": ec, "count": maxi(it.quantity, 1)})
 		else:
 			ctx.emit_ui_sound("Bt_c_Cancle")
 			return
@@ -2282,19 +2318,20 @@ func _toggle_consumable_belt_item(it: UserItem) -> void:
 	if ec <= 0:
 		ctx.emit_ui_sound("Bt_c_Cancle")
 		return
+	var belt: Array[Dictionary] = _active_belt()
 	var found_idx: int = -1
-	for i: int in range(ctx.active_starter_belt.size()):
-		if int(ctx.active_starter_belt[i].get("item_code", 0)) == ec:
+	for i: int in range(belt.size()):
+		if int(belt[i].get("item_code", 0)) == ec:
 			found_idx = i
 			break
 	if found_idx >= 0:
-		ctx.active_starter_belt.remove_at(found_idx)
+		belt.remove_at(found_idx)
 		ctx.sync_active_account_snapshot()
 		ctx.emit_ui_sound("Bt_c_Cancle")
 		_refresh_all()
 		item_equipped_changed.emit(it.item_sn, false)
-	elif ctx.active_starter_belt.size() < ActiveItemMan.MAX_BELT_SLOTS:
-		ctx.active_starter_belt.append({"item_code": ec, "count": maxi(it.quantity, 1)})
+	elif belt.size() < ActiveItemMan.MAX_BELT_SLOTS:
+		belt.append({"item_code": ec, "count": maxi(it.quantity, 1)})
 		ctx.sync_active_account_snapshot()
 		ctx.emit_ui_sound("Bt_c_Success")
 		_refresh_all()
@@ -2304,9 +2341,10 @@ func _toggle_consumable_belt_item(it: UserItem) -> void:
 
 
 func _unequip_belt_slot_idx(slot_idx: int) -> void:
-	if ctx == null or slot_idx < 0 or slot_idx >= ctx.active_starter_belt.size():
+	var belt: Array[Dictionary] = _active_belt()
+	if ctx == null or slot_idx < 0 or slot_idx >= belt.size():
 		return
-	ctx.active_starter_belt.remove_at(slot_idx)
+	belt.remove_at(slot_idx)
 	ctx.sync_active_account_snapshot()
 	ctx.emit_ui_sound("Bt_c_Cancle")
 	_refresh_all()

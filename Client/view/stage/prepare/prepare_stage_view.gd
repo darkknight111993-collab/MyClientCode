@@ -25,10 +25,10 @@ signal open_map_select_requested
 signal open_room_info_requested
 signal random_map_requested
 signal mode_changed(mode_id: int)
-signal char_selected(char_id: int)
-signal char_random_requested
+signal char_selected(char_id: int, edit_slot: int)
+signal char_random_requested(edit_slot: int)
 signal char_edit_slot_changed(edit_slot: int)
-signal team_selected(team_id: int)
+signal team_selected(team_id: int, edit_slot: int)
 signal slot_clicked(slot_idx: int)
 signal slot_toggle_requested(slot_idx: int)
 signal slot_team_cycle_requested(slot_idx: int)
@@ -98,17 +98,17 @@ const TEAM4_ORIGIN: Vector2 = Vector2(487.0, 280.0)
 const TEAM4_STEP_X: float = 72.0
 const TEAM4_SIZE: Vector2 = Vector2(72.0, 32.0)
 
-# Authentic C++ PRE_SelTeam-Basic00..07 order per sub_6C003F (ca_part1.c:569169-569199):
-# 4-team buttons map to indices [0, 3, 5, 6]; 2-team maps to [0, 5].
+# Actual PRE_SelTeam-Basic00..07 sprite color order (verified against Assets/fx/Prepare):
+# 4-team buttons (4_00..4_03) map to indices [0, 3, 5, 6] = Red, Green, Blue, Purple.
 const TEAM_IDS: Array[int] = [
-	GameplayEnums.ETeamColor.TEAM_RED,    # Basic00 (C++ index 0)
-	GameplayEnums.ETeamColor.TEAM_ORANGE, # Basic01 (C++ index 1)
-	GameplayEnums.ETeamColor.TEAM_PINK,   # Basic02 (C++ index 2)
-	GameplayEnums.ETeamColor.TEAM_YELLOW, # Basic03 (C++ index 3 -> 4-team #1)
-	GameplayEnums.ETeamColor.TEAM_CYAN,   # Basic04 (C++ index 4)
-	GameplayEnums.ETeamColor.TEAM_BLUE,   # Basic05 (C++ index 5 -> 4-team #2 & 2-team #1)
-	GameplayEnums.ETeamColor.TEAM_GREEN,  # Basic06 (C++ index 6 -> 4-team #3)
-	GameplayEnums.ETeamColor.TEAM_PURPLE, # Basic07 (C++ index 7)
+	GameplayEnums.ETeamColor.TEAM_RED,    # Basic00 (Red)
+	GameplayEnums.ETeamColor.TEAM_YELLOW, # Basic01 (Yellow)
+	GameplayEnums.ETeamColor.TEAM_ORANGE, # Basic02 (Orange)
+	GameplayEnums.ETeamColor.TEAM_GREEN,  # Basic03 (Green -> 4-team #1)
+	GameplayEnums.ETeamColor.TEAM_CYAN,   # Basic04 (Cyan)
+	GameplayEnums.ETeamColor.TEAM_BLUE,   # Basic05 (Blue -> 4-team #2 & 2-team #1)
+	GameplayEnums.ETeamColor.TEAM_PURPLE, # Basic06 (Purple -> 4-team #3)
+	GameplayEnums.ETeamColor.TEAM_PINK,   # Basic07 (Pink)
 ]
 const TEAM4_CPP_INDICES: Array[int] = [0, 3, 5, 6]
 const TEAM2_CPP_INDICES: Array[int] = [0, 5]
@@ -116,9 +116,9 @@ const TEAM2_CPP_INDICES: Array[int] = [0, 5]
 var _resolved_team8_ids: Array[int] = TEAM_IDS.duplicate()
 var _resolved_team4_ids: Array[int] = [
 	GameplayEnums.ETeamColor.TEAM_RED,
-	GameplayEnums.ETeamColor.TEAM_YELLOW,
-	GameplayEnums.ETeamColor.TEAM_BLUE,
 	GameplayEnums.ETeamColor.TEAM_GREEN,
+	GameplayEnums.ETeamColor.TEAM_BLUE,
+	GameplayEnums.ETeamColor.TEAM_PURPLE,
 ]
 var _use_2_team_map: bool = false
 
@@ -203,7 +203,7 @@ var _p2_team_id: int = GameplayEnums.ETeamColor.TEAM_BLUE
 var _use_4_team_bar: bool = false
 var _current_map_name: String = ""
 var _current_map_diff: int = 2
-var _assets_logged_once: bool = false
+var _assets_refreshed: bool = false
 var _slot_data_cache: Array[Dictionary] = []
 
 
@@ -220,7 +220,7 @@ func bind_image_lib(p_img_lib: CAImageLib) -> void:
 func refresh_assets() -> void:
 	if img_lib == null:
 		return
-	_log_prepare_assets_once()
+	_assets_refreshed = true
 
 	# 1. Stage background via CAStageBaseView.load_stage_background (sub_6C3C22)
 	var bg_skin: String = _resolve_bg_skin_for_mode(_current_mode_id)
@@ -361,20 +361,6 @@ func refresh_assets() -> void:
 	_update_team_selection_visuals()
 	if _fg_overlay != null:
 		_fg_overlay.queue_redraw()
-
-
-func _log_prepare_assets_once() -> void:
-	if _assets_logged_once:
-		return
-	_assets_logged_once = true
-	var entries: PackedStringArray = DirAccess.get_directories_at("res://Assets/fx/Prepare")
-	if entries.size() > 0:
-		var sample: Array[String] = []
-		for i: int in range(mini(entries.size(), 16)):
-			sample.append(entries[i])
-		print("[PrepareStageView] Assets/fx/Prepare entries (%d): %s" % [entries.size(), ", ".join(sample)])
-	else:
-		print("[PrepareStageView] Assets/fx/Prepare not present on disk (graceful missing-asset mode)")
 
 
 func _has_img_sprite(img: CACtrlImage) -> bool:
@@ -704,7 +690,8 @@ func _build_ui() -> void:
 		cb.click_sound_wave = "Bt_c_Pop"
 		cb.hover_sound_wave = "Bt_r_Default"
 		var cap_slot: int = i
-		cb.pressed.connect(func() -> void: char_selected.emit(_get_roster_char_id(cap_slot)))
+		cb.pressed.connect(func() -> void: char_selected.emit(_get_roster_char_id(cap_slot), 0))
+		_bind_p2_right_click(cb, func() -> void: char_selected.emit(_get_roster_char_id(cap_slot), 1))
 		add_child(cb)
 		_char_btns.append(cb)
 
@@ -715,7 +702,8 @@ func _build_ui() -> void:
 	_char_rand_btn.no_fallback_draw = true
 	_char_rand_btn.click_sound_wave = "Bt_c_Pop"
 	_char_rand_btn.hover_sound_wave = "Bt_r_Default"
-	_char_rand_btn.pressed.connect(func() -> void: char_random_requested.emit())
+	_char_rand_btn.pressed.connect(func() -> void: char_random_requested.emit(0))
+	_bind_p2_right_click(_char_rand_btn, func() -> void: char_random_requested.emit(1))
 	add_child(_char_rand_btn)
 
 	# Character Check Overlays (ID 3050..3052, Prepare/PRE_Img frames 4, 5, 6)
@@ -733,7 +721,8 @@ func _build_ui() -> void:
 		tb.click_sound_wave = "Bt_c_Pop"
 		tb.hover_sound_wave = "Bt_r_Default"
 		var cap_i8: int = i
-		tb.pressed.connect(func() -> void: team_selected.emit(_get_team8_id(cap_i8)))
+		tb.pressed.connect(func() -> void: team_selected.emit(_get_team8_id(cap_i8), 0))
+		_bind_p2_right_click(tb, func() -> void: team_selected.emit(_get_team8_id(cap_i8), 1))
 		add_child(tb)
 		_team_btns_8.append(tb)
 
@@ -746,7 +735,8 @@ func _build_ui() -> void:
 		tb4.click_sound_wave = "Bt_c_Pop"
 		tb4.hover_sound_wave = "Bt_r_Default"
 		var cap_i4: int = i
-		tb4.pressed.connect(func() -> void: team_selected.emit(_get_team4_id(cap_i4)))
+		tb4.pressed.connect(func() -> void: team_selected.emit(_get_team4_id(cap_i4), 0))
+		_bind_p2_right_click(tb4, func() -> void: team_selected.emit(_get_team4_id(cap_i4), 1))
 		tb4.visible = false
 		add_child(tb4)
 		_team_btns_4.append(tb4)
@@ -1042,9 +1032,9 @@ func apply_mode_state(state: Dictionary) -> void:
 	var is_hc: bool = (mode_id == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH or mode_id == GameplayEnums.EGameMode.MODE_HIDDEN_CATCH_SINGLE)
 	var is_monster: bool = (mode_id == GameplayEnums.EGameMode.MODE_MONSTER or mode_id == GameplayEnums.EGameMode.MODE_MONSTER_SEASON2)
 
-	# Switch background + mode-specific controls when mode changes
+	# Switch background + mode-specific controls when mode changes (or first load)
 	var target_bg_skin: String = _resolve_bg_skin_for_mode(mode_id)
-	if mode_changed_flag or target_bg_skin != _current_bg_skin:
+	if not _assets_refreshed or mode_changed_flag or target_bg_skin != _current_bg_skin:
 		_current_bg_skin = target_bg_skin
 		_apply_chat_layout_for_mode(mode_id)
 		if img_lib != null:
@@ -1243,6 +1233,18 @@ func _update_char_selection_visuals() -> void:
 		if _has_img_sprite(_char_check_1p):
 			_char_check_1p.set_orig_pos(pos1.x + 43.0, pos1.y - 8.0)
 			_char_check_1p.visible = true
+
+
+func _bind_p2_right_click(btn: CACtrlButton, on_right: Callable) -> void:
+	btn.gui_input.connect(func(ev: InputEvent) -> void:
+		if not _is_2p or btn.disabled:
+			return
+		if ev is InputEventMouseButton:
+			var mb := ev as InputEventMouseButton
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+				on_right.call()
+				btn.accept_event()
+	)
 
 
 func _update_team_selection_visuals() -> void:

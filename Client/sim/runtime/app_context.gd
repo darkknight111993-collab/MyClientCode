@@ -92,11 +92,19 @@ var player_name: String = "Player1"
 var player2_name: String = "Player2"
 var active_account_id: String = ""
 var active_account_p2_id: String = ""
+var _p1_saved_account_id: String = ""
+var _p1_saved_room_state: Dictionary = {}
 var active_account_role: String = "GUEST"
 var active_guild_name: String = ""
 var active_friends: Array[String] = []
+const ITEM_BOX_MAX_BLOCKS: int = 4
+const ITEM_BOX_BLOCK_COST_LUCCI: int = 5000
+
 var active_starter_belt: Array[Dictionary] = []
 var active_starter_belt_p2: Array[Dictionary] = []
+# Unlocked 2x2 corner expansion blocks (0..4 => 8, 12, 16, 20, 24 slots in Etc/ItemBox)
+var item_box_unlocked_blocks: int = 0
+var item_box_unlocked_blocks_p2: int = 0
 var active_p2_loadout: Dictionary = {}
 var ladder_show_enabled: bool = true
 var emote_slots: Array[Dictionary] = [] # 8 slots: {"item_id": int, "text": String}
@@ -1154,10 +1162,34 @@ func build_effective_starter_belt_for_slot(slot: int = 0) -> Array[Dictionary]:
 				var idx2: int = int(code_index[ec2])
 				if str(merged[idx2].get("source", "")) != "inventory":
 					merged[idx2]["count"] = mini(int(merged[idx2]["count"]) + grant_cnt, 99)
-			elif merged.size() < ActiveItemMan.MAX_BELT_SLOTS:
+			elif merged.size() < get_item_box_max_slots(0):
 				code_index[ec2] = merged.size()
 				merged.append({"item_code": ec2, "count": grant_cnt, "source": "inventory"})
 	return merged
+
+
+func get_item_box_unlocked_blocks(player_slot: int = 0) -> int:
+	return clampi(item_box_unlocked_blocks_p2 if player_slot == 1 else item_box_unlocked_blocks, 0, ITEM_BOX_MAX_BLOCKS)
+
+
+func get_item_box_max_slots(player_slot: int = 0) -> int:
+	return 8 + get_item_box_unlocked_blocks(player_slot) * 4
+
+
+func buy_item_box_block(player_slot: int = 0) -> bool:
+	var cur: int = get_item_box_unlocked_blocks(player_slot)
+	if cur >= ITEM_BOX_MAX_BLOCKS:
+		return false
+	if item_inventory == null or item_inventory.lucci_balance < ITEM_BOX_BLOCK_COST_LUCCI:
+		return false
+	item_inventory.lucci_balance -= ITEM_BOX_BLOCK_COST_LUCCI
+	if lucci_display != null:
+		lucci_display.set_lucci(item_inventory.lucci_balance, false)
+	if player_slot == 1:
+		item_box_unlocked_blocks_p2 = cur + 1
+	else:
+		item_box_unlocked_blocks = cur + 1
+	return true
 
 
 func get_active_cosmetic_loadout(char_id_override: int = -1) -> Dictionary:
@@ -1381,6 +1413,68 @@ func sync_active_account_snapshot() -> void:
 		quest_log.sync_to_quest_man(user_quest_man)
 	if mock_accounts != null and not active_account_id.is_empty():
 		mock_accounts.sync_context_back_to_account(self)
+
+
+func is_p2_account_view_active() -> bool:
+	return not _p1_saved_account_id.is_empty()
+
+
+func begin_p2_account_view() -> bool:
+	if mock_accounts == null or active_account_p2_id.is_empty() or not _p1_saved_account_id.is_empty():
+		return false
+	if active_account_id.is_empty() or active_account_p2_id == active_account_id:
+		return false
+	var p2_acc: Dictionary = mock_accounts.find_account(active_account_p2_id)
+	if p2_acc.is_empty():
+		return false
+	sync_active_account_snapshot()
+	_p1_saved_account_id = active_account_id
+	_p1_saved_room_state = {
+		"player_name": player_name,
+		"selected_character_id": selected_character_id,
+		"selected_map_name": selected_map_name,
+		"selected_game_mode": selected_game_mode,
+		"ai_battle_tier": ai_battle_tier,
+		"pve_difficulty": pve_difficulty,
+		"ai_slot_levels": ai_slot_levels.duplicate(),
+	}
+	mock_accounts.apply_account_to_context(self, p2_acc, false)
+	# Preserve the current room configuration while viewing/shopping as 2P.
+	selected_map_name = str(_p1_saved_room_state["selected_map_name"])
+	selected_game_mode = int(_p1_saved_room_state["selected_game_mode"])
+	ai_battle_tier = int(_p1_saved_room_state["ai_battle_tier"])
+	pve_difficulty = int(_p1_saved_room_state["pve_difficulty"])
+	ai_slot_levels = (_p1_saved_room_state["ai_slot_levels"] as Array).duplicate()
+	return true
+
+
+func end_p2_account_view() -> bool:
+	if _p1_saved_account_id.is_empty() or mock_accounts == null:
+		return false
+	sync_active_account_snapshot()
+	var p2_acc_after: Dictionary = mock_accounts.find_account(active_account_p2_id)
+	if not p2_acc_after.is_empty():
+		active_p2_loadout = CosmeticRegistry.build_loadout_from_account_dict(p2_acc_after, selected_character_id_p2)
+		active_starter_belt_p2 = active_starter_belt.duplicate(true)
+	var p1_acc: Dictionary = mock_accounts.find_account(_p1_saved_account_id)
+	var saved_room: Dictionary = _p1_saved_room_state
+	_p1_saved_account_id = ""
+	_p1_saved_room_state = {}
+	if not p1_acc.is_empty():
+		mock_accounts.apply_account_to_context(self, p1_acc, false)
+	if not saved_room.is_empty():
+		selected_map_name = str(saved_room["selected_map_name"])
+		selected_game_mode = int(saved_room["selected_game_mode"])
+		ai_battle_tier = int(saved_room["ai_battle_tier"])
+		pve_difficulty = int(saved_room["pve_difficulty"])
+		ai_slot_levels = (saved_room["ai_slot_levels"] as Array).duplicate()
+		selected_character_id = int(saved_room["selected_character_id"])
+		set_player_name(str(saved_room["player_name"]))
+		if avatar_context != null and avatar_context.avatar_data != null:
+			avatar_context.avatar_data.char_id = selected_character_id
+		if user_dynamic_info != null:
+			user_dynamic_info.selected_character_id = selected_character_id
+	return true
 
 
 func emit_sound(sound_id: int) -> void:

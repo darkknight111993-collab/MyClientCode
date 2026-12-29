@@ -52,8 +52,9 @@ func process() -> int:
 		if b != null:
 			var dx_arr: int = anchor.x - b.pos_x
 			var dy_arr: int = anchor.y - b.pos_y
-			var tol: int = 2 if (not avoid_threat and owner_player.is_bomber_in_danger()) else (4 if not avoid_threat else 8)
-			var max_arr_ticks: int = 24 if not avoid_threat else 8
+			var fast_escape: bool = (not avoid_threat and owner_player.smart_mode and owner_player.smart_tier >= 3)
+			var tol: int = 6 if fast_escape else (2 if (not avoid_threat and owner_player.is_bomber_in_danger()) else (4 if not avoid_threat else 8))
+			var max_arr_ticks: int = 4 if fast_escape else (24 if not avoid_threat else 8)
 			if (absi(dx_arr) > tol or absi(dy_arr) > tol) and arrive_ticks < max_arr_ticks:
 				arrive_ticks += 1
 				if absi(dx_arr) >= absi(dy_arr) and absi(dx_arr) > tol:

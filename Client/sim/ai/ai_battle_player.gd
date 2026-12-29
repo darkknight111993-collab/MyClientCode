@@ -27,6 +27,7 @@ func _init(p_slot: int = -1, p_bomber: GOBomber = null, p_grid: TileGrid = null,
 
 func set_difficulty_tier(p_tier: int) -> void:
 	ai_tier = clampi(p_tier, 1, 5)
+	smart_tier = ai_tier
 	ability.configure_for_ui_tier(ai_tier)
 	_apply_event_npc_abilities()
 	if brain != null:
@@ -37,6 +38,7 @@ func set_difficulty_tier(p_tier: int) -> void:
 func set_ai_level_c(cpp_level: int) -> void:
 	var clamped_c: int = clampi(cpp_level, 0, 6)
 	ai_tier = clampi(clamped_c + 1, 1, 5)
+	smart_tier = ai_tier
 	ability.configure_for_level(clamped_c)
 	_apply_event_npc_abilities()
 	if brain != null:

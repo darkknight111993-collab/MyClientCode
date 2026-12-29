@@ -108,7 +108,6 @@ var _create_right_icon_res: Array[CAImageResource] = []
 var _create_back_overlay: Control = null
 var _create_overlay: Control = null
 var _create_uidialog: UIDialog = null
-var _create_diag_logged: bool = false
 
 var img_lib: CAImageLib = null
 var main_wnd: CAMainWnd = null
@@ -124,6 +123,7 @@ var _lobby_square_view: LobbySquareView = null
 var _shop_stage_view: ShopStageView = null
 var _hidden_catch_view: HiddenCatchStageView = null
 var _prepare_view: PrepareStageView = null
+var _pending_prepare_meta: Dictionary = {}
 var _map_dlg_view: MapSelectDlgView = null
 var _room_info_dlg_view: ModifyRoomInfoDlgView = null
 var _room_info_uidialog: UIDialog = null
@@ -148,6 +148,9 @@ var _quest_title_dlg: QuestTitleWndView = null
 var _event_navi_dlg: EventNaviWndView = null
 var _minigame_dlg: MinigameCareDlgView = null
 var _profile_party_dlg: ProfilePartySystemDlgView = null
+var _select_user_dlg: CASelectUserDlg = null
+var _pending_select_user_cb: Callable = Callable()
+var _selected_ui_user_slot: int = 0
 var _utility_dlg: UtilityAdminMinigameDlgView = null
 var _lobby_util_dlg: LobbyUtilityDialogs = null
 var _fx_overlay: CAUiFxOverlayView = null
@@ -373,7 +376,6 @@ func _ensure_prepare_view_bound() -> void:
 		return
 	_bound_views["prepare"] = true
 	_prepare_view.bind_stage_services(ctx, img_lib, window_man_view)
-	_prepare_view.refresh_assets()
 
 
 func _ensure_create_modal_bound() -> void:
@@ -381,7 +383,6 @@ func _ensure_create_modal_bound() -> void:
 		return
 	_bound_views["create_modal"] = true
 	if _create_modal_panel != null:
-		_create_diag_logged = false
 		_create_pwd_bg_res = _resolve_create_password_bg(false)
 		_create_pwd_mode_bg_res = _resolve_create_password_bg(true)
 		_create_gametype_on_res = img_lib.load_sprite_candidates(CAUISkinRegistry.get_dialog_backgrounds("create_gametype_on"))
@@ -649,10 +650,24 @@ func open_feature_dialog(dialog_key: String) -> void:
 				_minigame_dlg.open_minigame(0)
 		"profile":
 			if _profile_party_dlg != null:
-				_profile_party_dlg.open_profile(0)
+				_open_for_selected_user("Chọn tài khoản xem Cá nhân", func(slot: int) -> void:
+					if ctx != null and slot == 1:
+						ctx.begin_p2_account_view()
+					_profile_party_dlg.open_profile(0, slot)
+					if _modal_scrim != null:
+						_modal_scrim.visible = true
+				)
+				return
 		"profile_item":
 			if _profile_party_dlg != null:
-				_profile_party_dlg.open_profile(MyPageWnd.SUBTAB_CHARA)
+				_open_for_selected_user("Chọn tài khoản xem Đồ của tôi", func(slot: int) -> void:
+					if ctx != null and slot == 1:
+						ctx.begin_p2_account_view()
+					_profile_party_dlg.open_profile(MyPageWnd.SUBTAB_CHARA, slot)
+					if _modal_scrim != null:
+						_modal_scrim.visible = true
+				)
+				return
 		"utility":
 			if _utility_dlg != null:
 				_utility_dlg.open_utility(0)
@@ -688,6 +703,8 @@ func refresh_for_stage(stage: Stage, p_close_modal: bool = true) -> void:
 		return
 	var sid: int = stage.stage_id
 	var is_shop_stage: bool = (stage is ShopStageNew)
+	if not is_shop_stage and ctx != null and ctx.is_p2_account_view_active():
+		ctx.end_p2_account_view()
 	var is_square_stage: bool = (sid == StageEnums.EStageId.STAGE_LOBBY_SQUARE or sid == StageEnums.EStageId.STAGE_SQUARE)
 	var show_flow: bool = (sid != StageEnums.EStageId.STAGE_GAME)
 	visible = show_flow
@@ -744,7 +761,20 @@ func refresh_for_stage(stage: Stage, p_close_modal: bool = true) -> void:
 	elif sid == StageEnums.EStageId.STAGE_LOBBY:
 		_refresh_lobby_screen(stage as LobbyStage)
 	elif sid == StageEnums.EStageId.STAGE_PREPARE:
-		_refresh_prepare_screen(stage as PrepareStage)
+		var ps: PrepareStage = stage as PrepareStage
+		if ps != null and not _pending_prepare_meta.is_empty():
+			if _pending_prepare_meta.has("room_id"):
+				ps.room_id = int(_pending_prepare_meta["room_id"])
+			if _pending_prepare_meta.has("room_title"):
+				ps.room_title = str(_pending_prepare_meta["room_title"])
+			if _pending_prepare_meta.has("room_password"):
+				ps.room_password = str(_pending_prepare_meta["room_password"])
+			if _pending_prepare_meta.has("room_private"):
+				ps.room_private = bool(_pending_prepare_meta["room_private"])
+			if _pending_prepare_meta.has("room_rule_mode"):
+				ps.room_rule_mode = int(_pending_prepare_meta["room_rule_mode"])
+			_pending_prepare_meta = {}
+		_refresh_prepare_screen(ps)
 	elif sid == StageEnums.EStageId.STAGE_HIDDEN_CATCH_GAME:
 		_refresh_hidden_catch_screen(stage as HiddenCatchGameStage)
 	elif sid == StageEnums.EStageId.STAGE_EXCHANGE:
@@ -870,8 +900,12 @@ func _build_lobby_screen() -> void:
 	_lobby_view.open_shop_requested.connect(func() -> void: open_meta_tab_requested.emit(0))
 	_lobby_view.open_myroom_requested.connect(func() -> void: open_meta_tab_requested.emit(1))
 	_lobby_view.open_shop_stage_requested.connect(func() -> void:
-		if router != null:
-			router.enter_shop_stage()
+		_open_for_selected_user("Chọn tài khoản vào Siêu thị", func(slot: int) -> void:
+			if ctx != null and slot == 1:
+				ctx.begin_p2_account_view()
+			if router != null:
+				router.enter_shop_stage()
+		)
 	)
 	_lobby_view.open_square_requested.connect(func() -> void:
 		if router != null:
@@ -911,8 +945,12 @@ func _build_lobby_square_screen() -> void:
 			router.enter_stage(StageEnums.EStageId.STAGE_LOBBY)
 	)
 	_lobby_square_view.open_shop_stage_requested.connect(func() -> void:
-		if router != null:
-			router.enter_shop_stage()
+		_open_for_selected_user("Chọn tài khoản vào Siêu thị", func(slot: int) -> void:
+			if ctx != null and slot == 1:
+				ctx.begin_p2_account_view()
+			if router != null:
+				router.enter_shop_stage()
+		)
 	)
 	_lobby_square_view.feature_dialog_requested.connect(open_feature_dialog)
 	_lobby_square_view.back_to_server_requested.connect(_on_lobby_change_channel_pressed)
@@ -998,9 +1036,10 @@ func _build_prepare_screen() -> void:
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
 	)
-	_prepare_view.team_selected.connect(func(team_id: int) -> void:
+	_prepare_view.team_selected.connect(func(team_id: int, edit_slot: int) -> void:
 		if ctx != null and not ctx.room_slot_teams.is_empty():
-			var target_slot: int = 1 if (ctx.is_two_player_mode() and _prepare_char_edit_slot == 1 and ctx.room_slot_teams.size() > 1) else 0
+			var target_slot: int = 1 if (ctx.is_two_player_mode() and edit_slot == 1 and ctx.room_slot_teams.size() > 1) else 0
+			_prepare_char_edit_slot = target_slot
 			ctx.room_slot_teams[target_slot] = team_id
 		if router != null and router.current_stage is PrepareStage:
 			_refresh_prepare_screen(router.current_stage as PrepareStage)
@@ -1042,7 +1081,11 @@ func _build_prepare_screen() -> void:
 	)
 	_prepare_view.open_meta_tab_requested.connect(func(tab_idx: int) -> void:
 		if tab_idx == 0 and router != null:
-			router.enter_shop_stage()
+			_open_for_selected_user("Chọn tài khoản vào Siêu thị", func(slot: int) -> void:
+				if ctx != null and slot == 1:
+					ctx.begin_p2_account_view()
+				router.enter_shop_stage()
+			)
 		else:
 			open_meta_tab_requested.emit(tab_idx)
 	)
@@ -1366,15 +1409,6 @@ func _layout_create_dialog() -> void:
 			if csz.x > 0.0 and csz.y > 0.0:
 				_create_modal_panel.size = csz
 				_create_modal_panel.position = Vector2(roundf((800.0 - csz.x) * 0.5), roundf((600.0 - csz.y) * 0.5))
-		if not _create_diag_logged:
-			_create_diag_logged = true
-			var dlg_list: Array[String] = []
-			for ename: String in img_lib.list_entries("Lobby", "fx"):
-				var low: String = ename.to_lower()
-				if low.begins_with("dlg_creat") or low.begins_with("dlg_pass") or low.begins_with("dlg_lb-"):
-					dlg_list.append(ename)
-			var bg_desc: String = "%s size=%s" % [bg_res.resource_path, str(bg_res.get_frame_size(0))] if (bg_res != null and bg_res.is_valid()) else "NONE"
-			print("[CreateDlgRenew] Lobby Dlg entries=%s | loaded BG=%s wide=%s" % [", ".join(dlg_list), bg_desc, str(_create_is_wide_layout)])
 	if _create_title_edit != null:
 		_create_title_edit.apply_orig_style(has_create_bg, 10)
 	if _create_password_edit != null:
@@ -1964,13 +1998,16 @@ func _refresh_prepare_screen(stage: PrepareStage) -> void:
 		})
 
 
-func _on_prepare_char_selected(cid: int) -> void:
+func _on_prepare_char_selected(cid: int, edit_slot: int = -1) -> void:
 	if ctx == null:
 		return
 	var is_2p: bool = ctx.is_two_player_mode()
-	if is_2p and _prepare_char_edit_slot == 1:
+	var target_slot: int = edit_slot if (edit_slot == 0 or edit_slot == 1) else _prepare_char_edit_slot
+	if is_2p and target_slot == 1:
+		_prepare_char_edit_slot = 1
 		ctx.selected_character_id_p2 = cid
 	else:
+		_prepare_char_edit_slot = 0
 		ctx.selected_character_id = cid
 		if ctx.avatar_context != null and ctx.avatar_context.avatar_data != null:
 			ctx.avatar_context.avatar_data.char_id = cid
@@ -1980,12 +2017,12 @@ func _on_prepare_char_selected(cid: int) -> void:
 		_refresh_prepare_screen(router.current_stage as PrepareStage)
 
 
-func _on_prepare_char_random() -> void:
+func _on_prepare_char_random(edit_slot: int = -1) -> void:
 	if ctx == null or CHAR_IDS.is_empty():
 		return
 	var seed_i: int = (router.total_ticks if router != null else 0) + Time.get_ticks_msec()
 	var pick: int = CHAR_IDS[abs(seed_i) % CHAR_IDS.size()]
-	_on_prepare_char_selected(pick)
+	_on_prepare_char_selected(pick, edit_slot)
 
 
 func _on_prepare_slot_clicked(slot_idx: int) -> void:
@@ -2241,6 +2278,27 @@ func _close_create_modal() -> void:
 	_create_uidialog = null
 
 
+func _enter_prepare_stage(meta: Dictionary) -> void:
+	_pending_prepare_meta = meta
+	var st: Stage = router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
+	if not _pending_prepare_meta.is_empty():
+		var ps: PrepareStage = st as PrepareStage
+		if ps != null:
+			if _pending_prepare_meta.has("room_id"):
+				ps.room_id = int(_pending_prepare_meta["room_id"])
+			if _pending_prepare_meta.has("room_title"):
+				ps.room_title = str(_pending_prepare_meta["room_title"])
+			if _pending_prepare_meta.has("room_password"):
+				ps.room_password = str(_pending_prepare_meta["room_password"])
+			if _pending_prepare_meta.has("room_private"):
+				ps.room_private = bool(_pending_prepare_meta["room_private"])
+			if _pending_prepare_meta.has("room_rule_mode"):
+				ps.room_rule_mode = int(_pending_prepare_meta["room_rule_mode"])
+		_pending_prepare_meta = {}
+		if ps != null:
+			_refresh_prepare_screen(ps)
+
+
 func _confirm_create_room() -> void:
 	if router == null or ctx == null:
 		return
@@ -2260,16 +2318,13 @@ func _confirm_create_room() -> void:
 	dlg.configure(title, chosen_mode, -1, pwd)
 	var created_meta: Dictionary = dlg.confirm_create()
 	_close_create_modal()
-	var st: Stage = router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
-	var ps: PrepareStage = st as PrepareStage
-	if ps != null:
-		ps.room_id = 200
-		ps.room_title = str(created_meta.get("title", title))
-		ps.room_password = pwd
-		ps.room_private = bool(created_meta.get("has_password", not pwd.is_empty()))
-		ps.room_rule_mode = _create_rule_mode
-		ps.configure_for_mode(chosen_mode)
-		_refresh_prepare_screen(ps)
+	_enter_prepare_stage({
+		"room_id": 200,
+		"room_title": str(created_meta.get("title", title)),
+		"room_password": pwd,
+		"room_private": bool(created_meta.get("has_password", not pwd.is_empty())),
+		"room_rule_mode": _create_rule_mode,
+	})
 
 
 # ==============================================================================
@@ -2351,12 +2406,10 @@ func _join_room_def(room_def: Dictionary) -> void:
 		ctx.selected_map_name = wanted_map
 	if room_def.has("bots"):
 		ctx.room_bot_count = int(room_def.get("bots", 1))
-	var st: Stage = router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
-	var ps: PrepareStage = st as PrepareStage
-	if ps != null:
-		ps.room_id = int(room_def.get("id", 1))
-		ps.room_title = str(room_def.get("title", ""))
-		_refresh_prepare_screen(ps)
+	_enter_prepare_stage({
+		"room_id": int(room_def.get("id", 1)),
+		"room_title": str(room_def.get("title", "")),
+	})
 
 
 func _on_practice_pressed() -> void:
@@ -2374,12 +2427,10 @@ func _launch_practice_room(cfg: Dictionary = {}) -> void:
 	var map_name: String = str(cfg.get("map_name", ""))
 	if not map_name.is_empty() and available_maps.has(map_name):
 		ctx.selected_map_name = map_name
-	var st: Stage = router.enter_stage(StageEnums.EStageId.STAGE_PREPARE)
-	var ps: PrepareStage = st as PrepareStage
-	if ps != null:
-		ps.room_id = 999
-		ps.room_title = "Phòng Tập Luyện"
-		_refresh_prepare_screen(ps)
+	_enter_prepare_stage({
+		"room_id": 999,
+		"room_title": "Phòng Tập Luyện",
+	})
 
 
 func _on_hidden_catch_pressed() -> void:
@@ -2445,6 +2496,20 @@ func _on_start_match_pressed() -> void:
 		var ps: PrepareStage = router.current_stage as PrepareStage
 		if not ps.check_all_ready():
 			return
+		if ps.selected_game_mode == GameplayEnums.EGameMode.MODE_NORMAL:
+			var teams: Dictionary = {}
+			for s: Dictionary in ps.slots:
+				if bool(s.get("occupied", false)) and not bool(s.get("closed", false)):
+					var tid: int = int(s.get("team", GameplayEnums.ETeamColor.TEAM_NONE))
+					if tid != GameplayEnums.ETeamColor.TEAM_NONE:
+						teams[tid] = true
+			if teams.size() < 2:
+				var msg: String = "Chế độ thường cần ít nhất 2 đội để bắt đầu trận đấu!"
+				if window_man_view != null:
+					window_man_view.show_notice_box("Không thể bắt đầu", msg)
+				elif _fx_overlay != null:
+					_fx_overlay.spawn_banner(msg)
+				return
 		ps.room_state = StageEnums.ERoomState.ROOM_PLAYING
 	start_match_requested.emit()
 
@@ -2726,8 +2791,31 @@ func _build_feature_modal_hub() -> void:
 		_close_hub_dialogs()
 		quick_play_requested.emit()
 	)
-	_profile_party_dlg.dialog_closed.connect(_sync_scrim_visibility)
+	_profile_party_dlg.dialog_closed.connect(func() -> void:
+		if ctx != null and ctx.end_p2_account_view():
+			if router != null and router.current_stage is PrepareStage:
+				_refresh_prepare_screen(router.current_stage as PrepareStage)
+		_sync_scrim_visibility()
+	)
 	_register_hub_dialog(_profile_party_dlg)
+
+	_select_user_dlg = CASelectUserDlg.new(9190)
+	_select_user_dlg.z_index = 40
+	_select_user_dlg.user_selected.connect(func(slot_idx: int, user_name: String) -> void:
+		_selected_ui_user_slot = slot_idx
+		_sync_scrim_visibility()
+		if _fx_overlay != null and not user_name.is_empty():
+			_fx_overlay.spawn_banner("Đang mở cho %dP: %s" % [slot_idx + 1, user_name])
+		var cb: Callable = _pending_select_user_cb
+		_pending_select_user_cb = Callable()
+		if cb.is_valid():
+			cb.call(slot_idx)
+	)
+	_select_user_dlg.selection_canceled.connect(func() -> void:
+		_pending_select_user_cb = Callable()
+		_sync_scrim_visibility()
+	)
+	_register_hub_dialog(_select_user_dlg)
 
 	_utility_dlg = UtilityAdminMinigameDlgView.new()
 	_utility_dlg.lottery_spun.connect(func(lbl: String, lucci: int) -> void:
@@ -2822,6 +2910,23 @@ func _bind_feature_modal_hub() -> void:
 		_minigame_dlg.bind_context(ctx, img_lib)
 	if _profile_party_dlg != null:
 		_profile_party_dlg.bind_context(ctx, img_lib)
+	if _select_user_dlg != null:
+		_select_user_dlg.bind_assets(img_lib)
+
+
+func _open_for_selected_user(prompt: String, on_selected: Callable) -> void:
+	if ctx == null or not ctx.is_two_player_mode() or _select_user_dlg == null:
+		_selected_ui_user_slot = 0
+		if on_selected.is_valid():
+			on_selected.call(0)
+		return
+	var u0: String = ctx.player_name if not ctx.player_name.is_empty() else "1P"
+	var u1: String = ctx.player2_name if not ctx.player2_name.is_empty() else "2P"
+	_close_hub_dialogs()
+	_pending_select_user_cb = on_selected
+	_select_user_dlg.open_for_users(prompt, u0, u1)
+	if _modal_scrim != null:
+		_modal_scrim.visible = true
 	if _utility_dlg != null:
 		_utility_dlg.bind_context(ctx, img_lib)
 	if _lobby_util_dlg != null:

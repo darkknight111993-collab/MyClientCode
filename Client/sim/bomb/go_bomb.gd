@@ -820,21 +820,21 @@ func update_slide() -> void:
 			ny = mini(target_y, ny + step_y)
 		elif ny > target_y:
 			ny = maxi(target_y, ny - step_y)
-		# @c_ref: ca_part1.c:332898..332934 (sub_58F806) — center pin hit while sliding across intermediate cells.
+		# @c_ref: 0x005913AF (sub_5913AF) — check center pin along bomb center path and redirect target to pin tile center.
 		if map_grid != null:
-			var old_c: int = int(pos_x / TILE_SIZE)
-			var old_r: int = int(pos_y / TILE_SIZE)
-			var new_c: int = int(nx / TILE_SIZE)
-			var new_r: int = int(ny / TILE_SIZE)
+			var old_c: int = floori(float(pos_x + 20) / float(TILE_SIZE))
+			var old_r: int = floori(float(pos_y - 19) / float(TILE_SIZE))
+			var new_c: int = floori(float(nx + 20) / float(TILE_SIZE))
+			var new_r: int = floori(float(ny - 19) / float(TILE_SIZE))
 			if new_c != old_c:
 				var dc: int = 1 if new_c > old_c else -1
 				var cc: int = old_c + dc
 				while true:
 					if map_grid.has_cell_pin_dir(cc, old_r, -1):
-						slide_blocked = true
-						snap_to_grid(cc, old_r)
-						detonation_pending = true
-						return
+						grid_col = s32(cc)
+						target_x = TILE_SIZE * grid_col
+						nx = mini(target_x, nx) if dc > 0 else maxi(target_x, nx)
+						break
 					if cc == new_c:
 						break
 					cc += dc
@@ -843,10 +843,10 @@ func update_slide() -> void:
 				var rr: int = old_r + dr
 				while true:
 					if map_grid.has_cell_pin_dir(new_c, rr, -1):
-						slide_blocked = true
-						snap_to_grid(new_c, rr)
-						detonation_pending = true
-						return
+						grid_row = s32(rr)
+						target_y = TILE_SIZE * grid_row + TILE_BOTTOM_OFFSET
+						ny = mini(target_y, ny) if dr > 0 else maxi(target_y, ny)
+						break
 					if rr == new_r:
 						break
 					rr += dr

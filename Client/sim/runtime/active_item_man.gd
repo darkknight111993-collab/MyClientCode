@@ -4,6 +4,7 @@ class_name ActiveItemMan
 extends RefCounted
 
 const MAX_BELT_SLOTS: int = 6
+const MAX_ITEM_BOX_SLOTS: int = 24
 const PICKED_SLOT_IDX: int = -2
 
 # Exact values[2] effect group codes from fx/Attr/ItemAttr (sub_89CAC8 / sub_89BDEA)
@@ -55,8 +56,9 @@ const TRAP_CLAMP_LOCK: int = 2    # Bẫy kẹp trói chân / nhốt bóng
 const TRAP_BANANA_SLIP: int = 3   # Vỏ chuối trượt
 const TRAP_PUSHPIN_POP: int = 4   # Đinh bẫy chọc nổ / phá bóng
 
-# Per-bomber belt: Array of 6 Dictionaries {code, group, charges, p3, p4, p5, p6, p7, name_vn, template} or {}
+# Per-bomber item box: 24 slots matching CGOItemBox (0..7 cross, 8..23 four 2x2 corner blocks)
 var slots: Array[Dictionary] = []
+var unlocked_blocks: int = 0
 var selected_slot: int = 0
 # @c_ref: CGOBomber this[1776]/[1779]/[1782] (0x5975E8, 0x59AF45, 0x59C8C1, 0x5A3976)
 # Separate 1-slot buffer for active items picked up on the map (replaces previous pickup).
@@ -102,9 +104,13 @@ func _init() -> void:
 	clear()
 
 
+func get_max_slots() -> int:
+	return 8 + clampi(unlocked_blocks, 0, 4) * 4
+
+
 func clear() -> void:
 	slots.clear()
-	for _i in range(MAX_BELT_SLOTS):
+	for _i in range(MAX_ITEM_BOX_SLOTS):
 		slots.append({})
 	selected_slot = 0
 	picked_item = {}
@@ -888,8 +894,9 @@ func add_item(item_code: int, charges_override: int = -1) -> int:
 	var add_charges: int = charges_override if charges_override > 0 else maxi(int(spec.get("charges", 1)), 1)
 	var grp: int = int(spec["group"])
 
+	var cap: int = get_max_slots()
 	# Stack onto existing slot with identical code (or identical needle/shield group & same subtype).
-	for i in range(MAX_BELT_SLOTS):
+	for i in range(cap):
 		if slots[i].is_empty():
 			continue
 		var cur: Dictionary = slots[i]
@@ -898,7 +905,7 @@ func add_item(item_code: int, charges_override: int = -1) -> int:
 			return i
 
 	# Insert into first empty slot.
-	for i in range(MAX_BELT_SLOTS):
+	for i in range(cap):
 		if slots[i].is_empty():
 			var entry: Dictionary = spec.duplicate()
 			entry["charges"] = mini(add_charges, 99)
@@ -908,18 +915,18 @@ func add_item(item_code: int, charges_override: int = -1) -> int:
 	# Belt full: replace currently selected slot.
 	var rep: Dictionary = spec.duplicate()
 	rep["charges"] = mini(add_charges, 99)
-	slots[selected_slot] = rep
+	slots[clampi(selected_slot, 0, cap - 1)] = rep
 	return selected_slot
 
 
 func get_slot(slot_idx: int) -> Dictionary:
-	if slot_idx < 0 or slot_idx >= MAX_BELT_SLOTS:
+	if slot_idx < 0 or slot_idx >= slots.size():
 		return {}
 	return slots[slot_idx]
 
 
 func find_slot_by_group(grp: int) -> int:
-	for i in range(MAX_BELT_SLOTS):
+	for i in range(get_max_slots()):
 		if not slots[i].is_empty() and int(slots[i]["group"]) == grp and int(slots[i]["charges"]) > 0:
 			return i
 	return -1
@@ -950,7 +957,7 @@ static func should_blink_item(item_code: int, game_mode: int = 0) -> bool:
 
 
 func find_needle_slot() -> int:
-	for i in range(MAX_BELT_SLOTS):
+	for i in range(get_max_slots()):
 		if not slots[i].is_empty() and is_needle_group(int(slots[i]["group"])) and int(slots[i]["charges"]) > 0:
 			return i
 	return -1
@@ -1053,7 +1060,7 @@ func count_charges_in_groups(groups: Array[int]) -> int:
 func consume_slot(slot_idx: int, amount: int = 1) -> bool:
 	if slot_idx == PICKED_SLOT_IDX:
 		return consume_picked_item(amount)
-	if slot_idx < 0 or slot_idx >= MAX_BELT_SLOTS or slots[slot_idx].is_empty():
+	if slot_idx < 0 or slot_idx >= get_max_slots() or slots[slot_idx].is_empty():
 		return false
 	var cur: int = int(slots[slot_idx]["charges"])
 	if cur < amount:

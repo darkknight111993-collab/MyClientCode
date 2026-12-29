@@ -128,7 +128,5 @@ static func _godot_key_to_vk(kc: Key) -> int:
 			return MatchController.VK_KP_6
 		KEY_BACKSPACE:
 			return 8
-		KEY_ESCAPE:
-			return 27
 		_:
 			return int(kc) if int(kc) >= 32 and int(kc) <= 126 else 0

@@ -317,7 +317,8 @@ func process() -> int:
 			arbitrate()
 
 	var sub_status: int = process_subgoals()
-	if sub_status == STATUS_FAILED and last_chosen_goal_type == GOAL_ESCAPE and ab != null and ab.has_ability(3):
+	var allow_stupid_on_escape_fail: bool = (not owner_player.smart_mode) or owner_player.smart_tier < 3
+	if sub_status == STATUS_FAILED and last_chosen_goal_type == GOAL_ESCAPE and ab != null and ab.has_ability(3) and allow_stupid_on_escape_fail:
 		# @c_ref: sub_790A19 — ability 3 queues 6 AIGoalStupid when escape fails.
 		remove_all_subgoals()
 		for _i: int in range(6):
@@ -336,10 +337,18 @@ func arbitrate() -> void:
 	if owner_player == null:
 		return
 	var ab: AIBattleAbility = owner_player.ability
-	arbitrate_cooldown = ab.think_interval_ticks if ab != null else 8
+	if owner_player.smart_mode:
+		const SMART_THINK_INTERVAL: Array[int] = [8, 6, 4, 2, 1]
+		arbitrate_cooldown = SMART_THINK_INTERVAL[clampi(owner_player.smart_tier - 1, 0, 4)]
+	else:
+		arbitrate_cooldown = ab.think_interval_ticks if ab != null else 8
 
 	# Ability 3 / low-tier occasional sub-optimal wander.
-	if ab != null and ab.has_ability(3) and ab.stupid_chance_pct > 0 and owner_player.next_rand(100) < ab.stupid_chance_pct:
+	var stupid_pct: int = ab.stupid_chance_pct if ab != null else 0
+	if owner_player.smart_mode:
+		const SMART_STUPID_PCT: Array[int] = [8, 4, 0, 0, 0]
+		stupid_pct = SMART_STUPID_PCT[clampi(owner_player.smart_tier - 1, 0, 4)]
+	if ab != null and ab.has_ability(3) and stupid_pct > 0 and owner_player.next_rand(100) < stupid_pct:
 		if not is_front_goal_type(GOAL_STUPID):
 			remove_all_subgoals()
 			add_subgoal(AIGoalStupid.new(owner_player))

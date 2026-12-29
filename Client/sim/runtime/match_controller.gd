@@ -45,7 +45,10 @@ const VK_9: int = 57
 const VK_A: int = 65
 const VK_D: int = 68
 const VK_E: int = 69
+const VK_F: int = 70
+const VK_G: int = 71
 const VK_Q: int = 81
+const VK_R: int = 82
 const VK_S: int = 83
 const VK_W: int = 87
 const VK_Z: int = 90
@@ -293,13 +296,14 @@ var _prev_p2_ctrl_pressed: bool = false
 var _prev_p2_belt_keys: Array[bool] = [false, false, false, false, false, false]
 # Floating Etc/ItemBox state per local player (sub_5B8997 / sub_5B7676 / sub_5B8A8B)
 # Cross layout cells on 110x110 Etc/ItemBox: (2,2) center + 8 arms; belt slots map to arms.
+# Exact 24-slot 5x5 layout from dword_E2FFD8 (0xe2ffd8): 0..7 cross (+), 8..23 four 2x2 corner blocks
 const ITEM_BOX_BELT_CELLS: Array[Vector2i] = [
-	Vector2i(2, 1), # Up inner (slot 0)
-	Vector2i(3, 2), # Right inner (slot 1)
-	Vector2i(2, 3), # Down inner (slot 2)
-	Vector2i(1, 2), # Left inner (slot 3)
-	Vector2i(2, 0), # Up outer (slot 4)
-	Vector2i(4, 2), # Right outer (slot 5)
+	Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 2), # 0..3 inner cross
+	Vector2i(2, 0), Vector2i(0, 2), Vector2i(2, 4), Vector2i(4, 2), # 4..7 outer cross
+	Vector2i(1, 1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, 0), # 8..11 block 1 (top-left 2x2)
+	Vector2i(3, 1), Vector2i(4, 1), Vector2i(3, 0), Vector2i(4, 0), # 12..15 block 2 (top-right 2x2)
+	Vector2i(1, 3), Vector2i(0, 3), Vector2i(1, 4), Vector2i(0, 4), # 16..19 block 3 (bottom-left 2x2)
+	Vector2i(3, 3), Vector2i(4, 3), Vector2i(3, 4), Vector2i(4, 4), # 20..23 block 4 (bottom-right 2x2)
 ]
 var item_box_open: Array[bool] = [false, false]
 var item_box_cursor_idx: Array[int] = [0, 0]
@@ -738,6 +742,159 @@ func _resolve_match_bgm() -> String:
 			return "Mp3/Patrit"
 
 
+static func _detect_map_symmetry_axis(grid: TileGrid, spawn_list: Array[Vector2i]) -> int:
+	# Returns: 0 = center/both, 1 = horizontal (left<->right), 2 = vertical (top<->bottom)
+	if grid == null or grid.cols <= 1 or grid.rows <= 1:
+		return 0
+	var cols: int = grid.cols
+	var rows: int = grid.rows
+	var h_score: float = 0.0
+	var v_score: float = 0.0
+	var c_score: float = 0.0
+	var total: float = 0.0
+	for y in range(rows):
+		for x in range(cols):
+			var cls: int = 2 if grid.is_solid_blocked(x, y) else (1 if grid.is_box_blocked(x, y) else 0)
+			var w: float = 2.0 if cls == 2 else 1.0
+			total += w
+			var mx: int = cols - 1 - x
+			var my: int = rows - 1 - y
+			var h_cls: int = 2 if grid.is_solid_blocked(mx, y) else (1 if grid.is_box_blocked(mx, y) else 0)
+			var v_cls: int = 2 if grid.is_solid_blocked(x, my) else (1 if grid.is_box_blocked(x, my) else 0)
+			var c_cls: int = 2 if grid.is_solid_blocked(mx, my) else (1 if grid.is_box_blocked(mx, my) else 0)
+			if h_cls == cls:
+				h_score += w
+			if v_cls == cls:
+				v_score += w
+			if c_cls == cls:
+				c_score += w
+	var sp_set: Dictionary = {}
+	for sp: Vector2i in spawn_list:
+		sp_set[sp] = true
+	for sp: Vector2i in spawn_list:
+		total += 3.0
+		var mx: int = cols - 1 - sp.x
+		var my: int = rows - 1 - sp.y
+		if sp_set.has(Vector2i(mx, sp.y)):
+			h_score += 3.0
+		if sp_set.has(Vector2i(sp.x, my)):
+			v_score += 3.0
+		if sp_set.has(Vector2i(mx, my)):
+			c_score += 3.0
+	if total <= 0.0:
+		return 0
+	var hr: float = h_score / total
+	var vr: float = v_score / total
+	var cr: float = c_score / total
+	if hr >= 0.85 and hr > vr + 0.05 and hr > cr + 0.02:
+		return 1
+	if vr >= 0.85 and vr > hr + 0.05 and vr > cr + 0.02:
+		return 2
+	return 0
+
+
+static func _assign_symmetric_team_spawns(
+	spawn_list: Array[Vector2i],
+	slot_teams: Array[int],
+	cols: int,
+	rows: int,
+	sym_axis: int = 0
+) -> Array[Vector2i]:
+	var count: int = mini(slot_teams.size(), spawn_list.size())
+	var out: Array[Vector2i] = []
+	out.resize(count)
+	if count <= 1:
+		for i in range(count):
+			out[i] = spawn_list[i]
+		return out
+
+	# Group slot indices by team in first-seen order (slot 0's team leads).
+	var team_order: Array[int] = []
+	var team_slots: Dictionary = {}
+	for s in range(count):
+		var t: int = slot_teams[s]
+		if not team_slots.has(t):
+			team_order.append(t)
+			team_slots[t] = []
+		(team_slots[t] as Array).append(s)
+
+	if team_order.size() < 2:
+		for i in range(count):
+			out[i] = spawn_list[i]
+		return out
+
+	var remaining: Array[Vector2i] = spawn_list.duplicate()
+
+	var anchors: Array[Vector2i] = []
+	var first_anchor: Vector2i = remaining[0]
+	var max_x: int = maxi(cols - 1, 0)
+	var max_y: int = maxi(rows - 1, 0)
+	var mirror_target: Vector2i
+	if sym_axis == 1:
+		mirror_target = Vector2i(max_x - first_anchor.x, first_anchor.y)
+	elif sym_axis == 2:
+		mirror_target = Vector2i(first_anchor.x, max_y - first_anchor.y)
+	else:
+		mirror_target = Vector2i(max_x - first_anchor.x, max_y - first_anchor.y)
+	var mid_x: float = float(max_x) * 0.5
+	var mid_y: float = float(max_y) * 0.5
+
+	for ti in range(team_order.size()):
+		var t: int = team_order[ti]
+		var members: Array = team_slots[t] as Array
+		if remaining.is_empty():
+			break
+
+		var anchor_idx: int = 0
+		if ti == 1:
+			# Second team prefers the spawn closest to the mirror of the first team's anchor.
+			var best_mirror_dist: int = 999999
+			for ri in range(remaining.size()):
+				var md: int = absi(remaining[ri].x - mirror_target.x) + absi(remaining[ri].y - mirror_target.y)
+				if md < best_mirror_dist:
+					best_mirror_dist = md
+					anchor_idx = ri
+		elif ti > 1:
+			# Additional teams maximize minimum Manhattan distance to existing team anchors.
+			var best_min_d: int = -1
+			for ri in range(remaining.size()):
+				var min_d: int = 999999
+				for a: Vector2i in anchors:
+					var d: int = absi(remaining[ri].x - a.x) + absi(remaining[ri].y - a.y)
+					if d < min_d:
+						min_d = d
+				if min_d > best_min_d:
+					best_min_d = min_d
+					anchor_idx = ri
+
+		var team_anchor: Vector2i = remaining[anchor_idx]
+		remaining.remove_at(anchor_idx)
+		anchors.append(team_anchor)
+		out[int(members[0])] = team_anchor
+
+		# Cluster teammates on the remaining spawns closest to their team anchor (prefer same half on H/V maps).
+		for mi in range(1, members.size()):
+			if remaining.is_empty():
+				break
+			var best_ri: int = 0
+			var best_d: int = 999999
+			for ri in range(remaining.size()):
+				var cand: Vector2i = remaining[ri]
+				var d: int = absi(cand.x - team_anchor.x) + absi(cand.y - team_anchor.y)
+				if sym_axis == 1 and team_order.size() == 2:
+					if (cand.x < mid_x) != (team_anchor.x < mid_x):
+						d += 1000
+				elif sym_axis == 2 and team_order.size() == 2:
+					if (cand.y < mid_y) != (team_anchor.y < mid_y):
+						d += 1000
+				if d < best_d:
+					best_d = d
+					best_ri = ri
+			out[int(members[mi])] = remaining[best_ri]
+			remaining.remove_at(best_ri)
+	return out
+
+
 func _spawn_bombers(bot_count: int) -> void:
 	var spawn_list: Array[Vector2i] = []
 	for sp: Vector2i in tile_grid.spawns:
@@ -790,9 +947,21 @@ func _spawn_bombers(bot_count: int) -> void:
 		match_ai_sub_mode
 	)
 	bombers = spawned_bombers
+	var slot_teams: Array[int] = []
+	for slot_t in range(spawned_bombers.size()):
+		if layout == PrepareStage.LAYOUT_PVE_4:
+			slot_teams.append(GameplayEnums.ETeamColor.TEAM_RED)
+		elif layout == PrepareStage.LAYOUT_AI_BATTLE:
+			slot_teams.append(GameplayEnums.ETeamColor.TEAM_RED if slot_t < (human_count + ctx.ai_ally_count) else GameplayEnums.ETeamColor.TEAM_BLUE)
+		elif slot_t < ctx.room_slot_teams.size():
+			slot_teams.append(ctx.room_slot_teams[slot_t])
+		else:
+			slot_teams.append(GameplayEnums.ETeamColor.TEAM_RED if slot_t == 0 else (GameplayEnums.ETeamColor.TEAM_BLUE + slot_t - 1))
+	var sym_axis: int = _detect_map_symmetry_axis(tile_grid, spawn_list)
+	var assigned_spawns: Array[Vector2i] = _assign_symmetric_team_spawns(spawn_list, slot_teams, tile_grid.cols, tile_grid.rows, sym_axis)
 	var ai_battle_enemy_idx: int = 0
 	for slot in range(spawned_bombers.size()):
-		var sp: Vector2i = spawn_list[slot]
+		var sp: Vector2i = assigned_spawns[slot]
 		# Ensure spawn tile itself is clear so the bomber never spawns inside a wall/box.
 		_remove_box_for_spawn(sp.x, sp.y)
 
@@ -802,14 +971,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		var b: GOBomber = spawned_bombers[slot]
 		b.reset_attrs()
 		b.player_slot = slot
-		if layout == PrepareStage.LAYOUT_PVE_4:
-			b.team_color = GameplayEnums.ETeamColor.TEAM_RED
-		elif layout == PrepareStage.LAYOUT_AI_BATTLE:
-			b.team_color = GameplayEnums.ETeamColor.TEAM_RED if slot < (human_count + ctx.ai_ally_count) else GameplayEnums.ETeamColor.TEAM_BLUE
-		elif slot < ctx.room_slot_teams.size():
-			b.team_color = ctx.room_slot_teams[slot]
-		else:
-			b.team_color = GameplayEnums.ETeamColor.TEAM_RED if slot == 0 else (GameplayEnums.ETeamColor.TEAM_BLUE + slot - 1)
+		b.team_color = slot_teams[slot]
 		var is_ai_battle_enemy: bool = (
 			is_ai_slot
 			and ctx.selected_game_mode == GameplayEnums.EGameMode.MODE_AI_BATTLE
@@ -875,7 +1037,10 @@ func _spawn_bombers(bot_count: int) -> void:
 		b.set_bomb_blocked_callback(Callable(self, "_is_bomb_blocking_for_bomber").bind(slot))
 		b.set_tile_passable_callback(Callable(self, "_on_bomber_crossed_cell").bind(slot))
 		b.set_tile_move_check_callback(Callable(self, "_can_bomber_cross_tile").bind(slot))
-		item_belts.append(ActiveItemMan.new())
+		var new_belt := ActiveItemMan.new()
+		if ctx != null and (slot == 0 or is_local_p2):
+			new_belt.unlocked_blocks = ctx.get_item_box_unlocked_blocks(1 if is_local_p2 else 0)
+		item_belts.append(new_belt)
 		var label_name: String = ctx.player_name if slot == 0 else (
 			ctx.player2_name if is_local_p2 else CharacterCatalog.get_char_name_vn(b.char_id)
 		)
@@ -921,6 +1086,7 @@ func _spawn_bombers(bot_count: int) -> void:
 		})
 		if is_ai_slot:
 			var ai_p: AIBattlePlayer = AIBattlePlayer.new(slot, b, tile_grid, slot_ai_lv)
+			ai_p.smart_mode = true
 			ai_p.bind_npc_profile(b.char_id, ctx.ai_battle_season if ctx != null else 2)
 			ai_p.set_grid_man(ai_battle_component.grid_man)
 			ai_p.set_difficulty_tier(slot_ai_lv)
@@ -1464,31 +1630,77 @@ func _trigger_needle_or_remote(slot: int) -> void:
 		detonate_remote_bombs(slot)
 
 
+func _find_item_box_slot_at_cell(cell: Vector2i, max_slots: int) -> int:
+	for i: int in range(mini(max_slots, ITEM_BOX_BELT_CELLS.size())):
+		if ITEM_BOX_BELT_CELLS[i] == cell:
+			return i
+	return -1
+
+
+func _step_item_box_cursor(slot: int, dir: int) -> void:
+	if slot >= item_belts.size():
+		return
+	var max_slots: int = item_belts[slot].get_max_slots()
+	var cur_idx: int = clampi(item_box_cursor_idx[slot], 0, mini(max_slots, ITEM_BOX_BELT_CELLS.size()) - 1)
+	var cur_cell: Vector2i = ITEM_BOX_BELT_CELLS[cur_idx]
+	var delta := Vector2i.ZERO
+	match dir:
+		GOBomberBase.DIR_LEFT:
+			delta = Vector2i(-1, 0)
+		GOBomberBase.DIR_RIGHT:
+			delta = Vector2i(1, 0)
+		GOBomberBase.DIR_UP:
+			delta = Vector2i(0, -1)
+		GOBomberBase.DIR_DOWN:
+			delta = Vector2i(0, 1)
+		_:
+			return
+	var probe: Vector2i = cur_cell
+	for _s: int in range(4):
+		probe += delta
+		if probe.x < 0 or probe.x > 4 or probe.y < 0 or probe.y > 4:
+			break
+		if probe == Vector2i(2, 2):
+			continue
+		var found: int = _find_item_box_slot_at_cell(probe, max_slots)
+		if found >= 0:
+			item_box_cursor_idx[slot] = found
+			return
+
+
+func _commit_item_box_focus(slot: int) -> void:
+	if slot < item_belts.size():
+		var belt: ActiveItemMan = item_belts[slot]
+		var sel: int = clampi(item_box_cursor_idx[slot], 0, belt.get_max_slots() - 1)
+		var sl: Dictionary = belt.get_slot(sel)
+		if not sl.is_empty() and int(sl.get("charges", 0)) > 0:
+			belt.selected_slot = sel
+			# Focus quick-use slot without overwriting belt.picked_item
+			belt.display_suggested = true
+	item_box_open[slot] = false
+
+
 func _handle_item_box_input(slot: int, dir: int, alt_down: bool, confirm_down: bool) -> bool:
-	if alt_down and not _prev_alt_pressed[slot]:
-		item_box_open[slot] = not item_box_open[slot]
-		if item_box_open[slot] and slot < item_belts.size():
-			item_box_cursor_idx[slot] = clampi(item_belts[slot].selected_slot, 0, ActiveItemMan.MAX_BELT_SLOTS - 1)
-		_prev_box_dir[slot] = -1
+	var was_alt: bool = _prev_alt_pressed[slot]
 	_prev_alt_pressed[slot] = alt_down
+	if alt_down and not was_alt:
+		item_box_open[slot] = true
+		if slot < item_belts.size():
+			item_box_cursor_idx[slot] = clampi(item_belts[slot].selected_slot, 0, item_belts[slot].get_max_slots() - 1)
+		_prev_box_dir[slot] = -1
+	elif not alt_down and was_alt and item_box_open[slot]:
+		# Release Alt: focus hovered slot in quick-use bar and close box
+		_commit_item_box_focus(slot)
+		_prev_box_dir[slot] = -1
+		return false
 	if not item_box_open[slot]:
 		_prev_box_dir[slot] = -1
 		return false
 	if dir >= 0 and dir != _prev_box_dir[slot]:
-		# sub_5B7676: step cursor across the 6 belt slots (0..5)
-		match dir:
-			GOBomberBase.DIR_UP, GOBomberBase.DIR_LEFT:
-				item_box_cursor_idx[slot] = posmod(item_box_cursor_idx[slot] - 1, ActiveItemMan.MAX_BELT_SLOTS)
-			GOBomberBase.DIR_DOWN, GOBomberBase.DIR_RIGHT:
-				item_box_cursor_idx[slot] = posmod(item_box_cursor_idx[slot] + 1, ActiveItemMan.MAX_BELT_SLOTS)
+		_step_item_box_cursor(slot, dir)
 	_prev_box_dir[slot] = dir
 	if confirm_down:
-		# sub_5B8A8B: select highlighted item slot and close box
-		if slot < item_belts.size():
-			var sel: int = clampi(item_box_cursor_idx[slot], 0, ActiveItemMan.MAX_BELT_SLOTS - 1)
-			if not item_belts[slot].get_slot(sel).is_empty():
-				item_belts[slot].selected_slot = sel
-		item_box_open[slot] = false
+		_commit_item_box_focus(slot)
 	return true
 
 
@@ -1497,7 +1709,7 @@ func toggle_item_box(slot: int) -> bool:
 		return false
 	item_box_open[slot] = not item_box_open[slot]
 	if item_box_open[slot] and slot < item_belts.size():
-		item_box_cursor_idx[slot] = clampi(item_belts[slot].selected_slot, 0, ActiveItemMan.MAX_BELT_SLOTS - 1)
+		item_box_cursor_idx[slot] = clampi(item_belts[slot].selected_slot, 0, item_belts[slot].get_max_slots() - 1)
 	return item_box_open[slot]
 
 
@@ -1529,14 +1741,14 @@ func _handle_local_input() -> void:
 	# --- P1 Movement & Actions ---
 	var dir: int = -1
 	if is_2p:
-		# 2P Mode: P1 uses WASD strictly (arrow keys belong exclusively to P2).
-		if im.is_key_down(VK_A):
+		# 2P Mode: P1 uses R/D/F/G (Game/UserGuide2P, sub_58268E); arrows belong exclusively to P2.
+		if im.is_key_down(VK_D):
 			dir = GOBomberBase.DIR_LEFT
-		elif im.is_key_down(VK_D):
+		elif im.is_key_down(VK_G):
 			dir = GOBomberBase.DIR_RIGHT
-		elif im.is_key_down(VK_W):
+		elif im.is_key_down(VK_R):
 			dir = GOBomberBase.DIR_UP
-		elif im.is_key_down(VK_S):
+		elif im.is_key_down(VK_F):
 			dir = GOBomberBase.DIR_DOWN
 	else:
 		# 1P Mode: P1 accepts both Arrow keys and WASD.
@@ -1619,7 +1831,13 @@ func _handle_local_input() -> void:
 		_prev_p2_bomb_pressed = p2_bomb_down
 	else:
 		p2.move_input_dir = dir2
-		if p2_bomb_down and not _prev_p2_bomb_pressed:
+		var p2_on_tank: bool = (
+			p2.is_mounted_ship
+			and p2.ship != null
+			and p2.ship.is_valid
+			and int(ActiveItemMan.get_ship_spec(p2.ship.ship_id).get("special_type", 0)) == 5
+		)
+		if (p2_bomb_down and not _prev_p2_bomb_pressed) or (p2_on_tank and p2_bomb_down):
 			if not p2.is_dead and p2.is_normal_alive():
 				p2.trigger_bomb_or_action()
 		_prev_p2_bomb_pressed = p2_bomb_down
@@ -1671,6 +1889,7 @@ func _step_ai_bombers() -> void:
 		return
 	var gtick: int = ai_battle_component.sync_grid_from_match(tile_grid, bombs, bomb_fuses, blasts, field_items, sim_tick_index)
 	ai_battle_component.check_all_humans_dead(bombers, bomber_stats)
+	var cached_dmap: Dictionary = AIBattleUtil.build_danger_map(bombs, blasts, tile_grid, sim_tick_index, bomb_fuses)
 
 	for ai_p: AIBattlePlayer in ai_battle_component.ai_players:
 		var slot: int = ai_p.slot
@@ -1702,7 +1921,7 @@ func _step_ai_bombers() -> void:
 			and b.is_normal_alive()
 		)
 		ai_p.trapped_remaining_ticks = int(st["trap_timer"]) if b.is_trapped else -1
-		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop, sim_tick_index, bomb_fuses, gtick)
+		ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), can_drop, sim_tick_index, bomb_fuses, gtick, cached_dmap)
 		ai_p.update_ai()
 
 		# @c_ref: sub_790CB5 (Item/Shield) — reuse AIPlayer.want_use_shield computed under ability 4
@@ -1740,7 +1959,8 @@ func _step_ai_bombers() -> void:
 					count_active_bombs_for_slot(slot),
 					sim_tick_index
 				)
-				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false, sim_tick_index, bomb_fuses, gtick)
+				cached_dmap = AIBattleUtil.build_danger_map(bombs, blasts, tile_grid, sim_tick_index, bomb_fuses)
+				ai_p.update_perception(tile_grid, bombs, blasts, field_items, bombers, int(st["bomb_power"]), false, sim_tick_index, bomb_fuses, gtick, cached_dmap)
 				ai_p.update_ai()
 
 		st["ai_dir"] = ai_p.desired_dir
@@ -1881,6 +2101,7 @@ func _find_throwable_bomb_at_cell(col: int, row: int) -> int:
 			bomb.is_valid
 			and bomb.grid_col == col
 			and bomb.grid_row == row
+			and not bomb.is_sliding_or_thrown()
 			and (bomb.slide_state == GOBomb.SLIDE_IDLE or bomb.slide_state == GOBomb.SLIDE_LANDED)
 		):
 			return i
@@ -2017,6 +2238,8 @@ func _spawn_bomb_object_at(
 
 
 # @orig_method: 0x005B0053 / 0x005B19B3 CGOGameBomber::FireTankOrEmptySharkBomb (ca_part1.c:357793..357948, 359253..359272)
+# @orig_method: 0x005B0053 CGOBomber::FireTankBomb (ca.exe.c:357793)
+# Note: sub_5B0053 has NO cooldown (only Shark caller sub_5B19B3 @0x005B19D2 enforces 0x1A=26 ticks).
 func _try_fire_ship_slide_bomb(
 	slot: int,
 	cell: Vector2i,
@@ -2029,8 +2252,7 @@ func _try_fire_ship_slide_bomb(
 ) -> bool:
 	var b: GOBomber = bombers[slot]
 	var st: Dictionary = bomber_stats[slot]
-	# C++ sub_5B19B3 (0x5b19d5): 26-tick cooldown applies to Shark; user-requested 3-tick (0.1s @30Hz) cooldown for Tank.
-	if int(st.get("ship_fire_cd", 0)) > 0:
+	if is_shark_single and int(st.get("ship_fire_cd", 0)) > 0:
 		return false
 	if int(b.buff_timers.get("no_bomb_curse", 0)) > 0:
 		return false
@@ -2042,45 +2264,53 @@ func _try_fire_ship_slide_bomb(
 	if cell_pt != null and not cell_pt.can_bomb_exit_dir(facing):
 		return false
 
-	# C sub_5B0053 uses sub_72EE99 (ground slide raycast, move_type=2, 2000ms fuse ~ 60 ticks @30Hz).
-	var slide_fuse: int = fuse_override if fuse_override >= 0 else 60
+	# sub_5B0053: sub_72EE99 ground slide raycast; move_type=2, fuse=2000ms (2000 / 30 = 66 ticks), sound=152 (Itm_TankFire).
+	var slide_fuse: int = fuse_override if fuse_override >= 0 else int(2000 / GameObject.TICK_MS)
 	var dest: Vector2i = _calc_kick_slide_dest(cell.x, cell.y, facing, null, slot)
 	if dest != cell:
 		var slide_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, slide_fuse)
-		slide_bomb.start_kick_slide(facing, dest.x, dest.y, 1)
+		slide_bomb.start_kick_slide(facing, dest.x, dest.y, 2)
 		b.ship.set_state_and_reset(8 + facing)
-		st["ship_fire_cd"] = 26 if is_shark_single else 3
-		ctx.emit_sound(152) # Wave/Itm_TankFire (sub_5B0053 0x5b0290)
 		if is_shark_single:
-			ctx.emit_sound(155) # Wave/Itm_SharkFire (sub_5B19B3 0x5b1d6d)
+			st["ship_fire_cd"] = 26
+		ctx.emit_sound(152) # Wave/Itm_TankFire (0x5b0290)
+		if is_shark_single:
+			ctx.emit_sound(155) # Wave/Itm_SharkFire (0x5b1d6d)
 		return true
 
-	# Blocked right in front: if ahead cell has directional pin (sub_7299A8, ca_part1.c:357873), detonate immediately.
+	# sub_5B0053 v50 check (0x5b011d..0x5b018e): ahead cell must be blocked by solid/box/bomb AND have directional pin.
 	var ahead: Vector2i = cell + GOBomb.BOMB_DIR_DELTAS[facing]
-	if (
+	var ahead_blocked: bool = (
 		tile_grid.is_in_bounds(ahead.x, ahead.y)
-		and tile_grid.has_cell_pin_dir(ahead.x, ahead.y, facing)
-	):
+		and (
+			tile_grid.is_solid_blocked(ahead.x, ahead.y)
+			or tile_grid.is_box_blocked(ahead.x, ahead.y)
+			or find_bomb_at_cell(ahead.x, ahead.y) >= 0
+		)
+	)
+	if ahead_blocked and tile_grid.has_cell_pin_dir(ahead.x, ahead.y, facing):
 		var pin_bomb: GOBomb = _spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, slide_fuse)
 		pin_bomb.detonation_pending = true
 		b.ship.set_state_and_reset(8 + facing)
-		st["ship_fire_cd"] = 26 if is_shark_single else 3
-		ctx.emit_sound(152)
 		if is_shark_single:
-			ctx.emit_sound(155)
+			st["ship_fire_cd"] = 26
+		ctx.emit_sound(152) # Wave/Itm_TankFire (0x5b0290)
+		if is_shark_single:
+			ctx.emit_sound(155) # Wave/Itm_SharkFire (0x5b1d6d)
 		return true
 
-	# Blocked right in front without pin (ca_part1.c:357902..357924): place stationary bomb under the vehicle.
+	# sub_5B0053 fallback (0x5b0345..0x5b03ab): place stationary bomb under vehicle via sub_6EFD24.
 	if (
 		(cell_pt == null or cell_pt.can_entity_rest_on_tile())
 		and find_bomb_at_cell(cell.x, cell.y) < 0
 	):
 		_spawn_bomb_object_at(slot, cell, extra_flags, bomb_type, power_override, fuse_override)
 		b.ship.set_state_and_reset(8 + facing)
-		st["ship_fire_cd"] = 26 if is_shark_single else 3
-		ctx.emit_sound(152)
 		if is_shark_single:
-			ctx.emit_sound(155)
+			st["ship_fire_cd"] = 26
+		ctx.emit_sound(152) # Wave/Itm_TankFire (0x5b0290)
+		if is_shark_single:
+			ctx.emit_sound(155) # Wave/Itm_SharkFire (0x5b1d6d)
 		return true
 	return false
 
@@ -3673,15 +3903,15 @@ func _check_item_pickup_for_bomber(slot: int) -> void:
 	var b: GOBomber = bombers[slot]
 	if b.is_dead or b.is_trapped or b.is_ship_transitioning() or b.has_ship_ability(1):
 		return
-	# sub_704AFA (ca_part1.c:626615): item pickup uses sub_5A02DF(bomber, rect, 4) -> get_core_hitbox(true)
-	var pickup_rect: Rect2i = b.get_core_hitbox(true)
+	# Core hitbox (sub_5A0083: 20x20 centered) vs item 10x10 center so bomber must reach middle of item.
+	var pickup_rect: Rect2i = b.get_core_hitbox(false)
 	for i in range(field_items.size() - 1, -1, -1):
 		var it: Dictionary = field_items[i]
 		var it_rect := Rect2i(
-			int(it["col"]) * TileGrid.TILE_SIZE,
-			int(it["row"]) * TileGrid.TILE_SIZE,
-			TileGrid.TILE_SIZE,
-			TileGrid.TILE_SIZE
+			int(it["col"]) * TileGrid.TILE_SIZE + 15,
+			int(it["row"]) * TileGrid.TILE_SIZE + 15,
+			10,
+			10
 		)
 		if pickup_rect.intersects(it_rect):
 			var obj_v: Variant = it.get("obj", null)
@@ -4088,6 +4318,7 @@ func _apply_passive_ability(slot: int, ability_code: int, item_code: int, item_c
 				b.base_speed = mini(b.base_speed + 1, b.speed_cap)
 		4: # Kick (ITEM_SHOE & RedDevil p3) — NO speed bonus in ca.exe
 			st["can_kick"] = true
+			b.can_kick_bombs = true
 		5: # Punch / Throw (ITEM_PUNCH)
 			st["can_punch"] = true
 		6: # Max Power (ITEM_MAX_POWER)
@@ -4314,6 +4545,7 @@ func _scatter_items_for_green_devil(slot: int) -> int:
 					b.base_speed = maxi(b.base_speed - 1, init_speed)
 			"kick":
 				st["can_kick"] = false
+				b.can_kick_bombs = false
 			"punch":
 				st["can_punch"] = false
 
@@ -6741,18 +6973,18 @@ func _consume_pushpin_trap_at_cell(col: int, row: int) -> bool:
 	return false
 
 
-# @c_ref: 0x0058F806 / 0x0058F957 (ca_part1.c:331541, 331560) — center pin (0x10) or PushpinGround detonates ground/sliding/landed bombs only.
+# @c_ref: 0x0058F806 / 0x0058F957 (ca_part1.c:331541, 331560) — center pin (0x10) or PushpinGround detonates ground/landed bombs only.
+# Sliding bombs (SLIDE_KICK) are handled on exact center arrival inside GOBomb.update_slide() (sub_5913AF) so they visibly slide into the pin tile first.
 func _trigger_bomb_if_on_center_pin(bm: GOBomb) -> bool:
 	if bm == null or not bm.is_valid:
+		return false
+	if bm.slide_state == GOBomb.SLIDE_KICK:
 		return false
 	var cell: Vector2i = _get_bomb_spike_cell(bm)
 	var uncovered: bool = not tile_grid.is_solid_blocked(cell.x, cell.y) and not tile_grid.is_box_blocked(cell.x, cell.y)
 	var hit_pin: bool = uncovered and tile_grid.has_cell_pin_dir(cell.x, cell.y, -1)
 	var hit_pushpin: bool = _consume_pushpin_trap_at_cell(cell.x, cell.y)
 	if hit_pin or hit_pushpin:
-		if bm.slide_state == GOBomb.SLIDE_KICK:
-			bm.grid_col = GOBomb.s32(cell.x)
-			bm.grid_row = GOBomb.s32(cell.y)
 		if hit_pushpin:
 			ctx.emit_sound(137) # Wave/Itm_SJNeedle1
 		bm.detonation_pending = true
