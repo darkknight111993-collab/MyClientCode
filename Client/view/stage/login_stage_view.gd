@@ -361,12 +361,7 @@ func refresh_assets() -> void:
 		_res_box_1p = img_lib.load_sprite_candidates(["LoginStage/Lo_LoginBox1P", "LoginStage/LO_Bt1P"])
 		_res_box_2p = img_lib.load_sprite_candidates(["LoginStage/Lo_LoginBox2P", "LoginStage/LO_Bt2P"])
 
-	# 3. 2P Guide banner (OneClick/OneClick_Dlg_2PGuide or LoginStage/Dlg2PGuide @ 169, 91)
-	_res_guide_2p = img_lib.load_sprite_candidates([
-		"OneClick/OneClick_Dlg_2PGuide",
-		"LoginStage/Dlg2PGuide",
-		"LoginStage/Dlg_2PGuide",
-	])
+	# 3. 2P Guide banner removed per user request.
 
 	_apply_button_sprites()
 	_style_edits()
@@ -414,8 +409,7 @@ func sync_mode_ui() -> void:
 	if active_table == null or not active_table.is_valid():
 		active_table = _res_table_1p if _res_table_1p != null else _res_table_2p
 
-	if is_2p and _res_guide_2p != null and _res_guide_2p.is_valid():
-		canvas.add_sprite_layer(Vector2(169.0, 91.0), _res_guide_2p, 0, true)
+	# Dlg2PGuide hidden on 2P login per user request.
 
 	if active_table != null and active_table.is_valid():
 		var table_pos: Vector2

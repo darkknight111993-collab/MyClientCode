@@ -162,7 +162,7 @@ var _pass2_edit: LineEdit = null
 var _save_id_check: CheckBox = null
 
 # Select Server definitions (mirrors CSelectServerStage 5 tabs: Novice, Free, Ladder, Special, Event)
-var _server_selected_idx: int = 0
+var _server_selected_idx: int = -1
 var _server_defs: Array[Dictionary] = [
 	# Tab 0: Novice (Tân Thủ)
 	{"id": 1, "channel_id": 1, "type": StageEnums.EChannelType.CHANNEL_NOVICE, "sprite": "SelectServerStage/CH_ChBar_Novice", "variant": "green", "name": "Tân Thủ 01", "sub": "Dành cho người mới bắt đầu - Tốc độ chuẩn", "users": 34, "max_users": 200, "has_square": true},
@@ -1581,7 +1581,7 @@ func _refresh_server_screen(stage: SelectServerStage) -> void:
 	stage.set_channels(_server_defs)
 	_server_view.sim_stage = stage
 	_server_view.channel_defs = _server_defs.duplicate(true)
-	_server_view.selected_idx = clampi(_server_selected_idx, 0, _server_defs.size() - 1)
+	_server_view.selected_idx = clampi(_server_selected_idx, 0, _server_defs.size() - 1) if _server_selected_idx >= 0 else -1
 	_server_view.refresh_assets()
 
 

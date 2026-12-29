@@ -77,7 +77,7 @@ func compute_recommended_channel(player_level: int, auto_select_tab: bool = true
 		recommended_channel_id = -1
 
 	if auto_select_tab:
-		active_tab_index = want_tab
+		active_tab_index = 1 # Default to Free ("Tự Do") tab per user request.
 		current_page = 0
 	return recommended_channel_id
 

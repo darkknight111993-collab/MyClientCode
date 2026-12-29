@@ -124,7 +124,7 @@ const NOTICE_SLIDES: Array = [
 
 var sim_stage: SelectServerStage = null
 var channel_defs: Array[Dictionary] = []
-var selected_idx: int = 0
+var selected_idx: int = -1
 var enter_cooldown_sec: float = 0.0
 
 var _is_renew: bool = true
@@ -673,7 +673,8 @@ func _apply_recommended_channel() -> void:
 		p_level = maxi(1, int(ctx.user_dynamic_info.level))
 
 	var auto_tab: bool = not _did_auto_recommend
-	_did_auto_recommend = true
+	if not channel_defs.is_empty():
+		_did_auto_recommend = true
 	_recommended_channel_id = st.compute_recommended_channel(p_level, auto_tab)
 	if auto_tab:
 		_active_tab = st.active_tab_index
@@ -1342,14 +1343,7 @@ class _ChannelOverlayControl extends Control:
 		var rec_tip: CAImageResource = _owner_view._spr_recommend_tip
 		var fx_tick_10fps: int = int(floor(_owner_view._fx_elapsed * 10.0))
 
-		# 1. Tab_Img_NewTooltip (Renew & tab != 2, ca_part2.c:10008-10016 -> sub_A85577(&v36, 2); x = v36 + 19, y = chbar_y + 6)
-		var new_tab_tip: CAImageResource = _owner_view._spr_tab_new_tooltip
-		if _owner_view._is_renew and _owner_view._active_tab != 2 and new_tab_tip != null and new_tab_tip.is_valid():
-			var tf: int = fx_tick_10fps % maxi(1, new_tab_tip.get_frame_count())
-			var ttex: Texture2D = new_tab_tip.get_frame_texture(tf)
-			if ttex != null:
-				var tip_x: float = _owner_view._get_tab_x(2) + 19.0
-				draw_texture(ttex, Vector2(tip_x, _owner_view._chbar_y() + 6.0) + new_tab_tip.get_frame_offset(tf))
+		# 1. Tab_Img_NewTooltip above tab 2 ("SIÊU CẤP") removed per user request.
 
 		# 2. Channel slots: LobbySquare, Name, 6-segment load meter, CH_Img_New, Recommend tooltip (ca_part2.c:9015-9115)
 		for i: int in range(list.size()):

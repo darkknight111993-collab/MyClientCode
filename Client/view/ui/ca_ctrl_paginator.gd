@@ -40,8 +40,8 @@ var compact_next_text: String = "Sau ▶"
 var img_lib: CAImageLib = null
 var _left_cands: Array = ["SelectServerStage/CH_Bt_Left"]
 var _right_cands: Array = ["SelectServerStage/CH_Bt_Right"]
-var _num_cands: Array = ["SelectServerStage/CH_Bt_ChNum"]
-var _digit_cands: Array = ["SelectServerStage/CH_NuBg"]
+var _num_cands: Array = ["SelectServerStage/CH_NuBg"]
+var _digit_cands: Array = ["SelectServerStage/CH_Bt_ChNum"]
 var _spr_num_btn: CAImageResource = null
 var _spr_digit_bg: CAImageResource = null
 
@@ -182,8 +182,8 @@ func bind_numbered_sprites(
 	p_img_lib: CAImageLib,
 	p_left_cands: Array = ["SelectServerStage/CH_Bt_Left"],
 	p_right_cands: Array = ["SelectServerStage/CH_Bt_Right"],
-	p_num_cands: Array = ["SelectServerStage/CH_Bt_ChNum"],
-	p_digit_cands: Array = ["SelectServerStage/CH_NuBg"]
+	p_num_cands: Array = ["SelectServerStage/CH_NuBg"],
+	p_digit_cands: Array = ["SelectServerStage/CH_Bt_ChNum"]
 ) -> void:
 	img_lib = p_img_lib
 	_left_cands = p_left_cands.duplicate()
@@ -312,16 +312,18 @@ func _refresh_visuals() -> void:
 			var px: float = 31.0 + 30.0 * float(pi)
 			var py: float = num_y_offset
 			p_btn.no_fallback_draw = no_fallback_draw
-			p_btn.bind_sprite(img_lib, _num_cands, Vector2(px, py), "", Vector2(24.0, 22.0), "gold" if is_cur else "blue", true)
-			# C++ sub_A7A0CC(4) + sub_A7A804 (0x40 flag): Selected = frame 3, Hover = 4..N-1, Idle = 0
+			p_btn.bind_sprite(img_lib, _num_cands, Vector2(px, py), "", Vector2(28.0, 18.0), "gold" if is_cur else "blue", true)
+			# CH_NuBg only ships frame 3 (blue/white pill); show it only behind the active page.
 			p_btn.set_selected(is_cur)
 			if p_btn.has_orig_sprite:
+				p_btn.modulate = Color(1.0, 1.0, 1.0, 1.0) if is_cur else Color(1.0, 1.0, 1.0, 0.0)
 				p_lbl.position = Vector2(p_btn.position.x, p_btn.position.y)
 				p_lbl.size = p_btn.size
 			else:
+				p_btn.modulate = Color(1.0, 1.0, 1.0, 1.0)
 				p_btn.text = ""
 				p_lbl.position = Vector2(px, py)
-				p_lbl.size = Vector2(24.0, 22.0)
+				p_lbl.size = Vector2(28.0, 18.0)
 
 			p_lbl.text = str(page_abs + 1)
 			p_lbl.visible = not has_digit_sprites
@@ -365,17 +367,19 @@ class _DigitOverlay:
 			var page_num: int = _owner_pag.page_group + pi + 1
 			var is_cur_p: bool = (_owner_pag.page_group + pi) == _owner_pag.current_page
 			if nu_spr.get_frame_count() >= 10:
-				# Mirrors CCtrlButtonWithNumber (ca_part2.c:11836-11842, sub_A7B0DE):
-				# base offset (+8, +3), digit cell 12x10
+				# CH_Bt_ChNum: 40 frames (4 states x 10 digits 0..9). State 3 (30..39) = active/selected, 0 (0..9) = idle.
+				var state_base: int = 30 if (is_cur_p and nu_spr.get_frame_count() >= 40) else 0
 				var num_str: String = str(page_num)
-				var base_x: float = p_btn.position.x + (8.0 if num_str.length() == 1 else 2.0)
-				var base_y: float = p_btn.position.y + 3.0
+				var digit_step: float = 10.0
+				var total_w: float = float(num_str.length()) * digit_step
+				var base_x: float = p_btn.position.x + (p_btn.size.x - total_w) * 0.5
+				var base_y: float = p_btn.position.y + (p_btn.size.y - 12.0) * 0.5
 				for di: int in range(num_str.length()):
 					var digit: int = int(num_str.substr(di, 1))
-					var f_dig: int = clampi(digit, 0, nu_spr.get_frame_count() - 1)
+					var f_dig: int = clampi(state_base + digit, 0, nu_spr.get_frame_count() - 1)
 					var dtex: Texture2D = nu_spr.get_frame_texture(f_dig)
 					if dtex != null:
-						draw_texture(dtex, Vector2(base_x + 12.0 * float(di), base_y) + nu_spr.get_frame_offset(f_dig))
+						draw_texture(dtex, Vector2(base_x + digit_step * float(di), base_y) + nu_spr.get_frame_offset(f_dig))
 			else:
 				var bg_f: int = 1 if (is_cur_p and nu_spr.get_frame_count() > 1) else 0
 				var ntex: Texture2D = nu_spr.get_frame_texture(bg_f)
