@@ -193,6 +193,7 @@ var _avatar_view: CAGameSlotView = null
 var _avatar_hitbox: AvatarPreviewHitbox = null
 var _avatar_header_lbl: CACtrlLabel = null
 var _mypage_bg_draw: Control = null
+var _id_deco_anim_tick: int = -1
 var _title_lbl: CACtrlLabel = null
 var _lucci_title_lbl: CACtrlLabel = null
 var _lucci_val_lbl: CACtrlLabel = null
@@ -662,11 +663,11 @@ func _build_profile_pane() -> void:
 	_profile_lbl_show.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
 	_pane_profile.add_child(_profile_lbl_show)
 
-	_profile_btn_ladder = _make_orig_btn(ID_BTN_TAB_LADDER, Vector2(247.0, 349.0), Vector2(46.0, 14.0), "Đấu hạng")
+	_profile_btn_ladder = _make_orig_btn(ID_BTN_TAB_LADDER, Vector2(247.0, 349.0), Vector2(54.0, 14.0), "Đấu hạng")
 	_profile_btn_ladder.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 	_pane_profile.add_child(_profile_btn_ladder)
 
-	_profile_btn_winning = _make_orig_btn(ID_BTN_TAB_WINNING, Vector2(297.0, 349.0), Vector2(52.0, 14.0), "Tỷ lệ")
+	_profile_btn_winning = _make_orig_btn(ID_BTN_TAB_WINNING, Vector2(305.0, 349.0), Vector2(48.0, 14.0), "Tỷ lệ")
 	_profile_btn_winning.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 	_pane_profile.add_child(_profile_btn_winning)
 
@@ -1039,6 +1040,18 @@ func _build_emote_slots_ui() -> void:
 
 	_emote_slot_nodes.clear()
 	_emote_slot_lbls.clear()
+	# CEmotionWnd MPEmotionTip (ID 9000): anchor inside fixed 298x44 box so Label never expands right.
+	var tip_box := Control.new()
+	tip_box.position = Vector2(253.0, 127.0)
+	tip_box.size = Vector2(298.0, 44.0)
+	tip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_emote_slots_root.add_child(tip_box)
+	var emote_tip_lbl := CACtrlLabel.new(EmotionWnd.TIP_ID, EmotionWnd.TIP_TEXT_VI)
+	emote_tip_lbl.apply_outline_style(10, Color8(198, 247, 255), Color8(5, 68, 137), 1, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	emote_tip_lbl.clip_text = true
+	emote_tip_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tip_box.add_child(emote_tip_lbl)
+
 	for i: int in range(8):
 		var col: int = i % 4
 		var row: int = int(i / 4)
@@ -1064,10 +1077,10 @@ func _build_emote_slots_ui() -> void:
 		_emote_slots_root.add_child(eslot)
 		_emote_slot_nodes.append(eslot)
 
-		var lbl_txt: String = "Ô %d (Cặp)" % (i + 1) if i == 7 else "Phím %d" % (i + 1)
+		var lbl_txt: String = EmotionWnd.SLOT_LABELS_VI[i]
 		var lbl := CACtrlLabel.new(4920 + i, lbl_txt)
-		lbl.set_orig_rect(lbl_cx - 34.0, lbl_y - 8.0, 68.0, 16.0)
-		lbl.apply_outline_style(9, COL_VALUE_WHITE, Color(0.02, 0.16, 0.42, 1.0), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+		lbl.set_orig_rect(pos.x, lbl_y - 8.0, 73.0, 16.0)
+		lbl.apply_outline_style(9, Color8(198, 247, 255), Color8(0, 94, 193), 2, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
 		_emote_slots_root.add_child(lbl)
 		_emote_slot_lbls.append(lbl)
 
@@ -1140,39 +1153,40 @@ func _build_emote_popup_modal() -> void:
 	_emote_popup_panel.add_child(_emote_popup_tip_lbl)
 
 	_emote_popup_hdr_0 = CACtrlLabel.new(0, "Biểu cảm")
-	_emote_popup_hdr_0.set_orig_rect(99.0, 142.0, 120.0, 16.0)
-	_emote_popup_hdr_0.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_emote_popup_hdr_0.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+	_emote_popup_hdr_0.set_orig_rect(166.0, 141.0, 170.0, 20.0)
+	_emote_popup_hdr_0.apply_outline_style(10, Color8(119, 236, 255), Color8(0, 86, 161), 2, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_emote_popup_panel.add_child(_emote_popup_hdr_0)
 
 	_emote_popup_slot_lbl = CACtrlLabel.new(0, "")
-	_emote_popup_slot_lbl.set_orig_rect(159.0, 168.0, 180.0, 16.0)
-	_emote_popup_slot_lbl.apply_outline_style(10, COL_VALUE_WHITE, Color.BLACK)
+	_emote_popup_slot_lbl.set_orig_rect(166.0, 167.0, 170.0, 20.0)
+	_emote_popup_slot_lbl.apply_outline_style(10, COL_VALUE_WHITE, Color.BLACK, 2, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_emote_popup_panel.add_child(_emote_popup_slot_lbl)
 
 	_emote_popup_hdr_1 = CACtrlLabel.new(0, "Câu nhanh")
-	_emote_popup_hdr_1.set_orig_rect(99.0, 194.0, 120.0, 16.0)
-	_emote_popup_hdr_1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_emote_popup_hdr_1.apply_outline_style(10, COL_LEFT_LABEL, COL_LEFT_LABEL_OUT)
+	_emote_popup_hdr_1.set_orig_rect(166.0, 193.0, 170.0, 20.0)
+	_emote_popup_hdr_1.apply_outline_style(10, Color8(119, 236, 255), Color8(0, 86, 161), 2, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	_emote_popup_panel.add_child(_emote_popup_hdr_1)
 
 	_emote_popup_macro_edit = CACtrlEdit.new(ID_EMOTE_POPUP_EDIT, 28, false)
 	_emote_popup_macro_edit.no_fallback_draw = true
-	_emote_popup_macro_edit.set_orig_rect(159.0, 221.0, 180.0, 20.0)
+	_emote_popup_macro_edit.set_orig_rect(164.0, 218.0, 174.0, 22.0)
 	_emote_popup_macro_edit.apply_orig_style(true, 11)
 	_emote_popup_panel.add_child(_emote_popup_macro_edit)
 
 	_emote_popup_btn_none = _make_orig_btn(CMD_EMOTE_POPUP_NONE, Vector2(38.0, 262.0), Vector2(62.0, 34.0), "Trống")
 	_emote_popup_panel.add_child(_emote_popup_btn_none)
 
+	# IDA dword_E453A8 (sub_80F280 @0x80f2a8): 4 slots row 1 + 5 slots row 2, each 61x54.
+	const EMOTE_POPUP_SLOT_RECTS: Array[Vector2] = [
+		Vector2(102.0, 261.0), Vector2(166.0, 261.0), Vector2(230.0, 261.0), Vector2(294.0, 261.0),
+		Vector2(38.0, 317.0), Vector2(102.0, 317.0), Vector2(166.0, 317.0), Vector2(230.0, 317.0), Vector2(294.0, 317.0),
+	]
 	_emote_popup_slots.clear()
 	for i: int in range(9):
-		var col: int = i % 3
-		var row: int = int(i / 3)
-		var pslot := CACtrlSlotLayout.new(i, Vector2(48.0, 36.0))
+		var pslot := CACtrlSlotLayout.new(i, Vector2(61.0, 54.0))
 		pslot.no_fallback_draw = true
 		pslot.compact_frame_mode = true
-		pslot.position = Vector2(118.0 + float(col) * 56.0, 260.0 + float(row) * 38.0)
+		pslot.position = EMOTE_POPUP_SLOT_RECTS[i]
 		pslot.slot_clicked.connect(func(idx: int, _iid: int) -> void:
 			_on_emote_popup_tile_clicked(idx)
 		)
@@ -1279,8 +1293,15 @@ func _rebuild_main_tabs_layout() -> void:
 	for i: int in range(_main_tab_btns.size()):
 		var b: CACtrlButton = _main_tab_btns[i]
 		b.visible = (i < tab_count)
-		b.set_orig_pos(start_x + float(i) * 84.0, 27.0)
-		_apply_text_tab_highlight(b, i == active_main_tab, false)
+		# sub_95A8EB -> sub_A84E05(this+1567, 84, 14): inactive=84px, active=98px (+14px shifts tabs to its right)
+		var is_act: bool = (i == active_main_tab)
+		var extra_x: float = 14.0 if (i > active_main_tab) else 0.0
+		var tab_w: float = 98.0 if is_act else 84.0
+		var tab_h: float = 49.0 if is_act else 37.0
+		b.fixed_hitbox_size = Vector2(tab_w, tab_h)
+		b.size = Vector2(tab_w, tab_h)
+		b.set_orig_pos(start_x + float(i) * 84.0 + extra_x, 27.0)
+		_apply_text_tab_highlight(b, is_act, false)
 	_main_tab_list.select_tab(ID_TAB_MAIN_BASE + active_main_tab, true, false)
 	if img_lib != null and _main_tab_btns.size() >= 2:
 		var item_tab_spr: String = MyPageWnd.SPRITE_TAB_MYITEM_2 if tab_count == 2 else MyPageWnd.SPRITE_TAB_MYITEM
@@ -1313,14 +1334,14 @@ func _rebuild_subtab_buttons() -> void:
 		if sid == MyPageWnd.SUBTAB_GUILD_ADMIN and not can_guild_admin:
 			continue
 		var label_str: String = str(d["label"])
-		var w: float = maxf(38.0, float(label_str.length()) * 5.8 + 8.0)
+		var w: float = maxf(40.0, float(label_str.length()) * 6.0 + 12.0)
 		var btn_id: int = ID_SUBTAB_BASE + (sid - 3)
 		var b := _make_orig_btn(btn_id, Vector2(cur_x, origin.y), Vector2(w, 18.0), label_str)
 		b.ca_frame_mode = CACtrlButton.ECAButtonFrameMode.MODE_CA_RADIO_TAB
 		_apply_text_tab_highlight(b, sid == active_sub_tab, true)
 		_subtab_list.register_button(btn_id, b, label_str)
 		_subtab_btns.append(b)
-		cur_x += w + 2.0
+		cur_x += w + 3.0
 	_subtab_list.select_tab(ID_SUBTAB_BASE + (active_sub_tab - 3), false)
 	if _btn_guild_act != null and active_main_tab == 2:
 		var gx: float = maxf(478.0, cur_x + 4.0)
@@ -2370,11 +2391,9 @@ func _toggle_equip_selected() -> void:
 				mp.avatar_ctx.equip_preview(selected_item.equip_slot, selected_item.item_id)
 			ctx.sync_privileges_from_inventory()
 			ctx.sync_active_account_snapshot()
-			var is_fanfare: bool = (selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG) or (
-				selected_item.equip_slot == CosmeticRegistry.SLOT_SLOT_BG and CosmeticRegistry.get_slot_deco_layer_index(selected_item.item_id, selected_item.item_name) == 0
-			)
+			var is_fanfare: bool = (selected_item.equip_slot == CosmeticRegistry.SLOT_FLAG)
 			if is_fanfare:
-				equipped_flag_id = maxi(1, selected_item.item_id)
+				equipped_flag_id = ShopStageView._resolve_fanfare_id(selected_item.item_id)
 				ctx.emit_flag_fanfare(CosmeticRegistry.get_spec(selected_item.item_id), ctx.selected_character_id, true)
 			else:
 				ctx.emit_ui_sound("Bt_c_Success")
@@ -2383,8 +2402,8 @@ func _toggle_equip_selected() -> void:
 			ctx.emit_ui_sound("Bt_c_Cancle")
 	mp.item_wnd.sync_from_inventory(ctx.item_inventory)
 	_refresh_all()
-	if equipped_flag_id > 0 and _avatar_view != null:
-		_avatar_view.play_fanfare(equipped_flag_id, 60, false)
+	if equipped_flag_id >= 0 and _avatar_view != null:
+		_avatar_view.play_fanfare(equipped_flag_id, 60, false, false, true)
 
 
 func _toggle_lock_selected() -> void:
@@ -2575,9 +2594,11 @@ func open_emote_popup_for_slot(slot_idx: int) -> void:
 	if _emote_popup_tip_lbl != null:
 		_emote_popup_tip_lbl.text = ""
 	if _emote_popup_slot_lbl != null:
-		_emote_popup_slot_lbl.text = "Phím %d" % (_emote_popup_editing_slot + 1)
+		_emote_popup_slot_lbl.text = EmotionWnd.SLOT_LABELS_VI[_emote_popup_editing_slot]
 	_refresh_emote_popup_modal()
 	if _emote_popup_panel != null:
+		_emote_popup_panel.z_index = 20
+		_emote_popup_panel.move_to_front()
 		_emote_popup_panel.visible = true
 
 
@@ -2601,6 +2622,7 @@ func _refresh_emote_popup_modal() -> void:
 			slot.selected = false
 			slot.tooltip_text = ""
 	if _emote_popup_page_lbl != null:
+		_emote_popup_page_lbl.visible = (_spr_emote_popup_pagenum == null or not _spr_emote_popup_pagenum.is_valid())
 		_emote_popup_page_lbl.text = "%d / %d" % [_emote_popup_page + 1, total_pages]
 	if _emote_popup_btn_prev != null:
 		_emote_popup_btn_prev.enable_btn(_emote_popup_page > 0)
@@ -2666,6 +2688,18 @@ func _draw_bar_sub_tap(btn: CACtrlButton) -> void:
 			_mypage_bg_draw.draw_texture(t_r, Vector2(p.x + sz.x - 2.0, p.y))
 
 
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree() or char_selector_open:
+		return
+	var anim_tick: int = int(Time.get_ticks_msec() / 120)
+	if anim_tick != _id_deco_anim_tick:
+		_id_deco_anim_tick = anim_tick
+		if _mypage_bg_draw != null:
+			_mypage_bg_draw.queue_redraw()
+		if _pet_bg_draw != null and _pet_bg_draw.is_visible_in_tree():
+			_pet_bg_draw.queue_redraw()
+
+
 func _draw_mypage_overlays() -> void:
 	if active_main_tab == 0:
 		_draw_tabbar_3slice(_spr_tabbar_info)
@@ -2715,7 +2749,7 @@ func _draw_mypage_overlays() -> void:
 
 	# Left column sprite overlays (IDA sub_957A7F: gender icons MP_Img 13/14, lucci Shop/S_MoneyCount, EXP bar sub_955DBD)
 	if not char_selector_open:
-		# Avatar header strip: equipped IDDeco background + Etc/LevelIcons badge on left rounded slot
+		# Avatar header strip: IDDeco (animated 120ms) + Ladder/Small_LD (+5,+3) + Etc/LevelIcons (+28,+5) matching Lobby
 		if img_lib != null and ctx != null:
 			var ld: Dictionary = ctx.get_active_cosmetic_loadout()
 			var id_spec: Dictionary = ld.get("id_deco", {}) as Dictionary
@@ -2723,9 +2757,12 @@ func _draw_mypage_overlays() -> void:
 				var id_tpl: String = str(id_spec.get("resolved_template", id_spec.get("template", "")))
 				var id_res: CAImageResource = img_lib.load_sprite_candidates(CosmeticRegistry.expand_sprite_candidates(id_tpl, "Down"))
 				if id_res != null and id_res.is_valid():
-					var id_tex: Texture2D = id_res.get_frame_texture(0)
+					var id_f: int = int(Time.get_ticks_msec() / 120) % maxi(1, id_res.get_frame_count())
+					var id_tex: Texture2D = id_res.get_frame_texture(id_f)
 					if id_tex != null:
-						_mypage_bg_draw.draw_texture_rect(id_tex, Rect2(59.0, 121.0, 125.0, 22.0), false)
+						_mypage_bg_draw.draw_texture(id_tex, Vector2(59.0, 121.0) + id_res.get_frame_offset(id_f))
+			var rank_res: CAImageResource = img_lib.load_sprite_candidates(["Ladder/Small_LD"])
+			LobbyStageView._draw_rank_badge(_mypage_bg_draw, rank_res, Vector2(64.0, 124.0), int(ld.get("rank_icon", 1)))
 			var lv_val: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
 			var lv_res: CAImageResource = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
 			if lv_res != null and lv_res.is_valid():
@@ -2733,7 +2770,7 @@ func _draw_mypage_overlays() -> void:
 					if lv_idx >= 0 and lv_idx < lv_res.get_frame_count():
 						var ltex: Texture2D = lv_res.get_frame_texture(lv_idx)
 						if ltex != null:
-							_mypage_bg_draw.draw_texture(ltex, Vector2(64.0, 126.0) + lv_res.get_frame_offset(lv_idx))
+							_mypage_bg_draw.draw_texture(ltex, Vector2(87.0, 126.0) + lv_res.get_frame_offset(lv_idx))
 		if _spr_mp_img != null and _spr_mp_img.is_valid():
 			if _spr_mp_img.get_frame_count() > 14:
 				_draw_spr_frame_on(_mypage_bg_draw, _spr_mp_img, 13, Vector2(134.0, 389.0))
@@ -2845,9 +2882,25 @@ func _draw_pager_two_digits(target: Control, rect: Rect2, page_num: int, is_acti
 func _draw_pet_overlays() -> void:
 	_ensure_sim_windows()
 	var pw: PetWnd = sim_dialog.pet_wnd
-	if pw.active_pet_id >= 0 and icon_renderer != null:
-		var pet_path: String = ctx.resolve_item_icon_path_by_id(pw.active_pet_id, UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET) if ctx != null else ""
-		icon_renderer.draw_icon(_pet_bg_draw, pw.active_pet_id, Vector2(54.0, 88.0), 0, Vector2(66.0, 66.0), pet_path, Color.WHITE, true)
+	if pw.active_pet_id >= 0:
+		var drew_anim_pet: bool = false
+		if img_lib != null and pw.active_pet_id > 0:
+			var pet_spr: CAImageResource = img_lib.load_sprite_candidates([
+				"Pet/Pet%03d_WalkingDown" % pw.active_pet_id,
+				"Pet/Pet%03d_Blink" % pw.active_pet_id,
+				"Pet/Pet%03d_blink" % pw.active_pet_id,
+			])
+			if pet_spr != null and pet_spr.is_valid():
+				var pf: int = int(Time.get_ticks_msec() / 120) % maxi(1, pet_spr.get_frame_count())
+				var ptex: Texture2D = pet_spr.get_frame_texture(pf)
+				if ptex != null:
+					var psz: Vector2 = ptex.get_size()
+					var ppos: Vector2 = Vector2(roundf(87.0 - psz.x * 0.5), roundf(121.0 - psz.y * 0.5))
+					_pet_bg_draw.draw_texture(ptex, ppos)
+					drew_anim_pet = true
+		if not drew_anim_pet and icon_renderer != null:
+			var pet_path: String = ctx.resolve_item_icon_path_by_id(pw.active_pet_id, UserItem.CATEGORY_PET, CosmeticRegistry.SLOT_PET) if ctx != null else ""
+			icon_renderer.draw_icon(_pet_bg_draw, pw.active_pet_id, Vector2(54.0, 88.0), 0, Vector2(66.0, 66.0), pet_path, Color.WHITE, true)
 	if pw.is_sealed and _spr_pet_lock != null and _spr_pet_lock.is_valid():
 		_draw_spr_on(_pet_bg_draw, _spr_pet_lock, Vector2(21.0, 79.0))
 

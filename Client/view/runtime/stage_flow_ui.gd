@@ -205,6 +205,12 @@ var _server_defs: Array[Dictionary] = [
 	{"id": 904, "channel_id": 904, "type": StageEnums.EChannelType.CHANNEL_FREE, "sprite": "SelectServerStage/CH_ChBar_Free", "variant": "blue", "name": "Ẩn Số Cao Thủ 04", "sub": "Truy Tìm Ẩn Số", "users": 115, "max_users": 200, "is_hc": true},
 ]
 
+# Offline mock room & lobby user cache loaded lazily from res://data/
+var _mock_rooms_by_channel: Dictionary = {}
+var _mock_rooms_loaded: bool = false
+var _mock_lobby_users: Array[Dictionary] = []
+var _mock_lobby_users_loaded: bool = false
+
 # Prepare Room state (rendered by authentic C-layout PrepareStageView)
 var _prepare_char_edit_slot: int = 0
 var _practice_bot_levels: Array[int] = [1, 1, 1, 1, 1, 1, 1, 1]
@@ -379,7 +385,7 @@ func _ensure_prepare_view_bound() -> void:
 
 
 func _ensure_create_modal_bound() -> void:
-	if _bound_views.get("create_modal", false):
+	if _bound_views.get("create_modal", false) or img_lib == null:
 		return
 	_bound_views["create_modal"] = true
 	if _create_modal_panel != null:
@@ -1623,18 +1629,37 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 	if stage == null or ctx == null or _lobby_view == null:
 		return
 
-	var ch_info: ChannelInfo = ctx.channel_cache.get_channel(ctx.channel_cache.selected_channel_id)
+	var ch_id: int = ctx.channel_cache.selected_channel_id
+	var ch_info: ChannelInfo = ctx.channel_cache.get_channel(ch_id)
 	var ch_name: String = ch_info.channel_name if ch_info != null else "Kênh Tự Do 01"
 	var ch_type: int = ch_info.channel_type if ch_info != null else StageEnums.EChannelType.CHANNEL_FREE
+	if stage.room_list.is_empty():
+		stage.room_list = _get_mock_rooms_for_channel(ch_id)
 
 	var lvl: int = ctx.user_dynamic_info.level if ctx.user_dynamic_info != null else 1
 	var cur_exp: int = ctx.user_dynamic_info.exp if ctx.user_dynamic_info != null else 0
 	var req_exp: int = ctx.user_dynamic_info.get_required_exp_for_next_level() if ctx.user_dynamic_info != null else 200
 	var exp_permille: int = clampi(int(cur_exp * 1000 / maxi(1, req_exp)), 0, 999)
+	var equipped_id_deco: int = 0
+	var active_ld: Dictionary = ctx.get_active_cosmetic_loadout()
+	var id_spec_own: Dictionary = active_ld.get("id_deco", {}) as Dictionary
+	if not id_spec_own.is_empty():
+		var tpl_own: String = str(id_spec_own.get("resolved_template", id_spec_own.get("template", "")))
+		var num_str: String = ""
+		for ci_o: int in range(tpl_own.length() - 1, -1, -1):
+			var ch_o: String = tpl_own[ci_o]
+			if ch_o >= "0" and ch_o <= "9":
+				num_str = ch_o + num_str
+			elif not num_str.is_empty():
+				break
+		if not num_str.is_empty():
+			equipped_id_deco = int(num_str)
 	var own_account: Dictionary = {
 		"name": ctx.player_name,
 		"level": lvl,
 		"exp_permille": exp_permille,
+		"id_deco": equipped_id_deco,
+		"rank_icon": int(active_ld.get("rank_icon", 1)),
 		"two_player": ctx.is_two_player_mode(),
 		"p2_name": ctx.player2_name,
 		"p2_level": lvl,
@@ -1658,6 +1683,8 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 			"level": lvl,
 			"in_room": false,
 			"guild": my_guild,
+			"id_deco": int(own_account.get("id_deco", 0)),
+			"rank_icon": int(own_account.get("rank_icon", 0)),
 		}
 		all_users.append(p1_entry)
 		if not my_guild.is_empty():
@@ -1669,6 +1696,13 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 				"in_room": false,
 				"guild": "",
 			})
+		for mu: Dictionary in _get_mock_lobby_users():
+			if str(mu.get("name", "")) == ctx.player_name:
+				continue
+			all_users.append(mu)
+			var mu_guild: String = str(mu.get("guild", "")).strip_edges()
+			if not my_guild.is_empty() and mu_guild == my_guild:
+				guild_users.append(mu)
 
 	var notice_txt: String = ""
 	if ctx.event_config != null:
@@ -1683,6 +1717,41 @@ func _refresh_lobby_screen(stage: LobbyStage) -> void:
 	_lobby_view.set_notice_text(notice_txt)
 	_lobby_view.set_lobby_data(ch_name, own_account, stage.get_visible_rooms())
 	_lobby_view.set_lobby_users(all_users, guild_users)
+
+
+func _get_mock_rooms_for_channel(channel_id: int) -> Array[Dictionary]:
+	if not _mock_rooms_loaded:
+		_mock_rooms_loaded = true
+		if FileAccess.file_exists("res://data/mock_rooms.json"):
+			var f: FileAccess = FileAccess.open("res://data/mock_rooms.json", FileAccess.READ)
+			if f != null:
+				var parsed: Variant = JSON.parse_string(f.get_as_text())
+				if parsed is Dictionary and (parsed as Dictionary).get("channels", null) is Dictionary:
+					_mock_rooms_by_channel = (parsed as Dictionary)["channels"]
+	var out: Array[Dictionary] = []
+	var raw: Variant = _mock_rooms_by_channel.get(str(channel_id), null)
+	if raw is Array:
+		for item: Variant in (raw as Array):
+			if item is Dictionary:
+				out.append((item as Dictionary).duplicate(true))
+	return out
+
+
+func _get_mock_lobby_users() -> Array[Dictionary]:
+	if not _mock_lobby_users_loaded:
+		_mock_lobby_users_loaded = true
+		if FileAccess.file_exists("res://data/mock_lobby_users.json"):
+			var f: FileAccess = FileAccess.open("res://data/mock_lobby_users.json", FileAccess.READ)
+			if f != null:
+				var parsed: Variant = JSON.parse_string(f.get_as_text())
+				if parsed is Dictionary and (parsed as Dictionary).get("users", null) is Array:
+					for item: Variant in ((parsed as Dictionary)["users"] as Array):
+						if item is Dictionary:
+							_mock_lobby_users.append((item as Dictionary).duplicate(true))
+	var out: Array[Dictionary] = []
+	for u: Dictionary in _mock_lobby_users:
+		out.append(u.duplicate(true))
+	return out
 
 
 func _sync_mode_map_catalog(stage: PrepareStage = null) -> Array[String]:
@@ -2566,6 +2635,7 @@ func _build_feature_modal_hub() -> void:
 	_modal_scrim.color = Color(0.02, 0.08, 0.20, 0.62)
 	_modal_scrim.size = Vector2(800.0, 600.0)
 	_modal_scrim.visible = false
+	_modal_scrim.z_index = 35
 	add_child(_modal_scrim)
 
 	_option_dlg = GameOptionDlgView.new()
@@ -2856,6 +2926,7 @@ func _build_feature_modal_hub() -> void:
 		if router != null and router.current_stage is LobbyStage:
 			_refresh_lobby_screen(router.current_stage as LobbyStage)
 	)
+	_lobby_util_dlg.z_index = 40
 	add_child(_lobby_util_dlg)
 
 
@@ -2869,6 +2940,7 @@ func _ensure_shop_buy_dlg_bound() -> void:
 
 func _register_hub_dialog(dlg: Control) -> void:
 	dlg.visible = false
+	dlg.z_index = 40
 	add_child(dlg)
 	_hub_dialogs.append(dlg)
 

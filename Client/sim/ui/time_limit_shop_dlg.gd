@@ -37,8 +37,6 @@ func set_offers(p_offers: Array[Dictionary], p_remaining_sec: int) -> void:
 func preview_offer(item_type: int, item_char_id: int, slot: int, item_num: int) -> bool:
 	if item_type == 19:
 		return preview_avatar.equip_from_tuple(item_char_id, slot, item_num)
-	if item_type == 4:
-		return not game_slot.slot_decorator.set_slot_layer(slot, item_num).is_empty()
-	if item_type == 18:
-		return game_slot.fanfare_actor.play(item_num)
+	if item_type == 4: # Fanfare (sub_4FF7A9 -> sub_64FB07)
+		return game_slot.fanfare_actor.play(item_num, 60, false, true)
 	return false

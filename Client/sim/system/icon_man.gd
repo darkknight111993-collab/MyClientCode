@@ -18,11 +18,11 @@ const EMOTION_FALLBACK_OFF_E48018: Array[String] = [
 
 # Verified item_type -> icon archive/prefix routing
 const ITEM_TYPE_EMOTION: int = 3
-const ITEM_TYPE_SLOT_DECO: int = 4
+const ITEM_TYPE_FANFARE: int = 4 # Verified: sub_4FF7A9/sub_7F95F9/sub_840959/sub_802111/sub_91FABF
+const ITEM_TYPE_SLOT_DECO: int = -1 # shortcut: slot deco item_type not yet isolated from type 4
 const ITEM_TYPE_BOMB_DECO: int = 10
 const ITEM_TYPE_CHAR_DECO: int = 12
 const ITEM_TYPE_ID_DECO: int = 14
-const ITEM_TYPE_FANFARE: int = 18
 const ITEM_TYPE_AVATAR_DECO: int = 19
 const ITEM_TYPE_GRADE_DECO: int = 27
 const ITEM_TYPE_LADDER_DECO: int = 28
@@ -70,11 +70,7 @@ func resolve_icon_path(item_type: int, item_code: String) -> String:
 	match item_type:
 		ITEM_TYPE_EMOTION:
 			raw = "emote/Icon/Emotion_%sicon" % clean
-		ITEM_TYPE_SLOT_DECO:
-			raw = "emote/Icon/%sicon" % clean
-		ITEM_TYPE_ID_DECO:
-			raw = "emote/Icon/%sicon" % clean
-		ITEM_TYPE_FANFARE:
+		ITEM_TYPE_ID_DECO, ITEM_TYPE_FANFARE:
 			raw = "emote/Icon/%sicon" % clean
 		ITEM_TYPE_BOMB_DECO, ITEM_TYPE_CHAR_DECO, ITEM_TYPE_AVATAR_DECO, ITEM_TYPE_GRADE_DECO, ITEM_TYPE_LADDER_DECO, ITEM_TYPE_SET_ITEM:
 			raw = "charte/Icon/%sicon" % clean

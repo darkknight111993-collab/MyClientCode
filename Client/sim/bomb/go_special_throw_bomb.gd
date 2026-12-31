@@ -80,7 +80,7 @@ static func grid_to_pixel(col: int, row: int) -> Vector2i:
 
 
 # @orig_method: 0x005BE52B CGOSpecialThrowBomb::StartKickSlide
-func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, _slide_flag: int = 1) -> void:
+func start_kick_slide(dir: int, dest_col: int = -1, dest_row: int = -1, _slide_flag: int = 1, _chain_eligible: bool = false) -> void:
 	var tc: int = dest_col if dest_col >= 0 else grid_col
 	var tr: int = dest_row if dest_row >= 0 else grid_row
 	start_throw(dir, false, tc, tr, false)

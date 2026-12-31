@@ -134,7 +134,7 @@ static func _ensure_catalog() -> void:
 		"LadderDeco/LadderDeco_A001", "flag_master", Color(1.0, 0.78, 0.16), Color(0.84, 0.18, 0.22), 0, "", "emote/Wave/Fanfare001")
 	_reg(6102, "Cờ Đấu Hạng Chiến Thần", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
 		"LadderDeco/LadderDeco_A005", "flag_legend", Color(0.68, 0.26, 0.96), Color(1.0, 0.90, 0.28), 0, "", "emote/Wave/Fanfare005")
-	_reg(6103, "Kèn Hiệu Chào Mừng", UserItem.CATEGORY_DECO, SLOT_SLOT_BG, KIND_SLOT_BG, GROUP_SHARED,
+	_reg(6103, "Kèn Hiệu Chào Mừng", UserItem.CATEGORY_DECO, SLOT_FLAG, KIND_FLAG, GROUP_SHARED,
 		"Fanfare/Fanfare000", "flag_fanfare", Color(1.0, 0.86, 0.22), Color(0.20, 0.72, 1.0), 0, "", "emote/Wave/Fanfare000")
 
 	# --- 5b. Slot Backgrounds (emote/Slot/*) & ID Frame Decorations (emote/IDDeco/*) ---
@@ -619,12 +619,19 @@ static func _classify_manifest_cosmetic(
 			sub_tab = "deco_frame"
 			label_prefix = "Khung NV"
 			price = 800
-		"LadderDeco", "Fanfare":
+		"LadderDeco":
 			cat = UserItem.CATEGORY_DECO
 			eq_slot = SLOT_FLAG
 			tab_key = "deco"
 			sub_tab = "deco_flag"
 			label_prefix = "Cờ hiệu"
+			price = 1000
+		"Fanfare":
+			cat = UserItem.CATEGORY_DECO
+			eq_slot = SLOT_FLAG
+			tab_key = "deco"
+			sub_tab = "deco_flag"
+			label_prefix = "Kèn hiệu"
 			price = 1000
 		"Slot":
 			cat = UserItem.CATEGORY_DECO
@@ -998,7 +1005,7 @@ static func is_slot_deco_subtab_slot(equip_slot: int) -> bool:
 
 
 static func get_slot_deco_layer_index(item_id: int, hint_name: String = "") -> int:
-	if item_id == 6103 or (item_id >= 60000 and item_id < 61000):
+	if item_id >= 60000 and item_id < 61000:
 		return 0
 	if item_id >= 70000 and item_id < 80000:
 		return 1
@@ -1011,13 +1018,9 @@ static func get_slot_deco_layer_index(item_id: int, hint_name: String = "") -> i
 	var spec: Dictionary = get_spec(item_id)
 	if not spec.is_empty():
 		var tpl: String = str(spec.get("template", ""))
-		if "fanfare" in tpl.to_lower():
-			return 0
 		var idx: int = _extract_slot_deco_index(tpl, -1)
 		if idx >= 0:
 			return idx
-	if "fanfare" in hint_name.to_lower() or "kèn hiệu" in hint_name.to_lower():
-		return 0
 	var hint_idx: int = _extract_slot_deco_index(hint_name, -1)
 	if hint_idx >= 0:
 		return hint_idx

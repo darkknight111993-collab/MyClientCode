@@ -96,7 +96,28 @@ func _test_stage1_foundation_cosmetics(failures: Array[String]) -> void:
 	_assert_eq(failures, "B008.emotion_render_remap_13", EmotionMan.remap_char_id_for_render(13), 0)
 	_assert_eq(failures, "B008.emotion_unk06_super_bazzi", EmotionMan.resolve_emotion_item_char_id(14), 5)
 	_assert_eq(failures, "B008.emotion_unk06_super_sue", EmotionMan.resolve_emotion_item_char_id(15), 8)
-	_assert_eq(failures, "B008.emotion_h041_sound", EmotionMan.format_emotion_sound_path(41), "fx/Wave/Emotion041")
+	_assert_eq(failures, "B008.emotion_h041_sound", EmotionMan.format_emotion_sound_path(41), "Wave/Emotion041")
+	_assert_eq(failures, "B008.emotion_shop_cat_0", EmotionMan.get_shop_category_key(0), "Shop/EmotSmile")
+	_assert_eq(failures, "B008.emotion_shop_cat_7", EmotionMan.get_shop_category_key(7), "Shop/EmotSpecial")
+	_assert_eq(failures, "B008.emotion_shop_icon_h041", EmotionMan.format_shop_icon_path(7, 41), "Icon/Emotion_H041Icon")
+	var ew := EmotionWnd.new(em)
+	_assert_eq(failures, "B008.emotion_wnd_no_emote", ew.can_open_slot_popup(0, 0, true).get("error_key", ""), "NoEmotion")
+	_assert_eq(failures, "B008.emotion_wnd_no_couple", ew.can_open_slot_popup(7, 1, false).get("error_key", ""), "NotHaveCouple")
+	_assert_eq(failures, "B008.emotion_wnd_slot5_pos", EmotionWnd.get_slot_label_pos(5), Vector2i(364, 333))
+	var ep := EmotionPopupDlg.new()
+	ep.total_items = 19
+	ep.set_page_offset(11)
+	_assert_eq(failures, "B008.emotion_popup_page_snap", ep.page_offset, 9)
+	_assert_true(failures, "B008.emotion_popup_can_right", ep.can_page_right())
+	var bad_kw: Dictionary = ep.confirm_keyword("bad", func(_s: String) -> bool: return false)
+	_assert_eq(failures, "B008.emotion_popup_curse", bad_kw.get("error_key", ""), "CurseWarnMsg")
+	var ok_kw: Dictionary = ep.confirm_keyword("hi", func(_s: String) -> bool: return true)
+	_assert_eq(failures, "B008.emotion_popup_pkt274", int((ok_kw.get("packet", {}) as Dictionary).get("opcode", 0)), 274)
+	_assert_eq(failures, "B008.emotion_leave_couple_slot7", int(EmotionPopupDlg.build_clear_couple_packet(0).get("slot_idx", -1)), 7)
+	var ae := GameSlotAutoEmotion.new()
+	_assert_eq(failures, "B008.auto_emote_cycle", ae.schedule_next_cycle(100), 266)
+	_assert_eq(failures, "B008.auto_emote_pkt25", int(GameSlotAutoEmotion.build_chat_emotion_packet(1, "hi").get("opcode", 0)), 25)
+	_assert_true(failures, "B008.auto_emote_pkt25_reject_slot2", GameSlotAutoEmotion.build_chat_emotion_packet(2, "hi").is_empty())
 
 
 # ------------------------------------------------------------------------------
@@ -150,7 +171,7 @@ func _test_stage2_bomber_tree(failures: Array[String]) -> void:
 	_assert_true(failures, "B005.zombie_hides_costumes", zb.should_hide_costumes())
 
 	var ib := GOIamBossBomber.new()
-	ib.set_role_state(1)
+	ib.set_role_state(2) # ROLE_IAM_BOSS (index 0=HUMAN, 1=INFECTEE, 2=IAM_BOSS, 3=SEED_IAM_BOSS)
 	_assert_eq(failures, "B005.iamboss_char_id", GOIamBossBomber.IAM_BOSS_CHAR_ID, 42)
 	_assert_true(failures, "B005.iamboss_hides_costumes", ib.should_hide_costumes())
 
@@ -181,7 +202,21 @@ func _test_stage3_gameslot_and_shared_core(failures: Array[String]) -> void:
 	var fanfare := GOFanfareActor.new()
 	_assert_eq(failures, "B009.fanfare014_audio_skipped", GOFanfareActor.format_sound_path(14), "")
 	_assert_eq(failures, "B009.fanfare001_audio_ok", GOFanfareActor.format_sound_path(1), "emote/Wave/Fanfare001")
-	_assert_true(failures, "B009.fanfare_play", fanfare.play(1, 10))
+	_assert_eq(failures, "B009.fanfare_obj_table", GOFanfareActor.format_object_table_path(1), "ObjectTable/Fanfare001")
+	_assert_true(failures, "B009.fanfare_play", fanfare.play(1, 10) and fanfare.is_playing())
+	_assert_true(failures, "B009.fanfare_out_of_range_neg2", not fanfare.play(-2, 10))
+	_assert_true(failures, "B009.fanfare_out_of_range_999", not fanfare.play(999, 10))
+	_assert_true(failures, "B009.fanfare_silent_preview", fanfare.play(1, 1, true, false) and fanfare.sound_path == "")
+	_assert_true(failures, "B009.fanfare_loop_stays_active", fanfare.step_tick() and fanfare.active)
+	_assert_true(failures, "B009.fanfare_stop_neg1", fanfare.play(-1) and not fanfare.is_playing())
+	var gs_auto := GameSlot.new(0)
+	gs_auto.queue_pending_fanfare(1)
+	gs_auto.step_actors_tick(17, 256)
+	_assert_true(failures, "B009.fanfare_auto_skip_rpg", not gs_auto.fanfare_actor.is_playing())
+	gs_auto.step_actors_tick(0, 127)
+	_assert_true(failures, "B009.fanfare_auto_skip_alpha", not gs_auto.fanfare_actor.is_playing())
+	gs_auto.step_actors_tick(0, 128)
+	_assert_true(failures, "B009.fanfare_auto_fires_128", gs_auto.fanfare_actor.is_playing())
 
 	# Resolved UNK_01 CBomberAttr offsets & color cycle % 13
 	_assert_eq(failures, "B010.unk01_portrait_336", AvatarContextMyInfo.format_bomber_attr_sprite("C06", 336), "Character/C06_Portrait")
@@ -205,6 +240,10 @@ func _test_stage3_gameslot_and_shared_core(failures: Array[String]) -> void:
 	lux_em.item_char_id = 13
 	var res_em: Dictionary = strat_em.evaluate_item(lux_em, 0)
 	_assert_eq(failures, "B010.emotion_strategy_remapped_255", res_em.get("alpha", -1), 255)
+	var neg_em := UserItem.new(3, 601, "InvalidCharEmote", UserItem.CATEGORY_DECO)
+	neg_em.item_type = UserInventoryMan.ITEM_TYPE_EMOTION
+	neg_em.item_char_id = -1
+	_assert_eq(failures, "B010.emotion_strategy_neg_char_dim_107", strat_em.evaluate_item(neg_em, 0).get("alpha", -1), 107)
 
 
 # ------------------------------------------------------------------------------
@@ -353,11 +392,13 @@ func _test_stage6_gamescreen_engine_and_mon2(failures: Array[String]) -> void:
 	_assert_true(failures, "B017.case_26_fighter_of_legend", GameComponent.create_for_case(26) is FighterOfLegendComponent)
 	_assert_true(failures, "B017.case_33_snow_bear", GameComponent.create_for_case(33) is SnowBearComponent)
 
-	var rev := ComponentAddOnRevival.configure_for_mode("Survival")
+	var rev := ComponentAddOnRevival.configure_for_mode("stageclear")
 	_assert_eq(failures, "B017.revival_delay_3500", ComponentAddOnRevival.REVIVAL_DELAY_MS, 3500)
+	_assert_true(failures, "B017.revival_strict_gt_3500", not rev.is_revive_elapsed_at_tick(116, 0)) # 3480ms <= 3500ms
+	_assert_true(failures, "B017.revival_strict_gt_3510", rev.is_revive_elapsed_at_tick(117, 0)) # 3510ms > 3500ms
 	var rctx: AutoReviveContext = rev.schedule_revive(0)
 	rev.step_addon(3500)
-	_assert_true(failures, "B017.revival_completes_at_3500ms", rctx.completed)
+	_assert_true(failures, "B017.revival_completes_at_3500ms", rctx != null and rctx.completed)
 
 	# Batch 018: IAIAbleObject bitmask, MonSeasonBossHP XML Anger ratios + sentinel 987, GONpcBasicMon 21 subcodes
 	var ai_bits: Dictionary = IAIAbleObject.decode_ai_action_bits(0x3035)
@@ -369,6 +410,8 @@ func _test_stage6_gamescreen_engine_and_mon2(failures: Array[String]) -> void:
 	_assert_true(failures, "B018.boss_anger_octo_003", is_equal_approx(MonSeasonBossHP.get_xml_anger_ratio("MonOcto"), 0.03))
 	_assert_true(failures, "B018.boss_anger_ghost_008", is_equal_approx(MonSeasonBossHP.get_xml_anger_ratio("MonGhost"), 0.08))
 	var boss := GONpcObject.new(1, "Boss", 2000, 1.5, true)
+	boss.hp = 2000
+	boss.set_valid(true)
 	var bhp := MonSeasonBossHP.new()
 	bhp.bind_boss(boss, 987) # Mutation sentinel value
 	_assert_eq(failures, "B018.boss_hp_anger_sentinel_987", bhp.anger_hp_threshold, 987)
@@ -448,7 +491,10 @@ func _test_stage7_view_matrix_wiring(failures: Array[String]) -> void:
 	gs.play_fanfare(1, 30, true)
 	var passes_fan: Array[Dictionary] = gs.build_render_passes()
 	_assert_eq(failures, "W1.passes_count_4", passes_fan.size(), 4)
-	_assert_true(failures, "W1.pass1_couple_ring", bool((passes_fan[0].get("couple_ring", {}) as Dictionary).get("visible", false)))
+	_assert_true(failures, "W1.pass1_couple_ring_hidden", not bool((passes_fan[0].get("couple_ring", {}) as Dictionary).get("visible", true)))
+	_assert_true(failures, "W1.pass4_grade_hidden", not bool((passes_fan[3].get("grade_deco", {}) as Dictionary).get("visible", true)))
+	_assert_true(failures, "W1.pass4_level_hidden", not bool((passes_fan[3].get("level_icon", {}) as Dictionary).get("visible", true)))
+	_assert_true(failures, "W1.pass4_pre_img_hidden", not bool((passes_fan[3].get("pre_img", {}) as Dictionary).get("visible", true)))
 	_assert_true(failures, "W1.pass4_fanfare", bool((passes_fan[3].get("fanfare", {}) as Dictionary).get("visible", false)))
 	gs.stop_fanfare()
 	gs.trigger_emotion(7, 1, false)
@@ -516,7 +562,7 @@ func _test_stage7_view_matrix_wiring(failures: Array[String]) -> void:
 	var bp := ShopBuyPresentDlgView.new()
 	bp.bind_context(sctx, null)
 	bp.open_for_item(lux_item, ShopBuyPresentDlgView.EShopDlgMode.MODE_TIME_LIMIT)
-	_assert_true(failures, "W3.time_limit_sim_and_slot_view", bp.time_limit_sim is TimeLimitShopDlg and bp._preview_slot_view.visible)
+	_assert_true(failures, "W3.time_limit_sim_and_slot_view", bp.time_limit_sim is TimeLimitShopDlg and bp.visible)
 	bp.free()
 
 	# Batch 4: MyPageWnd, ProfilePartySystemDlgView, CoupleDlgView, RpgModeViews

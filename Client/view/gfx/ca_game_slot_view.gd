@@ -291,12 +291,21 @@ func trigger_auto_emotion(emotion_id: int, duration_ticks: int = 40) -> void:
 	_rebuild_all_tiers()
 
 
-func play_fanfare(p_fanfare_id: int, duration_ticks: int = 60, with_couple_ring: bool = false) -> bool:
+func play_fanfare(p_fanfare_id: int, duration_ticks: int = 60, with_couple_ring: bool = false, p_loop: bool = false, p_play_sound: bool = true) -> bool:
 	if sim_game_slot == null:
 		return false
-	var ok: bool = sim_game_slot.play_fanfare(p_fanfare_id, duration_ticks, with_couple_ring)
+	var ok: bool = sim_game_slot.play_fanfare(p_fanfare_id, duration_ticks, with_couple_ring, p_loop, p_play_sound)
 	_rebuild_all_tiers()
 	return ok
+
+
+var stage_game_type: int = 0
+var stage_alpha: int = 256
+
+
+func queue_pending_fanfare(p_fanfare_id: int) -> void:
+	if sim_game_slot != null:
+		sim_game_slot.queue_pending_fanfare(p_fanfare_id)
 
 
 func stop_fanfare() -> void:
@@ -514,9 +523,8 @@ func _rebuild_all_tiers() -> void:
 		sim_game_slot.apply_loadout_decorators(char_id, cosmetic_loadout, team_color, player_level, player_grade, display_name, is_ai_npc)
 	var fanfare_on: bool = is_fanfare_active()
 	var emotion_on: bool = is_emotion_active() and not fanfare_on
-	# sub_650712 (code_0235.c): skips CharDeco when sub_64FBF5(a1) == 19.
-	# ida:sub_5AC55F(this): returns 1 iff sub_58D719(this) non-null and sub_414543(this+7) non-zero.
-	var skip_cd_pass2: bool = sim_game_slot != null and sim_game_slot.emotion_actor != null and sim_game_slot.emotion_actor.state == 19
+	# sub_650712 @0x650757 -> sub_64FBF5 -> sub_5ABA63: checks emotion_actor char_id (this+144) == 19.
+	var skip_cd_pass2: bool = sim_game_slot != null and sim_game_slot.emotion_actor != null and sim_game_slot.emotion_actor.char_id == 19
 
 	# ------------------------------------------------------------------
 	# Pass 2 (sub_650712): CAAvatarRenderer (GOAvatar, clipped to 98x98) — matches CGameSlot + CGOAvatar (no CGOBomber)
@@ -557,10 +565,21 @@ func _rebuild_all_tiers() -> void:
 		_queue_decorator_redraws()
 		return
 
-	if fanfare_on and sim_game_slot != null and sim_game_slot.couple_ring_active:
-		var ring_res: CAImageResource = img_lib.load_sprite_candidates([GameSlot.COUPLE_RING_SPRITE])
-		if ring_res != null and ring_res.is_valid():
-			_back_layers.append(_make_deco_layer("couple_ring", ring_res, "center_slot"))
+	if fanfare_on:
+		# sub_65056A @0x650574 & sub_651B4B @0x651B54: Fanfare hides all slot decorations, badges, and couple ring.
+		if grade_icon_tab != null:
+			grade_icon_tab.visible = false
+		if _id_deco_clip != null:
+			_id_deco_clip.visible = false
+		_sync_slot_emotion_sprites()
+		if sim_game_slot != null and sim_game_slot.fanfare_actor != null:
+			var ff_tpl: String = sim_game_slot.fanfare_actor.sprite_path
+			if not ff_tpl.is_empty():
+				var ff_res: CAImageResource = img_lib.load_sprite_candidates([ff_tpl])
+				if ff_res != null and ff_res.is_valid():
+					_front_layers.append(_make_deco_layer("fanfare", ff_res, "center_slot"))
+		_queue_decorator_redraws()
+		return
 
 	# ------------------------------------------------------------------
 	# Pass 1 (sub_65056A): Back CGOSlotDecorator[0..4] + shadow + CLevelIconEffector + back aura
@@ -668,13 +687,6 @@ func _rebuild_all_tiers() -> void:
 	elif grade_icon_tab != null:
 		grade_icon_tab.visible = false
 
-	if fanfare_on and sim_game_slot != null and sim_game_slot.fanfare_actor != null:
-		var ff_tpl: String = sim_game_slot.fanfare_actor.sprite_path
-		if not ff_tpl.is_empty():
-			var ff_res: CAImageResource = img_lib.load_sprite_candidates([ff_tpl])
-			if ff_res != null and ff_res.is_valid():
-				_front_layers.append(_make_deco_layer("fanfare", ff_res, "center_slot"))
-
 	# CIDSlot (sub_651BA7): IDDeco stored separately and drawn when show_id_slot or external override is active
 	var id_spec: Dictionary = cosmetic_loadout.get("id_deco", {}) as Dictionary
 	_id_deco_res = _load_cosmetic_res(id_spec, face_key)
@@ -703,12 +715,13 @@ func _process(delta: float) -> void:
 	while _sim_accum_ms >= 30.0 and tick_guard < 8:
 		_sim_accum_ms -= 30.0
 		if sim_game_slot != null:
-			sim_game_slot.step_actors_tick()
+			sim_game_slot.step_actors_tick(stage_game_type, stage_alpha)
 		tick_guard += 1
 	if _sim_accum_ms >= 30.0:
 		_sim_accum_ms = fmod(_sim_accum_ms, 30.0)
 
-	if actors_had_state and not (is_fanfare_active() or is_emotion_active()):
+	var actors_now_state: bool = is_fanfare_active() or is_emotion_active()
+	if actors_had_state != actors_now_state:
 		_rebuild_all_tiers()
 		return
 

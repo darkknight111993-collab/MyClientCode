@@ -190,13 +190,17 @@ func trigger_auto_emotion(emotion_id: int, duration_ticks: int = 40) -> void:
 		auto_emotion.trigger_emotion(emotion_id, duration_ticks)
 
 
-func play_fanfare(p_fanfare_id: int, duration_ticks: int = 60, with_couple_ring: bool = false) -> bool:
+func play_fanfare(p_fanfare_id: int, duration_ticks: int = 60, with_couple_ring: bool = false, p_loop: bool = false, p_play_sound: bool = true) -> bool:
 	var ok: bool = false
 	if fanfare_actor != null:
-		ok = fanfare_actor.play(p_fanfare_id, duration_ticks)
-	if fanfare != null and ok:
+		ok = fanfare_actor.play(p_fanfare_id, duration_ticks, p_loop, p_play_sound)
+	if fanfare != null and ok and p_fanfare_id >= 0:
 		fanfare.play_fanfare(maxi(1, p_fanfare_id), duration_ticks)
-	couple_ring_active = ok and with_couple_ring
+	elif fanfare != null and p_fanfare_id == -1:
+		fanfare.active = false
+		fanfare.fanfare_type = 0
+		fanfare.remaining_ticks = 0
+	couple_ring_active = ok and with_couple_ring and p_fanfare_id >= 0
 	return ok
 
 
@@ -210,10 +214,21 @@ func stop_fanfare() -> void:
 	couple_ring_active = false
 
 
-func step_actors_tick() -> bool:
+func queue_pending_fanfare(p_fanfare_id: int) -> void:
+	if fanfare == null:
+		return
+	fanfare.pending_fanfare = 1
+	fanfare.c_field_1053 = p_fanfare_id
+
+
+func step_actors_tick(game_type: int = 0, stage_alpha: int = 256) -> bool:
 	var changed: bool = false
 	var was_fanfare: bool = (fanfare_actor != null and fanfare_actor.active) or (fanfare != null and fanfare.active)
 	var was_emote: bool = (emotion_actor != null and emotion_actor.is_active())
+	if fanfare != null and fanfare.should_auto_trigger(game_type, stage_alpha):
+		fanfare.pending_fanfare = 0
+		play_fanfare(fanfare.c_field_1053, 60, false, false, true)
+		changed = true
 	if auto_emotion != null and auto_emotion.remaining_ticks > 0:
 		auto_emotion.step_tick()
 		changed = true
@@ -242,13 +257,13 @@ func build_render_passes() -> Array[Dictionary]:
 	var slot00_cover: bool = slot_decorator != null and slot_decorator.is_slot00_cover_active()
 	var fanfare_active: bool = (fanfare_actor != null and fanfare_actor.active) or (fanfare != null and fanfare.active)
 
-	# Pass 1: Slot backgrounds, Slot00..04, couple ring, level icon
+	# Pass 1: Slot backgrounds, Slot00..04, couple ring (all hidden while Fanfare plays per sub_65056A / sub_651B4B)
 	passes.append({
 		"pass": 1,
 		"name": "slot_background",
-		"layers": slot_decorator.get_visible_slot_layers() if slot_decorator != null else [],
+		"layers": [] if fanfare_active else (slot_decorator.get_visible_slot_layers() if slot_decorator != null else []),
 		"slot00_cover": slot00_cover,
-		"couple_ring": {"visible": fanfare_active and couple_ring_active, "path": COUPLE_RING_SPRITE},
+		"couple_ring": {"visible": (not fanfare_active) and couple_ring_active, "path": COUPLE_RING_SPRITE},
 	})
 
 	# Pass 2: Avatar / CharDeco (hidden if Fanfare or EmotionActor overrides full slot)
@@ -275,9 +290,9 @@ func build_render_passes() -> Array[Dictionary]:
 	passes.append({
 		"pass": 4,
 		"name": "slot_overlays",
-		"grade_deco": {"visible": not slot00_cover and not grade_deco_path.is_empty(), "pos": POS_GRADE_DECO, "path": grade_deco_path},
-		"level_icon": {"visible": not slot00_cover, "pos": POS_LEVEL_ICON, "key": level_icon_effector.sprite_key if level_icon_effector != null else ""},
-		"pre_img": {"visible": pre_img_index >= 0 and pre_img_index < 10, "pos": POS_PRE_IMG, "index": pre_img_index},
+		"grade_deco": {"visible": (not fanfare_active) and (not slot00_cover) and (not grade_deco_path.is_empty()), "pos": POS_GRADE_DECO, "path": grade_deco_path},
+		"level_icon": {"visible": (not fanfare_active) and (not slot00_cover), "pos": POS_LEVEL_ICON, "key": level_icon_effector.sprite_key if level_icon_effector != null else ""},
+		"pre_img": {"visible": (not fanfare_active) and pre_img_index >= 0 and pre_img_index < 10, "pos": POS_PRE_IMG, "index": pre_img_index},
 		"emotion_actor": {"visible": not fanfare_active and draw_emotion_instead, "template": emotion_actor.template_name if emotion_actor != null else ""},
 		"fanfare": {"visible": fanfare_active, "path": fanfare_actor.sprite_path if fanfare_actor != null else ""},
 	})

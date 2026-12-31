@@ -36,9 +36,7 @@ func preview_item(item_type: int, item_char_id: int, slot: int, item_num: int) -
 	match item_type:
 		19: # AvatarDeco
 			return preview_avatar.equip_from_tuple(item_char_id, slot, item_num)
-		4: # Slot deco
-			return not game_slot.slot_decorator.set_slot_layer(slot, item_num).is_empty()
-		18: # Fanfare
-			return game_slot.fanfare_actor.play(item_num)
+		4: # Fanfare (sub_91FABF -> sub_91EBCD -> sub_64FB07)
+			return game_slot.fanfare_actor.play(item_num, 60, false, true)
 		_:
 			return false

@@ -125,7 +125,7 @@ func _sync_market_sims() -> void:
 	var sel_iid: int = int(sel_entry.get("item_id", 0))
 	if coupon_dlg_sim != null and sel_market == "coupon":
 		coupon_dlg_sim.coupon_balance = ctx.item_inventory.point_balance if (ctx != null and ctx.item_inventory != null) else 0
-		coupon_dlg_sim.preview_item(18, cid, 0, maxi(1, sel_iid))
+		coupon_dlg_sim.preview_item(4, cid, 0, maxi(1, sel_iid))
 	if _preview_slot_view != null:
 		_preview_slot_view.bind_slot(img_lib, null, cid, loadout, "", "shop", -1, lv)
 		if sel_market == "coupon":

@@ -355,6 +355,7 @@ var _btn_char_toggle: CACtrlButton = null
 
 var _portrait_click_area: Control = null
 var _id_header_draw: Control = null
+var _id_deco_anim_tick: int = -1
 var _id_name_lbl: CACtrlLabel = null
 var _preview_avatar: CAGameSlotView = null
 var _play_wnd_box: Control = null
@@ -717,6 +718,11 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or shop_stage_sim == null or shop_stage_sim.play_wnd == null:
 		return
+	var anim_tick: int = int(Time.get_ticks_msec() / 120)
+	if anim_tick != _id_deco_anim_tick:
+		_id_deco_anim_tick = anim_tick
+		if _id_header_draw != null and _id_header_draw.visible:
+			_id_header_draw.queue_redraw()
 	if _bomber_preview_active and _preview_bomber_view != null and not (_search_edit != null and _search_edit.has_focus()):
 		var move := Vector2.ZERO
 		if Input.is_key_pressed(KEY_LEFT):
@@ -1455,7 +1461,7 @@ func _select_shop_item(si: ShopItem) -> void:
 	if _preview_avatar != null:
 		if si.equip_slot == CosmeticRegistry.SLOT_FLAG:
 			_preview_avatar.stop_emotion_actor()
-			_preview_avatar.play_fanfare(_resolve_fanfare_id(si.item_id), 60, false)
+			_preview_avatar.play_fanfare(_resolve_fanfare_id(si.item_id), 60, false, true, false) # sub_7F95F9: loop=1, play_sound=0
 		elif si.equip_slot == CosmeticRegistry.SLOT_EMOTE:
 			_preview_avatar.stop_fanfare()
 			_preview_avatar.trigger_emotion_actor(7, int(tup["emote_num"]), false)
@@ -1643,9 +1649,12 @@ func _draw_id_header() -> void:
 		var id_tpl: String = str(id_spec.get("resolved_template", id_spec.get("template", "")))
 		var id_res: CAImageResource = img_lib.load_sprite_candidates(CosmeticRegistry.expand_sprite_candidates(id_tpl, "Down"))
 		if id_res != null and id_res.is_valid():
-			var id_tex: Texture2D = id_res.get_frame_texture(0)
+			var id_f: int = int(Time.get_ticks_msec() / 120) % maxi(1, id_res.get_frame_count())
+			var id_tex: Texture2D = id_res.get_frame_texture(id_f)
 			if id_tex != null:
-				_id_header_draw.draw_texture_rect(id_tex, Rect2(0.0, 0.0, 121.0, 22.0), false)
+				_id_header_draw.draw_texture(id_tex, id_res.get_frame_offset(id_f))
+	var rank_res: CAImageResource = img_lib.load_sprite_candidates(["Ladder/Small_LD"])
+	LobbyStageView._draw_rank_badge(_id_header_draw, rank_res, Vector2(5.0, 3.0), int(preview_loadout.get("rank_icon", 1)))
 	var lv_val: int = ctx.user_dynamic_info.level if (ctx != null and ctx.user_dynamic_info != null) else 1
 	var lv_res: CAImageResource = img_lib.load_sprite_candidates([LevelIconDrawer.get_sprite_key()])
 	if lv_res != null and lv_res.is_valid():
@@ -1653,7 +1662,7 @@ func _draw_id_header() -> void:
 			if lv_idx >= 0 and lv_idx < lv_res.get_frame_count():
 				var ltex: Texture2D = lv_res.get_frame_texture(lv_idx)
 				if ltex != null:
-					_id_header_draw.draw_texture(ltex, Vector2(5.0, 3.0) + lv_res.get_frame_offset(lv_idx))
+					_id_header_draw.draw_texture(ltex, Vector2(28.0, 5.0) + lv_res.get_frame_offset(lv_idx))
 
 
 func _on_portrait_gui_input(event: InputEvent) -> void:
